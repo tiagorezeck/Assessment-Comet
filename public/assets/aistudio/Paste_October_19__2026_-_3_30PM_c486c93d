@@ -1,0 +1,902 @@
+# PROMPT MESTRE — FIT DE CARREIRA DISC | ASSESSMENT COMET
+
+## 1. OBJETIVO DO MÓDULO
+
+Desenvolva e integre ao Assessment COMET um módulo completo denominado **Fit de Carreira DISC**, destinado a identificar carreiras e funções com maior afinidade comportamental para cada pessoa, considerando seu perfil DISC, nível profissional, atividades executadas, ambiente de trabalho, exigências da função e possibilidades de desenvolvimento.
+
+O módulo deve funcionar como um sistema estruturado de orientação profissional e desenvolvimento de carreira, e não como uma simples lista de profissões associadas a perfis comportamentais.
+
+O resultado deve permitir que o usuário compreenda:
+
+- Quais carreiras apresentam maior afinidade com seu perfil comportamental.
+- Quais atividades profissionais tendem a combinar com suas preferências de trabalho.
+- Quais funções podem ser adequadas em diferentes níveis de experiência.
+- Quais especializações podem explorar melhor suas características.
+- Quais exigências profissionais podem demandar maior adaptação.
+- Quais competências precisam ser desenvolvidas para ampliar suas possibilidades de carreira.
+- Como seu perfil pode se relacionar com execução, especialização, liderança técnica e liderança de pessoas.
+- Como diferentes ambientes e configurações de trabalho podem alterar a compatibilidade com uma mesma profissão.
+
+**Regra fundamental:** o DISC indica tendências comportamentais, não inteligência, conhecimento técnico, capacidade intelectual, vocação definitiva ou aptidão comprovada. Nenhuma carreira poderá ser declarada impossível ou inadequada exclusivamente com base no DISC.
+
+---
+
+## 2. REGRAS OBRIGATÓRIAS DE IMPLEMENTAÇÃO
+
+Antes de desenvolver, examine a arquitetura existente do Assessment COMET.
+
+1. Identifique o módulo DISC já implementado, sua estrutura de dados, seus resultados, seu algoritmo e seus componentes visuais.
+2. Reutilize os resultados oficiais do DISC já calculados pelo sistema.
+3. Não recrie, altere, substitua ou modifique o teste DISC existente.
+4. Não altere questões, fórmulas, classificações, relatórios ou gráficos já aprovados.
+5. Não crie uma segunda versão do resultado DISC para alimentar o Fit de Carreira.
+6. Desenvolva o Fit como módulo independente, integrado ao Assessment e capaz de compartilhar dados conforme as regras existentes.
+7. Preserve autenticação, usuários, permissões, persistência, histórico, navegação e identidade visual.
+8. Não substitua funcionalidades existentes por versões simplificadas.
+9. Não invente dados, resultados, validações psicométricas ou referências profissionais.
+10. Não apresente resultados simulados como resultados reais de avaliações.
+11. Implemente os recursos novos sem regressões nas demais áreas.
+12. Antes de alterar arquivos ou componentes existentes, identifique os pontos mínimos de integração necessários.
+
+Se alguma informação técnica da arquitetura estiver indisponível, documente a dependência e não invente estruturas ou interfaces que possam comprometer o sistema.
+
+---
+
+## 3. POSICIONAMENTO DO FIT DE CARREIRA
+
+O Fit de Carreira deverá ser um módulo próprio, com identidade visual e relatório individual, conectado ao resultado DISC do usuário.
+
+O módulo deverá apresentar três dimensões independentes:
+
+### Dimensão A — Perfil comportamental
+
+Utilizar o resultado DISC existente, considerando:
+
+- Fator D — Dominância.
+- Fator I — Influência.
+- Fator S — Estabilidade.
+- Fator C — Conformidade.
+- Perfil predominante.
+- Segundo fator predominante.
+- Intensidade relativa dos quatro fatores.
+- Perfil Natural, quando disponível.
+- Perfil Adaptado, quando disponível.
+- Perfil Atual, quando disponível.
+
+Para a recomendação de carreira, utilizar prioritariamente o perfil Atual como referência comportamental, mantendo os demais resultados disponíveis para análises complementares, quando tecnicamente aplicável.
+
+Não presumir que o fator predominante, isoladamente, representa todo o comportamento do indivíduo.
+
+As combinações devem considerar a interação entre os fatores. Por exemplo, uma pessoa com D elevado e C também elevado pode demonstrar assertividade e decisão, mas apresentar maior análise e cautela do que outra pessoa com D elevado e C baixo.
+
+### Dimensão B — Exigências da carreira
+
+Cada carreira deverá possuir uma ficha estruturada contendo suas exigências comportamentais, técnicas, operacionais e contextuais.
+
+### Dimensão C — Compatibilidade e desenvolvimento
+
+O sistema deverá comparar o perfil DISC com as exigências comportamentais da carreira e apresentar:
+
+- Afinidade comportamental estimada.
+- Pontos de compatibilidade.
+- Pontos de atenção.
+- Competências a desenvolver.
+- Condições de trabalho potencialmente favoráveis.
+- Condições de trabalho que podem exigir adaptação.
+- Justificativa individualizada para a recomendação.
+
+Não utilizar a compatibilidade DISC como substituto de qualificação, experiência, formação, habilitação profissional ou avaliação de desempenho.
+
+---
+
+## 4. OS 16 PERFIS DISC
+
+O sistema deverá contemplar obrigatoriamente os seguintes perfis:
+
+### Grupo D — Dominância
+
+1. D — Executor.
+2. DI — Mobilizador.
+3. DS — Executor consistente.
+4. DC — Estrategista exigente.
+
+### Grupo I — Influência
+
+5. I — Comunicador.
+6. ID — Persuasor.
+7. IS — Conector.
+8. IC — Comunicador analítico.
+
+### Grupo S — Estabilidade
+
+9. S — Estabilizador.
+10. SD — Executor apoiador.
+11. SI — Facilitador.
+12. SC — Especialista cuidadoso.
+
+### Grupo C — Conformidade
+
+13. C — Analista.
+14. CD — Analista decisor.
+15. CI — Especialista comunicador.
+16. CS — Especialista metódico.
+
+Os nomes acima são rótulos funcionais de apresentação do sistema COMET. Não devem ser tratados como classificações universais ou diagnósticos psicológicos.
+
+O banco de carreiras deverá permitir recomendações para todos os 16 perfis, considerando os resultados reais e a intensidade dos fatores.
+
+Não limitar um perfil a uma única família profissional.
+
+---
+
+## 5. NÍVEIS DE CARREIRA
+
+Toda carreira deverá ser classificada em quatro níveis.
+
+### Nível 1 — Júnior
+
+Características de referência:
+
+- Aprendizagem e desenvolvimento de competências.
+- Execução de atividades orientadas.
+- Aplicação de procedimentos.
+- Necessidade de supervisão proporcional à complexidade.
+- Desenvolvimento da autonomia profissional.
+
+### Nível 2 — Pleno
+
+Características de referência:
+
+- Domínio das atividades da função.
+- Autonomia operacional.
+- Resolução de problemas recorrentes e intermediários.
+- Responsabilidade pela qualidade e pelos prazos.
+- Capacidade de executar entregas com menor supervisão.
+
+### Nível 3 — Sênior
+
+Características de referência:
+
+- Domínio técnico aprofundado.
+- Resolução de problemas complexos.
+- Decisões com maior impacto.
+- Capacidade de orientar outros profissionais.
+- Referência técnica e melhoria de processos.
+
+O nível Sênior não pressupõe obrigatoriamente gestão de pessoas.
+
+### Nível 4 — Liderança
+
+Características de referência:
+
+- Coordenação de pessoas e atividades.
+- Planejamento e acompanhamento de resultados.
+- Tomada de decisão.
+- Gestão de conflitos.
+- Delegação e desenvolvimento de profissionais.
+- Responsabilidade por recursos, processos e metas.
+
+Incluir cargos de liderança operacional, coordenação, gerência, direção, liderança técnica e gestão executiva, quando aplicáveis.
+
+Não pressupor que um profissional tecnicamente excelente será automaticamente um bom gestor.
+
+---
+
+## 6. BASE DE CARREIRAS
+
+Criar um catálogo amplo, expansível e organizado por famílias profissionais.
+
+O sistema deverá contemplar profissões operacionais, administrativas, técnicas, criativas, comerciais, acadêmicas, regulamentadas, especializadas e executivas.
+
+Não restringir o catálogo a profissões universitárias ou cargos de alta complexidade.
+
+### 6.1. Operações, serviços e atividades de execução
+
+Incluir, entre outras:
+
+- Auxiliar de produção.
+- Operador de produção.
+- Auxiliar de estoque.
+- Estoquista.
+- Auxiliar de logística.
+- Separador de pedidos.
+- Auxiliar de expedição.
+- Operador de máquinas.
+- Auxiliar de manutenção.
+- Técnico de manutenção.
+- Eletricista, conforme habilitação aplicável.
+- Mecânico.
+- Motorista profissional, conforme habilitação.
+- Assistente de serviços gerais.
+- Supervisor de operações.
+- Coordenador operacional.
+- Gerente de operações.
+
+### 6.2. Administração e suporte empresarial
+
+Incluir:
+
+- Auxiliar administrativo.
+- Assistente administrativo.
+- Recepcionista.
+- Assistente de escritório.
+- Assistente financeiro.
+- Assistente de compras.
+- Assistente de departamento pessoal.
+- Analista administrativo.
+- Analista financeiro.
+- Analista de planejamento.
+- Analista de processos.
+- Analista de controladoria.
+- Especialista em controles internos.
+- Auditor interno.
+- Coordenador administrativo.
+- Gerente administrativo.
+- Diretor administrativo-financeiro.
+
+### 6.3. Comercial, vendas e relacionamento
+
+Incluir:
+
+- Promotor de vendas.
+- Atendente comercial.
+- Vendedor interno.
+- Vendedor externo.
+- Consultor de vendas.
+- Representante comercial.
+- Executivo de contas.
+- Consultor de negócios.
+- Analista comercial.
+- Analista de inteligência comercial.
+- Especialista em negociação.
+- Gerente de contas.
+- Gerente comercial.
+- Gerente de desenvolvimento de negócios.
+- Diretor comercial.
+- Diretor de crescimento.
+
+### 6.4. Marketing, comunicação e criação
+
+Incluir:
+
+- Assistente de marketing.
+- Social media.
+- Criador de conteúdo.
+- Redator.
+- Designer gráfico.
+- Editor de vídeo.
+- Fotógrafo.
+- Produtor audiovisual.
+- Analista de marketing.
+- Analista de mídia paga.
+- Analista de pesquisa de mercado.
+- Especialista em marca.
+- Especialista em comunicação corporativa.
+- Consultor de marketing.
+- Gerente de marketing.
+- Diretor de marketing.
+
+### 6.5. Pessoas, educação e desenvolvimento humano
+
+Incluir:
+
+- Auxiliar de recursos humanos.
+- Assistente de RH.
+- Analista de recrutamento e seleção.
+- Recrutador.
+- Analista de treinamento e desenvolvimento.
+- Analista de departamento pessoal.
+- Analista de RH estratégico.
+- Consultor de desenvolvimento humano.
+- Instrutor.
+- Professor de educação infantil.
+- Professor de educação básica.
+- Professor de ensino técnico.
+- Professor universitário.
+- Palestrante profissional.
+- Psicólogo organizacional, conforme habilitação.
+- Especialista em aprendizagem corporativa.
+- Coordenador pedagógico.
+- Coordenador de RH.
+- Gerente de pessoas.
+- Diretor de recursos humanos.
+
+### 6.6. Tecnologia, programação e dados
+
+Incluir:
+
+- Auxiliar de informática.
+- Assistente de suporte técnico.
+- Técnico de informática.
+- Analista de suporte.
+- Desenvolvedor júnior.
+- Programador.
+- Desenvolvedor de software.
+- Desenvolvedor web.
+- Desenvolvedor mobile.
+- Analista de sistemas.
+- Analista de dados.
+- Engenheiro de software.
+- Engenheiro de dados.
+- Cientista de dados.
+- Analista de segurança da informação.
+- Especialista em cibersegurança.
+- Engenheiro de machine learning.
+- Arquiteto de software.
+- Arquiteto de soluções.
+- Especialista em automação.
+- Analista de qualidade de software.
+- Especialista em DevOps.
+- Líder técnico.
+- Coordenador de desenvolvimento.
+- Gerente de tecnologia.
+- Diretor de tecnologia.
+
+### 6.7. Engenharia, indústria e projetos
+
+Incluir:
+
+- Auxiliar técnico.
+- Desenhista técnico.
+- Cadista.
+- Técnico industrial.
+- Técnico em edificações.
+- Técnico em eletrotécnica.
+- Assistente de engenharia.
+- Engenheiro civil.
+- Engenheiro mecânico.
+- Engenheiro eletricista.
+- Engenheiro de produção.
+- Engenheiro químico.
+- Engenheiro ambiental.
+- Engenheiro de segurança do trabalho, conforme habilitação.
+- Analista de projetos.
+- Engenheiro de processos.
+- Engenheiro de qualidade.
+- Engenheiro de projetos.
+- Especialista em automação industrial.
+- Gerente de projetos.
+- Gerente industrial.
+- Diretor de engenharia.
+
+### 6.8. Direito, justiça e atividades jurídicas
+
+Incluir:
+
+- Auxiliar jurídico.
+- Assistente jurídico.
+- Assistente de escritório jurídico.
+- Analista de contratos.
+- Paralegal, quando aplicável ao contexto.
+- Advogado júnior.
+- Advogado trabalhista.
+- Advogado empresarial.
+- Advogado contratual.
+- Advogado de contencioso.
+- Advogado consultivo.
+- Especialista em compliance.
+- Especialista em proteção de dados.
+- Advogado sênior.
+- Coordenador jurídico.
+- Gerente jurídico.
+- Diretor jurídico.
+
+Diferenciar funções de suporte jurídico das atividades privativas da advocacia. Não recomendar o exercício de atividade regulamentada sem a qualificação legal necessária.
+
+### 6.9. Saúde e assistência
+
+Incluir:
+
+- Recepcionista de clínica.
+- Auxiliar administrativo hospitalar.
+- Assistente de atendimento em saúde.
+- Técnico de enfermagem, conforme habilitação.
+- Enfermeiro.
+- Médico.
+- Médico de família.
+- Médico clínico.
+- Médico cirurgião.
+- Médico especialista.
+- Fisioterapeuta.
+- Psicólogo.
+- Nutricionista.
+- Farmacêutico.
+- Biomédico.
+- Técnico de laboratório.
+- Analista de laboratório.
+- Gestor hospitalar.
+- Coordenador assistencial.
+- Gerente de clínica.
+- Diretor hospitalar.
+
+As recomendações devem respeitar formação, registro, habilitação e atribuições legais de cada profissão. O DISC não deverá indicar especialidades médicas ou clínicas como se comprovasse aptidão técnica.
+
+### 6.10. Finanças, contabilidade e auditoria
+
+Incluir:
+
+- Auxiliar contábil.
+- Assistente financeiro.
+- Assistente contábil.
+- Analista de contas a pagar e receber.
+- Analista de crédito.
+- Analista financeiro.
+- Contador.
+- Analista de custos.
+- Analista de controladoria.
+- Analista de investimentos.
+- Analista de riscos.
+- Auditor.
+- Consultor financeiro empresarial.
+- Especialista em compliance financeiro.
+- Gerente financeiro.
+- Controller.
+- Diretor financeiro.
+
+### 6.11. Ciências, pesquisa e conhecimento
+
+Incluir:
+
+- Auxiliar de laboratório.
+- Assistente de pesquisa.
+- Técnico de laboratório.
+- Analista de pesquisa.
+- Pesquisador.
+- Cientista.
+- Professor pesquisador.
+- Especialista em pesquisa e desenvolvimento.
+- Estatístico.
+- Economista.
+- Especialista em modelagem.
+- Coordenador de pesquisa.
+- Diretor de pesquisa e desenvolvimento.
+
+### 6.12. Arquitetura, design e planejamento
+
+Incluir:
+
+- Assistente de projetos.
+- Desenhista.
+- Designer de interiores.
+- Designer gráfico.
+- Arquiteto.
+- Urbanista.
+- Paisagista.
+- Projetista.
+- Especialista em experiência do usuário.
+- Designer de produto.
+- Arquiteto de soluções digitais.
+- Coordenador de projetos.
+- Diretor criativo.
+
+### 6.13. Empreendedorismo, consultoria e gestão
+
+Incluir:
+
+- Assistente de consultoria.
+- Analista de negócios.
+- Consultor júnior.
+- Consultor empresarial.
+- Consultor de processos.
+- Consultor de gestão.
+- Consultor de estratégia.
+- Consultor de transformação organizacional.
+- Consultor de implantação.
+- Consultor de liderança.
+- Gerente de projetos.
+- Gerente de unidade.
+- Gerente geral.
+- Diretor executivo.
+- CEO.
+- Sócio de consultoria.
+- Empreendedor.
+
+Não presumir que um perfil DISC isolado seja suficiente para recomendar empreendedorismo. Considerar também competências, experiência, tolerância ao risco, recursos e contexto.
+
+### 6.14. Atendimento, hospitalidade e experiência do cliente
+
+Incluir:
+
+- Atendente.
+- Recepcionista.
+- Garçom.
+- Auxiliar de hotelaria.
+- Agente de viagens.
+- Consultor de atendimento.
+- Analista de sucesso do cliente.
+- Especialista em experiência do cliente.
+- Supervisor de atendimento.
+- Coordenador de relacionamento.
+- Gerente de hotel.
+- Gerente de experiência do cliente.
+
+### 6.15. Segurança, conformidade e controle
+
+Incluir:
+
+- Assistente de segurança.
+- Inspetor de qualidade.
+- Técnico de segurança do trabalho.
+- Analista de compliance.
+- Analista de riscos.
+- Analista de controles internos.
+- Auditor.
+- Especialista em prevenção de perdas.
+- Especialista em investigação corporativa.
+- Coordenador de segurança.
+- Gerente de riscos e compliance.
+
+As atividades regulamentadas deverão respeitar a legislação aplicável.
+
+### 6.16. Outras famílias
+
+A arquitetura deverá permitir acrescentar novas famílias, profissões e especializações sem alterar o algoritmo central.
+
+Não limitar o banco às profissões explicitamente listadas neste prompt.
+
+---
+
+## 7. ESTRUTURA OBRIGATÓRIA DO BANCO DE CARREIRAS
+
+Cada carreira deverá possuir um registro individual com os seguintes campos:
+
+- ID único.
+- Nome da carreira.
+- Família profissional.
+- Descrição objetiva.
+- Principais atividades.
+- Objetivo da função.
+- Nível profissional.
+- Possíveis trajetórias de evolução.
+- Grau de autonomia.
+- Grau de interação social.
+- Intensidade de análise.
+- Intensidade de execução.
+- Necessidade de persuasão.
+- Necessidade de estabilidade e acompanhamento.
+- Necessidade de precisão e conformidade.
+- Grau de ambiguidade.
+- Pressão por resultados.
+- Frequência de decisões.
+- Responsabilidade por pessoas.
+- Responsabilidade por recursos.
+- Necessidade de inovação.
+- Necessidade de planejamento.
+- Necessidade de comunicação.
+- Necessidade de colaboração.
+- Necessidade de negociação.
+- Necessidade de controle de qualidade.
+- Necessidade de aprendizagem contínua.
+- Requisitos técnicos e educacionais.
+- Requisitos legais ou regulamentares, quando aplicáveis.
+- Ambientes profissionais compatíveis.
+- Contextos que podem exigir maior adaptação.
+- Fontes de referência utilizadas.
+- Data da última revisão.
+- Status de publicação.
+
+Os requisitos devem variar conforme a carreira e o nível. Não copiar a mesma matriz de exigências para todos os cargos da mesma profissão.
+
+---
+
+## 8. MATRIZ DE EXIGÊNCIAS COMPORTAMENTAIS
+
+Criar uma matriz que traduza cada carreira em exigências comportamentais, utilizando os fatores DISC como referência.
+
+### Dimensão D — Dominância
+
+Avaliar a necessidade de:
+
+- Tomar decisões.
+- Assumir responsabilidades.
+- Enfrentar desafios.
+- Agir com autonomia.
+- Resolver problemas.
+- Defender posições.
+- Negociar resultados.
+- Trabalhar com metas.
+- Conduzir mudanças.
+- Tomar decisões sob pressão.
+
+### Dimensão I — Influência
+
+Avaliar a necessidade de:
+
+- Comunicar-se.
+- Persuadir.
+- Negociar.
+- Apresentar ideias.
+- Construir relacionamentos.
+- Engajar pessoas.
+- Ensinar.
+- Facilitar reuniões.
+- Influenciar decisões.
+- Conduzir interações sociais.
+
+### Dimensão S — Estabilidade
+
+Avaliar a necessidade de:
+
+- Manter constância.
+- Acompanhar rotinas.
+- Trabalhar em equipe.
+- Prestar suporte.
+- Demonstrar paciência.
+- Sustentar processos.
+- Acompanhar pessoas.
+- Executar atividades recorrentes.
+- Preservar continuidade.
+- Trabalhar com previsibilidade.
+
+### Dimensão C — Conformidade
+
+Avaliar a necessidade de:
+
+- Analisar dados.
+- Trabalhar com precisão.
+- Seguir padrões.
+- Investigar problemas.
+- Documentar processos.
+- Controlar qualidade.
+- Avaliar riscos.
+- Cumprir procedimentos.
+- Resolver problemas técnicos.
+- Tomar decisões fundamentadas.
+
+Cada dimensão deverá receber um valor de exigência em escala padronizada de 0 a 100.
+
+Esses valores representam as exigências estimadas da função, não a importância ou superioridade de determinado fator DISC.
+
+Não assumir que todas as carreiras exigem níveis elevados dos quatro fatores. Algumas funções podem demandar especialização em dimensões específicas.
+
+---
+
+## 9. INTERAÇÃO ENTRE OS FATORES DISC
+
+A análise não poderá depender exclusivamente do fator predominante.
+
+O algoritmo deverá considerar:
+
+1. Intensidade relativa dos quatro fatores.
+2. Relação entre o primeiro e o segundo fator.
+3. Distância entre os fatores predominantes e os demais.
+4. Exigências comportamentais da função.
+5. Nível de autonomia.
+6. Natureza das atividades.
+7. Contexto profissional.
+8. Necessidades de adaptação.
+
+Exemplos de interpretação:
+
+- D elevado e C elevado: pode combinar assertividade e decisão com análise, critérios e exigência de qualidade.
+- D elevado e I elevado: pode combinar iniciativa, persuasão e busca de resultados.
+- S elevado e C elevado: pode combinar constância, organização, precisão e acompanhamento.
+- I elevado e S elevado: pode combinar comunicação, cooperação e relacionamento.
+- C elevado e I elevado: pode combinar análise, argumentação estruturada e transmissão de conhecimento.
+
+Esses exemplos são hipóteses de interpretação, não regras determinísticas.
+
+Não associar automaticamente:
+
+- D a cargos de liderança.
+- I a profissões comerciais.
+- S a funções simples ou exclusivamente operacionais.
+- C a profissões técnicas.
+- Perfis combinados a profissões específicas.
+
+Todos os perfis devem ter acesso a carreiras operacionais, técnicas, especializadas, acadêmicas e de liderança quando houver compatibilidade plausível com as exigências reais da função.
+
+---
+
+## 10. ALGORITMO DE COMPATIBILIDADE
+
+Desenvolver um algoritmo transparente, parametrizável, reproduzível e testável.
+
+### 10.1. Dados de entrada
+
+Utilizar:
+
+- Vetor DISC Atual do usuário.
+- Exigências comportamentais da carreira.
+- Nível profissional.
+- Contexto de trabalho.
+- Informações profissionais fornecidas pelo usuário, quando disponíveis.
+
+Não presumir que os fatores DISC estejam em uma escala específica. Identificar a escala real produzida pelo módulo existente e normalizar os valores antes de realizar comparações.
+
+### 10.2. Compatibilidade comportamental
+
+Criar uma função que compare o vetor DISC do usuário com o vetor de exigências da carreira.
+
+A fórmula deverá considerar a diferença entre o comportamento observado e a exigência da função, sem assumir que um fator mais alto seja sempre melhor.
+
+Utilizar a seguinte estrutura conceitual:
+
+1. Normalizar os fatores DISC.
+2. Normalizar as exigências comportamentais.
+3. Calcular a distância ponderada entre os vetores.
+4. Converter essa distância em uma medida de similaridade entre 0 e 100.
+5. Aplicar pesos configuráveis por dimensão, fundamentados nas exigências específicas da função.
+6. Registrar a versão do algoritmo e dos parâmetros usados.
+7. Apresentar a justificativa da recomendação.
+
+Uma implementação inicial poderá utilizar distância ponderada normalizada:
+
+Diferenca = soma ponderada das diferenças absolutas entre os fatores normalizados e suas exigências.
+
+Afinidade = 100 × (1 − Diferenca normalizada).
+
+A fórmula deverá ser calibrada para que as diferenças sejam comparáveis entre carreiras e níveis. Não apresentar essa pontuação como probabilidade de sucesso profissional.
+
+A escala de similaridade é um indicador interno do sistema, não um instrumento psicométrico validado.
+
+### 10.3. Limites obrigatórios
+
+- Não utilizar pesos arbitrários ocultos.
+- Não atribuir bônus automático ao fator predominante.
+- Não penalizar uma pessoa apenas por apresentar baixo valor em um fator.
+- Não utilizar o nome do perfil como substituto dos valores reais.
+- Não declarar uma profissão incompatível com base em uma única dimensão.
+- Não misturar afinidade comportamental com requisitos técnicos.
+- Não utilizar precisão decimal falsa.
+- Não apresentar percentuais como probabilidade de contratação ou sucesso.
+- Não criar resultados determinísticos sem dados suficientes.
+
+Se o sistema não tiver dados suficientes para justificar uma recomendação, deverá apresentar a limitação.
+
+### 10.4. Compatibilidade por dimensão
+
+Além do resultado geral, apresentar separadamente:
+
+- Afinidade com as atividades.
+- Afinidade com o ambiente.
+- Afinidade com as exigências comportamentais.
+- Exigências que demandam adaptação.
+- Competências técnicas ainda não verificadas.
+
+Essas dimensões não devem ser somadas em uma única pontuação sem regras explícitas.
+
+---
+
+## 11. REGRAS PARA OS QUATRO NÍVEIS
+
+A mesma profissão deverá possuir matrizes específicas para Júnior, Pleno, Sênior e Liderança.
+
+Exemplo: desenvolvimento de software.
+
+### Desenvolvedor Júnior
+
+Exigências possíveis:
+
+- Aprender tecnologias.
+- Seguir padrões.
+- Escrever código.
+- Resolver problemas delimitados.
+- Receber orientação.
+- Trabalhar com revisão de código.
+
+### Desenvolvedor Pleno
+
+Exigências possíveis:
+
+- Desenvolver funcionalidades com autonomia.
+- Investigar erros.
+- Participar de decisões técnicas.
+- Trabalhar com requisitos.
+- Garantir qualidade das entregas.
+
+### Desenvolvedor Sênior
+
+Exigências possíveis:
+
+- Resolver problemas complexos.
+- Projetar soluções.
+- Orientar outros desenvolvedores.
+- Avaliar riscos técnicos.
+- Influenciar decisões de arquitetura.
+
+### Liderança de desenvolvimento
+
+Exigências possíveis:
+
+- Priorizar demandas.
+- Gerir entregas.
+- Alinhar expectativas.
+- Desenvolver profissionais.
+- Resolver conflitos.
+- Comunicar riscos.
+- Coordenar decisões técnicas.
+
+O algoritmo deverá calcular separadamente a afinidade comportamental para cada nível.
+
+Não presumir que um bom encaixe no nível Júnior significa bom encaixe na liderança.
+
+---
+
+## 12. QUANTIDADE MÍNIMA DE RECOMENDAÇÕES
+
+O sistema deverá apresentar pelo menos 10 recomendações de carreira para cada um dos 16 perfis, distribuídas entre os quatro níveis profissionais.
+
+Isso representa pelo menos 160 combinações de perfil, carreira e nível no catálogo inicial.
+
+Entretanto, não cadastrar recomendações fixas para cada perfil apenas para atingir a quantidade mínima.
+
+O sistema deverá gerar as recomendações a partir da matriz de exigências das carreiras.
+
+Se houver menos de 10 resultados suficientemente sustentados para determinado contexto, ampliar a pesquisa no catálogo ou informar a limitação. Não inventar compatibilidade para preencher a lista.
+
+As recomendações deverão incluir diversidade de:
+
+- Complexidade.
+- Formação exigida.
+- Setores.
+- Atividades operacionais.
+- Atividades técnicas.
+- Atividades relacionais.
+- Atividades criativas.
+- Especializações.
+- Funções de liderança.
+
+Não apresentar exclusivamente profissões de nível superior.
+
+Não confundir nível profissional com escolaridade. Uma carreira operacional pode ser exercida em diferentes níveis de experiência, assim como uma profissão de formação superior pode ter níveis distintos de autonomia e responsabilidade.
+
+---
+
+## 13. ESTRUTURA DO RELATÓRIO INDIVIDUAL
+
+Criar um relatório visual, organizado, responsivo e de leitura simples.
+
+### Aba 1 — Visão geral
+
+Apresentar:
+
+- Perfil DISC Atual.
+- Fatores e respectivas intensidades.
+- Síntese comportamental.
+- Principais preferências de trabalho.
+- Tendências de atuação.
+- Contextos potencialmente favoráveis.
+- Principais pontos de atenção.
+
+### Aba 2 — Carreiras recomendadas
+
+Apresentar as carreiras com maior afinidade estimada.
+
+Cada card deverá conter:
+
+- Nome da carreira.
+- Família profissional.
+- Nível.
+- Indicador de afinidade.
+- Motivo da recomendação.
+- Principais atividades.
+- Exigências comportamentais.
+- Pontos de compatibilidade.
+- Pontos de atenção.
+- Botão ou ação para visualizar detalhes.
+
+Permitir filtros por família, nível e tipo de atividade.
+
+### Aba 3 — Explorar carreiras
+
+Disponibilizar o catálogo completo de profissões.
+
+Permitir que o usuário:
+
+- Pesquise pelo nome.
+- Filtre por área.
+- Compare carreiras.
+- Consulte os níveis.
+- Visualize as exigências da função.
+- Entenda como seu perfil se relaciona com a carreira.
+- Consulte os requisitos técnicos e legais.
+
+### Aba 4 — Comparação de carreiras
+
+Permitir comparar pelo menos três carreiras simultaneamente.
+
+Exibir:
+
+- Afinidade comportamental.
+- Exigências por fator

@@ -1,0 +1,658 @@
+import React, { useState } from 'react';
+import { AuthUser, Company, CompletedTestRecord } from '../../types/auth';
+import {
+  deleteCompletedTest,
+  generateCompanyInviteLink,
+  getStoredCompanies,
+  getStoredTests,
+  saveCompany,
+  saveCompletedTest,
+} from '../auth/authStore';
+import { AVAILABLE_TESTS } from '../tests/registry';
+import { FONT, NAVY, SANS, T } from '../../data/discData';
+import { DiscStyle } from '../../types/disc';
+import { TeamMatrixView } from '../../components/team/TeamMatrixView';
+import {
+  ShieldCheck,
+  Building2,
+  Users,
+  FileCheck2,
+  ExternalLink,
+  Search,
+  Plus,
+  Layers,
+  Copy,
+  CheckCheck,
+  CheckCircle2,
+  Clock,
+  Sparkles,
+} from 'lucide-react';
+
+interface AdminDashboardProps {
+  currentUser: AuthUser;
+  onViewReport: (record: CompletedTestRecord) => void;
+  onStartTest: (companyId?: string) => void;
+}
+
+export const AdminDashboard: React.FC<AdminDashboardProps> = ({
+  currentUser,
+  onViewReport,
+  onStartTest,
+}) => {
+  const [activeTab, setActiveTab] = useState<'matrix' | 'tests' | 'companies' | 'testModules'>('matrix');
+  const [matrixCompanyId, setMatrixCompanyId] = useState<string>('empresa_nexus');
+  const [searchTerm, setSearchTerm] = useState('');
+  const [selectedCompanyFilter, setSelectedCompanyFilter] = useState('all');
+  const [copiedCompanyId, setCopiedCompanyId] = useState<string | null>(null);
+
+  // New company form modal state
+  const [showNewCompanyModal, setShowNewCompanyModal] = useState(false);
+  const [newCompanyName, setNewCompanyName] = useState('');
+  const [newCompanyCnpj, setNewCompanyCnpj] = useState('');
+  const [newCompanyCode, setNewCompanyCode] = useState('');
+
+  const [companies, setCompanies] = useState<Company[]>(getStoredCompanies());
+  const [tests, setTests] = useState<CompletedTestRecord[]>(getStoredTests());
+
+  if (!currentUser) return null;
+
+  const handleCreateCompany = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newCompanyName.trim()) return;
+
+    const id = `empresa_${Date.now()}`;
+    const code = (newCompanyCode || newCompanyName.slice(0, 4).toUpperCase() + '-2026').trim();
+    const newComp: Company = {
+      id,
+      name: newCompanyName.trim(),
+      cnpj: newCompanyCnpj.trim() || undefined,
+      accessCode: code,
+      departmentList: ['Geral', 'Operações', 'Comercial'],
+      createdAt: new Date().toISOString(),
+    };
+
+    const updated = saveCompany(newComp);
+    setCompanies(updated);
+    setNewCompanyName('');
+    setNewCompanyCnpj('');
+    setNewCompanyCode('');
+    setShowNewCompanyModal(false);
+  };
+
+  const handleCopyLink = async (companyId: string) => {
+    const link = generateCompanyInviteLink(companyId, 'disc');
+    try {
+      await navigator.clipboard.writeText(link);
+      setCopiedCompanyId(companyId);
+      setTimeout(() => setCopiedCompanyId(null), 2500);
+    } catch {
+      // fallback
+    }
+  };
+
+  const handleAddMember = (newMember: CompletedTestRecord) => {
+    const targetComp = companies.find((c) => c.id === matrixCompanyId);
+    const withCompany: CompletedTestRecord = {
+      ...newMember,
+      companyId: targetComp?.id,
+      companyName: targetComp?.name,
+    };
+    const updated = saveCompletedTest(withCompany);
+    setTests(updated);
+  };
+
+  const handleDeleteMember = (memberId: string) => {
+    const updated = deleteCompletedTest(memberId);
+    setTests(updated);
+  };
+
+  const filteredTests = tests.filter((t) => {
+    const matchesSearch =
+      t.participantName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (t.companyName && t.companyName.toLowerCase().includes(searchTerm.toLowerCase()));
+    const matchesCompany =
+      selectedCompanyFilter === 'all' ||
+      (selectedCompanyFilter === 'pessoal' && !t.companyId) ||
+      t.companyId === selectedCompanyFilter;
+    return matchesSearch && matchesCompany;
+  });
+
+  // Selected company members for the TeamMatrixView
+  const matrixMembers =
+    matrixCompanyId === 'all'
+      ? tests
+      : tests.filter((t) => t.companyId === matrixCompanyId);
+
+  const selectedMatrixCompanyName =
+    matrixCompanyId === 'all'
+      ? 'Todas as Empresas (Consolidado)'
+      : companies.find((c) => c.id === matrixCompanyId)?.name || 'Empresa';
+
+  return (
+    <div style={{ fontFamily: SANS }} className="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8 space-y-8">
+      {/* Top Banner Admin */}
+      <div className="bg-slate-900 rounded-3xl p-6 sm:p-8 text-white shadow-xl flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+        <div className="flex items-center gap-4">
+          <div className="bg-slate-950 p-2.5 rounded-2xl border border-slate-800 flex items-center justify-center shrink-0 shadow-md">
+            <img src="/logo.png" alt="Assessment COMET" className="h-9 sm:h-10 w-auto object-contain" />
+          </div>
+          <div>
+            <div className="text-[11px] font-bold uppercase tracking-wider text-rose-400">
+              Painel de Controle Master
+            </div>
+            <h1 style={{ fontFamily: FONT }} className="text-2xl sm:text-3xl font-bold">
+              Administração Global do Sistema
+            </h1>
+            <p className="text-xs text-slate-400 mt-0.5">
+              Acesso irrestrito a todas as empresas, Matriz de Equipe, sinergia de duplas, diagnósticos de liderança e testes.
+            </p>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-3 flex-wrap">
+          <button
+            onClick={() => onStartTest()}
+            className="px-4 py-2.5 rounded-xl text-xs font-bold bg-white text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer shadow-xs"
+          >
+            Realizar Teste Master
+          </button>
+        </div>
+      </div>
+
+      {/* Global KPIs */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 rounded-2xl p-5 shadow-2xs border border-slate-200/80 dark:border-slate-800">
+          <div className="flex items-center justify-between text-slate-400 dark:text-slate-500 mb-2">
+            <span className="text-[11px] font-bold uppercase tracking-wider">Total de Testes</span>
+            <FileCheck2 className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+          </div>
+          <div style={{ fontFamily: FONT }} className="text-3xl font-extrabold text-slate-900 dark:text-white">
+            {tests.length}
+          </div>
+          <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Concluídos em todo o sistema</div>
+        </div>
+
+        <div className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 rounded-2xl p-5 shadow-2xs border border-slate-200/80 dark:border-slate-800">
+          <div className="flex items-center justify-between text-slate-400 dark:text-slate-500 mb-2">
+            <span className="text-[11px] font-bold uppercase tracking-wider">Empresas Ativas</span>
+            <Building2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+          </div>
+          <div style={{ fontFamily: FONT }} className="text-3xl font-extrabold text-slate-900 dark:text-white">
+            {companies.length}
+          </div>
+          <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Com links de acesso gerados</div>
+        </div>
+
+        <div className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 rounded-2xl p-5 shadow-2xs border border-slate-200/80 dark:border-slate-800">
+          <div className="flex items-center justify-between text-slate-400 dark:text-slate-500 mb-2">
+            <span className="text-[11px] font-bold uppercase tracking-wider">Catálogo de Testes</span>
+            <Layers className="w-4 h-4 text-amber-600 dark:text-amber-400" />
+          </div>
+          <div style={{ fontFamily: FONT }} className="text-3xl font-extrabold text-slate-900 dark:text-white">
+            {AVAILABLE_TESTS.length}
+          </div>
+          <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">1 Ativo (DISC) · 4 em expansão</div>
+        </div>
+
+        <div className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 rounded-2xl p-5 shadow-2xs border border-slate-200/80 dark:border-slate-800">
+          <div className="flex items-center justify-between text-slate-400 dark:text-slate-500 mb-2">
+            <span className="text-[11px] font-bold uppercase tracking-wider">Participantes</span>
+            <Users className="w-4 h-4 text-rose-600 dark:text-rose-400" />
+          </div>
+          <div style={{ fontFamily: FONT }} className="text-3xl font-extrabold text-slate-900 dark:text-white">
+            {new Set(tests.map((t) => t.participantName)).size}
+          </div>
+          <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Pessoas únicas avaliadas</div>
+        </div>
+      </div>
+
+      {/* Tabs de Navegação */}
+      <div className="flex border-b border-slate-200 gap-6 flex-wrap">
+        <button
+          onClick={() => setActiveTab('matrix')}
+          className={`pb-3 text-xs sm:text-sm font-bold border-b-2 transition-all cursor-pointer flex items-center gap-2 ${
+            activeTab === 'matrix'
+              ? 'border-indigo-900 text-indigo-950'
+              : 'border-transparent text-slate-400 hover:text-slate-700'
+          }`}
+        >
+          <Sparkles className="w-4 h-4 text-amber-500" />
+          <span>Matriz DISC de Equipe & Sinergia</span>
+        </button>
+
+        <button
+          onClick={() => setActiveTab('tests')}
+          className={`pb-3 text-xs sm:text-sm font-bold border-b-2 transition-all cursor-pointer flex items-center gap-2 ${
+            activeTab === 'tests'
+              ? 'border-slate-900 text-slate-900'
+              : 'border-transparent text-slate-400 hover:text-slate-700'
+          }`}
+        >
+          <span>Todos os Testes Realizados</span>
+          <span className="text-[10px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 font-bold">
+            {tests.length}
+          </span>
+        </button>
+
+        <button
+          onClick={() => setActiveTab('companies')}
+          className={`pb-3 text-xs sm:text-sm font-bold border-b-2 transition-all cursor-pointer flex items-center gap-2 ${
+            activeTab === 'companies'
+              ? 'border-slate-900 text-slate-900'
+              : 'border-transparent text-slate-400 hover:text-slate-700'
+          }`}
+        >
+          <span>Gestão de Empresas</span>
+          <span className="text-[10px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 font-bold">
+            {companies.length}
+          </span>
+        </button>
+
+        <button
+          onClick={() => setActiveTab('testModules')}
+          className={`pb-3 text-xs sm:text-sm font-bold border-b-2 transition-all cursor-pointer flex items-center gap-2 ${
+            activeTab === 'testModules'
+              ? 'border-slate-900 text-slate-900'
+              : 'border-transparent text-slate-400 hover:text-slate-700'
+          }`}
+        >
+          <span>Módulos de Testes</span>
+          <span className="text-[10px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 font-bold">
+            {AVAILABLE_TESTS.length}
+          </span>
+        </button>
+      </div>
+
+      {/* ── TAB 1: MATRIZ DE EQUIPE COM SELETOR DE EMPRESA ── */}
+      {activeTab === 'matrix' && (
+        <div className="space-y-6">
+          {/* Seletor de Empresa para a Matriz */}
+          <div className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-2xs flex items-center justify-between flex-wrap gap-4">
+            <div className="flex items-center gap-3">
+              <Building2 className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
+              <div>
+                <div className="text-xs font-bold text-slate-800 dark:text-slate-200">Visualizar Matriz da Empresa:</div>
+                <div className="text-[11px] text-slate-500 dark:text-slate-400">Selecione para auditar o mapeamento cartesiano e sinergia de qualquer equipe</div>
+              </div>
+            </div>
+
+            <select
+              value={matrixCompanyId}
+              onChange={(e) => setMatrixCompanyId(e.target.value)}
+              className="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold text-slate-900 dark:text-white focus:ring-2 focus:ring-slate-900 dark:focus:ring-slate-100"
+            >
+              <option value="all">Todas as Empresas (Visão Global)</option>
+              {companies.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name} ({tests.filter((t) => t.companyId === c.id).length} membros)
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <TeamMatrixView
+            members={matrixMembers}
+            companyName={selectedMatrixCompanyName}
+            onViewReport={onViewReport}
+            onAddMember={handleAddMember}
+            onDeleteMember={handleDeleteMember}
+          />
+        </div>
+      )}
+
+      {/* ── TAB 2: TODOS OS TESTES ── */}
+      {activeTab === 'tests' && (
+        <div className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 rounded-3xl shadow-sm border border-slate-200/80 dark:border-slate-800 overflow-hidden">
+          <div className="p-6 border-b border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+            <div>
+              <h3 style={{ fontFamily: FONT, color: NAVY }} className="text-xl font-bold text-slate-900 dark:text-white">
+                Histórico Geral de Avaliações
+              </h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                Controle global de todas as pessoas que concluíram avaliações no sistema
+              </p>
+            </div>
+
+            <div className="flex items-center gap-3 w-full sm:w-auto flex-wrap">
+              <div className="relative flex-1 sm:w-60">
+                <Search className="w-4 h-4 text-slate-400 dark:text-slate-500 absolute left-3 top-2.5" />
+                <input
+                  type="text"
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  placeholder="Buscar por participante..."
+                  className="w-full pl-9 pr-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-xs focus:outline-hidden focus:ring-2 focus:ring-slate-900 dark:focus:ring-slate-100"
+                />
+              </div>
+
+              <select
+                value={selectedCompanyFilter}
+                onChange={(e) => setSelectedCompanyFilter(e.target.value)}
+                className="py-1.5 px-3 rounded-xl border border-slate-200 dark:border-slate-700 text-xs bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 focus:outline-hidden"
+              >
+                <option value="all">Todas as Empresas / Pessoal</option>
+                <option value="pessoal">Somente Pessoal (Sem Empresa)</option>
+                {companies.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead className="bg-slate-50 dark:bg-slate-800/80 border-b border-slate-100 dark:border-slate-800 text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider text-[10px]">
+                <tr>
+                  <th className="py-3.5 px-6">Participante</th>
+                  <th className="py-3.5 px-6">Origem / Empresa</th>
+                  <th className="py-3.5 px-6">Teste</th>
+                  <th className="py-3.5 px-6">Perfil Primário</th>
+                  <th className="py-3.5 px-6">Pontuações DISC</th>
+                  <th className="py-3.5 px-6">Concluído em</th>
+                  <th className="py-3.5 px-6 text-right">Relatório</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                {filteredTests.map((rec) => (
+                  <tr key={rec.id} className="hover:bg-slate-50/80 dark:hover:bg-slate-800/50 transition-colors">
+                    <td className="py-4 px-6">
+                      <div className="font-bold text-slate-900 dark:text-white text-sm">{rec.participantName}</div>
+                      <div className="text-slate-400 dark:text-slate-400 text-[11px]">{rec.participantEmail || 'Individual'}</div>
+                    </td>
+                    <td className="py-4 px-6">
+                      {rec.companyName ? (
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-50 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-900">
+                          <Building2 className="w-3 h-3" />
+                          <span>{rec.companyName}</span>
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+                          <Users className="w-3 h-3" />
+                          <span>Autoconhecimento (Pessoal)</span>
+                        </span>
+                      )}
+                    </td>
+                    <td className="py-4 px-6 text-slate-700 dark:text-slate-300 font-semibold">
+                      {rec.testTitle || 'DISC'}
+                    </td>
+                    <td className="py-4 px-6">
+                      <span
+                        style={{
+                          background: `${T[rec.primaryStyle].hex}18`,
+                          color: T[rec.primaryStyle].hex,
+                          borderColor: `${T[rec.primaryStyle].hex}40`,
+                        }}
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold border"
+                      >
+                        <span>{rec.primaryStyle}</span>
+                        <span>·</span>
+                        <span>{T[rec.primaryStyle].label}</span>
+                      </span>
+                    </td>
+                    <td className="py-4 px-6 font-mono font-bold text-[11px]">
+                      <span style={{ color: T.D.hex }}>D:{rec.scores.D}%</span>{' '}
+                      <span style={{ color: T.I.hex }}>I:{rec.scores.I}%</span>{' '}
+                      <span style={{ color: T.S.hex }}>S:{rec.scores.S}%</span>{' '}
+                      <span style={{ color: T.C.hex }}>C:{rec.scores.C}%</span>
+                    </td>
+                    <td className="py-4 px-6 text-slate-500 dark:text-slate-400">
+                      {new Date(rec.completedAt).toLocaleDateString('pt-BR')} às{' '}
+                      {new Date(rec.completedAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
+                    </td>
+                    <td className="py-4 px-6 text-right">
+                      <button
+                        onClick={() => onViewReport(rec)}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 dark:bg-slate-800 hover:bg-slate-800 dark:hover:bg-slate-700 text-white font-bold text-xs transition-colors cursor-pointer shadow-2xs"
+                      >
+                        <span>Ver Relatório</span>
+                        <ExternalLink className="w-3 h-3" />
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {/* ── TAB 3: GESTÃO DE EMPRESAS ── */}
+      {activeTab === 'companies' && (
+        <div className="space-y-6">
+          <div className="flex justify-between items-center flex-wrap gap-4">
+            <div>
+              <h3 style={{ fontFamily: FONT, color: NAVY }} className="text-xl font-bold text-slate-900 dark:text-white">
+                Empresas Cadastradas & Links Gerados
+              </h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                Gerencie as organizações parceiras e seus respectivos links de aplicação de testes
+              </p>
+            </div>
+            <button
+              onClick={() => setShowNewCompanyModal(true)}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-slate-800 hover:bg-slate-800 dark:hover:bg-slate-700 text-white font-bold text-xs transition-colors cursor-pointer shadow-xs"
+            >
+              <Plus className="w-4 h-4" />
+              <span>Cadastrar Nova Empresa</span>
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {companies.map((comp) => {
+              const compTests = tests.filter((t) => t.companyId === comp.id);
+              const inviteLink = generateCompanyInviteLink(comp.id, 'disc');
+              const isCopied = copiedCompanyId === comp.id;
+
+              return (
+                <div
+                  key={comp.id}
+                  className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 rounded-3xl p-6 shadow-sm border border-slate-200/80 dark:border-slate-800 flex flex-col justify-between"
+                >
+                  <div>
+                    <div className="flex items-center justify-between mb-3">
+                      <div className="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 flex items-center justify-center font-bold">
+                        <Building2 className="w-5 h-5" />
+                      </div>
+                      <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                        Código: {comp.accessCode}
+                      </span>
+                    </div>
+
+                    <h4 style={{ fontFamily: FONT, color: NAVY }} className="text-lg font-bold text-slate-900 dark:text-white">
+                      {comp.name}
+                    </h4>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                      {comp.cnpj ? `CNPJ: ${comp.cnpj}` : 'Empresa Ativa'}
+                    </p>
+
+                    <div className="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                      <span className="text-xs text-slate-500 dark:text-slate-400">Colaboradores Avaliados:</span>
+                      <span className="text-sm font-black text-slate-900 dark:text-white">{compTests.length}</span>
+                    </div>
+                  </div>
+
+                  <div className="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800">
+                    <button
+                      onClick={() => handleCopyLink(comp.id)}
+                      className={`w-full py-2.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer ${
+                        isCopied
+                          ? 'bg-emerald-600 text-white'
+                          : 'bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200'
+                      }`}
+                    >
+                      {isCopied ? (
+                        <>
+                          <CheckCheck className="w-3.5 h-3.5" />
+                          <span>Link Copiado!</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="w-3.5 h-3.5 text-slate-600 dark:text-slate-400" />
+                          <span>Copiar Link de Coleta</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* ── TAB 4: MÓDULOS DE TESTES DO SISTEMA ── */}
+      {activeTab === 'testModules' && (
+        <div className="space-y-6">
+          <div>
+            <h3 style={{ fontFamily: FONT, color: NAVY }} className="text-xl font-bold text-slate-900 dark:text-white">
+              Catálogo Modular de Avaliações
+            </h3>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              Cada teste opera como um módulo independente com estrutura de pontuação própria, pronto para unificação de relatórios.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {AVAILABLE_TESTS.map((test) => {
+              const isActive = test.status === 'active';
+              return (
+                <div
+                  key={test.id}
+                  className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 rounded-3xl p-6 shadow-sm border border-slate-200/80 dark:border-slate-800 flex flex-col justify-between"
+                >
+                  <div>
+                    <div className="flex items-center justify-between mb-3">
+                      <span
+                        style={{
+                          background: `${test.badgeColor}18`,
+                          color: test.badgeColor,
+                        }}
+                        className="text-[11px] font-bold px-2.5 py-1 rounded-md"
+                      >
+                        {test.category}
+                      </span>
+                      {isActive ? (
+                        <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950 px-2.5 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-900">
+                          <CheckCircle2 className="w-3 h-3" />
+                          <span>Ativo</span>
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950 px-2.5 py-0.5 rounded-full border border-amber-200 dark:border-amber-900">
+                          <Clock className="w-3 h-3" />
+                          <span>Módulo em Breve</span>
+                        </span>
+                      )}
+                    </div>
+
+                    <h4 style={{ fontFamily: FONT, color: NAVY }} className="text-lg font-bold text-slate-900 dark:text-white">
+                      {test.name}
+                    </h4>
+                    <p className="text-xs text-slate-600 dark:text-slate-300 mt-2 leading-relaxed">
+                      {test.description}
+                    </p>
+
+                    <div className="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+                      <span>{test.questionCount} Questões</span>
+                      <span>~{test.estimatedMinutes} minutos</span>
+                    </div>
+                  </div>
+
+                  <div className="mt-6 pt-4 border-t border-slate-100 dark:border-slate-800">
+                    {isActive ? (
+                      <button
+                        onClick={() => onStartTest()}
+                        className="w-full py-2.5 px-3 rounded-xl bg-slate-900 dark:bg-slate-800 hover:bg-slate-800 dark:hover:bg-slate-700 text-white font-bold text-xs transition-colors cursor-pointer flex items-center justify-center gap-1.5"
+                      >
+                        <span>Executar Teste DISC</span>
+                        <ExternalLink className="w-3.5 h-3.5" />
+                      </button>
+                    ) : (
+                      <div className="text-center py-2 text-xs font-semibold text-slate-400 dark:text-slate-500 bg-slate-50 dark:bg-slate-800/60 rounded-xl border border-dashed border-slate-200 dark:border-slate-700">
+                        Estrutura Modular Pronta
+                      </div>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* Modal para Cadastrar Nova Empresa */}
+      {showNewCompanyModal && (
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 z-50">
+          <div className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl border border-slate-200 dark:border-slate-800">
+            <h3 style={{ fontFamily: FONT, color: NAVY }} className="text-2xl font-bold mb-2 text-slate-900 dark:text-white">
+              Cadastrar Nova Empresa
+            </h3>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mb-6">
+              Crie o registro corporativo para gerar o link exclusivo de envio aos funcionários.
+            </p>
+
+            <form onSubmit={handleCreateCompany} className="space-y-4">
+              <div>
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">
+                  Nome da Empresa / Razão Social:
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={newCompanyName}
+                  onChange={(e) => setNewCompanyName(e.target.value)}
+                  placeholder="Ex.: InovaCorp Tecnologia"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-xs focus:ring-2 focus:ring-slate-900 dark:focus:ring-slate-100"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">
+                  CNPJ (Opcional):
+                </label>
+                <input
+                  type="text"
+                  value={newCompanyCnpj}
+                  onChange={(e) => setNewCompanyCnpj(e.target.value)}
+                  placeholder="00.000.000/0001-00"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-xs focus:ring-2 focus:ring-slate-900 dark:focus:ring-slate-100"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">
+                  Código de Acesso do Link:
+                </label>
+                <input
+                  type="text"
+                  value={newCompanyCode}
+                  onChange={(e) => setNewCompanyCode(e.target.value)}
+                  placeholder="Ex.: INOVA-2026"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-xs focus:ring-2 focus:ring-slate-900 dark:focus:ring-slate-100"
+                />
+              </div>
+
+              <div className="flex gap-2.5 pt-4">
+                <button
+                  type="button"
+                  onClick={() => setShowNewCompanyModal(false)}
+                  className="flex-1 py-2.5 px-4 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-xs font-bold hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="submit"
+                  style={{ background: NAVY }}
+                  className="flex-1 py-2.5 px-4 rounded-xl text-white text-xs font-bold hover:opacity-95 shadow-md cursor-pointer"
+                >
+                  Salvar Empresa
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};

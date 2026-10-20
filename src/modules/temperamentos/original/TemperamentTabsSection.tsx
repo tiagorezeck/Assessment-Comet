@@ -1,0 +1,597 @@
+import React, { useState } from 'react';
+import {
+  Zap,
+  Briefcase,
+  Heart,
+  Dna,
+  MessageSquare,
+  Sparkles,
+  Check,
+  AlertTriangle,
+  Send,
+  Loader2,
+  Users,
+  Lightbulb,
+} from 'lucide-react';
+import {
+  TemperamentKey,
+  TEMPERAMENTS_BASE,
+  BlendProfile,
+  getCompatibility,
+} from './temperamentProfilesData';
+
+interface TemperamentTabsSectionProps {
+  primary: TemperamentKey;
+  secondary: TemperamentKey;
+  blend: BlendProfile;
+  clienteNome: string;
+}
+
+export const TemperamentTabsSection: React.FC<TemperamentTabsSectionProps> = ({
+  primary,
+  secondary,
+  blend,
+  clienteNome,
+}) => {
+  const [activeTab, setActiveTab] = useState<
+    'visao_geral' | 'forcas' | 'compatibilidade' | 'carreira' | 'relacionamentos' | 'gemini' | 'mentor'
+  >('visao_geral');
+
+  // Seleção de temperamento secundário no Guia de Compatibilidades (default: o segundo temperamento do usuário)
+  const [selectedPartnerTemp, setSelectedPartnerTemp] = useState<TemperamentKey>(
+    secondary !== primary ? secondary : 'colerico'
+  );
+
+  const pInfo = TEMPERAMENTS_BASE[primary] || TEMPERAMENTS_BASE.sanguineo;
+  const sInfo = TEMPERAMENTS_BASE[secondary] || TEMPERAMENTS_BASE.colerico;
+
+  const currentCompat = getCompatibility(primary, selectedPartnerTemp);
+  const partnerInfo = TEMPERAMENTS_BASE[selectedPartnerTemp];
+
+  // Estado para o Chat do Mentor AI (Imagem 5)
+  const [messages, setMessages] = useState<Array<{ sender: 'ai' | 'user'; text: string }>>([
+    {
+      sender: 'ai',
+      text: `Olá, ${clienteNome}! Sou seu **Mentor de Temperamentos AI** ✨. Vi que seu temperamento primário é **${pInfo.name}** e o secundário é **${sInfo.name}** (${blend.title} — "${blend.subtitle}").\n\nComo posso ajudar você hoje? Pode me perguntar sobre como lidar com conflitos no trabalho, melhorar relacionamentos afetivos ou superar fraquezas específicas.`,
+    },
+  ]);
+  const [chatInput, setChatInput] = useState('');
+  const [isTyping, setIsTyping] = useState(false);
+
+  const handleSendMessage = (textToSend?: string) => {
+    const text = (textToSend || chatInput).trim();
+    if (!text) return;
+
+    setMessages((prev) => [...prev, { sender: 'user', text }]);
+    setChatInput('');
+    setIsTyping(true);
+
+    setTimeout(() => {
+      let reply = '';
+      const lower = text.toLowerCase();
+      if (lower.includes('estresse') || lower.includes('trabalho') || lower.includes('pressão')) {
+        reply = `Para o perfil **${blend.title}**, o estresse costuma surgir quando há lentidão excessiva de processos ou perda de autonomia. Sua válvula de escape é criar pequenas metas de entrega rápida e praticar uma pausa de 10 minutos para respiração consciente antes de responder a e-mails críticos.`;
+      } else if (
+        lower.includes('amor') ||
+        lower.includes('casal') ||
+        lower.includes('relacionamento') ||
+        lower.includes('compatibilidade')
+      ) {
+        reply = `Na convivência a dois, seu lado **${pInfo.name}** valoriza muito a conexão calorosa, enquanto seu lado **${sInfo.name}** cobra atitude e resolutividade. O segredo é praticar a escuta ativa sem tentar resolver o problema do parceiro de forma precipitada.`;
+      } else if (lower.includes('procrastina') || lower.includes('foco') || lower.includes('rotina')) {
+        reply = `A combinação **${blend.title}** tende a ter excelentes inícios e sofrer na sustentação da rotina diária. A melhor técnica é a regra dos "20 minutos sem distração": elimine abas secundárias, silencie notificações e feche um ciclo completo antes de mudar de tarefa.`;
+      } else {
+        reply = `Excelente reflexão! Considerando seu perfil **${blend.title}**, sua maior alavanca é equilibrar o carisma nato com disciplina de execução. Concentre-se em identificar qual é o próximo passo prático que destravará esse desafio hoje mesmo.`;
+      }
+
+      setMessages((prev) => [...prev, { sender: 'ai', text: reply }]);
+      setIsTyping(false);
+    }, 700);
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* ── BARRA DE NAVEGAÇÃO DAS ABAS (COM GUIA DE COMPATIBILIDADES AO LADO DE VISÃO GERAL E FORÇAS) ── */}
+      <div className="border-b border-slate-200 dark:border-slate-800 flex items-center gap-1 sm:gap-2 overflow-x-auto no-scrollbar">
+        {[
+          { id: 'visao_geral', label: 'Visão Geral', icon: <Zap className="w-4 h-4 text-cyan-500" /> },
+          { id: 'forcas', label: 'Forças & Desafios', icon: <Sparkles className="w-4 h-4 text-emerald-500" /> },
+          {
+            id: 'compatibilidade',
+            label: 'Guia de Compatibilidades',
+            icon: <Users className="w-4 h-4 text-amber-500 dark:text-amber-400" />,
+          },
+          { id: 'carreira', label: 'Carreira & Liderança', icon: <Briefcase className="w-4 h-4 text-blue-500" /> },
+          { id: 'relacionamentos', label: 'Relacionamentos', icon: <Heart className="w-4 h-4 text-rose-500" /> },
+          { id: 'mentor', label: 'Análise & Mentor IA', icon: <MessageSquare className="w-4 h-4 text-purple-400" /> },
+        ].map((tab) => {
+          const isActive = activeTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              onClick={() => setActiveTab(tab.id as any)}
+              className={`px-4 sm:px-5 py-3.5 text-xs sm:text-sm font-bold flex items-center gap-2 whitespace-nowrap transition-all border-b-2 cursor-pointer ${
+                isActive
+                  ? 'border-amber-500 text-amber-600 dark:text-amber-400 bg-amber-500/10'
+                  : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:border-slate-300 dark:hover:border-slate-700'
+              }`}
+            >
+              {tab.icon}
+              <span>{tab.label}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* ── CONTEÚDO DA ABA 1: VISÃO GERAL ── */}
+      {activeTab === 'visao_geral' && (
+        <div className="space-y-6 animate-in fade-in duration-200">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+            {/* Card: Essência & Dinâmica Natural */}
+            <div className="p-5 sm:p-7 rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 backdrop-blur-xl shadow-md dark:shadow-xl space-y-4">
+              <h4 className="text-base sm:text-lg font-black text-slate-900 dark:text-white flex items-center gap-2 font-serif">
+                <Zap className="w-4 h-4 text-cyan-500" />
+                <span>A Essência do Temperamento {pInfo.name}</span>
+              </h4>
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                {blend.description}
+              </p>
+              <div className="grid grid-cols-2 gap-3 pt-2">
+                <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800">
+                  <div className="text-[10px] uppercase font-bold text-slate-400">Elemento Regente</div>
+                  <div className="text-sm font-extrabold text-slate-800 dark:text-white mt-0.5 flex items-center gap-1.5">
+                    <span>{pInfo.elementIcon}</span>
+                    <span>{pInfo.element}</span>
+                  </div>
+                </div>
+                <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800">
+                  <div className="text-[10px] uppercase font-bold text-slate-400">Padrão de Reação</div>
+                  <div className="text-sm font-extrabold text-slate-800 dark:text-white mt-0.5">
+                    {pInfo.reacao}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Card: Eixos Biopsicológicos Clássicos */}
+            <div className="p-5 sm:p-7 rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 backdrop-blur-xl shadow-md dark:shadow-xl space-y-4">
+              <h4 className="text-base sm:text-lg font-black text-slate-900 dark:text-white flex items-center gap-2 font-serif">
+                <Dna className="w-4 h-4 text-purple-400" />
+                <span>Eixos Biopsicológicos (Hipócrates & Galeno)</span>
+              </h4>
+              <div className="space-y-3 pt-1">
+                <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                  <span className="text-xs font-bold text-slate-600 dark:text-slate-300">Temperatura (Ritmo Motor):</span>
+                  <span className="text-xs font-black text-amber-600 dark:text-amber-400">{pInfo.eixoTemperatura}</span>
+                </div>
+                <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                  <span className="text-xs font-bold text-slate-600 dark:text-slate-300">Umidade (Conexão Social):</span>
+                  <span className="text-xs font-black text-cyan-600 dark:text-cyan-400">{pInfo.eixoUmidade}</span>
+                </div>
+                <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                  <span className="text-xs font-bold text-slate-600 dark:text-slate-300">Comportamento em Grupo:</span>
+                  <span className="text-xs font-black text-emerald-600 dark:text-emerald-400">Alta Coesão e Fidelidade</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Comunicação Natural do Temperamento */}
+          <div className="p-5 sm:p-7 rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 backdrop-blur-xl shadow-md dark:shadow-xl space-y-3">
+            <h4 className="text-sm sm:text-base font-black text-slate-900 dark:text-white uppercase tracking-wider font-serif flex items-center gap-2">
+              <MessageSquare className="w-4 h-4 text-amber-500" />
+              <span>Estilo Comunicativo e Postura</span>
+            </h4>
+            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+              {pInfo.comunicacao}
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* ── CONTEÚDO DA ABA 2: FORÇAS & DESAFIOS (IMAGEM 7) ── */}
+      {activeTab === 'forcas' && (
+        <div className="space-y-6 animate-in fade-in duration-200">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+            {/* Forças Nativas */}
+            <div className="p-5 sm:p-7 rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 backdrop-blur-xl shadow-md dark:shadow-xl space-y-4">
+              <h4 className="text-base sm:text-lg font-black text-slate-900 dark:text-white flex items-center gap-2 font-serif">
+                <Sparkles className="w-4 h-4 text-amber-500 dark:text-amber-400" />
+                <span>Forças Nativas ({pInfo.name})</span>
+              </h4>
+              <ul className="space-y-3 pt-1">
+                {pInfo.forcas.map((f, i) => (
+                  <li
+                    key={i}
+                    className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-700 dark:text-slate-200"
+                  >
+                    <Check className="w-4 h-4 text-emerald-500 dark:text-emerald-400 shrink-0 mt-0.5" />
+                    <span>{f}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Áreas de Desenvolvimento */}
+            <div className="p-5 sm:p-7 rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 backdrop-blur-xl shadow-md dark:shadow-xl space-y-4">
+              <h4 className="text-base sm:text-lg font-black text-slate-900 dark:text-white flex items-center gap-2 font-serif">
+                <AlertTriangle className="w-4 h-4 text-amber-500" />
+                <span>Áreas de Desenvolvimento</span>
+              </h4>
+              <ul className="space-y-3 pt-1">
+                {pInfo.desafios.map((d, i) => (
+                  <li
+                    key={i}
+                    className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-700 dark:text-slate-200"
+                  >
+                    <span className="w-1.5 h-1.5 rounded-full bg-amber-500 dark:bg-amber-400 shrink-0 mt-2" />
+                    <span>{d}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+
+          {/* Dicas de Práticas de Autodesenvolvimento (Imagem 7) */}
+          <div className="p-5 sm:p-7 rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 backdrop-blur-xl shadow-md dark:shadow-xl space-y-4">
+            <h4 className="text-sm sm:text-base font-black text-amber-600 dark:text-amber-400 uppercase tracking-wider font-serif">
+              Dicas de Práticas de Autodesenvolvimento
+            </h4>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-1">
+              {pInfo.dicas.map((dica) => (
+                <div
+                  key={dica.num}
+                  className="p-4 rounded-2xl border border-slate-200 dark:border-slate-800/80 bg-slate-50 dark:bg-slate-950/60 space-y-2"
+                >
+                  <div className="text-sm font-black text-amber-600 dark:text-amber-400 font-mono">
+                    {dica.num}
+                  </div>
+                  <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                    {dica.text}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ── CONTEÚDO DA ABA 2: GUIA DE COMPATIBILIDADES (IMAGEM 5 UPLOADED) ── */}
+      {activeTab === 'compatibilidade' && (
+        <div className="space-y-6 animate-in fade-in duration-200">
+          {/* Seletor de Parceiro para Testar Compatibilidade */}
+          <div className="p-4 sm:p-5 rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 backdrop-blur-xl flex flex-col sm:flex-row items-center justify-between gap-4 shadow-sm">
+            <div>
+              <h4 className="text-sm font-black text-slate-900 dark:text-white uppercase tracking-wider">
+                Comparar Seu Perfil ({pInfo.name}) com outro Temperamento:
+              </h4>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                Selecione o temperamento do seu cônjuge, sócio, liderado ou parceiro
+              </p>
+            </div>
+
+            <div className="flex items-center gap-2 flex-wrap">
+              {(['sanguineo', 'colerico', 'melancolico', 'fleumatico'] as TemperamentKey[]).map(
+                (tKey) => {
+                  const tData = TEMPERAMENTS_BASE[tKey];
+                  const isSelected = selectedPartnerTemp === tKey;
+                  return (
+                    <button
+                      key={tKey}
+                      onClick={() => setSelectedPartnerTemp(tKey)}
+                      className={`px-3.5 py-2 rounded-2xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 border ${
+                        isSelected
+                          ? 'bg-amber-500 text-slate-950 border-amber-500 shadow-sm font-black'
+                          : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-750'
+                      }`}
+                    >
+                      <span>{tData.elementIcon}</span>
+                      <span>{tData.name}</span>
+                    </button>
+                  );
+                }
+              )}
+            </div>
+          </div>
+
+          {/* Card Principal da Compatibilidade (Fiel à Imagem 5) */}
+          <div className="p-6 sm:p-8 rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 backdrop-blur-xl shadow-xl space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100 dark:border-slate-800">
+              <div className="flex items-center gap-4">
+                {/* Dois Avatares Circulares Sobrepostos */}
+                <div className="flex items-center -space-x-4">
+                  <div className="w-14 h-14 rounded-full border-2 border-white dark:border-slate-900 overflow-hidden shadow-md">
+                    <img
+                      src={pInfo.imageSrc}
+                      alt={pInfo.name}
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                  <div className="w-14 h-14 rounded-full border-2 border-white dark:border-slate-900 overflow-hidden shadow-md">
+                    <img
+                      src={partnerInfo.imageSrc}
+                      alt={partnerInfo.name}
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <h3 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white font-serif tracking-tight">
+                    {pInfo.name} + {partnerInfo.name}
+                  </h3>
+                  <div className="text-xs sm:text-sm font-bold text-amber-600 dark:text-amber-400 mt-0.5">
+                    {currentCompat.subtitle}
+                  </div>
+                </div>
+              </div>
+
+              {/* Box de Compatibilidade em Porcentagem (Imagem 5) */}
+              <div className="px-5 py-3 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-center shrink-0">
+                <div className="text-[10px] font-black uppercase tracking-wider text-amber-600 dark:text-amber-400">
+                  COMPATIBILIDADE
+                </div>
+                <div className="text-2xl font-black text-amber-500 dark:text-amber-400 font-mono">
+                  {currentCompat.scorePercent}%
+                </div>
+              </div>
+            </div>
+
+            {/* Pontos Fortes e Pontos de Atrito (Imagem 5) */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+              {/* Pontos Fortes da Relação */}
+              <div className="p-5 sm:p-6 rounded-2xl border border-emerald-300 dark:border-emerald-500/30 bg-emerald-50/50 dark:bg-emerald-950/20 space-y-3">
+                <div className="text-xs font-black uppercase tracking-wider text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
+                  <Check className="w-4 h-4 text-emerald-500" />
+                  <span>PONTOS FORTES DA RELAÇÃO</span>
+                </div>
+                <ul className="space-y-2.5 text-xs sm:text-sm text-slate-700 dark:text-slate-200">
+                  {currentCompat.pontosFortes.map((pt, i) => (
+                    <li key={i} className="flex items-start gap-2">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0 mt-1.5" />
+                      <span>{pt}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              {/* Pontos de Atrito Potenciais */}
+              <div className="p-5 sm:p-6 rounded-2xl border border-amber-300 dark:border-amber-500/30 bg-amber-50/50 dark:bg-amber-950/20 space-y-3">
+                <div className="text-xs font-black uppercase tracking-wider text-amber-700 dark:text-amber-400 flex items-center gap-1.5">
+                  <AlertTriangle className="w-4 h-4 text-amber-500" />
+                  <span>PONTOS DE ATRITO POTENCIAIS</span>
+                </div>
+                <ul className="space-y-2.5 text-xs sm:text-sm text-slate-700 dark:text-slate-200">
+                  {currentCompat.pontosAtrito.map((pt, i) => (
+                    <li key={i} className="flex items-start gap-2">
+                      <span className="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0 mt-1.5" />
+                      <span>{pt}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+
+            {/* Conselho Prático para Convivência (Imagem 5) */}
+            <div className="p-5 sm:p-6 rounded-2xl border border-sky-300 dark:border-sky-500/30 bg-sky-50/50 dark:bg-sky-950/20 space-y-2">
+              <div className="text-xs font-black uppercase tracking-wider text-sky-700 dark:text-sky-400 flex items-center gap-1.5">
+                <Lightbulb className="w-4 h-4 text-sky-500" />
+                <span>CONSELHO PRÁTICO PARA CONVIVÊNCIA</span>
+              </div>
+              <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed font-medium">
+                {currentCompat.conselho}
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ── CONTEÚDO DA ABA 3: CARREIRA & LIDERANÇA (IMAGEM 3) ── */}
+      {activeTab === 'carreira' && (
+        <div className="p-6 sm:p-8 rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 backdrop-blur-xl shadow-xl space-y-6 animate-in fade-in duration-200">
+          <div>
+            <h3 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white font-serif tracking-tight">
+              Carreira & Estilo de Liderança Ideal
+            </h3>
+            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
+              Ambientes profissionais e alavancas onde seu perfil atinge o ápice de produtividade
+            </p>
+          </div>
+
+          <div className="space-y-3">
+            <div className="text-xs font-black uppercase tracking-wider text-amber-600 dark:text-amber-400">
+              PROFISSÕES E AMBIENTES RECOMENDADOS
+            </div>
+            <div className="flex flex-wrap gap-2.5 pt-1">
+              {pInfo.carreiras.map((c) => (
+                <span
+                  key={c}
+                  className="px-4 py-2 rounded-2xl border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800/80 text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-200 shadow-xs"
+                >
+                  {c}
+                </span>
+              ))}
+            </div>
+          </div>
+
+          <div className="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/50 space-y-2">
+            <div className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+              Estilo de Liderança
+            </div>
+            <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
+              Como {blend.title}, sua liderança é guiada por <strong>{blend.superpower}</strong>.
+              Equipes sob seu comando costumam responder com agilidade, desde que haja alinhamento
+              claro de expectativas.
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* ── CONTEÚDO DA ABA 4: RELACIONAMENTOS (IMAGEM 4) ── */}
+      {activeTab === 'relacionamentos' && (
+        <div className="p-6 sm:p-8 rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 backdrop-blur-xl shadow-xl space-y-6 animate-in fade-in duration-200">
+          <div>
+            <h3 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white font-serif tracking-tight">
+              Comunicação & Dinâmica de Relacionamento
+            </h3>
+            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
+              Mapeamento de padrões afetivos, interpessoais e convivência diária
+            </p>
+          </div>
+
+          <div className="space-y-2">
+            <div className="text-xs font-black uppercase tracking-wider text-sky-600 dark:text-sky-400">
+              ESTILO DE COMUNICAÇÃO
+            </div>
+            <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
+              {pInfo.comunicacao}
+            </p>
+          </div>
+
+          <div className="space-y-2 pt-2 border-t border-slate-200 dark:border-slate-800/80">
+            <div className="text-xs font-black uppercase tracking-wider text-amber-600 dark:text-amber-400">
+              CONSELHO PARA CASAL & CONVIVÊNCIA
+            </div>
+            <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
+              {pInfo.conselhoCasal}
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* ── CONTEÚDO DA ABA 5: ANÁLISE IA GEMINI ── */}
+      {activeTab === 'gemini' && (
+        <div className="p-6 sm:p-8 rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 backdrop-blur-xl shadow-xl space-y-6 animate-in fade-in duration-200">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-2xl bg-purple-500/20 text-purple-600 dark:text-purple-400 flex items-center justify-center font-bold">
+              <Dna className="w-5 h-5" />
+            </div>
+            <div>
+              <h3 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white font-serif tracking-tight">
+                Análise Aprofundada com IA Gemini
+              </h3>
+              <p className="text-xs text-purple-600 dark:text-purple-300">
+                Cruzamento algorítmico da combinação {blend.title} ({blend.subtitle})
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="p-4 rounded-2xl border border-purple-300 dark:border-purple-500/30 bg-purple-50/50 dark:bg-purple-950/20 space-y-2">
+              <h5 className="text-xs font-black uppercase tracking-wider text-purple-700 dark:text-purple-300">
+                Padrão Neurocomportamental Inato
+              </h5>
+              <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
+                A dinâmica entre {pInfo.elementIcon} {pInfo.name} ({pInfo.element}) e{' '}
+                {sInfo.elementIcon} {sInfo.name} ({sInfo.element}) produz alta velocidade de resposta
+                adaptativa com sustentação de metas a curto e médio prazo.
+              </p>
+            </div>
+
+            <div className="p-4 rounded-2xl border border-emerald-300 dark:border-emerald-500/30 bg-emerald-50/50 dark:bg-emerald-950/20 space-y-2">
+              <h5 className="text-xs font-black uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
+                Impacto em Equipes de Alta Performance
+              </h5>
+              <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
+                Você atua como catalisador emocional e motor de iniciativa. Para extrair seu melhor
+                resultado, conte com pares de temperamento Melancólico ou Fleumático para ancorar a
+                rotina e os detalhes finos.
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ── CONTEÚDO DA ABA 6: MENTOR AI INTERATIVO (IMAGEM 5) ── */}
+      {activeTab === 'mentor' && (
+        <div className="p-5 sm:p-7 rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 backdrop-blur-xl shadow-xl space-y-5 animate-in fade-in duration-200">
+          {/* Header do Chat */}
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-purple-500 to-amber-500 flex items-center justify-center text-white font-black shadow-md">
+              <Sparkles className="w-5 h-5" />
+            </div>
+            <div>
+              <h3 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white font-serif flex items-center gap-2">
+                <span>Mentor dos Temperamentos AI</span>
+                <span className="text-amber-500 text-xs">✨</span>
+              </h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                Pergunte qualquer dúvida sobre seu perfil ({blend.title})
+              </p>
+            </div>
+          </div>
+
+          {/* Área de Mensagens */}
+          <div className="min-h-[220px] max-h-[360px] overflow-y-auto space-y-3 p-4 rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800/80">
+            {messages.map((m, i) => (
+              <div
+                key={i}
+                className={`flex gap-3 text-xs sm:text-sm leading-relaxed ${
+                  m.sender === 'user' ? 'justify-end' : 'justify-start'
+                }`}
+              >
+                {m.sender === 'ai' && (
+                  <div className="w-7 h-7 rounded-xl bg-purple-600/30 border border-purple-500/40 text-purple-700 dark:text-purple-300 flex items-center justify-center shrink-0 font-bold text-xs mt-0.5">
+                    🤖
+                  </div>
+                )}
+                <div
+                  className={`p-3.5 sm:p-4 rounded-2xl max-w-[85%] whitespace-pre-line ${
+                    m.sender === 'user'
+                      ? 'bg-amber-500 text-slate-950 font-semibold'
+                      : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 shadow-xs'
+                  }`}
+                >
+                  {m.text}
+                </div>
+              </div>
+            ))}
+
+            {isTyping && (
+              <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 italic">
+                <Loader2 className="w-3.5 h-3.5 animate-spin text-amber-500" />
+                <span>O Mentor está digitando...</span>
+              </div>
+            )}
+          </div>
+
+          {/* Chips de Sugestões de Perguntas (Imagem 5) */}
+          <div className="flex flex-wrap gap-2 pt-1">
+            {[
+              { label: '💡 Lidar com estresse no trabalho', q: 'Como lidar com o estresse no trabalho?' },
+              { label: '❤️ Compatibilidade amorosa ideal', q: 'Qual a minha compatibilidade amorosa ideal?' },
+              { label: '🚀 Vencer a procrastinação', q: 'Como vencer a procrastinação no meu perfil?' },
+            ].map((chip) => (
+              <button
+                key={chip.label}
+                onClick={() => handleSendMessage(chip.q)}
+                className="px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800/80 hover:bg-slate-100 dark:hover:bg-slate-750 text-slate-700 dark:text-slate-300 text-xs font-semibold cursor-pointer transition-colors shadow-2xs"
+              >
+                {chip.label}
+              </button>
+            ))}
+          </div>
+
+          {/* Campo de Entrada de Pergunta com Envio */}
+          <div className="flex items-center gap-2 pt-1">
+            <input
+              type="text"
+              value={chatInput}
+              onChange={(e) => setChatInput(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && handleSendMessage()}
+              placeholder="Escreva sua pergunta para o Mentor..."
+              className="flex-1 bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-2xl px-4 py-3 text-xs sm:text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-amber-500 transition-colors"
+            />
+            <button
+              onClick={() => handleSendMessage()}
+              disabled={!chatInput.trim() || isTyping}
+              className="w-11 h-11 rounded-2xl bg-amber-500 hover:bg-amber-400 disabled:opacity-40 text-slate-950 flex items-center justify-center font-bold cursor-pointer transition-colors shadow-md"
+            >
+              <Send className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};

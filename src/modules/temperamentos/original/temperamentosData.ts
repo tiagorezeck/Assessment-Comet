@@ -1,0 +1,253 @@
+import { Question } from "./types";
+
+export const questions: Question[] = [
+  // --- FORÇAS ---
+  [
+    { text: "Animado", temperament: "sanguineo" },
+    { text: "Aventureiro", temperament: "colerico" },
+    { text: "Analítico", temperament: "melancolico" },
+    { text: "Adaptável", temperament: "fleumatico" },
+  ],
+  [
+    { text: "Brincalhão", temperament: "sanguineo" },
+    { text: "Persuasivo", temperament: "colerico" },
+    { text: "Persistente", temperament: "melancolico" },
+    { text: "Sereno", temperament: "fleumatico" },
+  ],
+  [
+    { text: "Sociável", temperament: "sanguineo" },
+    { text: "Energético", temperament: "colerico" },
+    { text: "Abnegado", temperament: "melancolico" },
+    { text: "Submisso", temperament: "fleumatico" },
+  ],
+  [
+    { text: "Convincente", temperament: "sanguineo" },
+    { text: "Competitivo", temperament: "colerico" },
+    { text: "Atencioso", temperament: "melancolico" },
+    { text: "Controlado", temperament: "fleumatico" },
+  ],
+  [
+    { text: "Tranquilo", temperament: "sanguineo" },
+    { text: "Habilidoso", temperament: "colerico" },
+    { text: "Respeitoso", temperament: "melancolico" },
+    { text: "Reservado", temperament: "fleumatico" },
+  ],
+  [
+    { text: "Espirituoso", temperament: "sanguineo" },
+    { text: "Autossuficiente", temperament: "colerico" },
+    { text: "Sensível", temperament: "melancolico" },
+    { text: "Satisfeito", temperament: "fleumatico" },
+  ],
+  [
+    { text: "Estimulador", temperament: "sanguineo" },
+    { text: "Positivo", temperament: "colerico" },
+    { text: "Planejador", temperament: "melancolico" },
+    { text: "Paciente", temperament: "fleumatico" },
+  ],
+  [
+    { text: "Espontâneo", temperament: "sanguineo" },
+    { text: "Seguro", temperament: "colerico" },
+    { text: "Organizado", temperament: "melancolico" },
+    { text: "Tímido", temperament: "fleumatico" },
+  ],
+  [
+    { text: "Otimista", temperament: "sanguineo" },
+    { text: "Franco", temperament: "colerico" },
+    { text: "Ordeiro", temperament: "melancolico" },
+    { text: "Serviçal", temperament: "fleumatico" },
+  ],
+  [
+    { text: "Engraçado", temperament: "sanguineo" },
+    { text: "Vigoroso", temperament: "colerico" },
+    { text: "Fiel", temperament: "melancolico" },
+    { text: "Amigável", temperament: "fleumatico" },
+  ],
+  [
+    { text: "Encantador", temperament: "sanguineo" },
+    { text: "Audacioso", temperament: "colerico" },
+    { text: "Minucioso", temperament: "melancolico" },
+    { text: "Diplomático", temperament: "fleumatico" },
+  ],
+  [
+    { text: "Alegre", temperament: "sanguineo" },
+    { text: "Confiante", temperament: "colerico" },
+    { text: "Culto", temperament: "melancolico" },
+    { text: "Consistente", temperament: "fleumatico" },
+  ],
+  [
+    { text: "Inspirado", temperament: "sanguineo" },
+    { text: "Independente", temperament: "colerico" },
+    { text: "Idealista", temperament: "melancolico" },
+    { text: "Inofensivo", temperament: "fleumatico" },
+  ],
+  [
+    { text: "Demonstrativo", temperament: "sanguineo" },
+    { text: "Decidido", temperament: "colerico" },
+    { text: "Profundo", temperament: "melancolico" },
+    { text: "Irônico", temperament: "fleumatico" },
+  ],
+  [
+    { text: "Desembaraçado", temperament: "sanguineo" },
+    { text: "Ativo", temperament: "colerico" },
+    { text: "Musical", temperament: "melancolico" },
+    { text: "Mediador", temperament: "fleumatico" },
+  ],
+  [
+    { text: "Conversador", temperament: "sanguineo" },
+    { text: "Tenaz", temperament: "colerico" },
+    { text: "Pensativo", temperament: "melancolico" },
+    { text: "Tolerante", temperament: "fleumatico" },
+  ],
+  [
+    { text: "Vivo", temperament: "sanguineo" },
+    { text: "Líder", temperament: "colerico" },
+    { text: "Leal", temperament: "melancolico" },
+    { text: "Ouvinte", temperament: "fleumatico" },
+  ],
+  [
+    { text: "Atraente", temperament: "sanguineo" },
+    { text: "Chefe", temperament: "colerico" },
+    { text: "Detalhista", temperament: "melancolico" },
+    { text: "Contente", temperament: "fleumatico" },
+  ],
+  [
+    { text: "Popular", temperament: "sanguineo" },
+    { text: "Produtivo", temperament: "colerico" },
+    { text: "Perfeccionista", temperament: "melancolico" },
+    { text: "Agradável", temperament: "fleumatico" },
+  ],
+  [
+    { text: "Vivaz", temperament: "sanguineo" },
+    { text: "Valente", temperament: "colerico" },
+    { text: "Comportado", temperament: "melancolico" },
+    { text: "Equilibrado", temperament: "fleumatico" },
+  ],
+  // --- FRAQUEZAS ---
+  [
+    { text: "Metido", temperament: "sanguineo" },
+    { text: "Mandão", temperament: "colerico" },
+    { text: "Acanhado", temperament: "melancolico" },
+    { text: "Vazio", temperament: "fleumatico" },
+  ],
+  [
+    { text: "Indisciplinado", temperament: "sanguineo" },
+    { text: "Insensível", temperament: "colerico" },
+    { text: "Rancoroso", temperament: "melancolico" },
+    { text: "Desinteressado", temperament: "fleumatico" },
+  ],
+  [
+    { text: "Repetitivo", temperament: "sanguineo" },
+    { text: "Inflexível", temperament: "colerico" },
+    { text: "Ressentido", temperament: "melancolico" },
+    { text: "Relutante", temperament: "fleumatico" },
+  ],
+  [
+    { text: "Esquecido", temperament: "sanguineo" },
+    { text: "Franco", temperament: "colerico" },
+    { text: "Complicado", temperament: "melancolico" },
+    { text: "Medroso", temperament: "fleumatico" },
+  ],
+  [
+    { text: "Inoportuno", temperament: "sanguineo" },
+    { text: "Impaciente", temperament: "colerico" },
+    { text: "Inseguro", temperament: "melancolico" },
+    { text: "Indeciso", temperament: "fleumatico" },
+  ],
+  [
+    { text: "Imprevisível", temperament: "sanguineo" },
+    { text: "Frio", temperament: "colerico" },
+    { text: "Impopular", temperament: "melancolico" },
+    { text: "Desligado", temperament: "fleumatico" },
+  ],
+  [
+    { text: "Casual", temperament: "sanguineo" },
+    { text: "Teimoso", temperament: "colerico" },
+    { text: "Insatisfeito", temperament: "melancolico" },
+    { text: "Hesitante", temperament: "fleumatico" },
+  ],
+  [
+    { text: "Permissivo", temperament: "sanguineo" },
+    { text: "Orgulhoso", temperament: "colerico" },
+    { text: "Pessimista", temperament: "melancolico" },
+    { text: "Simples", temperament: "fleumatico" },
+  ],
+  [
+    { text: "Esquentado", temperament: "sanguineo" },
+    { text: "Combativo", temperament: "colerico" },
+    { text: "Alienado", temperament: "melancolico" },
+    { text: "Incerto", temperament: "fleumatico" },
+  ],
+  [
+    { text: "Ingênuo", temperament: "sanguineo" },
+    { text: "Corajoso", temperament: "colerico" },
+    { text: "Negativo", temperament: "melancolico" },
+    { text: "Indiferente", temperament: "fleumatico" },
+  ],
+  [
+    { text: "Egoísta", temperament: "sanguineo" },
+    { text: "Workaholic", temperament: "colerico" },
+    { text: "Retraído", temperament: "melancolico" },
+    { text: "Preocupado", temperament: "fleumatico" },
+  ],
+  [
+    { text: "Tagarela", temperament: "sanguineo" },
+    { text: "Indelicado", temperament: "colerico" },
+    { text: "Sensível demais", temperament: "melancolico" },
+    { text: "Tímido", temperament: "fleumatico" },
+  ],
+  [
+    { text: "Desorganizado", temperament: "sanguineo" },
+    { text: "Imperioso", temperament: "colerico" },
+    { text: "Deprimido", temperament: "melancolico" },
+    { text: "Confuso", temperament: "fleumatico" },
+  ],
+  [
+    { text: "Inconstante", temperament: "sanguineo" },
+    { text: "Birrento", temperament: "colerico" },
+    { text: "Introvertido", temperament: "melancolico" },
+    { text: "Ansioso", temperament: "fleumatico" },
+  ],
+  [
+    { text: "Desordenado", temperament: "sanguineo" },
+    { text: "Intolerante", temperament: "colerico" },
+    { text: "Triste", temperament: "melancolico" },
+    { text: "Resmungão", temperament: "fleumatico" },
+  ],
+  [
+    { text: "Convencido", temperament: "sanguineo" },
+    { text: "Manipulador", temperament: "colerico" },
+    { text: "Cético", temperament: "melancolico" },
+    { text: "Lento", temperament: "fleumatico" },
+  ],
+  [
+    { text: "Barulhento", temperament: "sanguineo" },
+    { text: "Obstinado", temperament: "colerico" },
+    { text: "Desconfiado", temperament: "melancolico" },
+    { text: "Preguiçoso", temperament: "fleumatico" },
+  ],
+  [
+    { text: "Distraído", temperament: "sanguineo" },
+    { text: "Tirânico", temperament: "colerico" },
+    { text: "Vingativo", temperament: "melancolico" },
+    { text: "Vagaroso", temperament: "fleumatico" },
+  ],
+  [
+    { text: "Agitado", temperament: "sanguineo" },
+    { text: "Imprudente", temperament: "colerico" },
+    { text: "Crítico", temperament: "melancolico" },
+    { text: "Relutante", temperament: "fleumatico" },
+  ],
+  [
+    { text: "Instável", temperament: "sanguineo" },
+    { text: "Astuto", temperament: "colerico" },
+    { text: "Solitário", temperament: "melancolico" },
+    { text: "Acomodado", temperament: "fleumatico" },
+  ],
+];
+
+export const temperamentLabels: Record<string, string> = {
+  sanguineo: "Sanguíneo",
+  colerico: "Colérico",
+  melancolico: "Melancólico",
+  fleumatico: "Fleumático",
+};

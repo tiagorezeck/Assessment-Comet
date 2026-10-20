@@ -1,0 +1,264 @@
+import { AuthUser, Company, CompletedTestRecord, UserRole } from '../../types/auth';
+
+const STORAGE_KEY_USER = 'disc_current_user';
+const STORAGE_KEY_COMPANIES = 'disc_companies_data';
+const STORAGE_KEY_TESTS = 'disc_completed_tests';
+
+export const INITIAL_COMPANIES: Company[] = [
+  {
+    id: 'empresa_nexus',
+    name: 'Nexus Inovação Corporativa',
+    cnpj: '12.345.678/0001-90',
+    accessCode: 'NEXUS-2026',
+    departmentList: ['Liderança', 'Operações & Diaconato', 'Louvor & Mídia', 'Kids & Famílias', 'Tesouraria & Governança', 'Secretaria'],
+    createdAt: '2026-01-15T10:00:00Z',
+  },
+  {
+    id: 'empresa_tech',
+    name: 'Tech Solutions Brasil',
+    cnpj: '98.765.432/0001-10',
+    accessCode: 'TECH-2026',
+    departmentList: ['Engenharia', 'Produto', 'Marketing', 'Atendimento'],
+    createdAt: '2026-02-01T14:30:00Z',
+  },
+  {
+    id: 'empresa_acme',
+    name: 'Acme Global Consultoria',
+    cnpj: '45.123.890/0001-55',
+    accessCode: 'ACME-2026',
+    departmentList: ['Projetos', 'Jurídico', 'Administrativo'],
+    createdAt: '2026-03-10T09:15:00Z',
+  },
+];
+
+export const DEMO_USERS: Record<UserRole, AuthUser> = {
+  admin: {
+    id: 'user_admin',
+    name: 'Administrador Master',
+    email: 'admin@sistema.com',
+    role: 'admin',
+  },
+  empresa: {
+    id: 'user_empresa_nexus',
+    name: 'Diretoria de Gente - Nexus',
+    email: 'rh@nexuscorp.com.br',
+    role: 'empresa',
+    companyId: 'empresa_nexus',
+    companyName: 'Nexus Inovação Corporativa',
+  },
+  pessoal: {
+    id: 'user_pessoal_carlos',
+    name: 'Carlos Eduardo Silva',
+    email: 'carlos.silva@email.com',
+    role: 'pessoal',
+    profissao: 'Programador',
+  },
+};
+
+export const INITIAL_TESTS: CompletedTestRecord[] = [
+  {
+    id: 'rec_1',
+    testType: 'disc',
+    testTitle: 'Avaliação de Perfil DISC',
+    participantId: 'emp_101',
+    participantName: 'Pr. Carlos Eduardo',
+    participantEmail: 'carlos.eduardo@nexuscorp.com.br',
+    companyId: 'empresa_nexus',
+    companyName: 'Nexus Inovação Corporativa',
+    department: 'Pastor Presidente / Diretor Geral',
+    completedAt: '2026-10-10T14:22:00Z',
+    scores: { D: 94, I: 76, S: 38, C: 42 },
+    primaryStyle: 'D',
+    blendKey: 'DI',
+  },
+  {
+    id: 'rec_2',
+    testType: 'disc',
+    testTitle: 'Avaliação de Perfil DISC',
+    participantId: 'emp_102',
+    participantName: 'Gabriel Santos',
+    participantEmail: 'gabriel.santos@nexuscorp.com.br',
+    companyId: 'empresa_nexus',
+    companyName: 'Nexus Inovação Corporativa',
+    department: 'Líder de Louvor & Mídia',
+    completedAt: '2026-10-11T09:15:00Z',
+    scores: { D: 72, I: 95, S: 44, C: 32 },
+    primaryStyle: 'I',
+    blendKey: 'ID',
+  },
+  {
+    id: 'rec_3',
+    testType: 'disc',
+    testTitle: 'Avaliação de Perfil DISC',
+    participantId: 'emp_103',
+    participantName: 'Mariana Lima',
+    participantEmail: 'mariana.lima@nexuscorp.com.br',
+    companyId: 'empresa_nexus',
+    companyName: 'Nexus Inovação Corporativa',
+    department: 'Coordenadora de Kids & Famílias',
+    completedAt: '2026-10-11T16:40:00Z',
+    scores: { D: 32, I: 91, S: 86, C: 40 },
+    primaryStyle: 'I',
+    blendKey: 'IS',
+  },
+  {
+    id: 'rec_4',
+    testType: 'disc',
+    testTitle: 'Avaliação de Perfil DISC',
+    participantId: 'emp_104',
+    participantName: 'Lucas Oliveira',
+    participantEmail: 'lucas.oliveira@nexuscorp.com.br',
+    companyId: 'empresa_nexus',
+    companyName: 'Nexus Inovação Corporativa',
+    department: 'Líder de Operações & Diaconato',
+    completedAt: '2026-10-12T11:05:00Z',
+    scores: { D: 74, I: 40, S: 92, C: 48 },
+    primaryStyle: 'S',
+    blendKey: 'SD',
+  },
+  {
+    id: 'rec_5',
+    testType: 'disc',
+    testTitle: 'Avaliação de Perfil DISC',
+    participantId: 'emp_105',
+    participantName: 'Beatriz Costa',
+    participantEmail: 'beatriz.costa@nexuscorp.com.br',
+    companyId: 'empresa_nexus',
+    companyName: 'Nexus Inovação Corporativa',
+    department: 'Acolhimento & Grupos Pequenos',
+    completedAt: '2026-10-12T12:30:00Z',
+    scores: { D: 28, I: 78, S: 96, C: 45 },
+    primaryStyle: 'S',
+    blendKey: 'SI',
+  },
+  {
+    id: 'rec_6',
+    testType: 'disc',
+    testTitle: 'Avaliação de Perfil DISC',
+    participantId: 'emp_106',
+    participantName: 'Ricardo Mendes',
+    participantEmail: 'ricardo.mendes@nexuscorp.com.br',
+    companyId: 'empresa_nexus',
+    companyName: 'Nexus Inovação Corporativa',
+    department: 'Tesouraria & Governança',
+    completedAt: '2026-10-12T14:15:00Z',
+    scores: { D: 70, I: 35, S: 42, C: 96 },
+    primaryStyle: 'C',
+    blendKey: 'CD',
+  },
+  {
+    id: 'rec_7',
+    testType: 'disc',
+    testTitle: 'Avaliação de Perfil DISC',
+    participantId: 'emp_107',
+    participantName: 'Fernanda Rocha',
+    participantEmail: 'fernanda.rocha@nexuscorp.com.br',
+    companyId: 'empresa_nexus',
+    companyName: 'Nexus Inovação Corporativa',
+    department: 'Secretaria & Escalas Ministeriais',
+    completedAt: '2026-10-12T15:20:00Z',
+    scores: { D: 30, I: 38, S: 75, C: 94 },
+    primaryStyle: 'C',
+    blendKey: 'CS',
+  },
+  {
+    id: 'rec_8',
+    testType: 'disc',
+    testTitle: 'Avaliação de Perfil DISC',
+    participantId: 'user_pessoal_carlos',
+    participantName: 'Carlos Eduardo Silva',
+    participantEmail: 'carlos.silva@email.com',
+    completedAt: '2026-10-08T20:30:00Z',
+    scores: { D: 75, I: 85, S: 50, C: 45 },
+    primaryStyle: 'I',
+    blendKey: 'ID',
+  },
+];
+
+export function getStoredCurrentUser(): AuthUser | null {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY_USER);
+    if (raw) return JSON.parse(raw);
+  } catch {
+    // ignore
+  }
+  return null;
+}
+
+export function setStoredCurrentUser(user: AuthUser | null) {
+  try {
+    if (user) {
+      localStorage.setItem(STORAGE_KEY_USER, JSON.stringify(user));
+    } else {
+      localStorage.removeItem(STORAGE_KEY_USER);
+    }
+  } catch {
+    // ignore
+  }
+}
+
+export function getStoredCompanies(): Company[] {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY_COMPANIES);
+    if (raw) return JSON.parse(raw);
+  } catch {
+    // ignore
+  }
+  return INITIAL_COMPANIES;
+}
+
+export function saveCompany(company: Company) {
+  const current = getStoredCompanies();
+  const exists = current.findIndex((c) => c.id === company.id);
+  let updated: Company[];
+  if (exists >= 0) {
+    updated = current.map((c) => (c.id === company.id ? company : c));
+  } else {
+    updated = [company, ...current];
+  }
+  try {
+    localStorage.setItem(STORAGE_KEY_COMPANIES, JSON.stringify(updated));
+  } catch {
+    // ignore
+  }
+  return updated;
+}
+
+export function getStoredTests(): CompletedTestRecord[] {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY_TESTS);
+    if (raw) return JSON.parse(raw);
+  } catch {
+    // ignore
+  }
+  return INITIAL_TESTS;
+}
+
+export function saveCompletedTest(test: CompletedTestRecord) {
+  const current = getStoredTests();
+  const updated = [test, ...current];
+  try {
+    localStorage.setItem(STORAGE_KEY_TESTS, JSON.stringify(updated));
+  } catch {
+    // ignore
+  }
+  return updated;
+}
+
+export function deleteCompletedTest(testId: string) {
+  const current = getStoredTests();
+  const updated = current.filter((t) => t.id !== testId);
+  try {
+    localStorage.setItem(STORAGE_KEY_TESTS, JSON.stringify(updated));
+  } catch {
+    // ignore
+  }
+  return updated;
+}
+
+export function generateCompanyInviteLink(companyId: string, testType = 'disc'): string {
+  const url = new URL(window.location.href);
+  url.searchParams.set('empresa', companyId);
+  url.searchParams.set('teste', testType);
+  return url.toString();
+}
