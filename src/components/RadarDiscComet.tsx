@@ -222,14 +222,7 @@ const LABEL_BREAKS: Record<string, [string, string]> = {
 };
 
 function splitLabel(label: string): string[] {
-  if (LABEL_BREAKS[label]) return LABEL_BREAKS[label];
-  if (label.length <= 14) return [label];
-  const words = label.split(' ');
-  if (words.length <= 1) return [label];
-  const half = Math.ceil(words.length / 2);
-  const line1 = words.slice(0, half).join(' ');
-  const line2 = words.slice(half).join(' ');
-  return [line1, line2];
+  return [label];
 }
 
   /**
@@ -254,8 +247,8 @@ function splitLabel(label: string): string[] {
     const cx = w / 2;
     const cy = h / 2;
 
-    // Raio equilibrado para acomodar os eixos e rótulos sem sobreposição
-    const rMax = options.customRMax || (is28 ? 205 : nAxes > 12 ? 210 : nAxes > 6 ? 225 : 235);
+    // Raio maximizado para preencher o espaço em branco e aproximar dos limites do card
+    const rMax = options.customRMax || (is28 ? 255 : nAxes > 12 ? 220 : nAxes > 6 ? 230 : 240);
 
     const getCoords = (idx: number, val: number) => {
       const angle = ((idx * (360 / nAxes) - 90) * Math.PI) / 180;
@@ -569,11 +562,8 @@ function splitLabel(label: string): string[] {
               ? '#2563EB'
               : undefined;
 
-          // Fonte adaptada à densidade:
-          // - 4 fatores (Perfil Geral): 17.5px
-          // - 12 traços: 15.5px
-          // - 28 eixos (Pontos Fortes/Fracos): 11.0px com quebra inteligente de linha
-          const fontSize = is28 ? 11.0 : nAxes <= 4 ? 17.5 : nAxes <= 12 ? 15.5 : 15.0;
+          // Fonte adaptada à densidade (aumentada para 13.5px sem quebra de linha)
+          const fontSize = is28 ? 13.5 : nAxes <= 4 ? 17.5 : nAxes <= 12 ? 15.5 : 15.0;
           const lines = is28 ? splitLabel(axis.label) : [axis.label];
 
           return (
@@ -860,235 +850,146 @@ function splitLabel(label: string): string[] {
   };
 
   return (
-    <div className="w-full max-w-full bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-6 shadow-xs border border-slate-200 dark:border-slate-800 space-y-5 overflow-hidden">
-      {/* ── CABEÇALHO GERAL DA SEÇÃO ── */}
-      {/* Ajustado conforme itens 2, 3, 4, 5 e 8: títulos limpos e botões sem rolagem horizontal */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-3">
-        <div>
-          <div className="text-xs font-black uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+    <div className="w-full max-w-full bg-white dark:bg-slate-900 rounded-2xl p-3 sm:p-5 shadow-xs border border-slate-200 dark:border-slate-800 space-y-4 overflow-hidden">
+      {/* ── BARRA UNIFICADA DE TÍTULO E CONTROLES (NA MESMA RÉGUA) ── */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 bg-slate-50 dark:bg-slate-800/50 p-2.5 sm:p-3 rounded-xl border border-slate-200/80 dark:border-slate-700/80">
+        {/* Título à esquerda */}
+        <div className="shrink-0">
+          <div className="text-[10px] font-black uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
             Gráfico Comportamental Integrado
           </div>
-          <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white mt-0.5">
+          <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white mt-0.5">
             {activeTab === 'comet'
-              ? 'Traços e Características'
+              ? '12 Traços'
               : activeTab === 'fortes'
               ? 'Pontos Fortes'
               : activeTab === 'fracos'
               ? 'Pontos Fracos'
-              : 'Traços e Características (Todos os Gráficos)'}
+              : 'Todos os Gráficos'}
           </h3>
         </div>
 
-        {/* ── SELETOR DE RADARES PRINCIPAIS (4 BOTÕES COMPACTOS SEM ROLAGEM) ── */}
-        <div className="flex flex-wrap items-center gap-1 sm:gap-1.5 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl shrink-0">
-          <button
-            type="button"
-            onClick={() => {
-              setActiveTab('comet');
-              setHoveredIndex(null);
-            }}
-            className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer flex items-center gap-1.5 ${
-              activeTab === 'comet'
-                ? 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-xs font-bold'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-            }`}
-          >
-            <Compass className="w-3.5 h-3.5" />
-            <span>Perfil Geral</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              setActiveTab('fortes');
-              setHoveredIndex(null);
-            }}
-            className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer flex items-center gap-1.5 ${
-              activeTab === 'fortes'
-                ? 'bg-white dark:bg-slate-900 text-emerald-600 dark:text-emerald-400 shadow-xs font-bold'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-            }`}
-          >
-            <Sparkles className="w-3.5 h-3.5 text-emerald-500" />
-            <span>Pontos Fortes</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              setActiveTab('fracos');
-              setHoveredIndex(null);
-            }}
-            className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer flex items-center gap-1.5 ${
-              activeTab === 'fracos'
-                ? 'bg-white dark:bg-slate-900 text-rose-600 dark:text-rose-400 shadow-xs font-bold'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-            }`}
-          >
-            <AlertTriangle className="w-3.5 h-3.5 text-rose-500" />
-            <span>Pontos Fracos</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              setActiveTab('all');
-              setHoveredIndex(null);
-            }}
-            className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer flex items-center gap-1.5 ${
-              activeTab === 'all'
-                ? 'bg-white dark:bg-slate-900 text-purple-600 dark:text-purple-400 shadow-xs font-bold'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-            }`}
-          >
-            <Layers className="w-3.5 h-3.5 text-purple-500" />
-            <span>Todos</span>
-          </button>
-        </div>
-      </div>
-
-      {/* ── BARRA DE CONTROLES DAS SÉRIES (NATURAL, ADAPTADO, ATUAL) + SUB-MODO + RESTAURAR (ITEM 6) ── */}
-      <div className="flex flex-wrap items-center justify-between gap-3 bg-slate-50 dark:bg-slate-800/60 p-2.5 sm:p-3 rounded-xl border border-slate-200/80 dark:border-slate-700/80">
-        <div className="flex items-center gap-2 flex-wrap">
-          <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mr-1 flex items-center gap-1">
-            <SlidersHorizontal className="w-3.5 h-3.5" />
-            Séries:
-          </span>
-
-          {/* Toggle Natural */}
-          <button
-            type="button"
-            onClick={() => setShowNatural((prev) => !prev)}
-            className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-bold transition-all border cursor-pointer ${
-              showNatural
-                ? 'bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 border-blue-300 dark:border-blue-700 shadow-xs'
-                : 'bg-white dark:bg-slate-900 text-slate-400 border-slate-200 dark:border-slate-800 opacity-60'
-            }`}
-            title="Mostrar ou ocultar série Natural"
-          >
-            <span
-              className={`w-3.5 h-3.5 rounded-md flex items-center justify-center border transition-all ${
-                showNatural ? 'bg-blue-600 border-blue-600 text-white' : 'border-slate-400 bg-transparent'
+        {/* Controles à direita na mesma régua */}
+        <div className="flex flex-wrap items-center gap-2">
+          {/* Séries (Natural, Adaptado, Atual) */}
+          <div className="flex items-center gap-1.5 bg-white dark:bg-slate-900 px-2 py-1 rounded-lg border border-slate-200 dark:border-slate-700">
+            <button
+              type="button"
+              onClick={() => setShowNatural((prev) => !prev)}
+              className={`inline-flex items-center gap-1.5 px-2 py-1 rounded text-xs font-bold transition-all border cursor-pointer ${
+                showNatural
+                  ? 'bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 border-blue-300 dark:border-blue-700'
+                  : 'bg-transparent text-slate-400 border-slate-200 dark:border-slate-800 opacity-60'
               }`}
+              title="Série Natural"
             >
-              {showNatural && <Check className="w-2.5 h-2.5 stroke-[3]" />}
-            </span>
-            <span className="w-2 h-2 rounded-full bg-blue-600 inline-block" />
-            <span>Natural</span>
-          </button>
+              <span className={`w-2.5 h-2.5 rounded-sm flex items-center justify-center border ${showNatural ? 'bg-blue-600 border-blue-600 text-white' : 'border-slate-400'}`}>
+                {showNatural && <Check className="w-2 h-2 stroke-[3]" />}
+              </span>
+              <span className="w-1.5 h-1.5 rounded-full bg-blue-600" />
+              <span>Nat</span>
+            </button>
 
-          {/* Toggle Adaptado */}
-          <button
-            type="button"
-            onClick={() => setShowAdapted((prev) => !prev)}
-            className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-bold transition-all border cursor-pointer ${
-              showAdapted
-                ? 'bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border-amber-300 dark:border-amber-700 shadow-xs'
-                : 'bg-white dark:bg-slate-900 text-slate-400 border-slate-200 dark:border-slate-800 opacity-60'
-            }`}
-            title="Mostrar ou ocultar série Adaptada"
-          >
-            <span
-              className={`w-3.5 h-3.5 rounded-md flex items-center justify-center border transition-all ${
-                showAdapted ? 'bg-amber-500 border-amber-500 text-white' : 'border-slate-400 bg-transparent'
+            <button
+              type="button"
+              onClick={() => setShowAdapted((prev) => !prev)}
+              className={`inline-flex items-center gap-1.5 px-2 py-1 rounded text-xs font-bold transition-all border cursor-pointer ${
+                showAdapted
+                  ? 'bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border-amber-300 dark:border-amber-700'
+                  : 'bg-transparent text-slate-400 border-slate-200 dark:border-slate-800 opacity-60'
               }`}
+              title="Série Adaptada"
             >
-              {showAdapted && <Check className="w-2.5 h-2.5 stroke-[3]" />}
-            </span>
-            <span className="w-2 h-2 rounded-full bg-amber-500 inline-block" />
-            <span>Adaptado</span>
-          </button>
+              <span className={`w-2.5 h-2.5 rounded-sm flex items-center justify-center border ${showAdapted ? 'bg-amber-500 border-amber-500 text-white' : 'border-slate-400'}`}>
+                {showAdapted && <Check className="w-2 h-2 stroke-[3]" />}
+              </span>
+              <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+              <span>Adp</span>
+            </button>
 
-          {/* Toggle Atual */}
-          <button
-            type="button"
-            onClick={() => setShowCurrent((prev) => !prev)}
-            className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-bold transition-all border cursor-pointer ${
-              showCurrent
-                ? activeTab === 'fracos'
-                  ? 'bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border-rose-300 dark:border-rose-700 shadow-xs'
-                  : 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border-emerald-300 dark:border-emerald-700 shadow-xs'
-                : 'bg-white dark:bg-slate-900 text-slate-400 border-slate-200 dark:border-slate-800 opacity-60'
-            }`}
-            title="Mostrar ou ocultar série Atual"
-          >
-            <span
-              className={`w-3.5 h-3.5 rounded-md flex items-center justify-center border transition-all ${
+            <button
+              type="button"
+              onClick={() => setShowCurrent((prev) => !prev)}
+              className={`inline-flex items-center gap-1.5 px-2 py-1 rounded text-xs font-bold transition-all border cursor-pointer ${
                 showCurrent
                   ? activeTab === 'fracos'
-                    ? 'bg-rose-600 border-rose-600 text-white'
-                    : 'bg-emerald-500 border-emerald-500 text-white'
-                  : 'border-slate-400 bg-transparent'
+                    ? 'bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border-rose-300 dark:border-rose-700'
+                    : 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border-emerald-300 dark:border-emerald-700'
+                  : 'bg-transparent text-slate-400 border-slate-200 dark:border-slate-800 opacity-60'
+              }`}
+              title="Série Atual"
+            >
+              <span className={`w-2.5 h-2.5 rounded-sm flex items-center justify-center border ${showCurrent ? (activeTab === 'fracos' ? 'bg-rose-600 border-rose-600 text-white' : 'bg-emerald-500 border-emerald-500 text-white') : 'border-slate-400'}`}>
+                {showCurrent && <Check className="w-2 h-2 stroke-[3]" />}
+              </span>
+              <span className={`w-1.5 h-1.5 rounded-full ${activeTab === 'fracos' ? 'bg-rose-600' : 'bg-emerald-500'}`} />
+              <span>Atu</span>
+            </button>
+          </div>
+
+          {/* Abas Principais (12 Traços, Pontos Fortes, Pontos Fracos, Todos) */}
+          <div className="flex items-center gap-1 bg-white dark:bg-slate-900 p-1 rounded-lg border border-slate-200 dark:border-slate-700">
+            <button
+              type="button"
+              onClick={() => { setActiveTab('comet'); setHoveredIndex(null); }}
+              className={`px-2.5 py-1 text-xs font-bold rounded-md transition-all cursor-pointer flex items-center gap-1 ${
+                activeTab === 'comet'
+                  ? 'bg-indigo-600 text-white shadow-xs'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
-              {showCurrent && <Check className="w-2.5 h-2.5 stroke-[3]" />}
-            </span>
-            <span
-              className={`w-2.5 h-2.5 rounded-full inline-block ${
-                activeTab === 'fracos' ? 'bg-rose-600' : 'bg-emerald-500'
+              <Compass className="w-3 h-3" />
+              <span>12 Traços</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => { setActiveTab('fortes'); setHoveredIndex(null); }}
+              className={`px-2.5 py-1 text-xs font-bold rounded-md transition-all cursor-pointer flex items-center gap-1 ${
+                activeTab === 'fortes'
+                  ? 'bg-emerald-600 text-white shadow-xs'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
-            />
-            <span>Atual</span>
-          </button>
-        </div>
+            >
+              <Sparkles className="w-3 h-3" />
+              <span>Fortes</span>
+            </button>
 
-        {/* Botões ao lado: 12 Traços/4 Fatores (no Perfil Geral) ou Legenda DISC (nos Radares de 28) e Restaurar */}
-        <div className="flex items-center gap-2 flex-wrap">
-          {activeTab === 'comet' || activeTab === 'all' ? (
-            <div className="flex items-center gap-1 bg-white dark:bg-slate-900 p-0.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs">
-              <button
-                type="button"
-                onClick={() => {
-                  setCometMode('12traits');
-                  setHoveredIndex(null);
-                }}
-                className={`px-2.5 py-1 rounded text-[11px] font-bold cursor-pointer transition-all ${
-                  cometMode === '12traits'
-                    ? 'bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 shadow-2xs'
-                    : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
-                }`}
-              >
-                12 Traços
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setCometMode('4disc');
-                  setHoveredIndex(null);
-                }}
-                className={`px-2.5 py-1 rounded text-[11px] font-bold cursor-pointer transition-all ${
-                  cometMode === '4disc'
-                    ? 'bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 shadow-2xs'
-                    : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
-                }`}
-              >
-                4 Fatores
-              </button>
-            </div>
-          ) : (
-            <div className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[11px] font-bold text-slate-700 dark:text-slate-300 shadow-2xs">
-              <span className="w-2 h-2 rounded-full bg-red-600" />
-              <span>7 D</span>
-              <span className="text-slate-300 dark:text-slate-600">•</span>
-              <span className="w-2 h-2 rounded-full bg-amber-500" />
-              <span>7 I</span>
-              <span className="text-slate-300 dark:text-slate-600">•</span>
-              <span className="w-2 h-2 rounded-full bg-emerald-600" />
-              <span>7 S</span>
-              <span className="text-slate-300 dark:text-slate-600">•</span>
-              <span className="w-2 h-2 rounded-full bg-blue-600" />
-              <span>7 C</span>
-            </div>
-          )}
+            <button
+              type="button"
+              onClick={() => { setActiveTab('fracos'); setHoveredIndex(null); }}
+              className={`px-2.5 py-1 text-xs font-bold rounded-md transition-all cursor-pointer flex items-center gap-1 ${
+                activeTab === 'fracos'
+                  ? 'bg-rose-600 text-white shadow-xs'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+              }`}
+            >
+              <AlertTriangle className="w-3 h-3" />
+              <span>Fracos</span>
+            </button>
 
+            <button
+              type="button"
+              onClick={() => { setActiveTab('all'); setHoveredIndex(null); }}
+              className={`px-2.5 py-1 text-xs font-bold rounded-md transition-all cursor-pointer flex items-center gap-1 ${
+                activeTab === 'all'
+                  ? 'bg-purple-600 text-white shadow-xs'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+              }`}
+            >
+              <Layers className="w-3 h-3" />
+              <span>Todos</span>
+            </button>
+          </div>
+
+          {/* Restaurar */}
           <button
             type="button"
             onClick={handleResetDefaults}
-            className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-200/50 dark:hover:bg-slate-700/50 rounded-lg transition-all cursor-pointer border border-transparent hover:border-slate-300 dark:hover:border-slate-700"
-            title="Restaurar visualização padrão (as três séries ativas)"
+            className="p-1.5 text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg transition-all cursor-pointer flex items-center justify-center"
+            title="Restaurar padrão"
           >
-            <RotateCcw className="w-3 h-3" />
-            <span>Restaurar</span>
+            <RotateCcw className="w-3.5 h-3.5" />
           </button>
         </div>
       </div>
@@ -1112,81 +1013,74 @@ function splitLabel(label: string): string[] {
           </button>
         </div>
       ) : activeTab === 'all' ? (
-        /* ── MODO TODOS: OS 3 GRÁFICOS UM ABAIXO DO OUTRO ── */
-        /* Gráfico à esquerda e explicação à direita, responsivo */
-        <div className="space-y-6">
-          {/* 1. Perfil Geral (12 Traços ou 4 Fatores) */}
-          <div className="p-4 sm:p-5 rounded-2xl bg-slate-50/60 dark:bg-slate-800/30 border border-slate-200/80 dark:border-slate-700/80 space-y-3">
-            <div className="flex items-center justify-between border-b border-slate-200/60 dark:border-slate-700/60 pb-2">
-              <span className="text-xs font-black uppercase tracking-wider text-indigo-600 dark:text-indigo-400 flex items-center gap-1.5">
-                <Compass className="w-4 h-4" />
-                1. Perfil Geral — {cometMode === '12traits' ? '12 Traços de Personalidade' : '4 Fatores DISC'}
+        /* ── MODO TODOS: OS 3 GRÁFICOS EM CARDS ISOLADOS COM EXPLICAÇÕES ABAIXO ── */
+        <div className="space-y-8">
+          {/* 1. 12 Traços */}
+          <div className="p-5 sm:p-6 rounded-2xl bg-slate-50/60 dark:bg-slate-800/30 border border-slate-200/80 dark:border-slate-700/80 space-y-6">
+            <div className="flex items-center justify-between border-b border-slate-200/60 dark:border-slate-700/60 pb-3">
+              <span className="text-sm font-black uppercase tracking-wider text-indigo-600 dark:text-indigo-400 flex items-center gap-2">
+                <Compass className="w-5 h-5" />
+                1. 12 Traços — {cometMode === '12traits' ? '12 Traços de Personalidade' : '4 Fatores DISC'}
               </span>
             </div>
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-              <div className="lg:col-span-7 flex items-center justify-center select-none w-full max-w-[520px] mx-auto aspect-[840/700]">
-                {renderRadarSvg(cometAxes, {
-                  hoverIndex: hoveredIndex,
-                  onHover: setHoveredIndex,
-                  primaryTheme: 'indigo',
-                })}
-              </div>
-              <div className="lg:col-span-5">
-                {renderDetailCards(cometAxes, 'indigo', 'vertical')}
-              </div>
+            <div className="flex items-center justify-center select-none w-full max-w-[840px] mx-auto aspect-[840/600]">
+              {renderRadarSvg(cometAxes, {
+                hoverIndex: hoveredIndex,
+                onHover: setHoveredIndex,
+                primaryTheme: 'indigo',
+              })}
+            </div>
+            <div className="w-full pt-2">
+              {renderDetailCards(cometAxes, 'indigo', 'horizontal')}
             </div>
           </div>
 
-          {/* 2. Pontos Fortes (28 Características) */}
-          <div className="p-4 sm:p-5 rounded-2xl bg-emerald-50/40 dark:bg-emerald-950/20 border border-emerald-200/80 dark:border-emerald-800/60 space-y-3">
-            <div className="flex items-center justify-between border-b border-emerald-200/60 dark:border-emerald-800/60 pb-2">
-              <span className="text-xs font-black uppercase tracking-wider text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
-                <Sparkles className="w-4 h-4" />
+          {/* 2. Pontos Fortes */}
+          <div className="p-5 sm:p-6 rounded-2xl bg-emerald-50/40 dark:bg-emerald-950/20 border border-emerald-200/80 dark:border-emerald-800/60 space-y-6">
+            <div className="flex items-center justify-between border-b border-emerald-200/60 dark:border-emerald-800/60 pb-3">
+              <span className="text-sm font-black uppercase tracking-wider text-emerald-600 dark:text-emerald-400 flex items-center gap-2">
+                <Sparkles className="w-5 h-5" />
                 2. Pontos Fortes — 28 Características Positivas (7 por Fator DISC)
               </span>
             </div>
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-              <div className="lg:col-span-7 flex items-center justify-center select-none w-full max-w-[580px] mx-auto aspect-[1000/880]">
-                {renderRadarSvg(fortesAxes, {
-                  hoverIndex: hoveredIndex,
-                  onHover: setHoveredIndex,
-                  primaryTheme: 'emerald',
-                })}
-              </div>
-              <div className="lg:col-span-5">
-                {renderDetailCards(fortesAxes, 'emerald', 'vertical')}
-              </div>
+            <div className="flex items-center justify-center select-none w-full max-w-[1160px] mx-auto aspect-[1000/580]">
+              {renderRadarSvg(fortesAxes, {
+                hoverIndex: hoveredIndex,
+                onHover: setHoveredIndex,
+                primaryTheme: 'emerald',
+              })}
+            </div>
+            <div className="w-full pt-2">
+              {renderDetailCards(fortesAxes, 'emerald', 'horizontal')}
             </div>
           </div>
 
-          {/* 3. Pontos Fracos (28 Riscos & Excessos) */}
-          <div className="p-4 sm:p-5 rounded-2xl bg-rose-50/40 dark:bg-rose-950/20 border border-rose-200/80 dark:border-rose-800/60 space-y-3">
-            <div className="flex items-center justify-between border-b border-rose-200/60 dark:border-rose-800/60 pb-2">
-              <span className="text-xs font-black uppercase tracking-wider text-rose-600 dark:text-rose-400 flex items-center gap-1.5">
-                <AlertTriangle className="w-4 h-4" />
+          {/* 3. Pontos Fracos */}
+          <div className="p-5 sm:p-6 rounded-2xl bg-rose-50/40 dark:bg-rose-950/20 border border-rose-200/80 dark:border-rose-800/60 space-y-6">
+            <div className="flex items-center justify-between border-b border-rose-200/60 dark:border-rose-800/60 pb-3">
+              <span className="text-sm font-black uppercase tracking-wider text-rose-600 dark:text-rose-400 flex items-center gap-2">
+                <AlertTriangle className="w-5 h-5" />
                 3. Pontos Fracos — 28 Características de Riscos e Excessos (7 por Fator DISC)
               </span>
             </div>
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-              <div className="lg:col-span-7 flex items-center justify-center select-none w-full max-w-[580px] mx-auto aspect-[1000/880]">
-                {renderRadarSvg(fracosAxes, {
-                  hoverIndex: hoveredIndex,
-                  onHover: setHoveredIndex,
-                  primaryTheme: 'rose',
-                })}
-              </div>
-              <div className="lg:col-span-5">
-                {renderDetailCards(fracosAxes, 'rose', 'vertical')}
-              </div>
+            <div className="flex items-center justify-center select-none w-full max-w-[1160px] mx-auto aspect-[1000/580]">
+              {renderRadarSvg(fracosAxes, {
+                hoverIndex: hoveredIndex,
+                onHover: setHoveredIndex,
+                primaryTheme: 'rose',
+              })}
+            </div>
+            <div className="w-full pt-2">
+              {renderDetailCards(fracosAxes, 'rose', 'horizontal')}
             </div>
           </div>
         </div>
       ) : (
         /* ── MODO INDIVIDUAL: PÁGINA ÚNICA COM O GRÁFICO CENTRALIZADO E OS CARDS EXPLICATIVOS ABAIXO ── */
-        <div className="flex flex-col items-center space-y-6">
+        <div className="flex flex-col items-center space-y-4">
           <div
             className={`flex items-center justify-center select-none w-full mx-auto ${
-              currentAxes.length >= 28 ? 'max-w-[680px] aspect-[1000/880]' : 'max-w-[560px] aspect-[840/700]'
+              currentAxes.length >= 28 ? 'max-w-[1160px] aspect-[1000/580]' : 'max-w-[720px] aspect-[840/600]'
             }`}
           >
             {renderRadarSvg(currentAxes, {
