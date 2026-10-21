@@ -46,7 +46,7 @@ export const RadarDiscComet: React.FC<RadarDiscCometProps> = ({
   current,
 }) => {
   // Aba principal de radar: Perfil Geral, Pontos Fortes, Pontos Fracos ou Todos
-  const [activeTab, setActiveTab] = useState<RadarCategory>('comet');
+  const [activeTab, setActiveTab] = useState<RadarCategory>('all');
 
   // Sub-modo do Radar Geral: 12 Características Comportamentais ou 4 Fatores DISC
   const [cometMode, setCometMode] = useState<'12traits' | '4disc'>('12traits');
@@ -57,7 +57,7 @@ export const RadarDiscComet: React.FC<RadarDiscCometProps> = ({
   const [showCurrent, setShowCurrent] = useState<boolean>(true);
 
   // Hover state para tooltip e inspeção
-  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
+  const [hoveredAxis, setHoveredAxis] = useState<{ sectionId: string; index: number } | null>(null);
 
   // 1. Dados dos 12 traços do radar geral
   const tracos12 = useMemo(() => {
@@ -222,18 +222,24 @@ const LABEL_BREAKS: Record<string, [string, string]> = {
 };
 
 function splitLabel(label: string): string[] {
+  if (LABEL_BREAKS[label]) return LABEL_BREAKS[label];
+  if (label.length > 16 && label.includes(' ')) {
+    const words = label.split(' ');
+    const mid = Math.ceil(words.length / 2);
+    return [words.slice(0, mid).join(' '), words.slice(mid).join(' ')];
+  }
   return [label];
 }
 
   /**
    * Renderizador de Gráfico de Radar SVG
-   * Suporta 4 fatores, 12 traços ou 28 eixos (Pontos Fortes e Pontos Fracos).
-   * Para 28 eixos: inclui separação visual clara entre os 4 quadrantes DISC (D, I, S, C),
-   * linhas divisórias setoriais e rótulos balanceados sem sobreposição.
+   * Suporta 12 traços ou 28 eixos (Pontos Fortes e Pontos Fracos).
+   * Raio maximizado para preencher todo o card útil sem cortes ou sobreposições.
    */
   const renderRadarSvg = (
     axesList: GenericAxisItem[],
     options: {
+      sectionId?: string;
       hoverIndex?: number | null;
       onHover?: (idx: number | null) => void;
       primaryTheme?: 'indigo' | 'emerald' | 'rose' | 'purple';
@@ -242,13 +248,13 @@ function splitLabel(label: string): string[] {
   ) => {
     const nAxes = axesList.length;
     const is28 = nAxes >= 28;
-    const w = is28 ? 1000 : 840;
-    const h = is28 ? 880 : 700;
+    const w = is28 ? 1040 : 920;
+    const h = is28 ? 920 : 800;
     const cx = w / 2;
     const cy = h / 2;
 
-    // Raio maximizado para preencher o espaço em branco e aproximar dos limites do card
-    const rMax = options.customRMax || (is28 ? 255 : nAxes > 12 ? 220 : nAxes > 6 ? 230 : 240);
+    // Raio maximizado para preencher o espaço útil do card
+    const rMax = options.customRMax || (is28 ? 350 : 280);
 
     const getCoords = (idx: number, val: number) => {
       const angle = ((idx * (360 / nAxes) - 90) * Math.PI) / 180;
@@ -262,7 +268,7 @@ function splitLabel(label: string): string[] {
 
     const getLabelCoords = (idx: number) => {
       const angle = ((idx * (360 / nAxes) - 90) * Math.PI) / 180;
-      const r = rMax + (is28 ? 24 : nAxes > 12 ? 18 : 22);
+      const r = rMax + (is28 ? 20 : 24);
       return {
         x: cx + r * Math.cos(angle),
         y: cy + r * Math.sin(angle),
@@ -285,8 +291,6 @@ function splitLabel(label: string): string[] {
         : '#6366F1';
 
     // Setores dos 4 grupos DISC para 28 eixos (7 eixos cada = 90° exatos por grupo)
-    // Ângulo base: eixo 0 está a -90°. Cada passo = 360 / 28 = 12.85714°.
-    // Divisores entre grupos ficam entre eixos 6 e 7, 13 e 14, 20 e 21, 27 e 0.
     const discSectors = is28
       ? [
           { factor: 'D', name: 'Dominância (D)', color: '#DC2626', fill: 'rgba(239, 68, 68, 0.05)', startDeg: -96.4286, endDeg: -6.4286 },
@@ -400,7 +404,6 @@ function splitLabel(label: string): string[] {
           const end = getCoords(i, 100);
           const isHovered = options.hoverIndex === i;
 
-          // Cor sutil por quadrante DISC
           const factorColor =
             axis.factorTag === 'D'
               ? '#DC2626'
@@ -532,25 +535,23 @@ function splitLabel(label: string): string[] {
           const lblPt = getLabelCoords(i);
           const isHov = options.hoverIndex === i;
 
-          // Alinhamento inteligente baseado no cosseno
           let textAnchor: 'middle' | 'start' | 'end' = 'middle';
           let offsetX = 0;
           let offsetY = 0;
 
-          if (lblPt.cos > 0.18) {
+          if (lblPt.cos > 0.16) {
             textAnchor = 'start';
-            offsetX = is28 ? 7 : 6;
+            offsetX = is28 ? 8 : 10;
             offsetY = lblPt.sin * 4;
-          } else if (lblPt.cos < -0.18) {
+          } else if (lblPt.cos < -0.16) {
             textAnchor = 'end';
-            offsetX = is28 ? -7 : -6;
+            offsetX = is28 ? -8 : -10;
             offsetY = lblPt.sin * 4;
           } else {
             textAnchor = 'middle';
-            offsetY = lblPt.sin < 0 ? -10 : 15;
+            offsetY = lblPt.sin < 0 ? -12 : 16;
           }
 
-          // Cor do rótulo por fator DISC
           const factorColor =
             axis.factorTag === 'D'
               ? '#DC2626'
@@ -562,8 +563,7 @@ function splitLabel(label: string): string[] {
               ? '#2563EB'
               : undefined;
 
-          // Fonte adaptada à densidade (aumentada para 13.5px sem quebra de linha)
-          const fontSize = is28 ? 13.5 : nAxes <= 4 ? 17.5 : nAxes <= 12 ? 15.5 : 15.0;
+          const fontSize = is28 ? 12 : 14.5;
           const lines = is28 ? splitLabel(axis.label) : [axis.label];
 
           return (
@@ -578,8 +578,9 @@ function splitLabel(label: string): string[] {
                   x={lblPt.x + offsetX}
                   y={lblPt.y + offsetY}
                   textAnchor={textAnchor}
+                  dominantBaseline="central"
                   fontSize={fontSize}
-                  fontWeight={isHov ? '900' : '800'}
+                  fontWeight={isHov ? '900' : '700'}
                   fill={isHov ? themeGlow : factorColor || '#0F172A'}
                   className="transition-colors"
                   style={{ letterSpacing: '-0.01em' }}
@@ -589,10 +590,10 @@ function splitLabel(label: string): string[] {
               ) : (
                 <text
                   x={lblPt.x + offsetX}
-                  y={lblPt.y + offsetY - 5}
+                  y={lblPt.y + offsetY - 6}
                   textAnchor={textAnchor}
                   fontSize={fontSize}
-                  fontWeight={isHov ? '900' : '800'}
+                  fontWeight={isHov ? '900' : '700'}
                   fill={isHov ? themeGlow : factorColor || '#0F172A'}
                   className="transition-colors"
                   style={{ letterSpacing: '-0.01em' }}
@@ -609,19 +610,20 @@ function splitLabel(label: string): string[] {
   };
 
   /**
-   * Renderizador dos Cards de Detalhes / Interpretação
-   * Suporta layout 'horizontal' (abaixo do gráfico na visualização individual)
-   * e 'vertical' (à direita do gráfico no modo 'Todos').
+   * Card Explicativo Superior (Como Interpretar ou Inspeção Interativa do Ponto em Hover)
    */
-  const renderDetailCards = (
+  const renderExplanatoryCard = (
     axes: GenericAxisItem[],
     theme: 'indigo' | 'emerald' | 'rose',
-    layoutMode: 'vertical' | 'horizontal' = 'horizontal'
+    sectionId: string
   ) => {
-    const inspectionCard =
-      hoveredIndex !== null && axes[hoveredIndex] ? (
+    const isHovered = hoveredAxis?.sectionId === sectionId && hoveredAxis.index !== null && axes[hoveredAxis.index];
+    const item = isHovered ? axes[hoveredAxis.index] : null;
+
+    if (item) {
+      return (
         <div
-          className={`p-4 sm:p-5 rounded-2xl border space-y-3 transition-all animate-fadeIn h-full flex flex-col justify-between ${
+          className={`p-4 sm:p-5 rounded-2xl border space-y-3 transition-all animate-fadeIn flex-1 flex flex-col justify-between ${
             theme === 'emerald'
               ? 'bg-emerald-50/70 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800'
               : theme === 'rose'
@@ -643,22 +645,22 @@ function splitLabel(label: string): string[] {
                 ? 'Ponto Forte em Análise'
                 : theme === 'rose'
                 ? 'Ponto Fraco / Risco'
-                : 'Característica em Foco'}
+                : 'Traço em Foco'}
             </span>
             <h4 className="text-sm font-black text-slate-900 dark:text-white flex items-center gap-1.5">
-              {axes[hoveredIndex].factorTag && (
+              {item.factorTag && (
                 <span
                   className={`text-[10px] px-1.5 py-0.2 rounded font-bold text-white ${
-                    getFactorColor(axes[hoveredIndex].factorTag).bg
+                    getFactorColor(item.factorTag).bg
                   }`}
                 >
-                  {axes[hoveredIndex].factorTag}
+                  {item.factorTag}
                 </span>
               )}
-              <span>{axes[hoveredIndex].label}</span>
+              <span>{item.label}</span>
             </h4>
             <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-              {axes[hoveredIndex].description}
+              {item.description}
             </p>
           </div>
 
@@ -669,7 +671,7 @@ function splitLabel(label: string): string[] {
                 <div className="p-2 rounded-lg bg-blue-50/80 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-900/60 text-center">
                   <span className="block text-[10px] font-bold text-blue-900 dark:text-blue-300">Natural</span>
                   <span className="font-extrabold text-blue-700 dark:text-blue-200 font-mono text-sm">
-                    {axes[hoveredIndex].natural} pts
+                    {item.natural} pts
                   </span>
                 </div>
               )}
@@ -677,7 +679,7 @@ function splitLabel(label: string): string[] {
                 <div className="p-2 rounded-lg bg-amber-50/80 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900/60 text-center">
                   <span className="block text-[10px] font-bold text-amber-900 dark:text-amber-300">Adaptado</span>
                   <span className="font-extrabold text-amber-700 dark:text-amber-200 font-mono text-sm">
-                    {axes[hoveredIndex].adapted} pts
+                    {item.adapted} pts
                   </span>
                 </div>
               )}
@@ -701,7 +703,7 @@ function splitLabel(label: string): string[] {
                       theme === 'rose' ? 'text-rose-700 dark:text-rose-200' : 'text-emerald-700 dark:text-emerald-200'
                     }`}
                   >
-                    {axes[hoveredIndex].current} pts
+                    {item.current} pts
                   </span>
                 </div>
               )}
@@ -713,65 +715,75 @@ function splitLabel(label: string): string[] {
                 <span>Tensão Adaptativa (Δ Adaptado − Natural):</span>
                 <span
                   className={`font-mono px-2 py-0.5 rounded ${
-                    axes[hoveredIndex].delta > 5
+                    item.delta > 5
                       ? 'bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300'
-                      : axes[hoveredIndex].delta < -5
+                      : item.delta < -5
                       ? 'bg-blue-100 text-blue-800 dark:bg-blue-900/50 dark:text-blue-300'
                       : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300'
                   }`}
                 >
-                  {axes[hoveredIndex].delta > 0
-                    ? `+${axes[hoveredIndex].delta}`
-                    : axes[hoveredIndex].delta} pts
+                  {item.delta > 0 ? `+${item.delta}` : item.delta} pts
                 </span>
               </div>
             )}
           </div>
         </div>
-      ) : (
-        <div className="p-4 sm:p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 space-y-2.5 h-full flex flex-col justify-between">
-          <div className="space-y-2">
-            <div className="flex items-center gap-2 text-xs font-bold text-slate-800 dark:text-slate-200">
-              <Info className="w-4 h-4 text-indigo-500 shrink-0" />
-              <span>
-                {theme === 'emerald'
-                  ? 'Como Interpretar os Pontos Fortes'
-                  : theme === 'rose'
-                  ? 'Como Interpretar os Pontos Fracos'
-                  : 'Como Interpretar o Gráfico'}
-              </span>
-            </div>
-            <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+      );
+    }
+
+    return (
+      <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs space-y-3 flex-1 flex flex-col justify-between">
+        <div className="space-y-2">
+          <div className="flex items-center gap-2 text-xs font-bold text-slate-800 dark:text-slate-200">
+            <Info className="w-4 h-4 text-indigo-500 shrink-0" />
+            <span>
               {theme === 'emerald'
-                ? 'O gráfico apresenta 28 competências comportamentais positivas organizadas nos 4 fatores DISC (7 por fator). Pontuações elevadas indicam forças distintivas já consolidadas na atuação da pessoa.'
+                ? 'Como Interpretar os Pontos Fortes'
                 : theme === 'rose'
-                ? 'O gráfico mapeia 28 possíveis excessos e riscos comportamentais organizados nos 4 fatores DISC (7 por fator) que tendem a emergir sob estresse. Pontuações elevadas sinalizam pontos de atenção prioritários para o PDI.'
-                : 'Passe o cursor sobre qualquer eixo do gráfico para visualizar as pontuações exatas de Natural, Adaptado e Atual, bem como a amplitude da tensão adaptativa.'}
-            </p>
+                ? 'Como Interpretar os Pontos Fracos'
+                : 'Como Interpretar os 12 Traços'}
+            </span>
           </div>
-          <div className="grid grid-cols-3 gap-2 pt-2 border-t border-slate-200/60 dark:border-slate-700/60 text-[11px] text-slate-600 dark:text-slate-400">
-            <div className="flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-blue-600 shrink-0" />
-              <span><strong>Natural</strong></span>
-            </div>
-            <div className="flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-amber-500 shrink-0" />
-              <span><strong>Adaptado</strong></span>
-            </div>
-            <div className="flex items-center gap-1.5">
-              <span
-                className={`w-2.5 h-2.5 rounded-full shrink-0 ${
-                  theme === 'rose' ? 'bg-rose-600' : 'bg-emerald-500'
-                }`}
-              />
-              <span><strong>Atual</strong></span>
-            </div>
+          <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+            {theme === 'emerald'
+              ? 'O gráfico apresenta 28 competências comportamentais positivas organizadas nos 4 fatores DISC (7 por fator). Pontuações elevadas indicam forças distintivas já consolidadas na atuação da pessoa.'
+              : theme === 'rose'
+              ? 'O gráfico mapeia 28 possíveis excessos e riscos comportamentais organizados nos 4 fatores DISC (7 por fator) que tendem a emergir sob estresse. Pontuações elevadas sinalizam pontos de atenção prioritários para o PDI.'
+              : 'O gráfico mapeia os 12 traços essenciais de personalidade derivados da integração DISC. Compare as curvas de Natural, Adaptado e Atual para identificar variações adaptativas e padrões de conduta.'}
+          </p>
+        </div>
+        <div className="grid grid-cols-3 gap-2 pt-2 border-t border-slate-200/60 dark:border-slate-700/60 text-[11px] text-slate-600 dark:text-slate-400">
+          <div className="flex items-center gap-1.5">
+            <span className="w-2 h-2 rounded-full bg-blue-600 shrink-0" />
+            <span><strong>Natural</strong></span>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <span className="w-2 h-2 rounded-full bg-amber-500 shrink-0" />
+            <span><strong>Adaptado</strong></span>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <span
+              className={`w-2.5 h-2.5 rounded-full shrink-0 ${
+                theme === 'rose' ? 'bg-rose-600' : 'bg-emerald-500'
+              }`}
+            />
+            <span><strong>Atual</strong></span>
           </div>
         </div>
-      );
+      </div>
+    );
+  };
 
-    const highlightsCard = (
-      <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs space-y-2.5 h-full flex flex-col justify-between">
+  /**
+   * Card de Principais Resultados Inferior
+   */
+  const renderHighlightsCard = (
+    axes: GenericAxisItem[],
+    theme: 'indigo' | 'emerald' | 'rose',
+    sectionId: string
+  ) => {
+    return (
+      <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs space-y-2.5 flex-1 flex flex-col justify-between">
         <div className="space-y-2.5">
           <span className="text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 block">
             {theme === 'emerald'
@@ -793,8 +805,13 @@ function splitLabel(label: string): string[] {
                   key={`top-item-${item.key}`}
                   onClick={() => {
                     const idx = axes.findIndex((a) => a.key === item.key);
-                    if (idx !== -1) setHoveredIndex(idx);
+                    if (idx !== -1) setHoveredAxis({ sectionId, index: idx });
                   }}
+                  onMouseEnter={() => {
+                    const idx = axes.findIndex((a) => a.key === item.key);
+                    if (idx !== -1) setHoveredAxis({ sectionId, index: idx });
+                  }}
+                  onMouseLeave={() => setHoveredAxis(null)}
                   className="flex items-center justify-between p-2 rounded-lg bg-slate-50 hover:bg-indigo-50/70 dark:bg-slate-800/50 dark:hover:bg-indigo-950/40 text-xs transition-colors cursor-pointer"
                 >
                   <span className="font-semibold text-slate-800 dark:text-slate-200 truncate pr-2 flex items-center gap-1.5">
@@ -831,28 +848,12 @@ function splitLabel(label: string): string[] {
         </p>
       </div>
     );
-
-    if (layoutMode === 'horizontal') {
-      return (
-        <div className="w-full grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div>{inspectionCard}</div>
-          <div>{highlightsCard}</div>
-        </div>
-      );
-    }
-
-    return (
-      <div className="w-full space-y-4">
-        {inspectionCard}
-        {highlightsCard}
-      </div>
-    );
   };
 
   return (
-    <div className="w-full max-w-full bg-white dark:bg-slate-900 rounded-2xl p-3 sm:p-5 shadow-xs border border-slate-200 dark:border-slate-800 space-y-4 overflow-hidden">
+    <div className="w-full max-w-full space-y-4 sm:space-y-6">
       {/* ── BARRA UNIFICADA DE TÍTULO E CONTROLES (NA MESMA RÉGUA) ── */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 bg-slate-50 dark:bg-slate-800/50 p-2.5 sm:p-3 rounded-xl border border-slate-200/80 dark:border-slate-700/80">
+      <div className="w-full bg-white dark:bg-slate-900 p-3 sm:p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         {/* Título à esquerda */}
         <div className="shrink-0">
           <div className="text-[10px] font-black uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
@@ -872,7 +873,7 @@ function splitLabel(label: string): string[] {
         {/* Controles à direita na mesma régua */}
         <div className="flex flex-wrap items-center gap-2">
           {/* Séries (Natural, Adaptado, Atual) */}
-          <div className="flex items-center gap-1.5 bg-white dark:bg-slate-900 px-2 py-1 rounded-lg border border-slate-200 dark:border-slate-700">
+          <div className="flex items-center gap-1.5 bg-slate-50 dark:bg-slate-800/60 px-2 py-1 rounded-xl border border-slate-200 dark:border-slate-700">
             <button
               type="button"
               onClick={() => setShowNatural((prev) => !prev)}
@@ -928,10 +929,10 @@ function splitLabel(label: string): string[] {
           </div>
 
           {/* Abas Principais (12 Traços, Pontos Fortes, Pontos Fracos, Todos) */}
-          <div className="flex items-center gap-1 bg-white dark:bg-slate-900 p-1 rounded-lg border border-slate-200 dark:border-slate-700">
+          <div className="flex items-center gap-1 bg-slate-50 dark:bg-slate-800/60 p-1 rounded-xl border border-slate-200 dark:border-slate-700">
             <button
               type="button"
-              onClick={() => { setActiveTab('comet'); setHoveredIndex(null); }}
+              onClick={() => { setActiveTab('comet'); setHoveredAxis(null); }}
               className={`px-2.5 py-1 text-xs font-bold rounded-md transition-all cursor-pointer flex items-center gap-1 ${
                 activeTab === 'comet'
                   ? 'bg-indigo-600 text-white shadow-xs'
@@ -944,7 +945,7 @@ function splitLabel(label: string): string[] {
 
             <button
               type="button"
-              onClick={() => { setActiveTab('fortes'); setHoveredIndex(null); }}
+              onClick={() => { setActiveTab('fortes'); setHoveredAxis(null); }}
               className={`px-2.5 py-1 text-xs font-bold rounded-md transition-all cursor-pointer flex items-center gap-1 ${
                 activeTab === 'fortes'
                   ? 'bg-emerald-600 text-white shadow-xs'
@@ -957,7 +958,7 @@ function splitLabel(label: string): string[] {
 
             <button
               type="button"
-              onClick={() => { setActiveTab('fracos'); setHoveredIndex(null); }}
+              onClick={() => { setActiveTab('fracos'); setHoveredAxis(null); }}
               className={`px-2.5 py-1 text-xs font-bold rounded-md transition-all cursor-pointer flex items-center gap-1 ${
                 activeTab === 'fracos'
                   ? 'bg-rose-600 text-white shadow-xs'
@@ -970,7 +971,7 @@ function splitLabel(label: string): string[] {
 
             <button
               type="button"
-              onClick={() => { setActiveTab('all'); setHoveredIndex(null); }}
+              onClick={() => { setActiveTab('all'); setHoveredAxis(null); }}
               className={`px-2.5 py-1 text-xs font-bold rounded-md transition-all cursor-pointer flex items-center gap-1 ${
                 activeTab === 'all'
                   ? 'bg-purple-600 text-white shadow-xs'
@@ -986,7 +987,7 @@ function splitLabel(label: string): string[] {
           <button
             type="button"
             onClick={handleResetDefaults}
-            className="p-1.5 text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg transition-all cursor-pointer flex items-center justify-center"
+            className="p-2 text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-xl transition-all cursor-pointer flex items-center justify-center hover:bg-slate-100 dark:hover:bg-slate-700"
             title="Restaurar padrão"
           >
             <RotateCcw className="w-3.5 h-3.5" />
@@ -996,7 +997,7 @@ function splitLabel(label: string): string[] {
 
       {/* ── CORPO PRINCIPAL DO GRÁFICO ── */}
       {!hasSelection ? (
-        <div className="py-12 flex flex-col items-center justify-center text-center p-6 border-2 border-dashed border-slate-200 dark:border-slate-800 rounded-2xl bg-slate-50/50 dark:bg-slate-900/50">
+        <div className="py-12 flex flex-col items-center justify-center text-center p-6 border border-dashed border-slate-300 dark:border-slate-700 rounded-2xl bg-white dark:bg-slate-900 shadow-xs">
           <Eye className="w-8 h-8 text-slate-400 mb-2" />
           <h4 className="text-sm font-bold text-slate-700 dark:text-slate-300">
             Selecione pelo menos uma série para visualizar o gráfico
@@ -1013,93 +1014,97 @@ function splitLabel(label: string): string[] {
           </button>
         </div>
       ) : activeTab === 'all' ? (
-        /* ── MODO TODOS: OS 3 GRÁFICOS EM CARDS ISOLADOS COM EXPLICAÇÕES ABAIXO ── */
-        <div className="space-y-8">
-          {/* 1. 12 Traços */}
-          <div className="p-5 sm:p-6 rounded-2xl bg-slate-50/60 dark:bg-slate-800/30 border border-slate-200/80 dark:border-slate-700/80 space-y-6">
-            <div className="flex items-center justify-between border-b border-slate-200/60 dark:border-slate-700/60 pb-3">
-              <span className="text-sm font-black uppercase tracking-wider text-indigo-600 dark:text-indigo-400 flex items-center gap-2">
-                <Compass className="w-5 h-5" />
-                1. 12 Traços — {cometMode === '12traits' ? '12 Traços de Personalidade' : '4 Fatores DISC'}
-              </span>
-            </div>
-            <div className="flex items-center justify-center select-none w-full max-w-[840px] mx-auto aspect-[840/600]">
-              {renderRadarSvg(cometAxes, {
-                hoverIndex: hoveredIndex,
-                onHover: setHoveredIndex,
-                primaryTheme: 'indigo',
-              })}
-            </div>
-            <div className="w-full pt-2">
-              {renderDetailCards(cometAxes, 'indigo', 'horizontal')}
-            </div>
-          </div>
+        /* ── MODO TODOS: ESTRUTURA INDEPENDENTE E RESPONSIVA COM 3 CARDS POR SEÇÃO ── */
+        <div className="space-y-8 sm:space-y-10">
+          {[
+            {
+              id: 'comet',
+              axes: cometAxes,
+              theme: 'indigo' as const,
+              title: '1. 12 Traços — Traços de Personalidade DISC',
+              icon: Compass,
+              iconColor: 'text-indigo-600 dark:text-indigo-400',
+            },
+            {
+              id: 'fortes',
+              axes: fortesAxes,
+              theme: 'emerald' as const,
+              title: '2. Pontos Fortes — 28 Características Positivas (7 por fator DISC)',
+              icon: Sparkles,
+              iconColor: 'text-emerald-600 dark:text-emerald-400',
+            },
+            {
+              id: 'fracos',
+              axes: fracosAxes,
+              theme: 'rose' as const,
+              title: '3. Pontos Fracos — 28 Características de Riscos e Excessos (7 por fator DISC)',
+              icon: AlertTriangle,
+              iconColor: 'text-rose-600 dark:text-rose-400',
+            },
+          ].map((section) => (
+            <div key={section.id} className="space-y-3">
+              {/* Título de Seção com Ícone */}
+              <div className="flex items-center gap-2 px-1">
+                <section.icon className={`w-4 h-4 ${section.iconColor}`} />
+                <h4 className="text-xs sm:text-sm font-black uppercase tracking-wider text-slate-800 dark:text-slate-200">
+                  {section.title}
+                </h4>
+              </div>
 
-          {/* 2. Pontos Fortes */}
-          <div className="p-5 sm:p-6 rounded-2xl bg-emerald-50/40 dark:bg-emerald-950/20 border border-emerald-200/80 dark:border-emerald-800/60 space-y-6">
-            <div className="flex items-center justify-between border-b border-emerald-200/60 dark:border-emerald-800/60 pb-3">
-              <span className="text-sm font-black uppercase tracking-wider text-emerald-600 dark:text-emerald-400 flex items-center gap-2">
-                <Sparkles className="w-5 h-5" />
-                2. Pontos Fortes — 28 Características Positivas (7 por Fator DISC)
-              </span>
-            </div>
-            <div className="flex items-center justify-center select-none w-full max-w-[1160px] mx-auto aspect-[1000/580]">
-              {renderRadarSvg(fortesAxes, {
-                hoverIndex: hoveredIndex,
-                onHover: setHoveredIndex,
-                primaryTheme: 'emerald',
-              })}
-            </div>
-            <div className="w-full pt-2">
-              {renderDetailCards(fortesAxes, 'emerald', 'horizontal')}
-            </div>
-          </div>
+              {/* Grid 3 Cards Independentes: Gráfico (68%) e 2 Cards Explicativos (32%) */}
+              <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,2.125fr)_minmax(240px,1fr)] gap-3.5 sm:gap-4 items-stretch">
+                {/* Card 1: Gráfico Radar Ampliado */}
+                <div className="min-w-0 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs p-3 sm:p-5 flex flex-col items-center justify-center">
+                  <div className={`w-full flex items-center justify-center ${section.axes.length >= 28 ? 'aspect-[1040/920]' : 'aspect-[920/800]'}`}>
+                    {renderRadarSvg(section.axes, {
+                      sectionId: section.id,
+                      hoverIndex: hoveredAxis?.sectionId === section.id ? hoveredAxis.index : null,
+                      onHover: (idx) => setHoveredAxis(idx !== null ? { sectionId: section.id, index: idx } : null),
+                      primaryTheme: section.theme,
+                    })}
+                  </div>
+                </div>
 
-          {/* 3. Pontos Fracos */}
-          <div className="p-5 sm:p-6 rounded-2xl bg-rose-50/40 dark:bg-rose-950/20 border border-rose-200/80 dark:border-rose-800/60 space-y-6">
-            <div className="flex items-center justify-between border-b border-rose-200/60 dark:border-rose-800/60 pb-3">
-              <span className="text-sm font-black uppercase tracking-wider text-rose-600 dark:text-rose-400 flex items-center gap-2">
-                <AlertTriangle className="w-5 h-5" />
-                3. Pontos Fracos — 28 Características de Riscos e Excessos (7 por Fator DISC)
-              </span>
+                {/* Coluna Direita: 2 Cards Independentes */}
+                <div className="w-full flex flex-col gap-3.5 sm:gap-4 h-full min-w-0">
+                  {renderExplanatoryCard(section.axes, section.theme, section.id)}
+                  {renderHighlightsCard(section.axes, section.theme, section.id)}
+                </div>
+              </div>
             </div>
-            <div className="flex items-center justify-center select-none w-full max-w-[1160px] mx-auto aspect-[1000/580]">
-              {renderRadarSvg(fracosAxes, {
-                hoverIndex: hoveredIndex,
-                onHover: setHoveredIndex,
-                primaryTheme: 'rose',
-              })}
-            </div>
-            <div className="w-full pt-2">
-              {renderDetailCards(fracosAxes, 'rose', 'horizontal')}
-            </div>
-          </div>
+          ))}
         </div>
       ) : (
-        /* ── MODO INDIVIDUAL: PÁGINA ÚNICA COM O GRÁFICO CENTRALIZADO E OS CARDS EXPLICATIVOS ABAIXO ── */
-        <div className="flex flex-col items-center space-y-4">
-          <div
-            className={`flex items-center justify-center select-none w-full mx-auto ${
-              currentAxes.length >= 28 ? 'max-w-[1160px] aspect-[1000/580]' : 'max-w-[720px] aspect-[840/600]'
-            }`}
-          >
-            {renderRadarSvg(currentAxes, {
-              hoverIndex: hoveredIndex,
-              onHover: setHoveredIndex,
-              primaryTheme:
-                activeTab === 'fortes'
-                  ? 'emerald'
-                  : activeTab === 'fracos'
-                  ? 'rose'
-                  : 'indigo',
-            })}
+        /* ── MODO INDIVIDUAL: ESTRUTURA GRID COM 3 CARDS INDEPENDENTES ── */
+        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,2.125fr)_minmax(240px,1fr)] gap-3.5 sm:gap-4 items-stretch">
+          {/* Card 1: Gráfico Radar Ampliado */}
+          <div className="min-w-0 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs p-3 sm:p-5 flex flex-col items-center justify-center">
+            <div className={`w-full flex items-center justify-center ${currentAxes.length >= 28 ? 'aspect-[1040/920]' : 'aspect-[920/800]'}`}>
+              {renderRadarSvg(currentAxes, {
+                sectionId: activeTab,
+                hoverIndex: hoveredAxis?.sectionId === activeTab ? hoveredAxis.index : null,
+                onHover: (idx) => setHoveredAxis(idx !== null ? { sectionId: activeTab, index: idx } : null),
+                primaryTheme:
+                  activeTab === 'fortes'
+                    ? 'emerald'
+                    : activeTab === 'fracos'
+                    ? 'rose'
+                    : 'indigo',
+              })}
+            </div>
           </div>
 
-          <div className="w-full">
-            {renderDetailCards(
+          {/* Coluna Direita: 2 Cards Independentes */}
+          <div className="w-full flex flex-col gap-3.5 sm:gap-4 h-full min-w-0">
+            {renderExplanatoryCard(
               currentAxes,
               activeTab === 'fortes' ? 'emerald' : activeTab === 'fracos' ? 'rose' : 'indigo',
-              'horizontal'
+              activeTab
+            )}
+            {renderHighlightsCard(
+              currentAxes,
+              activeTab === 'fortes' ? 'emerald' : activeTab === 'fracos' ? 'rose' : 'indigo',
+              activeTab
             )}
           </div>
         </div>
@@ -1107,5 +1112,6 @@ function splitLabel(label: string): string[] {
     </div>
   );
 };
+
 
 export default RadarDiscComet;
