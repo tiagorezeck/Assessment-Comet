@@ -12,6 +12,9 @@ import { AVAILABLE_TESTS } from '../tests/registry';
 import { FONT, NAVY, SANS, T } from '../../data/discData';
 import { DiscStyle } from '../../types/disc';
 import { TeamMatrixView } from '../../components/team/TeamMatrixView';
+import { CollaboratorsListCard } from '../../components/team/CollaboratorsListCard';
+import { InterrelationsTab } from '../interrelations/InterrelationsTab';
+import { LeadershipDiagnosis } from '../../components/team/LeadershipDiagnosis';
 import {
   ShieldCheck,
   Building2,
@@ -26,7 +29,10 @@ import {
   CheckCircle2,
   Clock,
   Sparkles,
+  GitFork,
+  Crown,
 } from 'lucide-react';
+import { IntegratedReportModal } from '../../components/integrated-report/IntegratedReportModal';
 
 interface AdminDashboardProps {
   currentUser: AuthUser;
@@ -39,8 +45,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   onViewReport,
   onStartTest,
 }) => {
-  const [activeTab, setActiveTab] = useState<'matrix' | 'tests' | 'companies' | 'testModules'>('matrix');
-  const [matrixCompanyId, setMatrixCompanyId] = useState<string>('empresa_nexus');
+  const [activeTab, setActiveTab] = useState<'matrix' | 'collaborators' | 'interrelations' | 'leaders' | 'tests' | 'companies' | 'testModules'>('matrix');
+  const [matrixCompanyId, setMatrixCompanyId] = useState<string>('all');
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCompanyFilter, setSelectedCompanyFilter] = useState('all');
   const [copiedCompanyId, setCopiedCompanyId] = useState<string | null>(null);
@@ -53,6 +59,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
   const [companies, setCompanies] = useState<Company[]>(getStoredCompanies());
   const [tests, setTests] = useState<CompletedTestRecord[]>(getStoredTests());
+  const [selectedIntegratedReportUser, setSelectedIntegratedReportUser] = useState<AuthUser | null>(null);
 
   if (!currentUser) return null;
 
@@ -94,8 +101,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     const targetComp = companies.find((c) => c.id === matrixCompanyId);
     const withCompany: CompletedTestRecord = {
       ...newMember,
-      companyId: targetComp?.id,
-      companyName: targetComp?.name,
+      companyId: matrixCompanyId !== 'all' ? targetComp?.id : undefined,
+      companyName: matrixCompanyId !== 'all' ? targetComp?.name : undefined,
     };
     const updated = saveCompletedTest(withCompany);
     setTests(updated);
@@ -117,7 +124,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     return matchesSearch && matchesCompany;
   });
 
-  // Selected company members for the TeamMatrixView
+  // Selected company members for team views
   const matrixMembers =
     matrixCompanyId === 'all'
       ? tests
@@ -125,7 +132,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
   const selectedMatrixCompanyName =
     matrixCompanyId === 'all'
-      ? 'Todas as Empresas (Consolidado)'
+      ? 'Todas as Empresas (Consolidado Global)'
       : companies.find((c) => c.id === matrixCompanyId)?.name || 'Empresa';
 
   return (
@@ -144,12 +151,35 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               Administração Global do Sistema
             </h1>
             <p className="text-xs text-slate-400 mt-0.5">
-              Acesso irrestrito a todas as empresas, Matriz de Equipe, sinergia de duplas, diagnósticos de liderança e testes.
+              Acesso completo a todas as abas, testes, matrizes, inter-relações e diagnósticos de liderança de todas as empresas.
             </p>
           </div>
         </div>
 
         <div className="flex items-center gap-3 flex-wrap">
+          <button
+            onClick={() => {
+              if (tests.length > 0) {
+                const first = tests[0];
+                setSelectedIntegratedReportUser({
+                  id: first.participantId || first.id,
+                  name: first.participantName,
+                  email: first.participantEmail || '',
+                  role: 'pessoal',
+                  companyId: first.companyId,
+                  companyName: first.companyName,
+                  profissao: first.department,
+                });
+              } else {
+                setSelectedIntegratedReportUser(currentUser);
+              }
+            }}
+            className="px-4 py-2.5 rounded-xl text-xs font-bold bg-[#F26522] text-white hover:bg-[#d95517] transition-all cursor-pointer shadow-md flex items-center gap-2"
+            title="Gerar Relatório Integrado do Assessment COMET"
+          >
+            <Sparkles className="w-4 h-4 text-white" />
+            <span>Relatório Integrado COMET</span>
+          </button>
           <button
             onClick={() => onStartTest()}
             className="px-4 py-2.5 rounded-xl text-xs font-bold bg-white text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer shadow-xs"
@@ -206,30 +236,72 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         </div>
       </div>
 
-      {/* Tabs de Navegação */}
-      <div className="flex border-b border-slate-200 gap-6 flex-wrap">
+      {/* Tabs de Navegação (Todas as abas da empresa + Gestão de Empresas e Testes) */}
+      <div className="flex border-b border-slate-200 dark:border-slate-800 gap-6 flex-wrap overflow-x-auto">
         <button
           onClick={() => setActiveTab('matrix')}
           className={`pb-3 text-xs sm:text-sm font-bold border-b-2 transition-all cursor-pointer flex items-center gap-2 ${
             activeTab === 'matrix'
-              ? 'border-indigo-900 text-indigo-950'
-              : 'border-transparent text-slate-400 hover:text-slate-700'
+              ? 'border-indigo-900 text-indigo-950 dark:border-indigo-400 dark:text-indigo-300'
+              : 'border-transparent text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
           }`}
         >
           <Sparkles className="w-4 h-4 text-amber-500" />
-          <span>Matriz DISC de Equipe & Sinergia</span>
+          <span>Avaliação do Time</span>
+          <span className="text-[10px] px-2 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-800 dark:text-indigo-300 font-bold">
+            {matrixMembers.length}
+          </span>
+        </button>
+
+        <button
+          onClick={() => setActiveTab('collaborators')}
+          className={`pb-3 text-xs sm:text-sm font-bold border-b-2 transition-all cursor-pointer flex items-center gap-2 ${
+            activeTab === 'collaborators'
+              ? 'border-indigo-900 text-indigo-950 dark:border-indigo-400 dark:text-indigo-300'
+              : 'border-transparent text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
+          }`}
+        >
+          <Users className="w-4 h-4 text-slate-500" />
+          <span>Colaboradores</span>
+        </button>
+
+        <button
+          onClick={() => setActiveTab('interrelations')}
+          className={`pb-3 text-xs sm:text-sm font-bold border-b-2 transition-all cursor-pointer flex items-center gap-2 ${
+            activeTab === 'interrelations'
+              ? 'border-indigo-900 text-indigo-950 dark:border-indigo-400 dark:text-indigo-300'
+              : 'border-transparent text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
+          }`}
+        >
+          <GitFork className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+          <span>Inter-relações</span>
+          <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 font-bold">
+            Novo
+          </span>
+        </button>
+
+        <button
+          onClick={() => setActiveTab('leaders')}
+          className={`pb-3 text-xs sm:text-sm font-bold border-b-2 transition-all cursor-pointer flex items-center gap-2 ${
+            activeTab === 'leaders'
+              ? 'border-indigo-900 text-indigo-950 dark:border-indigo-400 dark:text-indigo-300'
+              : 'border-transparent text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
+          }`}
+        >
+          <Crown className="w-4 h-4 text-amber-500" />
+          <span>Líderes</span>
         </button>
 
         <button
           onClick={() => setActiveTab('tests')}
           className={`pb-3 text-xs sm:text-sm font-bold border-b-2 transition-all cursor-pointer flex items-center gap-2 ${
             activeTab === 'tests'
-              ? 'border-slate-900 text-slate-900'
-              : 'border-transparent text-slate-400 hover:text-slate-700'
+              ? 'border-indigo-900 text-indigo-950 dark:border-indigo-400 dark:text-indigo-300'
+              : 'border-transparent text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
           }`}
         >
-          <span>Todos os Testes Realizados</span>
-          <span className="text-[10px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 font-bold">
+          <span>Todos os Testes</span>
+          <span className="text-[10px] px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold">
             {tests.length}
           </span>
         </button>
@@ -238,12 +310,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           onClick={() => setActiveTab('companies')}
           className={`pb-3 text-xs sm:text-sm font-bold border-b-2 transition-all cursor-pointer flex items-center gap-2 ${
             activeTab === 'companies'
-              ? 'border-slate-900 text-slate-900'
-              : 'border-transparent text-slate-400 hover:text-slate-700'
+              ? 'border-indigo-900 text-indigo-950 dark:border-indigo-400 dark:text-indigo-300'
+              : 'border-transparent text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
           }`}
         >
           <span>Gestão de Empresas</span>
-          <span className="text-[10px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 font-bold">
+          <span className="text-[10px] px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold">
             {companies.length}
           </span>
         </button>
@@ -252,44 +324,46 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           onClick={() => setActiveTab('testModules')}
           className={`pb-3 text-xs sm:text-sm font-bold border-b-2 transition-all cursor-pointer flex items-center gap-2 ${
             activeTab === 'testModules'
-              ? 'border-slate-900 text-slate-900'
-              : 'border-transparent text-slate-400 hover:text-slate-700'
+              ? 'border-indigo-900 text-indigo-950 dark:border-indigo-400 dark:text-indigo-300'
+              : 'border-transparent text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
           }`}
         >
           <span>Módulos de Testes</span>
-          <span className="text-[10px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 font-bold">
+          <span className="text-[10px] px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold">
             {AVAILABLE_TESTS.length}
           </span>
         </button>
       </div>
 
-      {/* ── TAB 1: MATRIZ DE EQUIPE COM SELETOR DE EMPRESA ── */}
-      {activeTab === 'matrix' && (
-        <div className="space-y-6">
-          {/* Seletor de Empresa para a Matriz */}
-          <div className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-2xs flex items-center justify-between flex-wrap gap-4">
-            <div className="flex items-center gap-3">
-              <Building2 className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
-              <div>
-                <div className="text-xs font-bold text-slate-800 dark:text-slate-200">Visualizar Matriz da Empresa:</div>
-                <div className="text-[11px] text-slate-500 dark:text-slate-400">Selecione para auditar o mapeamento cartesiano e sinergia de qualquer equipe</div>
-              </div>
+      {/* Seletor Global de Empresa para as abas operacionais */}
+      {(activeTab === 'matrix' || activeTab === 'collaborators' || activeTab === 'interrelations' || activeTab === 'leaders') && (
+        <div className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-2xs flex items-center justify-between flex-wrap gap-4">
+          <div className="flex items-center gap-3">
+            <Building2 className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
+            <div>
+              <div className="text-xs font-bold text-slate-800 dark:text-slate-200">Empresa Selecionada para Análise:</div>
+              <div className="text-[11px] text-slate-500 dark:text-slate-400">Filtre por empresa específica ou visualize o consolidado global</div>
             </div>
-
-            <select
-              value={matrixCompanyId}
-              onChange={(e) => setMatrixCompanyId(e.target.value)}
-              className="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold text-slate-900 dark:text-white focus:ring-2 focus:ring-slate-900 dark:focus:ring-slate-100"
-            >
-              <option value="all">Todas as Empresas (Visão Global)</option>
-              {companies.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name} ({tests.filter((t) => t.companyId === c.id).length} membros)
-                </option>
-              ))}
-            </select>
           </div>
 
+          <select
+            value={matrixCompanyId}
+            onChange={(e) => setMatrixCompanyId(e.target.value)}
+            className="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold text-slate-900 dark:text-white focus:ring-2 focus:ring-slate-900 dark:focus:ring-slate-100 cursor-pointer"
+          >
+            <option value="all">Todas as Empresas (Consolidado Global)</option>
+            {companies.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name} ({tests.filter((t) => t.companyId === c.id).length} membros)
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
+
+      {/* ── TAB 1: AVALIAÇÃO DO TIME (MATRIZ DISC) ── */}
+      {activeTab === 'matrix' && (
+        <div className="space-y-6">
           <TeamMatrixView
             members={matrixMembers}
             companyName={selectedMatrixCompanyName}
@@ -300,7 +374,47 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         </div>
       )}
 
-      {/* ── TAB 2: TODOS OS TESTES ── */}
+      {/* ── TAB 2: COLABORADORES ── */}
+      {activeTab === 'collaborators' && (
+        <div className="space-y-6">
+          <CollaboratorsListCard
+            members={matrixMembers}
+            onViewReport={onViewReport}
+            onViewIntegratedReport={(member) =>
+              setSelectedIntegratedReportUser({
+                id: member.participantId || member.id,
+                name: member.participantName,
+                email: member.participantEmail || '',
+                role: 'pessoal',
+                companyId: member.companyId,
+                companyName: member.companyName,
+                profissao: member.department,
+              })
+            }
+            onDeleteMember={handleDeleteMember}
+            onAddMember={() => onStartTest(matrixCompanyId !== 'all' ? matrixCompanyId : undefined)}
+          />
+        </div>
+      )}
+
+      {/* ── TAB 3: INTER-RELAÇÕES ── */}
+      {activeTab === 'interrelations' && (
+        <div className="space-y-6">
+          <InterrelationsTab
+            members={matrixMembers}
+            companyName={selectedMatrixCompanyName}
+          />
+        </div>
+      )}
+
+      {/* ── TAB 4: LÍDERES ── */}
+      {activeTab === 'leaders' && (
+        <div className="space-y-6">
+          <LeadershipDiagnosis members={matrixMembers} />
+        </div>
+      )}
+
+      {/* ── TAB 5: TODOS OS TESTES ── */}
       {activeTab === 'tests' && (
         <div className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 rounded-3xl shadow-sm border border-slate-200/80 dark:border-slate-800 overflow-hidden">
           <div className="p-6 border-b border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
@@ -402,13 +516,33 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       {new Date(rec.completedAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
                     </td>
                     <td className="py-4 px-6 text-right">
-                      <button
-                        onClick={() => onViewReport(rec)}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 dark:bg-slate-800 hover:bg-slate-800 dark:hover:bg-slate-700 text-white font-bold text-xs transition-colors cursor-pointer shadow-2xs"
-                      >
-                        <span>Ver Relatório</span>
-                        <ExternalLink className="w-3 h-3" />
-                      </button>
+                      <div className="flex items-center justify-end gap-2">
+                        <button
+                          onClick={() =>
+                            setSelectedIntegratedReportUser({
+                              id: rec.participantId || rec.id,
+                              name: rec.participantName,
+                              email: rec.participantEmail || '',
+                              role: 'pessoal',
+                              companyId: rec.companyId,
+                              companyName: rec.companyName,
+                              profissao: rec.department,
+                            })
+                          }
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#F26522]/10 hover:bg-[#F26522]/20 text-[#F26522] border border-[#F26522]/30 font-bold text-xs transition-colors cursor-pointer shadow-2xs"
+                          title="Gerar Relatório Integrado COMET"
+                        >
+                          <Sparkles className="w-3.5 h-3.5 text-[#F26522]" />
+                          <span>Integrado</span>
+                        </button>
+                        <button
+                          onClick={() => onViewReport(rec)}
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 dark:bg-slate-800 hover:bg-slate-800 dark:hover:bg-slate-700 text-white font-bold text-xs transition-colors cursor-pointer shadow-2xs"
+                        >
+                          <span>Individual</span>
+                          <ExternalLink className="w-3 h-3" />
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -418,7 +552,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         </div>
       )}
 
-      {/* ── TAB 3: GESTÃO DE EMPRESAS ── */}
+      {/* ── TAB 6: GESTÃO DE EMPRESAS ── */}
       {activeTab === 'companies' && (
         <div className="space-y-6">
           <div className="flex justify-between items-center flex-wrap gap-4">
@@ -448,51 +582,51 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               return (
                 <div
                   key={comp.id}
-                  className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 rounded-3xl p-6 shadow-sm border border-slate-200/80 dark:border-slate-800 flex flex-col justify-between"
+                  className="bg-white dark:bg-slate-900 rounded-2xl p-6 shadow-2xs border border-slate-200/80 dark:border-slate-800 space-y-4 flex flex-col justify-between"
                 >
-                  <div>
-                    <div className="flex items-center justify-between mb-3">
-                      <div className="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 flex items-center justify-center font-bold">
-                        <Building2 className="w-5 h-5" />
-                      </div>
-                      <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
-                        Código: {comp.accessCode}
+                  <div className="space-y-2">
+                    <div className="flex items-start justify-between gap-2">
+                      <h4 className="font-extrabold text-base text-slate-900 dark:text-white">
+                        {comp.name}
+                      </h4>
+                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-mono">
+                        {comp.accessCode}
                       </span>
                     </div>
-
-                    <h4 style={{ fontFamily: FONT, color: NAVY }} className="text-lg font-bold text-slate-900 dark:text-white">
-                      {comp.name}
-                    </h4>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                      {comp.cnpj ? `CNPJ: ${comp.cnpj}` : 'Empresa Ativa'}
-                    </p>
-
-                    <div className="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
-                      <span className="text-xs text-slate-500 dark:text-slate-400">Colaboradores Avaliados:</span>
-                      <span className="text-sm font-black text-slate-900 dark:text-white">{compTests.length}</span>
+                    {comp.cnpj && (
+                      <div className="text-xs text-slate-400">CNPJ: {comp.cnpj}</div>
+                    )}
+                    <div className="pt-2 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-300 flex items-center justify-between">
+                      <span>Testes Concluídos:</span>
+                      <strong className="text-slate-900 dark:text-white font-mono">{compTests.length}</strong>
                     </div>
                   </div>
 
-                  <div className="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800">
+                  <div className="space-y-2 pt-2">
                     <button
                       onClick={() => handleCopyLink(comp.id)}
-                      className={`w-full py-2.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer ${
-                        isCopied
-                          ? 'bg-emerald-600 text-white'
-                          : 'bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200'
-                      }`}
+                      className="w-full py-2 px-3 rounded-xl bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold transition-colors cursor-pointer flex items-center justify-center gap-2 border border-slate-200 dark:border-slate-700"
                     >
                       {isCopied ? (
                         <>
-                          <CheckCheck className="w-3.5 h-3.5" />
-                          <span>Link Copiado!</span>
+                          <CheckCheck className="w-4 h-4 text-emerald-600" />
+                          <span className="text-emerald-600">Link Copiado!</span>
                         </>
                       ) : (
                         <>
-                          <Copy className="w-3.5 h-3.5 text-slate-600 dark:text-slate-400" />
-                          <span>Copiar Link de Coleta</span>
+                          <Copy className="w-4 h-4 text-slate-400" />
+                          <span>Copiar Link de Convite</span>
                         </>
                       )}
+                    </button>
+                    <button
+                      onClick={() => {
+                        setMatrixCompanyId(comp.id);
+                        setActiveTab('matrix');
+                      }}
+                      className="w-full py-2 px-3 rounded-xl bg-slate-900 dark:bg-slate-800 hover:bg-slate-800 dark:hover:bg-slate-700 text-white text-xs font-bold transition-colors cursor-pointer text-center"
+                    >
+                      Ver Matriz & Equipe
                     </button>
                   </div>
                 </div>
@@ -502,77 +636,58 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         </div>
       )}
 
-      {/* ── TAB 4: MÓDULOS DE TESTES DO SISTEMA ── */}
+      {/* ── TAB 7: MÓDULOS DE TESTES ── */}
       {activeTab === 'testModules' && (
         <div className="space-y-6">
           <div>
             <h3 style={{ fontFamily: FONT, color: NAVY }} className="text-xl font-bold text-slate-900 dark:text-white">
-              Catálogo Modular de Avaliações
+              Catálogo de Módulos de Testes do Sistema
             </h3>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Cada teste opera como um módulo independente com estrutura de pontuação própria, pronto para unificação de relatórios.
+              Gerencie os instrumentos psicométricos e comportamentais disponíveis na plataforma
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {AVAILABLE_TESTS.map((test) => {
               const isActive = test.status === 'active';
               return (
                 <div
                   key={test.id}
-                  className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 rounded-3xl p-6 shadow-sm border border-slate-200/80 dark:border-slate-800 flex flex-col justify-between"
+                  className={`bg-white dark:bg-slate-900 rounded-2xl p-6 shadow-2xs border ${
+                    isActive
+                      ? 'border-indigo-200 dark:border-indigo-800'
+                      : 'border-slate-200 dark:border-slate-800 opacity-75'
+                  } space-y-4 flex flex-col justify-between`}
                 >
-                  <div>
-                    <div className="flex items-center justify-between mb-3">
+                  <div className="space-y-2">
+                    <div className="flex items-start justify-between gap-2">
+                      <h4 className="font-extrabold text-base text-slate-900 dark:text-white">
+                        {test.name}
+                      </h4>
                       <span
-                        style={{
-                          background: `${test.badgeColor}18`,
-                          color: test.badgeColor,
-                        }}
-                        className="text-[11px] font-bold px-2.5 py-1 rounded-md"
+                        className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                          isActive
+                            ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'
+                            : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400'
+                        }`}
                       >
-                        {test.category}
+                        {isActive ? 'Ativo na Plataforma' : 'Em Breve'}
                       </span>
-                      {isActive ? (
-                        <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950 px-2.5 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-900">
-                          <CheckCircle2 className="w-3 h-3" />
-                          <span>Ativo</span>
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950 px-2.5 py-0.5 rounded-full border border-amber-200 dark:border-amber-900">
-                          <Clock className="w-3 h-3" />
-                          <span>Módulo em Breve</span>
-                        </span>
-                      )}
                     </div>
-
-                    <h4 style={{ fontFamily: FONT, color: NAVY }} className="text-lg font-bold text-slate-900 dark:text-white">
-                      {test.name}
-                    </h4>
-                    <p className="text-xs text-slate-600 dark:text-slate-300 mt-2 leading-relaxed">
+                    <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
                       {test.description}
                     </p>
-
-                    <div className="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-                      <span>{test.questionCount} Questões</span>
-                      <span>~{test.estimatedMinutes} minutos</span>
+                    <div className="text-[11px] text-slate-400">
+                      Duração estimada: <strong>{test.estimatedMinutes} minutos</strong>
                     </div>
                   </div>
 
-                  <div className="mt-6 pt-4 border-t border-slate-100 dark:border-slate-800">
-                    {isActive ? (
-                      <button
-                        onClick={() => onStartTest()}
-                        className="w-full py-2.5 px-3 rounded-xl bg-slate-900 dark:bg-slate-800 hover:bg-slate-800 dark:hover:bg-slate-700 text-white font-bold text-xs transition-colors cursor-pointer flex items-center justify-center gap-1.5"
-                      >
-                        <span>Executar Teste DISC</span>
-                        <ExternalLink className="w-3.5 h-3.5" />
-                      </button>
-                    ) : (
-                      <div className="text-center py-2 text-xs font-semibold text-slate-400 dark:text-slate-500 bg-slate-50 dark:bg-slate-800/60 rounded-xl border border-dashed border-slate-200 dark:border-slate-700">
-                        Estrutura Modular Pronta
-                      </div>
-                    )}
+                  <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs">
+                    <span className="text-slate-500 font-medium">Versão 1.0 · COMET Engine</span>
+                    <span className="font-bold text-indigo-600 dark:text-indigo-400">
+                      {isActive ? 'Disponível para Aplicação' : 'Em Desenvolvimento'}
+                    </span>
                   </div>
                 </div>
               );
@@ -583,68 +698,73 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
       {/* Modal para Cadastrar Nova Empresa */}
       {showNewCompanyModal && (
-        <div className="fixed inset-0 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 z-50">
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-in fade-in duration-200">
           <div className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl border border-slate-200 dark:border-slate-800">
-            <h3 style={{ fontFamily: FONT, color: NAVY }} className="text-2xl font-bold mb-2 text-slate-900 dark:text-white">
-              Cadastrar Nova Empresa
-            </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mb-6">
-              Crie o registro corporativo para gerar o link exclusivo de envio aos funcionários.
-            </p>
+            <div className="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800 mb-6">
+              <h3 style={{ fontFamily: FONT, color: NAVY }} className="text-xl font-bold text-slate-900 dark:text-white">
+                Cadastrar Nova Empresa
+              </h3>
+              <button
+                onClick={() => setShowNewCompanyModal(false)}
+                className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center text-slate-500 cursor-pointer"
+              >
+                <span className="font-bold">×</span>
+              </button>
+            </div>
 
             <form onSubmit={handleCreateCompany} className="space-y-4">
               <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">
-                  Nome da Empresa / Razão Social:
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
+                  Nome da Empresa *
                 </label>
                 <input
                   type="text"
                   required
                   value={newCompanyName}
                   onChange={(e) => setNewCompanyName(e.target.value)}
-                  placeholder="Ex.: InovaCorp Tecnologia"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-xs focus:ring-2 focus:ring-slate-900 dark:focus:ring-slate-100"
+                  placeholder="Ex: Nexus Corp"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold text-slate-900 dark:text-white focus:ring-2 focus:ring-slate-900"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">
-                  CNPJ (Opcional):
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
+                  CNPJ (Opcional)
                 </label>
                 <input
                   type="text"
                   value={newCompanyCnpj}
                   onChange={(e) => setNewCompanyCnpj(e.target.value)}
                   placeholder="00.000.000/0001-00"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-xs focus:ring-2 focus:ring-slate-900 dark:focus:ring-slate-100"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold text-slate-900 dark:text-white focus:ring-2 focus:ring-slate-900"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">
-                  Código de Acesso do Link:
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
+                  Código de Acesso (Opcional)
                 </label>
                 <input
                   type="text"
                   value={newCompanyCode}
                   onChange={(e) => setNewCompanyCode(e.target.value)}
-                  placeholder="Ex.: INOVA-2026"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-xs focus:ring-2 focus:ring-slate-900 dark:focus:ring-slate-100"
+                  placeholder="Ex: NEXUS-2026"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold text-slate-900 dark:text-white focus:ring-2 focus:ring-slate-900"
                 />
               </div>
 
-              <div className="flex gap-2.5 pt-4">
+              <div className="flex justify-end gap-3 pt-4 border-t border-slate-100 dark:border-slate-800">
                 <button
                   type="button"
                   onClick={() => setShowNewCompanyModal(false)}
-                  className="flex-1 py-2.5 px-4 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-xs font-bold hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
+                  className="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   style={{ background: NAVY }}
-                  className="flex-1 py-2.5 px-4 rounded-xl text-white text-xs font-bold hover:opacity-95 shadow-md cursor-pointer"
+                  className="px-5 py-2.5 rounded-xl text-white font-bold text-xs shadow-md cursor-pointer hover:opacity-95"
                 >
                   Salvar Empresa
                 </button>
@@ -652,6 +772,25 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             </form>
           </div>
         </div>
+      )}
+      {/* ── MODAL RELATÓRIO INTEGRADO INTELIGENTE DO ASSESSMENT COMET ── */}
+      {selectedIntegratedReportUser && (
+        <IntegratedReportModal
+          currentUser={selectedIntegratedReportUser}
+          allTests={tests}
+          onClose={() => setSelectedIntegratedReportUser(null)}
+          availableParticipants={tests.map((t) => ({
+            id: t.participantId || t.id,
+            name: t.participantName,
+            email: t.participantEmail || '',
+            role: 'pessoal',
+            companyId: t.companyId,
+            companyName: t.companyName,
+            profissao: t.department,
+          }))}
+          initialSelectedUserId={selectedIntegratedReportUser.id}
+          companyName={selectedIntegratedReportUser.companyName}
+        />
       )}
     </div>
   );

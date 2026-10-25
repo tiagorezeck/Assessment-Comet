@@ -165,6 +165,21 @@ export const INITIAL_TESTS: CompletedTestRecord[] = [
     id: 'rec_8',
     testType: 'disc',
     testTitle: 'Avaliação de Perfil DISC',
+    participantId: 'emp_108',
+    participantName: 'Renata Valença',
+    participantEmail: 'renata.valenca@nexuscorp.com.br',
+    companyId: 'empresa_nexus',
+    companyName: 'Nexus Inovação Corporativa',
+    department: 'Comunicação Estratégica & Expansão',
+    completedAt: '2026-10-12T16:45:00Z',
+    scores: { D: 72, I: 55, S: 46, C: 68 },
+    primaryStyle: 'D',
+    blendKey: 'DC',
+  },
+  {
+    id: 'rec_9',
+    testType: 'disc',
+    testTitle: 'Avaliação de Perfil DISC',
     participantId: 'user_pessoal_carlos',
     participantName: 'Carlos Eduardo Silva',
     participantEmail: 'carlos.silva@email.com',
@@ -227,7 +242,22 @@ export function saveCompany(company: Company) {
 export function getStoredTests(): CompletedTestRecord[] {
   try {
     const raw = localStorage.getItem(STORAGE_KEY_TESTS);
-    if (raw) return JSON.parse(raw);
+    if (raw) {
+      let parsed: CompletedTestRecord[] = JSON.parse(raw);
+      // Garante que o 8º colaborador da empresa_nexus (rec_8) esteja sempre presente
+      const hasEmp108 = parsed.some((t) => t.id === 'rec_8' && t.companyId === 'empresa_nexus');
+      if (!hasEmp108) {
+        parsed = parsed.map((t) =>
+          t.id === 'rec_8' && t.participantId === 'user_pessoal_carlos' ? { ...t, id: 'rec_9' } : t
+        );
+        const rec8 = INITIAL_TESTS.find((t) => t.id === 'rec_8');
+        if (rec8 && !parsed.some((t) => t.id === 'rec_8')) {
+          parsed.push(rec8);
+        }
+        localStorage.setItem(STORAGE_KEY_TESTS, JSON.stringify(parsed));
+      }
+      return parsed;
+    }
   } catch {
     // ignore
   }

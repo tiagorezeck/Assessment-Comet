@@ -10,6 +10,7 @@ import {
   UserCheck,
   CheckCircle2,
   XCircle,
+  Crown,
 } from 'lucide-react';
 
 interface LeadershipDiagnosisProps {
@@ -25,6 +26,7 @@ export const LeadershipDiagnosis: React.FC<LeadershipDiagnosisProps> = ({ member
   );
 
   const leader = members.find((m) => m.id === selectedLeaderId) || defaultLeader;
+  const leaderStyle: DiscStyle = leader?.primaryStyle || 'D';
 
   // Calculate percentage of each style in the team
   const counts: Record<DiscStyle, number> = { D: 0, I: 0, S: 0, C: 0 };
@@ -38,45 +40,91 @@ export const LeadershipDiagnosis: React.FC<LeadershipDiagnosisProps> = ({ member
   const pS = Math.round((counts.S / total) * 100);
   const pC = Math.round((counts.C / total) * 100);
 
-  // Evaluate Strategic Leadership Gap alerts
-  const alerts = [
+  const leaderSupplementsTeam = (counts[leaderStyle] / total) <= 0.35;
+
+  // 4 Dimensões Estratégicas DISC com foco nos arquétipos oficiais (D - Executor, I - Comunicador, S - Planejador, C - Analista)
+  const teamDimensions = [
     {
-      style: 'D',
-      active: pD < 20,
-      title: 'Baixa Dominância',
-      desc: 'Risco de hesitação em decisões críticas, lentidão para assumir riscos estratégicos e falta de cobrança assertiva de prazos.',
-      severity: pD === 0 ? 'crítico' : 'atenção',
+      style: 'D' as DiscStyle,
+      nome: 'Dominância (D) · O Executor',
+      papel: 'Decisão, Assertividade & Velocidade',
+      count: counts.D,
+      pct: pD,
+      isLeaderDim: leaderStyle === 'D',
+      status: leaderStyle === 'D' ? 'forca_lideranca' : counts.D >= 1 ? 'forca_time' : 'lacuna_critica',
+      diagnostico: {
+        forca_lideranca: `Como o líder (${leader?.participantName || 'Líder'}) é o Executor (D), a gestão destaca-se pela praticidade, foco total na execução, agilidade nas decisões e busca implacável por resultados rápidos e diretos.`,
+        forca_time: `A liderança possui outro perfil, mas a equipe conta com ${counts.D} Executor(es) (D), garantindo tração e ímpeto prático nas entregas.`,
+        lacuna_critica: `Alerta de Fraqueza: Ausência de perfil Executor (D) na liderança e no time. Risco de lentidão em escolhas cruciais, excesso de deliberação sem ação e falta de cobrança firme de prazos.`,
+      },
+      leaderImpact:
+        leaderStyle === 'D'
+          ? `Liderança do Executor (D): Lidera com praticidade, foco na execução e resultados rápidos. Deve ter cuidado para não atropelar detalhes ou sobrecarregar a equipe com exigência excessiva.`
+          : counts.D === 0
+          ? `Lacuna Crítica em D: É recomendável instituir marcos e metas de curtíssimo prazo para compensar a ausência do perfil Executor.`
+          : `O líder conta com os executores D da equipe para imprimir velocidade e foco em resultados.`,
     },
     {
-      style: 'I',
-      active: pI < 20,
-      title: 'Baixa Influência',
-      desc: 'Possível isolamento interpessoal, reuniões excessivamente formais ou frias, e dificuldade de engajar e motivar voluntários ou novos membros.',
-      severity: pI === 0 ? 'crítico' : 'atenção',
+      style: 'I' as DiscStyle,
+      nome: 'Influência (I) · O Comunicador',
+      papel: 'Comunicação, Engajamento & Conexão',
+      count: counts.I,
+      pct: pI,
+      isLeaderDim: leaderStyle === 'I',
+      status: leaderStyle === 'I' ? 'forca_lideranca' : counts.I >= 1 ? 'forca_time' : 'lacuna_critica',
+      diagnostico: {
+        forca_lideranca: `Como o líder (${leader?.participantName || 'Líder'}) é o Comunicador (I), a equipe é liderada com inspiração, entusiasmo contagiante, articulação magnética e forte engajamento humano.`,
+        forca_time: `O líder possui outro perfil, mas o time conta com ${counts.I} Comunicador(es) (I), mantendo o clima inspirador e a conexão empática com clientes e parceiros.`,
+        lacuna_critica: `Lacuna de Influência (I): Risco de reuniões frias, comunicação puramente transacional e baixa motivação espontânea.`,
+      },
+      leaderImpact:
+        leaderStyle === 'I'
+          ? `Liderança do Comunicador (I): Lidera inspirando pela visão e empatia contagiante. Deve garantir checkpoints e métodos estruturados para que as ideias virem entregas consistentes.`
+          : counts.I === 0
+          ? `Lacuna Crítica em I: É fundamental criar rituais de reconhecimento e incentivo positivo para engajar o time.`
+          : `O líder conta com os comunicadores I da equipe para disseminar a visão e engajar as pessoas.`,
     },
     {
-      style: 'S',
-      active: pS < 20,
-      title: 'Baixa Estabilidade',
-      desc: 'Risco de alta rotatividade, estresse acumulado no time e atritos gerados por excesso de mudanças de rumo em ritmo acelerado.',
-      severity: pS === 0 ? 'crítico' : 'atenção',
+      style: 'S' as DiscStyle,
+      nome: 'Estabilidade (S) · O Planejador',
+      papel: 'Constância, Sustentação & Retenção',
+      count: counts.S,
+      pct: pS,
+      isLeaderDim: leaderStyle === 'S',
+      status: leaderStyle === 'S' ? 'forca_lideranca' : counts.S >= 1 ? 'forca_time' : 'lacuna_critica',
+      diagnostico: {
+        forca_lideranca: `Como o líder (${leader?.participantName || 'Líder'}) é o Planejador (S), a equipe é conduzida com serenidade, lealdade inabalável e empatia, apoiando-se em planejamentos bem construídos, motivação e incentivo humano contínuo.`,
+        forca_time: `O líder conduz de forma dinâmica, e o time conta com ${counts.S} Planejador(es) (S) para assegurar a constância operacional e a retenção de talentos.`,
+        lacuna_critica: `Lacuna de Estabilidade (S): Risco de ritmo estressante contínuo sem consolidação, alta rotatividade e falta de suporte humanizado.`,
+      },
+      leaderImpact:
+        leaderStyle === 'S'
+          ? `Liderança do Planejador (S): Lidera com serenidade, lealdade, planejamentos bem construídos, motivação e incentivo contínuo. Deve exercitar a assertividade em cobranças de prazos críticos.`
+          : counts.S === 0
+          ? `Lacuna Crítica em S: O time carece de suporte reflexivo. Insira momentos de pausa para consolidação de processos.`
+          : `O líder conta com os planejadores S da equipe para estruturar a constância e estabilizar os fluxos.`,
     },
     {
-      style: 'C',
-      active: pC < 20,
-      title: 'Baixa Conformidade',
-      desc: 'Risco de retrabalho por falta de atenção a processos, inconsistências financeiras/jurídicas e ausência de documentação técnica.',
-      severity: pC === 0 ? 'crítico' : 'atenção',
+      style: 'C' as DiscStyle,
+      nome: 'Conformidade (C) · O Analista',
+      papel: 'Qualidade, Método & Rigor Técnico',
+      count: counts.C,
+      pct: pC,
+      isLeaderDim: leaderStyle === 'C',
+      status: leaderStyle === 'C' ? 'forca_lideranca' : counts.C >= 1 ? 'forca_time' : 'lacuna_critica',
+      diagnostico: {
+        forca_lideranca: `Como o líder (${leader?.participantName || 'Líder'}) é o Analista (C), a gestão destaca-se pelo rigor técnico impecável, métodos estruturados, análises precisas e excelência orientada a dados.`,
+        forca_time: `O time conta com ${counts.C} Analista(s) (C) para auditar a qualidade e proteger os projetos contra erros operacionais.`,
+        lacuna_critica: `Alerta Crítico de Conformidade (C): Baixa presença de rigor técnico e métodos formais. Risco de retrabalho, prazos perdidos por falta de validação e desatenção a detalhes críticos.`,
+      },
+      leaderImpact:
+        leaderStyle === 'C'
+          ? `Liderança do Analista (C): Lidera com rigor técnico, análises precisas, métodos estruturados e excelência orientada a dados. Deve demonstrar calor humano para não paralisar a equipe com perfeccionismo excessivo.`
+          : counts.C === 0
+          ? `Lacuna Crítica em C: É fundamental instituir checklists de validação de qualidade antes de qualquer entrega final.`
+          : `O líder conta com os analistas C da equipe para assegurar a conformidade e a precisão técnica.`,
     },
   ];
-
-  // Evaluate Leader Fit
-  const leaderStyle = leader?.primaryStyle || 'D';
-  const leaderSupplementsTeam =
-    (leaderStyle === 'D' && pD <= 25) ||
-    (leaderStyle === 'I' && pI <= 25) ||
-    (leaderStyle === 'S' && pS <= 25) ||
-    (leaderStyle === 'C' && pC <= 25);
 
   return (
     <div style={{ fontFamily: SANS }} className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200/80 dark:border-slate-800 space-y-6">
@@ -91,51 +139,86 @@ export const LeadershipDiagnosis: React.FC<LeadershipDiagnosisProps> = ({ member
             Fit do Líder & Diagnóstico de Riscos da Equipe
           </h3>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            Avalie se o estilo do gestor compensa as lacunas comportamentais da equipe atual
+            Avalie a força e o estilo de liderança dos arquétipos DISC (Executor, Comunicador, Planejador, Analista)
           </p>
         </div>
 
         {/* Seletor de Líder da Equipe */}
         <div className="flex items-center gap-2 bg-slate-50 dark:bg-slate-800/60 p-2 rounded-2xl border border-slate-200 dark:border-slate-700">
           <span className="text-[11px] font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider pl-1">
-            Líder Atual:
+            Líder Avaliado:
           </span>
           <select
             value={selectedLeaderId}
             onChange={(e) => setSelectedLeaderId(e.target.value)}
-            className="px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold text-slate-900 dark:text-white focus:ring-2 focus:ring-slate-900"
+            className="px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold text-slate-900 dark:text-white focus:ring-2 focus:ring-slate-900 cursor-pointer"
           >
             {members.map((m) => (
               <option key={m.id} value={m.id}>
-                {m.participantName} ({m.primaryStyle})
+                {m.participantName} ({m.primaryStyle} · {T[m.primaryStyle].tag})
               </option>
             ))}
           </select>
         </div>
       </div>
 
+      {/* Barra Rápida de Seleção: Todos os Membros podem ser avaliados como Líderes */}
+      <div className="flex items-center gap-2 overflow-x-auto pb-2 pt-1 custom-scrollbar">
+        <span className="text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider shrink-0 mr-1">
+          Simular Liderança:
+        </span>
+        {members.map((m) => {
+          const isSel = m.id === (leader?.id || selectedLeaderId);
+          return (
+            <button
+              key={m.id}
+              type="button"
+              onClick={() => setSelectedLeaderId(m.id)}
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-2 shrink-0 border ${
+                isSel
+                  ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
+                  : 'bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600'
+              }`}
+            >
+              <span
+                style={{ background: isSel ? 'rgba(255,255,255,0.3)' : T[m.primaryStyle].hex }}
+                className="w-4 h-4 rounded-full text-white text-[9px] font-black flex items-center justify-center shrink-0"
+              >
+                {m.primaryStyle}
+              </span>
+              <span>{m.participantName} ({T[m.primaryStyle].tag})</span>
+            </button>
+          );
+        })}
+      </div>
+
       {/* Card de Análise de Fit do Líder com o Time */}
       {leader && (
-        <div className="p-5 rounded-2xl bg-linear-to-r from-slate-900 to-indigo-950 text-white shadow-md">
+        <div className="p-5 sm:p-6 rounded-2xl bg-linear-to-r from-slate-900 via-indigo-950 to-slate-900 text-white shadow-md border border-indigo-900/50">
           <div className="flex items-start justify-between gap-4 flex-wrap">
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3.5">
               <div
                 style={{ background: T[leader.primaryStyle].hex }}
-                className="w-12 h-12 rounded-xl flex items-center justify-center text-white text-lg font-black shadow-xs shrink-0"
+                className="w-12 h-12 rounded-2xl flex items-center justify-center text-white text-xl font-black shadow-md shrink-0 border border-white/20"
               >
                 {leader.primaryStyle}
               </div>
               <div>
                 <div className="text-xs text-slate-300">
-                  Líder Avaliado: <strong className="text-white text-sm">{leader.participantName}</strong>
+                  Líder Avaliado:{' '}
+                  <strong className="text-white text-base font-bold">{leader.participantName}</strong>
+                  <span className="text-amber-300 font-bold ml-2">({T[leader.primaryStyle].tag})</span>
+                  {leader.department && (
+                    <span className="text-slate-400 font-normal ml-1">· {leader.department}</span>
+                  )}
                 </div>
-                <div className="text-xs text-amber-300 font-bold">
-                  Estilo Predominante: {T[leader.primaryStyle].label} ({T[leader.primaryStyle].tag})
+                <div className="text-xs font-bold mt-0.5" style={{ color: '#FDE047' }}>
+                  Estilo Predominante: {T[leader.primaryStyle].label}
                 </div>
               </div>
             </div>
 
-            <div className="bg-white/10 px-3.5 py-1.5 rounded-xl border border-white/15 text-xs">
+            <div className="bg-white/10 px-4 py-2 rounded-xl border border-white/15 text-xs">
               Fit com a Equipe:{' '}
               {leaderSupplementsTeam ? (
                 <span className="text-emerald-300 font-bold">Excelente Complementaridade ✓</span>
@@ -145,76 +228,131 @@ export const LeadershipDiagnosis: React.FC<LeadershipDiagnosisProps> = ({ member
             </div>
           </div>
 
-          <div className="mt-4 pt-3 border-t border-white/10 text-xs text-slate-300 leading-relaxed">
+          <div className="mt-4 pt-3 border-t border-white/10 text-xs text-slate-200 leading-relaxed">
             {leaderStyle === 'D' && (
               <span>
-                <strong>Como Líder Dominante (D):</strong> Traz direção estratégica rápida e foco implacável nas metas. Deve ter cuidado para não desmotivar os perfis S e I com excesso de exigência ou impaciência.
+                <strong>Liderança do Executor (D):</strong> Lidera com extrema praticidade, focado na execução e em resultados rápidos e diretos. Deve ter cuidado para não atropelar processos ou sobrecarregar a equipe com exigência excessiva.
               </span>
             )}
             {leaderStyle === 'I' && (
               <span>
-                <strong>Como Líder Influente (I):</strong> Inspira pela visão e empatia contagiante. Deve garantir processos de acompanhamento e checkpoints rigorosos para que as ideias virem entregas.
+                <strong>Liderança do Comunicador (I):</strong> Lidera inspirando pelo entusiasmo e comunicação magnética. Deve garantir processos de acompanhamento e checkpoints rigorosos para que as ideias virem entregas.
               </span>
             )}
             {leaderStyle === 'S' && (
               <span>
-                <strong>Como Líder Estável (S):</strong> Liderança servidora focada em segurança, lealdade e retenção. Deve exercitar a assertividade em momentos de confronto e cobrança de prazos críticos.
+                <strong>Liderança do Planejador (S):</strong> Lidera com serenidade, lealdade e empatia, apoiando-se em planejamentos bem construídos, motivação e incentivo contínuo. Deve exercitar a assertividade em cobranças de prazos críticos.
               </span>
             )}
             {leaderStyle === 'C' && (
               <span>
-                <strong>Como Líder Conforme (C):</strong> Excelência técnica, método e decisões embasadas em dados. Deve demonstrar calor humano e tolerância a pequenos desvios iniciais para não paralisar o time.
+                <strong>Liderança do Analista (C):</strong> Lidera com rigor técnico, análises precisas, métodos estruturados e excelência orientada a dados. Deve demonstrar maior calor humano para não paralisar o time com perfeccionismo.
               </span>
             )}
           </div>
         </div>
       )}
 
-      {/* Grid de Alertas Estratégicos (Imagem 4) */}
-      <div className="space-y-3">
-        {alerts.map((al) => (
-          <div
-            key={al.title}
-            className={`p-4 rounded-2xl border transition-all flex items-start gap-3 ${
-              al.active
-                ? 'bg-amber-50/70 border-amber-200/90 text-amber-950'
-                : 'bg-slate-50/50 border-slate-200/60 text-slate-500 opacity-70'
-            }`}
-          >
-            <AlertTriangle
-              className={`w-5 h-5 shrink-0 mt-0.5 ${
-                al.active ? 'text-amber-600' : 'text-slate-400'
-              }`}
-            />
-            <div className="flex-1">
-              <div className="text-xs font-bold uppercase tracking-wider mb-0.5 flex items-center gap-2">
-                <span>{al.title}</span>
-                {al.active && (
-                  <span className="text-[10px] bg-amber-200 text-amber-900 px-2 py-0.2 rounded-full font-bold">
-                    Alerta Ativo
+      {/* Grid das 4 Dimensões Estratégicas DISC — Arquétipos Oficiais */}
+      <div className="space-y-4">
+        <div className="flex items-center justify-between">
+          <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 flex items-center gap-2">
+            <span>Diagnóstico dos Arquétipos DISC na Equipe</span>
+          </h4>
+          <span className="text-[11px] text-slate-400">
+            D (Executor) · I (Comunicador) · S (Planejador) · C (Analista)
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {teamDimensions.map((dim) => {
+            const isForcaLider = dim.status === 'forca_lideranca';
+            const isForcaTime = dim.status === 'forca_time';
+            const isLacuna = dim.status === 'lacuna_critica';
+            const styleColor = T[dim.style].hex;
+
+            const cardBgClass = isForcaLider
+              ? 'bg-indigo-50/80 dark:bg-indigo-950/40 border-indigo-300 dark:border-indigo-700 shadow-xs'
+              : isForcaTime
+              ? 'bg-emerald-50/70 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-800 shadow-2xs'
+              : 'bg-rose-50/70 dark:bg-rose-950/30 border-rose-300 dark:border-rose-800 shadow-2xs';
+
+            const badgeBg = isForcaLider
+              ? 'bg-indigo-600 text-white border-indigo-500 shadow-xs'
+              : isForcaTime
+              ? 'bg-emerald-100 text-emerald-900 dark:bg-emerald-900/70 dark:text-emerald-200 border-emerald-300 dark:border-emerald-700'
+              : 'bg-rose-100 text-rose-900 dark:bg-rose-900/70 dark:text-rose-200 border-rose-300 dark:border-rose-700';
+
+            const badgeLabel = isForcaLider
+              ? `👑 Força da Liderança (${dim.style})`
+              : isForcaTime
+              ? `✓ Sustentado pelo Time (${dim.count} pess.)`
+              : `⚠️ Lacuna / Fraqueza Crítica`;
+
+            return (
+              <div
+                key={dim.style}
+                className={`p-5 rounded-2xl border transition-all flex flex-col justify-between gap-3 ${cardBgClass}`}
+              >
+                <div>
+                  {/* Top Bar do Card */}
+                  <div className="flex items-center justify-between gap-2 mb-2.5">
+                    <div className="flex items-center gap-2">
+                      <span
+                        style={{ background: styleColor }}
+                        className="w-6 h-6 rounded-lg text-white font-black text-xs flex items-center justify-center shrink-0 shadow-xs"
+                      >
+                        {dim.style}
+                      </span>
+                      <span className="font-bold text-sm text-slate-900 dark:text-white">
+                        {dim.nome}
+                      </span>
+                    </div>
+
+                    <span
+                      className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${badgeBg}`}
+                    >
+                      {badgeLabel}
+                    </span>
+                  </div>
+
+                  <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-2">
+                    {dim.papel} · <strong className="text-slate-700 dark:text-slate-200">{dim.count} de {total} colaboradores ({dim.pct}%)</strong>
+                  </div>
+
+                  {/* Texto de Diagnóstico de Força / Fraqueza */}
+                  <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed font-normal">
+                    {isForcaLider && dim.diagnostico.forca_lideranca}
+                    {isForcaTime && dim.diagnostico.forca_time}
+                    {isLacuna && dim.diagnostico.lacuna_critica}
+                  </p>
+                </div>
+
+                {/* Caixa de Impacto do Líder Selecionado */}
+                <div className="pt-2.5 border-t border-slate-200/60 dark:border-slate-800 text-[11px] text-slate-600 dark:text-slate-400 leading-snug bg-white/70 dark:bg-slate-900/70 p-2.5 rounded-xl border border-slate-200/50 dark:border-slate-800/50">
+                  <span className="font-bold text-slate-900 dark:text-white block mb-0.5">
+                    Força / Fraqueza do Líder ({leader.participantName}):
                   </span>
-                )}
+                  <span>{dim.leaderImpact}</span>
+                </div>
               </div>
-              <p className="text-xs leading-relaxed">
-                {al.desc}
-              </p>
-            </div>
-          </div>
-        ))}
+            );
+          })}
+        </div>
       </div>
 
-      {/* Dica de Ouro para a Gestão (Imagem 4) */}
-      <div className="bg-sky-50/80 rounded-2xl p-5 border border-sky-200 text-sky-950 shadow-2xs">
-        <div className="flex items-center gap-2 font-bold text-xs uppercase tracking-wider text-sky-900 mb-1.5">
+      {/* Dica de Ouro para a Gestão */}
+      <div className="bg-sky-50/80 dark:bg-sky-950/40 rounded-2xl p-5 border border-sky-200 dark:border-sky-800 text-sky-950 dark:text-sky-200 shadow-2xs">
+        <div className="flex items-center gap-2 font-bold text-xs uppercase tracking-wider text-sky-900 dark:text-sky-300 mb-1.5">
           <Lightbulb className="w-4 h-4 text-amber-500" />
-          <span>Dica de Ouro para a Gestão:</span>
+          <span>Dica de Ouro para a Gestão de Equipes:</span>
         </div>
-        <p className="text-xs sm:text-[13px] text-sky-900/90 leading-relaxed font-medium">
+        <p className="text-xs sm:text-[13px] text-sky-900/90 dark:text-sky-200/90 leading-relaxed font-medium">
           Equipes de alta performance não são homogêneas — elas possuem <strong>diversidade intencional</strong>: com{' '}
-          <strong style={{ color: T.D.hex }}>D para decidir</strong>,{' '}
-          <strong style={{ color: T.I.hex }}>I para conectar</strong>,{' '}
-          <strong style={{ color: T.S.hex }}>S para sustentar</strong> e{' '}
-          <strong style={{ color: T.C.hex }}>C para garantir qualidade</strong>.
+          <strong style={{ color: T.D.hex }}>D (Executor)</strong>,{' '}
+          <strong style={{ color: T.I.hex }}>I (Comunicador)</strong>,{' '}
+          <strong style={{ color: T.S.hex }}>S (Planejador)</strong> e{' '}
+          <strong style={{ color: T.C.hex }}>C (Analista)</strong>. O papel do líder é orquestrar esses arquétipos sem anular nenhuma polaridade.
         </p>
       </div>
     </div>

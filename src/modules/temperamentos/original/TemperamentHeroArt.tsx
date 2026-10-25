@@ -1,5 +1,5 @@
 import React from 'react';
-import { TemperamentKey, TEMPERAMENTS_BASE } from './temperamentProfilesData';
+import { TemperamentKey, TEMPERAMENTS_BASE, BLEND_PROFILES, getBlendKey } from './temperamentProfilesData';
 
 interface TemperamentHeroArtProps {
   primary: TemperamentKey;
@@ -18,22 +18,25 @@ export const TemperamentHeroArt: React.FC<TemperamentHeroArtProps> = ({
   const sInfo = TEMPERAMENTS_BASE[secondary] || TEMPERAMENTS_BASE.colerico;
 
   const isPure = secondaryPercent === 0 || secondary === primary;
+  const blendKey = getBlendKey(primary, secondary);
+  const blendInfo = BLEND_PROFILES[blendKey];
+  const imageSrc = blendInfo?.imageSrc || pInfo.imageSrc;
 
   return (
-    <div className="relative w-full max-w-[280px] sm:max-w-[320px] flex flex-col items-center">
-      {/* Moldura com Glow suave adaptativo (Claro / Escuro) */}
-      <div className="relative w-full aspect-square rounded-3xl overflow-hidden border border-slate-200 dark:border-slate-800 shadow-xl bg-gradient-to-b from-slate-100 to-slate-200 dark:from-slate-900/90 dark:to-slate-950 flex items-center justify-center p-4 sm:p-6 group transition-colors">
-        {/* Glow dinâmico no fundo com a cor do temperamento dominante */}
+    <div className="relative w-full max-w-[240px] sm:max-w-[270px] flex flex-col items-center">
+      {/* Card de Fundo Preto Vertical (proporção de carta 3:4) com bordas ajustadas */}
+      <div className="relative w-full aspect-[3/4] rounded-2xl sm:rounded-3xl overflow-hidden border border-slate-700/80 bg-slate-950 shadow-2xl flex flex-col items-center justify-center p-1.5 sm:p-2 group transition-all">
+        {/* Glow dinâmico opcional no fundo com a cor do temperamento dominante */}
         <div
-          className="absolute inset-0 opacity-20 dark:opacity-30 blur-2xl transition-opacity group-hover:opacity-40"
+          className="absolute inset-0 opacity-20 dark:opacity-30 blur-2xl transition-opacity group-hover:opacity-40 pointer-events-none"
           style={{ backgroundColor: pInfo.color }}
         />
 
-        {/* Imagem Ilustrativa Original Oficial */}
+        {/* Imagem Ilustrativa Exibida por Inteiro sem cortes */}
         <img
-          src={pInfo.imageSrc}
+          src={imageSrc}
           alt={`Temperamento ${pInfo.name}`}
-          className="relative z-10 w-full h-full object-contain filter drop-shadow-lg transition-transform duration-500 group-hover:scale-105"
+          className="relative z-10 w-full h-full object-contain rounded-xl filter drop-shadow-md transition-transform duration-500 group-hover:scale-102"
           onError={(e) => {
             // Fallback para pasta assets caso path raiz falhe
             const target = e.currentTarget;
@@ -44,15 +47,15 @@ export const TemperamentHeroArt: React.FC<TemperamentHeroArtProps> = ({
         />
 
         {/* Badge Flutuante no Rodapé com a Pontuação */}
-        <div className="absolute bottom-3 left-0 right-0 px-3 flex justify-center z-20">
-          <div className="px-3.5 py-1.5 rounded-full bg-white/95 dark:bg-slate-950/95 border border-slate-200 dark:border-slate-700/80 backdrop-blur-md shadow-lg text-[11px] sm:text-xs font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
-            <span className="text-amber-600 dark:text-amber-400">
+        <div className="absolute bottom-2 left-0 right-0 px-2 flex justify-center z-20">
+          <div className="px-3 py-1 rounded-full bg-slate-950/90 border border-slate-700/90 backdrop-blur-md shadow-lg text-[10px] sm:text-[11px] font-bold text-slate-200 flex items-center gap-1.5">
+            <span className="text-amber-400">
               {pInfo.name} ({primaryPercent}%)
             </span>
             {!isPure && (
               <>
-                <span className="text-slate-400 dark:text-slate-500">+</span>
-                <span className="text-cyan-600 dark:text-cyan-400">
+                <span className="text-slate-500">+</span>
+                <span className="text-cyan-400">
                   {sInfo.name} ({secondaryPercent}%)
                 </span>
               </>

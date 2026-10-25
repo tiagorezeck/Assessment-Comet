@@ -116,11 +116,9 @@ export default function App() {
   const [tempMi, setTempMi] = useState<number | null>(null);
   const [tempLi, setTempLi] = useState<number | null>(null);
 
-  // Temporary selection for Strengths phase
-  const [tempStrengthsMost, setTempStrengthsMost] = useState<TalentId | null>(null);
-  const [tempStrengthsLeast, setTempStrengthsLeast] = useState<TalentId | null>(null);
-  const [tempStrengthsMostStmt, setTempStrengthsMostStmt] = useState<string | null>(null);
-  const [tempStrengthsLeastStmt, setTempStrengthsLeastStmt] = useState<string | null>(null);
+  // Temporary selection for Strengths phase (Likert 1-5 per statement)
+  const [tempBlockRatings, setTempBlockRatings] = useState<Record<string, number>>({});
+
 
   const [tempAgree, setTempAgree] = useState<number | null>(null);
   const [activeTemperamentRecord, setActiveTemperamentRecord] = useState<CompletedTestRecord | null>(null);
@@ -220,10 +218,7 @@ export default function App() {
     setTempLeast(null);
     setTempMi(null);
     setTempLi(null);
-    setTempStrengthsMost(null);
-    setTempStrengthsLeast(null);
-    setTempStrengthsMostStmt(null);
-    setTempStrengthsLeastStmt(null);
+    setTempBlockRatings({});
     setTempAgree(null);
     setParticipantName(currentUser?.name && currentUser.role === 'pessoal' ? currentUser.name : '');
     setTimerOn(true);
@@ -270,30 +265,28 @@ export default function App() {
     const curBlock = strengthsBlocks[strengthsIdx];
     if (!curBlock) return;
 
-    const mostStmt = curBlock.statements.find(
-      (s) => s.talentId === tempStrengthsMost || s.id === tempStrengthsMostStmt
-    );
-
     const upd = {
       ...strengthsAns,
-      [curBlock.id]: {
-        most: tempStrengthsMost,
-        least: tempStrengthsLeast,
-        mostStatementId: tempStrengthsMostStmt,
-        leastStatementId: tempStrengthsLeastStmt,
-      },
+      [curBlock.id]: { ratings: tempBlockRatings },
     };
     setStrengthsAns(upd);
 
-    // Mapeia para situAns para alimentar a modulação do Adaptado no DISC
-    if (mostStmt) {
-      setSituAns((prev) => ({ ...prev, [curBlock.id]: mostStmt.discStyle }));
+    // Mapeia para situAns para alimentar a modulação do Adaptado no DISC (usando o item com maior nota no bloco)
+    let highestStmt = curBlock.statements[0];
+    let maxRating = -1;
+    curBlock.statements.forEach((stmt) => {
+      const r = tempBlockRatings[stmt.id] || 3;
+      if (r > maxRating) {
+        maxRating = r;
+        highestStmt = stmt;
+      }
+    });
+
+    if (highestStmt) {
+      setSituAns((prev) => ({ ...prev, [curBlock.id]: highestStmt.discStyle }));
     }
 
-    setTempStrengthsMost(null);
-    setTempStrengthsLeast(null);
-    setTempStrengthsMostStmt(null);
-    setTempStrengthsLeastStmt(null);
+    setTempBlockRatings({});
 
     if (strengthsIdx + 1 < strengthsBlocks.length) {
       slide(() => setStrengthsIdx((i) => i + 1));
@@ -775,6 +768,8 @@ export default function App() {
                 {/* ============================================================== */}
                 {/* FASE 2: BLOCOS DE FORÇA & LIDERANÇA (12 BLOCOS / T1-T12)       */}
                 {/* ============================================================== */}
+                {/* FASE 2: BLOCOS DE FORÇA & LIDERANÇA (LIKERT 1-5 POR AFIRMAÇÃO) */}
+                {/* ============================================================== */}
                 {phase === 'strengths' && (
                   <div className="space-y-6">
                     <div>
@@ -788,41 +783,26 @@ export default function App() {
                       </div>
 
                       <h2 className="text-2xl md:text-3xl font-black text-slate-900 dark:text-white leading-tight mb-2">
-                        Qual destas atitudes <span className="text-emerald-600 dark:text-emerald-400">MAIS</span> representa você — e qual <span className="text-rose-600 dark:text-rose-400">MENOS</span> reflete seu estilo?
+                        Avalie cada afirmação abaixo conforme o seu grau de identificação.
                       </h2>
                       <p className="text-xs text-slate-500 dark:text-slate-400">
-                        {strengthsBlocks[strengthsIdx].title} · Escolha 1 opção que mais se aproxima do seu jeito natural e 1 que menos se aproxima.
+                        {strengthsBlocks[strengthsIdx].title} · Avalie de 1 (Discordo Totalmente) a 5 (Concordo Totalmente).
                       </p>
                     </div>
 
-                    {/* Grade de 4 Afirmações de Forças (Estilo Imagem 5) */}
-                    <div className="space-y-3.5">
+                    {/* Grade de 4 Afirmações com Escala Likert 1-5 */}
+                    <div className="space-y-4">
                       {strengthsBlocks[strengthsIdx].statements.map((stmt, p) => {
-                        const isMost = tempStrengthsMost === stmt.talentId || tempStrengthsMostStmt === stmt.id;
-                        const isLeast = tempStrengthsLeast === stmt.talentId || tempStrengthsLeastStmt === stmt.id;
+                        const currentVal = tempBlockRatings[stmt.id];
                         const letter = String.fromCharCode(65 + p);
 
                         return (
                           <div
                             key={stmt.id}
-                            className={`rounded-2xl p-4 sm:p-5 border-2 transition-all duration-150 flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
-                              isMost
-                                ? 'border-emerald-500 bg-emerald-50/50 dark:bg-emerald-950/20 shadow-xs'
-                                : isLeast
-                                ? 'border-rose-500 bg-rose-50/50 dark:bg-rose-950/20 shadow-xs'
-                                : 'border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 hover:border-slate-300 dark:hover:border-slate-700'
-                            }`}
+                            className="rounded-2xl p-4 sm:p-5 border-2 border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 space-y-3"
                           >
-                            <div className="flex items-start gap-3.5 flex-1">
-                              <span
-                                className={`w-7 h-7 rounded-lg flex items-center justify-center font-black text-xs shrink-0 mt-0.5 ${
-                                  isMost
-                                    ? 'bg-emerald-600 text-white'
-                                    : isLeast
-                                    ? 'bg-rose-600 text-white'
-                                    : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300'
-                                }`}
-                              >
+                            <div className="flex items-start gap-3.5">
+                              <span className="w-7 h-7 rounded-lg bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 flex items-center justify-center font-black text-xs shrink-0 mt-0.5">
                                 {letter}
                               </span>
                               <p className="text-sm font-semibold text-slate-800 dark:text-slate-200 leading-relaxed">
@@ -830,89 +810,48 @@ export default function App() {
                               </p>
                             </div>
 
-                            <div className="flex gap-2 sm:shrink-0">
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  if (isMost) {
-                                    setTempStrengthsMost(null);
-                                    setTempStrengthsMostStmt(null);
-                                  } else {
-                                    if (tempStrengthsLeast === stmt.talentId || tempStrengthsLeastStmt === stmt.id) {
-                                      setTempStrengthsLeast(null);
-                                      setTempStrengthsLeastStmt(null);
-                                    }
-                                    setTempStrengthsMost(stmt.talentId);
-                                    setTempStrengthsMostStmt(stmt.id);
-                                  }
-                                }}
-                                className={`py-2 px-3.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1 ${
-                                  isMost
-                                    ? 'bg-emerald-600 text-white shadow-xs'
-                                    : 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 border border-emerald-200/60 dark:border-emerald-800/60'
-                                }`}
-                              >
-                                {isMost ? '✓ Mais' : '+ Mais'}
-                              </button>
-
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  if (isLeast) {
-                                    setTempStrengthsLeast(null);
-                                    setTempStrengthsLeastStmt(null);
-                                  } else {
-                                    if (tempStrengthsMost === stmt.talentId || tempStrengthsMostStmt === stmt.id) {
-                                      setTempStrengthsMost(null);
-                                      setTempStrengthsMostStmt(null);
-                                    }
-                                    setTempStrengthsLeast(stmt.talentId);
-                                    setTempStrengthsLeastStmt(stmt.id);
-                                  }
-                                }}
-                                className={`py-2 px-3.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1 ${
-                                  isLeast
-                                    ? 'bg-rose-600 text-white shadow-xs'
-                                    : 'bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-900/60 border border-rose-200/60 dark:border-rose-800/60'
-                                }`}
-                              >
-                                {isLeast ? '✓ Menos' : '- Menos'}
-                              </button>
+                            <div className="grid grid-cols-5 gap-1.5 pt-1">
+                              {[
+                                { v: 1, label: 'Discordo Totalmente' },
+                                { v: 2, label: 'Discordo' },
+                                { v: 3, label: 'Neutro' },
+                                { v: 4, label: 'Concordo' },
+                                { v: 5, label: 'Concordo Totalmente' },
+                              ].map((opt) => {
+                                const isSelected = currentVal === opt.v;
+                                return (
+                                  <button
+                                    key={opt.v}
+                                    type="button"
+                                    onClick={() => setTempBlockRatings((prev) => ({ ...prev, [stmt.id]: opt.v }))}
+                                    className={`py-2 px-1 rounded-xl text-xs font-bold transition-all cursor-pointer flex flex-col items-center justify-center gap-1 border ${
+                                      isSelected
+                                        ? 'bg-emerald-600 text-white border-emerald-700 shadow-sm'
+                                        : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-700 hover:border-slate-300'
+                                    }`}
+                                  >
+                                    <span className="text-sm font-black">{opt.v}</span>
+                                    <span className="text-[9px] truncate max-w-full hidden sm:block">{opt.label}</span>
+                                  </button>
+                                );
+                              })}
                             </div>
                           </div>
                         );
                       })}
                     </div>
 
-                    {/* Faixa Inferior de Seleção e Avanço */}
+                    {/* Faixa Inferior de Progresso e Avanço */}
                     <div className="pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4">
-                      <div className="flex flex-wrap items-center gap-2 text-xs">
-                        <span className="text-slate-400 font-semibold">Seleção:</span>
-                        <span
-                          className={`px-3 py-1 rounded-lg font-bold ${
-                            tempStrengthsMost
-                              ? 'bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-200'
-                              : 'bg-slate-100 dark:bg-slate-800 text-slate-400'
-                          }`}
-                        >
-                          Mais: {tempStrengthsMost ? TALENTS_META[tempStrengthsMost]?.name : 'Pendente'}
-                        </span>
-                        <span
-                          className={`px-3 py-1 rounded-lg font-bold ${
-                            tempStrengthsLeast
-                              ? 'bg-rose-100 dark:bg-rose-950 text-rose-800 dark:text-rose-200'
-                              : 'bg-slate-100 dark:bg-slate-800 text-slate-400'
-                          }`}
-                        >
-                          Menos: {tempStrengthsLeast ? TALENTS_META[tempStrengthsLeast]?.name : 'Pendente'}
-                        </span>
+                      <div className="text-xs text-slate-500 font-semibold">
+                        {strengthsBlocks[strengthsIdx].statements.filter((s) => tempBlockRatings[s.id]).length} de 4 afirmações avaliadas neste bloco
                       </div>
 
                       <button
-                        disabled={!Boolean(tempStrengthsMost && tempStrengthsLeast && tempStrengthsMost !== tempStrengthsLeast)}
+                        disabled={!strengthsBlocks[strengthsIdx].statements.every((s) => tempBlockRatings[s.id])}
                         onClick={submitStrengths}
                         className={`w-full sm:w-auto px-8 py-3.5 rounded-xl font-bold text-sm tracking-wide transition-all ${
-                          tempStrengthsMost && tempStrengthsLeast && tempStrengthsMost !== tempStrengthsLeast
+                          strengthsBlocks[strengthsIdx].statements.every((s) => tempBlockRatings[s.id])
                             ? 'bg-slate-900 hover:bg-slate-800 text-white cursor-pointer shadow-lg hover:shadow-xl'
                             : 'bg-slate-200 dark:bg-slate-800 text-slate-400 cursor-not-allowed'
                         }`}

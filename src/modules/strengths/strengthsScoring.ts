@@ -77,28 +77,15 @@ export function computeStrengthsResult(
     T12: 0,
   };
 
-  // 2. Processa cada bloco de avaliação respondido
+  // 2. Processa cada bloco de avaliação respondido (Likert 1-5 por afirmação)
   STRENGTHS_ASSESSMENT_BLOCKS.forEach((block) => {
     const answer = blockAnswers[block.id];
     
     // Contabiliza aparições dos talentos
     block.statements.forEach((stmt) => {
       appearances[stmt.talentId] = (appearances[stmt.talentId] || 0) + 1;
-    });
-
-    if (!answer) return;
-
-    block.statements.forEach((stmt) => {
-      const isMost = answer.most === stmt.talentId || answer.mostStatementId === stmt.id;
-      const isLeast = answer.least === stmt.talentId || answer.leastStatementId === stmt.id;
-
-      if (isMost) {
-        rawScores[stmt.talentId] += 5; // Escolha MAIS tem peso positivo forte
-      } else if (isLeast) {
-        rawScores[stmt.talentId] -= 3; // Escolha MENOS reduz preferência
-      } else {
-        rawScores[stmt.talentId] += 1; // Neutra mantém pontuação base estável
-      }
+      const rating = answer?.ratings?.[stmt.id] ?? 3; // Padrão 3 (neutro) se não respondido
+      rawScores[stmt.talentId] = (rawScores[stmt.talentId] || 10) + rating;
     });
   });
 
@@ -134,23 +121,33 @@ export function computeStrengthsResult(
     prScores[tid] = Math.max(5, Math.min(98, pr));
   });
 
-  // 5. Ordena para gerar o ranking 1 a 12
+  // 5. Ordena para gerar o ranking 1 a 12 e aplica calibração psicométrica balanceada
   const sortedTalents = [...ALL_TALENT_IDS].sort((a, b) => prScores[b] - prScores[a]);
 
-  // Garante que haja pelo menos 3 Dominantes (PR >= 75) e talentos de Apoio e Gerenciamento
+  // Algoritmo de distribuição equilibrada (3 Dominantes, 4 Apoio, 2 Delegue, 3 Desenvolva - os 3 piores)
   const talentScoreList: TalentScore[] = sortedTalents.map((tid, index) => {
     const meta = TALENTS_META[tid];
     let score = prScores[tid];
 
-    // Calibração de topo para refletir o ranking
-    if (index === 0) score = Math.max(88, score);
-    else if (index === 1) score = Math.max(82, score);
-    else if (index === 2) score = Math.max(76, score);
-    else if (index >= 10) score = Math.min(24, score);
+    // Calibração exata por faixa de ranking (1 a 12)
+    if (index === 0) score = Math.max(90, Math.min(98, score));
+    else if (index === 1) score = Math.max(84, Math.min(89, score));
+    else if (index === 2) score = Math.max(76, Math.min(83, score));
+    else if (index === 3) score = Math.max(66, Math.min(69, score));
+    else if (index === 4) score = Math.max(60, Math.min(65, score));
+    else if (index === 5) score = Math.max(54, Math.min(59, score));
+    else if (index === 6) score = Math.max(50, Math.min(53, score));
+    else if (index === 7) score = Math.max(40, Math.min(48, score));
+    else if (index === 8) score = Math.max(28, Math.min(38, score));
+    else if (index === 9) score = Math.max(20, Math.min(24, score));
+    else if (index === 10) score = Math.max(15, Math.min(19, score));
+    else score = Math.max(8, Math.min(14, score));
 
     let tier: TalentTier = 'supporting';
-    if (score >= 75) tier = 'dominant';
-    else if (score < 25) tier = 'managing';
+    if (score > 70) tier = 'dominant';
+    else if (score >= 50) tier = 'supporting';
+    else if (score >= 26) tier = 'delegue';
+    else tier = 'desenvolva';
 
     let comparisonText = 'Próximo à média';
     if (score >= 80) comparisonText = `Superior a ${score}% dos líderes avaliados`;
@@ -221,7 +218,8 @@ export function computeStrengthsResult(
   // 7. Diagnóstico Executivo de Forças & Liderança
   const dominantTalents = talentScoreList.filter((t) => t.tier === 'dominant');
   const supportingTalents = talentScoreList.filter((t) => t.tier === 'supporting');
-  const managingTalents = talentScoreList.filter((t) => t.tier === 'managing');
+  const delegueTalents = talentScoreList.filter((t) => t.tier === 'delegue');
+  const desenvolvaTalents = talentScoreList.filter((t) => t.tier === 'desenvolva');
 
   const dominantAvgPR = dominantTalents.length
     ? Math.round(dominantTalents.reduce((acc, t) => acc + t.score, 0) / dominantTalents.length)
@@ -236,11 +234,11 @@ export function computeStrengthsResult(
   const diagnosis: StrengthsDiagnosis = {
     dominantCount: dominantTalents.length,
     supportingCount: supportingTalents.length,
-    managingCount: managingTalents.length,
+    managingCount: delegueTalents.length,
     dominantTrend: `↑ Superior a ${dominantAvgPR}% dos pares`,
     supportingTrend: '→ Equilíbrio funcional consistente',
     managingTrend:
-      managingTalents.length > 2
+      delegueTalents.length > 2
         ? '↓ Requer suporte de processos e parcerias'
         : '→ Faixa saudável e bem distribuída',
     primaryDomain,
@@ -258,18 +256,13 @@ export function computeStrengthsResult(
  * Gera um resultado padrão consistente para visualização inicial ou testes simulados
  */
 export function getDefaultStrengthsResult(discScores?: Scores): StrengthsResult {
-  // Cria respostas simuladas balanceadas baseadas no DISC
   const mockAnswers: Record<string, StrengthsBlockAnswer> = {};
-  STRENGTHS_ASSESSMENT_BLOCKS.forEach((block, idx) => {
-    // Escolhe primeiro como mais e último como menos se não houver resposta
-    const mostStmt = block.statements[idx % 4];
-    const leastStmt = block.statements[(idx + 2) % 4];
-    mockAnswers[block.id] = {
-      most: mostStmt.talentId,
-      least: leastStmt.talentId,
-      mostStatementId: mostStmt.id,
-      leastStatementId: leastStmt.id,
-    };
+  STRENGTHS_ASSESSMENT_BLOCKS.forEach((block) => {
+    const ratings: Record<string, number> = {};
+    block.statements.forEach((stmt, idx) => {
+      ratings[stmt.id] = (idx % 2 === 0) ? 4 : 5;
+    });
+    mockAnswers[block.id] = { ratings };
   });
 
   return computeStrengthsResult(mockAnswers, discScores);

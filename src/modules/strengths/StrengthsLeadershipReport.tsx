@@ -31,7 +31,13 @@ export const StrengthsLeadershipReport: React.FC<StrengthsLeadershipReportProps>
   // Separação dinâmica dos talentos por camadas
   const dominantTalents = talents.filter((t) => t.tier === 'dominant');
   const supportingTalents = talents.filter((t) => t.tier === 'supporting');
-  const managingTalents = talents.filter((t) => t.tier === 'managing');
+  const delegueTalents = talents.filter((t) => t.tier === 'delegue');
+  const desenvolvaTalents = talents.filter((t) => t.tier === 'desenvolva');
+
+  // Separação dos talentos em 3 camadas de 4 itens (conforme imagem de referência)
+  const tier1 = talents.slice(0, 4); // Ranks 1-4 (Dominantes / Suas Maiores Alavancas)
+  const tier2 = talents.slice(4, 8); // Ranks 5-8 (Apoio / Talentos Complementares)
+  const tier3 = talents.slice(8, 12); // Ranks 9-12 (Parceria / Gerencie & Delegue)
 
   // Rolagem suave e destaque até o talento correspondente nos 12 Talentos Detalhados
   const scrollToTalent = (talentId: string) => {
@@ -72,7 +78,7 @@ export const StrengthsLeadershipReport: React.FC<StrengthsLeadershipReportProps>
       </section>
 
       {/* ========================================================================= */}
-      {/* 2. DIAGNÓSTICO DE FORÇAS & LIDERANÇA (FLUIDO, 2 POR LINHA, CLICK TO SCROLL)*/}
+      {/* 2. DIAGNÓSTICO DE FORÇAS & LIDERANÇA (3 CARDS LIMPIDO / REFERÊNCIA VISUAL) */}
       {/* ========================================================================= */}
       <section className="bg-white dark:bg-slate-900 rounded-3xl p-6 md:p-8 shadow-sm border border-slate-200 dark:border-slate-800 space-y-6">
         {/* Cabeçalho da Seção */}
@@ -102,229 +108,160 @@ export const StrengthsLeadershipReport: React.FC<StrengthsLeadershipReportProps>
           </div>
         </div>
 
-        {/* Cards das Camadas Empilhados (1 abaixo do outro), com Talentos em 2 por linha */}
-        <div className="space-y-6">
-          {/* ── CARD 1: TALENTOS DOMINANTES (PR >= 75) ── */}
-          <div className="p-5 md:p-6 rounded-2xl bg-linear-to-b from-emerald-50/60 to-emerald-50/15 dark:from-emerald-950/30 dark:to-emerald-950/10 border border-emerald-500/35 dark:border-emerald-500/25 space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-emerald-200/60 dark:border-emerald-800/40">
-              <div className="flex items-center gap-3">
-                <span className="p-2 rounded-xl bg-emerald-100 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-300">
-                  <Zap className="w-5 h-5" />
+        {/* Cards das 4 Camadas (2 em cima: Dominantes e Apoio; 2 abaixo: Delegue e Desenvolva) */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {/* ── 1. CAMADA 1: DOMINANTES (> 70) ── */}
+          <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 shadow-xs border border-slate-200 dark:border-slate-800 border-t-4 border-t-emerald-500 flex flex-col justify-between space-y-4">
+            <div>
+              <div className="flex items-center justify-between gap-2 mb-3">
+                <span className="text-[10px] font-black px-2.5 py-1 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 uppercase tracking-wider">
+                  Camada 1 - Dominantes
                 </span>
-                <div>
-                  <div className="flex items-center gap-2">
-                    <h4 className="text-sm md:text-base font-black uppercase tracking-wider text-emerald-900 dark:text-emerald-200">
-                      Talentos Dominantes
-                    </h4>
-                    <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-emerald-200/70 dark:bg-emerald-900/80 text-emerald-900 dark:text-emerald-100 font-mono">
-                      PR ≥ 75
-                    </span>
-                  </div>
-                  <div className="flex items-baseline gap-2 mt-0.5">
-                    <span className="text-2xl font-black text-emerald-700 dark:text-emerald-300 font-mono">
-                      {dominantTalents.length}
-                    </span>
-                    <span className="text-xs text-slate-600 dark:text-slate-300 font-medium">
-                      {dominantTalents.length === 1 ? 'dimensão de topo' : 'dimensões de topo'}
-                    </span>
-                    <span className="text-xs text-emerald-700 dark:text-emerald-400 font-semibold ml-2">
-                      • {diagnosis.dominantTrend}
-                    </span>
-                  </div>
-                </div>
+                <span className="text-xs font-mono font-bold text-emerald-600">&gt; 70</span>
               </div>
-
-              <span className="text-[11px] text-emerald-800/80 dark:text-emerald-300/80 font-medium">
-                Zona de maior impacto e liderança natural espontânea.
-              </span>
+              <h4 className="text-base font-black text-slate-900 dark:text-white mb-1">
+                Suas Maiores Alavancas
+              </h4>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mb-4">
+                Talentos inatos que você utiliza quase sem esforço consciente. São a fonte da sua excelência.
+              </p>
             </div>
-
-            {/* Grid dos Cards de Talento: 2 por linha */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              {dominantTalents.map((t) => (
+            <div className="space-y-2 border-t border-slate-100 dark:border-slate-800 pt-3">
+              {talents.filter(t => t.score > 70).map((t) => (
                 <button
                   key={t.id}
                   onClick={() => scrollToTalent(t.id)}
                   type="button"
-                  title="Clique para ver a análise completa deste talento"
-                  className="w-full text-left p-3.5 rounded-xl bg-white dark:bg-slate-900/90 border border-emerald-200/80 dark:border-emerald-800/70 shadow-2xs hover:border-emerald-400 dark:hover:border-emerald-500 hover:shadow-xs transition-all flex items-center justify-between gap-3 group cursor-pointer"
+                  className="w-full text-left p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 hover:bg-emerald-50 border border-slate-200 dark:border-slate-700 transition-all flex items-center justify-between gap-2 group cursor-pointer"
                 >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <span className="text-xl shrink-0 p-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/40">
-                      {t.icon}
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <span className="text-sm shrink-0">{t.icon}</span>
+                    <span className="font-bold text-xs text-slate-800 dark:text-slate-200 truncate group-hover:text-emerald-900">
+                      {t.name}
                     </span>
-                    <div className="min-w-0">
-                      <div className="font-bold text-xs sm:text-sm text-slate-900 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
-                        {t.name}
-                      </div>
-                      <div
-                        style={{ color: DOMAINS_META[t.domain].color }}
-                        className="text-[10px] font-bold uppercase tracking-wider"
-                      >
-                        {DOMAINS_META[t.domain].label}
-                      </div>
-                    </div>
                   </div>
-
-                  <div className="flex items-center gap-2 shrink-0">
-                    <span className="font-mono font-black text-xs text-emerald-800 dark:text-emerald-200 px-2.5 py-1 rounded-lg bg-emerald-100/80 dark:bg-emerald-900/70 border border-emerald-300/60 dark:border-emerald-700/60">
-                      PR {t.score}
-                    </span>
-                    <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-transform group-hover:translate-x-0.5" />
-                  </div>
+                  <span className="font-mono font-bold text-xs text-emerald-600 shrink-0">PR {t.score}</span>
                 </button>
               ))}
+              {talents.filter(t => t.score > 70).length === 0 && (
+                <p className="text-xs text-slate-400 italic">Nenhum talento acima de 70.</p>
+              )}
             </div>
           </div>
 
-          {/* ── CARD 2: TALENTOS DE APOIO (PR 25–74) ── */}
-          <div className="p-5 md:p-6 rounded-2xl bg-linear-to-b from-blue-50/60 to-blue-50/15 dark:from-sky-950/30 dark:to-sky-950/10 border border-blue-400/35 dark:border-sky-500/25 space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-blue-200/60 dark:border-sky-800/40">
-              <div className="flex items-center gap-3">
-                <span className="p-2 rounded-xl bg-blue-100 dark:bg-sky-900/60 text-blue-800 dark:text-sky-300">
-                  <Layers className="w-5 h-5" />
+          {/* ── 2. CAMADA 2: APOIO (50 - 69) ── */}
+          <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 shadow-xs border border-slate-200 dark:border-slate-800 border-t-4 border-t-blue-500 flex flex-col justify-between space-y-4">
+            <div>
+              <div className="flex items-center justify-between gap-2 mb-3">
+                <span className="text-[10px] font-black px-2.5 py-1 rounded-md bg-blue-50 text-blue-700 border border-blue-200 uppercase tracking-wider">
+                  Camada 2 - Apoio
                 </span>
-                <div>
-                  <div className="flex items-center gap-2">
-                    <h4 className="text-sm md:text-base font-black uppercase tracking-wider text-blue-900 dark:text-sky-200">
-                      Talentos de Apoio
-                    </h4>
-                    <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-blue-200/70 dark:bg-sky-900/80 text-blue-900 dark:text-sky-100 font-mono">
-                      PR 25–74
-                    </span>
-                  </div>
-                  <div className="flex items-baseline gap-2 mt-0.5">
-                    <span className="text-2xl font-black text-blue-700 dark:text-sky-300 font-mono">
-                      {supportingTalents.length}
-                    </span>
-                    <span className="text-xs text-slate-600 dark:text-slate-300 font-medium">
-                      {supportingTalents.length === 1 ? 'alavanca auxiliar' : 'alavancas auxiliares'}
-                    </span>
-                    <span className="text-xs text-blue-700 dark:text-sky-400 font-semibold ml-2">
-                      • {diagnosis.supportingTrend}
-                    </span>
-                  </div>
-                </div>
+                <span className="text-xs font-mono font-bold text-blue-600">50 a 69</span>
               </div>
-
-              <span className="text-[11px] text-blue-800/80 dark:text-sky-300/80 font-medium">
-                Recursos complementares consistentes e adaptáveis.
-              </span>
+              <h4 className="text-base font-black text-slate-900 dark:text-white mb-1">
+                Talentos Complementares
+              </h4>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mb-4">
+                Recursos que você aciona sob demanda para dar suporte às suas forças principais em projetos.
+              </p>
             </div>
-
-            {/* Grid dos Cards de Talento: 2 por linha */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              {supportingTalents.map((t) => (
+            <div className="space-y-2 border-t border-slate-100 dark:border-slate-800 pt-3">
+              {talents.filter(t => t.score >= 50 && t.score <= 69).map((t) => (
                 <button
                   key={t.id}
                   onClick={() => scrollToTalent(t.id)}
                   type="button"
-                  title="Clique para ver a análise completa deste talento"
-                  className="w-full text-left p-3.5 rounded-xl bg-white dark:bg-slate-900/90 border border-blue-200/80 dark:border-sky-800/70 shadow-2xs hover:border-blue-400 dark:hover:border-sky-500 hover:shadow-xs transition-all flex items-center justify-between gap-3 group cursor-pointer"
+                  className="w-full text-left p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 hover:bg-blue-50 border border-slate-200 dark:border-slate-700 transition-all flex items-center justify-between gap-2 group cursor-pointer"
                 >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <span className="text-xl shrink-0 p-1 rounded-lg bg-blue-50 dark:bg-sky-950/40">
-                      {t.icon}
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <span className="text-sm shrink-0">{t.icon}</span>
+                    <span className="font-bold text-xs text-slate-800 dark:text-slate-200 truncate group-hover:text-blue-900">
+                      {t.name}
                     </span>
-                    <div className="min-w-0">
-                      <div className="font-bold text-xs sm:text-sm text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-sky-400 transition-colors">
-                        {t.name}
-                      </div>
-                      <div
-                        style={{ color: DOMAINS_META[t.domain].color }}
-                        className="text-[10px] font-bold uppercase tracking-wider"
-                      >
-                        {DOMAINS_META[t.domain].label}
-                      </div>
-                    </div>
                   </div>
-
-                  <div className="flex items-center gap-2 shrink-0">
-                    <span className="font-mono font-black text-xs text-blue-800 dark:text-sky-200 px-2.5 py-1 rounded-lg bg-blue-100/80 dark:bg-sky-900/70 border border-blue-300/60 dark:border-sky-700/60">
-                      PR {t.score}
-                    </span>
-                    <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-blue-600 dark:group-hover:text-sky-400 transition-transform group-hover:translate-x-0.5" />
-                  </div>
+                  <span className="font-mono font-bold text-xs text-blue-600 shrink-0">PR {t.score}</span>
                 </button>
               ))}
+              {talents.filter(t => t.score >= 50 && t.score <= 69).length === 0 && (
+                <p className="text-xs text-slate-400 italic">Nenhum talento entre 50 e 69.</p>
+              )}
             </div>
           </div>
 
-          {/* ── CARD 3: A DESENVOLVER (PR < 25) ── */}
-          <div className="p-5 md:p-6 rounded-2xl bg-linear-to-b from-orange-50/60 to-orange-50/15 dark:from-orange-950/30 dark:to-orange-950/10 border border-orange-400/35 dark:border-orange-500/25 space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-orange-200/60 dark:border-orange-800/40">
-              <div className="flex items-center gap-3">
-                <span className="p-2 rounded-xl bg-orange-100 dark:bg-orange-900/60 text-orange-800 dark:text-orange-300">
-                  <Shield className="w-5 h-5" />
+          {/* ── 3. CAMADA 3: DELEGUE (26 - 49) ── */}
+          <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 shadow-xs border border-slate-200 dark:border-slate-800 border-t-4 border-t-amber-500 flex flex-col justify-between space-y-4">
+            <div>
+              <div className="flex items-center justify-between gap-2 mb-3">
+                <span className="text-[10px] font-black px-2.5 py-1 rounded-md bg-amber-50 text-amber-700 border border-amber-200 uppercase tracking-wider">
+                  Camada 3 - Delegue
                 </span>
-                <div>
-                  <div className="flex items-center gap-2">
-                    <h4 className="text-sm md:text-base font-black uppercase tracking-wider text-orange-900 dark:text-orange-200">
-                      A Desenvolver
-                    </h4>
-                    <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-orange-200/70 dark:bg-orange-900/80 text-orange-900 dark:text-orange-100 font-mono">
-                      PR &lt; 25
-                    </span>
-                  </div>
-                  <div className="flex items-baseline gap-2 mt-0.5">
-                    <span className="text-2xl font-black text-orange-700 dark:text-orange-300 font-mono">
-                      {managingTalents.length}
-                    </span>
-                    <span className="text-xs text-slate-600 dark:text-slate-300 font-medium">
-                      {managingTalents.length === 1 ? 'gestão por parceria' : 'gestão por parcerias'}
-                    </span>
-                    <span className="text-xs text-orange-700 dark:text-orange-400 font-semibold ml-2">
-                      • {diagnosis.managingTrend}
-                    </span>
-                  </div>
-                </div>
+                <span className="text-xs font-mono font-bold text-amber-600">26 a 49</span>
               </div>
-
-              <span className="text-[11px] text-orange-800/80 dark:text-orange-300/80 font-medium">
-                Gerenciar via parcerias, ferramentas e processos estruturados.
-              </span>
+              <h4 className="text-base font-black text-slate-900 dark:text-white mb-1">
+                Gerencie & Delegue
+              </h4>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mb-4">
+                Construa duplas de trabalho e parcerias com colegas que tenham estas características como forças.
+              </p>
             </div>
+            <div className="space-y-2 border-t border-slate-100 dark:border-slate-800 pt-3">
+              {talents.filter(t => t.score >= 26 && t.score <= 49).map((t) => (
+                <button
+                  key={t.id}
+                  onClick={() => scrollToTalent(t.id)}
+                  type="button"
+                  className="w-full text-left p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 hover:bg-amber-50 border border-slate-200 dark:border-slate-700 transition-all flex items-center justify-between gap-2 group cursor-pointer"
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <span className="text-sm shrink-0">{t.icon}</span>
+                    <span className="font-bold text-xs text-slate-800 dark:text-slate-200 truncate group-hover:text-amber-900">
+                      {t.name}
+                    </span>
+                  </div>
+                  <span className="font-mono font-bold text-xs text-amber-600 shrink-0">PR {t.score}</span>
+                </button>
+              ))}
+              {talents.filter(t => t.score >= 26 && t.score <= 49).length === 0 && (
+                <p className="text-xs text-slate-400 italic">Nenhum talento entre 26 e 49.</p>
+              )}
+            </div>
+          </div>
 
-            {/* Grid dos Cards de Talento: 2 por linha */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              {managingTalents.length === 0 ? (
-                <div className="md:col-span-2 p-4 rounded-xl bg-white/70 dark:bg-slate-900/60 text-center text-xs text-slate-500 dark:text-slate-400">
-                  Nenhum talento abaixo do percentil 25.
-                </div>
-              ) : (
-                managingTalents.map((t) => (
-                  <button
-                    key={t.id}
-                    onClick={() => scrollToTalent(t.id)}
-                    type="button"
-                    title="Clique para ver a análise completa deste talento"
-                    className="w-full text-left p-3.5 rounded-xl bg-white dark:bg-slate-900/90 border border-orange-200/80 dark:border-orange-800/70 shadow-2xs hover:border-orange-400 dark:hover:border-orange-500 hover:shadow-xs transition-all flex items-center justify-between gap-3 group cursor-pointer"
-                  >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <span className="text-xl shrink-0 p-1 rounded-lg bg-orange-50 dark:bg-orange-950/40">
-                        {t.icon}
-                      </span>
-                      <div className="min-w-0">
-                        <div className="font-bold text-xs sm:text-sm text-slate-900 dark:text-white group-hover:text-orange-600 dark:group-hover:text-orange-400 transition-colors">
-                          {t.name}
-                        </div>
-                        <div
-                          style={{ color: DOMAINS_META[t.domain].color }}
-                          className="text-[10px] font-bold uppercase tracking-wider"
-                        >
-                          {DOMAINS_META[t.domain].label}
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-2 shrink-0">
-                      <span className="font-mono font-black text-xs text-orange-800 dark:text-orange-200 px-2.5 py-1 rounded-lg bg-orange-100/80 dark:bg-orange-900/70 border border-orange-300/60 dark:border-orange-700/60">
-                        PR {t.score}
-                      </span>
-                      <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-orange-600 dark:group-hover:text-orange-400 transition-transform group-hover:translate-x-0.5" />
-                    </div>
-                  </button>
-                ))
+          {/* ── 4. DESENVOLVA (< 25) ── */}
+          <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 shadow-xs border border-slate-200 dark:border-slate-800 border-t-4 border-t-rose-500 flex flex-col justify-between space-y-4">
+            <div>
+              <div className="flex items-center justify-between gap-2 mb-3">
+                <span className="text-[10px] font-black px-2.5 py-1 rounded-md bg-rose-50 text-rose-700 border border-rose-200 uppercase tracking-wider">
+                  Desenvolva
+                </span>
+                <span className="text-xs font-mono font-bold text-rose-600">&lt; 25</span>
+              </div>
+              <h4 className="text-base font-black text-slate-900 dark:text-white mb-1">
+                Área de Tratamento Urgente
+              </h4>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mb-4">
+                Estes talentos exigem plano de desenvolvimento e atenção prioritária para mitigar vulnerabilidades.
+              </p>
+            </div>
+            <div className="space-y-2 border-t border-slate-100 dark:border-slate-800 pt-3">
+              {talents.filter(t => t.score < 25).map((t) => (
+                <button
+                  key={t.id}
+                  onClick={() => scrollToTalent(t.id)}
+                  type="button"
+                  className="w-full text-left p-2.5 rounded-xl bg-rose-50/50 dark:bg-rose-950/30 hover:bg-rose-100 border border-rose-200 dark:border-rose-900 transition-all flex items-center justify-between gap-2 group cursor-pointer"
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <span className="text-sm shrink-0">{t.icon}</span>
+                    <span className="font-bold text-xs text-rose-900 dark:text-rose-200 truncate group-hover:text-rose-950">
+                      {t.name}
+                    </span>
+                  </div>
+                  <span className="font-mono font-bold text-xs text-rose-600 shrink-0">PR {t.score}</span>
+                </button>
+              ))}
+              {talents.filter(t => t.score < 25).length === 0 && (
+                <p className="text-xs text-slate-400 italic">Nenhum talento abaixo de 25.</p>
               )}
             </div>
           </div>

@@ -22,6 +22,8 @@ export interface RadarDiscCometProps {
   natural: DiscScores;
   adapted: DiscScores;
   current: DiscScores;
+  sectionsToShow?: ('comet' | 'fortes' | 'fracos')[];
+  hideTopTabs?: boolean;
 }
 
 export type RadarCategory = 'comet' | 'fortes' | 'fracos' | 'all';
@@ -44,6 +46,8 @@ export const RadarDiscComet: React.FC<RadarDiscCometProps> = ({
   natural,
   adapted,
   current,
+  sectionsToShow,
+  hideTopTabs = false,
 }) => {
   // Aba principal de radar: Perfil Geral, Pontos Fortes, Pontos Fracos ou Todos
   const [activeTab, setActiveTab] = useState<RadarCategory>('all');
@@ -253,8 +257,8 @@ function splitLabel(label: string): string[] {
     const cx = w / 2;
     const cy = h / 2;
 
-    // Raio maximizado para preencher o espaço útil do card
-    const rMax = options.customRMax || (is28 ? 350 : 280);
+    // Raio maximizado para preencher o espaço útil do card mantendo os rótulos delimitados
+    const rMax = options.customRMax || (is28 ? 350 : 255);
 
     const getCoords = (idx: number, val: number) => {
       const angle = ((idx * (360 / nAxes) - 90) * Math.PI) / 180;
@@ -563,7 +567,7 @@ function splitLabel(label: string): string[] {
               ? '#2563EB'
               : undefined;
 
-          const fontSize = is28 ? 12 : 14.5;
+          const fontSize = is28 ? 17 : 13;
           const lines = is28 ? splitLabel(axis.label) : [axis.label];
 
           return (
@@ -853,147 +857,149 @@ function splitLabel(label: string): string[] {
   return (
     <div className="w-full max-w-full space-y-4 sm:space-y-6">
       {/* ── BARRA UNIFICADA DE TÍTULO E CONTROLES (NA MESMA RÉGUA) ── */}
-      <div className="w-full bg-white dark:bg-slate-900 p-3 sm:p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-        {/* Título à esquerda */}
-        <div className="shrink-0">
-          <div className="text-[10px] font-black uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
-            Gráfico Comportamental Integrado
+      {!hideTopTabs && (
+        <div className="w-full bg-white dark:bg-slate-900 p-3 sm:p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          {/* Título à esquerda */}
+          <div className="shrink-0">
+            <div className="text-[10px] font-black uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+              Gráfico Comportamental Integrado
+            </div>
+            <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white mt-0.5">
+              {activeTab === 'comet'
+                ? '12 Traços'
+                : activeTab === 'fortes'
+                ? 'Pontos Fortes'
+                : activeTab === 'fracos'
+                ? 'Pontos Fracos'
+                : 'Todos os Gráficos'}
+            </h3>
           </div>
-          <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white mt-0.5">
-            {activeTab === 'comet'
-              ? '12 Traços'
-              : activeTab === 'fortes'
-              ? 'Pontos Fortes'
-              : activeTab === 'fracos'
-              ? 'Pontos Fracos'
-              : 'Todos os Gráficos'}
-          </h3>
+
+          {/* Controles à direita na mesma régua */}
+          <div className="flex flex-wrap items-center gap-2">
+            {/* Séries (Natural, Adaptado, Atual) */}
+            <div className="flex items-center gap-1.5 bg-slate-50 dark:bg-slate-800/60 px-2 py-1 rounded-xl border border-slate-200 dark:border-slate-700">
+              <button
+                type="button"
+                onClick={() => setShowNatural((prev) => !prev)}
+                className={`inline-flex items-center gap-1.5 px-2 py-1 rounded text-xs font-bold transition-all border cursor-pointer ${
+                  showNatural
+                    ? 'bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 border-blue-300 dark:border-blue-700'
+                    : 'bg-transparent text-slate-400 border-slate-200 dark:border-slate-800 opacity-60'
+                }`}
+                title="Série Natural"
+              >
+                <span className={`w-2.5 h-2.5 rounded-sm flex items-center justify-center border ${showNatural ? 'bg-blue-600 border-blue-600 text-white' : 'border-slate-400'}`}>
+                  {showNatural && <Check className="w-2 h-2 stroke-[3]" />}
+                </span>
+                <span className="w-1.5 h-1.5 rounded-full bg-blue-600" />
+                <span>Nat</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setShowAdapted((prev) => !prev)}
+                className={`inline-flex items-center gap-1.5 px-2 py-1 rounded text-xs font-bold transition-all border cursor-pointer ${
+                  showAdapted
+                    ? 'bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border-amber-300 dark:border-amber-700'
+                    : 'bg-transparent text-slate-400 border-slate-200 dark:border-slate-800 opacity-60'
+                }`}
+                title="Série Adaptada"
+              >
+                <span className={`w-2.5 h-2.5 rounded-sm flex items-center justify-center border ${showAdapted ? 'bg-amber-500 border-amber-500 text-white' : 'border-slate-400'}`}>
+                  {showAdapted && <Check className="w-2 h-2 stroke-[3]" />}
+                </span>
+                <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+                <span>Adp</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setShowCurrent((prev) => !prev)}
+                className={`inline-flex items-center gap-1.5 px-2 py-1 rounded text-xs font-bold transition-all border cursor-pointer ${
+                  showCurrent
+                    ? activeTab === 'fracos'
+                      ? 'bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border-rose-300 dark:border-rose-700'
+                      : 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border-emerald-300 dark:border-emerald-700'
+                    : 'bg-transparent text-slate-400 border-slate-200 dark:border-slate-800 opacity-60'
+                }`}
+                title="Série Atual"
+              >
+                <span className={`w-2.5 h-2.5 rounded-sm flex items-center justify-center border ${showCurrent ? (activeTab === 'fracos' ? 'bg-rose-600 border-rose-600 text-white' : 'bg-emerald-500 border-emerald-500 text-white') : 'border-slate-400'}`}>
+                  {showCurrent && <Check className="w-2 h-2 stroke-[3]" />}
+                </span>
+                <span className={`w-1.5 h-1.5 rounded-full ${activeTab === 'fracos' ? 'bg-rose-600' : 'bg-emerald-500'}`} />
+                <span>Atu</span>
+              </button>
+            </div>
+
+            {/* Abas Principais (12 Traços, Pontos Fortes, Pontos Fracos, Todos) */}
+            <div className="flex items-center gap-1 bg-slate-50 dark:bg-slate-800/60 p-1 rounded-xl border border-slate-200 dark:border-slate-700">
+              <button
+                type="button"
+                onClick={() => { setActiveTab('comet'); setHoveredAxis(null); }}
+                className={`px-2.5 py-1 text-xs font-bold rounded-md transition-all cursor-pointer flex items-center gap-1 ${
+                  activeTab === 'comet'
+                    ? 'bg-indigo-600 text-white shadow-xs'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                }`}
+              >
+                <Compass className="w-3 h-3" />
+                <span>12 Traços</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => { setActiveTab('fortes'); setHoveredAxis(null); }}
+                className={`px-2.5 py-1 text-xs font-bold rounded-md transition-all cursor-pointer flex items-center gap-1 ${
+                  activeTab === 'fortes'
+                    ? 'bg-emerald-600 text-white shadow-xs'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                }`}
+              >
+                <Sparkles className="w-3 h-3" />
+                <span>Fortes</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => { setActiveTab('fracos'); setHoveredAxis(null); }}
+                className={`px-2.5 py-1 text-xs font-bold rounded-md transition-all cursor-pointer flex items-center gap-1 ${
+                  activeTab === 'fracos'
+                    ? 'bg-rose-600 text-white shadow-xs'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                }`}
+              >
+                <AlertTriangle className="w-3 h-3" />
+                <span>Fracos</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => { setActiveTab('all'); setHoveredAxis(null); }}
+                className={`px-2.5 py-1 text-xs font-bold rounded-md transition-all cursor-pointer flex items-center gap-1 ${
+                  activeTab === 'all'
+                    ? 'bg-purple-600 text-white shadow-xs'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                }`}
+              >
+                <Layers className="w-3 h-3" />
+                <span>Todos</span>
+              </button>
+            </div>
+
+            {/* Restaurar */}
+            <button
+              type="button"
+              onClick={handleResetDefaults}
+              className="p-2 text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-xl transition-all cursor-pointer flex items-center justify-center hover:bg-slate-100 dark:hover:bg-slate-700"
+              title="Restaurar padrão"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+            </button>
+          </div>
         </div>
-
-        {/* Controles à direita na mesma régua */}
-        <div className="flex flex-wrap items-center gap-2">
-          {/* Séries (Natural, Adaptado, Atual) */}
-          <div className="flex items-center gap-1.5 bg-slate-50 dark:bg-slate-800/60 px-2 py-1 rounded-xl border border-slate-200 dark:border-slate-700">
-            <button
-              type="button"
-              onClick={() => setShowNatural((prev) => !prev)}
-              className={`inline-flex items-center gap-1.5 px-2 py-1 rounded text-xs font-bold transition-all border cursor-pointer ${
-                showNatural
-                  ? 'bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 border-blue-300 dark:border-blue-700'
-                  : 'bg-transparent text-slate-400 border-slate-200 dark:border-slate-800 opacity-60'
-              }`}
-              title="Série Natural"
-            >
-              <span className={`w-2.5 h-2.5 rounded-sm flex items-center justify-center border ${showNatural ? 'bg-blue-600 border-blue-600 text-white' : 'border-slate-400'}`}>
-                {showNatural && <Check className="w-2 h-2 stroke-[3]" />}
-              </span>
-              <span className="w-1.5 h-1.5 rounded-full bg-blue-600" />
-              <span>Nat</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setShowAdapted((prev) => !prev)}
-              className={`inline-flex items-center gap-1.5 px-2 py-1 rounded text-xs font-bold transition-all border cursor-pointer ${
-                showAdapted
-                  ? 'bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border-amber-300 dark:border-amber-700'
-                  : 'bg-transparent text-slate-400 border-slate-200 dark:border-slate-800 opacity-60'
-              }`}
-              title="Série Adaptada"
-            >
-              <span className={`w-2.5 h-2.5 rounded-sm flex items-center justify-center border ${showAdapted ? 'bg-amber-500 border-amber-500 text-white' : 'border-slate-400'}`}>
-                {showAdapted && <Check className="w-2 h-2 stroke-[3]" />}
-              </span>
-              <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
-              <span>Adp</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setShowCurrent((prev) => !prev)}
-              className={`inline-flex items-center gap-1.5 px-2 py-1 rounded text-xs font-bold transition-all border cursor-pointer ${
-                showCurrent
-                  ? activeTab === 'fracos'
-                    ? 'bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border-rose-300 dark:border-rose-700'
-                    : 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border-emerald-300 dark:border-emerald-700'
-                  : 'bg-transparent text-slate-400 border-slate-200 dark:border-slate-800 opacity-60'
-              }`}
-              title="Série Atual"
-            >
-              <span className={`w-2.5 h-2.5 rounded-sm flex items-center justify-center border ${showCurrent ? (activeTab === 'fracos' ? 'bg-rose-600 border-rose-600 text-white' : 'bg-emerald-500 border-emerald-500 text-white') : 'border-slate-400'}`}>
-                {showCurrent && <Check className="w-2 h-2 stroke-[3]" />}
-              </span>
-              <span className={`w-1.5 h-1.5 rounded-full ${activeTab === 'fracos' ? 'bg-rose-600' : 'bg-emerald-500'}`} />
-              <span>Atu</span>
-            </button>
-          </div>
-
-          {/* Abas Principais (12 Traços, Pontos Fortes, Pontos Fracos, Todos) */}
-          <div className="flex items-center gap-1 bg-slate-50 dark:bg-slate-800/60 p-1 rounded-xl border border-slate-200 dark:border-slate-700">
-            <button
-              type="button"
-              onClick={() => { setActiveTab('comet'); setHoveredAxis(null); }}
-              className={`px-2.5 py-1 text-xs font-bold rounded-md transition-all cursor-pointer flex items-center gap-1 ${
-                activeTab === 'comet'
-                  ? 'bg-indigo-600 text-white shadow-xs'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-              }`}
-            >
-              <Compass className="w-3 h-3" />
-              <span>12 Traços</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => { setActiveTab('fortes'); setHoveredAxis(null); }}
-              className={`px-2.5 py-1 text-xs font-bold rounded-md transition-all cursor-pointer flex items-center gap-1 ${
-                activeTab === 'fortes'
-                  ? 'bg-emerald-600 text-white shadow-xs'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-              }`}
-            >
-              <Sparkles className="w-3 h-3" />
-              <span>Fortes</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => { setActiveTab('fracos'); setHoveredAxis(null); }}
-              className={`px-2.5 py-1 text-xs font-bold rounded-md transition-all cursor-pointer flex items-center gap-1 ${
-                activeTab === 'fracos'
-                  ? 'bg-rose-600 text-white shadow-xs'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-              }`}
-            >
-              <AlertTriangle className="w-3 h-3" />
-              <span>Fracos</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => { setActiveTab('all'); setHoveredAxis(null); }}
-              className={`px-2.5 py-1 text-xs font-bold rounded-md transition-all cursor-pointer flex items-center gap-1 ${
-                activeTab === 'all'
-                  ? 'bg-purple-600 text-white shadow-xs'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-              }`}
-            >
-              <Layers className="w-3 h-3" />
-              <span>Todos</span>
-            </button>
-          </div>
-
-          {/* Restaurar */}
-          <button
-            type="button"
-            onClick={handleResetDefaults}
-            className="p-2 text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-xl transition-all cursor-pointer flex items-center justify-center hover:bg-slate-100 dark:hover:bg-slate-700"
-            title="Restaurar padrão"
-          >
-            <RotateCcw className="w-3.5 h-3.5" />
-          </button>
-        </div>
-      </div>
+      )}
 
       {/* ── CORPO PRINCIPAL DO GRÁFICO ── */}
       {!hasSelection ? (
@@ -1041,7 +1047,9 @@ function splitLabel(label: string): string[] {
               icon: AlertTriangle,
               iconColor: 'text-rose-600 dark:text-rose-400',
             },
-          ].map((section) => (
+          ]
+            .filter((section) => !sectionsToShow || sectionsToShow.includes(section.id as any))
+            .map((section) => (
             <div key={section.id} className="space-y-3">
               {/* Título de Seção com Ícone */}
               <div className="flex items-center gap-2 px-1">

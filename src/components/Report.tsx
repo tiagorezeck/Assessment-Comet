@@ -19,6 +19,7 @@ import { CromaticasChart } from './CromaticasChart';
 import { RadarDiscComet } from './RadarDiscComet';
 import { ReguaTracosDISC, calcular12Tracos } from './ReguaTracosDISC';
 import { getChromaticIntersection, CHROMATIC_DEFINITIONS, getChromaticCombination } from '../data/chromaticData';
+import { ReportValuesSection } from './ReportValuesSection';
 import { TalentosCompetenciasCard } from './RealTalentCard';
 import { IndicadoresAdaptacaoCard } from './IndicadoresAdaptacaoCard';
 import { AtributosMarcantesCard } from './AtributosMarcantesCard';
@@ -59,6 +60,8 @@ import {
   AlertTriangle,
 } from 'lucide-react';
 import { getDefaultStrengthsResult, StrengthsLeadershipReport, StrengthsResult } from '../modules/strengths';
+import { IntegratedReportModal } from './integrated-report/IntegratedReportModal';
+import { getStoredTests } from '../modules/auth/authStore';
 
 export interface ReportProps {
   scores: Scores;
@@ -73,6 +76,7 @@ type TabKey = 'perfil' | 'potenciais' | 'sabotadores' | 'relacionamentos' | 'lid
 export const Report: React.FC<ReportProps> = ({ scores, breakdown: propBreakdown, name, onRetake, strengthsResult }) => {
   const [activeTab, setActiveTab] = useState<TabKey>('perfil');
   const [copied, setCopied] = useState(false);
+  const [showIntegratedModal, setShowIntegratedModal] = useState(false);
   const reportTopRef = useRef<HTMLDivElement>(null);
   const isFirstMount = useRef(true);
 
@@ -372,6 +376,14 @@ Perfil Atual: D: ${current.D}% | I: ${current.I}% | S: ${current.S}% | C: ${curr
                 <span>Copiar Resumo</span>
               </>
             )}
+          </button>
+          <button
+            onClick={() => setShowIntegratedModal(true)}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg bg-[#F26522]/10 hover:bg-[#F26522]/20 text-[#F26522] border border-[#F26522]/30 shadow-2xs transition-colors cursor-pointer"
+            title="Gerar Relatório Integrado Oficial do Assessment COMET"
+          >
+            <Sparkles className="w-3.5 h-3.5 text-[#F26522]" />
+            <span>Relatório Integrado COMET</span>
           </button>
           <button
             onClick={handlePrint}
@@ -735,6 +747,9 @@ Perfil Atual: D: ${current.D}% | I: ${current.I}% | S: ${current.S}% | C: ${curr
                   </p>
                 </div>
               </div>
+
+              {/* Seção Valores & Motivadores Prioritários */}
+              <ReportValuesSection scores={current || scores} />
             </div>
           )}
 
@@ -751,6 +766,51 @@ Perfil Atual: D: ${current.D}% | I: ${current.I}% | S: ${current.S}% | C: ${curr
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
                   Mapeamento dos talentos-chave, atributos comportamentais marcantes, 12 traços psicométricos e potenciais de desenvolvimento.
                 </p>
+              </div>
+
+              {/* Principais Pontos Fortes & Potencial de Desenvolvimento (Reestruturados & Ricos em Informação) */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="bg-linear-to-br from-emerald-50/70 via-white to-white dark:from-emerald-950/30 dark:via-slate-900 dark:to-slate-900 rounded-2xl p-6 shadow-xs border border-emerald-200/80 dark:border-emerald-900/50 space-y-4">
+                  <div className="flex items-center gap-2">
+                    <div className="w-8 h-8 rounded-xl bg-emerald-100 dark:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 flex items-center justify-center shrink-0">
+                      <Sparkles className="w-4 h-4" />
+                    </div>
+                    <div>
+                      <div className="text-xs font-black uppercase tracking-wider text-emerald-700 dark:text-emerald-400">Principais Pontos Fortes</div>
+                      <div className="text-[11px] text-slate-500 dark:text-slate-400">Atributos naturais de alta performance</div>
+                    </div>
+                  </div>
+                  <ul className="space-y-2.5 text-xs text-slate-700 dark:text-slate-300">
+                    {prof.strengths.map((s, idx) => (
+                      <li key={idx} className="flex items-start gap-2.5">
+                        <span className="w-5 h-5 rounded-full bg-emerald-100 dark:bg-emerald-900/50 text-emerald-600 dark:text-emerald-300 font-bold flex items-center justify-center shrink-0 text-[10px] mt-0.5">
+                          ✓
+                        </span>
+                        <span className="leading-relaxed">{s}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="bg-linear-to-br from-indigo-50/70 via-white to-white dark:from-indigo-950/30 dark:via-slate-900 dark:to-slate-900 rounded-2xl p-6 shadow-xs border border-indigo-200/80 dark:border-indigo-900/50 space-y-4">
+                  <div className="flex items-center gap-2">
+                    <div className="w-8 h-8 rounded-xl bg-indigo-100 dark:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 flex items-center justify-center shrink-0">
+                      <TrendingUp className="w-4 h-4" />
+                    </div>
+                    <div>
+                      <div className="text-xs font-black uppercase tracking-wider text-indigo-700 dark:text-indigo-400">Potencial de Desenvolvimento</div>
+                      <div className="text-[11px] text-slate-500 dark:text-slate-400">Oportunidades de expansão de competências</div>
+                    </div>
+                  </div>
+                  <div className="space-y-2 text-xs text-slate-600 dark:text-slate-300 leading-relaxed bg-white/60 dark:bg-slate-900/60 p-4 rounded-xl border border-indigo-100 dark:border-indigo-900/30">
+                    <p>
+                      Ampliar a flexibilidade empática em interações que exigem maior acolhimento emocional e desenvolver a delegação progressiva de tarefas táticas para focar em estratégia de longo prazo.
+                    </p>
+                    <div className="pt-2 border-t border-indigo-100 dark:border-indigo-900/30 text-[11px] text-indigo-700 dark:text-indigo-300 font-medium">
+                      💡 <strong>Foco sugerido:</strong> Equilibrar rigor executivo com escuta ativa nas entregas transversais.
+                    </div>
+                  </div>
+                </div>
               </div>
 
               {/* Card de Talentos & Competências RealTalent (6 Talentos Chave) */}
@@ -834,25 +894,6 @@ Perfil Atual: D: ${current.D}% | I: ${current.I}% | S: ${current.S}% | C: ${curr
                 )}
               </div>
 
-              {/* Pontos Fortes & Desenvolvimento */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 shadow-xs border border-slate-200 dark:border-slate-800 space-y-3">
-                  <div className="text-xs font-black uppercase tracking-wider text-emerald-600">Principais Pontos Fortes</div>
-                  <ul className="space-y-2 text-xs text-slate-700 dark:text-slate-300">
-                    {prof.strengths.map((s, idx) => (
-                      <li key={idx} className="flex items-start gap-2">
-                        <span className="text-emerald-600 font-bold">✓</span> <span>{s}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-                <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 shadow-xs border border-slate-200 dark:border-slate-800 space-y-3">
-                  <div className="text-xs font-black uppercase tracking-wider text-indigo-600">Potencial de Desenvolvimento</div>
-                  <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                    Ampliar a flexibilidade empática em interações que exigem maior acolhimento emocional e desenvolver a delegação progressiva de tarefas táticas para focar em estratégia de longo prazo.
-                  </p>
-                </div>
-              </div>
             </div>
           )}
 
@@ -1287,6 +1328,34 @@ Perfil Atual: D: ${current.D}% | I: ${current.I}% | S: ${current.S}% | C: ${curr
 
         </div>
       </div>
+
+      {/* ── MODAL RELATÓRIO INTEGRADO INTELIGENTE DO ASSESSMENT COMET ── */}
+      {showIntegratedModal && (
+        <IntegratedReportModal
+          currentUser={{
+            id: 'current_participant',
+            name: name || 'Participante',
+            email: '',
+            role: 'pessoal',
+          }}
+          allTests={[
+            {
+              id: 'current_disc_report',
+              testType: 'disc',
+              testTitle: 'Avaliação de Perfil DISC',
+              participantName: name || 'Participante',
+              completedAt: new Date().toISOString(),
+              scores,
+              breakdown,
+              primaryStyle: getPrimary(scores),
+              blendKey: getBlend(scores) ? getBlend(scores)!.join('') : null,
+              strengthsResult,
+            },
+            ...getStoredTests().filter((t) => t.testType !== 'disc'),
+          ]}
+          onClose={() => setShowIntegratedModal(false)}
+        />
+      )}
     </div>
   );
 };

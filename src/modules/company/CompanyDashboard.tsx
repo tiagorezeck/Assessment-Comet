@@ -10,6 +10,8 @@ import {
 import { FONT, NAVY, SANS, T } from '../../data/discData';
 import { DiscStyle } from '../../types/disc';
 import { TeamMatrixView } from '../../components/team/TeamMatrixView';
+import { CollaboratorsListCard } from '../../components/team/CollaboratorsListCard';
+import { LeadershipDiagnosis } from '../../components/team/LeadershipDiagnosis';
 import {
   Building2,
   Copy,
@@ -20,7 +22,13 @@ import {
   FileText,
   Layers,
   Sparkles,
+  GitFork,
+  Link2,
+  Send,
+  Crown,
 } from 'lucide-react';
+import { InterrelationsTab } from '../interrelations/InterrelationsTab';
+import { IntegratedReportModal } from '../../components/integrated-report/IntegratedReportModal';
 
 interface CompanyDashboardProps {
   currentUser: AuthUser;
@@ -33,11 +41,12 @@ export const CompanyDashboard: React.FC<CompanyDashboardProps> = ({
   onViewReport,
   onStartTestAsEmployee,
 }) => {
-  const [activeTab, setActiveTab] = useState<'matrix' | 'list'>('matrix');
+  const [activeTab, setActiveTab] = useState<'matrix' | 'collaborators' | 'table' | 'interrelations' | 'leaders' | 'link'>('matrix');
   const [copied, setCopied] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedStyleFilter, setSelectedStyleFilter] = useState<string>('all');
   const [tests, setTests] = useState<CompletedTestRecord[]>(getStoredTests());
+  const [selectedIntegratedReportUser, setSelectedIntegratedReportUser] = useState<AuthUser | null>(null);
 
   if (!currentUser) return null;
 
@@ -88,7 +97,12 @@ export const CompanyDashboard: React.FC<CompanyDashboardProps> = ({
   });
 
   return (
-    <div style={{ fontFamily: SANS }} className="max-w-6xl mx-auto py-8 px-4 sm:px-6 lg:px-8 space-y-8">
+    <div
+      style={{ fontFamily: SANS }}
+      className={`mx-auto py-8 px-4 sm:px-6 lg:px-8 space-y-8 transition-all duration-300 ${
+        activeTab === 'interrelations' ? 'max-w-[1500px]' : 'max-w-6xl'
+      }`}
+    >
       {/* Header Empresa */}
       <div className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200/80 dark:border-slate-800 flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
         <div className="flex items-center gap-4">
@@ -110,84 +124,119 @@ export const CompanyDashboard: React.FC<CompanyDashboardProps> = ({
 
         <div className="flex items-center gap-2.5 flex-wrap">
           <button
+            onClick={() => {
+              if (companyTests.length > 0) {
+                const first = companyTests[0];
+                setSelectedIntegratedReportUser({
+                  id: first.participantId || first.id,
+                  name: first.participantName,
+                  email: first.participantEmail || '',
+                  role: 'pessoal',
+                  companyId: company.id,
+                  companyName: company.name,
+                  profissao: first.department,
+                });
+              } else {
+                setSelectedIntegratedReportUser(currentUser);
+              }
+            }}
+            className="px-4 py-2.5 rounded-xl text-xs font-bold bg-[#F26522]/10 hover:bg-[#F26522]/20 text-[#F26522] border border-[#F26522]/30 transition-all cursor-pointer flex items-center gap-2 shadow-2xs"
+            title="Gerar Relatório Integrado do Assessment COMET"
+          >
+            <Sparkles className="w-4 h-4 text-[#F26522]" />
+            <span>Relatório Integrado COMET</span>
+          </button>
+          <button
+            onClick={() => setActiveTab('link')}
+            className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-colors cursor-pointer flex items-center gap-2 border ${
+              activeTab === 'link'
+                ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
+                : 'bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
+            }`}
+          >
+            <Link2 className="w-4 h-4" />
+            <span>Link de Coleta</span>
+          </button>
+          <button
             onClick={onStartTestAsEmployee}
             className="px-4 py-2.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors cursor-pointer flex items-center gap-2 border border-slate-200 dark:border-slate-700"
           >
             <FileText className="w-4 h-4 text-slate-600 dark:text-slate-300" />
-            <span>Simular Teste por este Link</span>
+            <span>Simular Teste</span>
           </button>
         </div>
       </div>
 
-      {/* Caixa de Geração e Envio de Link para Empregados */}
-      <div className="bg-linear-to-r from-slate-900 via-indigo-950 to-slate-900 rounded-3xl p-6 sm:p-8 text-white shadow-lg border border-slate-800">
-        <div className="max-w-3xl">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold mb-3 border border-emerald-500/30">
-            Link Exclusivo de Coleta de Testes
-          </span>
-          <h2 style={{ fontFamily: FONT }} className="text-xl sm:text-2xl font-bold mb-2">
-            Envie este link para os colaboradores da {company.name}
-          </h2>
-          <p className="text-xs sm:text-sm text-slate-300 mb-5 leading-relaxed">
-            Ao abrir este link, o colaborador responderá à avaliação DISC vinculada diretamente à sua empresa.
-            O resultado aparecerá automaticamente na Matriz de Equipe e no Quadro em tempo real.
-          </p>
-
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
-            <div className="flex-1 bg-black/40 border border-white/20 rounded-xl px-4 py-3 text-xs text-slate-200 font-mono truncate selection:bg-indigo-500">
-              {inviteLink}
-            </div>
-            <button
-              onClick={handleCopyLink}
-              className="px-6 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs tracking-wide transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer shrink-0"
-            >
-              {copied ? (
-                <>
-                  <CheckCheck className="w-4 h-4 text-slate-950" />
-                  <span>Link Copiado com Sucesso!</span>
-                </>
-              ) : (
-                <>
-                  <Copy className="w-4 h-4" />
-                  <span>Copiar Link do Colaborador</span>
-                </>
-              )}
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* Navegação entre Abas: Matriz de Equipe vs Lista de Colaboradores */}
-      <div className="flex border-b border-slate-200 gap-6">
+      {/* Navegação entre Abas: Avaliação do Time, Colaboradores, Inter-relações, Líderes e Link */}
+      <div className="flex border-b border-slate-200 dark:border-slate-800 gap-6 overflow-x-auto">
         <button
           onClick={() => setActiveTab('matrix')}
-          className={`pb-3 text-xs sm:text-sm font-bold border-b-2 transition-all cursor-pointer flex items-center gap-2 ${
+          className={`pb-3 text-xs sm:text-sm font-bold border-b-2 transition-all cursor-pointer flex items-center gap-2 whitespace-nowrap ${
             activeTab === 'matrix'
-              ? 'border-indigo-900 text-indigo-950'
-              : 'border-transparent text-slate-400 hover:text-slate-700'
+              ? 'border-indigo-900 text-indigo-950 dark:border-indigo-400 dark:text-indigo-300'
+              : 'border-transparent text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
           }`}
         >
           <Sparkles className="w-4 h-4 text-amber-500" />
-          <span>Matriz DISC de Equipe & Sinergia</span>
-          <span className="text-[10px] px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 font-bold">
+          <span>Avaliação do Time</span>
+          <span className="text-[10px] px-2 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-800 dark:text-indigo-300 font-bold">
             {companyTests.length}
           </span>
         </button>
 
         <button
-          onClick={() => setActiveTab('list')}
-          className={`pb-3 text-xs sm:text-sm font-bold border-b-2 transition-all cursor-pointer flex items-center gap-2 ${
-            activeTab === 'list'
-              ? 'border-indigo-900 text-indigo-950'
-              : 'border-transparent text-slate-400 hover:text-slate-700'
+          onClick={() => setActiveTab('collaborators')}
+          className={`pb-3 text-xs sm:text-sm font-bold border-b-2 transition-all cursor-pointer flex items-center gap-2 whitespace-nowrap ${
+            activeTab === 'collaborators' || activeTab === 'table'
+              ? 'border-indigo-900 text-indigo-950 dark:border-indigo-400 dark:text-indigo-300'
+              : 'border-transparent text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
           }`}
         >
-          <Layers className="w-4 h-4 text-slate-500" />
-          <span>Lista de Colaboradores & Tabela</span>
+          <Users className="w-4 h-4 text-slate-500" />
+          <span>Colaboradores</span>
+        </button>
+
+        <button
+          onClick={() => setActiveTab('interrelations')}
+          className={`pb-3 text-xs sm:text-sm font-bold border-b-2 transition-all cursor-pointer flex items-center gap-2 whitespace-nowrap ${
+            activeTab === 'interrelations'
+              ? 'border-indigo-900 text-indigo-950 dark:border-indigo-400 dark:text-indigo-300'
+              : 'border-transparent text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
+          }`}
+        >
+          <GitFork className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+          <span>Inter-relações</span>
+          <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 font-bold">
+            Novo
+          </span>
+        </button>
+
+        <button
+          onClick={() => setActiveTab('leaders')}
+          className={`pb-3 text-xs sm:text-sm font-bold border-b-2 transition-all cursor-pointer flex items-center gap-2 whitespace-nowrap ${
+            activeTab === 'leaders'
+              ? 'border-indigo-900 text-indigo-950 dark:border-indigo-400 dark:text-indigo-300'
+              : 'border-transparent text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
+          }`}
+        >
+          <Crown className="w-4 h-4 text-amber-500" />
+          <span>Líderes</span>
+        </button>
+
+        <button
+          onClick={() => setActiveTab('link')}
+          className={`pb-3 text-xs sm:text-sm font-bold border-b-2 transition-all cursor-pointer flex items-center gap-2 whitespace-nowrap ${
+            activeTab === 'link'
+              ? 'border-indigo-900 text-indigo-950 dark:border-indigo-400 dark:text-indigo-300'
+              : 'border-transparent text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
+          }`}
+        >
+          <Link2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+          <span>Link</span>
         </button>
       </div>
 
-      {/* ── ABA 1: MATRIZ DISC DE EQUIPE & DINÂMICAS COLETIVAS (IMAGENS 1, 2, 3, 4, 5) ── */}
+      {/* ── ABA 1: AVALIAÇÃO DO TIME (MATRIZ DISC DE EQUIPE & DINÂMICAS) ── */}
       {activeTab === 'matrix' && (
         <TeamMatrixView
           members={companyTests}
@@ -198,160 +247,215 @@ export const CompanyDashboard: React.FC<CompanyDashboardProps> = ({
         />
       )}
 
-      {/* ── ABA 2: LISTA TRADICIONAL & FILTROS ── */}
-      {activeTab === 'list' && (
+      {/* ── ABA 2: COLABORADORES (QUADRO DE LÍDERES & EQUIPE - IMAGEM 1) ── */}
+      {(activeTab === 'collaborators' || activeTab === 'table') && (
         <div className="space-y-6">
-          {/* Estatísticas e Distribuição DISC do Time */}
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-            <div className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 rounded-2xl p-5 shadow-2xs border border-slate-200/80 dark:border-slate-800">
-              <div className="flex items-center justify-between text-slate-400 dark:text-slate-500 mb-2">
-                <span className="text-[11px] font-bold uppercase tracking-wider">Avaliados</span>
-                <Users className="w-4 h-4 text-slate-500 dark:text-slate-400" />
+          {/* Estatísticas e Distribuição DISC do Time — 5 cards em linha única */}
+          <div className="grid grid-cols-5 gap-3 sm:gap-4">
+            <div className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 rounded-2xl p-4 sm:p-5 shadow-2xs border border-slate-200/80 dark:border-slate-800 flex flex-col justify-between">
+              <div>
+                <div className="flex items-center justify-between text-slate-400 dark:text-slate-500 mb-2">
+                  <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider truncate">Avaliados</span>
+                  <Users className="w-4 h-4 text-slate-500 dark:text-slate-400 shrink-0" />
+                </div>
+                <div style={{ fontFamily: FONT, color: NAVY }} className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">
+                  {companyTests.length}
+                </div>
               </div>
-              <div style={{ fontFamily: FONT, color: NAVY }} className="text-3xl font-extrabold text-slate-900 dark:text-white">
-                {companyTests.length}
+              <div className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 mt-1 truncate" title="Colaboradores que concluíram o teste">
+                Concluíram o teste
               </div>
-              <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Colaboradores que concluíram o teste</div>
             </div>
 
             {(['D', 'I', 'S', 'C'] as DiscStyle[]).map((k) => (
-              <div key={k} className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 rounded-2xl p-5 shadow-2xs border border-slate-200/80 dark:border-slate-800">
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-[11px] font-bold uppercase tracking-wider" style={{ color: T[k].hex }}>
-                    Estilo {k} · {T[k].label}
-                  </span>
-                  <span
-                    style={{ background: T[k].hex }}
-                    className="w-5 h-5 rounded-md text-white text-[10px] font-black flex items-center justify-center"
-                  >
-                    {k}
-                  </span>
+              <div key={k} className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 rounded-2xl p-4 sm:p-5 shadow-2xs border border-slate-200/80 dark:border-slate-800 flex flex-col justify-between">
+                <div>
+                  <div className="flex items-center justify-between gap-1 mb-2">
+                    <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider truncate" style={{ color: T[k].hex }}>
+                      Estilo {k} · {T[k].label}
+                    </span>
+                    <span
+                      style={{ background: T[k].hex }}
+                      className="w-5 h-5 rounded-md text-white text-[10px] font-black flex items-center justify-center shrink-0"
+                    >
+                      {k}
+                    </span>
+                  </div>
+                  <div className="flex items-baseline gap-1.5 flex-wrap">
+                    <span style={{ fontFamily: FONT, color: T[k].hex }} className="text-2xl sm:text-3xl font-extrabold">
+                      {styleCounts[k]}
+                    </span>
+                    <span className="text-[11px] text-slate-400 dark:text-slate-400 font-medium">
+                      ({companyTests.length ? Math.round((styleCounts[k] / companyTests.length) * 100) : 0}%)
+                    </span>
+                  </div>
                 </div>
-                <div className="flex items-baseline gap-2">
-                  <span style={{ fontFamily: FONT, color: T[k].hex }} className="text-3xl font-extrabold">
-                    {styleCounts[k]}
-                  </span>
-                  <span className="text-xs text-slate-400 dark:text-slate-400">
-                    ({companyTests.length ? Math.round((styleCounts[k] / companyTests.length) * 100) : 0}%)
-                  </span>
+                <div className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 mt-1 truncate" title={T[k].tag}>
+                  {T[k].tag}
                 </div>
-                <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">{T[k].tag}</div>
               </div>
             ))}
           </div>
 
-          {/* Tabela de Colaboradores com Filtro */}
-          <div className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 rounded-3xl shadow-sm border border-slate-200/80 dark:border-slate-800 overflow-hidden">
-            <div className="p-6 border-b border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-              <div>
-                <h3 style={{ fontFamily: FONT, color: NAVY }} className="text-xl font-bold text-slate-900 dark:text-white">
-                  Colaboradores Avaliados da {company.name}
-                </h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                  Visualize os relatórios individuais completos de cada membro do time
-                </p>
+          {/* Card da Imagem 1: Quadro Detalhado dos Membros Cadastrados */}
+          <CollaboratorsListCard
+            members={companyTests}
+            onViewReport={onViewReport}
+            onViewIntegratedReport={(member) =>
+              setSelectedIntegratedReportUser({
+                id: member.participantId || member.id,
+                name: member.participantName,
+                email: member.participantEmail || '',
+                role: 'pessoal',
+                companyId: company.id,
+                companyName: company.name,
+                profissao: member.department,
+              })
+            }
+            onDeleteMember={handleDeleteMember}
+            onAddMember={onStartTestAsEmployee}
+          />
+        </div>
+      )}
+
+      {/* ── ABA 3: INTER-RELAÇÕES DISC DO TIME ── */}
+      {activeTab === 'interrelations' && (
+        <InterrelationsTab
+          members={companyTests}
+          companyName={company.name}
+        />
+      )}
+
+      {/* ── ABA 4: LÍDERES (DIAGNÓSTICO ESTRATÉGICO DA LIDERANÇA / FIT DO LÍDER) ── */}
+      {activeTab === 'leaders' && (
+        <div className="space-y-6">
+          <LeadershipDiagnosis members={companyTests} />
+        </div>
+      )}
+
+      {/* ── ABA 4: LINK EXCLUSIVO DE COLETA DE TESTES ── */}
+      {activeTab === 'link' && (
+        <div className="space-y-6">
+          {/* Caixa de Geração e Envio de Link para Empregados */}
+          <div className="bg-linear-to-r from-slate-900 via-indigo-950 to-slate-900 rounded-3xl p-6 sm:p-8 text-white shadow-lg border border-slate-800">
+            <div className="max-w-3xl">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold mb-3 border border-emerald-500/30">
+                Link Exclusivo de Coleta de Testes
+              </span>
+              <h2 style={{ fontFamily: FONT }} className="text-xl sm:text-2xl font-bold mb-2">
+                Envie este link para os colaboradores da {company.name}
+              </h2>
+              <p className="text-xs sm:text-sm text-slate-300 mb-5 leading-relaxed">
+                Ao abrir este link, o colaborador responderá à avaliação DISC vinculada diretamente à sua empresa.
+                O resultado aparecerá automaticamente na Matriz de Equipe e no Quadro em tempo real.
+              </p>
+
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+                <div className="flex-1 bg-black/40 border border-white/20 rounded-xl px-4 py-3 text-xs text-slate-200 font-mono truncate selection:bg-indigo-500">
+                  {inviteLink}
+                </div>
+                <button
+                  onClick={handleCopyLink}
+                  className="px-6 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs tracking-wide transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer shrink-0"
+                >
+                  {copied ? (
+                    <>
+                      <CheckCheck className="w-4 h-4 text-slate-950" />
+                      <span>Link Copiado com Sucesso!</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="w-4 h-4" />
+                      <span>Copiar Link do Colaborador</span>
+                    </>
+                  )}
+                </button>
               </div>
 
-              <div className="flex items-center gap-3 w-full sm:w-auto flex-wrap">
-                <div className="relative flex-1 sm:w-60">
-                  <Search className="w-4 h-4 text-slate-400 dark:text-slate-500 absolute left-3 top-2.5" />
-                  <input
-                    type="text"
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                    placeholder="Buscar por nome ou setor..."
-                    className="w-full pl-9 pr-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-xs focus:outline-hidden focus:ring-2 focus:ring-slate-900 dark:focus:ring-slate-100"
-                  />
-                </div>
-
-                <select
-                  value={selectedStyleFilter}
-                  onChange={(e) => setSelectedStyleFilter(e.target.value)}
-                  className="py-1.5 px-3 rounded-xl border border-slate-200 dark:border-slate-700 text-xs bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 focus:outline-hidden"
+              {/* Ações Rápidas */}
+              <div className="mt-4 flex flex-wrap items-center gap-3">
+                <a
+                  href={`https://api.whatsapp.com/send?text=${encodeURIComponent(
+                    `Olá! Segue o link para preenchimento da Avaliação DISC da ${company.name}: ${inviteLink}`
+                  )}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-4 py-2.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/30 text-xs font-bold flex items-center gap-2 transition-all"
                 >
-                  <option value="all">Todos os Estilos</option>
-                  <option value="D">Dominância (D)</option>
-                  <option value="I">Influência (I)</option>
-                  <option value="S">Estabilidade (S)</option>
-                  <option value="C">Conformidade (C)</option>
-                </select>
+                  <Send className="w-4 h-4" />
+                  <span>Compartilhar via WhatsApp</span>
+                </a>
+
+                <button
+                  onClick={onStartTestAsEmployee}
+                  className="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200 border border-white/20 text-xs font-bold flex items-center gap-2 transition-all cursor-pointer"
+                >
+                  <FileText className="w-4 h-4 text-slate-300" />
+                  <span>Simular Teste por este Link</span>
+                </button>
               </div>
             </div>
+          </div>
 
-            {filteredTests.length === 0 ? (
-              <div className="text-center py-12 px-4">
-                <Users className="w-10 h-10 text-slate-300 dark:text-slate-600 mx-auto mb-2" />
-                <h4 className="text-sm font-bold text-slate-700 dark:text-slate-200">Nenhum colaborador encontrado</h4>
-                <p className="text-xs text-slate-400 dark:text-slate-400 mt-1 max-w-sm mx-auto">
-                  Copie o link acima e envie para seus colaboradores para começar a receber as avaliações no painel.
-                </p>
+          {/* Orientações Práticas de Aplicação */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <div className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 rounded-2xl p-6 shadow-xs border border-slate-200/80 dark:border-slate-800">
+              <div className="w-9 h-9 rounded-xl bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-bold text-sm mb-3">
+                1
               </div>
-            ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead className="bg-slate-50 dark:bg-slate-800/80 border-b border-slate-100 dark:border-slate-800 text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider text-[10px]">
-                    <tr>
-                      <th className="py-3.5 px-6">Colaborador</th>
-                      <th className="py-3.5 px-6">Departamento</th>
-                      <th className="py-3.5 px-6">Estilo Primário</th>
-                      <th className="py-3.5 px-6">Pontuações DISC</th>
-                      <th className="py-3.5 px-6">Data de Realização</th>
-                      <th className="py-3.5 px-6 text-right">Ação</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                    {filteredTests.map((rec) => (
-                      <tr key={rec.id} className="hover:bg-slate-50/80 dark:hover:bg-slate-800/50 transition-colors">
-                        <td className="py-4 px-6">
-                          <div className="font-bold text-slate-900 dark:text-white text-sm">{rec.participantName}</div>
-                          <div className="text-slate-400 dark:text-slate-400 text-[11px]">{rec.participantEmail || 'Acesso via link corporativo'}</div>
-                        </td>
-                        <td className="py-4 px-6 text-slate-600 dark:text-slate-300 font-medium">
-                          {rec.department || 'Geral'}
-                        </td>
-                        <td className="py-4 px-6">
-                          <span
-                            style={{
-                              background: `${T[rec.primaryStyle].hex}18`,
-                              color: T[rec.primaryStyle].hex,
-                              borderColor: `${T[rec.primaryStyle].hex}40`,
-                            }}
-                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold border"
-                          >
-                            <span>{rec.primaryStyle}</span>
-                            <span>·</span>
-                            <span>{T[rec.primaryStyle].label}</span>
-                          </span>
-                        </td>
-                        <td className="py-4 px-6">
-                          <div className="flex gap-2 text-[11px] font-mono font-bold">
-                            <span style={{ color: T.D.hex }}>D:{rec.scores.D}%</span>
-                            <span style={{ color: T.I.hex }}>I:{rec.scores.I}%</span>
-                            <span style={{ color: T.S.hex }}>S:{rec.scores.S}%</span>
-                            <span style={{ color: T.C.hex }}>C:{rec.scores.C}%</span>
-                          </div>
-                        </td>
-                        <td className="py-4 px-6 text-slate-500 dark:text-slate-400">
-                          {new Date(rec.completedAt).toLocaleDateString('pt-BR')} às{' '}
-                          {new Date(rec.completedAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
-                        </td>
-                        <td className="py-4 px-6 text-right">
-                          <button
-                            onClick={() => onViewReport(rec)}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 dark:bg-slate-800 hover:bg-slate-800 dark:hover:bg-slate-700 text-white font-bold text-xs transition-colors cursor-pointer shadow-2xs"
-                          >
-                            <span>Ver Relatório</span>
-                            <ExternalLink className="w-3 h-3" />
-                          </button>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+              <h4 className="font-bold text-sm text-slate-900 dark:text-white mb-1.5">
+                Envio Descomplicado
+              </h4>
+              <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                Envie o link por WhatsApp, e-mail ou Slack. O colaborador acessa sem necessidade de criar contas ou senhas.
+              </p>
+            </div>
+
+            <div className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 rounded-2xl p-6 shadow-xs border border-slate-200/80 dark:border-slate-800">
+              <div className="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-bold text-sm mb-3">
+                2
               </div>
-            )}
+              <h4 className="font-bold text-sm text-slate-900 dark:text-white mb-1.5">
+                Duração: 10 a 15 Minutos
+              </h4>
+              <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                Oriente os colaboradores a responderem de forma espontânea, em momento tranquilo e sem interrupções.
+              </p>
+            </div>
+
+            <div className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 rounded-2xl p-6 shadow-xs border border-slate-200/80 dark:border-slate-800">
+              <div className="w-9 h-9 rounded-xl bg-amber-50 dark:bg-amber-950 text-amber-600 dark:text-amber-400 flex items-center justify-center font-bold text-sm mb-3">
+                3
+              </div>
+              <h4 className="font-bold text-sm text-slate-900 dark:text-white mb-1.5">
+                Atualização Instantânea
+              </h4>
+              <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                Assim que finalizada, a devolutiva entra na Matriz de Equipe, Gráficos de Radar e Inter-relações.
+              </p>
+            </div>
           </div>
         </div>
+      )}
+
+      {/* ── MODAL RELATÓRIO INTEGRADO INTELIGENTE DO ASSESSMENT COMET ── */}
+      {selectedIntegratedReportUser && (
+        <IntegratedReportModal
+          currentUser={selectedIntegratedReportUser}
+          allTests={tests}
+          onClose={() => setSelectedIntegratedReportUser(null)}
+          availableParticipants={companyTests.map((t) => ({
+            id: t.participantId || t.id,
+            name: t.participantName,
+            email: t.participantEmail || '',
+            role: 'pessoal',
+            companyId: company.id,
+            companyName: company.name,
+            profissao: t.department,
+          }))}
+          initialSelectedUserId={selectedIntegratedReportUser.id}
+          companyName={company.name}
+        />
       )}
     </div>
   );

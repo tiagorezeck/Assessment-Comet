@@ -20,7 +20,7 @@ export type StrengthsDomainId =
   | 'RELATIONSHIP_BUILDING'
   | 'STRATEGIC_THINKING';
 
-export type TalentTier = 'dominant' | 'supporting' | 'managing';
+export type TalentTier = 'dominant' | 'supporting' | 'delegue' | 'desenvolva';
 
 export interface TalentMeta {
   id: TalentId;
@@ -107,8 +107,6 @@ export interface StrengthsBlock {
 }
 
 export interface StrengthsBlockAnswer {
-  most: TalentId | null;
-  least: TalentId | null;
-  mostStatementId?: string | null;
-  leastStatementId?: string | null;
+  ratings: Record<string, number>; // statementId -> 1..5 Likert score
 }
+

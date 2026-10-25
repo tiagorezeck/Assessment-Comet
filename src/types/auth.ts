@@ -39,4 +39,5 @@ export interface CompletedTestRecord {
   primaryStyle: DiscStyle;
   blendKey: string | null;
   strengthsResult?: import('../modules/strengths').StrengthsResult;
+  avatarUrl?: string;
 }

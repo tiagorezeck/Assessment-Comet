@@ -312,29 +312,45 @@ export function calculateScalePosition(scores: Scores, regua: ReguaConfig): { po
 
 interface ReguasComportamentaisTalentosProps {
   scores: Scores;
+  startIndex?: number;
+  endIndex?: number;
+  hideHeader?: boolean;
 }
 
-export const ReguasComportamentaisTalentos: React.FC<ReguasComportamentaisTalentosProps> = ({ scores }) => {
+export const ReguasComportamentaisTalentos: React.FC<ReguasComportamentaisTalentosProps> = ({
+  scores,
+  startIndex,
+  endIndex,
+  hideHeader = false,
+}) => {
+  const sortedReguas = [...REGUAS_COMPORTAMENTAIS].sort((a, b) => a.name.localeCompare(b.name));
+  const displayedReguas =
+    startIndex !== undefined || endIndex !== undefined
+      ? sortedReguas.slice(startIndex ?? 0, endIndex ?? sortedReguas.length)
+      : sortedReguas;
+
   return (
-    <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 md:p-8 shadow-xs border border-slate-200 dark:border-slate-800 space-y-6">
-      <div className="border-b border-slate-100 dark:border-slate-800 pb-4">
-        <div className="flex items-center gap-2.5">
-          <span className="p-2 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400">
-            <Compass className="w-5 h-5" />
-          </span>
-          <div>
-            <h3 className="text-sm font-black uppercase tracking-wider text-slate-900 dark:text-white">
-              20 Réguas Comportamentais — Mapeamento de Tendências Comportamentais
-            </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              Análise bipolar derivada da combinação e intensidade dos fatores comportamentais atuais.
-            </p>
+    <div className="bg-white dark:bg-slate-900 rounded-3xl p-5 md:p-6 shadow-xs border border-slate-200 dark:border-slate-800 space-y-4">
+      {!hideHeader && (
+        <div className="border-b border-slate-100 dark:border-slate-800 pb-3">
+          <div className="flex items-center gap-2.5">
+            <span className="p-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400">
+              <Compass className="w-4 h-4" />
+            </span>
+            <div>
+              <h3 className="text-xs sm:text-sm font-black uppercase tracking-wider text-slate-900 dark:text-white">
+                20 Réguas Comportamentais — Mapeamento de Tendências Comportamentais
+              </h3>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                Análise bipolar derivada da combinação e intensidade dos fatores comportamentais atuais.
+              </p>
+            </div>
           </div>
         </div>
-      </div>
+      )}
 
-      <div className="p-6 md:p-8 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-8">
-        {[...REGUAS_COMPORTAMENTAIS].sort((a, b) => a.name.localeCompare(b.name)).map((regua) => {
+      <div className="p-4 md:p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs space-y-6">
+        {displayedReguas.map((regua) => {
           const { position, status, explanation } = calculateScalePosition(scores, regua);
 
           return (
