@@ -1,4 +1,6 @@
 import React, { useState, useMemo } from 'react';
+import jsPDF from 'jspdf';
+import html2canvas from 'html2canvas-pro';
 import { AuthUser, CompletedTestRecord } from '../../types/auth';
 import {
   ASSESSMENT_TESTS_REGISTRY,
@@ -6,6 +8,8 @@ import {
 } from '../../modules/tests/integratedTestRegistry';
 import { IntegratedReportDocument } from './IntegratedReportDocument';
 import { FONT, SANS } from '../../data/discData';
+import { exportHtmlReport } from '../../utils/exportHtmlReport';
+import { exportDocxReport } from '../../utils/exportDocxReport';
 import {
   X,
   Printer,
@@ -22,6 +26,8 @@ import {
   RotateCcw,
   Maximize2,
   Minimize2,
+  Globe,
+  FileSpreadsheet,
 } from 'lucide-react';
 
 interface IntegratedReportModalProps {
@@ -48,6 +54,8 @@ export const IntegratedReportModal: React.FC<IntegratedReportModalProps> = ({
   );
   const [viewMode, setViewMode] = useState<'control' | 'document'>('document');
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
+  const [pdfProgress, setPdfProgress] = useState('');
 
   // Participante ativo para o relatório
   const activeUser: AuthUser = useMemo(() => {
@@ -119,28 +127,160 @@ export const IntegratedReportModal: React.FC<IntegratedReportModalProps> = ({
     window.print();
   };
 
+  const handleDownloadPdf = async () => {
+    if (isDownloadingPdf) return;
+    setIsDownloadingPdf(true);
+    setPdfProgress('Preparando páginas...');
+
+    const wasDark =
+      typeof document !== 'undefined' &&
+      document.documentElement.classList.contains('dark');
+
+    try {
+      // Força o modo claro no DOM durante a captura do PDF para evitar páginas escuras
+      if (wasDark) {
+        document.documentElement.classList.remove('dark');
+        await new Promise((resolve) => setTimeout(resolve, 80));
+      }
+
+      // Pré-carrega fontes para evitar layout shift e garantir nitidez tipográfica
+      if (document.fonts) {
+        await document.fonts.ready;
+      }
+
+      const sectionElements = document.querySelectorAll('.report-section-block');
+
+      if (!sectionElements || sectionElements.length === 0) {
+        window.print();
+        return;
+      }
+
+      const sections = Array.from(sectionElements) as HTMLElement[];
+      const totalSections = sections.length;
+
+      const cleanName = activeUser.name
+        ? activeUser.name.replace(/[^a-zA-Z0-9à-úÀ-Ú_\s-]/g, '').trim().replace(/\s+/g, '_')
+        : 'Participante';
+
+      const pdf = new jsPDF({
+        orientation: 'portrait',
+        unit: 'mm',
+        format: 'a4',
+        compress: true,
+        putOnlyUsedFonts: true,
+        floatPrecision: 16,
+      });
+
+      pdf.setProperties({
+        title: `Relatório Integrado de Avaliação - ${activeUser.name || 'Participante'}`,
+        subject: 'Avaliação Comportamental Multi-Metodológica COMET',
+        author: 'Instituto COMET Assessment',
+        keywords: 'assessment, disc, competências, liderança, comportamento, comet, relatorio integrado',
+        creator: 'Sistema COMET Assessment (jsPDF v4)',
+      });
+
+      for (let i = 0; i < totalSections; i++) {
+        const percent = Math.round(((i + 1) / totalSections) * 100);
+        setPdfProgress(`Processando página ${i + 1} de ${totalSections} (${percent}%)...`);
+
+        const secEl = sections[i];
+
+        const canvas = await html2canvas(secEl, {
+          scale: 1.5,
+          useCORS: true,
+          logging: false,
+          backgroundColor: '#ffffff',
+          allowTaint: true,
+          scrollX: 0,
+          scrollY: 0,
+          windowWidth: 794,
+        });
+
+        const imgData = canvas.toDataURL('image/jpeg', 0.94);
+
+        if (i > 0) {
+          pdf.addPage('a4', 'portrait');
+        }
+
+        const imgWidth = 210;
+        const pageHeight = 297;
+        const proportionalHeight = (canvas.height * imgWidth) / canvas.width;
+
+        if (proportionalHeight <= pageHeight + 2) {
+          pdf.addImage(imgData, 'JPEG', 0, 0, imgWidth, proportionalHeight, undefined, 'FAST');
+        } else {
+          let heightLeft = proportionalHeight;
+          let yOffset = 0;
+
+          pdf.addImage(imgData, 'JPEG', 0, yOffset, imgWidth, proportionalHeight, undefined, 'FAST');
+          heightLeft -= pageHeight;
+
+          while (heightLeft > 5) {
+            pdf.addPage('a4', 'portrait');
+            yOffset -= pageHeight;
+            pdf.addImage(imgData, 'JPEG', 0, yOffset, imgWidth, proportionalHeight, undefined, 'FAST');
+            heightLeft -= pageHeight;
+          }
+        }
+
+        canvas.width = 1;
+        canvas.height = 1;
+        await new Promise((resolve) => setTimeout(resolve, 10));
+      }
+
+      setPdfProgress('Finalizando arquivo PDF...');
+      await pdf.save(`Relatorio_Integrado_${cleanName}.pdf`, { returnPromise: true });
+    } catch (error) {
+      console.error('Erro ao converter para PDF:', error);
+      window.print();
+    } finally {
+      if (wasDark) {
+        document.documentElement.classList.add('dark');
+      }
+      setIsDownloadingPdf(false);
+      setPdfProgress('');
+    }
+  };
+
+  const handleExportHtml = () => {
+    const container = document.getElementById('integrated-report-container');
+    if (container) {
+      exportHtmlReport({
+        activeUser,
+        generationDate,
+        reportContainerElement: container,
+      });
+    } else {
+      window.print();
+    }
+  };
+
+  const handleExportDocx = () => {
+    exportDocxReport({
+      activeUser,
+      allTests,
+      generationDate,
+    });
+  };
+
   return (
     <div
       style={{ fontFamily: SANS }}
-      className="fixed inset-0 z-50 flex items-center justify-center p-0 sm:p-2 md:p-4 bg-slate-950/85 backdrop-blur-sm select-none"
+      className="fixed inset-0 z-50 flex items-center justify-center p-0 sm:p-2 md:p-4 bg-slate-950/85 backdrop-blur-sm select-none print:static print:p-0 print:bg-white print:overflow-visible"
     >
       <div
         className={`relative w-full ${
           isFullscreen ? 'h-full max-h-screen rounded-none' : 'max-w-6xl max-h-[96vh] rounded-3xl'
-        } bg-[#F8FAFC] dark:bg-slate-950 border border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200 print:p-0 print:border-none print:shadow-none print:bg-white`}
+        } bg-[#F8FAFC] dark:bg-slate-950 border border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200 print:static print:w-full print:h-auto print:max-h-none print:shadow-none print:bg-white print:border-none`}
       >
         {/* ── TOP ACTION & NAVIGATION BAR (OCULTA NA IMPRESSÃO) ── */}
         <div className="px-4 sm:px-6 py-3.5 border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md flex items-center justify-between gap-3 shrink-0 print:hidden z-20">
           <div className="flex items-center gap-3 min-w-0">
             <div className="bg-slate-950 dark:bg-slate-900 border border-slate-800 px-2 py-1.5 rounded-xl flex items-center justify-center shadow-xs shrink-0">
-              <img src="/logo.png" alt="Assessment COMET" className="h-6 sm:h-7 w-auto object-contain" />
+              <img src="/logo.png" alt="COMET" className="h-6 sm:h-7 w-auto object-contain" />
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <span className="text-[10px] font-black uppercase tracking-widest text-[#F26522]">
-                  ASSESSMENT COMET
-                </span>
-                <span className="text-slate-300 dark:text-slate-700">·</span>
                 <span className="text-[10px] font-bold text-slate-500 truncate">
                   Relatório Integrado de Desenvolvimento
                 </span>
@@ -179,14 +319,54 @@ export const IntegratedReportModal: React.FC<IntegratedReportModalProps> = ({
               {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
             </button>
 
-            {/* Botão Oficial Imprimir / Exportar PDF */}
+            {/* 1. Botão Baixar HTML Interativo (.html autônomo e responsivo) */}
+            <button
+              onClick={handleExportHtml}
+              className="px-3 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-700 text-white font-bold text-xs transition-all shadow-xs flex items-center gap-1.5 cursor-pointer active:scale-95"
+              title="Baixar arquivo HTML Interativo para abrir em notebook, tablet ou celular com gráficos e links funcionando"
+            >
+              <Globe className="w-3.5 h-3.5" />
+              <span className="hidden md:inline">HTML Interativo</span>
+            </button>
+
+            {/* 2. Botão Baixar Word (.docx) */}
+            <button
+              onClick={handleExportDocx}
+              className="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs transition-all shadow-xs flex items-center gap-1.5 cursor-pointer active:scale-95"
+              title="Baixar documento de texto editável no Microsoft Word ou Google Docs"
+            >
+              <FileText className="w-3.5 h-3.5" />
+              <span className="hidden md:inline">Word (.docx)</span>
+            </button>
+
+            {/* 3. Botão Oficial Converter e Baixar PDF */}
+            <button
+              onClick={handleDownloadPdf}
+              disabled={isDownloadingPdf}
+              className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#F26522] to-amber-600 hover:opacity-90 text-white font-black text-xs transition-all shadow-md flex items-center gap-2 cursor-pointer active:scale-95 disabled:opacity-60 disabled:cursor-wait"
+              title="Converter e baixar o relatório completo em formato PDF A4 bloco a bloco"
+            >
+              {isDownloadingPdf ? (
+                <>
+                  <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                  <span>{pdfProgress || 'Convertendo...'}</span>
+                </>
+              ) : (
+                <>
+                  <Download className="w-4 h-4" />
+                  <span>Baixar PDF</span>
+                </>
+              )}
+            </button>
+
+            {/* 4. Botão Imprimir / Salvar PDF do Navegador */}
             <button
               onClick={handlePrint}
-              className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#F26522] to-amber-600 hover:opacity-90 text-white font-black text-xs transition-all shadow-md flex items-center gap-2 cursor-pointer active:scale-95"
-              title="Exportar em PDF profissional ou Imprimir documento"
+              className="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs transition-all shadow-xs flex items-center gap-1.5 cursor-pointer"
+              title="Imprimir ou Salvar em PDF via navegador"
             >
-              <Printer className="w-4 h-4" />
-              <span>Imprimir / PDF</span>
+              <Printer className="w-3.5 h-3.5 text-slate-500" />
+              <span className="hidden sm:inline">Imprimir</span>
             </button>
 
             {/* Fechar */}
@@ -259,6 +439,23 @@ export const IntegratedReportModal: React.FC<IntegratedReportModalProps> = ({
           </div>
 
           <div className="flex items-center gap-2">
+            <button
+              onClick={handleDownloadPdf}
+              disabled={isDownloadingPdf}
+              className="px-4 py-1.5 rounded-xl bg-gradient-to-r from-[#F26522] to-amber-600 hover:opacity-90 text-white font-bold transition-colors cursor-pointer flex items-center gap-1.5 disabled:opacity-60 disabled:cursor-wait shadow-sm"
+            >
+              {isDownloadingPdf ? (
+                <>
+                  <div className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                  <span>{pdfProgress || 'Gerando PDF...'}</span>
+                </>
+              ) : (
+                <>
+                  <Download className="w-3.5 h-3.5" />
+                  <span>Baixar Relatório PDF</span>
+                </>
+              )}
+            </button>
             <button
               onClick={handlePrint}
               className="px-4 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold transition-colors cursor-pointer flex items-center gap-1.5"

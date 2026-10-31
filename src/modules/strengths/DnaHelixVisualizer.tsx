@@ -194,8 +194,8 @@ export const DnaHelixVisualizer: React.FC<DnaHelixVisualizerProps> = ({ talents 
           ))}
 
           {/* Fitas principais */}
-          <path d={pathStrandA} fill="none" stroke="url(#dnaStrandA)" strokeWidth="3" opacity="0.7" />
-          <path d={pathStrandB} fill="none" stroke="url(#dnaStrandB)" strokeWidth="3" opacity="0.7" />
+          <path d={pathStrandA} fill="none" stroke="#8B5CF6" strokeWidth="3" opacity="0.85" />
+          <path d={pathStrandB} fill="none" stroke="#F97316" strokeWidth="3" opacity="0.85" />
 
           {/* Nós dos Talentos posicionados na hélice */}
           {nodes.map((node) => {
@@ -217,7 +217,6 @@ export const DnaHelixVisualizer: React.FC<DnaHelixVisualizerProps> = ({ talents 
                     r={node.nodeRadius + (isHovered ? 8 : 5)}
                     fill={node.domainColor}
                     opacity={isHovered ? 0.4 : 0.22}
-                    filter="url(#glowEffect)"
                   />
                 )}
 
@@ -229,7 +228,6 @@ export const DnaHelixVisualizer: React.FC<DnaHelixVisualizerProps> = ({ talents 
                   fill={node.domainColor}
                   className="stroke-white dark:stroke-slate-900 transition-colors"
                   strokeWidth={isHovered ? 3 : 2}
-                  style={{ filter: isTop4 ? 'url(#glowEffect)' : undefined }}
                 />
 
                 {/* Ponto espelhado na fita B para criar efeito volumétrico */}

@@ -10,6 +10,7 @@ import { AdminDashboard } from './modules/admin/AdminDashboard';
 import { CompanyDashboard } from './modules/company/CompanyDashboard';
 import { PersonalDashboard } from './modules/personal/PersonalDashboard';
 import TemperamentResultComponent from './modules/temperamentos/original/TemperamentResultComponent';
+import { ScarfResultComponent } from './modules/scarf';
 import {
   STRENGTHS_ASSESSMENT_BLOCKS,
   computeStrengthsResult,
@@ -75,8 +76,29 @@ export default function App() {
     }
   }, [theme]);
 
+  useEffect(() => {
+    const handleThemeChange = () => {
+      const isDark = document.documentElement.classList.contains('dark');
+      setTheme(isDark ? 'dark' : 'light');
+    };
+    window.addEventListener('themechange', handleThemeChange);
+    return () => window.removeEventListener('themechange', handleThemeChange);
+  }, []);
+
   const toggleTheme = () => {
-    setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
+    const nextTheme = theme === 'light' ? 'dark' : 'light';
+    setTheme(nextTheme);
+    try {
+      localStorage.setItem('disc_theme', nextTheme);
+      if (nextTheme === 'dark') {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+      window.dispatchEvent(new CustomEvent('themechange'));
+    } catch {
+      // ignore
+    }
   };
 
   // Invited Company from URL (?empresa=empresa_nexus)
@@ -122,6 +144,7 @@ export default function App() {
 
   const [tempAgree, setTempAgree] = useState<number | null>(null);
   const [activeTemperamentRecord, setActiveTemperamentRecord] = useState<CompletedTestRecord | null>(null);
+  const [activeScarfRecord, setActiveScarfRecord] = useState<CompletedTestRecord | null>(null);
 
   // Detect URL parameter on load
   useEffect(() => {
@@ -362,6 +385,10 @@ export default function App() {
       setActiveTemperamentRecord(record);
       return;
     }
+    if (record.testType === 'scarf') {
+      setActiveScarfRecord(record);
+      return;
+    }
     setActiveReportScores(record.scores);
     setActiveReportBreakdown(record.breakdown);
     setActiveReportName(record.participantName);
@@ -382,6 +409,34 @@ export default function App() {
           clienteNome={activeTemperamentRecord.participantName}
           dataRealizacao={new Date(activeTemperamentRecord.completedAt).toLocaleDateString('pt-BR')}
           onBackToComet={() => setActiveTemperamentRecord(null)}
+        />
+      </div>
+    );
+  }
+
+  if (activeScarfRecord) {
+    const fallbackScores = {
+      status: activeScarfRecord.scores.D ?? 0,
+      relacionamento: activeScarfRecord.scores.I ?? 0,
+      certeza: activeScarfRecord.scores.S ?? 0,
+      justica: activeScarfRecord.scores.C ?? 0,
+      autonomia: 18,
+    };
+    const scarfData = activeScarfRecord.scarfResult || {
+      id: activeScarfRecord.id,
+      name: activeScarfRecord.participantName,
+      email: activeScarfRecord.participantEmail || '',
+      created_at: activeScarfRecord.completedAt,
+      answers: {},
+      scores: fallbackScores,
+      ranking: ['status', 'certeza', 'autonomia', 'relacionamento', 'justica'] as any,
+    };
+
+    return (
+      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 transition-colors">
+        <ScarfResultComponent
+          data={scarfData}
+          onBackToComet={() => setActiveScarfRecord(null)}
         />
       </div>
     );

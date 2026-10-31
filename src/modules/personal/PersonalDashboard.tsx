@@ -29,6 +29,8 @@ import {
   Milestone,
   Target,
   Compass as CompassIcon,
+  Sun,
+  Moon,
 } from 'lucide-react';
 import { InstrumentModal } from './InstrumentModal';
 import { MyResultsModal } from './MyResultsModal';
@@ -36,6 +38,7 @@ import { IntegratedReportModal } from './IntegratedReportModal';
 import { TestEmblem, EmblemState } from './TestEmblem';
 import { PhaseDetailModal } from './PhaseDetailModal';
 import TemperamentModule from '../temperamentos/original/TemperamentModule';
+import { ScarfModule, ScarfResultComponent } from '../scarf';
 
 interface PersonalDashboardProps {
   currentUser: AuthUser;
@@ -81,6 +84,8 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
   const [focusedTrackId, setFocusedTrackId] = useState<string>('disc');
   const [selectedPhaseForModal, setSelectedPhaseForModal] = useState<string | null>(null);
   const [viewingTemperamentoRecord, setViewingTemperamentoRecord] = useState<CompletedTestRecord | null>(null);
+  const [viewingScarfRecord, setViewingScarfRecord] = useState<CompletedTestRecord | null>(null);
+  const [showScarfRunner, setShowScarfRunner] = useState(false);
 
   if (!currentUser) return null;
 
@@ -349,6 +354,29 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
             </span>
           </button>
 
+          {/* Botão Alternar Modo Claro / Modo Escuro */}
+          <button
+            type="button"
+            onClick={() => {
+              const isDark = document.documentElement.classList.contains('dark');
+              if (isDark) {
+                document.documentElement.classList.remove('dark');
+                localStorage.setItem('disc_theme', 'light');
+              } else {
+                document.documentElement.classList.add('dark');
+                localStorage.setItem('disc_theme', 'dark');
+              }
+              window.dispatchEvent(new Event('themechange'));
+            }}
+            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-850 hover:bg-slate-50 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700/80 text-xs font-bold text-slate-700 dark:text-slate-300 transition-all cursor-pointer shadow-2xs"
+            title="Alternar entre modo claro e modo escuro"
+            aria-label="Alternar entre modo claro e modo escuro"
+          >
+            <Sun className="w-3.5 h-3.5 text-amber-500 dark:hidden" />
+            <Moon className="w-3.5 h-3.5 text-amber-400 hidden dark:block" />
+            <span className="hidden sm:inline">Tema</span>
+          </button>
+
           {/* Botão Perfil do Usuário */}
           <button
             onClick={() => setShowProfileModal(true)}
@@ -380,28 +408,28 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
       </header>
 
       {/* ── 2. PAINEL MESTRE DA JORNADA: MAPA VISUAL CONECTADO ── */}
-      <section className="bg-slate-950 text-white rounded-3xl p-4 sm:p-6 border border-slate-800/90 shadow-xl relative overflow-hidden">
+      <section className="bg-white dark:bg-slate-950 text-slate-900 dark:text-white rounded-3xl p-4 sm:p-6 border border-slate-200/90 dark:border-slate-800/90 shadow-md dark:shadow-xl relative overflow-hidden transition-colors">
         
         {/* Glow de Fundo e Padrão Sutil */}
         <div className="absolute top-0 right-0 w-96 h-96 bg-[#F26522]/10 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute bottom-0 left-0 w-80 h-80 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none" />
 
         {/* Barra Superior do Painel: Título da Jornada & Botões de Relatório */}
-        <div className="relative z-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 pb-5 border-b border-slate-800/80">
+        <div className="relative z-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 pb-5 border-b border-slate-100 dark:border-slate-800/80">
           <div>
             <div className="flex items-center gap-2 mb-1">
               <span className="w-2.5 h-2.5 rounded-full bg-[#F26522] animate-pulse" />
               <span className="text-[11px] font-black uppercase tracking-widest text-[#F26522]">
                 Mapa de Autodescoberta
               </span>
-              <span className="text-slate-700">|</span>
-              <span className="text-xs text-slate-400">
+              <span className="text-slate-300 dark:text-slate-700">|</span>
+              <span className="text-xs text-slate-500 dark:text-slate-400">
                 {completedTracksCount} de 5 dimensões mapeadas
               </span>
             </div>
             <h2
               style={{ fontFamily: FONT }}
-              className="text-lg sm:text-2xl font-black text-white tracking-tight"
+              className="text-lg sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight"
             >
               {completedTracksCount === 0
                 ? 'Bem-vindo à sua jornada de desenvolvimento'
@@ -409,7 +437,7 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
                 ? 'Jornada Integral Concluída!'
                 : `Jornada em Progresso: ${progressPercent}% Concluído`}
             </h2>
-            <p className="text-xs sm:text-sm text-slate-400 mt-0.5 max-w-xl">
+            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-0.5 max-w-xl">
               {completedTracksCount === totalTracks
                 ? 'Todas as 5 dimensões foram avaliadas com sucesso. Seu Relatório Integrado COMET está totalmente consolidado.'
                 : 'Você pode realizar os 5 testes em qualquer ordem. Clique em qualquer fase para abrir seus testes, relatórios individuais ou o relatório integrado.'}
@@ -421,13 +449,13 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
             {/* Meus Resultados Salvos */}
             <button
               onClick={() => setShowMyResultsModal(true)}
-              className="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-slate-900/90 hover:bg-slate-850 text-slate-200 border border-slate-700/80 hover:border-slate-500 font-bold text-xs transition-all cursor-pointer flex items-center justify-center gap-2 shadow-sm"
+              className="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-900/90 dark:hover:bg-slate-850 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700/80 hover:border-slate-300 dark:hover:border-slate-500 font-bold text-xs transition-all cursor-pointer flex items-center justify-center gap-2 shadow-2xs dark:shadow-sm"
               title="Consultar relatórios individuais salvos"
             >
-              <FileText className="w-4 h-4 text-slate-400" />
+              <FileText className="w-4 h-4 text-slate-500 dark:text-slate-400" />
               <span>Meus Resultados</span>
               {myTests.length > 0 && (
-                <span className="px-1.5 py-0.2 rounded-full bg-slate-800 text-[#F26522] text-[10px] font-black">
+                <span className="px-1.5 py-0.2 rounded-full bg-slate-200 dark:bg-slate-800 text-[#F26522] text-[10px] font-black">
                   {myTests.length}
                 </span>
               )}
@@ -449,7 +477,7 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
         <div className="relative z-10 pt-6 pb-2">
           
           {/* Linha Condutora de Fundo (Conexão Contínua) */}
-          <div className="hidden md:block absolute top-[68px] left-[10%] right-[10%] h-1 bg-slate-800 rounded-full z-0 overflow-hidden">
+          <div className="hidden md:block absolute top-[68px] left-[10%] right-[10%] h-1 bg-slate-200 dark:bg-slate-800 rounded-full z-0 overflow-hidden">
             {/* Linha Iluminada Proporcional ao Progresso */}
             <div
               className="h-full bg-gradient-to-r from-[#F26522] via-indigo-500 to-emerald-500 rounded-full transition-all duration-700"
@@ -487,8 +515,8 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
                   }}
                   className={`flex flex-col items-center text-center p-3 rounded-2xl transition-all cursor-pointer group hover:scale-[1.02] ${
                     isFocused
-                      ? 'bg-slate-900/90 border border-slate-700/90 shadow-md ring-1 ring-slate-600/50'
-                      : 'hover:bg-slate-900/50 border border-transparent'
+                      ? 'bg-slate-100 dark:bg-slate-900/90 border border-slate-300 dark:border-slate-700/90 shadow-md ring-1 ring-slate-400/40 dark:ring-slate-600/50'
+                      : 'hover:bg-slate-50 dark:hover:bg-slate-900/50 border border-transparent'
                   }`}
                   title={`Clique para abrir os testes e relatórios de ${track.trackName}`}
                 >
@@ -497,12 +525,12 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
                     <span
                       style={{
                         borderColor: isCompleted ? track.accentColor : undefined,
-                        color: isCompleted ? track.accentColor : '#94A3B8',
+                        color: isCompleted ? track.accentColor : undefined,
                       }}
                       className={`text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full border ${
                         isCompleted
-                          ? 'bg-slate-900 border-opacity-40'
-                          : 'bg-slate-900 border-slate-800 text-slate-400 group-hover:border-[#F26522]/50 group-hover:text-[#F26522]'
+                          ? 'bg-slate-100 dark:bg-slate-900 border-opacity-40'
+                          : 'bg-slate-100 dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 group-hover:border-[#F26522]/50 group-hover:text-[#F26522]'
                       }`}
                     >
                       {track.phaseNumber}
@@ -523,25 +551,25 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
                   {/* Nome da Área & Status */}
                   <h3
                     style={{ fontFamily: FONT }}
-                    className="text-sm font-extrabold text-white group-hover:text-amber-400 transition-colors leading-tight"
+                    className="text-sm font-extrabold text-slate-900 dark:text-white group-hover:text-amber-500 transition-colors leading-tight"
                   >
                     {track.trackName}
                   </h3>
                   
-                  <span className="text-[11px] text-slate-400 mt-0.5 truncate max-w-[150px]">
+                  <span className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 truncate max-w-[150px]">
                     {track.testName.split('—')[0].trim()}
                   </span>
 
                   {/* Micro-status */}
                   <div className="mt-2">
                     {isCompleted ? (
-                      <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-400 bg-emerald-950/60 px-2 py-0.5 rounded-md border border-emerald-800/40">
+                      <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-800 dark:text-emerald-400 bg-emerald-100 dark:bg-emerald-950/60 px-2 py-0.5 rounded-md border border-emerald-200 dark:border-emerald-800/40">
                         <Check className="w-3 h-3 stroke-[3]" />
                         <span>Concluído</span>
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 text-[10px] font-bold text-slate-300 bg-slate-900 group-hover:bg-[#F26522]/15 group-hover:text-[#F26522] group-hover:border-[#F26522]/40 px-2 py-0.5 rounded-md border border-slate-800 transition-colors">
-                        <Sparkles className="w-2.5 h-2.5 text-amber-400" />
+                      <span className="inline-flex items-center gap-1 text-[10px] font-bold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-900 group-hover:bg-[#F26522]/15 group-hover:text-[#F26522] group-hover:border-[#F26522]/40 px-2 py-0.5 rounded-md border border-slate-200 dark:border-slate-800 transition-colors">
+                        <Sparkles className="w-2.5 h-2.5 text-amber-500" />
                         <span>Disponível</span>
                       </span>
                     )}
@@ -554,16 +582,16 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
         </div>
 
         {/* Barra de Progresso Rápido e Botão para Central dos 5 Desafios */}
-        <div className="relative z-10 mt-4 pt-4 border-t border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div className="relative z-10 mt-4 pt-4 border-t border-slate-100 dark:border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-3">
           
           <div className="flex items-center gap-3 w-full sm:w-auto">
-            <div className="w-full sm:w-56 h-2 bg-slate-800 rounded-full overflow-hidden p-0.5">
+            <div className="w-full sm:w-56 h-2 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden p-0.5">
               <div
                 className="h-full bg-gradient-to-r from-[#F26522] via-amber-500 to-emerald-400 rounded-full transition-all duration-500"
                 style={{ width: `${Math.max(progressPercent, 4)}%` }}
               />
             </div>
-            <span className="text-xs font-black text-amber-400 shrink-0">
+            <span className="text-xs font-black text-amber-600 dark:text-amber-400 shrink-0">
               {progressPercent}% Completo ({completedTracksCount} de 5 fases)
             </span>
           </div>
@@ -755,6 +783,7 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
             );
           })}
         </div>
+
       </section>
 
       {/* ── MODAL CONQUISTAS DISCRETAS (GAMIFICAÇÃO DE DESENVOLVIMENTO) ── */}
@@ -989,6 +1018,45 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
         </div>
       )}
 
+      {/* ── MODAL TESTE SCARF (ÁREA COMPORTAMENTO) ── */}
+      {showScarfRunner && (
+        <ScarfModule
+          currentUser={currentUser}
+          initialViewMode="quiz"
+          onClose={() => setShowScarfRunner(false)}
+          onCompleted={(_record) => {
+            setShowScarfRunner(false);
+            setTests(getStoredTests());
+          }}
+        />
+      )}
+
+      {/* ── MODAL VISUALIZAÇÃO DO RELATÓRIO SCARF (ÁREA COMPORTAMENTO) ── */}
+      {viewingScarfRecord && (
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-50 dark:bg-slate-950 transition-colors">
+          <ScarfResultComponent
+            data={
+              viewingScarfRecord.scarfResult || {
+                id: viewingScarfRecord.id,
+                name: viewingScarfRecord.participantName,
+                email: viewingScarfRecord.participantEmail || '',
+                created_at: viewingScarfRecord.completedAt,
+                answers: {},
+                scores: {
+                  status: viewingScarfRecord.scores.D ?? 0,
+                  relacionamento: viewingScarfRecord.scores.I ?? 0,
+                  certeza: viewingScarfRecord.scores.S ?? 0,
+                  justica: viewingScarfRecord.scores.C ?? 0,
+                  autonomia: 18,
+                },
+                ranking: ['status', 'certeza', 'autonomia', 'relacionamento', 'justica'] as any,
+              }
+            }
+            onBackToComet={() => setViewingScarfRecord(null)}
+          />
+        </div>
+      )}
+
       {/* ── MODAL MEUS RESULTADOS ── */}
       {showMyResultsModal && (
         <MyResultsModal
@@ -1028,11 +1096,18 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
             if (rec.testType === 'temperamento' || rec.id.includes('temperamento')) {
               setSelectedPhaseForModal(null);
               setViewingTemperamentoRecord(rec);
+            } else if (rec.testType === 'scarf' || rec.id.includes('scarf')) {
+              setSelectedPhaseForModal(null);
+              setViewingScarfRecord(rec);
             } else {
               onViewReport(rec);
             }
           }}
           onOpenIntegratedReport={() => setShowIntegratedModal(true)}
+          onStartScarfTest={() => {
+            setSelectedPhaseForModal(null);
+            setShowScarfRunner(true);
+          }}
         />
       )}
     </div>

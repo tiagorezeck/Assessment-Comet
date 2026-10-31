@@ -1,53 +1,107 @@
-# Módulo de Inter-relações DISC — Login Empresa | Assessment COMET
+# Plano de Implementação — Central de Desafios como Mapa de Níveis e Conquistas
 
-## Status da Implementação: Concluído e Integrado
+## 1. Visão Geral do Projeto
+Evoluir exclusivamente a experiência interna da **Central de Desafios COMET** (segunda tela), transformando a visualização e realização dos testes em uma jornada gamificada de aventura, com mapa de progressão por trilhas, níveis/missões, insígnias/escudos temáticos e celebração de conquistas pessoais.
 
-O módulo **Inter-relações** foi integralmente implementado no sistema **Assessment COMET**, respeitando todas as diretrizes de arquitetura, integridade dos dados, isolamento de empresas e nomenclatura oficial.
-
----
-
-### 1. Localização e Integração no Login Empresa
-- **Aba "Inter-relações"**: Posicionada no `CompanyDashboard.tsx` ao lado da aba **Tabela**, na ordem oficial exata:
-  1. *Lista de Colaboradores*
-  2. *Tabela*
-  3. *Inter-relações* (com badge informativo)
-- **Contexto da Empresa**: Utiliza exclusivamente os colaboradores com avaliações DISC concluídas da empresa autenticada (`companyTests`).
-- **Validação de Amostra**: Exige no mínimo 2 colaboradores com testes DISC válidos; exibe aviso explicativo caso contrário sem gerar análises fictícias.
+A **Tela Inicial** (`PersonalDashboard.tsx`) permanece **100% inalterada**, preservando todos os componentes, layout, tipografia, métricas e controles existentes.
 
 ---
 
-### 2. As Quatro Categorias Oficiais do Assessment COMET
-Todas as relações entre pares são classificadas estritamente em uma das quatro categorias oficiais:
-1. **Convergente (Verde `#10B981`)**: Semelhanças comportamentais relevantes, estilo primário compartilhado, alta sintonia, facilidade de alinhamento e atenção a pontos cegos comuns.
-2. **Cooperativa (Azul `#2563EB`)**: Diferenças comportamentais que se complementam e potencializam a execução (eixos D+I, D+C, I+S, S+C).
-3. **Contrastante (Roxo `#8B5CF6`)**: Diferenças comportamentais expressivas que ampliam as perspectivas do time (eixos D+S e I+C balanceados).
-4. **Confrontativo (Vermelho `#EF4444`)**: Potencial de atrito, choque de ritmo ou disputa direta por controle sob estresse (D duplo de alta intensidade, assimetrias extremas sob pressão); traz recomendações claras para gestão sem estigmatizar a relação.
+## 2. Diagnóstico da Implementação Atual (Auditoria Técnica)
+
+1. **Componente da Tela Inicial**: `src/modules/personal/PersonalDashboard.tsx`. Controla o cabeçalho do participante, resumo da jornada com 5 fases, barra horizontal de conclusão e cards de acesso rápido.
+2. **Componente da Central de Desafios**: `src/modules/personal/PhaseDetailModal.tsx`. Aberto via `selectedPhaseForModal` ao clicar em "Abrir Central das Fases" ou nos emblemas da tela inicial.
+3. **Navegação entre Dimensões**: Abas horizontais no topo de `PhaseDetailModal.tsx` alternando entre as 5 dimensões (`Comportamento`, `Origem`, `Mentalidade`, `Emocional`, `Temperamento`).
+4. **Cadastro dos Testes**: Registro dinâmico unificado em `src/modules/tests/integratedTestRegistry.tsx` (`ASSESSMENT_TESTS_REGISTRY`) mapeado por `areaId`, em sinergia com `INSTRUMENTS_DATA` em `InstrumentModal.tsx` e módulos dedicados (`TemperamentModule`, `ScarfModule`).
+5. **Identificação de Estados**:
+   - *Não realizado / Disponível*: Sem registro na base `testsByType[testId]`. Emblema em tom grafite/apagado, pronto para clique direto.
+   - *Em andamento*: Respostas parciais salvas no módulo/storage. Emblema destacado com contorno da dimensão e indicador de missão iniciada.
+   - *Concluído / Conquistado*: Registro completo em `testsByType[testId]`. Emblema em cores vivas, selo de conquista e brilho sutil.
+6. **Renderização dos Emblemas**: `src/modules/personal/TestEmblem.tsx` utiliza círculos SVG com geometrias temáticas.
+7. **Registro de Resultados e Histórico**: `saveCompletedTest()` em `src/modules/auth/authStore.ts` com persistência em `localStorage` sob a chave `disc_completed_tests`, preservando múltiplos testes e histórico sem sobrescrever dados anteriores.
+8. **Apresentação e Resumo**: `PhaseDetailModal.tsx` exibe estrutura em seções, fundamentação metodológica e pontuações consolidadas.
 
 ---
 
-### 3. As 9 Seções Oficiais do Relatório do Par
-Ao clicar em qualquer conexão no gráfico ou na lista de inter-relações, é gerado o diagnóstico detalhado em tela total:
-1. **Identificação da Relação**: Comparativo dos dois colaboradores lado a lado, estilos primários, blends e scores de D, I, S e C.
-2. **Como esses perfis podem se relacionar**: Diagnóstico analítico da dinâmica de interação no dia a dia.
-3. **Pontos Fortes da Relação**: Lista de sinergias produtivas e complementares.
-4. **Pontos de Atenção**: Riscos mapeados, pontos cegos e situações de atrito previsíveis.
-5. **Guia Prático de Comunicação A ➔ B**: Como o Colaborador A deve falar com B (recomendações práticas e o que evitar).
-6. **Guia Prático de Comunicação B ➔ A**: Como o Colaborador B deve falar com A (direcional, específico e personalizado).
-7. **Recomendações para a Gestão do Par**: Orientações ao gestor sobre distribuição de responsabilidades, prazos, critérios de decisão e prevenção de divergências.
-8. **Condições para uma Boa Parceria**: Critérios estruturantes para o sucesso do par.
-9. **Resumo Executivo da Relação**: Destaque com potencial principal, ponto de atenção prioritário e ação recomendada para a liderança.
+## 3. Proposta de Arquitetura Visual da Central de Desafios
+
+### A. Mapa de Progressão (Adventure Map)
+- **Trilha Sinuosa Vetorial (SVG Canvas)**: Linha de energia conectando os níveis da dimensão selecionada em zigue-zague vertical/diagonal orgânico, com traçado pontilhado nos trechos futuros e traçado luminoso nos trechos conquistados.
+- **Nós de Nível / Missões**: Cada teste é uma parada no mapa, demarcado por seu escudo/insígnia dimensional, número do nível (ex: *Nível 01 · Bússola Comportamental*), tempo estimado e status.
+- **Identidade Cromática por Dimensão**:
+  - *Comportamento*: Laranja vibrante (`#F26522`). Testes: **DISC** e **SCARF**.
+  - *Origem*: Roxo / Índigo (`#6366F1`). Teste: **Âncoras de Carreira**.
+  - *Mentalidade*: Ciano / Azul Elétrico (`#06B6D4`). Teste: **Mindset & Forças Cognitivas**.
+  - *Emocional*: Rosa / Carmim (`#F43F5E`). Teste: **Inteligência & Equilíbrio Emocional**.
+  - *Temperamento*: Esmeralda / Verde (`#10B981`). Teste: **4 Temperamentos Clássicos**.
+- **Estética Geral**: Grafite escuro (`#0f172a`), preto e detalhes metálicos sofisticados, transmitindo tecnologia, profundidade e rigor executivo (anti-infantil).
+
+### B. Emblemas Heráldicos / Insígnias Temáticas
+Componente vetorial especializado `ChallengeEmblem.tsx`:
+- **DISC**: Escudo de 4 quadrantes cromáticos de alta precisão com núcleo concêntrico.
+- **SCARF**: Insígnia neural pentagonal (Status, Certeza, Autonomia, Relacionamento, Justiça).
+- **Âncoras de Carreira**: Brasão com bússola de valores e âncora estilizada de Edgar Schein.
+- **Mindset**: Prisma facetado com nós sinápticos e redes de adaptabilidade cognitiva.
+- **QE Emocional**: Insígnia do pulso cardíaco de inteligência relacional e autogestão.
+- **Temperamento**: Estrela tetra-elemental (Fogo, Ar, Água, Terra).
+- **Estados Visuais**:
+  - *Disponível*: Escudo grafite fosco, sem cor acesa, contorno neutro, totalmente clicável para iniciar.
+  - *Em Andamento*: Escudo com anel de pulso pulsante na cor da dimensão e badge "Em Missão".
+  - *Conquistado*: Escudo com gradiente da dimensão, brasão dourado/cromo, selo de checkmark heráldico e badge com o resultado sintetizado (ex: `Perfil DI`, `Colérico-Sanguíneo`, etc.).
 
 ---
 
-### 4. Visualização Gráfica Interativa e Disposição em Tela Total
-- **Gráfico Interativo**:
-  - Nós com cores DISC oficiais, iniciais e tooltip.
-  - Conexões coloridas pelas 4 categorias oficiais.
-  - Suporte a drag-and-drop de nós, zoom in/out, pan e reset.
-  - Destaque automático de conexões ao selecionar um nó ou par.
-- **Card de Detalhamento Abaixo do Gráfico**:
-  - Posicionado abaixo do gráfico e ocupando a largura total (tela total).
-  - Três estados intuitivos:
-    - *Visão Geral da Equipe* (métricas gerais, pares de maior sinergia, pares com pontos de atenção).
-    - *Foco em um Colaborador* (todas as conexões daquela pessoa com o restante do time).
-    - *Diagnóstico do Par Selecionado* (as 9 seções completas com fechamento simples).
+## 4. Regras de Navegação e Transição de Telas
+
+1. **Clique em Teste Não Realizado (Disponível)**:
+   - Inicia **imediatamente o questionário** do teste selecionado (sem telas intermediárias ou confirmações desnecessárias).
+   - Abre o módulo do teste em tela cheia (ex: `onStartDiscTest`, `ScarfModule`, `TemperamentModule`, ou `InstrumentModal`).
+2. **Clique em Teste em Andamento**:
+   - Retoma o questionário a partir da última questão respondida, preservando o estado.
+3. **Clique em Teste Já Realizado (Conquistado)**:
+   - Abre a **Tela de Apresentação e Conquista do Nível**:
+     * Nome completo do teste e emblema conquistado com o selo e resultado alcançado.
+     * Objetivo e o que o instrumento investiga.
+     * Fundamentação científica e estrutura da avaliação.
+     * Data e horário da conquista.
+     * Botão **"Ver Relatório Desta Fase (Individual)"** (abre o relatório completo já existente).
+     * Botão **"Refazer Fase"** (inicia nova avaliação preservando o histórico no banco de dados).
+     * Botão para retornar ao Mapa da Dimensão.
+
+---
+
+## 5. Estrutura de Dados Reutilizada
+- Reutilização direta do tipo `CompletedTestRecord` de `src/types/auth.ts`.
+- Mapeamento dinâmico via `ASSESSMENT_TESTS_REGISTRY` em `src/modules/tests/integratedTestRegistry.tsx`.
+- Consulta contínua ao armazenamento local via `getStoredTests()` e `saveCompletedTest()` de `src/modules/auth/authStore.ts`.
+- Nenhuma modificação em estruturas de banco ou schemas.
+
+---
+
+## 6. Lista Exata de Arquivos a Serem Modificados / Criados
+
+### Arquivos Criados:
+1. `src/modules/personal/challenge-map/ChallengeMap.tsx`: Componente que renderiza a trilha sinuosa, nós de níveis e missões de cada dimensão.
+2. `src/modules/personal/challenge-map/ChallengeEmblem.tsx`: Componente heráldico com os escudos, insígnias vetoriais e estados (disponível, em andamento, conquistado).
+3. `src/modules/personal/challenge-map/LevelDetailModal.tsx`: Visualizador de detalhes do nível conquistado (com todas as informações e botões de relatório/refazer).
+
+### Arquivo Modificado:
+4. `src/modules/personal/PhaseDetailModal.tsx`:
+   - Preserva o cabeçalho com seleção das 5 dimensões e resumo de conclusão da jornada.
+   - Substitui a lista convencional interna pelo novo `ChallengeMap`.
+   - Conecta a navegação aos runners e relatórios individuais existentes.
+
+### Arquivo Intocado (Preservação Garantida):
+- `src/modules/personal/PersonalDashboard.tsx` (**Tela inicial 100% inalterada**).
+
+---
+
+## 7. Plano de Testes e Validação
+1. **Verificação da Tela Inicial**: Conferir se a tela inicial permanece idêntica em layout, tipografia, cores, botões e responsividade.
+2. **Navegação entre as 5 Dimensões**: Alternar entre Comportamento, Origem, Mentalidade, Emocional e Temperamento no mapa.
+3. **Trilha Dinâmica**: Comprovar que a dimensão Comportamento exibe os 2 níveis (DISC e SCARF) interligados pela trilha, e as demais dimensões exibem seus respectivos testes.
+4. **Estados dos Níveis**:
+   - Teste pendente: Escudo apagado, clique inicia o questionário diretamente.
+   - Teste concluído: Escudo iluminado com selo de conquista, clique abre o detalhamento com acesso ao relatório e opção de refazer.
+5. **Integração dos Relatórios**: Testar o botão "Ver Relatório Individual" para DISC, SCARF e Temperamento a partir do mapa.
+6. **Compilação e Lint**: Executar `tsc --noEmit` e `npm run build` para assegurar integridade de código.

@@ -330,102 +330,100 @@ export const ReguasComportamentaisTalentos: React.FC<ReguasComportamentaisTalent
       : sortedReguas;
 
   return (
-    <div className="bg-white dark:bg-slate-900 rounded-3xl p-5 md:p-6 shadow-xs border border-slate-200 dark:border-slate-800 space-y-4">
+    <div className="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-xs border border-slate-200 dark:border-slate-800 space-y-3">
       {!hideHeader && (
-        <div className="border-b border-slate-100 dark:border-slate-800 pb-3">
-          <div className="flex items-center gap-2.5">
-            <span className="p-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400">
-              <Compass className="w-4 h-4" />
+        <div className="border-b border-slate-100 dark:border-slate-800 pb-2">
+          <div className="flex items-center gap-2">
+            <span className="p-1 rounded-lg bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400">
+              <Compass className="w-3.5 h-3.5" />
             </span>
             <div>
               <h3 className="text-xs sm:text-sm font-black uppercase tracking-wider text-slate-900 dark:text-white">
-                20 Réguas Comportamentais — Mapeamento de Tendências Comportamentais
+                20 Réguas Comportamentais — Mapeamento de Tendências
               </h3>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                Análise bipolar derivada da combinação e intensidade dos fatores comportamentais atuais.
+              <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">
+                Análise bipolar derivada da combinação e intensidade dos fatores comportamentais atuais (Parte 1: 1 a 10).
               </p>
             </div>
           </div>
         </div>
       )}
 
-      <div className="p-4 md:p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs space-y-6">
+      {hideHeader && (
+        <div className="border-b border-slate-100 dark:border-slate-800 pb-1.5 flex items-center justify-between">
+          <span className="text-xs font-black uppercase tracking-wider text-slate-900 dark:text-white flex items-center gap-1.5">
+            <Compass className="w-3.5 h-3.5 text-indigo-500" />
+            20 Réguas Comportamentais (Parte 2: 11 a 20)
+          </span>
+          <span className="text-[10px] font-bold text-slate-400">Continuação</span>
+        </div>
+      )}
+
+      <div className="p-2 sm:p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs space-y-1.5">
         {displayedReguas.map((regua) => {
           const { position, status, explanation } = calculateScalePosition(scores, regua);
 
           return (
             <div
               key={regua.id}
-              className="pb-8 mb-8 border-b border-slate-100 dark:border-slate-800/80 last:pb-0 last:mb-0 last:border-b-0"
+              className="py-1.5 border-b border-slate-100 dark:border-slate-800/80 last:border-b-0"
             >
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-                {/* Left: Name, Description & Slider */}
-                <div className="lg:col-span-7 space-y-3">
-                  <div className="flex items-center gap-2.5">
-                    <span className="inline-flex items-center px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 text-[10px] font-black uppercase tracking-wider">
-                      #{regua.id}
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-center">
+                {/* Left: ID, Name, Poles & Track */}
+                <div className="lg:col-span-7 space-y-1">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-1.5 min-w-0">
+                      <span className="inline-flex items-center px-1.5 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 text-[9px] font-black uppercase tracking-wider shrink-0">
+                        #{regua.id}
+                      </span>
+                      <h4 className="text-xs font-black text-slate-900 dark:text-white truncate">
+                        {regua.name}
+                      </h4>
+                    </div>
+                    <span className="text-[10px] font-mono font-black text-indigo-600 dark:text-indigo-400 shrink-0 ml-2">
+                      {position.toFixed(0)}%
                     </span>
-                    <h4 className="text-sm font-black text-slate-900 dark:text-white">
-                      {regua.name}
-                    </h4>
                   </div>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                    <strong className="text-slate-700 dark:text-slate-300 font-semibold">O que mede:</strong> {regua.description}
-                  </p>
 
-                  {/* Régua Visual Premium Redesenhada */}
-                  <div className="space-y-2 pt-2">
-                    <div className="flex justify-between items-center text-[11px] font-bold">
-                      <span className={`transition-colors ${status === 'left' ? 'text-indigo-600 dark:text-indigo-400 font-black flex items-center gap-1' : 'text-slate-500 dark:text-slate-400'}`}>
-                        {status === 'left' && <span className="w-1.5 h-1.5 rounded-full bg-indigo-600 dark:bg-indigo-400" />}
+                  {/* Régua Visual Compacta e Precisa */}
+                  <div className="space-y-0.5">
+                    <div className="flex justify-between items-center text-[9px] font-bold">
+                      <span className={`transition-colors truncate max-w-[45%] ${status === 'left' ? 'text-indigo-600 dark:text-indigo-400 font-black flex items-center gap-1' : 'text-slate-400 dark:text-slate-500'}`}>
+                        {status === 'left' && <span className="w-1 h-1 rounded-full bg-indigo-600 dark:bg-indigo-400 shrink-0" />}
                         {regua.leftPole}
                       </span>
-                      <span className="text-[10px] text-slate-400 dark:text-slate-500 font-semibold tracking-wider uppercase">
-                        Zona Neutra (50%)
-                      </span>
-                      <span className={`transition-colors ${status === 'right' ? 'text-indigo-600 dark:text-indigo-400 font-black flex items-center gap-1' : 'text-slate-500 dark:text-slate-400'}`}>
+                      <span className={`transition-colors truncate max-w-[45%] text-right ${status === 'right' ? 'text-indigo-600 dark:text-indigo-400 font-black flex items-center gap-1 justify-end' : 'text-slate-400 dark:text-slate-500'}`}>
                         {regua.rightPole}
-                        {status === 'right' && <span className="w-1.5 h-1.5 rounded-full bg-indigo-600 dark:bg-indigo-400" />}
+                        {status === 'right' && <span className="w-1 h-1 rounded-full bg-indigo-600 dark:bg-indigo-400 shrink-0" />}
                       </span>
                     </div>
 
-                    {/* Trilho elegante com overflow visível e ponteiro flutuante */}
-                    <div className="relative pt-6 pb-2 px-1">
-                      {/* Trilho base */}
-                      <div className="relative h-2 w-full bg-slate-200 dark:bg-slate-700/70 rounded-full">
-                        {/* Zona central de equilíbrio */}
-                        <div className="absolute top-0 bottom-0 left-[42%] right-[42%] bg-indigo-500/20 dark:bg-indigo-400/25 rounded-sm" />
+                    {/* Trilho da régua com marca central */}
+                    <div className="relative h-2 w-full bg-slate-200 dark:bg-slate-700/70 rounded-full">
+                      {/* Zona central de equilíbrio */}
+                      <div className="absolute top-0 bottom-0 left-[42%] right-[42%] bg-indigo-500/20 dark:bg-indigo-400/25 rounded-xs" />
 
-                        {/* Marcadores discretos (ticks) */}
-                        <div className="absolute top-[-2px] bottom-[-2px] left-[25%] w-[1.5px] bg-slate-300 dark:bg-slate-600" />
-                        <div className="absolute top-[-4px] bottom-[-4px] left-[50%] w-[2px] bg-slate-400 dark:bg-slate-500" />
-                        <div className="absolute top-[-2px] bottom-[-2px] left-[75%] w-[1.5px] bg-slate-300 dark:bg-slate-600" />
+                      {/* Marcadores discretos */}
+                      <div className="absolute top-[-2px] bottom-[-2px] left-[25%] w-[1px] bg-slate-300 dark:bg-slate-600" />
+                      <div className="absolute top-[-3px] bottom-[-3px] left-[50%] w-[1.5px] bg-slate-400 dark:bg-slate-500" />
+                      <div className="absolute top-[-2px] bottom-[-2px] left-[75%] w-[1px] bg-slate-300 dark:bg-slate-600" />
 
-                        {/* Preenchimento sutil a partir do centro (50%) até a posição atual */}
-                        <div
-                          className="absolute top-0 bottom-0 bg-indigo-500/40 dark:bg-indigo-400/40 rounded-full transition-all duration-700"
-                          style={{
-                            left: position >= 50 ? '50%' : `${position}%`,
-                            width: `${Math.abs(position - 50)}%`,
-                          }}
-                        />
+                      {/* Preenchimento sutil */}
+                      <div
+                        className="absolute top-0 bottom-0 bg-indigo-500/40 dark:bg-indigo-400/40 rounded-full"
+                        style={{
+                          left: position >= 50 ? '50%' : `${position}%`,
+                          width: `${Math.abs(position - 50)}%`,
+                        }}
+                      />
 
-                        {/* Indicador Flutuante Estilizado com Badge Superior */}
-                        <div
-                          className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 transition-all duration-700 ease-out z-20 group"
-                          style={{ left: `${position}%` }}
-                        >
-                          {/* Mini badge superior flutuante com a porcentagem exata */}
-                          <div className="absolute -top-7 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-md bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-[10px] font-black font-mono shadow-md whitespace-nowrap pointer-events-none">
-                            {position.toFixed(0)}%
-                            {/* Triângulo indicador do balãozinho */}
-                            <div className="absolute top-full left-1/2 -translate-x-1/2 border-x-4 border-x-transparent border-t-4 border-t-slate-900 dark:border-t-white" />
-                          </div>
-
-                          {/* Botão circular elegante sobre o trilho */}
-                          <div className="w-5 h-5 rounded-full bg-indigo-600 dark:bg-indigo-500 border-2 border-white dark:border-slate-900 shadow-md ring-4 ring-indigo-500/20 flex items-center justify-center">
-                            <span className="w-1.5 h-1.5 rounded-full bg-white" />
-                          </div>
+                      {/* Indicador Flutuante Estilizado */}
+                      <div
+                        className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 z-10"
+                        style={{ left: `${position}%` }}
+                      >
+                        <div className="w-3.5 h-3.5 rounded-full bg-indigo-600 dark:bg-indigo-500 border-2 border-white dark:border-slate-900 shadow-sm flex items-center justify-center">
+                          <span className="w-1 h-1 rounded-full bg-white" />
                         </div>
                       </div>
                     </div>
@@ -434,16 +432,8 @@ export const ReguasComportamentaisTalentos: React.FC<ReguasComportamentaisTalent
 
                 {/* Right: Result & Explanation Card */}
                 <div className="lg:col-span-5">
-                  <div className="p-4 rounded-2xl bg-indigo-50/40 dark:bg-indigo-950/25 border border-indigo-100/60 dark:border-indigo-900/40 border-l-4 border-l-indigo-500 space-y-1.5">
-                    <div className="flex items-center justify-between">
-                      <span className="text-[10px] font-black uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
-                        Resultado Atual
-                      </span>
-                      <span className="text-xs font-black text-indigo-700 dark:text-indigo-300">
-                        {position.toFixed(0)}%
-                      </span>
-                    </div>
-                    <p className="text-[11px] leading-relaxed text-slate-700 dark:text-slate-300">
+                  <div className="p-2 rounded-xl bg-indigo-50/50 dark:bg-indigo-950/25 border border-indigo-100/60 dark:border-indigo-900/40 border-l-2 border-l-indigo-500 space-y-0.5">
+                    <p className="text-[10px] leading-tight text-slate-700 dark:text-slate-300 line-clamp-2">
                       {explanation}
                     </p>
                   </div>

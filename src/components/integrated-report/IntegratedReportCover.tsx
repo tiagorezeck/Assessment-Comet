@@ -16,19 +16,17 @@ export const IntegratedReportCover: React.FC<IntegratedReportCoverProps> = ({
 }) => {
   return (
     <div
+      id="report-cover"
+      data-page-number="1"
       style={{ fontFamily: SANS }}
-      className="a4-page w-full max-w-[210mm] min-h-[297mm] h-[297mm] mx-auto relative flex flex-col justify-between p-8 sm:p-12 md:p-14 bg-gradient-to-b from-slate-950 via-[#0A1128] to-slate-950 text-white rounded-none shadow-xl overflow-hidden print:w-[210mm] print:h-[297mm] print:min-h-[297mm] print:max-h-[297mm] print:shadow-none print:p-14 print:break-after-page page-break-after border border-slate-800 print:border-none box-border mb-8 print:mb-0"
+      className="report-section-block w-[210mm] max-w-[210mm] min-h-[297mm] h-[297mm] mx-auto relative flex flex-col justify-between p-8 sm:p-12 md:p-14 bg-gradient-to-b from-slate-950 via-[#0A1128] to-slate-950 text-white rounded-none sm:rounded-3xl border border-slate-800 shadow-xl overflow-hidden mb-8 box-border"
     >
       {/* Elementos Gráficos Geométricos da Identidade Visual */}
       <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-gradient-to-bl from-[#F26522]/20 via-indigo-600/10 to-transparent rounded-full blur-3xl pointer-events-none" />
       <div className="absolute bottom-0 left-0 w-[450px] h-[450px] bg-gradient-to-tr from-[#06B6D4]/15 via-[#1A5276]/20 to-transparent rounded-full blur-3xl pointer-events-none" />
-      
-      {/* Linhas de Precisão Editorial */}
-      <div className="absolute top-12 left-12 right-12 h-px bg-gradient-to-r from-transparent via-slate-700 to-transparent" />
-      <div className="absolute bottom-12 left-12 right-12 h-px bg-gradient-to-r from-transparent via-slate-700 to-transparent" />
 
       {/* ── TOPO DA CAPA: IDENTIDADE INSTITUCIONAL ── */}
-      <div className="relative z-10 pt-4 flex flex-col items-center sm:items-start">
+      <div className="relative z-10 flex flex-col items-center sm:items-start mb-4">
         <div className="inline-flex items-center gap-3 px-4 py-2 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-md">
           <div className="w-2.5 h-2.5 rounded-full bg-[#F26522] animate-pulse" />
           <span className="text-[11px] font-black uppercase tracking-[0.25em] text-slate-200">
@@ -38,14 +36,14 @@ export const IntegratedReportCover: React.FC<IntegratedReportCoverProps> = ({
       </div>
 
       {/* ── CENTRO DA CAPA: LOGO OFICIAL & TÍTULOS ── */}
-      <div className="relative z-10 my-auto py-12 flex flex-col items-center text-center space-y-8">
+      <div className="relative z-10 my-auto py-6 flex flex-col items-center text-center space-y-8">
         
         {/* LOGO OFICIAL DO COMET */}
         <div className="p-4 sm:p-6 rounded-3xl bg-white/5 border border-white/10 backdrop-blur-md shadow-2xl flex items-center justify-center max-w-md w-full">
           <img
             src="/logo.png"
             alt="Logo Oficial Assessment COMET"
-            className="h-16 sm:h-20 md:h-24 w-auto object-contain drop-shadow-md select-none"
+            className="h-16 sm:h-20 w-auto object-contain drop-shadow-md select-none"
           />
         </div>
 
@@ -56,7 +54,7 @@ export const IntegratedReportCover: React.FC<IntegratedReportCoverProps> = ({
           </div>
           <h1
             style={{ fontFamily: FONT }}
-            className="text-3xl sm:text-5xl md:text-6xl font-black text-white tracking-tight leading-tight uppercase drop-shadow-sm"
+            className="text-3xl sm:text-5xl font-black text-white tracking-tight leading-tight uppercase drop-shadow-sm"
           >
             ASSESSMENT COMET
           </h1>
@@ -67,7 +65,7 @@ export const IntegratedReportCover: React.FC<IntegratedReportCoverProps> = ({
         </div>
 
         {/* Identificação do Participante */}
-        <div className="pt-6 w-full max-w-lg">
+        <div className="pt-4 w-full max-w-lg">
           <div className="p-6 rounded-2xl bg-gradient-to-b from-white/10 to-white/5 border border-white/15 backdrop-blur-md shadow-lg space-y-2">
             <span className="text-[10px] font-black uppercase tracking-[0.2em] text-[#F26522]">
               Pessoa Avaliada
@@ -86,7 +84,7 @@ export const IntegratedReportCover: React.FC<IntegratedReportCoverProps> = ({
       </div>
 
       {/* ── BASE DA CAPA: DADOS DE EMISSÃO & EMPRESA ── */}
-      <div className="relative z-10 pt-4 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400 border-t border-slate-800/80">
+      <div className="relative z-10 pt-6 mt-4 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400 border-t border-slate-800/80">
         <div className="flex items-center gap-2">
           {companyName ? (
             <span className="font-semibold text-slate-300">

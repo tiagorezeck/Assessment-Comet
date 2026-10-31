@@ -188,6 +188,34 @@ export const INITIAL_TESTS: CompletedTestRecord[] = [
     primaryStyle: 'I',
     blendKey: 'ID',
   },
+  {
+    id: 'rec_scarf_carlos',
+    testType: 'scarf',
+    testTitle: 'SCARF — Mapa de Sensibilidade Social',
+    participantId: 'user_pessoal_carlos',
+    participantName: 'Carlos Eduardo Silva',
+    participantEmail: 'carlos.silva@email.com',
+    completedAt: '2026-10-18T14:15:00Z',
+    scores: { D: 73, I: 37, S: 47, C: 63 },
+    primaryStyle: 'D',
+    blendKey: 'SCARF',
+    scarfResult: {
+      id: 'scarf_carlos',
+      name: 'Carlos Eduardo Silva',
+      email: 'carlos.silva@email.com',
+      phone: '(11) 98765-4321',
+      created_at: '2026-10-18T14:15:00Z',
+      answers: {},
+      scores: {
+        autonomia: 26,
+        status: 22,
+        justica: 19,
+        certeza: 14,
+        relacionamento: 11,
+      },
+      ranking: ['autonomia', 'status', 'justica', 'certeza', 'relacionamento'],
+    },
+  },
 ];
 
 export function getStoredCurrentUser(): AuthUser | null {
@@ -255,6 +283,14 @@ export function getStoredTests(): CompletedTestRecord[] {
           parsed.push(rec8);
         }
         localStorage.setItem(STORAGE_KEY_TESTS, JSON.stringify(parsed));
+      }
+      const hasScarf = parsed.some((t) => t.testType === 'scarf');
+      if (!hasScarf) {
+        const scarfInitial = INITIAL_TESTS.find((t) => t.testType === 'scarf');
+        if (scarfInitial) {
+          parsed.unshift(scarfInitial);
+          localStorage.setItem(STORAGE_KEY_TESTS, JSON.stringify(parsed));
+        }
       }
       return parsed;
     }

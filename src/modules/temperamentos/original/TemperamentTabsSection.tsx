@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import {
   Zap,
   Briefcase,
@@ -12,6 +12,9 @@ import {
   Loader2,
   Users,
   Lightbulb,
+  Award,
+  BarChart3,
+  CheckCircle2,
 } from 'lucide-react';
 import {
   TemperamentKey,
@@ -19,12 +22,23 @@ import {
   BlendProfile,
   getCompatibility,
 } from './temperamentProfilesData';
+import { TemperamentRadialChart } from '../../../components/temperamentos/TemperamentRadialChart';
+import { TemperamentBiopsychologicalAxes } from '../../../components/temperamentos/TemperamentBiopsychologicalAxes';
+import { TemperamentInteractionRuler } from '../../../components/temperamentos/TemperamentInteractionRuler';
+import {
+  calculateGlobalPercentages,
+  classifyTemperament,
+  calculateTraitScores,
+  RawScores,
+  TraitScore,
+} from '../temperamentAlgorithm';
 
 interface TemperamentTabsSectionProps {
   primary: TemperamentKey;
   secondary: TemperamentKey;
   blend: BlendProfile;
   clienteNome: string;
+  scores?: RawScores;
 }
 
 export const TemperamentTabsSection: React.FC<TemperamentTabsSectionProps> = ({
@@ -32,10 +46,19 @@ export const TemperamentTabsSection: React.FC<TemperamentTabsSectionProps> = ({
   secondary,
   blend,
   clienteNome,
+  scores = { colerico: 40, sanguineo: 30, melancolico: 20, fleumatico: 10 },
 }) => {
   const [activeTab, setActiveTab] = useState<
     'visao_geral' | 'forcas' | 'compatibilidade' | 'carreira' | 'relacionamentos' | 'gemini' | 'mentor'
   >('visao_geral');
+
+  // Cálculo algorítmico centralizado (Seções 6, 7, 8)
+  const globalPercentages = useMemo(() => calculateGlobalPercentages(scores), [scores]);
+  const classification = useMemo(
+    () => classifyTemperament(globalPercentages),
+    [globalPercentages]
+  );
+  const traitAnalysis = useMemo(() => calculateTraitScores(scores), [scores]);
 
   // Seleção de temperamento secundário no Guia de Compatibilidades (default: o segundo temperamento do usuário)
   const [selectedPartnerTemp, setSelectedPartnerTemp] = useState<TemperamentKey>(
@@ -126,51 +149,147 @@ export const TemperamentTabsSection: React.FC<TemperamentTabsSectionProps> = ({
       {/* ── CONTEÚDO DA ABA 1: VISÃO GERAL ── */}
       {activeTab === 'visao_geral' && (
         <div className="space-y-6 animate-in fade-in duration-200">
+          {/* 1. PAINEL DE CLASSIFICAÇÃO ALGORÍTMICA DO PERFIL (REGRAS A - F) */}
+          <div className="p-5 sm:p-7 rounded-3xl border border-slate-200 dark:border-slate-800 bg-gradient-to-br from-white via-slate-50 to-slate-100 dark:from-slate-900 dark:via-slate-900/80 dark:to-slate-950 shadow-md space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-3">
+              <div className="flex items-center gap-2.5">
+                <div className="p-2 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-amber-600 dark:text-amber-400">
+                  <Award className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="text-lg font-black text-slate-900 dark:text-white font-serif">
+                    {classification.summaryTitle}
+                  </h3>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    Análise oficial de predominância e intensidade relativa
+                  </p>
+                </div>
+              </div>
+
+              {classification.relativePair && (
+                <div className="px-3.5 py-1.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-800 dark:text-amber-300 text-xs font-extrabold flex items-center gap-2">
+                  <span>Proporção Relativa da Dupla:</span>
+                  <span className="font-mono text-sm">
+                    {classification.relativePair.primaryRelativePercent}% –{' '}
+                    {classification.relativePair.secondaryRelativePercent}%
+                  </span>
+                </div>
+              )}
+            </div>
+
+            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed font-medium">
+              {classification.summaryDescription}
+            </p>
+
+            {classification.hasSecondThirdTie && (
+              <div className="p-3 rounded-2xl bg-amber-50/80 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800 text-xs text-amber-800 dark:text-amber-300 flex items-center gap-2 font-medium">
+                <AlertTriangle className="w-4 h-4 shrink-0 text-amber-600" />
+                <span>{classification.tieNotes || 'Atenção: Houve aproximação técnica entre a segunda e terceira posições globais.'}</span>
+              </div>
+            )}
+          </div>
+
+          {/* 2. OS DOIS GRÁFICOS RADIAIS COMPORTAMENTAIS EMPILHADOS (QUALIDADES E DEBILIDADES) */}
+          <div className="grid grid-cols-1 gap-8">
+            {/* GRÁFICO 1: QUALIDADES */}
+            <TemperamentRadialChart
+              title="Gráfico 1: QUALIDADES"
+              subtitle="Mapeamento radial de 36 características positivas organizadas nos 4 temperamentos"
+              mode="qualidades"
+              traits={traitAnalysis.qualities}
+              primary={primary}
+              secondary={secondary}
+            />
+
+            {/* GRÁFICO 2: DEBILIDADES */}
+            <TemperamentRadialChart
+              title="Gráfico 2: DEBILIDADES"
+              subtitle="Mapeamento radial das 32 tendências comportamentais e pontos de atenção"
+              mode="debilidades"
+              traits={traitAnalysis.debilidades}
+              primary={primary}
+              secondary={secondary}
+            />
+          </div>
+
+          {/* 3. DESTAQUE DOS COMPORTAMENTOS MAIS LATENTES E DE ATENÇÃO */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
-            {/* Card: Essência & Dinâmica Natural */}
-            <div className="p-5 sm:p-7 rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 backdrop-blur-xl shadow-md dark:shadow-xl space-y-4">
-              <h4 className="text-base sm:text-lg font-black text-slate-900 dark:text-white flex items-center gap-2 font-serif">
-                <Zap className="w-4 h-4 text-cyan-500" />
-                <span>A Essência do Temperamento {pInfo.name}</span>
-              </h4>
-              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                {blend.description}
-              </p>
-              <div className="grid grid-cols-2 gap-3 pt-2">
-                <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800">
-                  <div className="text-[10px] uppercase font-bold text-slate-400">Elemento Regente</div>
-                  <div className="text-sm font-extrabold text-slate-800 dark:text-white mt-0.5 flex items-center gap-1.5">
-                    <span>{pInfo.elementIcon}</span>
-                    <span>{pInfo.element}</span>
+            {/* Qualidades Mais Latentes */}
+            <div className="p-5 sm:p-6 rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 backdrop-blur-xl shadow-md space-y-3">
+              <div className="text-xs font-black uppercase tracking-wider text-emerald-600 dark:text-emerald-400 flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+                <span>Qualidades com Maior Expressão no Perfil</span>
+              </div>
+              <div className="space-y-2 pt-1">
+                {traitAnalysis.topQualities.map((item: TraitScore) => (
+                  <div
+                    key={item.id}
+                    className="p-2.5 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 flex items-center justify-between text-xs"
+                  >
+                    <span className="font-bold text-slate-800 dark:text-slate-200">
+                      {item.label}
+                    </span>
+                    <span className="font-mono font-black text-emerald-600 dark:text-emerald-400">
+                      {item.value}%
+                    </span>
                   </div>
-                </div>
-                <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800">
-                  <div className="text-[10px] uppercase font-bold text-slate-400">Padrão de Reação</div>
-                  <div className="text-sm font-extrabold text-slate-800 dark:text-white mt-0.5">
-                    {pInfo.reacao}
-                  </div>
-                </div>
+                ))}
               </div>
             </div>
 
-            {/* Card: Eixos Biopsicológicos Clássicos */}
-            <div className="p-5 sm:p-7 rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 backdrop-blur-xl shadow-md dark:shadow-xl space-y-4">
-              <h4 className="text-base sm:text-lg font-black text-slate-900 dark:text-white flex items-center gap-2 font-serif">
-                <Dna className="w-4 h-4 text-purple-400" />
-                <span>Eixos Biopsicológicos (Hipócrates & Galeno)</span>
-              </h4>
-              <div className="space-y-3 pt-1">
-                <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 flex items-center justify-between">
-                  <span className="text-xs font-bold text-slate-600 dark:text-slate-300">Temperatura (Ritmo Motor):</span>
-                  <span className="text-xs font-black text-amber-600 dark:text-amber-400">{pInfo.eixoTemperatura}</span>
+            {/* Debilidades de Atenção */}
+            <div className="p-5 sm:p-6 rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 backdrop-blur-xl shadow-md space-y-3">
+              <div className="text-xs font-black uppercase tracking-wider text-rose-600 dark:text-rose-400 flex items-center gap-2">
+                <AlertTriangle className="w-4 h-4 text-rose-500" />
+                <span>Tendências Comportamentais de Atenção</span>
+              </div>
+              <div className="space-y-2 pt-1">
+                {traitAnalysis.topDebilidades.map((item: TraitScore) => (
+                  <div
+                    key={item.id}
+                    className="p-2.5 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 flex items-center justify-between text-xs"
+                  >
+                    <span className="font-bold text-slate-800 dark:text-slate-200">
+                      {item.label}
+                    </span>
+                    <span className="font-mono font-black text-rose-600 dark:text-rose-400">
+                      {item.value}%
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* 4. GRÁFICO DOS EIXOS BIOPSICOLÓGICOS (QUENTE/FRIO & SECO/ÚMIDO) */}
+          <TemperamentBiopsychologicalAxes
+            scores={scores}
+            percentages={globalPercentages}
+            primary={primary}
+            secondary={secondary}
+          />
+
+          {/* 5. CARD DE ESSÊNCIA DO TEMPERAMENTO PRIMÁRIO */}
+          <div className="p-5 sm:p-7 rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 backdrop-blur-xl shadow-md dark:shadow-xl space-y-4">
+            <h4 className="text-base sm:text-lg font-black text-slate-900 dark:text-white flex items-center gap-2 font-serif">
+              <Zap className="w-4 h-4 text-amber-500" />
+              <span>A Essência do Temperamento {pInfo.name}</span>
+            </h4>
+            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+              {blend.description}
+            </p>
+            <div className="grid grid-cols-2 gap-3 pt-2">
+              <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800">
+                <div className="text-[10px] uppercase font-bold text-slate-400">Elemento Regente</div>
+                <div className="text-sm font-extrabold text-slate-800 dark:text-white mt-0.5 flex items-center gap-1.5">
+                  <span>{pInfo.elementIcon}</span>
+                  <span>{pInfo.element}</span>
                 </div>
-                <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 flex items-center justify-between">
-                  <span className="text-xs font-bold text-slate-600 dark:text-slate-300">Umidade (Conexão Social):</span>
-                  <span className="text-xs font-black text-cyan-600 dark:text-cyan-400">{pInfo.eixoUmidade}</span>
-                </div>
-                <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 flex items-center justify-between">
-                  <span className="text-xs font-bold text-slate-600 dark:text-slate-300">Comportamento em Grupo:</span>
-                  <span className="text-xs font-black text-emerald-600 dark:text-emerald-400">Alta Coesão e Fidelidade</span>
+              </div>
+              <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800">
+                <div className="text-[10px] uppercase font-bold text-slate-400">Padrão de Reação</div>
+                <div className="text-sm font-extrabold text-slate-800 dark:text-white mt-0.5">
+                  {pInfo.reacao}
                 </div>
               </div>
             </div>
@@ -189,9 +308,83 @@ export const TemperamentTabsSection: React.FC<TemperamentTabsSectionProps> = ({
         </div>
       )}
 
-      {/* ── CONTEÚDO DA ABA 2: FORÇAS & DESAFIOS (IMAGEM 7) ── */}
+      {/* ── CONTEÚDO DA ABA 2: FORÇAS & DESAFIOS ── */}
       {activeTab === 'forcas' && (
         <div className="space-y-6 animate-in fade-in duration-200">
+          {/* Card de Análise Direta do Radar de Qualidades e Debilidades */}
+          <div className="p-6 sm:p-8 rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/80 backdrop-blur-xl shadow-xl space-y-5">
+            <div>
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-xs font-black uppercase tracking-wider mb-1.5">
+                <BarChart3 className="w-3.5 h-3.5" />
+                <span>Análise Direta do Mapeamento Radial</span>
+              </div>
+              <h3 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white font-serif">
+                Comportamentos Identificados no Seu Radar
+              </h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                Explicação simples, objetiva e direcionada sobre os resultados de qualidades e debilidades
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
+              {/* Top Qualidades do Radar */}
+              <div className="p-5 rounded-2xl bg-emerald-50/60 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-900/40 space-y-3">
+                <div className="text-xs font-black uppercase tracking-wider text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+                  <span>Forças de Maior Expressão ({traitAnalysis.topQualities.length} Traços)</span>
+                </div>
+                <div className="space-y-2">
+                  {traitAnalysis.topQualities.map((item) => (
+                    <div
+                      key={item.id}
+                      className="p-3 rounded-xl bg-white/90 dark:bg-slate-900/90 border border-emerald-100 dark:border-emerald-900/40 flex items-start justify-between gap-3 text-xs"
+                    >
+                      <div>
+                        <span className="font-extrabold text-slate-900 dark:text-white block">
+                          {item.label}
+                        </span>
+                        <span className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 block leading-relaxed">
+                          Comportamento inato de alta alavancagem que fortalece sua atuação diária.
+                        </span>
+                      </div>
+                      <span className="font-mono font-black text-emerald-600 dark:text-emerald-400 shrink-0 text-sm">
+                        {item.value}%
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Top Debilidades do Radar */}
+              <div className="p-5 rounded-2xl bg-rose-50/60 dark:bg-rose-950/20 border border-rose-200 dark:border-rose-900/40 space-y-3">
+                <div className="text-xs font-black uppercase tracking-wider text-rose-700 dark:text-rose-400 flex items-center gap-1.5">
+                  <AlertTriangle className="w-4 h-4 text-rose-500" />
+                  <span>Desafios e Pontos de Atenção ({traitAnalysis.topDebilidades.length} Traços)</span>
+                </div>
+                <div className="space-y-2">
+                  {traitAnalysis.topDebilidades.map((item) => (
+                    <div
+                      key={item.id}
+                      className="p-3 rounded-xl bg-white/90 dark:bg-slate-900/90 border border-rose-100 dark:border-rose-900/40 flex items-start justify-between gap-3 text-xs"
+                    >
+                      <div>
+                        <span className="font-extrabold text-slate-900 dark:text-white block">
+                          {item.label}
+                        </span>
+                        <span className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 block leading-relaxed">
+                          Tendência de atenção para evitar desgastes ou exageros no ambiente.
+                        </span>
+                      </div>
+                      <span className="font-mono font-black text-rose-600 dark:text-rose-400 shrink-0 text-sm">
+                        {item.value}%
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
             {/* Forças Nativas */}
             <div className="p-5 sm:p-7 rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 backdrop-blur-xl shadow-md dark:shadow-xl space-y-4">
@@ -256,9 +449,16 @@ export const TemperamentTabsSection: React.FC<TemperamentTabsSectionProps> = ({
         </div>
       )}
 
-      {/* ── CONTEÚDO DA ABA 2: GUIA DE COMPATIBILIDADES (IMAGEM 5 UPLOADED) ── */}
+      {/* ── CONTEÚDO DA ABA 3: GUIA DE COMPATIBILIDADES ── */}
       {activeTab === 'compatibilidade' && (
         <div className="space-y-6 animate-in fade-in duration-200">
+          {/* Módulos de Compatibilidade e Interação dos Temperamentos e Elementos */}
+          <TemperamentInteractionRuler
+            classification={classification}
+            percentages={globalPercentages}
+            traitAnalysis={traitAnalysis}
+          />
+
           {/* Seletor de Parceiro para Testar Compatibilidade */}
           <div className="p-4 sm:p-5 rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 backdrop-blur-xl flex flex-col sm:flex-row items-center justify-between gap-4 shadow-sm">
             <div>

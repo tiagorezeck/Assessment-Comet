@@ -13,6 +13,7 @@ export interface AutoimagemCardProps {
   scoresNatural: DISCScores;
   scoresAdaptado: DISCScores;
   radarSize?: number;
+  compact?: boolean;
 }
 
 export const profileColors: Record<DISCKey, string> = {
@@ -77,9 +78,9 @@ export const RadarSvg: React.FC<{
   pctNat: Record<DISCKey, number>;
   pctAdp: Record<DISCKey, number>;
   size?: number;
-}> = ({ pctNat, pctAdp, size = 260 }) => {
+}> = ({ pctNat, pctAdp, size = 330 }) => {
   const center = size / 2;
-  const radius = center - 38;
+  const radius = center - 42;
   const clipId = useId();
 
   const getCoordinates = (index: number, valuePct: number) => {
@@ -135,24 +136,24 @@ export const RadarSvg: React.FC<{
 
       {DISC_AXES.map((k, i) => {
         const pt = getCoordinates(i, pctNat[k]);
-        return <circle key={`nat-pt-${k}`} cx={pt.x} cy={pt.y} r="4" fill="#818cf8" stroke="#ffffff" strokeWidth="1.5" />;
+        return <circle key={`nat-pt-${k}`} cx={pt.x} cy={pt.y} r="4.5" fill="#818cf8" stroke="#ffffff" strokeWidth="1.5" />;
       })}
 
       {DISC_AXES.map((k, i) => {
         const pt = getCoordinates(i, pctAdp[k]);
-        return <circle key={`adp-pt-${k}`} cx={pt.x} cy={pt.y} r="4" fill="#fbbf24" stroke="#ffffff" strokeWidth="1.5" />;
+        return <circle key={`adp-pt-${k}`} cx={pt.x} cy={pt.y} r="4.5" fill="#fbbf24" stroke="#ffffff" strokeWidth="1.5" />;
       })}
 
       {DISC_AXES.map((k, i) => {
         const angle = ((i * 90 - 90) * Math.PI) / 180;
-        const labelRadius = radius + 22;
+        const labelRadius = radius + 24;
         const lx = center + labelRadius * Math.cos(angle);
         const ly = center + labelRadius * Math.sin(angle);
         return (
           <g key={`label-${k}`}>
-            <circle cx={lx} cy={ly} r="12" fill="currentColor" className="text-white dark:text-slate-900 shadow-sm" />
-            <circle cx={lx} cy={ly} r="12" fill="none" stroke={profileColors[k]} strokeWidth="2" />
-            <text x={lx} y={ly} dy="3.5" textAnchor="middle" fill={profileColors[k]} className="text-[11px] font-bold" style={{ fontWeight: 800 }}>
+            <circle cx={lx} cy={ly} r="13" fill="currentColor" className="text-white dark:text-slate-900 shadow-sm" />
+            <circle cx={lx} cy={ly} r="13" fill="none" stroke={profileColors[k]} strokeWidth="2" />
+            <text x={lx} y={ly} dy="4" textAnchor="middle" fill={profileColors[k]} className="text-[12px] font-bold" style={{ fontWeight: 900 }}>
               {k}
             </text>
           </g>
@@ -165,7 +166,8 @@ export const RadarSvg: React.FC<{
 export const AutoimagemVsPercebidaCard: React.FC<AutoimagemCardProps> = ({
   scoresNatural,
   scoresAdaptado,
-  radarSize = 260,
+  radarSize,
+  compact = false,
 }) => {
   const totNat = Object.values(scoresNatural).reduce((a, b) => a + b, 0) || 1;
   const totAdp = Object.values(scoresAdaptado).reduce((a, b) => a + b, 0) || 1;
@@ -185,80 +187,81 @@ export const AutoimagemVsPercebidaCard: React.FC<AutoimagemCardProps> = ({
   };
 
   const comparativoText = getComparativoText(scoresNatural, scoresAdaptado);
+  const effectiveRadarSize = radarSize || (compact ? 220 : 330);
 
   return (
-    <div className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 rounded-2xl p-6 shadow-xs border border-slate-200 dark:border-slate-800 space-y-6">
-      <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+    <div className={`bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 rounded-2xl shadow-xs border border-slate-200 dark:border-slate-800 ${compact ? 'p-3 space-y-2.5' : 'p-6 space-y-6'}`}>
+      <div className={`flex items-center justify-between border-b border-slate-100 dark:border-slate-800 ${compact ? 'pb-1.5' : 'pb-3'}`}>
         <div>
-          <h3 className="text-sm font-bold uppercase tracking-wider text-slate-900 dark:text-slate-100">
+          <h3 className={`${compact ? 'text-xs' : 'text-sm'} font-bold uppercase tracking-wider text-slate-900 dark:text-slate-100`}>
             Autoimagem x Imagem Percebida
           </h3>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+          <p className={`${compact ? 'text-[10px]' : 'text-xs'} text-slate-500 dark:text-slate-400 mt-0.5`}>
             Como você se vê genuinamente vs. Como acredita que o ambiente exige
           </p>
         </div>
-        <div className="flex items-center gap-4 text-xs font-medium">
+        <div className="flex items-center gap-3 text-xs font-medium">
           <div className="flex items-center gap-1.5">
-            <span className="w-3 h-3 rounded-full bg-indigo-500 inline-block" />
-            <span className="text-slate-700 dark:text-slate-300">Natural</span>
+            <span className="w-2.5 h-2.5 rounded-full bg-indigo-500 inline-block" />
+            <span className="text-[11px] text-slate-700 dark:text-slate-300">Natural</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="w-3 h-3 rounded-full bg-amber-400 inline-block" />
-            <span className="text-slate-700 dark:text-slate-300">Adaptado</span>
+            <span className="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block" />
+            <span className="text-[11px] text-slate-700 dark:text-slate-300">Adaptado</span>
           </div>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-        {/* Coluna Esquerda: Gráfico Radar */}
-        <div className="lg:col-span-5 flex justify-center py-2">
+      <div className={`grid grid-cols-1 lg:grid-cols-12 ${compact ? 'gap-3' : 'gap-6'} items-center`}>
+        {/* Coluna Esquerda: Gráfico Radar (Ampliado) */}
+        <div className="lg:col-span-7 flex justify-center py-1">
           <RadarSvg
             scoresNat={scoresNatural}
             scoresAdp={scoresAdaptado}
             pctNat={pctNat}
             pctAdp={pctAdp}
-            size={radarSize}
+            size={effectiveRadarSize}
           />
         </div>
 
-        {/* Coluna Direita: Barras Comparativas para os 4 traços */}
-        <div className="lg:col-span-7 space-y-3">
+        {/* Coluna Direita: Barras Comparativas para os 4 traços (Compactadas) */}
+        <div className={`lg:col-span-5 ${compact ? 'space-y-1.5' : 'space-y-2.5'}`}>
           {DISC_AXES.map((k) => {
             const aPct = pctNat[k];
             const bPct = pctAdp[k];
             return (
-              <div key={k} className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/60 space-y-1.5">
+              <div key={k} className={`rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/60 ${compact ? 'p-1.5 px-2.5 space-y-0.5' : 'p-2.5 px-3 space-y-1'}`}>
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
+                  <span className={`${compact ? 'text-[10px]' : 'text-xs'} font-bold text-slate-900 dark:text-slate-100 flex items-center gap-1.5`}>
                     <span className="w-2 h-2 rounded-full" style={{ backgroundColor: profileColors[k] }} />
                     {k} — {profileNames[k]}
                   </span>
-                  <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-400">
+                  <span className="text-[10px] font-semibold text-slate-600 dark:text-slate-400">
                     Nat: <strong className="text-indigo-600 dark:text-indigo-400">{aPct}%</strong> | Adp: <strong className="text-amber-500 dark:text-amber-400">{bPct}%</strong>
                   </span>
                 </div>
-                <div className="space-y-1">
+                <div className="space-y-0.5">
                   {/* Bar Natural */}
                   <div className="flex items-center gap-2">
-                    <span className="text-[10px] font-medium text-slate-500 dark:text-slate-400 w-14">Natural</span>
-                    <div className="flex-1 bg-slate-200 dark:bg-slate-700 h-2 rounded-full overflow-hidden p-0.5">
+                    <span className="text-[9px] font-medium text-slate-500 dark:text-slate-400 w-11">Natural</span>
+                    <div className={`flex-1 bg-slate-200 dark:bg-slate-700 ${compact ? 'h-1.5' : 'h-1.5'} rounded-full overflow-hidden p-0.5`}>
                       <div
                         className="bg-indigo-500 h-full rounded-full transition-all duration-500"
                         style={{ width: `${Math.max(4, aPct)}%` }}
                       />
                     </div>
-                    <span className="text-[11px] font-bold text-slate-700 dark:text-slate-300 w-8 text-right">{aPct}%</span>
+                    <span className="text-[10px] font-bold text-slate-700 dark:text-slate-300 w-7 text-right">{aPct}%</span>
                   </div>
                   {/* Bar Adaptado */}
                   <div className="flex items-center gap-2">
-                    <span className="text-[10px] font-medium text-slate-500 dark:text-slate-400 w-14">Adaptado</span>
-                    <div className="flex-1 bg-slate-200 dark:bg-slate-700 h-2 rounded-full overflow-hidden p-0.5">
+                    <span className="text-[9px] font-medium text-slate-500 dark:text-slate-400 w-11">Adaptado</span>
+                    <div className={`flex-1 bg-slate-200 dark:bg-slate-700 ${compact ? 'h-1.5' : 'h-1.5'} rounded-full overflow-hidden p-0.5`}>
                       <div
                         className="bg-amber-400 h-full rounded-full transition-all duration-500"
                         style={{ width: `${Math.max(4, bPct)}%` }}
                       />
                     </div>
-                    <span className="text-[11px] font-bold text-slate-700 dark:text-slate-300 w-8 text-right">{bPct}%</span>
+                    <span className="text-[10px] font-bold text-slate-700 dark:text-slate-300 w-7 text-right">{bPct}%</span>
                   </div>
                 </div>
               </div>
@@ -267,11 +270,11 @@ export const AutoimagemVsPercebidaCard: React.FC<AutoimagemCardProps> = ({
         </div>
       </div>
 
-      <div className="p-4 rounded-xl bg-indigo-50/60 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-900/50 space-y-2">
-        <div className="text-xs font-bold text-indigo-900 dark:text-indigo-300 uppercase tracking-wide">
+      <div className={`rounded-xl bg-indigo-50/60 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-900/50 ${compact ? 'p-2 space-y-0.5' : 'p-4 space-y-2'}`}>
+        <div className="text-[10px] font-bold text-indigo-900 dark:text-indigo-300 uppercase tracking-wide">
           Análise de Alinhamento e Adaptação
         </div>
-        <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+        <p className={`${compact ? 'text-[10px] leading-tight' : 'text-xs leading-relaxed'} text-slate-700 dark:text-slate-300`}>
           {comparativoText}
         </p>
       </div>

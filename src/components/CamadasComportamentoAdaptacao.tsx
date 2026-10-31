@@ -26,25 +26,32 @@ import {
   computeOrientacaoAtual,
 } from '../utils/behaviorLayersLogic';
 
-interface CamadasComportamentoAdaptacaoProps {
+export interface CamadasComportamentoAdaptacaoProps {
   naturalScores: DiscScores;
   adaptedScores: DiscScores;
   currentScores: DiscScores;
+  reportPage?: 1 | 2;
 }
 
 export const CamadasComportamentoAdaptacao: React.FC<CamadasComportamentoAdaptacaoProps> = ({
   naturalScores,
   adaptedScores,
   currentScores,
+  reportPage,
 }) => {
   const flutuacao = computeFlutuacao(naturalScores);
   const orientacao = computeOrientacaoAtual(naturalScores, adaptedScores, currentScores);
 
+  const showPart1 = !reportPage || reportPage === 1;
+  const showPart2 = !reportPage || reportPage === 2;
+
   return (
-    <div className="space-y-8 pt-4 border-t border-slate-200 dark:border-slate-800">
-      {/* ============================================================== */}
-      {/* BLOCO 1: As Camadas do Seu Comportamento                       */}
-      {/* ============================================================== */}
+    <div className="space-y-6">
+      {showPart1 && (
+        <>
+          {/* ============================================================== */}
+          {/* BLOCO 1: As Camadas do Seu Comportamento                       */}
+          {/* ============================================================== */}
       <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 md:p-8 shadow-xs border border-slate-200 dark:border-slate-800 space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
           <div>
@@ -155,10 +162,14 @@ export const CamadasComportamentoAdaptacao: React.FC<CamadasComportamentoAdaptac
           </div>
         </div>
       </div>
+        </>
+      )}
 
-      {/* ============================================================== */}
-      {/* BLOCO 2: Flutuação — Quando Você Age Diferente do Padrão       */}
-      {/* ============================================================== */}
+      {showPart2 && (
+        <>
+          {/* ============================================================== */}
+          {/* BLOCO 2: Flutuação — Quando Você Age Diferente do Padrão       */}
+          {/* ============================================================== */}
       <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 md:p-8 shadow-xs border border-purple-200/80 dark:border-purple-900/50 space-y-6">
         <div className="flex items-center gap-2 border-b border-slate-100 dark:border-slate-800 pb-4">
           <span className="p-1.5 rounded-lg bg-purple-100 dark:bg-purple-950 text-purple-600 dark:text-purple-400">
@@ -370,6 +381,8 @@ export const CamadasComportamentoAdaptacao: React.FC<CamadasComportamentoAdaptac
             </div>
           )}
         </div>
+      )}
+        </>
       )}
     </div>
   );

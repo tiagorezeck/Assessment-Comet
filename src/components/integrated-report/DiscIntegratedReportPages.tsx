@@ -23,6 +23,7 @@ import { CarreiraTab } from '../CarreiraTab';
 import { DesenvolvimentoTab } from '../DesenvolvimentoTab';
 import { NOTA_FIXA_PERFIL } from '../../config/behaviorLayersConfig';
 import { calcularRadarPontosFortes, calcularRadarPontosFracos } from '../../utils/discRadarScores';
+import { calcular12Tracos } from '../ReguaTracosDISC';
 import {
   User,
   Sparkles,
@@ -74,6 +75,11 @@ export const DiscIntegratedReportPages: React.FC<DiscIntegratedReportPagesProps>
   const pontosFortes = useMemo(() => calcularRadarPontosFortes(natural, adapted, current), [natural, adapted, current]);
   const pontosFracos = useMemo(() => calcularRadarPontosFracos(natural, adapted, current), [natural, adapted, current]);
 
+  const tracos12 = useMemo(() => calcular12Tracos(natural, adapted), [natural, adapted]);
+  const topTracos = useMemo(() => [...tracos12].sort((a, b) => b.atual - a.atual), [tracos12]);
+  const topPontosFortes = useMemo(() => [...pontosFortes].sort((a, b) => b.current - a.current), [pontosFortes]);
+  const topPontosFracos = useMemo(() => [...pontosFracos].sort((a, b) => b.current - a.current), [pontosFracos]);
+
   const effectiveStrengthsResult = useMemo(
     () => strengthsResult || getDefaultStrengthsResult(scores),
     [strengthsResult, scores]
@@ -111,79 +117,50 @@ export const DiscIntegratedReportPages: React.FC<DiscIntegratedReportPagesProps>
   return (
     <>
       {/* ══════════════════════════════════════════════════════════════════════ */}
-      {/* PÁGINA 1: BANNER EXECUTIVO + SÍNTESE DO PERFIL + 3 BARRAS DISC         */}
+      {/* PÁGINA 1: BANNER EXECUTIVO EDGE-TO-EDGE + SÍNTESE DO PERFIL + BARRAS   */}
       {/* ══════════════════════════════════════════════════════════════════════ */}
       <A4PageWrapper
         pageNumber={startPage}
         areaName="DIMENSÃO COMPORTAMENTO"
         testName="PERFIL DISC"
         participantName={personName}
+        hideTopHeader={true}
+        darkVariant={true}
         id="report-test-disc"
       >
-        <div className="space-y-4">
-          {/* Header Executivo Oficial COMET */}
+        <div className="space-y-3">
+          {/* Header Executivo Oficial COMET (Full-Bleed Borda a Borda) */}
           <DiscExecutiveHeaderBanner
             personName={personName}
             scores={scores}
             profileCode={profileCode}
           />
 
-          {/* Síntese do Perfil */}
-          <div className="bg-white dark:bg-slate-900 rounded-2xl p-4 md:p-5 shadow-xs border border-slate-200 dark:border-slate-800 space-y-2">
-            <div className="text-[10px] font-black uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
-              Síntese do Perfil
-            </div>
-            <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
-              {participantProfileDetails.title}
-            </h3>
-            <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-              {prof.summary}
-            </p>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-2 pt-1 text-xs">
-              <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-700">
-                <span className="font-bold text-slate-800 dark:text-slate-200 block text-[11px] mb-0.5">
-                  Contextos de Melhor Desempenho:
-                </span>
-                <p className="text-[11px] text-slate-600 dark:text-slate-300">
-                  Ambientes dinâmicos com autonomia para tomada de decisão e clareza de metas orientadas a entregas.
-                </p>
-              </div>
-              <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-700">
-                <span className="font-bold text-slate-800 dark:text-slate-200 block text-[11px] mb-0.5">
-                  Fatores de Influência:
-                </span>
-                <p className="text-[11px] text-slate-600 dark:text-slate-300">
-                  Foco em eficiência, pragmatismo analítico e rigor na execução sem perder a velocidade de resposta.
-                </p>
-              </div>
-            </div>
-          </div>
-
           {/* Compreendendo o seu Padrão de Comportamento */}
-          <div className="p-3 rounded-xl bg-indigo-50/60 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-900/60 flex items-start gap-2.5 text-xs">
-            <span className="p-1 rounded-lg bg-indigo-100 dark:bg-indigo-900/50 text-indigo-600 dark:text-indigo-400 shrink-0 mt-0.5">
+          <div className="p-2.5 rounded-xl bg-indigo-950/50 border border-indigo-800/60 flex items-start gap-2 text-xs text-white">
+            <span className="p-1 rounded-lg bg-indigo-900/60 text-cyan-300 shrink-0 mt-0.5">
               <Sparkles className="w-3.5 h-3.5" />
             </span>
             <div>
-              <span className="font-bold text-indigo-900 dark:text-indigo-300 block text-[10px] uppercase tracking-wider mb-0.5">
+              <span className="font-bold text-cyan-300 block text-[10px] uppercase tracking-wider mb-0.5">
                 Compreendendo o seu Padrão de Comportamento
               </span>
-              <p className="text-[11px] text-slate-700 dark:text-slate-300 leading-snug">
+              <p className="text-[10px] text-slate-300 leading-snug">
                 {NOTA_FIXA_PERFIL}
               </p>
             </div>
           </div>
 
-          {/* Perfil DISC (Natural, Adaptado e Atual) com os 3 gráficos verticais */}
-          <div className="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-xs border border-slate-200 dark:border-slate-800 space-y-3">
-            <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2">
-              <span className="text-[10px] font-black uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+          {/* Perfil DISC (Natural, Adaptado e Atual) */}
+          <div className="bg-white/5 backdrop-blur-md rounded-2xl p-3 shadow-xs border border-white/10 text-white space-y-2">
+            <div className="flex items-center justify-between border-b border-white/10 pb-1.5">
+              <span className="text-[10px] font-black uppercase tracking-wider text-cyan-300">
                 Perfil DISC (Natural, Adaptado e Atual)
               </span>
               <span className="text-[10px] font-bold text-slate-400">Escala de 0 a 100</span>
             </div>
 
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-3 gap-2.5">
               <DiscVerticalBarCard title="Estilo Natural" subtitle="Essência pessoal" scores={natural} />
               <DiscVerticalBarCard title="Estilo Adaptado" subtitle="Exigência do cargo" scores={adapted} />
               <DiscVerticalBarCard title="Estilo Atual" subtitle="Média consolidada" scores={current} />
@@ -201,57 +178,59 @@ export const DiscIntegratedReportPages: React.FC<DiscIntegratedReportPagesProps>
         testName="QUADRANTES & AUTOIMAGEM"
         participantName={personName}
       >
-        <div className="space-y-4">
+        <div className="space-y-3">
           {/* Mapeamento Dinâmico nos Quadrantes DISC */}
-          <div className="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-xs border border-slate-200 dark:border-slate-800 space-y-3">
-            <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl p-3 shadow-xs border border-slate-200 dark:border-slate-800 space-y-2">
+            <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-1.5">
               <span className="text-xs font-black uppercase tracking-wider text-slate-900 dark:text-white flex items-center gap-1.5">
-                <Target className="w-4 h-4 text-[#F26522]" />
+                <Target className="w-3.5 h-3.5 text-[#F26522]" />
                 Mapeamento Dinâmico nos Quadrantes DISC
               </span>
-              <span className="text-[11px] font-bold text-slate-400">Posicionamento Bipolar</span>
+              <span className="text-[10px] font-bold text-slate-400">Posicionamento Bipolar</span>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
-              <div className="lg:col-span-6 flex justify-center">
-                <DISCQuadrantChart
-                  personName={personName}
-                  scores={current}
-                  primaryType={primaryKey}
-                  ghostMarkers={{
-                    current: currentCoords,
-                    natural: naturalCoords,
-                    adapted: adaptedCoords,
-                  }}
-                  showCardWrapper={false}
-                  lang="pt"
-                />
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-center">
+              <div className="lg:col-span-5 flex justify-center">
+                <div className="max-w-[210px] w-full">
+                  <DISCQuadrantChart
+                    personName={personName}
+                    scores={current}
+                    primaryType={primaryKey}
+                    ghostMarkers={{
+                      current: currentCoords,
+                      natural: naturalCoords,
+                      adapted: adaptedCoords,
+                    }}
+                    showCardWrapper={false}
+                    lang="pt"
+                  />
+                </div>
               </div>
 
-              <div className="lg:col-span-6 space-y-2 text-xs">
-                <div className="p-2.5 rounded-xl bg-emerald-50/60 dark:bg-emerald-950/40 border border-emerald-100 dark:border-emerald-900 space-y-0.5">
+              <div className="lg:col-span-7 space-y-1.5 text-xs">
+                <div className="p-2 rounded-xl bg-emerald-50/60 dark:bg-emerald-950/40 border border-emerald-100 dark:border-emerald-900 space-y-0.5">
                   <span className="font-bold text-emerald-900 dark:text-emerald-300 uppercase flex items-center gap-1 text-[10px]">
-                    <span className="w-2 h-2 rounded-full bg-emerald-500" /> Perfil Atual (Desenvolvido)
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" /> Perfil Atual (Desenvolvido)
                   </span>
-                  <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-snug">
+                  <p className="text-[10px] text-slate-600 dark:text-slate-300 leading-tight">
                     Reflete o modo observado hoje no trabalho: D:{current.D}% I:{current.I}% S:{current.S}% C:{current.C}%.
                   </p>
                 </div>
 
-                <div className="p-2.5 rounded-xl bg-indigo-50/60 dark:bg-indigo-950/40 border border-indigo-100 dark:border-indigo-900 space-y-0.5">
+                <div className="p-2 rounded-xl bg-indigo-50/60 dark:bg-indigo-950/40 border border-indigo-100 dark:border-indigo-900 space-y-0.5">
                   <span className="font-bold text-indigo-900 dark:text-indigo-300 uppercase flex items-center gap-1 text-[10px]">
-                    <span className="w-2 h-2 rounded-full bg-indigo-500" /> Perfil Natural (Essência)
+                    <span className="w-1.5 h-1.5 rounded-full bg-indigo-500" /> Perfil Natural (Essência)
                   </span>
-                  <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-snug">
+                  <p className="text-[10px] text-slate-600 dark:text-slate-300 leading-tight">
                     Seu modo espontâneo sob conforto: D:{natural.D}% I:{natural.I}% S:{natural.S}% C:{natural.C}%.
                   </p>
                 </div>
 
-                <div className="p-2.5 rounded-xl bg-amber-50/60 dark:bg-amber-950/40 border border-amber-100 dark:border-amber-900 space-y-0.5">
-                  <span className="font-bold text-amber-900 dark:border-amber-300 uppercase flex items-center gap-1 text-[10px]">
-                    <span className="w-2 h-2 rounded-full bg-amber-500" /> Perfil Adaptado (Exigência)
+                <div className="p-2 rounded-xl bg-amber-50/60 dark:bg-amber-950/40 border border-amber-100 dark:border-amber-900 space-y-0.5">
+                  <span className="font-bold text-amber-900 dark:text-amber-300 uppercase flex items-center gap-1 text-[10px]">
+                    <span className="w-1.5 h-1.5 rounded-full bg-amber-500" /> Perfil Adaptado (Exigência)
                   </span>
-                  <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-snug">
+                  <p className="text-[10px] text-slate-600 dark:text-slate-300 leading-tight">
                     Ajustes conscientes para o ambiente: D:{adapted.D}% I:{adapted.I}% S:{adapted.S}% C:{adapted.C}%.
                   </p>
                 </div>
@@ -259,48 +238,140 @@ export const DiscIntegratedReportPages: React.FC<DiscIntegratedReportPagesProps>
             </div>
           </div>
 
-          {/* Autoimagem vs Imagem Percebida */}
-          <div className="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-xs border border-slate-200 dark:border-slate-800 space-y-2">
-            <div className="text-xs font-black uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
-              Mapa Integrado &amp; Autoimagem vs Imagem Percebida
-            </div>
-            <AutoimagemVsPercebidaCard scoresNatural={natural} scoresAdaptado={adapted} />
-          </div>
-        </div>
-      </A4PageWrapper>
-
-      {/* ══════════════════════════════════════════════════════════════════════ */}
-      {/* PÁGINA 3: 12 TRAÇOS DISC + 28 PONTOS FORTES                            */}
-      {/* ══════════════════════════════════════════════════════════════════════ */}
-      <A4PageWrapper
-        pageNumber={startPage + 2}
-        areaName="DIMENSÃO COMPORTAMENTO"
-        testName="12 TRAÇOS & 28 PONTOS FORTES"
-        participantName={personName}
-      >
-        <div className="space-y-4">
-          <RadarDiscComet
-            personName={personName}
-            natural={natural}
-            adapted={adapted}
-            current={current}
-            sectionsToShow={['comet', 'fortes']}
-            hideTopTabs={true}
+          {/* Autoimagem vs Imagem Percebida (Modo Compacto de Alta Densidade) */}
+          <AutoimagemVsPercebidaCard
+            scoresNatural={natural}
+            scoresAdaptado={adapted}
+            compact={true}
           />
         </div>
       </A4PageWrapper>
 
       {/* ══════════════════════════════════════════════════════════════════════ */}
-      {/* PÁGINA 4: 28 PONTOS FRACOS + PERFIL CROMÁTICO DISC                     */}
+      {/* PÁGINA 3: RADAR 12 TRAÇOS DE PERSONALIDADE DISC (PÁGINA DEDICADA)       */}
+      {/* ══════════════════════════════════════════════════════════════════════ */}
+      <A4PageWrapper
+        pageNumber={startPage + 2}
+        areaName="DIMENSÃO COMPORTAMENTO"
+        testName="RADAR DOS 12 TRAÇOS"
+        participantName={personName}
+      >
+        <div className="space-y-3">
+          <RadarDiscComet
+            personName={personName}
+            natural={natural}
+            adapted={adapted}
+            current={current}
+            sectionsToShow={['comet']}
+            hideTopTabs={true}
+          />
+
+          {/* Matriz de Análise Executiva dos 12 Traços de Personalidade */}
+          <div className="p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs space-y-2">
+            <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-1.5">
+              <span className="text-xs font-black uppercase tracking-wider text-indigo-600 dark:text-indigo-400 flex items-center gap-1.5">
+                <Compass className="w-3.5 h-3.5" />
+                Destaques Comportamentais dos 12 Traços
+              </span>
+              <span className="text-[10px] font-bold text-slate-400">Intensidade &amp; Deslocamento</span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              {topTracos.slice(0, 3).map((t, idx) => (
+                <div key={idx} className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-1">
+                  <div className="flex items-center justify-between text-[10px]">
+                    <span className="font-bold text-indigo-600 dark:text-indigo-400 uppercase">Traço #{idx + 1}</span>
+                    <span className="font-mono font-black text-slate-900 dark:text-white">{t.atual} pts</span>
+                  </div>
+                  <strong className="text-xs font-bold text-slate-900 dark:text-white block truncate">
+                    {t.nome}
+                  </strong>
+                  <p className="text-[10px] text-slate-500 dark:text-slate-400 leading-tight line-clamp-2">
+                    {t.descricao}
+                  </p>
+                  <div className="text-[9px] text-slate-400 pt-0.5">
+                    Natural: {t.u} | Adaptado: {t.m} ({t.delta >= 0 ? `+${t.delta}` : t.delta})
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="p-2 rounded-xl bg-indigo-50/60 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-900/50 flex items-start gap-2 text-xs">
+              <Sparkles className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400 shrink-0 mt-0.5" />
+              <p className="text-[10px] text-slate-700 dark:text-slate-300 leading-tight">
+                <strong>Diretriz de Aplicação:</strong> Os traços com maior escore representam seu motor de entrega natural. Mantenha os traços em equilíbrio dinâmico, monitorando se o esforço de adaptação não sobrecarrega sua energia diária.
+              </p>
+            </div>
+          </div>
+        </div>
+      </A4PageWrapper>
+
+      {/* ══════════════════════════════════════════════════════════════════════ */}
+      {/* PÁGINA 4: RADAR DOS 28 PONTOS FORTES (PÁGINA DEDICADA)                 */}
       {/* ══════════════════════════════════════════════════════════════════════ */}
       <A4PageWrapper
         pageNumber={startPage + 3}
         areaName="DIMENSÃO COMPORTAMENTO"
-        testName="PONTOS FRACOS & PERFIL CROMÁTICO"
+        testName="RADAR DE PONTOS FORTES"
         participantName={personName}
       >
-        <div className="space-y-4">
-          {/* Radar dos 28 Pontos Fracos */}
+        <div className="space-y-3">
+          <RadarDiscComet
+            personName={personName}
+            natural={natural}
+            adapted={adapted}
+            current={current}
+            sectionsToShow={['fortes']}
+            hideTopTabs={true}
+          />
+
+          {/* Matriz Estratégica dos 28 Pontos Fortes */}
+          <div className="p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs space-y-2">
+            <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-1.5">
+              <span className="text-xs font-black uppercase tracking-wider text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
+                <Sparkles className="w-3.5 h-3.5" />
+                Top Fortalezas Comportamentais Diferenciais
+              </span>
+              <span className="text-[10px] font-bold text-slate-400">Alavancagem de Performance</span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-4 gap-2">
+              {topPontosFortes.slice(0, 4).map((pf, idx) => (
+                <div key={idx} className="p-2 rounded-xl bg-emerald-50/50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 space-y-1">
+                  <div className="flex items-center justify-between text-[10px]">
+                    <span className="font-bold text-emerald-700 dark:text-emerald-300 uppercase">Fator {pf.perfil}</span>
+                    <span className="font-mono font-black text-emerald-800 dark:text-emerald-200">{pf.current} pts</span>
+                  </div>
+                  <strong className="text-[11px] font-bold text-slate-900 dark:text-white block truncate">
+                    {pf.caracteristica}
+                  </strong>
+                  <p className="text-[9px] text-slate-600 dark:text-slate-300 leading-tight line-clamp-2">
+                    {pf.descricao}
+                  </p>
+                </div>
+              ))}
+            </div>
+
+            <div className="p-2 rounded-xl bg-emerald-50/60 dark:bg-emerald-950/30 border border-emerald-100 dark:border-emerald-900/50 flex items-start gap-2 text-xs">
+              <Award className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
+              <p className="text-[10px] text-slate-700 dark:text-slate-300 leading-tight">
+                <strong>Recomendação de Protagonismo:</strong> Utilize essas competências-chave como cartão de visitas em projetos estratégicos, posicionando-se onde sua facilidade natural gera maior valor coletivo para o time.
+              </p>
+            </div>
+          </div>
+        </div>
+      </A4PageWrapper>
+
+      {/* ══════════════════════════════════════════════════════════════════════ */}
+      {/* PÁGINA 5: RADAR DOS 28 PONTOS FRACOS / RISCOS (PÁGINA DEDICADA)        */}
+      {/* ══════════════════════════════════════════════════════════════════════ */}
+      <A4PageWrapper
+        pageNumber={startPage + 4}
+        areaName="DIMENSÃO COMPORTAMENTO"
+        testName="RADAR DE PONTOS FRACOS"
+        participantName={personName}
+      >
+        <div className="space-y-3">
           <RadarDiscComet
             personName={personName}
             natural={natural}
@@ -310,7 +381,53 @@ export const DiscIntegratedReportPages: React.FC<DiscIntegratedReportPagesProps>
             hideTopTabs={true}
           />
 
-          {/* Perfil Cromático DISC */}
+          {/* Matriz de Mitigação de Riscos & Pontos Cegos */}
+          <div className="p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs space-y-2">
+            <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-1.5">
+              <span className="text-xs font-black uppercase tracking-wider text-rose-600 dark:text-rose-400 flex items-center gap-1.5">
+                <AlertTriangle className="w-3.5 h-3.5" />
+                Matriz de Atenção &amp; Mitigação de Riscos
+              </span>
+              <span className="text-[10px] font-bold text-slate-400">Prevenção de Sabotadores</span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-4 gap-2">
+              {topPontosFracos.slice(0, 4).map((pfr, idx) => (
+                <div key={idx} className="p-2 rounded-xl bg-rose-50/50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800 space-y-1">
+                  <div className="flex items-center justify-between text-[10px]">
+                    <span className="font-bold text-rose-700 dark:text-rose-300 uppercase">Fator {pfr.perfil}</span>
+                    <span className="font-mono font-black text-rose-800 dark:text-rose-200">{pfr.current} pts</span>
+                  </div>
+                  <strong className="text-[11px] font-bold text-slate-900 dark:text-white block truncate">
+                    {pfr.caracteristica}
+                  </strong>
+                  <p className="text-[9px] text-slate-600 dark:text-slate-300 leading-tight line-clamp-2">
+                    {pfr.descricao}
+                  </p>
+                </div>
+              ))}
+            </div>
+
+            <div className="p-2 rounded-xl bg-rose-50/60 dark:bg-rose-950/30 border border-rose-100 dark:border-rose-900/50 flex items-start gap-2 text-xs">
+              <Compass className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
+              <p className="text-[10px] text-slate-700 dark:text-slate-300 leading-tight">
+                <strong>Estratégia de Blindagem:</strong> Riscos elevados costumam manifestar-se sob pressão ou cansaço. Estabeleça acordos de feedback transparente com pares para identificar precocemente esses sinais de sobretensão.
+              </p>
+            </div>
+          </div>
+        </div>
+      </A4PageWrapper>
+
+      {/* ══════════════════════════════════════════════════════════════════════ */}
+      {/* PÁGINA 6: PERFIL CROMÁTICO DISC (PÁGINA DEDICADA)                       */}
+      {/* ══════════════════════════════════════════════════════════════════════ */}
+      <A4PageWrapper
+        pageNumber={startPage + 5}
+        areaName="DIMENSÃO COMPORTAMENTO"
+        testName="PERFIL CROMÁTICO DISC"
+        participantName={personName}
+      >
+        <div className="space-y-4">
           <div className="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-xs border border-slate-200 dark:border-slate-800 space-y-3">
             <div className="text-xs font-black uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
               Perfil Cromático (Cromáticas DISC)
@@ -368,10 +485,10 @@ export const DiscIntegratedReportPages: React.FC<DiscIntegratedReportPagesProps>
       </A4PageWrapper>
 
       {/* ══════════════════════════════════════════════════════════════════════ */}
-      {/* PÁGINA 5: VALORES & MOTIVADORES PRIORITÁRIOS                           */}
+      {/* PÁGINA 7: VALORES & MOTIVADORES PRIORITÁRIOS                           */}
       {/* ══════════════════════════════════════════════════════════════════════ */}
       <A4PageWrapper
-        pageNumber={startPage + 4}
+        pageNumber={startPage + 6}
         areaName="DIMENSÃO COMPORTAMENTO"
         testName="VALORES & MOTIVADORES"
         participantName={personName}
@@ -382,12 +499,12 @@ export const DiscIntegratedReportPages: React.FC<DiscIntegratedReportPagesProps>
       </A4PageWrapper>
 
       {/* ══════════════════════════════════════════════════════════════════════ */}
-      {/* PÁGINA 6: PONTOS FORTES, 6 TALENTOS-CHAVE & ATRIBUTOS MARCANTES        */}
+      {/* PÁGINA 8: PONTOS FORTES & MAPEAMENTO DOS 6 TALENTOS CHAVE               */}
       {/* ══════════════════════════════════════════════════════════════════════ */}
       <A4PageWrapper
-        pageNumber={startPage + 5}
+        pageNumber={startPage + 7}
         areaName="DIMENSÃO COMPORTAMENTO"
-        testName="TALENTOS & ATRIBUTOS"
+        testName="TALENTOS & COMPETÊNCIAS"
         participantName={personName}
       >
         <div className="space-y-4">
@@ -421,39 +538,23 @@ export const DiscIntegratedReportPages: React.FC<DiscIntegratedReportPagesProps>
           <div className="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-xs border border-slate-200 dark:border-slate-800">
             <TalentosCompetenciasCard scores={scores} breakdown={breakdown} />
           </div>
+        </div>
+      </A4PageWrapper>
 
+      {/* ══════════════════════════════════════════════════════════════════════ */}
+      {/* PÁGINA 9: ATRIBUTOS COMPORTAMENTAIS & SUPERPODERES INDIVIDUAIS          */}
+      {/* ══════════════════════════════════════════════════════════════════════ */}
+      <A4PageWrapper
+        pageNumber={startPage + 8}
+        areaName="DIMENSÃO COMPORTAMENTO"
+        testName="ATRIBUTOS & SUPERPODERES"
+        participantName={personName}
+      >
+        <div className="space-y-4">
           {/* Atributos Comportamentais Marcantes */}
           <div className="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-xs border border-slate-200 dark:border-slate-800">
             <AtributosMarcantesCard scores={scores} />
           </div>
-        </div>
-      </A4PageWrapper>
-
-      {/* ══════════════════════════════════════════════════════════════════════ */}
-      {/* PÁGINA 7: 20 RÉGUAS COMPORTAMENTAIS (PARTE 1: 1 A 10)                 */}
-      {/* ══════════════════════════════════════════════════════════════════════ */}
-      <A4PageWrapper
-        pageNumber={startPage + 6}
-        areaName="DIMENSÃO COMPORTAMENTO"
-        testName="RÉGUAS COMPORTAMENTAIS (1 A 10)"
-        participantName={personName}
-      >
-        <div className="space-y-4">
-          <ReguasComportamentaisTalentos scores={scores} startIndex={0} endIndex={10} />
-        </div>
-      </A4PageWrapper>
-
-      {/* ══════════════════════════════════════════════════════════════════════ */}
-      {/* PÁGINA 8: 20 RÉGUAS (11 A 20) + SUPERPODERES INDIVIDUAIS              */}
-      {/* ══════════════════════════════════════════════════════════════════════ */}
-      <A4PageWrapper
-        pageNumber={startPage + 7}
-        areaName="DIMENSÃO COMPORTAMENTO"
-        testName="RÉGUAS (11 A 20) & SUPERPODERES"
-        participantName={personName}
-      >
-        <div className="space-y-4">
-          <ReguasComportamentaisTalentos scores={scores} startIndex={10} endIndex={20} hideHeader={true} />
 
           {/* Superpoderes Individuais > 50% */}
           <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs space-y-3">
@@ -486,29 +587,185 @@ export const DiscIntegratedReportPages: React.FC<DiscIntegratedReportPagesProps>
       </A4PageWrapper>
 
       {/* ══════════════════════════════════════════════════════════════════════ */}
-      {/* PÁGINA 9: DESAFIOS — PADRÕES LIMITANTES & PONTOS CEGOS                 */}
+      {/* PÁGINA 10: 20 RÉGUAS COMPORTAMENTAIS (PARTE 1: 1 A 10)                 */}
       {/* ══════════════════════════════════════════════════════════════════════ */}
       <A4PageWrapper
-        pageNumber={startPage + 8}
+        pageNumber={startPage + 9}
         areaName="DIMENSÃO COMPORTAMENTO"
-        testName="PADRÕES LIMITANTES & SABOTADORES"
+        testName="RÉGUAS COMPORTAMENTAIS (1 A 10)"
+        participantName={personName}
+      >
+        <div className="space-y-4">
+          <ReguasComportamentaisTalentos scores={scores} startIndex={0} endIndex={10} />
+        </div>
+      </A4PageWrapper>
+
+      {/* ══════════════════════════════════════════════════════════════════════ */}
+      {/* PÁGINA 11: 20 RÉGUAS COMPORTAMENTAIS (PARTE 2: 11 A 20)                */}
+      {/* ══════════════════════════════════════════════════════════════════════ */}
+      <A4PageWrapper
+        pageNumber={startPage + 10}
+        areaName="DIMENSÃO COMPORTAMENTO"
+        testName="RÉGUAS COMPORTAMENTAIS (11 A 20)"
+        participantName={personName}
+      >
+        <div className="space-y-4">
+          <ReguasComportamentaisTalentos scores={scores} startIndex={10} endIndex={20} hideHeader={true} />
+        </div>
+      </A4PageWrapper>
+
+      {/* ══════════════════════════════════════════════════════════════════════ */}
+      {/* PÁGINA 12: SABOTADORES COMPORTAMENTAIS (PARTE 1/5: 1 A 6)               */}
+      {/* ══════════════════════════════════════════════════════════════════════ */}
+      <A4PageWrapper
+        pageNumber={startPage + 11}
+        areaName="DIMENSÃO COMPORTAMENTO"
+        testName="SABOTADORES · ALTO IMPACTO (1 A 6)"
         participantName={personName}
       >
         <div className="space-y-4">
           <PontosFracosDesafiosSection
             pontosFracos={pontosFracos}
             pontosFortes={pontosFortes}
+            reportChunk={{
+              type: 'pontos_fracos',
+              startIndex: 0,
+              endIndex: 6,
+              partBadge: 'PARTE 1/5',
+              title: 'Diagnóstico Detalhado de Sabotadores · Alto Risco (1 a 6)',
+              subtitle: 'Padrões limitantes de maior intensidade que demandam atenção preventiva imediata e estratégias de mitigação.',
+            }}
           />
         </div>
       </A4PageWrapper>
 
       {/* ══════════════════════════════════════════════════════════════════════ */}
-      {/* PÁGINA 10: RELACIONAMENTOS & CAMADAS DO COMPORTAMENTO                  */}
+      {/* PÁGINA 13: SABOTADORES COMPORTAMENTAIS (PARTE 2/5: 7 A 12)              */}
       {/* ══════════════════════════════════════════════════════════════════════ */}
       <A4PageWrapper
-        pageNumber={startPage + 9}
+        pageNumber={startPage + 12}
         areaName="DIMENSÃO COMPORTAMENTO"
-        testName="RELACIONAMENTOS & CONVIVÊNCIA"
+        testName="SABOTADORES · IMPACTO MODERADO (7 A 12)"
+        participantName={personName}
+      >
+        <div className="space-y-4">
+          <PontosFracosDesafiosSection
+            pontosFracos={pontosFracos}
+            pontosFortes={pontosFortes}
+            reportChunk={{
+              type: 'pontos_fracos',
+              startIndex: 6,
+              endIndex: 12,
+              partBadge: 'PARTE 2/5',
+              title: 'Diagnóstico Detalhado de Sabotadores · Risco Moderado (7 a 12)',
+              subtitle: 'Padrões com potencial de atrito ou sobrecarga sob pressão do ambiente de trabalho.',
+            }}
+          />
+        </div>
+      </A4PageWrapper>
+
+      {/* ══════════════════════════════════════════════════════════════════════ */}
+      {/* PÁGINA 14: SABOTADORES COMPORTAMENTAIS (PARTE 3/5: 13 A 18)             */}
+      {/* ══════════════════════════════════════════════════════════════════════ */}
+      <A4PageWrapper
+        pageNumber={startPage + 13}
+        areaName="DIMENSÃO COMPORTAMENTO"
+        testName="SABOTADORES · IMPACTO MODERADO (13 A 18)"
+        participantName={personName}
+      >
+        <div className="space-y-4">
+          <PontosFracosDesafiosSection
+            pontosFracos={pontosFracos}
+            pontosFortes={pontosFortes}
+            reportChunk={{
+              type: 'pontos_fracos',
+              startIndex: 12,
+              endIndex: 18,
+              partBadge: 'PARTE 3/5',
+              title: 'Diagnóstico Detalhado de Sabotadores · Risco Moderado (13 a 18)',
+              subtitle: 'Traços complementares a monitorar na rotina profissional e convivência em equipe.',
+            }}
+          />
+        </div>
+      </A4PageWrapper>
+
+      {/* ══════════════════════════════════════════════════════════════════════ */}
+      {/* PÁGINA 15: SABOTADORES COMPORTAMENTAIS (PARTE 4/5: 19 A 24)             */}
+      {/* ══════════════════════════════════════════════════════════════════════ */}
+      <A4PageWrapper
+        pageNumber={startPage + 14}
+        areaName="DIMENSÃO COMPORTAMENTO"
+        testName="SABOTADORES · BAIXO RISCO (19 A 24)"
+        participantName={personName}
+      >
+        <div className="space-y-4">
+          <PontosFracosDesafiosSection
+            pontosFracos={pontosFracos}
+            pontosFortes={pontosFortes}
+            reportChunk={{
+              type: 'pontos_fracos',
+              startIndex: 18,
+              endIndex: 24,
+              partBadge: 'PARTE 4/5',
+              title: 'Diagnóstico Detalhado de Sabotadores · Baixo Risco (19 a 24)',
+              subtitle: 'Comportamentos sob controle relativo na maior parte dos cenários organizacionais.',
+            }}
+          />
+        </div>
+      </A4PageWrapper>
+
+      {/* ══════════════════════════════════════════════════════════════════════ */}
+      {/* PÁGINA 16: SABOTADORES COMPORTAMENTAIS (PARTE 5/5: 25 A 28)             */}
+      {/* ══════════════════════════════════════════════════════════════════════ */}
+      <A4PageWrapper
+        pageNumber={startPage + 15}
+        areaName="DIMENSÃO COMPORTAMENTO"
+        testName="SABOTADORES · SOB CONTROLE (25 A 28)"
+        participantName={personName}
+      >
+        <div className="space-y-4">
+          <PontosFracosDesafiosSection
+            pontosFracos={pontosFracos}
+            pontosFortes={pontosFortes}
+            reportChunk={{
+              type: 'pontos_fracos',
+              startIndex: 24,
+              endIndex: 28,
+              partBadge: 'PARTE 5/5',
+              title: 'Diagnóstico Detalhado de Sabotadores · Sob Controle (25 a 28)',
+              subtitle: 'Padrões de menor incidência que raramente configuram sabotadores ativos no seu perfil.',
+            }}
+          />
+        </div>
+      </A4PageWrapper>
+
+      {/* ══════════════════════════════════════════════════════════════════════ */}
+      {/* PÁGINA 17: FORÇAS SUB-ATIVADAS QUE PRECISAM SER TRABALHADAS             */}
+      {/* ══════════════════════════════════════════════════════════════════════ */}
+      <A4PageWrapper
+        pageNumber={startPage + 16}
+        areaName="DIMENSÃO COMPORTAMENTO"
+        testName="FORÇAS SUB-ATIVADAS"
+        participantName={personName}
+      >
+        <div className="space-y-4">
+          <PontosFracosDesafiosSection
+            pontosFracos={pontosFracos}
+            pontosFortes={pontosFortes}
+            reportChunk={{
+              type: 'comportamentos_baixos',
+            }}
+          />
+        </div>
+      </A4PageWrapper>
+
+      {/* ══════════════════════════════════════════════════════════════════════ */}
+      {/* PÁGINA 18: RELACIONAMENTOS & AS 4 CAMADAS DO COMPORTAMENTO              */}
+      {/* ══════════════════════════════════════════════════════════════════════ */}
+      <A4PageWrapper
+        pageNumber={startPage + 17}
+        areaName="DIMENSÃO COMPORTAMENTO"
+        testName="RELACIONAMENTOS & CAMADAS"
         participantName={personName}
       >
         <div className="space-y-4">
@@ -544,36 +801,68 @@ export const DiscIntegratedReportPages: React.FC<DiscIntegratedReportPagesProps>
             </div>
           </div>
 
-          {/* Camadas do Comportamento e Adaptação */}
+          {/* Camadas do Comportamento (Parte 1: As 4 Camadas + Quadro Comparativo) */}
           <div className="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-xs border border-slate-200 dark:border-slate-800">
             <CamadasComportamentoAdaptacao
               naturalScores={natural}
               adaptedScores={adapted}
               currentScores={current}
+              reportPage={1}
             />
           </div>
         </div>
       </A4PageWrapper>
 
       {/* ══════════════════════════════════════════════════════════════════════ */}
-      {/* PÁGINA 11: FLUTUAÇÃO, ADAPTAÇÃO & MODULAÇÃO NO CARGO                   */}
+      {/* PÁGINA 19: FLUTUAÇÃO COMPORTAMENTAL & ORIENTAÇÃO ATUAL                  */}
       {/* ══════════════════════════════════════════════════════════════════════ */}
       <A4PageWrapper
-        pageNumber={startPage + 10}
+        pageNumber={startPage + 18}
         areaName="DIMENSÃO COMPORTAMENTO"
-        testName="ADAPTAÇÃO & MODULAÇÃO NO CARGO"
+        testName="FLUTUAÇÃO & ORIENTAÇÃO ATUAL"
         participantName={personName}
       >
         <div className="space-y-4">
-          {/* Indicadores de Adaptação */}
+          <div className="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-xs border border-slate-200 dark:border-slate-800">
+            <CamadasComportamentoAdaptacao
+              naturalScores={natural}
+              adaptedScores={adapted}
+              currentScores={current}
+              reportPage={2}
+            />
+          </div>
+        </div>
+      </A4PageWrapper>
+
+      {/* ══════════════════════════════════════════════════════════════════════ */}
+      {/* PÁGINA 20: INDICADORES DE ADAPTAÇÃO & PRESSÃO AMBIENTAL                 */}
+      {/* ══════════════════════════════════════════════════════════════════════ */}
+      <A4PageWrapper
+        pageNumber={startPage + 19}
+        areaName="DIMENSÃO COMPORTAMENTO"
+        testName="INDICADORES DE ADAPTAÇÃO"
+        participantName={personName}
+      >
+        <div className="space-y-4">
           <div className="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-xs border border-slate-200 dark:border-slate-800">
             <IndicadoresAdaptacaoCard
               naturalScores={natural}
               adaptedScores={adapted}
             />
           </div>
+        </div>
+      </A4PageWrapper>
 
-          {/* Cards Modulação no Cargo */}
+      {/* ══════════════════════════════════════════════════════════════════════ */}
+      {/* PÁGINA 21: MODULAÇÃO NO CARGO (EXPANDIDO, REPRIMIDO, CONFORTÁVEL)      */}
+      {/* ══════════════════════════════════════════════════════════════════════ */}
+      <A4PageWrapper
+        pageNumber={startPage + 20}
+        areaName="DIMENSÃO COMPORTAMENTO"
+        testName="MODULAÇÃO NO CARGO"
+        participantName={personName}
+      >
+        <div className="space-y-4">
           <div className="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-xs border border-slate-200 dark:border-slate-800">
             <CardsModulacaoCargo />
           </div>
@@ -581,27 +870,46 @@ export const DiscIntegratedReportPages: React.FC<DiscIntegratedReportPagesProps>
       </A4PageWrapper>
 
       {/* ══════════════════════════════════════════════════════════════════════ */}
-      {/* PÁGINA 12: BIOLOGIA COMPORTAMENTAL & DNA DE FORÇAS / LIDERANÇA         */}
+      {/* PÁGINA 22: DNA DE FORÇAS & DIAGNÓSTICO DE LIDERANÇA (MCKINSEY STYLE)    */}
       {/* ══════════════════════════════════════════════════════════════════════ */}
       <A4PageWrapper
-        pageNumber={startPage + 11}
+        pageNumber={startPage + 21}
         areaName="DIMENSÃO COMPORTAMENTO"
-        testName="LIDERANÇA & DNA DE FORÇAS"
+        testName="LIDERANÇA & DNA DE FORÇAS (PARTE 1)"
         participantName={personName}
       >
         <div className="space-y-4">
           <StrengthsLeadershipReport
             strengthsResult={effectiveStrengthsResult}
             personName={personName}
+            reportPage={1}
           />
         </div>
       </A4PageWrapper>
 
       {/* ══════════════════════════════════════════════════════════════════════ */}
-      {/* PÁGINA 13: CARREIRA — ORIENTAÇÃO ESTRATÉGICA & FIT PROFISSIONAL        */}
+      {/* PÁGINA 23: 12 TALENTOS DETALHADOS DE LIDERANÇA                          */}
       {/* ══════════════════════════════════════════════════════════════════════ */}
       <A4PageWrapper
-        pageNumber={startPage + 12}
+        pageNumber={startPage + 22}
+        areaName="DIMENSÃO COMPORTAMENTO"
+        testName="LIDERANÇA & TALENTOS (PARTE 2)"
+        participantName={personName}
+      >
+        <div className="space-y-4">
+          <StrengthsLeadershipReport
+            strengthsResult={effectiveStrengthsResult}
+            personName={personName}
+            reportPage={2}
+          />
+        </div>
+      </A4PageWrapper>
+
+      {/* ══════════════════════════════════════════════════════════════════════ */}
+      {/* PÁGINA 24: CARREIRA — ORIENTAÇÃO ESTRATÉGICA & FIT PROFISSIONAL        */}
+      {/* ══════════════════════════════════════════════════════════════════════ */}
+      <A4PageWrapper
+        pageNumber={startPage + 23}
         areaName="DIMENSÃO COMPORTAMENTO"
         testName="CARREIRA & FIT PROFISSIONAL"
         participantName={personName}
@@ -620,10 +928,10 @@ export const DiscIntegratedReportPages: React.FC<DiscIntegratedReportPagesProps>
       </A4PageWrapper>
 
       {/* ══════════════════════════════════════════════════════════════════════ */}
-      {/* PÁGINA 14: DESENVOLVIMENTO & PLANO DE AÇÃO INDIVIDUAL (PDI)            */}
+      {/* PÁGINA 25: DESENVOLVIMENTO & PLANO DE AÇÃO INDIVIDUAL (PDI)            */}
       {/* ══════════════════════════════════════════════════════════════════════ */}
       <A4PageWrapper
-        pageNumber={startPage + 13}
+        pageNumber={startPage + 24}
         areaName="DIMENSÃO COMPORTAMENTO"
         testName="DESENVOLVIMENTO & PDI"
         participantName={personName}
@@ -637,6 +945,7 @@ export const DiscIntegratedReportPages: React.FC<DiscIntegratedReportPagesProps>
             arquetipo={participantProfileDetails.subtitle}
             natural={natural}
             current={current}
+            reportMode={true}
           />
         </div>
       </A4PageWrapper>

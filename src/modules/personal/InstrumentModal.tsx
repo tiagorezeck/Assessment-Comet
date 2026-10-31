@@ -94,6 +94,7 @@ export const INSTRUMENTS_DATA: Record<string, InstrumentConfig> = {
 };
 
 import { TemperamentModule } from '../temperamentos';
+import { ScarfModule } from '../scarf';
 
 interface InstrumentModalProps {
   instrumentId: string;
@@ -115,6 +116,20 @@ export const InstrumentModal: React.FC<InstrumentModalProps> = ({
         <TemperamentModule
           currentUser={currentUser}
           initialViewMode="gate"
+          onClose={onClose}
+          onCompleted={onCompleted}
+        />
+      </div>
+    );
+  }
+
+  // Se for scarf, usar o módulo original do teste SCARF (Área Comportamento)
+  if (instrumentId === 'scarf') {
+    return (
+      <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-950">
+        <ScarfModule
+          currentUser={currentUser}
+          initialViewMode="quiz"
           onClose={onClose}
           onCompleted={onCompleted}
         />

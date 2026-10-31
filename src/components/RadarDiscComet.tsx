@@ -818,9 +818,9 @@ function splitLabel(label: string): string[] {
                   onMouseLeave={() => setHoveredAxis(null)}
                   className="flex items-center justify-between p-2 rounded-lg bg-slate-50 hover:bg-indigo-50/70 dark:bg-slate-800/50 dark:hover:bg-indigo-950/40 text-xs transition-colors cursor-pointer"
                 >
-                  <span className="font-semibold text-slate-800 dark:text-slate-200 truncate pr-2 flex items-center gap-1.5">
+                  <span className="font-semibold text-slate-800 dark:text-slate-200 leading-tight pr-1.5 flex-1 flex items-start gap-1.5 text-[11px]">
                     {item.factorTag && (
-                      <span className={`w-1.5 h-1.5 rounded-full ${getFactorColor(item.factorTag).bg}`} />
+                      <span className={`w-1.5 h-1.5 rounded-full mt-1 shrink-0 ${getFactorColor(item.factorTag).bg}`} />
                     )}
                     <span>{item.label}</span>
                   </span>

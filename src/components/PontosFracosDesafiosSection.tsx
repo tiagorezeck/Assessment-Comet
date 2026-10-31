@@ -15,9 +15,19 @@ import {
 import { RadarCharacteristicItem } from '../utils/discRadarScores';
 import { T } from '../data/discData';
 
-interface PontosFracosDesafiosSectionProps {
+export interface PontosFracosReportChunk {
+  type: 'pontos_fracos' | 'comportamentos_baixos';
+  startIndex?: number;
+  endIndex?: number;
+  title?: string;
+  subtitle?: string;
+  partBadge?: string;
+}
+
+export interface PontosFracosDesafiosSectionProps {
   pontosFracos: RadarCharacteristicItem[];
   pontosFortes: RadarCharacteristicItem[];
+  reportChunk?: PontosFracosReportChunk;
 }
 
 // Orientações práticas e riscos detalhados para cada um dos 28 pontos fracos mapeados (7 por fator DISC)
@@ -269,6 +279,7 @@ const ORIENTACOES_FORCAS_BAIXAS: Record<string, { impacto: string; comoAtivar: s
 export const PontosFracosDesafiosSection: React.FC<PontosFracosDesafiosSectionProps> = ({
   pontosFracos,
   pontosFortes,
+  reportChunk,
 }) => {
   const [filterImpacto, setFilterImpacto] = useState<'todos' | 'alto' | 'medio' | 'baixo'>('todos');
 
@@ -292,6 +303,262 @@ export const PontosFracosDesafiosSection: React.FC<PontosFracosDesafiosSectionPr
     }
     return abaixo50;
   }, [pontosFortes]);
+
+  // Se reportChunk for fornecido, renderiza apenas o bloco A4 correspondente
+  if (reportChunk && reportChunk.type === 'pontos_fracos') {
+    const start = reportChunk.startIndex ?? 0;
+    const end = reportChunk.endIndex ?? 6;
+    const chunkCards = pontosFracosOrdenados.slice(start, end);
+
+    return (
+      <div className="space-y-3">
+        {/* Header editorial da parte do relatório */}
+        <div className="border-b border-slate-200 dark:border-slate-800 pb-2 flex items-start justify-between gap-3">
+          <div>
+            <div className="flex items-center gap-2 mb-0.5">
+              <span className="px-2 py-0.5 rounded-md text-[9px] font-black uppercase tracking-wider bg-rose-50 dark:bg-rose-950/70 text-rose-700 dark:text-rose-300 border border-rose-200/80 dark:border-rose-800/60 flex items-center gap-1">
+                <ShieldAlert className="w-3 h-3" />
+                Sabotadores Comportamentais
+              </span>
+              {reportChunk.partBadge && (
+                <span className="text-[10px] font-mono font-bold text-slate-500 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-md">
+                  {reportChunk.partBadge}
+                </span>
+              )}
+            </div>
+            <h3 className="text-sm sm:text-base font-black text-slate-900 dark:text-white tracking-tight">
+              {reportChunk.title || 'Diagnóstico de Sabotadores & Padrões Limitantes'}
+            </h3>
+            <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">
+              {reportChunk.subtitle || 'Análise dos padrões limitantes que demandam atenção preventiva e estratégias de mitigação.'}
+            </p>
+          </div>
+        </div>
+
+        {/* Grid de 2 colunas com cards legíveis e confortáveis */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {chunkCards.map((item, idx) => {
+            const actualIndex = start + idx;
+            const perfilCor = T[item.perfil]?.hex || '#ef4444';
+            const orientacao = ORIENTACOES_PONTOS_FRACOS[item.caracteristica] || {
+              riscos: 'Pode gerar sobrecarga, desalinhamento de expectativas ou conflito interpessoal se mantido sob alta pressão.',
+              mitigacao: 'Adote pausas de reflexão antes de agir, solicite alinhamento frequente com pares e calibre o impacto das suas decisões.',
+            };
+            const isAlto = item.current >= 60;
+            const isMedio = item.current >= 40 && item.current < 60;
+
+            return (
+              <div
+                key={item.order}
+                className="p-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2 shadow-2xs"
+                style={{
+                  borderLeftWidth: '4px',
+                  borderLeftColor: isAlto ? '#e11d48' : isMedio ? '#f59e0b' : '#64748b',
+                }}
+              >
+                {/* Header do Card */}
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5 mb-0.5 flex-wrap">
+                      <span className="text-[10px] font-black font-mono text-slate-400">
+                        #{actualIndex + 1}
+                      </span>
+                      <span
+                        className="text-[9px] font-black uppercase px-1.5 py-0.5 rounded text-white font-mono"
+                        style={{ backgroundColor: perfilCor }}
+                      >
+                        {item.perfilNome}
+                      </span>
+                      <span
+                        className={`text-[9px] font-black uppercase px-1.5 py-0.5 rounded ${
+                          isAlto
+                            ? 'bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300'
+                            : isMedio
+                            ? 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300'
+                            : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300'
+                        }`}
+                      >
+                        {isAlto ? 'Alto Risco' : isMedio ? 'Risco Moderado' : 'Sob Controle'}
+                      </span>
+                    </div>
+
+                    <h4 className="text-xs font-black text-slate-900 dark:text-white leading-tight truncate">
+                      {item.caracteristica}
+                    </h4>
+                  </div>
+
+                  <div className="text-right shrink-0">
+                    <span
+                      className={`text-base font-black font-mono ${
+                        isAlto ? 'text-rose-600' : isMedio ? 'text-amber-600' : 'text-slate-600'
+                      }`}
+                    >
+                      {item.current}%
+                    </span>
+                    <span className="block text-[9px] text-slate-400 font-medium leading-none">
+                      Atual
+                    </span>
+                  </div>
+                </div>
+
+                {/* Régua de Intensidade e Comparativo */}
+                <div className="space-y-0.5">
+                  <div className="w-full bg-slate-100 dark:bg-slate-800 h-1.5 rounded-full overflow-hidden">
+                    <div
+                      className={`h-full rounded-full ${
+                        isAlto ? 'bg-rose-500' : isMedio ? 'bg-amber-500' : 'bg-slate-400'
+                      }`}
+                      style={{ width: `${item.current}%` }}
+                    />
+                  </div>
+                  <div className="flex items-center justify-between text-[10px] text-slate-500 dark:text-slate-400 font-mono">
+                    <span>Nat: <strong>{item.natural}%</strong></span>
+                    <span>Adapt: <strong>{item.adapted}%</strong></span>
+                    <span className={item.delta > 0 ? 'text-rose-600 font-bold' : 'text-slate-400'}>
+                      Δ {item.delta > 0 ? `+${item.delta}%` : `${item.delta}%`}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Riscos no Trabalho */}
+                <div className="text-[11px] text-slate-600 dark:text-slate-300 leading-snug space-y-0.5 bg-slate-50/80 dark:bg-slate-800/50 p-2 rounded-xl border border-slate-100 dark:border-slate-800">
+                  <span className="font-bold text-rose-700 dark:text-rose-400 flex items-center gap-1 text-[10px] uppercase tracking-wider">
+                    <AlertTriangle className="w-3 h-3" />
+                    Risco no Trabalho:
+                  </span>
+                  <p className="line-clamp-2">
+                    {orientacao.riscos}
+                  </p>
+                </div>
+
+                {/* Estratégia de Mitigação */}
+                <div className="text-[11px] text-slate-600 dark:text-slate-300 leading-snug space-y-0.5 bg-emerald-50/50 dark:bg-emerald-950/20 p-2 rounded-xl border border-emerald-100 dark:border-emerald-900/40">
+                  <span className="font-bold text-emerald-700 dark:text-emerald-400 flex items-center gap-1 text-[10px] uppercase tracking-wider">
+                    <CheckCircle2 className="w-3 h-3" />
+                    Mitigação Prática:
+                  </span>
+                  <p className="line-clamp-2">
+                    {orientacao.mitigacao}
+                  </p>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    );
+  }
+
+  // Se reportChunk for de comportamentos baixos
+  if (reportChunk && reportChunk.type === 'comportamentos_baixos') {
+    return (
+      <div className="space-y-3">
+        <div className="border-b border-slate-200 dark:border-slate-800 pb-2">
+          <div className="flex items-center gap-2 mb-0.5">
+            <span className="px-2 py-0.5 rounded-md text-[9px] font-black uppercase tracking-wider bg-amber-50 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 border border-amber-300/80 dark:border-amber-800/60 flex items-center gap-1">
+              <Target className="w-3 h-3" />
+              Desenvolvimento de Forças Sub-Ativadas
+            </span>
+            <span className="text-[10px] text-slate-400 font-semibold">
+              Oportunidades de Expansão
+            </span>
+          </div>
+          <h3 className="text-sm sm:text-base font-black text-slate-900 dark:text-white tracking-tight">
+            Comportamentos Baixos dos Pontos Fortes que Precisam Ser Trabalhados
+          </h3>
+          <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">
+            Forças e competências positivas do modelo integrado com pontuação reduzida (&lt; 50%). A baixa intensidade desses atributos pode criar pontos cegos ou limitar sua flexibilidade diante de diferentes demandas profissionais.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {comportamentosBaixos.slice(0, 6).map((item, idx) => {
+            const perfilCor = T[item.perfil]?.hex || '#10b981';
+            const orientacao = ORIENTACOES_FORCAS_BAIXAS[item.caracteristica] || {
+              impacto: 'Baixa ativação deste comportamento positivo reduz a versatilidade de resposta.',
+              comoAtivar: 'Identifique situações específicas onde esta força é necessária e pratique pequenas ações deliberadas.',
+            };
+
+            return (
+              <div
+                key={item.order}
+                className="p-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2 shadow-2xs"
+                style={{
+                  borderLeftWidth: '4px',
+                  borderLeftColor: '#f59e0b',
+                }}
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5 mb-0.5 flex-wrap">
+                      <span className="text-[10px] font-black font-mono text-slate-400">
+                        #{idx + 1}
+                      </span>
+                      <span
+                        className="text-[9px] font-black uppercase px-1.5 py-0.5 rounded text-white font-mono"
+                        style={{ backgroundColor: perfilCor }}
+                      >
+                        {item.perfilNome}
+                      </span>
+                      <span className="text-[9px] font-black uppercase px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-950/80 text-amber-800 dark:text-amber-300">
+                        Sub-Ativado
+                      </span>
+                    </div>
+
+                    <h4 className="text-xs font-black text-slate-900 dark:text-white leading-tight truncate">
+                      {item.caracteristica}
+                    </h4>
+                  </div>
+
+                  <div className="text-right shrink-0">
+                    <span className="text-base font-black font-mono text-amber-600 dark:text-amber-400">
+                      {item.current}%
+                    </span>
+                    <span className="block text-[9px] text-slate-400 font-medium leading-none">
+                      Intensidade
+                    </span>
+                  </div>
+                </div>
+
+                <div className="space-y-0.5">
+                  <div className="w-full bg-slate-100 dark:bg-slate-800 h-1.5 rounded-full overflow-hidden">
+                    <div
+                      className="bg-amber-500 h-full rounded-full"
+                      style={{ width: `${Math.max(8, item.current)}%` }}
+                    />
+                  </div>
+                  <div className="flex justify-between text-[10px] text-slate-400 font-mono">
+                    <span>Nat: {item.natural}%</span>
+                    <span>Adapt: {item.adapted}%</span>
+                  </div>
+                </div>
+
+                <div className="text-[11px] text-slate-600 dark:text-slate-300 leading-snug space-y-0.5 bg-amber-50/50 dark:bg-amber-950/20 p-2 rounded-xl border border-amber-100 dark:border-amber-900/40">
+                  <span className="font-bold text-amber-700 dark:text-amber-400 flex items-center gap-1 text-[10px] uppercase tracking-wider">
+                    <AlertTriangle className="w-3 h-3" />
+                    Impacto da Baixa Intensidade:
+                  </span>
+                  <p className="line-clamp-2">
+                    {orientacao.impacto}
+                  </p>
+                </div>
+
+                <div className="text-[11px] text-slate-600 dark:text-slate-300 leading-snug space-y-0.5 bg-emerald-50/50 dark:bg-emerald-950/20 p-2 rounded-xl border border-emerald-100 dark:border-emerald-900/40">
+                  <span className="font-bold text-emerald-800 dark:text-emerald-300 flex items-center gap-1 text-[10px] uppercase tracking-wider">
+                    <Sparkles className="w-3 h-3" />
+                    Como Desenvolver:
+                  </span>
+                  <p className="line-clamp-2">
+                    {orientacao.comoAtivar}
+                  </p>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-10">

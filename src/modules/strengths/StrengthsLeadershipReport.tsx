@@ -14,14 +14,16 @@ import { DOMAINS_META, TIERS_META } from './strengthsData';
 import { StrengthsResult } from './types';
 import { DnaHelixVisualizer } from './DnaHelixVisualizer';
 
-interface StrengthsLeadershipReportProps {
+export interface StrengthsLeadershipReportProps {
   strengthsResult: StrengthsResult;
   personName?: string;
+  reportPage?: 1 | 2;
 }
 
 export const StrengthsLeadershipReport: React.FC<StrengthsLeadershipReportProps> = ({
   strengthsResult,
   personName,
+  reportPage,
 }) => {
   const { talents, domains, diagnosis } = strengthsResult;
 
@@ -51,11 +53,16 @@ export const StrengthsLeadershipReport: React.FC<StrengthsLeadershipReportProps>
     }
   };
 
+  const showPart1 = !reportPage || reportPage === 1;
+  const showPart2 = !reportPage || reportPage === 2;
+
   return (
-    <div className="space-y-10">
-      {/* ========================================================================= */}
-      {/* 1. VISÃO GERAL & DNA DE FORÇAS (MCKINSEY STYLE)                            */}
-      {/* ========================================================================= */}
+    <div className="space-y-6">
+      {showPart1 && (
+        <>
+          {/* ========================================================================= */}
+          {/* 1. VISÃO GERAL & DNA DE FORÇAS (MCKINSEY STYLE)                            */}
+          {/* ========================================================================= */}
       <section className="bg-white dark:bg-slate-900 rounded-3xl p-6 md:p-8 shadow-sm border border-slate-200 dark:border-slate-800 space-y-6">
         <div className="border-b border-slate-100 dark:border-slate-800 pb-4">
           <div className="flex items-center gap-2 mb-1">
@@ -276,10 +283,14 @@ export const StrengthsLeadershipReport: React.FC<StrengthsLeadershipReportProps>
           </div>
         </div>
       </section>
+        </>
+      )}
 
-      {/* ========================================================================= */}
-      {/* 3. 12 TALENTOS DETALHADOS (COM ÂNCORA E DESTAQUE AO CLICAR)                 */}
-      {/* ========================================================================= */}
+      {showPart2 && (
+        <>
+          {/* ========================================================================= */}
+          {/* 3. 12 TALENTOS DETALHADOS (COM ÂNCORA E DESTAQUE AO CLICAR)                 */}
+          {/* ========================================================================= */}
       <section className="bg-white dark:bg-slate-900 rounded-3xl p-6 md:p-8 shadow-sm border border-slate-200 dark:border-slate-800 space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-4">
           <div>
@@ -521,6 +532,8 @@ export const StrengthsLeadershipReport: React.FC<StrengthsLeadershipReportProps>
           })}
         </div>
       </section>
+        </>
+      )}
     </div>
   );
 };

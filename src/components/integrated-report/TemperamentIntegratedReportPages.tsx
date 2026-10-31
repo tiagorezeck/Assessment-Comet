@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { A4PageWrapper } from './A4PageWrapper';
 import {
   TemperamentKey,
@@ -8,6 +8,8 @@ import {
 } from '../../modules/temperamentos/original/temperamentProfilesData';
 import { TemperamentHeroArt } from '../../modules/temperamentos/original/TemperamentHeroArt';
 import { TemperamentRadarSection } from '../../modules/temperamentos/original/TemperamentRadarSection';
+import { TemperamentRadialChart } from '../temperamentos/TemperamentRadialChart';
+import { calculateTraitScores } from '../../modules/temperamentos/temperamentAlgorithm';
 import {
   Zap,
   Briefcase,
@@ -61,6 +63,18 @@ export const TemperamentIntegratedReportPages: React.FC<TemperamentIntegratedRep
   const sanguineo = scores.I ?? 0;
   const fleumatico = scores.S ?? 0;
   const melancolico = scores.C ?? 0;
+
+  const rawScores = useMemo(
+    () => ({
+      colerico: scores.D ?? 40,
+      sanguineo: scores.I ?? 30,
+      fleumatico: scores.S ?? 20,
+      melancolico: scores.C ?? 10,
+    }),
+    [scores]
+  );
+
+  const traitAnalysis = useMemo(() => calculateTraitScores(rawScores), [rawScores]);
 
   return (
     <>
@@ -170,25 +184,48 @@ export const TemperamentIntegratedReportPages: React.FC<TemperamentIntegratedRep
       </A4PageWrapper>
 
       {/* ══════════════════════════════════════════════════════════════════════ */}
-      {/* PÁGINA 2: VISÃO GERAL + FORÇAS E DESAFIOS (UM ABAIXO DO OUTRO)         */}
+      {/* PÁGINA 2: VISÃO GERAL + GRÁFICOS DE QUALIDADES E DEBILIDADES           */}
       {/* ══════════════════════════════════════════════════════════════════════ */}
       <A4PageWrapper
         pageNumber={startPage + 1}
         areaName="DIMENSÃO TEMPERAMENTO"
-        testName="VISÃO GERAL & FORÇAS E DESAFIOS"
+        testName="VISÃO GERAL & GRÁFICOS COMPORTAMENTAIS"
         participantName={personName}
       >
         <div className="space-y-4">
-          {/* ── 1. SEÇÃO VISÃO GERAL ── */}
+          {/* ── 1. SEÇÃO VISÃO GERAL DE GRÁFICOS ── */}
           <div className="space-y-3">
             <div className="flex items-center gap-2 border-b border-slate-200 dark:border-slate-800 pb-1.5">
               <Zap className="w-4 h-4 text-cyan-500" />
               <h4 className="text-xs font-black uppercase tracking-wider text-slate-900 dark:text-white">
-                1. Visão Geral do Temperamento {pInfo.name}
+                1. Mapeamento Comportamental de Qualidades e Debilidades
               </h4>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {/* DOIS GRÁFICOS RADIAIS EMPILHADOS NO RELATÓRIO INTEGRADO */}
+            <div className="grid grid-cols-1 gap-6">
+              <TemperamentRadialChart
+                title="Gráfico 1: QUALIDADES"
+                subtitle="Mapeamento de 36 qualidades nos 4 temperamentos"
+                mode="qualidades"
+                traits={traitAnalysis.qualities}
+                primary={primary}
+                secondary={secondary}
+                showLegend={false}
+              />
+
+              <TemperamentRadialChart
+                title="Gráfico 2: DEBILIDADES"
+                subtitle="Mapeamento de 32 pontos de atenção nos 4 temperamentos"
+                mode="debilidades"
+                traits={traitAnalysis.debilidades}
+                primary={primary}
+                secondary={secondary}
+                showLegend={false}
+              />
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
               {/* Card Essência */}
               <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950/50 border border-slate-200 dark:border-slate-800 space-y-2">
                 <span className="text-xs font-bold text-slate-800 dark:text-white block">
@@ -305,17 +342,17 @@ export const TemperamentIntegratedReportPages: React.FC<TemperamentIntegratedRep
       </A4PageWrapper>
 
       {/* ══════════════════════════════════════════════════════════════════════ */}
-      {/* PÁGINA 3: GUIA DE COMPATIBILIDADES + CARREIRA & LIDERANÇA + RELACION.   */}
+      {/* PÁGINA 3: GUIA DE COMPATIBILIDADES DEDICADO                          */}
       {/* ══════════════════════════════════════════════════════════════════════ */}
       <A4PageWrapper
         pageNumber={startPage + 2}
         areaName="DIMENSÃO TEMPERAMENTO"
-        testName="COMPATIBILIDADE, CARREIRA & RELACIONAMENTOS"
+        testName="GUIA DE COMPATIBILIDADES"
         participantName={personName}
       >
         <div className="space-y-4">
           {/* ── 3. GUIA DE COMPATIBILIDADES ── */}
-          <div className="space-y-2.5">
+          <div className="space-y-3">
             <div className="flex items-center gap-2 border-b border-slate-200 dark:border-slate-800 pb-1.5">
               <Users className="w-4 h-4 text-amber-500" />
               <h4 className="text-xs font-black uppercase tracking-wider text-slate-900 dark:text-white">
@@ -323,60 +360,60 @@ export const TemperamentIntegratedReportPages: React.FC<TemperamentIntegratedRep
               </h4>
             </div>
 
-            <div className="p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3">
-              <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
+            <div className="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-4">
+              <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
                 <div className="flex items-center gap-3">
                   <div className="flex items-center -space-x-3">
                     <img
                       src={pInfo.imageSrc}
                       alt={pInfo.name}
-                      className="w-10 h-10 rounded-full border-2 border-white dark:border-slate-900 object-cover shadow-sm"
+                      className="w-12 h-12 rounded-full border-2 border-white dark:border-slate-900 object-cover shadow-sm"
                     />
                     <img
                       src={partnerInfo.imageSrc}
                       alt={partnerInfo.name}
-                      className="w-10 h-10 rounded-full border-2 border-white dark:border-slate-900 object-cover shadow-sm"
+                      className="w-12 h-12 rounded-full border-2 border-white dark:border-slate-900 object-cover shadow-sm"
                     />
                   </div>
                   <div>
-                    <span className="text-sm font-bold text-slate-900 dark:text-white block">
+                    <span className="text-base font-bold text-slate-900 dark:text-white block">
                       {pInfo.name} + {partnerInfo.name}
                     </span>
-                    <span className="text-[11px] text-amber-600 dark:text-amber-400 font-semibold">
+                    <span className="text-xs text-amber-600 dark:text-amber-400 font-semibold">
                       {compat.subtitle}
                     </span>
                   </div>
                 </div>
 
-                <div className="text-center bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 px-3 py-1 rounded-xl">
-                  <span className="text-[9px] uppercase font-bold text-amber-600 block">Compatibilidade</span>
-                  <span className="text-base font-black text-amber-500 font-mono">{compat.scorePercent}%</span>
+                <div className="text-center bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 px-4 py-1.5 rounded-xl">
+                  <span className="text-[10px] uppercase font-bold text-amber-600 block">Afinidade</span>
+                  <span className="text-lg font-black text-amber-500 font-mono">{compat.scorePercent}%</span>
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-                <div className="p-2.5 rounded-lg bg-emerald-50/50 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-800 space-y-1">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 block">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div className="p-3.5 rounded-xl bg-emerald-50/50 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-800 space-y-1.5">
+                  <span className="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 block">
                     Pontos Fortes da Relação
                   </span>
-                  <ul className="space-y-1 text-[11px] text-slate-700 dark:text-slate-300">
+                  <ul className="space-y-1.5 text-xs text-slate-700 dark:text-slate-300">
                     {compat.pontosFortes.map((pt, i) => (
                       <li key={i} className="flex items-start gap-1.5">
-                        <span className="w-1 h-1 rounded-full bg-emerald-500 shrink-0 mt-1.5" />
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0 mt-1.5" />
                         <span>{pt}</span>
                       </li>
                     ))}
                   </ul>
                 </div>
 
-                <div className="p-2.5 rounded-lg bg-amber-50/50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800 space-y-1">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400 block">
+                <div className="p-3.5 rounded-xl bg-amber-50/50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800 space-y-1.5">
+                  <span className="text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400 block">
                     Pontos de Atrito Potenciais
                   </span>
-                  <ul className="space-y-1 text-[11px] text-slate-700 dark:text-slate-300">
+                  <ul className="space-y-1.5 text-xs text-slate-700 dark:text-slate-300">
                     {compat.pontosAtrito.map((pt, i) => (
                       <li key={i} className="flex items-start gap-1.5">
-                        <span className="w-1 h-1 rounded-full bg-amber-500 shrink-0 mt-1.5" />
+                        <span className="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0 mt-1.5" />
                         <span>{pt}</span>
                       </li>
                     ))}
@@ -384,34 +421,46 @@ export const TemperamentIntegratedReportPages: React.FC<TemperamentIntegratedRep
                 </div>
               </div>
 
-              <div className="p-2.5 rounded-lg bg-sky-50/50 dark:bg-sky-950/20 border border-sky-200 dark:border-sky-800 text-[11px] text-slate-700 dark:text-slate-300">
-                <strong className="text-sky-700 dark:text-sky-400 block font-bold text-[10px] uppercase">
+              <div className="p-3.5 rounded-xl bg-sky-50/50 dark:bg-sky-950/20 border border-sky-200 dark:border-sky-800 text-xs text-slate-700 dark:text-slate-300 space-y-1">
+                <strong className="text-sky-700 dark:text-sky-400 block font-bold text-xs uppercase">
                   Conselho Prático para Convivência:
                 </strong>
-                {compat.conselho}
+                <p className="leading-relaxed">{compat.conselho}</p>
               </div>
             </div>
           </div>
+        </div>
+      </A4PageWrapper>
 
-          {/* ── 4. CARREIRA & LIDERANÇA (UM ABAIXO DO OUTRO) ── */}
-          <div className="space-y-2.5 pt-2 border-t border-slate-200 dark:border-slate-800">
-            <div className="flex items-center gap-2 pb-1.5">
+      {/* ══════════════════════════════════════════════════════════════════════ */}
+      {/* PÁGINA 4: CARREIRA, LIDERANÇA & RELACIONAMENTO                        */}
+      {/* ══════════════════════════════════════════════════════════════════════ */}
+      <A4PageWrapper
+        pageNumber={startPage + 3}
+        areaName="DIMENSÃO TEMPERAMENTO"
+        testName="CARREIRA, LIDERANÇA & RELACIONAMENTO"
+        participantName={personName}
+      >
+        <div className="space-y-4">
+          {/* ── 4. CARREIRA & LIDERANÇA ── */}
+          <div className="space-y-3">
+            <div className="flex items-center gap-2 pb-1 border-b border-slate-200 dark:border-slate-800">
               <Briefcase className="w-4 h-4 text-blue-500" />
               <h4 className="text-xs font-black uppercase tracking-wider text-slate-900 dark:text-white">
                 4. Carreira &amp; Estilo de Liderança
               </h4>
             </div>
 
-            <div className="p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2.5">
-              <div className="space-y-1.5">
-                <span className="text-[10px] font-black uppercase tracking-wider text-slate-500 block">
+            <div className="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3">
+              <div className="space-y-2">
+                <span className="text-xs font-black uppercase tracking-wider text-slate-500 block">
                   Profissões e Ambientes Recomendados
                 </span>
-                <div className="flex flex-wrap gap-1.5">
+                <div className="flex flex-wrap gap-2">
                   {pInfo.carreiras.map((c) => (
                     <span
                       key={c}
-                      className="px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200"
+                      className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200"
                     >
                       {c}
                     </span>
@@ -419,8 +468,8 @@ export const TemperamentIntegratedReportPages: React.FC<TemperamentIntegratedRep
                 </div>
               </div>
 
-              <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-950/50 border border-slate-100 dark:border-slate-800 text-xs text-slate-700 dark:text-slate-300">
-                <strong className="text-slate-900 dark:text-white block font-bold text-[10px] uppercase mb-0.5">
+              <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-950/50 border border-slate-100 dark:border-slate-800 text-xs text-slate-700 dark:text-slate-300">
+                <strong className="text-slate-900 dark:text-white block font-bold text-xs uppercase mb-1">
                   Estilo de Liderança Natural
                 </strong>
                 Como {blend.title}, sua liderança é guiada por <strong>{blend.superpower}</strong>. Equipes sob seu comando costumam responder com agilidade, desde que haja clareza de direção e ritmo coordenado.
@@ -428,18 +477,18 @@ export const TemperamentIntegratedReportPages: React.FC<TemperamentIntegratedRep
             </div>
           </div>
 
-          {/* ── 5. RELACIONAMENTO (UM ABAIXO DO OUTRO) ── */}
-          <div className="space-y-2.5 pt-2 border-t border-slate-200 dark:border-slate-800">
-            <div className="flex items-center gap-2 pb-1.5">
+          {/* ── 5. RELACIONAMENTO ── */}
+          <div className="space-y-3 pt-2 border-t border-slate-200 dark:border-slate-800">
+            <div className="flex items-center gap-2 pb-1">
               <Heart className="w-4 h-4 text-rose-500" />
               <h4 className="text-xs font-black uppercase tracking-wider text-slate-900 dark:text-white">
                 5. Comunicação &amp; Dinâmica de Relacionamento
               </h4>
             </div>
 
-            <div className="p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2 text-xs">
-              <div className="space-y-0.5">
-                <span className="text-[10px] font-black uppercase tracking-wider text-sky-600 dark:text-sky-400 block">
+            <div className="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3 text-xs">
+              <div className="space-y-1">
+                <span className="text-xs font-black uppercase tracking-wider text-sky-600 dark:text-sky-400 block">
                   Estilo de Comunicação
                 </span>
                 <p className="text-slate-700 dark:text-slate-300 leading-relaxed">
@@ -447,8 +496,8 @@ export const TemperamentIntegratedReportPages: React.FC<TemperamentIntegratedRep
                 </p>
               </div>
 
-              <div className="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-0.5">
-                <span className="text-[10px] font-black uppercase tracking-wider text-amber-600 dark:text-amber-400 block">
+              <div className="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-1">
+                <span className="text-xs font-black uppercase tracking-wider text-amber-600 dark:text-amber-400 block">
                   Conselho para Casal &amp; Convivência
                 </span>
                 <p className="text-slate-700 dark:text-slate-300 leading-relaxed">

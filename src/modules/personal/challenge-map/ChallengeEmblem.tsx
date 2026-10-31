@@ -1,0 +1,197 @@
+import React from 'react';
+import { Check, Sparkles, Flame, Shield, Compass, Brain, HeartPulse, Anchor, Zap } from 'lucide-react';
+
+export type ChallengeLevelState = 'available' | 'in_progress' | 'completed';
+
+interface ChallengeEmblemProps {
+  testId: string;
+  state: ChallengeLevelState;
+  accentColor: string;
+  size?: 'sm' | 'md' | 'lg';
+  resultBadge?: string;
+  levelNumber?: number;
+  onClick?: () => void;
+  className?: string;
+}
+
+export const ChallengeEmblem: React.FC<ChallengeEmblemProps> = ({
+  testId,
+  state,
+  accentColor,
+  size = 'md',
+  resultBadge,
+  levelNumber,
+  onClick,
+  className = '',
+}) => {
+  const isCompleted = state === 'completed';
+  const isInProgress = state === 'in_progress';
+  const isAvailable = state === 'available';
+
+  const sizeStyles = {
+    sm: {
+      wrapper: 'w-16 h-16 sm:w-20 sm:h-20',
+      badgeText: 'text-[9px]',
+      badgePill: 'px-2 py-0.5',
+      sealSize: 'w-5 h-5 -bottom-1 -right-1',
+      sealIcon: 'w-3 h-3',
+      levelBadge: 'text-[9px] -top-2 px-1.5 py-0.2',
+    },
+    md: {
+      wrapper: 'w-24 h-24 sm:w-28 sm:h-28',
+      badgeText: 'text-[10px]',
+      badgePill: 'px-2.5 py-0.5',
+      sealSize: 'w-7 h-7 -bottom-1.5 -right-1.5',
+      sealIcon: 'w-4 h-4',
+      levelBadge: 'text-[10px] -top-2.5 px-2 py-0.5',
+    },
+    lg: {
+      wrapper: 'w-32 h-32 sm:w-36 sm:h-36',
+      badgeText: 'text-xs',
+      badgePill: 'px-3 py-1',
+      sealSize: 'w-8 h-8 -bottom-2 -right-2',
+      sealIcon: 'w-5 h-5',
+      levelBadge: 'text-xs -top-3 px-2.5 py-0.5',
+    },
+  }[size];
+
+  // Imagem central heráldica da Fase
+  const getEmblemImage = () => {
+    switch (testId) {
+      case 'disc':
+      case 'comportamento':
+      case 'scarf':
+        return '/assets/aistudio/comportamento_6a7b0781.png';
+      case 'ancoras':
+      case 'origem':
+        return '/assets/aistudio/origem_48e8a7c3.png';
+      case 'mindset':
+      case 'mentalidade':
+        return '/assets/aistudio/mentalidade_af444712.png';
+      case 'qe':
+      case 'emocional':
+        return '/assets/aistudio/emocional_2a09cb00.png';
+      case 'temperamento':
+      default:
+        return '/assets/aistudio/temperamento_6193d77c.png';
+    }
+  };
+
+  return (
+    <div
+      onClick={onClick}
+      className={`relative inline-flex flex-col items-center justify-center transition-all duration-300 select-none group ${
+        onClick ? 'cursor-pointer' : ''
+      } ${className}`}
+    >
+      {/* Badge do Nível (ex: NÍVEL 01) */}
+      {levelNumber !== undefined && (
+        <div
+          style={{
+            borderColor: isCompleted ? `${accentColor}80` : isInProgress ? accentColor : undefined,
+            color: isCompleted ? accentColor : undefined,
+          }}
+          className={`absolute ${sizeStyles.levelBadge} z-20 rounded-full font-black uppercase tracking-widest border shadow-xs whitespace-nowrap transition-colors ${
+            isCompleted
+              ? 'bg-white dark:bg-slate-900'
+              : 'bg-slate-100 dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-400'
+          }`}
+        >
+          Nível {String(levelNumber).padStart(2, '0')}
+        </div>
+      )}
+
+      {/* Pulso de energia para missões em andamento */}
+      {isInProgress && (
+        <div
+          style={{ borderColor: accentColor }}
+          className="absolute inset-0 rounded-full animate-ping opacity-30 border-2 pointer-events-none scale-110"
+        />
+      )}
+
+      {/* Contêiner Heráldico do Escudo */}
+      <div
+        className={`relative ${sizeStyles.wrapper} rounded-full flex items-center justify-center transition-all duration-300 group-hover:scale-105 overflow-hidden ${
+          isCompleted
+            ? 'bg-white dark:bg-slate-900 border-2 shadow-lg dark:shadow-xl'
+            : isInProgress
+            ? 'bg-white dark:bg-slate-900 border-2 shadow-md dark:shadow-lg'
+            : 'bg-slate-50 dark:bg-slate-950/90 border border-slate-300 dark:border-slate-800 hover:border-slate-400 dark:hover:border-slate-600 shadow-sm opacity-90 group-hover:opacity-100'
+        }`}
+        style={{
+          borderColor: isCompleted
+            ? accentColor
+            : isInProgress
+            ? accentColor
+            : undefined,
+          boxShadow: isCompleted
+            ? `0 0 25px ${accentColor}35, inset 0 0 18px ${accentColor}20`
+            : isInProgress
+            ? `0 0 20px ${accentColor}40, inset 0 0 15px ${accentColor}25`
+            : undefined,
+        }}
+      >
+        {/* Imagem Central da Fase */}
+        <img
+          src={getEmblemImage()}
+          alt={testId}
+          className={`w-[90%] h-[90%] object-cover rounded-full shadow-inner transition-all duration-300 group-hover:scale-105 ${
+            isCompleted
+              ? 'grayscale-0 opacity-100'
+              : 'grayscale opacity-65 group-hover:grayscale-0 group-hover:opacity-90'
+          }`}
+        />
+
+        {/* Moldura Metálica Interna */}
+        <div className="absolute inset-0 rounded-full border border-slate-200/40 dark:border-white/10 pointer-events-none" />
+
+        {/* Selo de Nível Conquistado (Checkmark Heráldico no canto inferior) */}
+        {isCompleted && (
+          <div
+            style={{ backgroundColor: accentColor }}
+            className={`absolute ${sizeStyles.sealSize} rounded-full text-white flex items-center justify-center shadow-lg ring-2 ring-white dark:ring-slate-950 font-black animate-in zoom-in duration-300`}
+            title="Nível Conquistado"
+          >
+            <Check className={`${sizeStyles.sealIcon} stroke-[3.5]`} />
+          </div>
+        )}
+
+        {/* Indicador de Missão Em Andamento */}
+        {isInProgress && (
+          <div
+            style={{ backgroundColor: accentColor }}
+            className={`absolute ${sizeStyles.sealSize} rounded-full text-white flex items-center justify-center shadow-lg ring-2 ring-white dark:ring-slate-950 animate-bounce`}
+            title="Missão em Andamento"
+          >
+            <Zap className={`${sizeStyles.sealIcon} fill-white`} />
+          </div>
+        )}
+
+        {/* Indicador de Nível Disponível / Pronto para Iniciar */}
+        {isAvailable && (
+          <div
+            style={{ borderColor: `${accentColor}50` }}
+            className={`absolute ${sizeStyles.sealSize} rounded-full bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-300 flex items-center justify-center shadow-xs ring-2 ring-white dark:ring-slate-950 group-hover:scale-110 transition-transform`}
+            title="Disponível para iniciar"
+          >
+            <Sparkles className={`${sizeStyles.sealIcon} text-slate-400 dark:text-slate-400 group-hover:text-amber-500 transition-colors`} />
+          </div>
+        )}
+      </div>
+
+      {/* Selo com o Resultado Conquistado (ex: Perfil DI, Colérico, etc.) */}
+      {resultBadge && isCompleted && (
+        <div
+          style={{
+            borderColor: `${accentColor}50`,
+            backgroundColor: `${accentColor}18`,
+            color: accentColor,
+          }}
+          className={`mt-2 ${sizeStyles.badgePill} rounded-full font-black uppercase tracking-wider border shadow-2xs ${sizeStyles.badgeText} truncate max-w-[130px] text-center z-10`}
+        >
+          {resultBadge}
+        </div>
+      )}
+    </div>
+  );
+};

@@ -492,18 +492,30 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       {rec.testTitle || 'DISC'}
                     </td>
                     <td className="py-4 px-6">
-                      <span
-                        style={{
-                          background: `${T[rec.primaryStyle].hex}18`,
-                          color: T[rec.primaryStyle].hex,
-                          borderColor: `${T[rec.primaryStyle].hex}40`,
-                        }}
-                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold border"
-                      >
-                        <span>{rec.primaryStyle}</span>
-                        <span>·</span>
-                        <span>{T[rec.primaryStyle].label}</span>
-                      </span>
+                      {rec.testType === 'scarf' ? (
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold border bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/30">
+                          <span>SCARF</span>
+                          <span>·</span>
+                          <span>Sensibilidade Social</span>
+                        </span>
+                      ) : rec.testType === 'temperamento' ? (
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold border bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30">
+                          <span>4 Temperamentos</span>
+                        </span>
+                      ) : (
+                        <span
+                          style={{
+                            background: `${T[rec.primaryStyle]?.hex || '#F26522'}18`,
+                            color: T[rec.primaryStyle]?.hex || '#F26522',
+                            borderColor: `${T[rec.primaryStyle]?.hex || '#F26522'}40`,
+                          }}
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold border"
+                        >
+                          <span>{rec.primaryStyle}</span>
+                          <span>·</span>
+                          <span>{T[rec.primaryStyle]?.label || 'Perfil'}</span>
+                        </span>
+                      )}
                     </td>
                     <td className="py-4 px-6 font-mono font-bold text-[11px]">
                       <span style={{ color: T.D.hex }}>D:{rec.scores.D}%</span>{' '}

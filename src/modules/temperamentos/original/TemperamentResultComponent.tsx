@@ -330,6 +330,7 @@ export default function TemperamentResultComponent({
           secondary={secondary}
           blend={blend}
           clienteNome={clienteNome}
+          scores={scores}
         />
       </div>
     </div>

@@ -19,26 +19,26 @@ export const TemperamentRadarSection: React.FC<TemperamentRadarSectionProps> = (
   percentages,
   primary,
 }) => {
-  // Dados para o Radar (Top: Sanguíneo, Right: Colérico, Bottom: Melancólico, Left: Fleumático)
+  // Dados para o Radar (Top: Colérico, Right: Sanguíneo, Bottom: Fleumático, Left: Melancólico)
   const radarData = [
-    {
-      subject: `Sanguíneo\n${percentages.sanguineo}%`,
-      value: percentages.sanguineo,
-      fullMark: 100,
-    },
     {
       subject: `Colérico\n${percentages.colerico}%`,
       value: percentages.colerico,
       fullMark: 100,
     },
     {
-      subject: `Melancólico\n${percentages.melancolico}%`,
-      value: percentages.melancolico,
+      subject: `Sanguíneo\n${percentages.sanguineo}%`,
+      value: percentages.sanguineo,
       fullMark: 100,
     },
     {
       subject: `Fleumático\n${percentages.fleumatico}%`,
       value: percentages.fleumatico,
+      fullMark: 100,
+    },
+    {
+      subject: `Melancólico\n${percentages.melancolico}%`,
+      value: percentages.melancolico,
       fullMark: 100,
     },
   ];
@@ -47,7 +47,7 @@ export const TemperamentRadarSection: React.FC<TemperamentRadarSectionProps> = (
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
-      {/* ── CARD ESQUERDO: GRÁFICO DE RADAR (IMAGEM 6) ── */}
+      {/* ── CARD ESQUERDO: GRÁFICO DE RADAR ── */}
       <div className="p-5 sm:p-7 rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 backdrop-blur-xl flex flex-col justify-between shadow-md dark:shadow-xl">
         <div>
           <h3 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white font-serif tracking-tight">
@@ -69,10 +69,10 @@ export const TemperamentRadarSection: React.FC<TemperamentRadarSectionProps> = (
               <Radar
                 name="Temperamento"
                 dataKey="value"
-                stroke="#f59e0b"
+                stroke="#EF4444"
                 strokeWidth={2.5}
-                fill="#f59e0b"
-                fillOpacity={0.35}
+                fill="#EF4444"
+                fillOpacity={0.25}
               />
             </RadarChart>
           </ResponsiveContainer>
@@ -80,13 +80,13 @@ export const TemperamentRadarSection: React.FC<TemperamentRadarSectionProps> = (
 
         <div className="flex items-center justify-center gap-4 text-[11px] text-slate-500 dark:text-slate-400 border-t border-slate-100 dark:border-slate-800/80 pt-3">
           <span className="flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-amber-500" />
+            <span className="w-2.5 h-2.5 rounded-full bg-red-500" />
             <span className="font-semibold">Perfil Individual Mapeado</span>
           </span>
         </div>
       </div>
 
-      {/* ── CARD DIREITO: DISTRIBUIÇÃO DO SEU PERFIL (IMAGEM 6) ── */}
+      {/* ── CARD DIREITO: DISTRIBUIÇÃO DO SEU PERFIL ── */}
       <div className="p-5 sm:p-7 rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 backdrop-blur-xl flex flex-col justify-between shadow-md dark:shadow-xl space-y-6">
         <div>
           <h3 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white font-serif tracking-tight">
@@ -106,13 +106,13 @@ export const TemperamentRadarSection: React.FC<TemperamentRadarSectionProps> = (
                 <span>💨</span>
                 <span>Sanguíneo (Ar)</span>
               </span>
-              <span className="font-mono text-sky-600 dark:text-sky-400 font-black">
+              <span className="font-mono text-amber-600 dark:text-amber-400 font-black">
                 {percentages.sanguineo}%
               </span>
             </div>
             <div className="h-3 w-full bg-slate-100 dark:bg-slate-800/90 rounded-full overflow-hidden">
               <div
-                className="h-full bg-gradient-to-r from-sky-400 to-blue-500 rounded-full transition-all duration-700"
+                className="h-full bg-gradient-to-r from-amber-400 to-yellow-500 rounded-full transition-all duration-700"
                 style={{ width: `${percentages.sanguineo}%` }}
               />
             </div>
@@ -125,13 +125,13 @@ export const TemperamentRadarSection: React.FC<TemperamentRadarSectionProps> = (
                 <span>🔥</span>
                 <span>Colérico (Fogo)</span>
               </span>
-              <span className="font-mono text-orange-600 dark:text-orange-400 font-black">
+              <span className="font-mono text-red-600 dark:text-red-400 font-black">
                 {percentages.colerico}%
               </span>
             </div>
             <div className="h-3 w-full bg-slate-100 dark:bg-slate-800/90 rounded-full overflow-hidden">
               <div
-                className="h-full bg-gradient-to-r from-amber-400 to-orange-500 rounded-full transition-all duration-700"
+                className="h-full bg-gradient-to-r from-red-500 to-rose-600 rounded-full transition-all duration-700"
                 style={{ width: `${percentages.colerico}%` }}
               />
             </div>
@@ -144,13 +144,13 @@ export const TemperamentRadarSection: React.FC<TemperamentRadarSectionProps> = (
                 <span>⛰️</span>
                 <span>Melancólico (Terra)</span>
               </span>
-              <span className="font-mono text-purple-600 dark:text-purple-400 font-black">
+              <span className="font-mono text-blue-600 dark:text-blue-400 font-black">
                 {percentages.melancolico}%
               </span>
             </div>
             <div className="h-3 w-full bg-slate-100 dark:bg-slate-800/90 rounded-full overflow-hidden">
               <div
-                className="h-full bg-gradient-to-r from-purple-400 to-indigo-500 rounded-full transition-all duration-700"
+                className="h-full bg-gradient-to-r from-blue-500 to-indigo-600 rounded-full transition-all duration-700"
                 style={{ width: `${percentages.melancolico}%` }}
               />
             </div>
@@ -163,26 +163,26 @@ export const TemperamentRadarSection: React.FC<TemperamentRadarSectionProps> = (
                 <span>🌊</span>
                 <span>Fleumático (Água)</span>
               </span>
-              <span className="font-mono text-teal-600 dark:text-teal-400 font-black">
+              <span className="font-mono text-emerald-600 dark:text-emerald-400 font-black">
                 {percentages.fleumatico}%
               </span>
             </div>
             <div className="h-3 w-full bg-slate-100 dark:bg-slate-800/90 rounded-full overflow-hidden">
               <div
-                className="h-full bg-gradient-to-r from-teal-400 to-emerald-500 rounded-full transition-all duration-700"
+                className="h-full bg-gradient-to-r from-emerald-500 to-green-600 rounded-full transition-all duration-700"
                 style={{ width: `${percentages.fleumatico}%` }}
               />
             </div>
           </div>
         </div>
 
-        {/* Eixo Temperatura e Eixo Umidade (Imagem 6) */}
+        {/* Eixo Temperatura e Eixo Umidade */}
         <div className="grid grid-cols-2 gap-3 pt-2">
           <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 text-center">
             <div className="text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
               EIXO TEMPERATURA
             </div>
-            <div className="text-xs sm:text-sm font-extrabold text-amber-600 dark:text-amber-400">
+            <div className="text-xs sm:text-sm font-extrabold text-red-600 dark:text-red-400">
               {primaryInfo.eixoTemperatura}
             </div>
           </div>
@@ -191,7 +191,7 @@ export const TemperamentRadarSection: React.FC<TemperamentRadarSectionProps> = (
             <div className="text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
               EIXO UMIDADE
             </div>
-            <div className="text-xs sm:text-sm font-extrabold text-sky-600 dark:text-sky-400">
+            <div className="text-xs sm:text-sm font-extrabold text-amber-600 dark:text-amber-400">
               {primaryInfo.eixoUmidade}
             </div>
           </div>

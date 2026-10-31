@@ -354,7 +354,7 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
         </div>
       );
     },
-    pageCount: 14,
+    pageCount: 25,
     renderPages: (record, user, startPage) => {
       const scores = record.scores || { D: 50, I: 50, S: 50, C: 50 };
       const breakdown = record.breakdown || deriveBreakdownFromScores(scores);
@@ -562,7 +562,7 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
         </div>
       );
     },
-    pageCount: 3,
+    pageCount: 4,
     renderPages: (record, user, startPage) => {
       const colerico = record.scores?.D ?? 0;
       const sanguineo = record.scores?.I ?? 0;
@@ -712,6 +712,34 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
         </div>
       );
     },
+    pageCount: 2,
+    renderPages: (record, user, startPage) => {
+      const self = ASSESSMENT_TESTS_REGISTRY.find((t) => t.id === 'ancoras');
+      return (
+        <>
+          <A4PageWrapper
+            pageNumber={startPage}
+            areaName="DIMENSÃO ORIGEM"
+            testName="ÂNCORAS DE CARREIRA"
+            participantName={user.name || record.participantName}
+          >
+            <div className="space-y-4">
+              {self?.renderSummary(record, user)}
+            </div>
+          </A4PageWrapper>
+          <A4PageWrapper
+            pageNumber={startPage + 1}
+            areaName="DIMENSÃO ORIGEM"
+            testName="ÂNCORAS DE CARREIRA · DETALHAMENTO"
+            participantName={user.name || record.participantName}
+          >
+            <div className="space-y-4">
+              {self?.renderDetails(record, user)}
+            </div>
+          </A4PageWrapper>
+        </>
+      );
+    },
   },
 
   // ── 4. MENTALIDADE: MATRIZ DE MINDSET E FORÇAS COGNITIVAS ──
@@ -793,6 +821,34 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
         </div>
       );
     },
+    pageCount: 2,
+    renderPages: (record, user, startPage) => {
+      const self = ASSESSMENT_TESTS_REGISTRY.find((t) => t.id === 'mindset');
+      return (
+        <>
+          <A4PageWrapper
+            pageNumber={startPage}
+            areaName="DIMENSÃO MENTALIDADE"
+            testName="MATRIZ DE MINDSET"
+            participantName={user.name || record.participantName}
+          >
+            <div className="space-y-4">
+              {self?.renderSummary(record, user)}
+            </div>
+          </A4PageWrapper>
+          <A4PageWrapper
+            pageNumber={startPage + 1}
+            areaName="DIMENSÃO MENTALIDADE"
+            testName="MATRIZ DE MINDSET · DETALHAMENTO"
+            participantName={user.name || record.participantName}
+          >
+            <div className="space-y-4">
+              {self?.renderDetails(record, user)}
+            </div>
+          </A4PageWrapper>
+        </>
+      );
+    },
   },
 
   // ── 5. EMOCIONAL: INTELIGÊNCIA & EQUILÍBRIO EMOCIONAL (QE) ──
@@ -872,6 +928,34 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
             </p>
           </div>
         </div>
+      );
+    },
+    pageCount: 2,
+    renderPages: (record, user, startPage) => {
+      const self = ASSESSMENT_TESTS_REGISTRY.find((t) => t.id === 'qe');
+      return (
+        <>
+          <A4PageWrapper
+            pageNumber={startPage}
+            areaName="DIMENSÃO EMOCIONAL"
+            testName="EQUILÍBRIO EMOCIONAL (QE)"
+            participantName={user.name || record.participantName}
+          >
+            <div className="space-y-4">
+              {self?.renderSummary(record, user)}
+            </div>
+          </A4PageWrapper>
+          <A4PageWrapper
+            pageNumber={startPage + 1}
+            areaName="DIMENSÃO EMOCIONAL"
+            testName="EQUILÍBRIO EMOCIONAL · DETALHAMENTO"
+            participantName={user.name || record.participantName}
+          >
+            <div className="space-y-4">
+              {self?.renderDetails(record, user)}
+            </div>
+          </A4PageWrapper>
+        </>
       );
     },
   },

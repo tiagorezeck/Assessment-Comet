@@ -39,5 +39,6 @@ export interface CompletedTestRecord {
   primaryStyle: DiscStyle;
   blendKey: string | null;
   strengthsResult?: import('../modules/strengths').StrengthsResult;
+  scarfResult?: import('../modules/scarf/types').ScarfResponseData;
   avatarUrl?: string;
 }
