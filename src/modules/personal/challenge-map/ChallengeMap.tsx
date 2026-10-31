@@ -103,6 +103,56 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
                 : 'SCARF Feito'
               : undefined,
           },
+          {
+            id: 'tki',
+            levelNumber: 3,
+            testName: 'Gestão de Conflitos TKI (Thomas-Kilmann)',
+            shortName: 'Conflitos TKI',
+            dimensionId: 'comportamento',
+            dimensionName: 'Comportamento',
+            accentColor: '#8B5CF6',
+            estimatedMinutes: 10,
+            description: 'Diagnostica a resposta diante de divergências, oposições e impasses interpessoais segundo Thomas-Kilmann (1974).',
+            objective: 'Mapear sua postura ao enfrentar tensões e escolhas entre metas individuais e preservação de relações.',
+            investigates: 'Competição (CP), Colaboração (CL), Compromisso (CO), Abstenção (AV) e Acomodação (AC).',
+            reveals: 'Seu estilo dominante, percentis normativos, matriz 2D (Assertividade x Cooperação) e mapa de CNV e Inteligência Emocional.',
+            structure: [
+              { title: '30 Pares de Escolha Forçada', desc: 'Confronto direto de alternativas A e B para medir tendências comportamentais reais.' },
+              { title: 'Matriz 2D Thomas-Kilmann', desc: 'Centróide nos eixos de Assertividade e Cooperação interpessoal.' },
+              { title: 'Diretrizes de CNV e Liderança', desc: 'Ações práticas para equilibrar estilos e resolver impasses sem desgaste.' },
+            ],
+            record: testsByType['tki'],
+            isCompleted: !!testsByType['tki'],
+            isInProgress: false,
+            resultBadge: testsByType['tki']
+              ? testsByType['tki'].tkiResult?.dominantMode
+                ? `Estilo ${testsByType['tki'].tkiResult.dominantMode.toUpperCase()}`
+                : 'TKI Concluído'
+              : undefined,
+          },
+          {
+            id: 'sei',
+            levelNumber: 4,
+            testName: 'Diagnóstico SEI 360° (Sensorial, Experiencial, Inteligências)',
+            shortName: 'SEI 360°',
+            dimensionId: 'comportamento',
+            dimensionName: 'Comportamento',
+            accentColor: '#EC4899',
+            estimatedMinutes: 15,
+            description: 'Mapeamento científico integrado de Estilos Sensoriais (VARK), Aprendizagem Experiencial (Kolb) e Inteligências Múltiplas (Gardner).',
+            objective: 'Identificar como seu cérebro capta estímulos, processa experiências e expressa suas maiores competências cognitivas.',
+            investigates: 'Pilar S (VARK: Visual, Auditivo, Leitura, Cinestésico), Pilar E (Kolb: Divergente, Assimilador, Convergente, Acomodador) e Pilar I (Gardner: 7 Inteligências).',
+            reveals: 'Tríade de Aprendizagem, Matriz SEI 360° Integrada e estratégias de alta performance para estudos, trabalho e liderança.',
+            structure: [
+              { title: 'Bloco 1: Pilar Sensorial (VARK)', desc: '20 questões para mapear seus canais de percepção e retenção.' },
+              { title: 'Bloco 2: Pilar Experiencial (Kolb)', desc: '20 cenários situacionais sobre a transformação de experiência em ação.' },
+              { title: 'Bloco 3: Pilar Inteligências (Gardner)', desc: '35 avaliações para identificar suas inteligências dominantes.' },
+            ],
+            record: testsByType['sei'],
+            isCompleted: !!testsByType['sei'],
+            isInProgress: false,
+            resultBadge: testsByType['sei'] ? 'SEI 360° Mapeado' : undefined,
+          },
         ];
 
       case 'origem':

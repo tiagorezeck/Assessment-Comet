@@ -40,5 +40,7 @@ export interface CompletedTestRecord {
   blendKey: string | null;
   strengthsResult?: import('../modules/strengths').StrengthsResult;
   scarfResult?: import('../modules/scarf/types').ScarfResponseData;
+  tkiResult?: import('../modules/tki/types/tki').TKIAssessmentResult;
+  seiResult?: any;
   avatarUrl?: string;
 }

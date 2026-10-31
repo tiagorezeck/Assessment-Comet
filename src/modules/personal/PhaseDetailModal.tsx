@@ -35,6 +35,8 @@ interface PhaseDetailModalProps {
   onViewReport: (record: CompletedTestRecord) => void;
   onOpenIntegratedReport: () => void;
   onStartScarfTest?: () => void;
+  onStartTKITest?: () => void;
+  onStartSEITest?: () => void;
 }
 
 export const PhaseDetailModal: React.FC<PhaseDetailModalProps> = ({
@@ -48,6 +50,8 @@ export const PhaseDetailModal: React.FC<PhaseDetailModalProps> = ({
   onViewReport,
   onOpenIntegratedReport,
   onStartScarfTest,
+  onStartTKITest,
+  onStartSEITest,
 }) => {
   // Resolve a dimensão selecionada inicialmente
   const [selectedTrackId, setSelectedTrackId] = useState<string>(() => {
@@ -144,6 +148,20 @@ export const PhaseDetailModal: React.FC<PhaseDetailModalProps> = ({
     } else if (testId === 'scarf') {
       if (onStartScarfTest) {
         onStartScarfTest();
+      } else {
+        const discTrack = tracks.find((t) => t.id === 'disc') || selectedTrack;
+        onStartPhase(discTrack);
+      }
+    } else if (testId === 'tki') {
+      if (onStartTKITest) {
+        onStartTKITest();
+      } else {
+        const discTrack = tracks.find((t) => t.id === 'disc') || selectedTrack;
+        onStartPhase(discTrack);
+      }
+    } else if (testId === 'sei') {
+      if (onStartSEITest) {
+        onStartSEITest();
       } else {
         const discTrack = tracks.find((t) => t.id === 'disc') || selectedTrack;
         onStartPhase(discTrack);

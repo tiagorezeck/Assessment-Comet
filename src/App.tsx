@@ -11,6 +11,8 @@ import { CompanyDashboard } from './modules/company/CompanyDashboard';
 import { PersonalDashboard } from './modules/personal/PersonalDashboard';
 import TemperamentResultComponent from './modules/temperamentos/original/TemperamentResultComponent';
 import { ScarfResultComponent } from './modules/scarf';
+import { TKIModule } from './modules/tki';
+import { SEIModule } from './modules/sei';
 import {
   STRENGTHS_ASSESSMENT_BLOCKS,
   computeStrengthsResult,
@@ -145,6 +147,8 @@ export default function App() {
   const [tempAgree, setTempAgree] = useState<number | null>(null);
   const [activeTemperamentRecord, setActiveTemperamentRecord] = useState<CompletedTestRecord | null>(null);
   const [activeScarfRecord, setActiveScarfRecord] = useState<CompletedTestRecord | null>(null);
+  const [activeTKIRecord, setActiveTKIRecord] = useState<CompletedTestRecord | null>(null);
+  const [activeSEIRecord, setActiveSEIRecord] = useState<CompletedTestRecord | null>(null);
 
   // Detect URL parameter on load
   useEffect(() => {
@@ -389,6 +393,14 @@ export default function App() {
       setActiveScarfRecord(record);
       return;
     }
+    if (record.testType === 'tki') {
+      setActiveTKIRecord(record);
+      return;
+    }
+    if (record.testType === 'sei') {
+      setActiveSEIRecord(record);
+      return;
+    }
     setActiveReportScores(record.scores);
     setActiveReportBreakdown(record.breakdown);
     setActiveReportName(record.participantName);
@@ -437,6 +449,32 @@ export default function App() {
         <ScarfResultComponent
           data={scarfData}
           onBackToComet={() => setActiveScarfRecord(null)}
+        />
+      </div>
+    );
+  }
+
+  if (activeTKIRecord) {
+    return (
+      <div className="min-h-screen bg-slate-950 text-slate-100 transition-colors">
+        <TKIModule
+          currentUser={currentUser || DEMO_USERS.pessoal}
+          initialViewMode="result"
+          initialResult={activeTKIRecord.tkiResult || null}
+          onClose={() => setActiveTKIRecord(null)}
+        />
+      </div>
+    );
+  }
+
+  if (activeSEIRecord) {
+    return (
+      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 transition-colors">
+        <SEIModule
+          currentUser={currentUser || DEMO_USERS.pessoal}
+          initialViewMode="result"
+          initialResult={activeSEIRecord.seiResult || null}
+          onClose={() => setActiveSEIRecord(null)}
         />
       </div>
     );

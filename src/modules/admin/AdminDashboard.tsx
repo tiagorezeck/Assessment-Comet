@@ -498,6 +498,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                           <span>·</span>
                           <span>Sensibilidade Social</span>
                         </span>
+                      ) : rec.testType === 'tki' ? (
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold border bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/30">
+                          <span>Conflitos TKI</span>
+                        </span>
+                      ) : rec.testType === 'sei' ? (
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold border bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border-cyan-500/30">
+                          <span>SEI 360°</span>
+                        </span>
                       ) : rec.testType === 'temperamento' ? (
                         <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold border bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30">
                           <span>4 Temperamentos</span>

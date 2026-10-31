@@ -49,6 +49,10 @@ export const TestEmblem: React.FC<TestEmblemProps> = ({
     switch (testId) {
       case 'disc':
       case 'comportamento':
+      case 'tki':
+      case 'conflitos':
+      case 'sei':
+      case 'learnertype':
         return '/assets/aistudio/comportamento_6a7b0781.png';
       case 'ancoras':
       case 'origem':

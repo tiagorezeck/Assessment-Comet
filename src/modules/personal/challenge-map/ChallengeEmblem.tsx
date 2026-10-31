@@ -61,6 +61,10 @@ export const ChallengeEmblem: React.FC<ChallengeEmblemProps> = ({
       case 'disc':
       case 'comportamento':
       case 'scarf':
+      case 'tki':
+      case 'conflitos':
+      case 'sei':
+      case 'learnertype':
         return '/assets/aistudio/comportamento_6a7b0781.png';
       case 'ancoras':
       case 'origem':

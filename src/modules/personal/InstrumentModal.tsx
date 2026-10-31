@@ -95,6 +95,8 @@ export const INSTRUMENTS_DATA: Record<string, InstrumentConfig> = {
 
 import { TemperamentModule } from '../temperamentos';
 import { ScarfModule } from '../scarf';
+import { TKIModule } from '../tki';
+import { SEIModule } from '../sei';
 
 interface InstrumentModalProps {
   instrumentId: string;
@@ -128,6 +130,34 @@ export const InstrumentModal: React.FC<InstrumentModalProps> = ({
     return (
       <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-950">
         <ScarfModule
+          currentUser={currentUser}
+          initialViewMode="quiz"
+          onClose={onClose}
+          onCompleted={onCompleted}
+        />
+      </div>
+    );
+  }
+
+  // Se for TKI (Gestão de Conflitos - Área Comportamento)
+  if (instrumentId === 'tki' || instrumentId === 'conflitos') {
+    return (
+      <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-950">
+        <TKIModule
+          currentUser={currentUser}
+          initialViewMode="quiz"
+          onClose={onClose}
+          onCompleted={onCompleted}
+        />
+      </div>
+    );
+  }
+
+  // Se for SEI (Sensorial, Experiencial, Inteligências - Área Comportamento)
+  if (instrumentId === 'sei' || instrumentId === 'learnertype') {
+    return (
+      <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-950">
+        <SEIModule
           currentUser={currentUser}
           initialViewMode="quiz"
           onClose={onClose}

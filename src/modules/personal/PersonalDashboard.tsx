@@ -39,6 +39,8 @@ import { TestEmblem, EmblemState } from './TestEmblem';
 import { PhaseDetailModal } from './PhaseDetailModal';
 import TemperamentModule from '../temperamentos/original/TemperamentModule';
 import { ScarfModule, ScarfResultComponent } from '../scarf';
+import { TKIModule } from '../tki';
+import { SEIModule } from '../sei';
 
 interface PersonalDashboardProps {
   currentUser: AuthUser;
@@ -86,6 +88,10 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
   const [viewingTemperamentoRecord, setViewingTemperamentoRecord] = useState<CompletedTestRecord | null>(null);
   const [viewingScarfRecord, setViewingScarfRecord] = useState<CompletedTestRecord | null>(null);
   const [showScarfRunner, setShowScarfRunner] = useState(false);
+  const [viewingTKIRecord, setViewingTKIRecord] = useState<CompletedTestRecord | null>(null);
+  const [showTKIRunner, setShowTKIRunner] = useState(false);
+  const [viewingSEIRecord, setViewingSEIRecord] = useState<CompletedTestRecord | null>(null);
+  const [showSEIRunner, setShowSEIRunner] = useState(false);
 
   if (!currentUser) return null;
 
@@ -1082,6 +1088,56 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
         />
       )}
 
+      {/* ── MODAL TESTE TKI (ÁREA COMPORTAMENTO) ── */}
+      {showTKIRunner && (
+        <TKIModule
+          currentUser={currentUser}
+          initialViewMode="quiz"
+          onClose={() => setShowTKIRunner(false)}
+          onCompleted={(_record) => {
+            setShowTKIRunner(false);
+            setTests(getStoredTests());
+          }}
+        />
+      )}
+
+      {/* ── MODAL VISUALIZAÇÃO DO RELATÓRIO TKI (ÁREA COMPORTAMENTO) ── */}
+      {viewingTKIRecord && (
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-950 text-slate-100 transition-colors">
+          <TKIModule
+            currentUser={currentUser}
+            initialViewMode="result"
+            initialResult={viewingTKIRecord.tkiResult || null}
+            onClose={() => setViewingTKIRecord(null)}
+          />
+        </div>
+      )}
+
+      {/* ── MODAL TESTE SEI 360° (ÁREA COMPORTAMENTO) ── */}
+      {showSEIRunner && (
+        <SEIModule
+          currentUser={currentUser}
+          initialViewMode="quiz"
+          onClose={() => setShowSEIRunner(false)}
+          onCompleted={(_record) => {
+            setShowSEIRunner(false);
+            setTests(getStoredTests());
+          }}
+        />
+      )}
+
+      {/* ── MODAL VISUALIZAÇÃO DO RELATÓRIO SEI 360° (ÁREA COMPORTAMENTO) ── */}
+      {viewingSEIRecord && (
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-50 dark:bg-slate-950 transition-colors">
+          <SEIModule
+            currentUser={currentUser}
+            initialViewMode="result"
+            initialResult={viewingSEIRecord.seiResult || null}
+            onClose={() => setViewingSEIRecord(null)}
+          />
+        </div>
+      )}
+
       {/* ── MODAL DETALHE DA FASE / CENTRAL DOS DESAFIOS ── */}
       {selectedPhaseForModal && (
         <PhaseDetailModal
@@ -1099,6 +1155,12 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
             } else if (rec.testType === 'scarf' || rec.id.includes('scarf')) {
               setSelectedPhaseForModal(null);
               setViewingScarfRecord(rec);
+            } else if (rec.testType === 'tki' || rec.id.includes('tki')) {
+              setSelectedPhaseForModal(null);
+              setViewingTKIRecord(rec);
+            } else if (rec.testType === 'sei' || rec.id.includes('sei')) {
+              setSelectedPhaseForModal(null);
+              setViewingSEIRecord(rec);
             } else {
               onViewReport(rec);
             }
@@ -1107,6 +1169,14 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
           onStartScarfTest={() => {
             setSelectedPhaseForModal(null);
             setShowScarfRunner(true);
+          }}
+          onStartTKITest={() => {
+            setSelectedPhaseForModal(null);
+            setShowTKIRunner(true);
+          }}
+          onStartSEITest={() => {
+            setSelectedPhaseForModal(null);
+            setShowSEIRunner(true);
           }}
         />
       )}
