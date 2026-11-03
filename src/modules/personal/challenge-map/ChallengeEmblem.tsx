@@ -38,12 +38,12 @@ export const ChallengeEmblem: React.FC<ChallengeEmblemProps> = ({
       levelBadge: 'text-[9px] -top-2 px-1.5 py-0.2',
     },
     md: {
-      wrapper: 'w-24 h-24 sm:w-28 sm:h-28',
-      badgeText: 'text-[10px]',
-      badgePill: 'px-2.5 py-0.5',
-      sealSize: 'w-7 h-7 -bottom-1.5 -right-1.5',
-      sealIcon: 'w-4 h-4',
-      levelBadge: 'text-[10px] -top-2.5 px-2 py-0.5',
+      wrapper: 'w-20 h-20 sm:w-24 sm:h-24',
+      badgeText: 'text-[9.5px]',
+      badgePill: 'px-2 py-0.5',
+      sealSize: 'w-6 h-6 -bottom-1 -right-1',
+      sealIcon: 'w-3.5 h-3.5',
+      levelBadge: 'text-[9.5px] -top-2 px-2 py-0.5',
     },
     lg: {
       wrapper: 'w-32 h-32 sm:w-36 sm:h-36',
@@ -66,9 +66,17 @@ export const ChallengeEmblem: React.FC<ChallengeEmblemProps> = ({
       case 'sei':
       case 'learnertype':
         return '/assets/aistudio/comportamento_6a7b0781.png';
+      case 'bigfive':
+      case 'ysq':
+      case 'apego':
+      case 'triade':
+      case 'sd3':
       case 'ancoras':
       case 'origem':
         return '/assets/aistudio/origem_48e8a7c3.png';
+      case 'mapamental':
+      case 'mindset_top':
+      case 'sabotadores':
       case 'mindset':
       case 'mentalidade':
         return '/assets/aistudio/mentalidade_af444712.png';

@@ -25,7 +25,7 @@ export function exportDocxReport({
 
   const discTest = userTests.find((t) => t.testType === 'disc' || !t.testType);
   const tempTest = userTests.find((t) => t.testType === 'temperamento' || t.id.includes('temperamento'));
-  const ancorasTest = userTests.find((t) => t.testType === 'ancoras' || t.id.includes('ancoras'));
+  const bigfiveTest = userTests.find((t) => t.testType === 'bigfive' || t.id.includes('bigfive'));
   const mindsetTest = userTests.find((t) => t.testType === 'mindset' || t.id.includes('mindset'));
   const qeTest = userTests.find((t) => t.testType === 'qe' || t.id.includes('qe'));
 
@@ -204,9 +204,9 @@ export function exportDocxReport({
         <td>Análise de tipologia, qualidades radiais e debilidades comportamentais.</td>
       </tr>
       <tr>
-        <td><strong>Âncoras de Carreira (Schein)</strong></td>
-        <td class="${ancorasTest ? 'badge-done' : 'badge-pending'}">${ancorasTest ? 'Concluído' : 'Não realizado'}</td>
-        <td>Motivadores de carreira, autonomia e segurança profissional.</td>
+        <td><strong>Big Five (IPIP-NEO-120)</strong></td>
+        <td class="${bigfiveTest ? 'badge-done' : 'badge-pending'}">${bigfiveTest ? 'Concluído' : 'Não realizado'}</td>
+        <td>Cinco Grandes Fatores de Personalidade e 30 sub-facetas científicas.</td>
       </tr>
       <tr>
         <td><strong>Matriz de Mindset Cognitivo</strong></td>

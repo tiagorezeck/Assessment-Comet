@@ -97,6 +97,13 @@ import { TemperamentModule } from '../temperamentos';
 import { ScarfModule } from '../scarf';
 import { TKIModule } from '../tki';
 import { SEIModule } from '../sei';
+import { BigFiveModule } from '../bigfive';
+import { YSQModule } from '../ysq';
+import { ApegoModule } from '../apego';
+import { TriadeModule } from '../triade';
+import { MentalidadeModule } from '../mentalidade';
+import { MindsetTopModule } from '../mindset_top';
+import { SabotadoresModule } from '../sabotadores';
 
 interface InstrumentModalProps {
   instrumentId: string;
@@ -160,6 +167,104 @@ export const InstrumentModal: React.FC<InstrumentModalProps> = ({
         <SEIModule
           currentUser={currentUser}
           initialViewMode="quiz"
+          onClose={onClose}
+          onCompleted={onCompleted}
+        />
+      </div>
+    );
+  }
+
+  // Se for Apego (Área Origem)
+  if (instrumentId === 'apego') {
+    return (
+      <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-50 dark:bg-slate-950 transition-colors">
+        <ApegoModule
+          currentUser={currentUser}
+          initialViewMode="test"
+          onClose={onClose}
+          onCompleted={onCompleted}
+        />
+      </div>
+    );
+  }
+
+  // Se for YSQ-S3 (Esquemas de Young - Área Origem)
+  if (instrumentId === 'ysq') {
+    return (
+      <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-50 dark:bg-slate-950 transition-colors">
+        <YSQModule
+          currentUser={currentUser}
+          initialViewMode="welcome"
+          onClose={onClose}
+          onCompleted={onCompleted}
+        />
+      </div>
+    );
+  }
+
+  // Se for Tríade Obscura SD3 (Área Origem)
+  if (instrumentId === 'triade' || instrumentId === 'sd3') {
+    return (
+      <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-50 dark:bg-slate-950 transition-colors">
+        <TriadeModule
+          currentUser={currentUser}
+          initialViewMode="form"
+          onClose={onClose}
+          onCompleted={onCompleted}
+        />
+      </div>
+    );
+  }
+
+  // Se for Mapa do Perfil Mental (Área Mentalidade - Nível 01)
+  if (instrumentId === 'mapamental' || instrumentId === 'mentalidade') {
+    return (
+      <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-50 dark:bg-slate-950 transition-colors">
+        <MentalidadeModule
+          currentUser={currentUser}
+          initialViewMode="intro"
+          onClose={onClose}
+          onCompleted={onCompleted}
+        />
+      </div>
+    );
+  }
+
+  // Se for Mindset de Crescimento Dweck-COMET (Área Mentalidade - Nível 02)
+  if (instrumentId === 'mindset_top' || instrumentId === 'mindset') {
+    return (
+      <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-50 dark:bg-slate-950 transition-colors">
+        <MindsetTopModule
+          currentUser={currentUser}
+          initialViewMode="landing"
+          onClose={onClose}
+          onCompleted={onCompleted}
+        />
+      </div>
+    );
+  }
+
+  // Se for Sabotadores da Mente (Área Mentalidade - Nível 03)
+  if (instrumentId === 'sabotadores') {
+    return (
+      <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-50 dark:bg-slate-950 transition-colors">
+        <SabotadoresModule
+          currentUser={currentUser}
+          initialViewMode="welcome"
+          onClose={onClose}
+          onCompleted={onCompleted}
+        />
+      </div>
+    );
+  }
+
+  // Se for Big Five (Fatores de Personalidade - Área Origem)
+  if (instrumentId === 'bigfive' || instrumentId === 'origem' || instrumentId === 'ancoras') {
+    return (
+      <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-50 dark:bg-slate-950 transition-colors">
+        <BigFiveModule
+          currentUser={currentUser}
+          initialViewMode="test"
           onClose={onClose}
           onCompleted={onCompleted}
         />

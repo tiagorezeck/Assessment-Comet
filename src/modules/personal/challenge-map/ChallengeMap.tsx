@@ -158,54 +158,175 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
       case 'origem':
         return [
           {
-            id: 'ancoras',
+            id: 'bigfive',
             levelNumber: 1,
-            testName: 'Âncoras de Carreira e Origem',
-            shortName: 'Âncoras',
+            testName: 'Big Five — Modelo dos Cinco Grandes Fatores (IPIP-NEO-120)',
+            shortName: 'Big Five',
             dimensionId: 'origem',
             dimensionName: 'Origem',
-            accentColor: '#6366F1',
-            estimatedMinutes: 10,
-            description: 'Investiga valores mestres, referências centrais e os critérios não negociáveis de trajetória.',
-            objective: 'Revelar as motivações internas profundas que sustentam sua satisfação e realizações profissionais.',
-            investigates: 'O modelo de 8 âncoras de Edgar Schein (MIT): autonomia, segurança, técnica, liderança e estilo de vida.',
-            reveals: 'As âncoras prioritárias que devem guiar suas escolhas de carreira, transições e novos projetos.',
+            accentColor: '#8B5CF6',
+            estimatedMinutes: 12,
+            description: 'Mapeamento científico dos 5 Grandes Fatores de Personalidade (Abertura, Conscienciosidade, Extroversão, Amabilidade, Neuroticismo) e suas 30 facetas.',
+            objective: 'Compreender a estrutura profunda da sua personalidade, padrões comportamentais, estabilidade e propensão a riscos e cooperação.',
+            investigates: 'Abertura à Experiência (O), Conscienciosidade (C), Extroversão (E), Amabilidade (A) e Neuroticismo/Estabilidade Emocional (N).',
+            reveals: 'Perfil nos 5 grandes domínios com pontuações percentuais, análise gráfica em Radar e detalhamento interativo das 30 facetas.',
             structure: [
-              { title: 'Diagnóstico dos 8 Pilares', desc: 'Mapeamento minucioso dos critérios centrais de decisão.' },
-              { title: 'Critérios Não Negociáveis', desc: 'Análise de valores que não podem ser corrompidos na carreira.' },
-              { title: 'Conexão com a Origem', desc: 'Raízes e referências que moldaram suas aspirações fundamentais.' },
+              { title: '120 Itens Validados (IPIP-NEO)', desc: 'Questionário científico calibrado para avaliação rigorosa.' },
+              { title: 'Análise de 5 Domínios & 30 Facetas', desc: 'Pontuação por domínio e subescalas específicas de conduta.' },
+              { title: 'Gráfico Radar & Exploração de Facetas', desc: 'Visualização interativa das tendências centrais e estabilidade.' },
             ],
-            record: testsByType['ancoras'],
-            isCompleted: !!testsByType['ancoras'],
+            record: testsByType['bigfive'],
+            isCompleted: !!testsByType['bigfive'],
             isInProgress: false,
-            resultBadge: testsByType['ancoras'] ? 'Âncora Mapeada' : undefined,
+            resultBadge: testsByType['bigfive'] ? 'Big Five Mapeado' : undefined,
+          },
+          {
+            id: 'ysq',
+            levelNumber: 2,
+            testName: 'Questionário de Esquemas Iniciais de Young (YSQ-S3)',
+            shortName: 'YSQ-S3',
+            dimensionId: 'origem',
+            dimensionName: 'Origem',
+            accentColor: '#EC4899',
+            estimatedMinutes: 20,
+            description: 'Identifica os Esquemas Iniciais Desadaptativos (EIDs) originados na infância e adolescência que moldam crenças centrais e padrões de relacionamento.',
+            objective: 'Mapear os 18 esquemas fundamentais de Jeffrey Young divididos em 5 domínios existenciais.',
+            investigates: 'Desconexão/Rejeição, Autonomia/Desempenho Prejudicados, Limites Prejudicados, Outro-Direcionamento e Hipervigilância/Inibição.',
+            reveals: 'Perfil detalhado dos esquemas ativos, pontuações por domínio, análise de severidade e caminhos de reestruturação cognitiva.',
+            structure: [
+              { title: '90 Itens Psicométricos (YSQ-S3)', desc: 'Questionário completo validado clinicamente.' },
+              { title: '5 Domínios & 18 Esquemas', desc: 'Pontuação de severidade e ativação esquemática.' },
+              { title: 'Radar Clínico & Recomendações', desc: 'Visualização gráfica e estratégias de superação.' },
+            ],
+            record: testsByType['ysq'],
+            isCompleted: !!testsByType['ysq'],
+            isInProgress: false,
+            resultBadge: testsByType['ysq'] ? 'YSQ-S3 Mapeado' : undefined,
+          },
+          {
+            id: 'apego',
+            levelNumber: 3,
+            testName: 'Inventário Estendido de Origem Comportamental e Apego',
+            shortName: 'Apego Adulto',
+            dimensionId: 'origem',
+            dimensionName: 'Origem',
+            accentColor: '#3B82F6',
+            estimatedMinutes: 15,
+            description: 'Mapeia os estilos de apego adulto (Seguro, Ansioso, Evitativo e Desorganizado) fundamentado na teoria de Bowlby e Ainsworth.',
+            objective: 'Avaliar as dimensões de Confiança no Suporte, Ansiedade de Abandono e Proximidade Relacional originadas na infância.',
+            investigates: 'Confiança na disponibilidade do outro, medo de rejeição e estratégias de regulação emocional nos vínculos afetivos e profissionais.',
+            reveals: 'Perfil de apego predominante, matriz cartesiana bidimensional, gatilhos emocionais e caminhos de crescimento relacional.',
+            structure: [
+              { title: '36 Itens Psicométricos (Collins & Read)', desc: 'Questionário validado de estilos de apego.' },
+              { title: 'Matriz Bidimensional', desc: 'Análise de Ansiedade e Evitação nas relações.' },
+              { title: 'Diagnóstico & Recomendações', desc: 'Estratégias de segurança emocional e regulação.' },
+            ],
+            record: testsByType['apego'],
+            isCompleted: !!testsByType['apego'],
+            isInProgress: false,
+            resultBadge: testsByType['apego'] ? 'Apego Mapeado' : undefined,
+          },
+          {
+            id: 'triade',
+            levelNumber: 4,
+            testName: 'SD3 — Short Dark Triad (Tríade Obscura)',
+            shortName: 'Tríade Obscura',
+            dimensionId: 'origem',
+            dimensionName: 'Origem',
+            accentColor: '#EA580C',
+            estimatedMinutes: 8,
+            description: 'Avalia Maquiavelismo, Narcisismo e Psicopatia Subclínica segundo Jones & Paulhus (2014) em 27 afirmações.',
+            objective: 'Mapear traços aversivos subclínicos, predisposições táticas, sensibilidade a status e controle de impulsos em contextos profissionais e pessoais.',
+            investigates: 'Maquiavelismo (estratégia e manipulação), Narcisismo (grandiosidade e validação) e Psicopatia Subclínica (baixa empatia e busca de sensações).',
+            reveals: 'Centróide na Tríade, radar triangular de dispersão, potenciais construtivos e planos de desenvolvimento e contenção de riscos.',
+            structure: [
+              { title: '27 Afirmativas Oficiais SD3', desc: 'Escala Likert de 5 pontos com 5 itens reversos estrategicamente calibrados.' },
+              { title: 'Radar Triangular Triádico', desc: 'Mapeamento visual dos 3 vértices e determinação do padrão dominante.' },
+              { title: 'Dossiê Multidimensional', desc: 'Aplicações empresariais, autoconhecimento executivo e notas para consultores.' },
+            ],
+            record: testsByType['triade'],
+            isCompleted: !!testsByType['triade'],
+            isInProgress: false,
+            resultBadge: testsByType['triade']
+              ? testsByType['triade'].blendKey || 'Tríade Mapeada'
+              : undefined,
           },
         ];
 
       case 'mentalidade':
         return [
           {
-            id: 'mindset',
+            id: 'mapamental',
             levelNumber: 1,
-            testName: 'Matriz de Mindset e Forças Cognitivas',
-            shortName: 'Mindset',
+            testName: 'Mapa do Perfil Mental & Dominância Cerebral',
+            shortName: 'Perfil Mental',
             dimensionId: 'mentalidade',
             dimensionName: 'Mentalidade',
             accentColor: '#06B6D4',
-            estimatedMinutes: 12,
-            description: 'Mapeia modelos mentais, adaptabilidade à mudança e raciocínio analítico sob incerteza.',
-            objective: 'Avaliar a orientação para aprendizado contínuo, solução de problemas e flexibilidade conceitual.',
-            investigates: 'Mentalidade de Crescimento, Raciocínio Analítico, Criatividade Conceitual e Execução Pragmática.',
-            reveals: 'Como sua estrutura mental processa dados imprevistos e transforma ambiguidades em estratégias práticas.',
+            estimatedMinutes: 10,
+            description: 'Mapeia os 4 quadrantes cerebrais e estilos cognitivos de pensamento (Tarefa, Liberdade, Estrutura e Relacionamento).',
+            objective: 'Identificar seu estilo de raciocínio predominante, processos de tomada de decisão e formas naturais de resolução de problemas.',
+            investigates: 'Dimensões T (Tarefa / Ação), L (Liberdade / Inovação), E (Estrutura / Processos) e R (Relacionamento / Pessoas), e combinações de dominância.',
+            reveals: 'Perfil mental dominante e secundário, gráfico de quadrantes cerebrais e relatório de aplicação executiva.',
             structure: [
-              { title: '4 Forças Cognitivas', desc: 'Diagnóstico da agilidade mental e resolução lógica.' },
-              { title: 'Flexibilidade Conceitual', desc: 'Capacidade de questionar premissas e inovar abordagens.' },
-              { title: 'Orientação a Resultados', desc: 'Velocidade de conversão de ideias em ações tangíveis.' },
+              { title: '25 Questões Situacionais Forçadas', desc: 'Escolha entre 4 alternativas para mapear a dominância pura sem viés social.' },
+              { title: 'Gráfico dos 4 Quadrantes', desc: 'Mapeamento visual contínuo com eixos Anterior, Direito, Posterior e Esquerdo.' },
+              { title: 'Relatório Completo de Liderança', desc: 'Diretrizes personalizadas para tomada de decisão, comunicação e resolução de problemas.' },
             ],
-            record: testsByType['mindset'],
-            isCompleted: !!testsByType['mindset'],
+            record: testsByType['mapamental'] || testsByType['mentalidade'],
+            isCompleted: !!(testsByType['mapamental'] || testsByType['mentalidade']),
             isInProgress: false,
-            resultBadge: testsByType['mindset'] ? 'Mindset Ativo' : undefined,
+            resultBadge: (testsByType['mapamental'] || testsByType['mentalidade'])
+              ? (testsByType['mapamental'] || testsByType['mentalidade']).blendKey || 'Perfil Mental Mapeado'
+              : undefined,
+          },
+          {
+            id: 'mindset_top',
+            levelNumber: 2,
+            testName: 'Mindset de Crescimento Dweck & COMET (10 Dimensões)',
+            shortName: 'Mindset de Crescimento',
+            dimensionId: 'mentalidade',
+            dimensionName: 'Mentalidade',
+            accentColor: '#10B981',
+            estimatedMinutes: 12,
+            description: 'Avaliação profunda de Mindset nas 10 dimensões canônicas de Carol Dweck com radar decagonal e dossiê de liderança.',
+            objective: 'Diagnosticar a resiliência a erros, abertura ao aprendizado, crença na capacidade expansível e resposta a desafios.',
+            investigates: '10 Dimensões Canônicas: Crença Pessoal, Resposta a Fracassos, Desafios, Esforço, Feedback, Sucesso alheio, Mudança, Potencial, Ferramentas e Aprendizado.',
+            reveals: 'Radar decagonal, Índice de Crescimento (0-100%), Dossiê para Gestores, PDI prático e sugestões de micro-hábitos semanais.',
+            structure: [
+              { title: '40 Itens Canônicos Mistos', desc: 'Combinação calibrada de escala Likert e Escolha Forçada para precisão cirúrgica.' },
+              { title: 'Radar Decagonal (10 Eixos)', desc: 'Representação matemática exata das 10 dimensões originais de Mindset.' },
+              { title: 'Dossiê Executivo & Coach de IA', desc: 'Diretrizes para gestão de pessoas, segurança psicológica e PDI contínuo.' },
+            ],
+            record: testsByType['mindset_top'] || testsByType['mindset'],
+            isCompleted: !!(testsByType['mindset_top'] || testsByType['mindset']),
+            isInProgress: false,
+            resultBadge: (testsByType['mindset_top'] || testsByType['mindset'])
+              ? (testsByType['mindset_top'] || testsByType['mindset']).blendKey || 'Growth Mindset Mapeado'
+              : undefined,
+          },
+          {
+            id: 'sabotadores',
+            levelNumber: 3,
+            testName: 'Diagnóstico dos Sabotadores da Mente (Inteligência Positiva)',
+            shortName: 'Sabotadores',
+            dimensionId: 'mentalidade',
+            dimensionName: 'Mentalidade',
+            accentColor: '#F59E0B',
+            estimatedMinutes: 15,
+            description: 'Identifica o Sabotador Mestre (O Crítico) e os 9 Sabotadores Cúmplices baseados na teoria de Inteligência Positiva de Shirzad Chamine.',
+            objective: 'Mapear os padrões mentais automáticos e destrutivos que sabotam a alta performance, a paz interior e o potencial de liderança.',
+            investigates: 'O Crítico (Universal) e os 9 cúmplices: O Esquivo, O Controlador, O Hiperealizador, O Vitimista, O Hiper-racional, O Hipervigilante, O Inquieto e O Pleaser.',
+            reveals: 'Grau de interferência de cada sabotador, mentiras e justificativas inconscientes, impacto nas relações e antídotos do Sábio.',
+            structure: [
+              { title: '45 Questões Validadas', desc: 'Avaliação de frequência em escala Likert de 5 pontos calibrada.' },
+              { title: 'Ranking do Crítico & Cúmplices', desc: 'Mapeamento visual da intensidade de cada padrão sabotador.' },
+              { title: 'Guia de Antídotos do Sábio', desc: 'Estratégias para neutralizar mentiras mentais e fortalecer o modo Sábio.' },
+            ],
+            record: testsByType['sabotadores'],
+            isCompleted: !!testsByType['sabotadores'],
+            isInProgress: false,
+            resultBadge: testsByType['sabotadores'] ? 'Sabotadores Mapeados' : undefined,
           },
         ];
 
@@ -282,31 +403,23 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
   const isDimensionMastered = completedLevels === totalLevels && totalLevels > 0;
   const dimensionProgressPercent = Math.round((completedLevels / totalLevels) * 100);
 
-  // Manipulador de clique no emblema conforme regra inegociável da Seção 7:
-  // - Não realizado / Disponível: ENTRA DIRETO NO QUESTIONÁRIO! Sem telas intermediárias.
-  // - Em andamento: Retoma o questionário.
-  // - Concluído: Abre a tela de apresentação, resumo e explicação (LevelDetailModal).
+  // Clicar em qualquer fase abre o modal explicativo/resumo (LevelDetailModal)
   const handleLevelClick = (level: ChallengeLevelItem) => {
-    if (level.isCompleted) {
-      setSelectedCompletedLevel(level);
-    } else {
-      // Inicia imediatamente o questionário
-      onStartTest(level.id);
-    }
+    setSelectedCompletedLevel(level);
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-5">
       
       {/* ── BANNER DA DIMENSÃO: IDENTIDADE, PROGRESSO E CONQUISTA ── */}
-      <div className="p-4 sm:p-5 rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-gradient-to-r dark:from-slate-900 dark:via-slate-850 dark:to-slate-900 shadow-sm dark:shadow-md relative overflow-hidden text-slate-900 dark:text-white">
+      <div className="p-3.5 sm:p-4.5 rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-gradient-to-r dark:from-slate-900 dark:via-slate-850 dark:to-slate-900 shadow-sm dark:shadow-md relative overflow-hidden text-slate-900 dark:text-white">
         {/* Barra superior de brilho sutil */}
         <div
           style={{ backgroundColor: dimensionColor }}
           className="absolute top-0 left-0 right-0 h-1"
         />
 
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 relative z-10">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 relative z-10">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
               <span
@@ -337,14 +450,14 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
             >
               Mapa de Progressão & Missões
             </h3>
-            <p className="text-xs text-slate-600 dark:text-slate-300 max-w-xl leading-relaxed">
+            <p className="text-xs text-slate-600 dark:text-slate-300 max-w-2xl leading-relaxed">
               {dimensionTagline}
             </p>
           </div>
 
           {/* Barra de Progresso Rápido da Dimensão */}
-          <div className="flex items-center gap-3 shrink-0 bg-slate-50 dark:bg-slate-950/60 p-2.5 rounded-2xl border border-slate-200 dark:border-slate-800">
-            <div className="w-28 sm:w-36 h-2 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden p-0.5">
+          <div className="flex items-center gap-3 shrink-0 bg-slate-50 dark:bg-slate-950/60 p-2 sm:p-2.5 rounded-2xl border border-slate-200 dark:border-slate-800">
+            <div className="w-24 sm:w-32 h-2 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden p-0.5">
               <div
                 className="h-full rounded-full transition-all duration-500 shadow-xs"
                 style={{
@@ -361,11 +474,11 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
       </div>
 
       {/* ── MAPA DE NÍVEIS / ADVENTURE TRAIL ── */}
-      <div className="relative rounded-3xl border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-950/90 p-5 sm:p-8 overflow-hidden min-h-[380px] flex flex-col justify-center">
+      <div className="relative rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-950/90 p-3.5 sm:p-5 lg:p-6 flex flex-col justify-start">
         
         {/* Padrão de grade sutil de fundo militar/tecnológico */}
         <div
-          className="absolute inset-0 opacity-[0.04] dark:opacity-[0.03] pointer-events-none"
+          className="absolute inset-0 opacity-[0.04] dark:opacity-[0.03] pointer-events-none rounded-2xl sm:rounded-3xl"
           style={{
             backgroundImage: `radial-gradient(${dimensionColor} 1px, transparent 1px)`,
             backgroundSize: '24px 24px',
@@ -374,9 +487,9 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
 
         {/* Trilha Vetorial Conectando os Níveis (Quando há múltiplos testes) */}
         {levels.length > 1 && (
-          <div className="hidden md:block absolute inset-x-12 top-1/2 -translate-y-1/2 h-2 pointer-events-none z-0">
+          <div className="hidden lg:block absolute inset-x-16 top-14 h-1 pointer-events-none z-0">
             {/* Linha base pontilhada da trilha */}
-            <div className="w-full h-1 border-t-2 border-dashed border-slate-300 dark:border-slate-700/60" />
+            <div className="w-full h-0.5 border-t-2 border-dashed border-slate-300 dark:border-slate-700/60" />
             
             {/* Linha energizada de progresso entre níveis */}
             {completedLevels > 0 && (
@@ -385,7 +498,7 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
                   width: `${(completedLevels / (totalLevels - 1 || 1)) * 100}%`,
                   borderColor: dimensionColor,
                 }}
-                className="absolute top-0 left-0 h-1 border-t-2 transition-all duration-700 shadow-sm"
+                className="absolute top-0 left-0 h-0.5 border-t-2 transition-all duration-700 shadow-sm"
               />
             )}
           </div>
@@ -393,8 +506,12 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
 
         {/* Níveis / Missões no Mapa */}
         <div
-          className={`relative z-10 flex flex-col md:flex-row items-center justify-around gap-8 sm:gap-10 ${
-            levels.length === 1 ? 'max-w-md mx-auto w-full' : 'w-full'
+          className={`relative z-10 w-full ${
+            levels.length === 1
+              ? 'max-w-md mx-auto flex flex-col items-center'
+              : levels.length === 3
+              ? 'grid grid-cols-1 md:grid-cols-3 gap-3.5 sm:gap-4 lg:gap-5 max-w-5xl mx-auto'
+              : 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-3.5 lg:gap-4'
           }`}
         >
           {levels.map((level, idx) => {
@@ -404,17 +521,17 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
             return (
               <div
                 key={level.id}
-                className="flex flex-col items-center text-center space-y-3 w-full max-w-[280px] group"
+                className="flex flex-col items-center text-center space-y-2.5 w-full h-full group"
               >
                 {/* Linha vertical conectora para telas pequenas */}
                 {idx > 0 && (
-                  <div className="md:hidden w-1 h-6 border-l-2 border-dashed border-slate-300 dark:border-slate-700 my-1" />
+                  <div className="sm:hidden w-1 h-4 border-l-2 border-dashed border-slate-300 dark:border-slate-700 my-0.5" />
                 )}
 
                 {/* EMBLEMA CLICÁVEL DO NÍVEL */}
                 <div
                   onClick={() => handleLevelClick(level)}
-                  className="cursor-pointer transition-transform hover:scale-105 active:scale-95 focus:outline-none"
+                  className="cursor-pointer transition-transform hover:scale-105 active:scale-95 focus:outline-none shrink-0"
                   title={
                     isCompleted
                       ? `Nível Conquistado: ${level.testName} (Clique para ver apresentação e relatório)`
@@ -425,7 +542,7 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
                     testId={level.id}
                     state={isCompleted ? 'completed' : isInProgress ? 'in_progress' : 'available'}
                     accentColor={level.accentColor}
-                    size="md"
+                    size={levels.length >= 4 ? 'sm' : 'md'}
                     levelNumber={level.levelNumber}
                     resultBadge={level.resultBadge}
                   />
@@ -433,46 +550,49 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
 
                 {/* CARD DE INFORMAÇÃO E AÇÃO DO NÍVEL */}
                 <div
-                  className={`w-full p-4 rounded-2xl border transition-all duration-300 text-left space-y-2 ${
+                  className={`w-full p-3 sm:p-3.5 rounded-2xl border transition-all duration-300 text-left flex flex-col justify-between flex-1 ${
                     isCompleted
                       ? 'bg-white dark:bg-slate-900/90 border-slate-200 dark:border-slate-800 shadow-xs dark:shadow-sm'
                       : 'bg-white/90 dark:bg-slate-900/60 border-slate-200 dark:border-slate-800/80 hover:border-slate-300 dark:hover:border-slate-700 shadow-2xs'
                   }`}
                 >
-                  <div className="flex items-center justify-between gap-1.5">
-                    <span className="text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                      Nível {String(level.levelNumber).padStart(2, '0')}
-                    </span>
+                  <div>
+                    <div className="flex items-center justify-between gap-1 mb-1">
+                      <span className="text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                        Nível {String(level.levelNumber).padStart(2, '0')}
+                      </span>
 
-                    <span className="text-[10px] text-slate-500 dark:text-slate-400 flex items-center gap-1">
-                      <Clock className="w-3 h-3 text-slate-400 dark:text-slate-500" />
-                      <span>~{level.estimatedMinutes} min</span>
-                    </span>
+                      <span className="text-[10px] text-slate-500 dark:text-slate-400 flex items-center gap-1 shrink-0">
+                        <Clock className="w-3 h-3 text-slate-400 dark:text-slate-500" />
+                        <span>~{level.estimatedMinutes} min</span>
+                      </span>
+                    </div>
+
+                    <h4
+                      style={{ fontFamily: FONT }}
+                      className="text-xs sm:text-[13px] font-extrabold text-slate-900 dark:text-white leading-snug line-clamp-2 min-h-[2.4rem] mb-1.5"
+                      title={level.testName}
+                    >
+                      {level.testName}
+                    </h4>
+
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-2 leading-relaxed mb-2.5">
+                      {level.description}
+                    </p>
                   </div>
 
-                  <h4
-                    style={{ fontFamily: FONT }}
-                    className="text-sm font-extrabold text-slate-900 dark:text-white leading-tight"
-                  >
-                    {level.testName}
-                  </h4>
-
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-2 leading-relaxed">
-                    {level.description}
-                  </p>
-
                   {/* Estado Visual & Botão de Ação Direta */}
-                  <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
+                  <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-1.5 mt-auto">
                     {isCompleted ? (
                       <>
-                        <span className="inline-flex items-center gap-1 text-[10px] font-black text-emerald-700 dark:text-emerald-400 bg-emerald-100 dark:bg-emerald-950/70 px-2 py-0.5 rounded-md border border-emerald-200 dark:border-emerald-800/60">
+                        <span className="inline-flex items-center gap-1 text-[10px] font-black text-emerald-700 dark:text-emerald-400 bg-emerald-100 dark:bg-emerald-950/70 px-2 py-0.5 rounded-md border border-emerald-200 dark:border-emerald-800/60 shrink-0">
                           <CheckCircle2 className="w-3 h-3 stroke-[2.5]" />
                           <span>Conquistado</span>
                         </span>
 
                         <button
                           onClick={() => setSelectedCompletedLevel(level)}
-                          className="px-2.5 py-1 text-[11px] font-bold text-amber-600 dark:text-amber-400 hover:text-amber-700 dark:hover:text-amber-300 flex items-center gap-1 transition-colors cursor-pointer"
+                          className="px-2 py-1 text-[11px] font-bold text-amber-600 dark:text-amber-400 hover:text-amber-700 dark:hover:text-amber-300 flex items-center gap-0.5 transition-colors cursor-pointer shrink-0"
                         >
                           <span>Ver Resumo</span>
                           <ChevronRight className="w-3 h-3" />
@@ -480,7 +600,7 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
                       </>
                     ) : (
                       <>
-                        <span className="inline-flex items-center gap-1 text-[10px] font-bold text-slate-600 dark:text-slate-400 bg-slate-100 dark:bg-slate-800/80 px-2 py-0.5 rounded-md border border-slate-200 dark:border-transparent">
+                        <span className="inline-flex items-center gap-1 text-[10px] font-bold text-slate-600 dark:text-slate-400 bg-slate-100 dark:bg-slate-800/80 px-2 py-0.5 rounded-md border border-slate-200 dark:border-transparent shrink-0">
                           <Sparkles className="w-2.5 h-2.5 text-amber-500" />
                           <span>Disponível</span>
                         </span>
@@ -488,7 +608,7 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
                         <button
                           onClick={() => onStartTest(level.id)}
                           style={{ backgroundColor: level.accentColor }}
-                          className="px-3 py-1.5 rounded-xl font-black text-white text-[11px] flex items-center gap-1.5 shadow-xs hover:opacity-95 active:scale-95 cursor-pointer transition-all"
+                          className="px-2.5 py-1.5 rounded-xl font-black text-white text-[11px] flex items-center gap-1 shadow-xs hover:opacity-95 active:scale-95 cursor-pointer transition-all shrink-0"
                         >
                           <span>Jogar Nível</span>
                           <ArrowRight className="w-3 h-3" />
@@ -504,10 +624,10 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
         </div>
 
         {/* Rodapé Interno do Mapa: Conquista da Dimensão */}
-        <div className="relative z-10 mt-8 pt-4 border-t border-slate-200 dark:border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500 dark:text-slate-400">
+        <div className="relative z-10 mt-5 pt-3.5 border-t border-slate-200 dark:border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-2.5 text-xs text-slate-500 dark:text-slate-400">
           <div className="flex items-center gap-2">
-            <Shield className="w-4 h-4 text-slate-400 dark:text-slate-500" />
-            <span>
+            <Shield className="w-4 h-4 text-slate-400 dark:text-slate-500 shrink-0" />
+            <span className="leading-tight">
               Todos os testes desta dimensão são integrados ao seu perfil e não impõem ordem obrigatória.
             </span>
           </div>
@@ -515,7 +635,7 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
           {onOpenIntegratedReport && (
             <button
               onClick={onOpenIntegratedReport}
-              className="font-bold text-[#F26522] hover:text-amber-600 dark:hover:text-amber-400 flex items-center gap-1 cursor-pointer transition-colors"
+              className="font-bold text-[#F26522] hover:text-amber-600 dark:hover:text-amber-400 flex items-center gap-1 cursor-pointer transition-colors shrink-0"
             >
               <Layers className="w-3.5 h-3.5" />
               <span>Ver no Relatório Integrado</span>

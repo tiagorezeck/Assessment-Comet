@@ -506,6 +506,34 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold border bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border-cyan-500/30">
                           <span>SEI 360°</span>
                         </span>
+                      ) : rec.testType === 'bigfive' ? (
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold border bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/30">
+                          <span>Big Five (IPIP-120)</span>
+                        </span>
+                      ) : rec.testType === 'ysq' ? (
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold border bg-pink-500/10 text-pink-600 dark:text-pink-400 border-pink-500/30">
+                          <span>Esquemas YSQ-S3</span>
+                        </span>
+                      ) : rec.testType === 'apego' ? (
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold border bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/30">
+                          <span>Apego Adulto</span>
+                        </span>
+                      ) : rec.testType === 'triade' ? (
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold border bg-orange-500/10 text-orange-600 dark:text-orange-400 border-orange-500/30">
+                          <span>Tríade Obscura SD3</span>
+                        </span>
+                      ) : rec.testType === 'mapamental' ? (
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold border bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border-cyan-500/30">
+                          <span>Perfil Mental</span>
+                        </span>
+                      ) : rec.testType === 'mindset_top' || rec.testType === 'mentalidade' ? (
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold border bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30">
+                          <span>Mindset de Crescimento</span>
+                        </span>
+                      ) : rec.testType === 'sabotadores' ? (
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold border bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/30">
+                          <span>Sabotadores da Mente</span>
+                        </span>
                       ) : rec.testType === 'temperamento' ? (
                         <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold border bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30">
                           <span>4 Temperamentos</span>

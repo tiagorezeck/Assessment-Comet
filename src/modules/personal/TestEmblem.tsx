@@ -54,9 +54,17 @@ export const TestEmblem: React.FC<TestEmblemProps> = ({
       case 'sei':
       case 'learnertype':
         return '/assets/aistudio/comportamento_6a7b0781.png';
+      case 'bigfive':
+      case 'ysq':
+      case 'apego':
+      case 'triade':
+      case 'sd3':
       case 'ancoras':
       case 'origem':
         return '/assets/aistudio/origem_48e8a7c3.png';
+      case 'mapamental':
+      case 'mindset_top':
+      case 'sabotadores':
       case 'mindset':
       case 'mentalidade':
         return '/assets/aistudio/mentalidade_af444712.png';

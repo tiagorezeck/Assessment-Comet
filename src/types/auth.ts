@@ -42,5 +42,12 @@ export interface CompletedTestRecord {
   scarfResult?: import('../modules/scarf/types').ScarfResponseData;
   tkiResult?: import('../modules/tki/types/tki').TKIAssessmentResult;
   seiResult?: any;
+  bigfiveResult?: import('../modules/bigfive/types/bigfive').BigFiveResult;
+  ysqResult?: import('../modules/ysq/types/ysq').AssessmentReport;
+  apegoResult?: any;
+  triadeResult?: any;
+  mapaMentalResult?: any;
+  mindsetTopResult?: any;
+  sabotadoresResult?: any;
   avatarUrl?: string;
 }

@@ -37,6 +37,13 @@ interface PhaseDetailModalProps {
   onStartScarfTest?: () => void;
   onStartTKITest?: () => void;
   onStartSEITest?: () => void;
+  onStartBigFiveTest?: () => void;
+  onStartYSQTest?: () => void;
+  onStartApegoTest?: () => void;
+  onStartTriadeTest?: () => void;
+  onStartMentalidadeTest?: () => void;
+  onStartMindsetTopTest?: () => void;
+  onStartSabotadoresTest?: () => void;
 }
 
 export const PhaseDetailModal: React.FC<PhaseDetailModalProps> = ({
@@ -52,6 +59,13 @@ export const PhaseDetailModal: React.FC<PhaseDetailModalProps> = ({
   onStartScarfTest,
   onStartTKITest,
   onStartSEITest,
+  onStartBigFiveTest,
+  onStartYSQTest,
+  onStartApegoTest,
+  onStartTriadeTest,
+  onStartMentalidadeTest,
+  onStartMindsetTopTest,
+  onStartSabotadoresTest,
 }) => {
   // Resolve a dimensão selecionada inicialmente
   const [selectedTrackId, setSelectedTrackId] = useState<string>(() => {
@@ -166,6 +180,55 @@ export const PhaseDetailModal: React.FC<PhaseDetailModalProps> = ({
         const discTrack = tracks.find((t) => t.id === 'disc') || selectedTrack;
         onStartPhase(discTrack);
       }
+    } else if (testId === 'bigfive') {
+      if (onStartBigFiveTest) {
+        onStartBigFiveTest();
+      } else {
+        const discTrack = tracks.find((t) => t.id === 'disc') || selectedTrack;
+        onStartPhase(discTrack);
+      }
+    } else if (testId === 'ysq') {
+      if (onStartYSQTest) {
+        onStartYSQTest();
+      } else {
+        const discTrack = tracks.find((t) => t.id === 'disc') || selectedTrack;
+        onStartPhase(discTrack);
+      }
+    } else if (testId === 'apego') {
+      if (onStartApegoTest) {
+        onStartApegoTest();
+      } else {
+        const discTrack = tracks.find((t) => t.id === 'disc') || selectedTrack;
+        onStartPhase(discTrack);
+      }
+    } else if (testId === 'triade') {
+      if (onStartTriadeTest) {
+        onStartTriadeTest();
+      } else {
+        const discTrack = tracks.find((t) => t.id === 'disc') || selectedTrack;
+        onStartPhase(discTrack);
+      }
+    } else if (testId === 'mapamental' || testId === 'mentalidade') {
+      if (onStartMentalidadeTest) {
+        onStartMentalidadeTest();
+      } else {
+        const track = tracks.find((t) => t.id === 'mapamental' || t.id === 'mentalidade') || selectedTrack;
+        onStartPhase(track);
+      }
+    } else if (testId === 'mindset_top' || testId === 'mindset') {
+      if (onStartMindsetTopTest) {
+        onStartMindsetTopTest();
+      } else {
+        const track = tracks.find((t) => t.id === 'mindset_top' || t.id === 'mentalidade') || selectedTrack;
+        onStartPhase(track);
+      }
+    } else if (testId === 'sabotadores') {
+      if (onStartSabotadoresTest) {
+        onStartSabotadoresTest();
+      } else {
+        const track = tracks.find((t) => t.id === 'sabotadores' || t.id === 'mentalidade') || selectedTrack;
+        onStartPhase(track);
+      }
     } else {
       const track = tracks.find((t) => t.id === testId) || selectedTrack;
       onStartPhase(track);
@@ -174,7 +237,7 @@ export const PhaseDetailModal: React.FC<PhaseDetailModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-slate-950/75 dark:bg-slate-950/85 backdrop-blur-md select-none animate-in fade-in duration-200">
-      <div className="relative w-full max-w-5xl max-h-[94vh] bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col overflow-hidden text-slate-900 dark:text-slate-100">
+      <div className="relative w-full max-w-6xl xl:max-w-7xl 2xl:max-w-[1340px] max-h-[95vh] bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col overflow-hidden text-slate-900 dark:text-slate-100">
         
         {/* ── CABEÇALHO DO MODAL: SELETOR DAS 5 DIMENSÕES E GUIA GAMIFICADA ── */}
         <div className="px-4 sm:px-6 py-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/80 flex flex-col gap-3 shrink-0">
@@ -295,7 +358,7 @@ export const PhaseDetailModal: React.FC<PhaseDetailModalProps> = ({
         </div>
 
         {/* ── CONTEÚDO PRINCIPAL: MAPA DE NÍVEIS OU VISÃO GERAL DA JORNADA ── */}
-        <div className="p-4 sm:p-6 overflow-y-auto space-y-5 flex-1">
+        <div className="p-3.5 sm:p-5 lg:p-6 overflow-y-auto space-y-4 flex-1">
           {activeTab === 'map' ? (
             /* MAPA DE PROGRESSÃO DA DIMENSÃO ATIVA */
             <ChallengeMap

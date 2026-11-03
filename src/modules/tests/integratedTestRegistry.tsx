@@ -606,22 +606,22 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
     },
   },
 
-  // ── 3. ORIGEM: ÂNCORAS DE CARREIRA (SCHEIN) ──
+  // ── 3. ORIGEM: BIG FIVE (IPIP-NEO-120) ──
   {
-    id: 'ancoras',
-    name: 'Âncoras de Carreira e Origem (Schein)',
-    shortName: 'Âncoras',
+    id: 'bigfive',
+    name: 'Big Five — Modelo dos Cinco Grandes Fatores (IPIP-NEO-120)',
+    shortName: 'Big Five',
     areaId: 'origem',
     areaName: 'Origem',
     order: 3,
-    badgeColor: '#6366F1',
-    estimatedMinutes: 10,
-    description: 'Identifica as motivações mestras, valores centrais e âncoras inegociáveis de trajetória profissional.',
+    badgeColor: '#8B5CF6',
+    estimatedMinutes: 15,
+    description: 'Mapeamento científico dos 5 Grandes Fatores de Personalidade (Abertura, Conscienciosidade, Extroversão, Amabilidade, Neuroticismo) e suas 30 facetas.',
     status: 'active',
     checkStatus: (allTests, user) => {
       const userTests = allTests.filter(
         (t) =>
-          (t.testType === 'ancoras' || t.id.includes('ancoras')) &&
+          (t.testType === 'bigfive' || t.id.includes('bigfive')) &&
           (t.participantId === user.id ||
             (user.email && t.participantEmail === user.email) ||
             t.participantName === user.name)
@@ -639,53 +639,80 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
       return { status: 'completed', record: latest };
     },
     renderSummary: (record, user) => {
+      const bRes = record.bigfiveResult;
+      const resultsList = bRes?.results || [
+        { domain: 'O', name: 'Abertura à Experiência', percentage: record.scores?.D || 68, levelLabel: 'Médio-Alto', description: 'Curiosidade intelectual, imaginação e abertura ao novo.' },
+        { domain: 'C', name: 'Conscienciosidade', percentage: record.scores?.C || 82, levelLabel: 'Alto', description: 'Disciplina, organização, método e foco em resultados.' },
+        { domain: 'E', name: 'Extroversão', percentage: record.scores?.I || 74, levelLabel: 'Médio-Alto', description: 'Sociabilidade, entusiasmo, assertividade e comunicação.' },
+        { domain: 'A', name: 'Amabilidade', percentage: record.scores?.S || 80, levelLabel: 'Alto', description: 'Empatia, confiança interpessoal, espírito cooperativo e altruísmo.' },
+        { domain: 'N', name: 'Neuroticismo', percentage: 38, levelLabel: 'Baixo (Estável)', description: 'Equilíbrio emocional, resiliência sob pressão e estabilidade psíquica.' },
+      ];
+
       return (
         <div className="space-y-6">
-          <div className="p-6 rounded-2xl bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white border border-slate-800 shadow-sm flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+          <div className="p-6 rounded-2xl bg-gradient-to-r from-slate-900 via-purple-950 to-slate-900 text-white border border-slate-800 shadow-sm flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
             <div>
-              <div className="text-[10px] font-black uppercase tracking-widest text-indigo-400">
-                Resumão Oficial do Teste
+              <div className="text-[10px] font-black uppercase tracking-widest text-purple-400">
+                Padrão-Ouro Científico · IPIP-NEO-120
               </div>
               <h3 className="text-xl sm:text-2xl font-black mt-1">
-                Âncora Mestra: Autonomia &amp; Competência Técnica
+                Estrutura de Personalidade (Big Five)
               </h3>
               <p className="text-xs text-slate-300 mt-1 max-w-xl leading-relaxed">
-                Valores mestres que direcionam escolhas profissionais, padrões aprendidos e motivações inegociáveis.
+                Mapeamento dimensional dos Cinco Grandes Fatores que definem padrões de conduta, tomadas de decisão e relações humanas.
               </p>
             </div>
-            <div className="bg-white/10 backdrop-blur-md px-4 py-3 rounded-xl border border-white/15 text-center">
-              <span className="text-[10px] font-black uppercase tracking-widest text-indigo-300 block">
-                Alinhamento
+            <div className="bg-white/10 backdrop-blur-md px-4 py-3 rounded-xl border border-white/15 text-center shrink-0">
+              <span className="text-[10px] font-black uppercase tracking-widest text-purple-300 block">
+                Fatores Avaliados
               </span>
-              <span className="text-xl font-black text-amber-400">92%</span>
+              <span className="text-xl font-black text-purple-300">5 / 5 (30 Facetas)</span>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
-            {[
-              { anchor: 'Autonomia & Independência', score: '94%', desc: 'Liberdade para gerir métodos e ritmos.' },
-              { anchor: 'Competência Técnico-Funcional', score: '88%', desc: 'Busca por maestria e especialização.' },
-              { anchor: 'Desafio Puro & Superação', score: '82%', desc: 'Resolução de problemas complexos.' },
-              { anchor: 'Estilo de Vida Equilibrado', score: '79%', desc: 'Harmonia entre trabalho e vida pessoal.' },
-            ].map((item, idx) => (
-              <div
-                key={idx}
-                className="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs space-y-1"
-              >
-                <div className="flex justify-between items-center">
-                  <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">
-                    Nível {idx + 1}
-                  </span>
-                  <span className="text-xs font-black text-indigo-600 dark:text-indigo-400">
-                    {item.score}
-                  </span>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            {resultsList.map((res: any) => {
+              const domainColors: Record<string, { bg: string; text: string; bar: string }> = {
+                O: { bg: 'bg-sky-50 dark:bg-sky-950/50', text: 'text-sky-600 dark:text-sky-400', bar: 'bg-sky-500' },
+                C: { bg: 'bg-emerald-50 dark:bg-emerald-950/50', text: 'text-emerald-600 dark:text-emerald-400', bar: 'bg-emerald-500' },
+                E: { bg: 'bg-amber-50 dark:bg-amber-950/50', text: 'text-amber-600 dark:text-amber-400', bar: 'bg-amber-500' },
+                A: { bg: 'bg-purple-50 dark:bg-purple-950/50', text: 'text-purple-600 dark:text-purple-400', bar: 'bg-purple-500' },
+                N: { bg: 'bg-rose-50 dark:bg-rose-950/50', text: 'text-rose-600 dark:text-rose-400', bar: 'bg-rose-500' },
+              };
+              const col = domainColors[res.domain] || domainColors.C;
+              return (
+                <div
+                  key={res.domain}
+                  className="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs space-y-2 flex flex-col justify-between"
+                >
+                  <div className="space-y-1">
+                    <div className="flex justify-between items-center">
+                      <span className={`text-[11px] font-black uppercase tracking-wider ${col.text}`}>
+                        {res.domain} · {res.levelLabel || 'Nível'}
+                      </span>
+                      <span className="text-sm font-black text-slate-900 dark:text-white">
+                        {res.percentage}%
+                      </span>
+                    </div>
+                    <h5 className="text-xs font-bold text-slate-900 dark:text-white leading-tight">
+                      {res.name}
+                    </h5>
+                  </div>
+
+                  <div className="space-y-1.5 pt-1">
+                    <div className="w-full bg-slate-100 dark:bg-slate-800 h-2 rounded-full overflow-hidden">
+                      <div
+                        className={`h-full rounded-full ${col.bar}`}
+                        style={{ width: `${res.percentage}%` }}
+                      />
+                    </div>
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug line-clamp-2">
+                      {res.description}
+                    </p>
+                  </div>
                 </div>
-                <h5 className="text-xs font-bold text-slate-900 dark:text-white leading-tight">
-                  {item.anchor}
-                </h5>
-                <p className="text-[11px] text-slate-500 leading-normal">{item.desc}</p>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       );
@@ -694,33 +721,51 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
       return (
         <div className="space-y-6 mt-6">
           <div className="border-b border-slate-200 dark:border-slate-800 pb-3">
-            <span className="text-[10px] font-black uppercase tracking-widest text-indigo-600 dark:text-indigo-400">
-              Detalhamento Completo do Relatório Original
+            <span className="text-[10px] font-black uppercase tracking-widest text-purple-600 dark:text-purple-400">
+              Detalhamento Dimensional Profundo
             </span>
             <h3 className="text-xl font-black text-slate-900 dark:text-white">
-              Análise das 8 Âncoras de Carreira de Edgar Schein
+              Análise dos 5 Grandes Domínios e 30 Facetas Científicas (IPIP-NEO)
             </h3>
           </div>
-          <div className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-4">
-            <h4 className="text-sm font-black text-slate-900 dark:text-white">
-              Ambiente Organizacional Ideal &amp; Fatores de Retenção
-            </h4>
-            <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-              Profissionais ancorados em Autonomia e Maestria Técnica necessitam de clareza nas metas, liberdade nos meios de execução e reconhecimento pelo rigor de suas entregas. A centralização excessiva de processos e a burocracia desnecessária atuam como fortes desmotivadores.
-            </p>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-3">
+              <h4 className="text-sm font-black text-slate-900 dark:text-white">
+                Fundamentos Teóricos do Modelo Big Five
+              </h4>
+              <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                O modelo IPIP-NEO mapeia as 5 dimensões universais invariantes da personalidade através de centenas de estudos transculturais. Diferente de tipologias puras, o Big Five opera em espectros contínuos, medindo traços primários com alto rigor estatístico e replicabilidade psicométrica.
+              </p>
+              <div className="p-3 rounded-xl bg-purple-50 dark:bg-purple-950/60 border border-purple-200 dark:border-purple-800 text-[11px] text-purple-900 dark:text-purple-200">
+                <strong>Dimensões Integradas:</strong> Abertura à Mudança, Disciplina de Execução, Conectividade Social, Cooperação Altruísta e Regulação do Estresse.
+              </div>
+            </div>
+
+            <div className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-3">
+              <h4 className="text-sm font-black text-slate-900 dark:text-white">
+                Aplicação Estratégica & Liderança
+              </h4>
+              <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                No contexto organizacional, pontuações elevadas em Conscienciosidade predizem consistência e excelência em entregas; alta Abertura favorece inovação e pensamento lateral; Extroversão impulsiona liderança e engajamento; e baixa pontuação em Neuroticismo garante serenidade e estabilidade em cenários de alta pressão e incerteza.
+              </p>
+              <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-[11px] text-slate-600 dark:text-slate-300">
+                <strong>Status da Avaliação:</strong> Mapeada com sucesso através dos 120 itens psicométricos calibrados da versão IPIP-NEO-120.
+              </div>
+            </div>
           </div>
         </div>
       );
     },
     pageCount: 2,
     renderPages: (record, user, startPage) => {
-      const self = ASSESSMENT_TESTS_REGISTRY.find((t) => t.id === 'ancoras');
+      const self = ASSESSMENT_TESTS_REGISTRY.find((t) => t.id === 'bigfive');
       return (
         <>
           <A4PageWrapper
             pageNumber={startPage}
             areaName="DIMENSÃO ORIGEM"
-            testName="ÂNCORAS DE CARREIRA"
+            testName="BIG FIVE · MODELO DOS 5 GRANDES FATORES"
             participantName={user.name || record.participantName}
           >
             <div className="space-y-4">
@@ -730,7 +775,7 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
           <A4PageWrapper
             pageNumber={startPage + 1}
             areaName="DIMENSÃO ORIGEM"
-            testName="ÂNCORAS DE CARREIRA · DETALHAMENTO"
+            testName="BIG FIVE · DETALHAMENTO & FACETAS"
             participantName={user.name || record.participantName}
           >
             <div className="space-y-4">

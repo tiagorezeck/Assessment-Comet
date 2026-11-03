@@ -13,6 +13,13 @@ import TemperamentResultComponent from './modules/temperamentos/original/Tempera
 import { ScarfResultComponent } from './modules/scarf';
 import { TKIModule } from './modules/tki';
 import { SEIModule } from './modules/sei';
+import { BigFiveModule } from './modules/bigfive';
+import { YSQModule } from './modules/ysq';
+import { ApegoModule } from './modules/apego';
+import { TriadeModule } from './modules/triade';
+import { MentalidadeModule } from './modules/mentalidade';
+import { MindsetTopModule } from './modules/mindset_top';
+import { SabotadoresModule } from './modules/sabotadores';
 import {
   STRENGTHS_ASSESSMENT_BLOCKS,
   computeStrengthsResult,
@@ -149,6 +156,13 @@ export default function App() {
   const [activeScarfRecord, setActiveScarfRecord] = useState<CompletedTestRecord | null>(null);
   const [activeTKIRecord, setActiveTKIRecord] = useState<CompletedTestRecord | null>(null);
   const [activeSEIRecord, setActiveSEIRecord] = useState<CompletedTestRecord | null>(null);
+  const [activeBigFiveRecord, setActiveBigFiveRecord] = useState<CompletedTestRecord | null>(null);
+  const [activeYSQRecord, setActiveYSQRecord] = useState<CompletedTestRecord | null>(null);
+  const [activeApegoRecord, setActiveApegoRecord] = useState<CompletedTestRecord | null>(null);
+  const [activeTriadeRecord, setActiveTriadeRecord] = useState<CompletedTestRecord | null>(null);
+  const [activeMentalidadeRecord, setActiveMentalidadeRecord] = useState<CompletedTestRecord | null>(null);
+  const [activeMindsetTopRecord, setActiveMindsetTopRecord] = useState<CompletedTestRecord | null>(null);
+  const [activeSabotadoresRecord, setActiveSabotadoresRecord] = useState<CompletedTestRecord | null>(null);
 
   // Detect URL parameter on load
   useEffect(() => {
@@ -401,6 +415,34 @@ export default function App() {
       setActiveSEIRecord(record);
       return;
     }
+    if (record.testType === 'bigfive' || record.id.includes('bigfive')) {
+      setActiveBigFiveRecord(record);
+      return;
+    }
+    if (record.testType === 'ysq' || record.id.includes('ysq')) {
+      setActiveYSQRecord(record);
+      return;
+    }
+    if (record.testType === 'apego' || record.id.includes('apego')) {
+      setActiveApegoRecord(record);
+      return;
+    }
+    if (record.testType === 'triade' || record.id.includes('triade')) {
+      setActiveTriadeRecord(record);
+      return;
+    }
+    if (record.testType === 'mapamental' || record.id.includes('mapamental')) {
+      setActiveMentalidadeRecord(record);
+      return;
+    }
+    if (record.testType === 'mindset_top' || record.testType === 'mindset' || record.id.includes('mindsettop')) {
+      setActiveMindsetTopRecord(record);
+      return;
+    }
+    if (record.testType === 'sabotadores' || record.id.includes('sabotadores')) {
+      setActiveSabotadoresRecord(record);
+      return;
+    }
     setActiveReportScores(record.scores);
     setActiveReportBreakdown(record.breakdown);
     setActiveReportName(record.participantName);
@@ -475,6 +517,97 @@ export default function App() {
           initialViewMode="result"
           initialResult={activeSEIRecord.seiResult || null}
           onClose={() => setActiveSEIRecord(null)}
+        />
+      </div>
+    );
+  }
+
+  if (activeBigFiveRecord) {
+    return (
+      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 transition-colors">
+        <BigFiveModule
+          currentUser={currentUser || DEMO_USERS.pessoal}
+          initialViewMode="results"
+          initialResult={activeBigFiveRecord.bigfiveResult || null}
+          onClose={() => setActiveBigFiveRecord(null)}
+        />
+      </div>
+    );
+  }
+
+  if (activeYSQRecord) {
+    return (
+      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 transition-colors">
+        <YSQModule
+          currentUser={currentUser || DEMO_USERS.pessoal}
+          initialViewMode="report"
+          initialResult={activeYSQRecord.ysqResult || null}
+          onClose={() => setActiveYSQRecord(null)}
+        />
+      </div>
+    );
+  }
+
+  if (activeApegoRecord) {
+    return (
+      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 transition-colors">
+        <ApegoModule
+          currentUser={currentUser || DEMO_USERS.pessoal}
+          initialViewMode="report"
+          initialResult={activeApegoRecord.apegoResult || null}
+          onClose={() => setActiveApegoRecord(null)}
+        />
+      </div>
+    );
+  }
+
+  if (activeTriadeRecord) {
+    return (
+      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 transition-colors">
+        <TriadeModule
+          currentUser={currentUser || DEMO_USERS.pessoal}
+          initialViewMode="report"
+          initialResult={activeTriadeRecord.triadeResult || null}
+          onClose={() => setActiveTriadeRecord(null)}
+        />
+      </div>
+    );
+  }
+
+  if (activeMentalidadeRecord) {
+    return (
+      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 transition-colors">
+        <MentalidadeModule
+          currentUser={currentUser || DEMO_USERS.pessoal}
+          initialViewMode="report"
+          initialResult={activeMentalidadeRecord.mapaMentalResult || null}
+          onClose={() => setActiveMentalidadeRecord(null)}
+        />
+      </div>
+    );
+  }
+
+  if (activeMindsetTopRecord) {
+    return (
+      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 transition-colors">
+        <MindsetTopModule
+          currentUser={currentUser || DEMO_USERS.pessoal}
+          initialViewMode="report"
+          initialResult={activeMindsetTopRecord.mindsetTopResult || null}
+          onClose={() => setActiveMindsetTopRecord(null)}
+        />
+      </div>
+    );
+  }
+
+  if (activeSabotadoresRecord) {
+    return (
+      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 transition-colors">
+        <SabotadoresModule
+          currentUser={currentUser || DEMO_USERS.pessoal}
+          initialViewMode="results"
+          initialResult={activeSabotadoresRecord.sabotadoresResult || null}
+          onClose={() => setActiveSabotadoresRecord(null)}
         />
       </div>
     );

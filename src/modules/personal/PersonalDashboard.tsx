@@ -41,6 +41,13 @@ import TemperamentModule from '../temperamentos/original/TemperamentModule';
 import { ScarfModule, ScarfResultComponent } from '../scarf';
 import { TKIModule } from '../tki';
 import { SEIModule } from '../sei';
+import { BigFiveModule } from '../bigfive';
+import { YSQModule } from '../ysq';
+import { ApegoModule } from '../apego';
+import { TriadeModule } from '../triade';
+import { MentalidadeModule } from '../mentalidade';
+import { MindsetTopModule } from '../mindset_top';
+import { SabotadoresModule } from '../sabotadores';
 
 interface PersonalDashboardProps {
   currentUser: AuthUser;
@@ -92,6 +99,20 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
   const [showTKIRunner, setShowTKIRunner] = useState(false);
   const [viewingSEIRecord, setViewingSEIRecord] = useState<CompletedTestRecord | null>(null);
   const [showSEIRunner, setShowSEIRunner] = useState(false);
+  const [viewingBigFiveRecord, setViewingBigFiveRecord] = useState<CompletedTestRecord | null>(null);
+  const [showBigFiveRunner, setShowBigFiveRunner] = useState(false);
+  const [viewingYSQRecord, setViewingYSQRecord] = useState<CompletedTestRecord | null>(null);
+  const [showYSQRunner, setShowYSQRunner] = useState(false);
+  const [viewingApegoRecord, setViewingApegoRecord] = useState<CompletedTestRecord | null>(null);
+  const [showApegoRunner, setShowApegoRunner] = useState(false);
+  const [viewingTriadeRecord, setViewingTriadeRecord] = useState<CompletedTestRecord | null>(null);
+  const [showTriadeRunner, setShowTriadeRunner] = useState(false);
+  const [viewingMentalidadeRecord, setViewingMentalidadeRecord] = useState<CompletedTestRecord | null>(null);
+  const [showMentalidadeRunner, setShowMentalidadeRunner] = useState(false);
+  const [viewingMindsetTopRecord, setViewingMindsetTopRecord] = useState<CompletedTestRecord | null>(null);
+  const [showMindsetTopRunner, setShowMindsetTopRunner] = useState(false);
+  const [viewingSabotadoresRecord, setViewingSabotadoresRecord] = useState<CompletedTestRecord | null>(null);
+  const [showSabotadoresRunner, setShowSabotadoresRunner] = useState(false);
 
   if (!currentUser) return null;
 
@@ -133,40 +154,40 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
         'Fundamentado na teoria de William Moulton Marston com metodologia proprietária COMET de 12 traços integrados e matriz cromática de alta dispersão.',
     },
     {
-      id: 'ancoras',
+      id: 'bigfive',
       trackId: 'origem',
       trackName: 'Origem',
       phaseNumber: 'Fase 02',
       stepIndex: 2,
-      trackDesc: 'Valores mestres, motivações centrais e âncoras de trajetória.',
-      badgeLabel: 'Âncoras Centrais',
-      icon: <GitBranch className="w-4 h-4" />,
-      accentColor: '#6366F1',
-      accentBg: 'bg-indigo-500/10 text-indigo-500 border-indigo-500/30',
-      accentGlow: 'rgba(99, 102, 241, 0.35)',
-      testName: 'Âncoras de Carreira e Origem',
-      estimatedMinutes: 10,
-      testDesc: 'Identifica o que você não abre mão em sua carreira e projetos de vida.',
+      trackDesc: 'Estrutura profunda da personalidade, estabilidade emocional e padrões fundamentais.',
+      badgeLabel: 'Big Five IPIP-NEO',
+      icon: <Brain className="w-4 h-4" />,
+      accentColor: '#8B5CF6',
+      accentBg: 'bg-purple-500/10 text-purple-500 border-purple-500/30',
+      accentGlow: 'rgba(139, 92, 246, 0.35)',
+      testName: 'Big Five — Modelo dos Cinco Grandes Fatores (IPIP-NEO-120)',
+      estimatedMinutes: 15,
+      testDesc: 'Avalia Abertura, Conscienciosidade, Extroversão, Amabilidade e Neuroticismo com 30 facetas científicas.',
       methodologyInfo:
-        'Baseado no consagrado modelo de Edgar Schein (MIT), avaliando as 8 âncoras mestras de estabilidade, autonomia, competência técnica e liderança.',
+        'Fundamentado no International Personality Item Pool (IPIP-NEO-120) e no modelo dos Cinco Grandes Fatores (Big Five), padrão-ouro da psicometria científica mundial.',
     },
     {
-      id: 'mindset',
+      id: 'mapamental',
       trackId: 'mentalidade',
       trackName: 'Mentalidade',
       phaseNumber: 'Fase 03',
       stepIndex: 3,
-      trackDesc: 'Modelos mentais, adaptabilidade à mudança e raciocínio analítico.',
-      badgeLabel: 'Mindset & Forças',
+      trackDesc: 'Mapeamento cognitivo dos 4 quadrantes cerebrais e estilos de raciocínio.',
+      badgeLabel: 'Perfil Mental',
       icon: <Brain className="w-4 h-4" />,
       accentColor: '#06B6D4',
       accentBg: 'bg-cyan-500/10 text-cyan-500 border-cyan-500/30',
       accentGlow: 'rgba(6, 182, 212, 0.35)',
-      testName: 'Matriz de Mindset e Forças Cognitivas',
-      estimatedMinutes: 12,
-      testDesc: 'Investiga sua orientação a crescimento, flexibilidade e soluções pragmáticas.',
+      testName: 'Mapa do Perfil Mental & Dominância Cerebral',
+      estimatedMinutes: 10,
+      testDesc: 'Diagnostica a dominância entre Tarefa (T), Liberdade (L), Estrutura (E) e Relacionamento (R).',
       methodologyInfo:
-        'Diagnostica as predisposições de aprendizado contínuo, pensamento conceitual e resposta cognitiva em ambientes de incerteza.',
+        'Fundamentado nas teorias de dominância cerebral e quadrantes cognitivos de pensamento (Herrmann/Benziger).',
     },
     {
       id: 'qe',
@@ -219,16 +240,24 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
   const handleStartPhase = (track: TrackPhase) => {
     if (track.id === 'disc') {
       onStartDiscTest();
+    } else if (track.id === 'bigfive') {
+      setShowBigFiveRunner(true);
+    } else if (track.id === 'mapamental' || track.id === 'mentalidade') {
+      setShowMentalidadeRunner(true);
     } else {
       setActiveInstrumentId(track.id);
     }
   };
 
   const handleOpenPhaseResult = (track: TrackPhase) => {
-    const record = testsByType[track.id];
+    const record = testsByType[track.id] || testsByType['mapamental'] || testsByType['mentalidade'];
     if (record) {
       if (track.id === 'temperamento') {
         setViewingTemperamentoRecord(record);
+      } else if (track.id === 'bigfive') {
+        setViewingBigFiveRecord(record);
+      } else if (track.id === 'mapamental' || track.id === 'mentalidade') {
+        setViewingMentalidadeRecord(record);
       } else {
         onViewReport(record);
       }
@@ -270,11 +299,11 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
       icon: <Users className="w-4 h-4 text-[#F26522]" />,
     },
     {
-      id: 'anchors_master',
+      id: 'bigfive_master',
       title: 'Origem Revelada',
-      desc: 'Identificou suas âncoras e motivadores de carreira.',
-      unlocked: !!testsByType['ancoras'],
-      icon: <GitBranch className="w-4 h-4 text-indigo-500" />,
+      desc: 'Mapeou os Cinco Grandes Fatores da personalidade Big Five.',
+      unlocked: !!testsByType['bigfive'],
+      icon: <Brain className="w-4 h-4 text-purple-500" />,
     },
     {
       id: 'mindset_master',
@@ -1138,6 +1167,81 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
         </div>
       )}
 
+      {/* ── MODAL TESTE BIG FIVE (ÁREA ORIGEM) ── */}
+      {showBigFiveRunner && (
+        <BigFiveModule
+          currentUser={currentUser}
+          initialViewMode="test"
+          onClose={() => setShowBigFiveRunner(false)}
+          onCompleted={() => {
+            setShowBigFiveRunner(false);
+            setTests(getStoredTests());
+          }}
+        />
+      )}
+
+      {/* ── MODAL VISUALIZAÇÃO DO RELATÓRIO BIG FIVE (ÁREA ORIGEM) ── */}
+      {viewingBigFiveRecord && (
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-50 dark:bg-slate-950 transition-colors">
+          <BigFiveModule
+            currentUser={currentUser}
+            initialViewMode="results"
+            initialResult={viewingBigFiveRecord.bigfiveResult || null}
+            onClose={() => setViewingBigFiveRecord(null)}
+          />
+        </div>
+      )}
+
+      {/* ── MODAL TESTE YSQ-S3 (ÁREA ORIGEM) ── */}
+      {showYSQRunner && (
+        <YSQModule
+          currentUser={currentUser}
+          initialViewMode="welcome"
+          onClose={() => setShowYSQRunner(false)}
+          onCompleted={() => {
+            setShowYSQRunner(false);
+            setTests(getStoredTests());
+          }}
+        />
+      )}
+
+      {/* ── MODAL VISUALIZAÇÃO DO RELATÓRIO YSQ-S3 (ÁREA ORIGEM) ── */}
+      {viewingYSQRecord && (
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-50 dark:bg-slate-950 transition-colors">
+          <YSQModule
+            currentUser={currentUser}
+            initialViewMode="report"
+            initialResult={viewingYSQRecord.ysqResult || null}
+            onClose={() => setViewingYSQRecord(null)}
+          />
+        </div>
+      )}
+
+      {/* ── MODAL TESTE APEGO (ÁREA ORIGEM) ── */}
+      {showApegoRunner && (
+        <ApegoModule
+          currentUser={currentUser}
+          initialViewMode="test"
+          onClose={() => setShowApegoRunner(false)}
+          onCompleted={() => {
+            setShowApegoRunner(false);
+            setTests(getStoredTests());
+          }}
+        />
+      )}
+
+      {/* ── MODAL VISUALIZAÇÃO DO RELATÓRIO APEGO (ÁREA ORIGEM) ── */}
+      {viewingApegoRecord && (
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-50 dark:bg-slate-950 transition-colors">
+          <ApegoModule
+            currentUser={currentUser}
+            initialViewMode="report"
+            initialResult={viewingApegoRecord.apegoResult || null}
+            onClose={() => setViewingApegoRecord(null)}
+          />
+        </div>
+      )}
+
       {/* ── MODAL DETALHE DA FASE / CENTRAL DOS DESAFIOS ── */}
       {selectedPhaseForModal && (
         <PhaseDetailModal
@@ -1161,6 +1265,27 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
             } else if (rec.testType === 'sei' || rec.id.includes('sei')) {
               setSelectedPhaseForModal(null);
               setViewingSEIRecord(rec);
+            } else if (rec.testType === 'bigfive' || rec.id.includes('bigfive')) {
+              setSelectedPhaseForModal(null);
+              setViewingBigFiveRecord(rec);
+            } else if (rec.testType === 'ysq' || rec.id.includes('ysq')) {
+              setSelectedPhaseForModal(null);
+              setViewingYSQRecord(rec);
+            } else if (rec.testType === 'apego' || rec.id.includes('apego')) {
+              setSelectedPhaseForModal(null);
+              setViewingApegoRecord(rec);
+            } else if (rec.testType === 'triade' || rec.id.includes('triade')) {
+              setSelectedPhaseForModal(null);
+              setViewingTriadeRecord(rec);
+            } else if (rec.testType === 'mapamental' || rec.testType === 'mentalidade' || rec.id.includes('mapamental')) {
+              setSelectedPhaseForModal(null);
+              setViewingMentalidadeRecord(rec);
+            } else if (rec.testType === 'mindset_top' || rec.testType === 'mindset' || rec.id.includes('mindsettop')) {
+              setSelectedPhaseForModal(null);
+              setViewingMindsetTopRecord(rec);
+            } else if (rec.testType === 'sabotadores' || rec.id.includes('sabotadores')) {
+              setSelectedPhaseForModal(null);
+              setViewingSabotadoresRecord(rec);
             } else {
               onViewReport(rec);
             }
@@ -1178,7 +1303,135 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
             setSelectedPhaseForModal(null);
             setShowSEIRunner(true);
           }}
+          onStartBigFiveTest={() => {
+            setSelectedPhaseForModal(null);
+            setShowBigFiveRunner(true);
+          }}
+          onStartYSQTest={() => {
+            setSelectedPhaseForModal(null);
+            setShowYSQRunner(true);
+          }}
+          onStartApegoTest={() => {
+            setSelectedPhaseForModal(null);
+            setShowApegoRunner(true);
+          }}
+          onStartTriadeTest={() => {
+            setSelectedPhaseForModal(null);
+            setShowTriadeRunner(true);
+          }}
+          onStartMentalidadeTest={() => {
+            setSelectedPhaseForModal(null);
+            setShowMentalidadeRunner(true);
+          }}
+          onStartMindsetTopTest={() => {
+            setSelectedPhaseForModal(null);
+            setShowMindsetTopRunner(true);
+          }}
+          onStartSabotadoresTest={() => {
+            setSelectedPhaseForModal(null);
+            setShowSabotadoresRunner(true);
+          }}
         />
+      )}
+
+      {/* ── MODAL TESTE TRÍADE OBSCURA SD3 (ÁREA ORIGEM) ── */}
+      {showTriadeRunner && (
+        <TriadeModule
+          currentUser={currentUser}
+          initialViewMode="form"
+          onClose={() => setShowTriadeRunner(false)}
+          onCompleted={() => {
+            setShowTriadeRunner(false);
+            setTests(getStoredTests());
+          }}
+        />
+      )}
+
+      {/* ── MODAL VISUALIZAÇÃO DO RELATÓRIO TRÍADE OBSCURA SD3 (ÁREA ORIGEM) ── */}
+      {viewingTriadeRecord && (
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-50 dark:bg-slate-950 transition-colors">
+          <TriadeModule
+            currentUser={currentUser}
+            initialViewMode="report"
+            initialResult={viewingTriadeRecord.triadeResult || null}
+            onClose={() => setViewingTriadeRecord(null)}
+          />
+        </div>
+      )}
+
+      {/* ── MODAL TESTE MAPA DO PERFIL MENTAL (ÁREA MENTALIDADE) ── */}
+      {showMentalidadeRunner && (
+        <MentalidadeModule
+          currentUser={currentUser}
+          initialViewMode="intro"
+          onClose={() => setShowMentalidadeRunner(false)}
+          onCompleted={() => {
+            setShowMentalidadeRunner(false);
+            setTests(getStoredTests());
+          }}
+        />
+      )}
+
+      {/* ── MODAL VISUALIZAÇÃO DO RELATÓRIO PERFIL MENTAL (ÁREA MENTALIDADE) ── */}
+      {viewingMentalidadeRecord && (
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-50 dark:bg-slate-950 transition-colors">
+          <MentalidadeModule
+            currentUser={currentUser}
+            initialViewMode="report"
+            initialResult={viewingMentalidadeRecord.mapaMentalResult || null}
+            onClose={() => setViewingMentalidadeRecord(null)}
+          />
+        </div>
+      )}
+
+      {/* ── MODAL TESTE MINDSET DE CRESCIMENTO DWECK & COMET (ÁREA MENTALIDADE) ── */}
+      {showMindsetTopRunner && (
+        <MindsetTopModule
+          currentUser={currentUser}
+          initialViewMode="landing"
+          onClose={() => setShowMindsetTopRunner(false)}
+          onCompleted={() => {
+            setShowMindsetTopRunner(false);
+            setTests(getStoredTests());
+          }}
+        />
+      )}
+
+      {/* ── MODAL VISUALIZAÇÃO DO RELATÓRIO MINDSET TOP (ÁREA MENTALIDADE) ── */}
+      {viewingMindsetTopRecord && (
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-50 dark:bg-slate-950 transition-colors">
+          <MindsetTopModule
+            currentUser={currentUser}
+            initialViewMode="report"
+            initialResult={viewingMindsetTopRecord.mindsetTopResult || null}
+            onClose={() => setViewingMindsetTopRecord(null)}
+          />
+        </div>
+      )}
+
+      {/* ── MODAL TESTE SABOTADORES DA MENTE (ÁREA MENTALIDADE) ── */}
+      {showSabotadoresRunner && (
+        <SabotadoresModule
+          currentUser={currentUser}
+          initialViewMode="welcome"
+          onClose={() => setShowSabotadoresRunner(false)}
+          onCompleted={() => {
+            setShowSabotadoresRunner(false);
+            setTests(getStoredTests());
+          }}
+        />
+      )}
+
+      {/* ── MODAL VISUALIZAÇÃO DO RELATÓRIO SABOTADORES (ÁREA MENTALIDADE) ── */}
+      {viewingSabotadoresRecord && (
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-50 dark:bg-slate-950 transition-colors">
+          <SabotadoresModule
+            currentUser={currentUser}
+            initialViewMode="results"
+            initialResult={viewingSabotadoresRecord.sabotadoresResult || null}
+            onClose={() => setViewingSabotadoresRecord(null)}
+          />
+        </div>
       )}
     </div>
   );
