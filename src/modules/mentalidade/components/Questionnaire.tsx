@@ -85,14 +85,10 @@ export const Questionnaire: React.FC<QuestionnaireProps> = ({
             <User className="w-5 h-5 text-orange-500" />
           </div>
           <div>
-            <div className="text-xs text-slate-500 dark:text-slate-400 font-medium">Participante</div>
-            <input
-              type="text"
-              value={participant.name}
-              onChange={(e) => onUpdateParticipant({ ...participant, name: e.target.value })}
-              placeholder="Digite seu nome completo"
-              className="bg-transparent text-sm font-semibold text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-orange-500 border-b border-transparent hover:border-slate-300 dark:hover:border-slate-700 transition-colors"
-            />
+            <div className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Participante</div>
+            <div className="text-sm font-semibold text-slate-900 dark:text-white">
+              {participant.name || 'Participante'}
+            </div>
           </div>
         </div>
 

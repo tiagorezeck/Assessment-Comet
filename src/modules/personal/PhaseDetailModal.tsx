@@ -44,6 +44,14 @@ interface PhaseDetailModalProps {
   onStartMentalidadeTest?: () => void;
   onStartMindsetTopTest?: () => void;
   onStartSabotadoresTest?: () => void;
+  onStartAncorasTest?: () => void;
+  onStartIETest?: () => void;
+  onStartDERSTest?: () => void;
+  onStartPEAPTest?: () => void;
+  onStartPERMATest?: () => void;
+  onStartTCITest?: () => void;
+  onStartKTSTest?: () => void;
+  onStartReacaoTest?: () => void;
 }
 
 export const PhaseDetailModal: React.FC<PhaseDetailModalProps> = ({
@@ -66,6 +74,14 @@ export const PhaseDetailModal: React.FC<PhaseDetailModalProps> = ({
   onStartMentalidadeTest,
   onStartMindsetTopTest,
   onStartSabotadoresTest,
+  onStartAncorasTest,
+  onStartIETest,
+  onStartDERSTest,
+  onStartPEAPTest,
+  onStartPERMATest,
+  onStartTCITest,
+  onStartKTSTest,
+  onStartReacaoTest,
 }) => {
   // Resolve a dimensão selecionada inicialmente
   const [selectedTrackId, setSelectedTrackId] = useState<string>(() => {
@@ -227,6 +243,62 @@ export const PhaseDetailModal: React.FC<PhaseDetailModalProps> = ({
         onStartSabotadoresTest();
       } else {
         const track = tracks.find((t) => t.id === 'sabotadores' || t.id === 'mentalidade') || selectedTrack;
+        onStartPhase(track);
+      }
+    } else if (testId === 'ancoras') {
+      if (onStartAncorasTest) {
+        onStartAncorasTest();
+      } else {
+        const track = tracks.find((t) => t.id === 'ancoras' || t.id === 'mentalidade') || selectedTrack;
+        onStartPhase(track);
+      }
+    } else if (testId === 'ie') {
+      if (onStartIETest) {
+        onStartIETest();
+      } else {
+        const track = tracks.find((t) => t.id === 'ie' || t.trackId === 'emocional') || selectedTrack;
+        onStartPhase(track);
+      }
+    } else if (testId === 'ders') {
+      if (onStartDERSTest) {
+        onStartDERSTest();
+      } else {
+        const track = tracks.find((t) => t.id === 'ie' || t.trackId === 'emocional') || selectedTrack;
+        onStartPhase(track);
+      }
+    } else if (testId === 'peap') {
+      if (onStartPEAPTest) {
+        onStartPEAPTest();
+      } else {
+        const track = tracks.find((t) => t.id === 'ie' || t.trackId === 'emocional') || selectedTrack;
+        onStartPhase(track);
+      }
+    } else if (testId === 'perma') {
+      if (onStartPERMATest) {
+        onStartPERMATest();
+      } else {
+        const track = tracks.find((t) => t.id === 'ie' || t.trackId === 'emocional') || selectedTrack;
+        onStartPhase(track);
+      }
+    } else if (testId === 'tci') {
+      if (onStartTCITest) {
+        onStartTCITest();
+      } else {
+        const track = tracks.find((t) => t.id === 'temperamento' || t.trackId === 'temperamento') || selectedTrack;
+        onStartPhase(track);
+      }
+    } else if (testId === 'kts') {
+      if (onStartKTSTest) {
+        onStartKTSTest();
+      } else {
+        const track = tracks.find((t) => t.id === 'temperamento' || t.trackId === 'temperamento') || selectedTrack;
+        onStartPhase(track);
+      }
+    } else if (testId === 'reacao') {
+      if (onStartReacaoTest) {
+        onStartReacaoTest();
+      } else {
+        const track = tracks.find((t) => t.id === 'temperamento' || t.trackId === 'temperamento') || selectedTrack;
         onStartPhase(track);
       }
     } else {
@@ -523,13 +595,13 @@ export const PhaseDetailModal: React.FC<PhaseDetailModalProps> = ({
 
                             <button
                               onClick={() => {
-                                onClose();
-                                onStartPhase(track);
+                                setSelectedTrackId(track.id);
+                                setActiveTab('map');
                               }}
                               style={{ backgroundColor: meta.color }}
                               className="px-3 py-1.5 rounded-xl font-black text-white text-xs flex items-center gap-1.5 shadow-xs hover:opacity-95 active:scale-95 cursor-pointer transition-all"
                             >
-                              <span>Iniciar Nível</span>
+                              <span>Abrir Testes</span>
                               <ArrowRight className="w-3 h-3" />
                             </button>
                           </>

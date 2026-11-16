@@ -606,6 +606,590 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
     },
   },
 
+  // ── 2B. TEMPERAMENTO: TCI — TEMPERAMENTO & CARÁTER (CLONINGER) ──
+  {
+    id: 'tci',
+    name: 'TCI — Temperamento & Caráter (Cloninger)',
+    shortName: 'TCI',
+    areaId: 'temperamento',
+    areaName: 'Temperamento',
+    order: 2.5,
+    badgeColor: '#059669',
+    estimatedMinutes: 10,
+    description:
+      'Inventário psicobiológico de Robert Cloninger com 28 questões avaliando 4 dimensões de Temperamento (NS, HA, RD, P) e 3 dimensões de Caráter (SD, C, ST).',
+    status: 'active',
+    checkStatus: (allTests, user) => {
+      const userTests = allTests.filter(
+        (t) =>
+          (t.testType === 'tci' || t.id.includes('rec_tci_')) &&
+          (t.participantId === user.id ||
+            (user.email && t.participantEmail === user.email) ||
+            t.participantName === user.name)
+      );
+
+      if (userTests.length === 0) {
+        return { status: 'not_started' };
+      }
+
+      const sorted = [...userTests].sort(
+        (a, b) => new Date(b.completedAt).getTime() - new Date(a.completedAt).getTime()
+      );
+      return { status: 'completed', record: sorted[0] };
+    },
+    renderSummary: (record) => {
+      const tRes = record.tciResult;
+      const sc = tRes?.scores || {
+        NS: record.scores?.I ?? 50,
+        HA: 50,
+        RD: 50,
+        P: record.scores?.C ?? 50,
+        SD: record.scores?.D ?? 50,
+        C: record.scores?.S ?? 50,
+        ST: 50,
+      };
+      const dims = [
+        { key: 'NS', label: 'Busca Novidade', val: sc.NS, group: 'Temperamento' },
+        { key: 'HA', label: 'Evitação Danos', val: sc.HA, group: 'Temperamento' },
+        { key: 'RD', label: 'Dep. Recompensa', val: sc.RD, group: 'Temperamento' },
+        { key: 'P', label: 'Persistência', val: sc.P, group: 'Temperamento' },
+        { key: 'SD', label: 'Autodireção', val: sc.SD, group: 'Caráter' },
+        { key: 'C', label: 'Cooperatividade', val: sc.C, group: 'Caráter' },
+        { key: 'ST', label: 'Autotranscendência', val: sc.ST, group: 'Caráter' },
+      ];
+
+      return (
+        <div className="space-y-5">
+          <div className="p-6 rounded-2xl bg-gradient-to-r from-slate-900 via-emerald-950 to-slate-900 text-white border border-slate-800 shadow-sm flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+            <div>
+              <div className="text-[10px] font-black uppercase tracking-widest text-emerald-400">
+                Modelo Psicobiológico de Cloninger · TCI-28
+              </div>
+              <h3 className="text-xl sm:text-2xl font-black mt-1">
+                {tRes?.archetype || record.blendKey || 'Arquétipo TCI Mapeado'}
+              </h3>
+              <p className="text-xs text-slate-300 mt-1 max-w-xl leading-relaxed">
+                Síntese das 4 dimensões neurobiológicas inatas do Temperamento (NS, HA, RD, P) e dos 3 pilares adaptativos do Caráter (SD, C, ST).
+              </p>
+            </div>
+            <div className="bg-white/10 backdrop-blur-md px-4 py-3 rounded-xl border border-white/15 text-center shrink-0">
+              <span className="text-[10px] font-black uppercase tracking-widest text-emerald-300 block">
+                Autodireção
+              </span>
+              <span className="text-xl font-black text-emerald-300">
+                {Math.round(sc.SD)}%
+              </span>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5">
+            {dims.map((d) => (
+              <div
+                key={d.key}
+                className="bg-white dark:bg-slate-900 p-3 rounded-xl border border-slate-200 dark:border-slate-800 text-center"
+              >
+                <div className="text-[9px] font-black uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+                  {d.group}
+                </div>
+                <div className="text-xs font-black text-slate-900 dark:text-white mt-0.5">
+                  {d.key}
+                </div>
+                <div className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
+                  {d.label}
+                </div>
+                <div className="text-sm font-mono font-bold text-slate-900 dark:text-white mt-1">
+                  {Math.round(d.val)}%
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    },
+    renderDetails: (record) => {
+      const tRes = record.tciResult;
+      const sc = tRes?.scores;
+      const analysis = tRes?.analysis;
+
+      return (
+        <div className="space-y-6 mt-6">
+          <div className="border-b border-slate-200 dark:border-slate-800 pb-3">
+            <span className="text-[10px] font-black uppercase tracking-widest text-emerald-600 dark:text-emerald-400">
+              Análise Psicobiológica Completa TCI
+            </span>
+            <h3 className="text-xl font-black text-slate-900 dark:text-white">
+              Temperamento Inato vs. Caráter Adaptativo
+            </h3>
+          </div>
+
+          {sc && (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-2.5">
+                <div className="text-xs font-black uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+                  4 Dimensões de Temperamento
+                </div>
+                <div className="space-y-1.5 text-xs">
+                  <div className="flex justify-between"><span>NS · Busca por Novidade</span><strong>{Math.round(sc.NS)}%</strong></div>
+                  <div className="flex justify-between"><span>HA · Evitação de Danos</span><strong>{Math.round(sc.HA)}%</strong></div>
+                  <div className="flex justify-between"><span>RD · Dependência de Recompensa</span><strong>{Math.round(sc.RD)}%</strong></div>
+                  <div className="flex justify-between"><span>P · Persistência</span><strong>{Math.round(sc.P)}%</strong></div>
+                </div>
+              </div>
+
+              <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-2.5">
+                <div className="text-xs font-black uppercase tracking-wider text-teal-600 dark:text-teal-400">
+                  3 Dimensões de Caráter
+                </div>
+                <div className="space-y-1.5 text-xs">
+                  <div className="flex justify-between"><span>SD · Autodirecionamento</span><strong>{Math.round(sc.SD)}%</strong></div>
+                  <div className="flex justify-between"><span>C · Cooperatividade</span><strong>{Math.round(sc.C)}%</strong></div>
+                  <div className="flex justify-between"><span>ST · Autotranscendência</span><strong>{Math.round(sc.ST)}%</strong></div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {analysis && (
+            <div className="space-y-4">
+              <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800">
+                <h4 className="text-xs font-black uppercase tracking-wider text-slate-500 mb-2">
+                  Síntese Psicobiológica
+                </h4>
+                <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+                  {analysis.perfilPsicologico}
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="bg-emerald-50/70 dark:bg-emerald-950/30 p-5 rounded-2xl border border-emerald-200 dark:border-emerald-800/60">
+                  <h4 className="text-xs font-black uppercase tracking-wider text-emerald-700 dark:text-emerald-400 mb-2">
+                    Pontos Fortes
+                  </h4>
+                  <ul className="space-y-1.5 text-xs text-slate-700 dark:text-slate-300 list-disc pl-4">
+                    {(analysis.pontosFortes || []).map((item: string, idx: number) => (
+                      <li key={idx}>{item}</li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="bg-amber-50/70 dark:bg-amber-950/30 p-5 rounded-2xl border border-amber-200 dark:border-amber-800/60">
+                  <h4 className="text-xs font-black uppercase tracking-wider text-amber-700 dark:text-amber-400 mb-2">
+                    Desafios de Crescimento
+                  </h4>
+                  <ul className="space-y-1.5 text-xs text-slate-700 dark:text-slate-300 list-disc pl-4">
+                    {(analysis.desafiosCrescimento || []).map((item: string, idx: number) => (
+                      <li key={idx}>{item}</li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    },
+    pageCount: 2,
+    renderPages: (record, user, startPage) => {
+      const self = ASSESSMENT_TESTS_REGISTRY.find((t) => t.id === 'tci');
+      return (
+        <>
+          <A4PageWrapper
+            pageNumber={startPage}
+            areaName="DIMENSÃO TEMPERAMENTO"
+            testName="TCI — TEMPERAMENTO & CARÁTER (CLONINGER)"
+            participantName={user.name || record.participantName}
+          >
+            <div className="space-y-4">{self?.renderSummary(record, user)}</div>
+          </A4PageWrapper>
+          <A4PageWrapper
+            pageNumber={startPage + 1}
+            areaName="DIMENSÃO TEMPERAMENTO"
+            testName="TCI · TEMPERAMENTO VS CARÁTER"
+            participantName={user.name || record.participantName}
+          >
+            <div className="space-y-4">{self?.renderDetails(record, user)}</div>
+          </A4PageWrapper>
+        </>
+      );
+    },
+  },
+
+  // ── 2C. TEMPERAMENTO: KTS-II — TEMPERAMENTOS DE KEIRSEY ──
+  {
+    id: 'kts',
+    name: 'KTS-II — Temperamentos de Keirsey',
+    shortName: 'Keirsey KTS-II',
+    areaId: 'temperamento',
+    areaName: 'Temperamento',
+    order: 2.8,
+    badgeColor: '#0D9488',
+    estimatedMinutes: 15,
+    description:
+      'Questionário oficial de David Keirsey (70 questões em 7 colunas) para mapeamento dos 4 Temperamentos (Artesão SP, Guardião SJ, Idealista NF, Racional NT) e os 16 Papéis de Caráter.',
+    status: 'active',
+    checkStatus: (allTests, user) => {
+      const userTests = allTests.filter(
+        (t) =>
+          (t.testType === 'kts' || t.id.includes('rec_kts_')) &&
+          (t.participantId === user.id ||
+            (user.email && t.participantEmail === user.email) ||
+            t.participantName === user.name)
+      );
+
+      if (userTests.length === 0) {
+        return { status: 'not_started' };
+      }
+
+      const sorted = [...userTests].sort(
+        (a, b) => new Date(b.completedAt).getTime() - new Date(a.completedAt).getTime()
+      );
+      return { status: 'completed', record: sorted[0] };
+    },
+    renderSummary: (record) => {
+      const kRes = record.ktsResult;
+      const sc = kRes?.scores;
+      const dims = sc
+        ? [
+            { label: 'Energia Social', pair: 'E / I', dom: sc.EI.dominant, pct: Math.max(sc.EI.percentA, sc.EI.percentB) },
+            { label: 'Coleta de Dados', pair: 'S / N', dom: sc.SN.dominant, pct: Math.max(sc.SN.percentA, sc.SN.percentB) },
+            { label: 'Tomada de Decisão', pair: 'T / F', dom: sc.TF.dominant, pct: Math.max(sc.TF.percentA, sc.TF.percentB) },
+            { label: 'Estilo de Vida', pair: 'J / P', dom: sc.JP.dominant, pct: Math.max(sc.JP.percentA, sc.JP.percentB) },
+          ]
+        : [];
+
+      return (
+        <div className="space-y-5">
+          <div className="p-6 rounded-2xl bg-gradient-to-r from-slate-900 via-teal-950 to-slate-900 text-white border border-slate-800 shadow-sm flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+            <div>
+              <div className="text-[10px] font-black uppercase tracking-widest text-teal-400">
+                Keirsey Temperament Sorter II · 70 Questões
+              </div>
+              <h3 className="text-xl sm:text-2xl font-black mt-1">
+                {kRes ? `${kRes.typeCode} — ${kRes.roleName}` : record.blendKey || 'KTS-II Mapeado'}
+              </h3>
+              <p className="text-xs text-slate-300 mt-1 max-w-xl leading-relaxed">
+                {kRes
+                  ? `Temperamento ${kRes.temperamentName} (${kRes.temperamentId}) · ${kRes.subtitle}`
+                  : 'Mapeamento dos 4 Temperamentos de David Keirsey e 16 Papéis de Caráter.'}
+              </p>
+            </div>
+            <div className="bg-white/10 backdrop-blur-md px-4 py-3 rounded-xl border border-white/15 text-center shrink-0">
+              <span className="text-[10px] font-black uppercase tracking-widest text-teal-300 block">
+                Temperamento
+              </span>
+              <span className="text-xl font-black text-teal-300">
+                {kRes?.temperamentName || 'Keirsey'}
+              </span>
+            </div>
+          </div>
+
+          {dims.length > 0 && (
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              {dims.map((d) => (
+                <div
+                  key={d.pair}
+                  className="bg-white dark:bg-slate-900 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 text-center"
+                >
+                  <div className="text-[9px] font-black uppercase tracking-wider text-teal-600 dark:text-teal-400">
+                    {d.pair}
+                  </div>
+                  <div className="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-0.5">
+                    {d.label}
+                  </div>
+                  <div className="text-lg font-mono font-black text-slate-900 dark:text-white mt-1">
+                    {d.dom} · {d.pct}%
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      );
+    },
+    renderDetails: (record) => {
+      const kRes = record.ktsResult;
+      const sc = kRes?.scores;
+
+      return (
+        <div className="space-y-6 mt-6">
+          <div className="border-b border-slate-200 dark:border-slate-800 pb-3">
+            <span className="text-[10px] font-black uppercase tracking-widest text-teal-600 dark:text-teal-400">
+              Detalhamento Tipológico Keirsey KTS-II
+            </span>
+            <h3 className="text-xl font-black text-slate-900 dark:text-white">
+              As 4 Dicotomias &amp; Perfil de Caráter
+            </h3>
+          </div>
+
+          {sc ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {[
+                { title: 'Extroversão (E) vs Introversão (I)', d: sc.EI },
+                { title: 'Sensação (S) vs Intuição (N)', d: sc.SN },
+                { title: 'Pensamento (T) vs Sentimento (F)', d: sc.TF },
+                { title: 'Julgamento (J) vs Percepção (P)', d: sc.JP },
+              ].map((item) => (
+                <div
+                  key={item.title}
+                  className="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-2"
+                >
+                  <div className="flex justify-between text-xs font-bold text-slate-900 dark:text-white">
+                    <span>{item.title}</span>
+                    <span className="text-teal-600 dark:text-teal-400">{item.d.strength}</span>
+                  </div>
+                  <div className="flex justify-between text-xs font-mono text-slate-600 dark:text-slate-300">
+                    <span>{item.d.letterA}: {item.d.percentA}% ({item.d.scoreA} pts)</span>
+                    <span>{item.d.letterB}: {item.d.percentB}% ({item.d.scoreB} pts)</span>
+                  </div>
+                  <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                    Prevalência: <strong>{item.d.dominantLabel}</strong>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-300">
+              Avaliação KTS-II registrada para este participante nas 70 questões oficiais de Keirsey.
+            </div>
+          )}
+        </div>
+      );
+    },
+    pageCount: 2,
+    renderPages: (record, user, startPage) => {
+      const self = ASSESSMENT_TESTS_REGISTRY.find((t) => t.id === 'kts');
+      return (
+        <>
+          <A4PageWrapper
+            pageNumber={startPage}
+            areaName="DIMENSÃO TEMPERAMENTO"
+            testName="KTS-II — TEMPERAMENTOS DE KEIRSEY"
+            participantName={user.name || record.participantName}
+          >
+            <div className="space-y-4">{self?.renderSummary(record, user)}</div>
+          </A4PageWrapper>
+          <A4PageWrapper
+            pageNumber={startPage + 1}
+            areaName="DIMENSÃO TEMPERAMENTO"
+            testName="KTS-II · DICOTOMIAS & PERFIL DE CARÁTER"
+            participantName={user.name || record.participantName}
+          >
+            <div className="space-y-4">{self?.renderDetails(record, user)}</div>
+          </A4PageWrapper>
+        </>
+      );
+    },
+  },
+
+  // ── 2D. TEMPERAMENTO: PADRÃO DE REAÇÃO À FRUSTRAÇÃO ──
+  {
+    id: 'reacao',
+    name: 'Padrão de Reação à Frustração',
+    shortName: 'Padrão de Reação',
+    areaId: 'temperamento',
+    areaName: 'Temperamento',
+    order: 2.9,
+    badgeColor: '#14B8A6',
+    estimatedMinutes: 12,
+    description:
+      'Mapeia 8 dimensões de reação comportamental diante de contrariedades, críticas, obstáculos e imprevistos em 31 situações cotidianas.',
+    status: 'active',
+    checkStatus: (allTests, user) => {
+      const userTests = allTests.filter(
+        (t) =>
+          (t.testType === 'reacao' || t.id.includes('rec_reacao_')) &&
+          (t.participantId === user.id ||
+            (user.email && t.participantEmail === user.email) ||
+            t.participantName === user.name)
+      );
+
+      if (userTests.length === 0) {
+        return { status: 'not_started' };
+      }
+
+      const sorted = [...userTests].sort(
+        (a, b) => new Date(b.completedAt).getTime() - new Date(a.completedAt).getTime()
+      );
+      return { status: 'completed', record: sorted[0] };
+    },
+    renderSummary: (record) => {
+      const rRes = record.reacaoResult;
+      const sortedDims: Array<{
+        dimensionId: string;
+        name: string;
+        normalizedScore: number;
+        experimentalBand: string;
+      }> = rRes?.sortedDimensions || [];
+
+      return (
+        <div className="space-y-5">
+          <div className="p-6 rounded-2xl bg-gradient-to-r from-slate-900 via-teal-950 to-slate-900 text-white border border-slate-800 shadow-sm flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+            <div>
+              <div className="text-[10px] font-black uppercase tracking-widest text-teal-400">
+                Padrão de Reação à Frustração · 31 Situações
+              </div>
+              <h3 className="text-xl sm:text-2xl font-black mt-1">
+                {rRes?.predominantReactive?.name || record.blendKey || 'Padrão Mapeado'}
+              </h3>
+              <p className="text-xs text-slate-300 mt-1 max-w-xl leading-relaxed">
+                {rRes
+                  ? `Vetor Reativo Prevalente: ${rRes.predominantReactive?.name} (${rRes.predominantReactive?.normalizedScore}%) · Recurso Construtivo: ${rRes.predominantConstructive?.name} (${rRes.predominantConstructive?.normalizedScore}%).`
+                  : 'Mapeamento dos vetores reativos e recursos construtivos diante de obstáculos cotidianos.'}
+              </p>
+            </div>
+            <div className="bg-white/10 backdrop-blur-md px-4 py-3 rounded-xl border border-white/15 text-center shrink-0">
+              <span className="text-[10px] font-black uppercase tracking-widest text-teal-300 block">
+                Recurso Principal
+              </span>
+              <span className="text-sm font-black text-teal-300">
+                {rRes?.predominantConstructive?.name || 'Regulação'}
+              </span>
+            </div>
+          </div>
+
+          {sortedDims.length > 0 && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {sortedDims.map((dim) => (
+                <div
+                  key={dim.dimensionId}
+                  className="bg-white dark:bg-slate-900 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 space-y-1.5"
+                >
+                  <div className="flex items-center justify-between text-xs font-bold text-slate-900 dark:text-white">
+                    <span className="truncate pr-2">{dim.name}</span>
+                    <span className="font-mono text-teal-600 dark:text-teal-400 shrink-0">
+                      {dim.normalizedScore}%
+                    </span>
+                  </div>
+                  <div className="w-full h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                    <div
+                      className="h-full rounded-full bg-teal-600 dark:bg-teal-500"
+                      style={{ width: `${Math.max(4, dim.normalizedScore)}%` }}
+                    />
+                  </div>
+                  <div className="text-[10px] text-slate-500 dark:text-slate-400">
+                    {dim.experimentalBand}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      );
+    },
+    renderDetails: (record) => {
+      const rRes = record.reacaoResult;
+      const triggers: Array<{
+        category: string;
+        dominantDimensionName: string;
+        averageIntensity: number | null;
+        averageFrequency: number | null;
+      }> = rRes?.triggersAnalysis || [];
+      const actionPlan: Array<{
+        id: string;
+        priorityTitle: string;
+        targetBehavior: string;
+        observableIndicator: string;
+        userNotes?: string;
+      }> = rRes?.actionPlan || [];
+
+      return (
+        <div className="space-y-6 mt-6">
+          <div className="border-b border-slate-200 dark:border-slate-800 pb-3">
+            <span className="text-[10px] font-black uppercase tracking-widest text-teal-600 dark:text-teal-400">
+              Detalhamento Situacional &amp; PDI
+            </span>
+            <h3 className="text-xl font-black text-slate-900 dark:text-white">
+              Gatilhos por Contexto &amp; Plano de Desenvolvimento
+            </h3>
+          </div>
+
+          {triggers.length > 0 && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              {triggers.map((t) => (
+                <div
+                  key={t.category}
+                  className="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 space-y-1.5"
+                >
+                  <div className="text-xs font-bold text-slate-900 dark:text-white">
+                    {t.category}
+                  </div>
+                  <div className="text-xs text-teal-600 dark:text-teal-400 font-semibold">
+                    {t.dominantDimensionName}
+                  </div>
+                  <div className="text-[10px] text-slate-500 dark:text-slate-400 flex justify-between pt-1 border-t border-slate-100 dark:border-slate-800">
+                    <span>Intens.: {t.averageIntensity !== null ? `${t.averageIntensity}/4` : 'N/I'}</span>
+                    <span>Freq.: {t.averageFrequency !== null ? `${t.averageFrequency}/4` : 'N/I'}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {actionPlan.length > 0 && (
+            <div className="space-y-3">
+              <h4 className="text-xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                Plano de Desenvolvimento Individual (PDI)
+              </h4>
+              <div className="grid grid-cols-1 gap-3">
+                {actionPlan.map((item) => (
+                  <div
+                    key={item.id}
+                    className="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 space-y-1 text-xs"
+                  >
+                    <div className="font-bold text-slate-900 dark:text-white">
+                      {item.priorityTitle}
+                    </div>
+                    <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
+                      {item.targetBehavior}
+                    </p>
+                    <div className="text-[11px] text-teal-700 dark:text-teal-400 font-medium">
+                      Indicador: {item.observableIndicator}
+                    </div>
+                    {item.userNotes && item.userNotes.trim() && (
+                      <div className="mt-1 p-2 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-[11px] text-slate-700 dark:text-slate-300">
+                        <strong>Nota Pessoal:</strong> {item.userNotes}
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {triggers.length === 0 && actionPlan.length === 0 && (
+            <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-300">
+              Avaliação Padrão de Reação à Frustração registrada para este participante nas 31 situações.
+            </div>
+          )}
+        </div>
+      );
+    },
+    pageCount: 2,
+    renderPages: (record, user, startPage) => {
+      const self = ASSESSMENT_TESTS_REGISTRY.find((t) => t.id === 'reacao');
+      return (
+        <>
+          <A4PageWrapper
+            pageNumber={startPage}
+            areaName="DIMENSÃO TEMPERAMENTO"
+            testName="PADRÃO DE REAÇÃO À FRUSTRAÇÃO"
+            participantName={user.name || record.participantName}
+          >
+            <div className="space-y-4">{self?.renderSummary(record, user)}</div>
+          </A4PageWrapper>
+          <A4PageWrapper
+            pageNumber={startPage + 1}
+            areaName="DIMENSÃO TEMPERAMENTO"
+            testName="PADRÃO DE REAÇÃO · GATILHOS & PDI"
+            participantName={user.name || record.participantName}
+          >
+            <div className="space-y-4">{self?.renderDetails(record, user)}</div>
+          </A4PageWrapper>
+        </>
+      );
+    },
+  },
+
   // ── 3. ORIGEM: BIG FIVE (IPIP-NEO-120) ──
   {
     id: 'bigfive',
@@ -896,22 +1480,22 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
     },
   },
 
-  // ── 5. EMOCIONAL: INTELIGÊNCIA & EQUILÍBRIO EMOCIONAL (QE) ──
+  // ── 5. EMOCIONAL: INTELIGÊNCIA EMOCIONAL (COMET IE) ──
   {
-    id: 'qe',
-    name: 'Inteligência e Equilíbrio Emocional (QE)',
-    shortName: 'QE Emocional',
+    id: 'ie',
+    name: 'Inteligência Emocional (COMET IE)',
+    shortName: 'Inteligência Emocional',
     areaId: 'emocional',
     areaName: 'Emocional',
     order: 5,
     badgeColor: '#F43F5E',
     estimatedMinutes: 10,
-    description: 'Avalia autorregulação sob tensão, autoconsciência de impulsos, empatia interpessoal e dinamismo relacional.',
+    description: 'Mapeia Autoconsciência, Gestão das Emoções, Automotivação, Empatia e Habilidades Sociais em 40 questões com gráfico radar e PDI.',
     status: 'active',
     checkStatus: (allTests, user) => {
       const userTests = allTests.filter(
         (t) =>
-          (t.testType === 'qe' || t.id.includes('qe')) &&
+          (t.testType === 'ie' || t.id.includes('rec_ie_')) &&
           (t.participantId === user.id ||
             (user.email && t.participantEmail === user.email) ||
             t.participantName === user.name)
@@ -928,7 +1512,16 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
 
       return { status: 'completed', record: latest };
     },
-    renderSummary: (record, user) => {
+    renderSummary: (record) => {
+      const ieScores = record.ieResult?.scores
+        ? (Object.values(record.ieResult.scores) as Array<{ name: string; score: number; percentage: number; classification: string }>)
+        : [];
+      const topDim = ieScores.length > 0 ? [...ieScores].sort((a, b) => b.score - a.score)[0] : null;
+      const avgPct =
+        ieScores.length > 0
+          ? Math.round(ieScores.reduce((acc, s) => acc + s.percentage, 0) / ieScores.length)
+          : record.scores?.D ?? 75;
+
       return (
         <div className="space-y-6">
           <div className="p-6 rounded-2xl bg-gradient-to-r from-slate-900 via-rose-950 to-slate-900 text-white border border-slate-800 shadow-sm flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
@@ -937,23 +1530,26 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
                 Resumão Oficial do Teste
               </div>
               <h3 className="text-xl sm:text-2xl font-black mt-1">
-                Equilíbrio &amp; Consciência Emocional Elevada
+                {topDim ? `${topDim.name} (${topDim.classification})` : 'Diagnóstico de Inteligência Emocional'}
               </h3>
               <p className="text-xs text-slate-300 mt-1 max-w-xl leading-relaxed">
-                Capacidade de manter estabilidade interna e clareza de julgamento mesmo sob pressões e conflitos situacionais.
+                Avaliação estruturada nas 5 dimensões de Inteligência Emocional com foco em autoconhecimento, regulação emocional e impacto relacional.
               </p>
             </div>
             <div className="bg-white/10 backdrop-blur-md px-4 py-3 rounded-xl border border-white/15 text-center">
               <span className="text-[10px] font-black uppercase tracking-widest text-rose-300 block">
-                Coeficiente QE
+                Índice Médio IE
               </span>
-              <span className="text-xl font-black text-rose-400">86%</span>
+              <span className="text-xl font-black text-rose-400">{avgPct}%</span>
             </div>
           </div>
         </div>
       );
     },
-    renderDetails: (record, user) => {
+    renderDetails: (record) => {
+      const ieScores = record.ieResult?.scores
+        ? (Object.values(record.ieResult.scores) as Array<{ dimensionId: string; name: string; score: number; percentage: number; classification: string; metaphor: string }>)
+        : [];
       return (
         <div className="space-y-6 mt-6">
           <div className="border-b border-slate-200 dark:border-slate-800 pb-3">
@@ -961,29 +1557,48 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
               Detalhamento Completo do Relatório Original
             </span>
             <h3 className="text-xl font-black text-slate-900 dark:text-white">
-              Pilares da Inteligência Relacional e Resiliência
+              As 5 Dimensões da Inteligência Emocional
             </h3>
           </div>
-          <div className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-3">
-            <h4 className="text-sm font-black text-slate-900 dark:text-white">
-              Regulação Emocional e Tomada de Decisão
-            </h4>
-            <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-              O participante apresenta bom domínio sobre reações imediatas a estímulos estressantes, demonstrando habilidade para acolher divergências sem adotar postura reativa ou defensiva.
-            </p>
-          </div>
+          {ieScores.length > 0 ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {ieScores.map((dim) => (
+                <div
+                  key={dim.dimensionId}
+                  className="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800"
+                >
+                  <div className="flex items-center justify-between mb-1">
+                    <span className="text-xs font-black text-slate-900 dark:text-white">{dim.name}</span>
+                    <span className="text-xs font-mono font-bold text-rose-600 dark:text-rose-400">
+                      {dim.score}/40 ({dim.classification})
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 italic">{dim.metaphor}</p>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-3">
+              <h4 className="text-sm font-black text-slate-900 dark:text-white">
+                Regulação Emocional e Tomada de Decisão
+              </h4>
+              <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                Diagnóstico gerado pelo instrumento COMET IE com mapa nas cinco dimensões emocionais e Plano de Desenvolvimento Individual (PDI).
+              </p>
+            </div>
+          )}
         </div>
       );
     },
     pageCount: 2,
     renderPages: (record, user, startPage) => {
-      const self = ASSESSMENT_TESTS_REGISTRY.find((t) => t.id === 'qe');
+      const self = ASSESSMENT_TESTS_REGISTRY.find((t) => t.id === 'ie');
       return (
         <>
           <A4PageWrapper
             pageNumber={startPage}
             areaName="DIMENSÃO EMOCIONAL"
-            testName="EQUILÍBRIO EMOCIONAL (QE)"
+            testName="INTELIGÊNCIA EMOCIONAL (COMET IE)"
             participantName={user.name || record.participantName}
           >
             <div className="space-y-4">
@@ -993,12 +1608,462 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
           <A4PageWrapper
             pageNumber={startPage + 1}
             areaName="DIMENSÃO EMOCIONAL"
-            testName="EQUILÍBRIO EMOCIONAL · DETALHAMENTO"
+            testName="INTELIGÊNCIA EMOCIONAL · DETALHAMENTO"
             participantName={user.name || record.participantName}
           >
             <div className="space-y-4">
               {self?.renderDetails(record, user)}
             </div>
+          </A4PageWrapper>
+        </>
+      );
+    },
+  },
+
+  // ── 5B. EMOCIONAL: DERS-36 REGULAÇÃO EMOCIONAL COMPLETA ──
+  {
+    id: 'ders',
+    name: 'DERS-36 — Regulação Emocional Completa',
+    shortName: 'DERS-36',
+    areaId: 'emocional',
+    areaName: 'Emocional',
+    order: 6,
+    badgeColor: '#14B8A6',
+    estimatedMinutes: 10,
+    description: 'Escala completa de 36 questões (Gratz & Roemer, 2004) avaliando Consciência, Clareza, Metas, Impulsos, Estratégias e Não Aceitação Emocional.',
+    status: 'active',
+    checkStatus: (allTests, user) => {
+      const userTests = allTests.filter(
+        (t) =>
+          (t.testType === 'ders' || t.id.includes('rec_ders_')) &&
+          (t.participantId === user.id ||
+            (user.email && t.participantEmail === user.email) ||
+            t.participantName === user.name)
+      );
+
+      if (userTests.length === 0) {
+        return { status: 'not_started' };
+      }
+
+      const sorted = [...userTests].sort(
+        (a, b) => new Date(b.completedAt).getTime() - new Date(a.completedAt).getTime()
+      );
+      return { status: 'completed', record: sorted[0] };
+    },
+    renderSummary: (record) => {
+      const res = record.dersResult;
+      const totalScore = res?.totalScore36 ?? 0;
+      const patternTitle = res?.dominantPattern?.title || 'Regulação Emocional DERS-36';
+      return (
+        <div className="space-y-6">
+          <div className="p-6 rounded-2xl bg-gradient-to-r from-slate-900 via-teal-950 to-slate-900 text-white border border-slate-800 shadow-sm flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+            <div>
+              <div className="text-[10px] font-black uppercase tracking-widest text-teal-400">
+                Resumão Oficial DERS-36
+              </div>
+              <h3 className="text-xl sm:text-2xl font-black mt-1">{patternTitle}</h3>
+              <p className="text-xs text-slate-300 mt-1 max-w-xl leading-relaxed">
+                {res?.dominantPattern?.description ||
+                  'Mapeamento das 6 subescalas de dificuldade na regulação emocional (Gratz & Roemer, 2004).'}
+              </p>
+            </div>
+            <div className="bg-white/10 backdrop-blur-md px-4 py-3 rounded-xl border border-white/15 text-center shrink-0">
+              <span className="text-[10px] font-black uppercase tracking-widest text-teal-300 block">
+                Escore Total
+              </span>
+              <span className="text-xl font-black text-teal-400">
+                {totalScore ? `${totalScore}/180` : record.blendKey || 'Mapeado'}
+              </span>
+            </div>
+          </div>
+        </div>
+      );
+    },
+    renderDetails: (record) => {
+      const subscales = record.dersResult?.subscales
+        ? (Object.values(record.dersResult.subscales) as Array<{
+            key: string;
+            name: string;
+            score: number;
+            max: number;
+            percentage: number;
+            description: string;
+          }>)
+        : [];
+      return (
+        <div className="space-y-6 mt-6">
+          <div className="border-b border-slate-200 dark:border-slate-800 pb-3">
+            <span className="text-[10px] font-black uppercase tracking-widest text-teal-600 dark:text-teal-400">
+              Detalhamento Completo DERS-36
+            </span>
+            <h3 className="text-xl font-black text-slate-900 dark:text-white">
+              As 6 Subescalas da Regulação Emocional
+            </h3>
+          </div>
+          {subscales.length > 0 ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {subscales.map((sub) => (
+                <div
+                  key={sub.key}
+                  className="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800"
+                >
+                  <div className="flex items-center justify-between mb-1">
+                    <span className="text-xs font-black text-slate-900 dark:text-white">
+                      {sub.name}
+                    </span>
+                    <span className="text-xs font-mono font-bold text-teal-600 dark:text-teal-400">
+                      {sub.score}/{sub.max} ({sub.percentage}%)
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                    {sub.description}
+                  </p>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800">
+              <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                Avaliação DERS-36 concluída nas 6 dimensões psicométricas de regulação emocional.
+              </p>
+            </div>
+          )}
+        </div>
+      );
+    },
+    pageCount: 2,
+    renderPages: (record, user, startPage) => {
+      const self = ASSESSMENT_TESTS_REGISTRY.find((t) => t.id === 'ders');
+      return (
+        <>
+          <A4PageWrapper
+            pageNumber={startPage}
+            areaName="DIMENSÃO EMOCIONAL"
+            testName="DERS-36 — REGULAÇÃO EMOCIONAL COMPLETA"
+            participantName={user.name || record.participantName}
+          >
+            <div className="space-y-4">{self?.renderSummary(record, user)}</div>
+          </A4PageWrapper>
+          <A4PageWrapper
+            pageNumber={startPage + 1}
+            areaName="DIMENSÃO EMOCIONAL"
+            testName="DERS-36 · DETALHAMENTO DAS 6 SUBESCALAS"
+            participantName={user.name || record.participantName}
+          >
+            <div className="space-y-4">{self?.renderDetails(record, user)}</div>
+          </A4PageWrapper>
+        </>
+      );
+    },
+  },
+
+  // ── 5C. EMOCIONAL: PEAP — MENTALIDADE DE REALIZAÇÃO ──
+  {
+    id: 'peap',
+    name: 'PEAP — Mentalidade de Realização',
+    shortName: 'PEAP',
+    areaId: 'emocional',
+    areaName: 'Emocional',
+    order: 7,
+    badgeColor: '#F97316',
+    estimatedMinutes: 20,
+    description:
+      'Sistema psicométrico unificado integrando P-Scale (Positividade), ELOT (Otimismo e Pessimismo), ASQ (Estilo Explicativo) e PCQ-24 (Capital Psicológico HERO).',
+    status: 'active',
+    checkStatus: (allTests, user) => {
+      const userTests = allTests.filter(
+        (t) =>
+          (t.testType === 'peap' || t.id.includes('rec_peap_')) &&
+          (t.participantId === user.id ||
+            (user.email && t.participantEmail === user.email) ||
+            t.participantName === user.name)
+      );
+
+      if (userTests.length === 0) {
+        return { status: 'not_started' };
+      }
+
+      const sorted = [...userTests].sort(
+        (a, b) => new Date(b.completedAt).getTime() - new Date(a.completedAt).getTime()
+      );
+      return { status: 'completed', record: sorted[0] };
+    },
+    renderSummary: (record) => {
+      const res = record.peapResult;
+      const idx = res?.unifiedAnalysis?.globalMindsetIndex ?? 0;
+      const label = res?.unifiedAnalysis?.globalMindsetLabel || 'Mentalidade de Realização';
+      const summary =
+        res?.unifiedAnalysis?.globalProfileSummary ||
+        'Integração científica de Positividade (P-Scale), Otimismo & Pessimismo (ELOT), Estilo Explicativo (ASQ) e Capital Psicológico (PCQ-24).';
+      return (
+        <div className="space-y-6">
+          <div className="p-6 rounded-2xl bg-gradient-to-r from-slate-900 via-orange-950 to-slate-900 text-white border border-slate-800 shadow-sm flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+            <div>
+              <div className="text-[10px] font-black uppercase tracking-widest text-orange-400">
+                Índice Global PEAP · Mentalidade de Realização
+              </div>
+              <h3 className="text-xl sm:text-2xl font-black mt-1">{label}</h3>
+              <p className="text-xs text-slate-300 mt-1 max-w-xl leading-relaxed">{summary}</p>
+            </div>
+            <div className="bg-white/10 backdrop-blur-md px-4 py-3 rounded-xl border border-white/15 text-center shrink-0">
+              <span className="text-[10px] font-black uppercase tracking-widest text-orange-300 block">
+                Índice Global
+              </span>
+              <span className="text-xl font-black text-orange-400">
+                {idx ? `${Math.round(idx)}%` : record.blendKey || 'Mapeado'}
+              </span>
+            </div>
+          </div>
+          {res && (
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div className="bg-white dark:bg-slate-900 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800">
+                <span className="text-[10px] font-black uppercase text-slate-400 block">P-Scale (Positividade)</span>
+                <span className="text-base font-black text-slate-900 dark:text-white">
+                  {res.module1Report?.positivity?.meanScore?.toFixed(2) || '-'} / 5.0
+                </span>
+              </div>
+              <div className="bg-white dark:bg-slate-900 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800">
+                <span className="text-[10px] font-black uppercase text-slate-400 block">ELOT (Otimismo)</span>
+                <span className="text-base font-black text-slate-900 dark:text-white">
+                  {res.module1Report?.optimism?.meanScore?.toFixed(2) || '-'} / 5.0
+                </span>
+              </div>
+              <div className="bg-white dark:bg-slate-900 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800">
+                <span className="text-[10px] font-black uppercase text-slate-400 block">PCQ-24 (PsyCap)</span>
+                <span className="text-base font-black text-slate-900 dark:text-white">
+                  {res.module2Report?.pcqReport?.meanScoreTotal?.toFixed(2) || '-'} / 6.0
+                </span>
+              </div>
+              <div className="bg-white dark:bg-slate-900 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800">
+                <span className="text-[10px] font-black uppercase text-slate-400 block">ASQ (Composto)</span>
+                <span className="text-base font-black text-slate-900 dark:text-white">
+                  {res.module2Report?.asqReport?.scores?.compositeTotal?.toFixed(2) ?? '-'}
+                </span>
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    },
+    renderDetails: (record) => {
+      const res = record.peapResult;
+      const hero = res?.module2Report?.pcqReport?.dimensions;
+      const actions: string[] = res?.unifiedAnalysis?.unifiedDevelopmentPlan?.executiveActions || [];
+      return (
+        <div className="space-y-6 mt-6">
+          <div className="border-b border-slate-200 dark:border-slate-800 pb-3">
+            <span className="text-[10px] font-black uppercase tracking-widest text-orange-600 dark:text-orange-400">
+              Detalhamento Completo PEAP
+            </span>
+            <h3 className="text-xl font-black text-slate-900 dark:text-white">
+              Pilares HERO, Sinergias e Plano Executivo
+            </h3>
+          </div>
+          {hero ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {[
+                { key: 'hope', label: 'Esperança (Hope)', data: hero.hope },
+                { key: 'efficacy', label: 'Autoeficácia (Efficacy)', data: hero.efficacy },
+                { key: 'resilience', label: 'Resiliência (Resilience)', data: hero.resilience },
+                { key: 'optimism', label: 'Otimismo (Optimism)', data: hero.optimism },
+              ].map((item) => (
+                <div
+                  key={item.key}
+                  className="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800"
+                >
+                  <div className="flex items-center justify-between mb-1">
+                    <span className="text-xs font-black text-slate-900 dark:text-white">{item.label}</span>
+                    <span className="text-xs font-mono font-bold text-orange-600 dark:text-orange-400">
+                      {item.data?.mean?.toFixed(2) || '-'} / 6.0 · {item.data?.classification || ''}
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                    {item.data?.interpretation || ''}
+                  </p>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800">
+              <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                Avaliação PEAP concluída com integração completa dos 4 instrumentos psicométricos.
+              </p>
+            </div>
+          )}
+          {actions.length > 0 && (
+            <div className="bg-slate-50 dark:bg-slate-900/60 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-2">
+              <span className="text-[10px] font-black uppercase tracking-widest text-orange-600 dark:text-orange-400 block">
+                Ações Executivas Prioritárias
+              </span>
+              <ul className="space-y-1.5 text-xs text-slate-700 dark:text-slate-300 list-disc pl-4">
+                {actions.slice(0, 4).map((act, i) => (
+                  <li key={i}>{act}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+      );
+    },
+    pageCount: 2,
+    renderPages: (record, user, startPage) => {
+      const self = ASSESSMENT_TESTS_REGISTRY.find((t) => t.id === 'peap');
+      return (
+        <>
+          <A4PageWrapper
+            pageNumber={startPage}
+            areaName="DIMENSÃO EMOCIONAL"
+            testName="PEAP — MENTALIDADE DE REALIZAÇÃO"
+            participantName={user.name || record.participantName}
+          >
+            <div className="space-y-4">{self?.renderSummary(record, user)}</div>
+          </A4PageWrapper>
+          <A4PageWrapper
+            pageNumber={startPage + 1}
+            areaName="DIMENSÃO EMOCIONAL"
+            testName="PEAP · PILARES HERO & PLANO EXECUTIVO"
+            participantName={user.name || record.participantName}
+          >
+            <div className="space-y-4">{self?.renderDetails(record, user)}</div>
+          </A4PageWrapper>
+        </>
+      );
+    },
+  },
+
+  // ── 5D. EMOCIONAL: PERMA — BEM-ESTAR & FLORESCIMENTO ──
+  {
+    id: 'perma',
+    name: 'PERMA — Bem-Estar & Florescimento',
+    shortName: 'PERMA',
+    areaId: 'emocional',
+    areaName: 'Emocional',
+    order: 8,
+    badgeColor: '#8B5CF6',
+    estimatedMinutes: 5,
+    description:
+      'Medidor de bem-estar psicológico e florescimento humano baseado nos 5 pilares da Psicologia Positiva de Martin Seligman (P-E-R-M-A).',
+    status: 'active',
+    checkStatus: (allTests, user) => {
+      const userTests = allTests.filter(
+        (t) =>
+          (t.testType === 'perma' || t.id.includes('rec_perma_')) &&
+          (t.participantId === user.id ||
+            (user.email && t.participantEmail === user.email) ||
+            t.participantName === user.name)
+      );
+
+      if (userTests.length === 0) {
+        return { status: 'not_started' };
+      }
+
+      const sorted = [...userTests].sort(
+        (a, b) => new Date(b.completedAt).getTime() - new Date(a.completedAt).getTime()
+      );
+      return { status: 'completed', record: sorted[0] };
+    },
+    renderSummary: (record) => {
+      const s = record.permaResult?.scores;
+      const overall = s?.overall ?? 0;
+      return (
+        <div className="space-y-6">
+          <div className="p-6 rounded-2xl bg-gradient-to-r from-slate-900 via-violet-950 to-slate-900 text-white border border-slate-800 shadow-sm flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+            <div>
+              <div className="text-[10px] font-black uppercase tracking-widest text-violet-400">
+                Índice Geral PERMA · Psicologia Positiva
+              </div>
+              <h3 className="text-xl sm:text-2xl font-black mt-1">
+                {record.blendKey || 'Bem-Estar & Florescimento'}
+              </h3>
+              <p className="text-xs text-slate-300 mt-1 max-w-xl leading-relaxed">
+                Avaliação dos 5 pilares de Martin Seligman: Emoções Positivas, Engajamento,
+                Relacionamentos, Sentido e Realização.
+              </p>
+            </div>
+            <div className="bg-white/10 backdrop-blur-md px-4 py-3 rounded-xl border border-white/15 text-center shrink-0">
+              <span className="text-[10px] font-black uppercase tracking-widest text-violet-300 block">
+                Média Geral
+              </span>
+              <span className="text-xl font-black text-violet-300">
+                {s ? `${overall.toFixed(1)}/10` : record.blendKey || 'Mapeado'}
+              </span>
+            </div>
+          </div>
+        </div>
+      );
+    },
+    renderDetails: (record) => {
+      const s = record.permaResult?.scores;
+      const pillars = s
+        ? [
+            { key: 'P', name: 'Emoções Positivas', score: s.pos },
+            { key: 'E', name: 'Engajamento & Flow', score: s.eng },
+            { key: 'R', name: 'Relacionamentos Positivos', score: s.rel },
+            { key: 'M', name: 'Sentido & Propósito', score: s.mea },
+            { key: 'A', name: 'Realização & Maestria', score: s.acc },
+          ]
+        : [];
+      return (
+        <div className="space-y-6 mt-6">
+          <div className="border-b border-slate-200 dark:border-slate-800 pb-3">
+            <span className="text-[10px] font-black uppercase tracking-widest text-violet-600 dark:text-violet-400">
+              Detalhamento Completo PERMA
+            </span>
+            <h3 className="text-xl font-black text-slate-900 dark:text-white">
+              Os 5 Pilares do Florescimento Humano
+            </h3>
+          </div>
+          {pillars.length > 0 ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              {pillars.map((p) => (
+                <div
+                  key={p.key}
+                  className="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 flex items-center justify-between"
+                >
+                  <div>
+                    <span className="text-[10px] font-black uppercase text-violet-500 block">
+                      Pilar {p.key}
+                    </span>
+                    <span className="text-xs font-black text-slate-900 dark:text-white">
+                      {p.name}
+                    </span>
+                  </div>
+                  <span className="text-sm font-mono font-bold text-violet-600 dark:text-violet-400">
+                    {Number(p.score).toFixed(1)}/10
+                  </span>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800">
+              <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                Avaliação PERMA concluída nos 5 pilares do bem-estar autêntico.
+              </p>
+            </div>
+          )}
+        </div>
+      );
+    },
+    pageCount: 2,
+    renderPages: (record, user, startPage) => {
+      const self = ASSESSMENT_TESTS_REGISTRY.find((t) => t.id === 'perma');
+      return (
+        <>
+          <A4PageWrapper
+            pageNumber={startPage}
+            areaName="DIMENSÃO EMOCIONAL"
+            testName="PERMA — BEM-ESTAR & FLORESCIMENTO"
+            participantName={user.name || record.participantName}
+          >
+            <div className="space-y-4">{self?.renderSummary(record, user)}</div>
+          </A4PageWrapper>
+          <A4PageWrapper
+            pageNumber={startPage + 1}
+            areaName="DIMENSÃO EMOCIONAL"
+            testName="PERMA · DETALHAMENTO DOS 5 PILARES"
+            participantName={user.name || record.participantName}
+          >
+            <div className="space-y-4">{self?.renderDetails(record, user)}</div>
           </A4PageWrapper>
         </>
       );

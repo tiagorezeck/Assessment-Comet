@@ -21,25 +21,6 @@ export interface InstrumentConfig {
 }
 
 export const INSTRUMENTS_DATA: Record<string, InstrumentConfig> = {
-  ancoras: {
-    id: 'ancoras',
-    trackId: 'origem',
-    name: 'Âncoras de Carreira e Origem',
-    shortName: 'Âncoras',
-    trackName: 'Origem',
-    estimatedMinutes: 10,
-    description: 'Investiga valores fundamentais, referências aprendidas e motivações que direcionam escolhas e trajetória.',
-    questions: [
-      { id: 1, text: 'Para mim é indispensável aprimorar continuamente minha excelência técnica e conhecimentos específicos.', dimension: 'TF', dimLabel: 'Técnico-Funcional' },
-      { id: 2, text: 'Sinto realização quando consigo coordenar pessoas e integrar esforços para atingir metas globais.', dimension: 'GG', dimLabel: 'Gerencial Geral' },
-      { id: 3, text: 'Valorizo a liberdade para definir meus próprios métodos e horários sem interferências excessivas.', dimension: 'AU', dimLabel: 'Autonomia' },
-      { id: 4, text: 'Ter estabilidade, segurança e previsibilidade na minha carreira é uma prioridade central.', dimension: 'SE', dimLabel: 'Segurança & Estabilidade' },
-      { id: 5, text: 'Sou motivado pela oportunidade de criar novos projetos, produtos ou iniciativas a partir do zero.', dimension: 'CE', dimLabel: 'Empreendedorismo' },
-      { id: 6, text: 'Dedicar meu trabalho a uma causa maior que cause impacto positivo nas pessoas me move profundamente.', dimension: 'DC', dimLabel: 'Propósito & Causa' },
-      { id: 7, text: 'Gosto de ser desafiado por problemas complexos que a maioria considera difíceis de solucionar.', dimension: 'DP', dimLabel: 'Desafio Puro' },
-      { id: 8, text: 'Busco integrar minha carreira de modo equilibrado com minhas prioridades pessoais e familiares.', dimension: 'EV', dimLabel: 'Estilo de Vida' },
-    ],
-  },
   mindset: {
     id: 'mindset',
     trackId: 'mentalidade',
@@ -55,23 +36,6 @@ export const INSTRUMENTS_DATA: Record<string, InstrumentConfig> = {
       { id: 4, text: 'Minha prioridade imediata diante de um projeto é definir ações práticas e executáveis.', dimension: 'OP', dimLabel: 'Execução Pragmática' },
       { id: 5, text: 'Acredito que talento é fruto de esforço consistente e disciplina, e não apenas uma herança fixa.', dimension: 'MC', dimLabel: 'Mentalidade de Crescimento' },
       { id: 6, text: 'Sinto facilidade para identificar variáveis críticas e prever cenários futuros antes de decidir.', dimension: 'RA', dimLabel: 'Raciocínio Analítico' },
-    ],
-  },
-  qe: {
-    id: 'qe',
-    trackId: 'emocional',
-    name: 'Inteligência e Equilíbrio Emocional (QE)',
-    shortName: 'QE Emocional',
-    trackName: 'Emocional',
-    estimatedMinutes: 10,
-    description: 'Avalia autorregulação, autoconsciência, empatia e equilíbrio emocional frente a pressões situacionais.',
-    questions: [
-      { id: 1, text: 'Tenho clareza imediata sobre como meus sentimentos e emoções afetam minhas decisões e atitudes.', dimension: 'AC', dimLabel: 'Autoconsciência' },
-      { id: 2, text: 'Consigo manter a compostura e o foco claro mesmo em situações de alta pressão ou conflito.', dimension: 'AG', dimLabel: 'Autogestão & Resiliência' },
-      { id: 3, text: 'Percebo com facilidade os estados emocionais e as necessidades não verbalizadas das outras pessoas.', dimension: 'EM', dimLabel: 'Empatia Social' },
-      { id: 4, text: 'Construo relações de confiança sólidas e facilito a resolução construtiva de divergências interpessoais.', dimension: 'GR', dimLabel: 'Gestão de Relações' },
-      { id: 5, text: 'Consigo canalizar impulsos de estresse para ações produtivas e planejadas.', dimension: 'AG', dimLabel: 'Autogestão & Resiliência' },
-      { id: 6, text: 'Escuto atentamente o ponto de vista alheio antes de formar um julgamento conclusivo.', dimension: 'EM', dimLabel: 'Empatia Social' },
     ],
   },
   temperamento: {
@@ -104,12 +68,21 @@ import { TriadeModule } from '../triade';
 import { MentalidadeModule } from '../mentalidade';
 import { MindsetTopModule } from '../mindset_top';
 import { SabotadoresModule } from '../sabotadores';
+import { AncorasModule } from '../ancoras';
+import { IEModule } from '../ie';
+import { DERSModule } from '../ders';
+import { PEAPModule } from '../peap';
+import { PERMAModule } from '../perma';
+import { TCIModule } from '../tci';
+import { KTSModule } from '../kts';
+import { ReacaoModule } from '../reacao';
 
 interface InstrumentModalProps {
   instrumentId: string;
   currentUser: AuthUser;
   onClose: () => void;
   onCompleted: (record: CompletedTestRecord) => void;
+  onRecordSaved?: (record: CompletedTestRecord) => void;
 }
 
 export const InstrumentModal: React.FC<InstrumentModalProps> = ({
@@ -117,6 +90,7 @@ export const InstrumentModal: React.FC<InstrumentModalProps> = ({
   currentUser,
   onClose,
   onCompleted,
+  onRecordSaved,
 }) => {
   // Se for temperamento, usar o módulo original fiel dos 4 temperamentos
   if (instrumentId === 'temperamento') {
@@ -124,7 +98,7 @@ export const InstrumentModal: React.FC<InstrumentModalProps> = ({
       <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-950">
         <TemperamentModule
           currentUser={currentUser}
-          initialViewMode="gate"
+          initialViewMode="quiz"
           onClose={onClose}
           onCompleted={onCompleted}
         />
@@ -194,7 +168,7 @@ export const InstrumentModal: React.FC<InstrumentModalProps> = ({
       <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-50 dark:bg-slate-950 transition-colors">
         <YSQModule
           currentUser={currentUser}
-          initialViewMode="welcome"
+          initialViewMode="test"
           onClose={onClose}
           onCompleted={onCompleted}
         />
@@ -222,7 +196,7 @@ export const InstrumentModal: React.FC<InstrumentModalProps> = ({
       <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-50 dark:bg-slate-950 transition-colors">
         <MentalidadeModule
           currentUser={currentUser}
-          initialViewMode="intro"
+          initialViewMode="questionnaire"
           onClose={onClose}
           onCompleted={onCompleted}
         />
@@ -236,7 +210,7 @@ export const InstrumentModal: React.FC<InstrumentModalProps> = ({
       <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-50 dark:bg-slate-950 transition-colors">
         <MindsetTopModule
           currentUser={currentUser}
-          initialViewMode="landing"
+          initialViewMode="assessment"
           onClose={onClose}
           onCompleted={onCompleted}
         />
@@ -250,7 +224,7 @@ export const InstrumentModal: React.FC<InstrumentModalProps> = ({
       <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-50 dark:bg-slate-950 transition-colors">
         <SabotadoresModule
           currentUser={currentUser}
-          initialViewMode="welcome"
+          initialViewMode="quiz"
           onClose={onClose}
           onCompleted={onCompleted}
         />
@@ -258,8 +232,120 @@ export const InstrumentModal: React.FC<InstrumentModalProps> = ({
     );
   }
 
+  // Se for P³ - Perfil Profissional Potencial (Área Mentalidade - Nível 04)
+  if (instrumentId === 'ancoras') {
+    return (
+      <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-50 dark:bg-slate-950 transition-colors">
+        <AncorasModule
+          currentUser={currentUser}
+          initialViewMode="home"
+          onClose={onClose}
+          onRecordSaved={onRecordSaved || (() => {})}
+        />
+      </div>
+    );
+  }
+
+  // Se for Inteligência Emocional (Área Emocional - Nível 01)
+  if (instrumentId === 'ie' || instrumentId === 'emocional') {
+    return (
+      <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-50 dark:bg-slate-950 transition-colors">
+        <IEModule
+          currentUser={currentUser}
+          initialViewMode="questionnaire"
+          onClose={onClose}
+          onRecordSaved={onRecordSaved || (() => {})}
+        />
+      </div>
+    );
+  }
+
+  // Se for DERS-36 (Área Emocional - Nível 02)
+  if (instrumentId === 'ders') {
+    return (
+      <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-50 dark:bg-slate-950 transition-colors">
+        <DERSModule
+          currentUser={currentUser}
+          initialViewMode="questionnaire"
+          onClose={onClose}
+          onRecordSaved={onRecordSaved || (() => {})}
+        />
+      </div>
+    );
+  }
+
+  // Se for PEAP — Mentalidade de Realização (Área Emocional - Nível 03)
+  if (instrumentId === 'peap') {
+    return (
+      <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-50 dark:bg-slate-950 transition-colors">
+        <PEAPModule
+          currentUser={currentUser}
+          initialViewMode="testing"
+          onClose={onClose}
+          onRecordSaved={onRecordSaved || (() => {})}
+        />
+      </div>
+    );
+  }
+
+  // Se for PERMA — Bem-Estar & Florescimento (Área Emocional - Nível 04)
+  if (instrumentId === 'perma') {
+    return (
+      <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-50 dark:bg-slate-950 transition-colors">
+        <PERMAModule
+          currentUser={currentUser}
+          initialViewMode="quiz"
+          onClose={onClose}
+          onRecordSaved={onRecordSaved || (() => {})}
+        />
+      </div>
+    );
+  }
+
+  // Se for TCI — Temperamento & Caráter de Cloninger (Área Temperamentos - Nível 02)
+  if (instrumentId === 'tci') {
+    return (
+      <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-50 dark:bg-slate-950 transition-colors">
+        <TCIModule
+          currentUser={currentUser}
+          initialViewMode="quiz"
+          onClose={onClose}
+          onRecordSaved={onRecordSaved || (() => {})}
+        />
+      </div>
+    );
+  }
+
+  // Se for KTS-II — Temperamentos de Keirsey (Área Temperamentos - Nível 03)
+  if (instrumentId === 'kts') {
+    return (
+      <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-50 dark:bg-slate-950 transition-colors">
+        <KTSModule
+          currentUser={currentUser}
+          initialViewMode="quiz"
+          onClose={onClose}
+          onRecordSaved={onRecordSaved || (() => {})}
+        />
+      </div>
+    );
+  }
+
+  // Se for Padrão de Reação à Frustração (Área Temperamentos - Nível 04)
+  if (instrumentId === 'reacao') {
+    return (
+      <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-50 dark:bg-slate-950 transition-colors">
+        <ReacaoModule
+          currentUser={currentUser}
+          initialViewMode="quiz"
+          onClose={onClose}
+          onRecordSaved={onRecordSaved || (() => {})}
+        />
+      </div>
+    );
+  }
+
   // Se for Big Five (Fatores de Personalidade - Área Origem)
-  if (instrumentId === 'bigfive' || instrumentId === 'origem' || instrumentId === 'ancoras') {
+  if (instrumentId === 'bigfive' || instrumentId === 'origem') {
     return (
       <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-50 dark:bg-slate-950 transition-colors">
         <BigFiveModule

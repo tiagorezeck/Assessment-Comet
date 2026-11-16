@@ -26,7 +26,8 @@ interface AssessmentFormProps {
 }
 
 export const AssessmentForm: React.FC<AssessmentFormProps> = ({ onComplete, defaultValues }) => {
-  const [currentStep, setCurrentStep] = useState<number>(0); // 0 = Identificação, 1 = Itens 1-9, 2 = Itens 10-18, 3 = Itens 19-27
+  const hasPreidentifiedUser = Boolean(defaultValues?.participantName?.trim());
+  const [currentStep, setCurrentStep] = useState<number>(hasPreidentifiedUser ? 1 : 0); // 0 = Identificação, 1 = Itens 1-9, 2 = Itens 10-18, 3 = Itens 19-27
   const [participantName, setParticipantName] = useState<string>(defaultValues?.participantName || '');
   const [participantRole, setParticipantRole] = useState<string>(defaultValues?.participantRole || '');
   const [organization, setOrganization] = useState<string>(defaultValues?.organization || '');
@@ -43,8 +44,10 @@ export const AssessmentForm: React.FC<AssessmentFormProps> = ({ onComplete, defa
       setOrganization(draft.organization || defaultValues?.organization || '');
       setEvaluatorName(draft.evaluatorName || defaultValues?.evaluatorName || '');
       setAnswers(draft.answers || {});
-      if (draft.step && draft.step >= 0 && draft.step <= 3) {
+      if (draft.step && draft.step >= 1 && draft.step <= 3) {
         setCurrentStep(draft.step);
+      } else if (!hasPreidentifiedUser && draft.step === 0) {
+        setCurrentStep(0);
       }
     } else if (defaultValues) {
       if (defaultValues.participantName) setParticipantName(defaultValues.participantName);
@@ -126,9 +129,11 @@ export const AssessmentForm: React.FC<AssessmentFormProps> = ({ onComplete, defa
     }
   };
 
+  const minStep = hasPreidentifiedUser ? 1 : 0;
+
   const handlePrevStep = () => {
     setValidationError(null);
-    if (currentStep > 0) {
+    if (currentStep > minStep) {
       setCurrentStep((prev) => prev - 1);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -369,7 +374,7 @@ export const AssessmentForm: React.FC<AssessmentFormProps> = ({ onComplete, defa
 
       {/* Controles de Navegação */}
       <div className="mt-8 pt-6 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between">
-        {currentStep > 0 ? (
+        {currentStep > minStep ? (
           <button
             type="button"
             onClick={handlePrevStep}

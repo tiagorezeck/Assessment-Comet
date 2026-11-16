@@ -20,6 +20,14 @@ import { TriadeModule } from './modules/triade';
 import { MentalidadeModule } from './modules/mentalidade';
 import { MindsetTopModule } from './modules/mindset_top';
 import { SabotadoresModule } from './modules/sabotadores';
+import { AncorasModule } from './modules/ancoras';
+import { IEModule } from './modules/ie';
+import { DERSModule } from './modules/ders';
+import { PEAPModule } from './modules/peap';
+import { PERMAModule } from './modules/perma';
+import { TCIModule } from './modules/tci';
+import { KTSModule } from './modules/kts';
+import { ReacaoModule } from './modules/reacao';
 import {
   STRENGTHS_ASSESSMENT_BLOCKS,
   computeStrengthsResult,
@@ -163,6 +171,14 @@ export default function App() {
   const [activeMentalidadeRecord, setActiveMentalidadeRecord] = useState<CompletedTestRecord | null>(null);
   const [activeMindsetTopRecord, setActiveMindsetTopRecord] = useState<CompletedTestRecord | null>(null);
   const [activeSabotadoresRecord, setActiveSabotadoresRecord] = useState<CompletedTestRecord | null>(null);
+  const [activeAncorasRecord, setActiveAncorasRecord] = useState<CompletedTestRecord | null>(null);
+  const [activeIERecord, setActiveIERecord] = useState<CompletedTestRecord | null>(null);
+  const [activeDERSRecord, setActiveDERSRecord] = useState<CompletedTestRecord | null>(null);
+  const [activePEAPRecord, setActivePEAPRecord] = useState<CompletedTestRecord | null>(null);
+  const [activePERMARecord, setActivePERMARecord] = useState<CompletedTestRecord | null>(null);
+  const [activeTCIRecord, setActiveTCIRecord] = useState<CompletedTestRecord | null>(null);
+  const [activeKTSRecord, setActiveKTSRecord] = useState<CompletedTestRecord | null>(null);
+  const [activeReacaoRecord, setActiveReacaoRecord] = useState<CompletedTestRecord | null>(null);
 
   // Detect URL parameter on load
   useEffect(() => {
@@ -261,7 +277,7 @@ export default function App() {
     setTempLi(null);
     setTempBlockRatings({});
     setTempAgree(null);
-    setParticipantName(currentUser?.name && currentUser.role === 'pessoal' ? currentUser.name : '');
+    setParticipantName(currentUser?.name || '');
     setTimerOn(true);
     setView('assessment');
   };
@@ -443,6 +459,38 @@ export default function App() {
       setActiveSabotadoresRecord(record);
       return;
     }
+    if (record.testType === 'ancoras' || record.id.includes('ancoras')) {
+      setActiveAncorasRecord(record);
+      return;
+    }
+    if (record.testType === 'ie' || record.id.includes('rec_ie_')) {
+      setActiveIERecord(record);
+      return;
+    }
+    if (record.testType === 'ders' || record.id.includes('rec_ders_')) {
+      setActiveDERSRecord(record);
+      return;
+    }
+    if (record.testType === 'peap' || record.id.includes('rec_peap_')) {
+      setActivePEAPRecord(record);
+      return;
+    }
+    if (record.testType === 'perma' || record.id.includes('rec_perma_')) {
+      setActivePERMARecord(record);
+      return;
+    }
+    if (record.testType === 'tci' || record.id.includes('rec_tci_')) {
+      setActiveTCIRecord(record);
+      return;
+    }
+    if (record.testType === 'kts' || record.id.includes('rec_kts_')) {
+      setActiveKTSRecord(record);
+      return;
+    }
+    if (record.testType === 'reacao' || record.id.includes('rec_reacao_')) {
+      setActiveReacaoRecord(record);
+      return;
+    }
     setActiveReportScores(record.scores);
     setActiveReportBreakdown(record.breakdown);
     setActiveReportName(record.participantName);
@@ -608,6 +656,110 @@ export default function App() {
           initialViewMode="results"
           initialResult={activeSabotadoresRecord.sabotadoresResult || null}
           onClose={() => setActiveSabotadoresRecord(null)}
+        />
+      </div>
+    );
+  }
+
+  if (activeAncorasRecord) {
+    return (
+      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 transition-colors">
+        <AncorasModule
+          currentUser={currentUser || DEMO_USERS.pessoal}
+          initialViewMode="result"
+          initialResult={activeAncorasRecord.ancorasResult || null}
+          onClose={() => setActiveAncorasRecord(null)}
+        />
+      </div>
+    );
+  }
+
+  if (activeIERecord) {
+    return (
+      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 transition-colors">
+        <IEModule
+          currentUser={currentUser || DEMO_USERS.pessoal}
+          initialViewMode="report"
+          initialResult={activeIERecord.ieResult || null}
+          onClose={() => setActiveIERecord(null)}
+        />
+      </div>
+    );
+  }
+
+  if (activeDERSRecord) {
+    return (
+      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 transition-colors">
+        <DERSModule
+          currentUser={currentUser || DEMO_USERS.pessoal}
+          initialViewMode="report"
+          initialResult={activeDERSRecord.dersResult || null}
+          onClose={() => setActiveDERSRecord(null)}
+        />
+      </div>
+    );
+  }
+
+  if (activePEAPRecord) {
+    return (
+      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 transition-colors">
+        <PEAPModule
+          currentUser={currentUser || DEMO_USERS.pessoal}
+          initialViewMode="report"
+          initialResult={activePEAPRecord.peapResult || null}
+          onClose={() => setActivePEAPRecord(null)}
+        />
+      </div>
+    );
+  }
+
+  if (activePERMARecord) {
+    return (
+      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 transition-colors">
+        <PERMAModule
+          currentUser={currentUser || DEMO_USERS.pessoal}
+          initialViewMode="report"
+          initialResult={activePERMARecord.permaResult || null}
+          onClose={() => setActivePERMARecord(null)}
+        />
+      </div>
+    );
+  }
+
+  if (activeTCIRecord) {
+    return (
+      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 transition-colors">
+        <TCIModule
+          currentUser={currentUser || DEMO_USERS.pessoal}
+          initialViewMode="report"
+          initialResult={activeTCIRecord.tciResult || null}
+          onClose={() => setActiveTCIRecord(null)}
+        />
+      </div>
+    );
+  }
+
+  if (activeKTSRecord) {
+    return (
+      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 transition-colors">
+        <KTSModule
+          currentUser={currentUser || DEMO_USERS.pessoal}
+          initialViewMode="report"
+          initialResult={activeKTSRecord.ktsResult || null}
+          onClose={() => setActiveKTSRecord(null)}
+        />
+      </div>
+    );
+  }
+
+  if (activeReacaoRecord) {
+    return (
+      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 transition-colors">
+        <ReacaoModule
+          currentUser={currentUser || DEMO_USERS.pessoal}
+          initialViewMode="report"
+          initialResult={activeReacaoRecord.reacaoResult || null}
+          onClose={() => setActiveReacaoRecord(null)}
         />
       </div>
     );

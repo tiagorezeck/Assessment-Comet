@@ -1,0 +1,140 @@
+import React from 'react';
+import { TciScores } from '../types/tci';
+
+interface RadarChartProps {
+  scores: TciScores;
+  size?: number;
+}
+
+export const RadarChart: React.FC<RadarChartProps> = ({ scores, size = 340 }) => {
+  const dimensions = [
+    { key: 'NS', label: 'Busca de Novidade', full: 'Busca de Novidade (NS)' },
+    { key: 'HA', label: 'Evitação de Danos', full: 'Evitação de Danos (HA)' },
+    { key: 'RD', label: 'Dep. de Recompensa', full: 'Dependência de Recompensa (RD)' },
+    { key: 'P', label: 'Persistência', full: 'Persistência (P)' },
+    { key: 'SD', label: 'Autodireção', full: 'Autodireção (SD)' },
+    { key: 'C', label: 'Cooperatividade', full: 'Cooperatividade (C)' },
+    { key: 'ST', label: 'Autotranscendência', full: 'Autotranscendência (ST)' },
+  ];
+
+  const total = dimensions.length;
+  const center = size / 2;
+  const radius = size * 0.34;
+
+  const getCoordinates = (value: number, index: number) => {
+    const angle = ((Math.PI * 2) / total) * index - Math.PI / 2;
+    const r = (value / 100) * radius;
+    const x = center + r * Math.cos(angle);
+    const y = center + r * Math.sin(angle);
+    return { x, y };
+  };
+
+  const points = dimensions
+    .map((dim, i) => {
+      const val = scores[dim.key as keyof TciScores] || 0;
+      const { x, y } = getCoordinates(val, i);
+      return `${x},${y}`;
+    })
+    .join(' ');
+
+  const levels = [25, 50, 75, 100];
+
+  return (
+    <div className="flex flex-col items-center justify-center p-4 sm:p-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm w-full">
+      <div className="relative flex items-center justify-center overflow-visible" style={{ width: size, height: size }}>
+        <svg width={size} height={size} className="overflow-visible">
+          {levels.map((lvl) => {
+            const lvlPoints = dimensions
+              .map((_, i) => {
+                const { x, y } = getCoordinates(lvl, i);
+                return `${x},${y}`;
+              })
+              .join(' ');
+
+            return (
+              <polygon
+                key={lvl}
+                points={lvlPoints}
+                fill="none"
+                className="stroke-slate-200 dark:stroke-slate-700"
+                strokeWidth="1"
+                strokeDasharray={lvl < 100 ? '4 4' : undefined}
+              />
+            );
+          })}
+
+          {dimensions.map((_, i) => {
+            const { x, y } = getCoordinates(100, i);
+            return (
+              <line
+                key={i}
+                x1={center}
+                y1={center}
+                x2={x}
+                y2={y}
+                className="stroke-slate-200 dark:stroke-slate-700"
+                strokeWidth="1"
+              />
+            );
+          })}
+
+          <polygon
+            points={points}
+            fill="rgba(16, 185, 129, 0.22)"
+            stroke="#10B981"
+            strokeWidth="2.5"
+          />
+
+          {dimensions.map((dim, i) => {
+            const val = scores[dim.key as keyof TciScores] || 0;
+            const { x, y } = getCoordinates(val, i);
+
+            const labelAngle = ((Math.PI * 2) / total) * i - Math.PI / 2;
+            const labelR = radius + 32;
+            const lx = center + labelR * Math.cos(labelAngle);
+            const ly = center + labelR * Math.sin(labelAngle);
+
+            let textAnchor: 'start' | 'middle' | 'end' = 'middle';
+            if (Math.abs(Math.cos(labelAngle)) > 0.3) {
+              textAnchor = Math.cos(labelAngle) > 0 ? 'start' : 'end';
+            }
+
+            return (
+              <g key={dim.key}>
+                <circle cx={x} cy={y} r="4.5" fill="#10B981" stroke="#FFFFFF" strokeWidth="1.5" />
+                <text
+                  x={lx}
+                  y={ly}
+                  textAnchor={textAnchor}
+                  className="text-[10px] font-semibold fill-slate-700 dark:fill-slate-300"
+                  dominantBaseline="central"
+                >
+                  {dim.label} ({val})
+                </text>
+              </g>
+            );
+          })}
+        </svg>
+      </div>
+
+      <div className="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-2.5 w-full text-xs text-slate-600 dark:text-slate-300 border-t border-slate-100 dark:border-slate-800 pt-4">
+        {dimensions.map((dim) => (
+          <div
+            key={dim.key}
+            className="flex flex-col bg-slate-50 dark:bg-slate-800/60 p-2 rounded-lg border border-slate-100 dark:border-slate-700/60"
+          >
+            <span className="font-mono text-[10px] text-emerald-600 dark:text-emerald-400 font-bold">
+              {dim.key}
+            </span>
+            <span className="font-bold text-slate-900 dark:text-white font-mono tabular-nums text-sm">
+              {scores[dim.key as keyof TciScores]} / 100
+            </span>
+            <span className="truncate text-[11px] text-slate-500 dark:text-slate-400">
+              {dim.label}
+            </span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};

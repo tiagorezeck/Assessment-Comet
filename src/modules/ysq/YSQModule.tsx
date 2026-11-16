@@ -30,15 +30,15 @@ export const YSQModule: React.FC<YSQModuleProps> = ({
 }) => {
   const [step, setStep] = useState<'welcome' | 'test' | 'report'>(initialResult ? 'report' : initialViewMode);
   const [participant, setParticipant] = useState<ParticipantProfile | null>(
-    initialResult ? initialResult.participant : currentUser ? {
-      name: currentUser.name,
+    initialResult ? initialResult.participant : {
+      name: currentUser?.name || 'Participante',
       age: '35',
       gender: 'Não especificado',
-      profession: currentUser.profissao || 'Profissional',
+      profession: currentUser?.profissao || 'Profissional',
       purpose: 'Autoconhecimento e Desenvolvimento',
       assessorName: 'Assessment COMET',
       completedAt: new Date().toLocaleDateString('pt-BR'),
-    } : null
+    }
   );
   const [answers, setAnswers] = useState<Record<number, number>>({});
   const [report, setReport] = useState<AssessmentReport | null>(initialResult || null);
@@ -65,8 +65,20 @@ export const YSQModule: React.FC<YSQModuleProps> = ({
       setReport(initialResult);
       setParticipant(initialResult.participant);
       setStep('report');
+    } else if (initialViewMode === 'test') {
+      try {
+        const storedAns = localStorage.getItem(STORAGE_DRAFT_ANSWERS);
+        if (storedAns) {
+          const parsed = JSON.parse(storedAns);
+          if (parsed && typeof parsed === 'object') {
+            setAnswers(parsed);
+          }
+        }
+      } catch {
+        // ignore draft load error
+      }
     }
-  }, [initialResult]);
+  }, [initialResult, initialViewMode]);
 
   const handleToggleFullscreen = () => {
     try {

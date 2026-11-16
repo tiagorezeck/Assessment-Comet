@@ -328,32 +328,158 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
             isInProgress: false,
             resultBadge: testsByType['sabotadores'] ? 'Sabotadores Mapeados' : undefined,
           },
+          {
+            id: 'ancoras',
+            levelNumber: 4,
+            testName: 'P³ - Perfil Profissional Potencial',
+            shortName: 'P³ - Perfil Profissional Potencial',
+            dimensionId: 'mentalidade',
+            dimensionName: 'Mentalidade',
+            accentColor: '#6366F1',
+            estimatedMinutes: 35,
+            description: 'Sistema integrado de Avaliação, Autoconhecimento e Direcionamento Profissional que une 3 instrumentos complementares: RIASEC (Descoberta), CABIN (Exploração) e Âncoras de Carreira (Direcionamento).',
+            objective: 'Revelar suas afinidades vocacionais (RIASEC), interesses práticos cotidianos (CABIN), valores inegociáveis de trajetória (Âncoras) e suas interrelações no Relatório Integrado P³.',
+            investigates: 'Os 6 tipos vocacionais de Holland (RIASEC), 41 escalas e 8 dimensões SETPOINT do CABIN (Su et al., 2019), e as 8 Âncoras de Carreira de Edgar Schein (MIT).',
+            reveals: 'Código Holland, mapa de atividades e rotinas energizantes, Âncora Dominante e Secundária, guia interativo P³ e Relatório Integrado P³ com cruzamento dos 3 testes.',
+            structure: [
+              { title: '1. RIASEC Holland (Descoberta)', desc: '12 blocos e 72 atividades para mapear suas afinidades profissionais e Código Holland.' },
+              { title: '2. CABIN Interesses Básicos (Exploração)', desc: '164 atividades em 41 escalas para descobrir o que gera energia no dia a dia de trabalho.' },
+              { title: '3. Âncoras de Carreira & Integrado P³', desc: '40 afirmações + 3 pilares de desempate e síntese integrada conectando os 3 instrumentos.' },
+            ],
+            record: testsByType['ancoras'],
+            isCompleted: !!testsByType['ancoras'],
+            isInProgress: false,
+            resultBadge: testsByType['ancoras']
+              ? testsByType['ancoras'].blendKey || 'P³ Mapeado'
+              : undefined,
+          },
         ];
 
       case 'emocional':
         return [
           {
-            id: 'qe',
+            id: 'ie',
             levelNumber: 1,
-            testName: 'Inteligência e Equilíbrio Emocional',
-            shortName: 'QE Emocional',
+            testName: 'Inteligência Emocional (COMET IE)',
+            shortName: 'Inteligência Emocional',
             dimensionId: 'emocional',
             dimensionName: 'Emocional',
             accentColor: '#F43F5E',
             estimatedMinutes: 10,
-            description: 'Avalia autorregulação, autoconsciência, inteligência relacional e empatia situacional.',
-            objective: 'Mapear sua estabilidade interna em momentos de alta cobrança e capacidade de influência construtiva.',
-            investigates: 'Autoconsciência emocional, autogestão & resiliência, empatia social e gestão de relacionamentos.',
-            reveals: 'Gatilhos de estresse, capacidade de recomposição emocional e potência para liderança inspiradora.',
+            description: 'Instrumento estruturado em 40 questões (escala Likert 1–5) para mapear a autopercepção em cinco dimensões fundamentais inspiradas em Daniel Goleman.',
+            objective: 'Revelar forças comportamentais, pontos de atenção e gerar diagnóstico completo com mapa radar, faixas classificatórias e Plano de Desenvolvimento Individual (PDI).',
+            investigates: '01. Autoconsciência (Bússola Emocional), 02. Gestão das Emoções (Âncora sob Pressão), 03. Automotivação (Motor Interno), 04. Empatia (Lente de Conexão) e 05. Habilidades Sociais (Ponte de Diálogo).',
+            reveals: 'Gráfico radar das 5 dimensões, comparação descritiva entre áreas fortes e prioridades, perfis integrados entre pares de dimensões, reflexão guiada e PDI interativo com exportação PDF.',
             structure: [
-              { title: '4 Pilares de Goleman', desc: 'Autoconsciência, Autogestão, Empatia e Relações.' },
-              { title: 'Regulação Sob Pressão', desc: 'Mapeamento de compostura diante de crises e conflitos.' },
-              { title: 'Ressonância Relacional', desc: 'Capacidade de gerar cooperação voluntária e empatia ativa.' },
+              { title: '40 Questões em 5 Dimensões', desc: '8 itens por dimensão com atalhos de teclado (1–5) e salvamento automático do progresso.' },
+              { title: 'Revisão Antes da Apuração', desc: 'Grade completa das 40 questões sem exibição prévia de notas para garantir neutralidade.' },
+              { title: 'Diagnóstico + PDI Interativo', desc: 'Radar de perfil, interpretações aprofundadas e Plano de Desenvolvimento Individual editável.' },
             ],
-            record: testsByType['qe'],
-            isCompleted: !!testsByType['qe'],
+            record: testsByType['ie'],
+            isCompleted: !!testsByType['ie'],
             isInProgress: false,
-            resultBadge: testsByType['qe'] ? 'QE Mapeado' : undefined,
+            resultBadge: testsByType['ie'] ? testsByType['ie'].blendKey || 'IE Mapeado' : undefined,
+          },
+          {
+            id: 'ders',
+            levelNumber: 2,
+            testName: 'DERS-36 — Regulação Emocional Completa',
+            shortName: 'DERS-36',
+            dimensionId: 'emocional',
+            dimensionName: 'Emocional',
+            accentColor: '#14B8A6',
+            estimatedMinutes: 10,
+            description: 'Versão completa oficial de 36 questões (Gratz & Roemer, 2004) mapeando as 6 dimensões da dificuldade de regulação emocional.',
+            objective: 'Avaliar consciência, clareza, engajamento em metas, controle de impulsos, acesso a estratégias e aceitação emocional com ajuste de itens invertidos.',
+            investigates: 'Consciência Emocional, Clareza Emocional, Engajamento em Metas, Controle de Impulsos, Acesso a Estratégias e Não Aceitação Emocional.',
+            reveals: 'Pontuação global (36 a 180), faixa normativa, gráfico radar de 6 eixos vs. médias comunitária e clínica, padrão dominante e guia DBT/CBT/ACT.',
+            structure: [
+              { title: '36 Itens Psicométricos Oficiais', desc: 'Escala Likert de 1 a 5 nos modos Passo a Passo ou Lista Completa com 11 itens invertidos.' },
+              { title: 'Radar das 6 Subescalas', desc: 'Comparação direta entre o seu perfil perceptual, amostra comunitária e clínica.' },
+              { title: 'Guia de Autorregulação & Ética', desc: 'Plano prático com técnicas DBT, CBT e ACT e síntese psicoeducativa personalizada.' },
+            ],
+            record: testsByType['ders'],
+            isCompleted: !!testsByType['ders'],
+            isInProgress: false,
+            resultBadge: testsByType['ders']
+              ? testsByType['ders'].blendKey || 'DERS-36 Mapeado'
+              : undefined,
+          },
+          {
+            id: 'peap',
+            levelNumber: 3,
+            testName: 'PEAP — Mentalidade de Realização',
+            shortName: 'PEAP',
+            dimensionId: 'emocional',
+            dimensionName: 'Emocional',
+            accentColor: '#F97316',
+            estimatedMinutes: 20,
+            description:
+              'Avaliação integrada de 4 instrumentos científicos: P-Scale (Positividade), ELOT (Otimismo & Pessimismo), ASQ (Estilo Explicativo) e PCQ-24 (Capital Psicológico — HERO).',
+            objective:
+              'Mapear positividade estrutural, expectativa otimista vs. ceticismo defensivo, estilo explicativo diante de eventos e reservas de Autoeficácia, Esperança, Resiliência e Otimismo.',
+            investigates:
+              'Bloco 1: P-Scale (8 itens) e ELOT (20 itens). Bloco 2: ASQ de Seligman (12 situações reais) e PCQ-24 de Luthans (24 itens HERO).',
+            reveals:
+              'Índice de Mentalidade de Realização (0–100%), gráficos Dial Gauge, Barras Comparativas e Radar HERO, além de Relatório Master de 8 partes, relatórios específicos por módulo e Auditoria Científica.',
+            structure: [
+              {
+                title: 'P-Scale (8 itens) & ELOT (20 itens)',
+                desc: 'Módulo 1 mapeando positividade basal (Caprara) e duplo eixo otimismo-pessimismo com tratamento psicométrico do item invertido.',
+              },
+              {
+                title: 'ASQ (12 situações) & PCQ-24 (24 itens)',
+                desc: 'Módulo 2 analisando estilo explicativo causal (Permanência, Difusão, Personalização) e Capital Psicológico HERO.',
+              },
+              {
+                title: 'Relatório Master Integrado & Auditoria',
+                desc: 'Diagnóstico unificado com 3 abas completas, cruzamentos sinérgicos, plano executivo e verificação matemática em tempo real.',
+              },
+            ],
+            record: testsByType['peap'],
+            isCompleted: !!testsByType['peap'],
+            isInProgress: false,
+            resultBadge: testsByType['peap']
+              ? testsByType['peap'].blendKey || 'PEAP Mapeado'
+              : undefined,
+          },
+          {
+            id: 'perma',
+            levelNumber: 4,
+            testName: 'PERMA — Bem-Estar & Florescimento',
+            shortName: 'PERMA',
+            dimensionId: 'emocional',
+            dimensionName: 'Emocional',
+            accentColor: '#8B5CF6',
+            estimatedMinutes: 5,
+            description:
+              'Medidor científico de Bem-Estar Autêntico e Psicologia Positiva baseado nos 5 pilares do Dr. Martin Seligman: Emoções Positivas, Engajamento, Relacionamentos, Sentido e Realização.',
+            objective:
+              'Quantificar seu nível de florescimento humano (0 a 10) em cada um dos 5 pilares PERMA e identificar o pilar prioritário de fortalecimento.',
+            investigates:
+              '20 questões psicométricas distribuídas nos 5 pilares: Emoções Positivas (P), Engajamento & Flow (E), Relacionamentos (R), Sentido & Propósito (M) e Realização (A), incluindo itens invertidos.',
+            reveals:
+              'Índice Geral PERMA (Florescente, Saudável, Moderado ou Prioridade), Leaderboard comparativo dos 5 pilares, Diagnóstico Personalizado e Guia de Estratégias Práticas por pilar.',
+            structure: [
+              {
+                title: '20 Questões nos 5 Pilares',
+                desc: 'Modos Foco (uma por vez com atalhos 1/2) ou Lista Completa, avaliando os 5 eixos de Seligman.',
+              },
+              {
+                title: 'Leaderboard & Diagnóstico',
+                desc: 'Pontuação individual de 0 a 10 por pilar, identificação do foco de melhoria e veredito científico personalizado.',
+              },
+              {
+                title: 'Guia Prático & Exportação',
+                desc: 'Estratégias acionáveis para os 5 pilares, resumo copiável estruturado e impressão em PDF.',
+              },
+            ],
+            record: testsByType['perma'],
+            isCompleted: !!testsByType['perma'],
+            isInProgress: false,
+            resultBadge: testsByType['perma']
+              ? testsByType['perma'].blendKey || 'PERMA Mapeado'
+              : undefined,
           },
         ];
 
@@ -391,6 +517,81 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
                 : testsByType['temperamento'].primaryStyle === 'C'
                 ? 'Melancólico'
                 : 'Temperamento'
+              : undefined,
+          },
+          {
+            id: 'tci',
+            levelNumber: 2,
+            testName: 'TCI — Temperamento & Caráter (Cloninger)',
+            shortName: 'TCI',
+            dimensionId: 'temperamento',
+            dimensionName: 'Temperamento',
+            accentColor: '#059669',
+            estimatedMinutes: 10,
+            description: 'Inventário psicobiológico de Robert Cloninger com 28 questões mapeando 4 dimensões de Temperamento e 3 de Caráter.',
+            objective: 'Compreender sua arquitetura neurobiológica inata e sua maturidade adaptativa nas 7 dimensões do modelo TCI.',
+            investigates: 'Busca por Novidade (NS), Evitação de Danos (HA), Dependência de Recompensa (RD), Persistência (P), Autodirecionamento (SD), Cooperatividade (C) e Autotranscendência (ST).',
+            reveals: 'Seu arquétipo psicobiológico dominante, equilíbrio entre Temperamento e Caráter, compatibilidade interpessoal e direcionamento de carreira.',
+            structure: [
+              { title: '28 Itens Psicométricos TCI', desc: 'Escala Likert de 1 a 5 com inversão psicométrica e normalização dimensional.' },
+              { title: 'Radar 7 Dimensões & Arquétipo', desc: 'Visualização integrada das 4 bases de Temperamento e 3 pilares de Caráter.' },
+              { title: 'Compatibilidade & Biblioteca', desc: 'Comparativo com perfis de referência e análise comportamental estruturada.' },
+            ],
+            record: testsByType['tci'],
+            isCompleted: !!testsByType['tci'],
+            isInProgress: false,
+            resultBadge: testsByType['tci']
+              ? testsByType['tci'].blendKey || 'TCI Mapeado'
+              : undefined,
+          },
+          {
+            id: 'kts',
+            levelNumber: 3,
+            testName: 'KTS-II — Temperamentos de Keirsey',
+            shortName: 'Keirsey KTS-II',
+            dimensionId: 'temperamento',
+            dimensionName: 'Temperamento',
+            accentColor: '#0D9488',
+            estimatedMinutes: 15,
+            description: 'Questionário oficial de David Keirsey (70 itens) que identifica os 4 Temperamentos (Artesão SP, Guardião SJ, Idealista NF, Racional NT) e os 16 Papéis de Caráter.',
+            objective: 'Identificar seu código de 4 letras, temperamento predominante de Keirsey, estilo de trabalho, comunicação e carreiras compatíveis.',
+            investigates: 'Energia Social (E/I), Coleta de Informação (S/N), Julgamento & Decisão (T/F) e Orientação de Vida (J/P) em 7 colunas psicométricas.',
+            reveals: 'Seu papel de caráter dentre os 16 perfis de Keirsey, pontos fortes naturais, áreas de atenção e a grade oficial de apuração das 7 colunas.',
+            structure: [
+              { title: '70 Questões Oficiais KTS-II', desc: 'Escolha entre Modo A/B clássico ou Escala Gradual (1-5) com navegação por blocos.' },
+              { title: 'Grade Oficial de 7 Colunas', desc: 'Visualização integral da folha de apuração KTS-II com somatórios por coluna e par.' },
+              { title: '16 Papéis & Carreiras', desc: 'Análise completa de comunicação, decisão, carreiras indicadas e guia dos 4 temperamentos.' },
+            ],
+            record: testsByType['kts'],
+            isCompleted: !!testsByType['kts'],
+            isInProgress: false,
+            resultBadge: testsByType['kts']
+              ? testsByType['kts'].blendKey || 'KTS-II Mapeado'
+              : undefined,
+          },
+          {
+            id: 'reacao',
+            levelNumber: 4,
+            testName: 'Padrão de Reação à Frustração',
+            shortName: 'Padrão de Reação',
+            dimensionId: 'temperamento',
+            dimensionName: 'Temperamento',
+            accentColor: '#14B8A6',
+            estimatedMinutes: 12,
+            description: 'Mapeia 8 padrões comportamentais de reação diante de contrariedades, críticas, imprevistos e obstáculos em 31 situações cotidianas.',
+            objective: 'Identificar seus vetores reativos prevalentes, recursos construtivos de modulação, gatilhos situacionais e estruturar um Plano de Desenvolvimento Individual (PDI).',
+            investigates: 'Confrontação Reativa, Externalização, Retraimento/Evitação, Autodirecionamento, Foco no Obstáculo, Reorganização para Solução, Regulação Antes da Resposta e Flexibilidade.',
+            reveals: 'Seu vetor reativo predominante, recurso construtivo principal, escores normalizados nas 8 dimensões (0–100%), mapa de gatilhos por categoria e PDI editável.',
+            structure: [
+              { title: '31 Situações Cotidianas', desc: 'Cenários práticos com 4 reações comportamentais e registro opcional de intensidade e frequência.' },
+              { title: 'Reflexão sobre Padrões Aprendidos', desc: 'Etapa formativa opcional de 6 perguntas para explorar hipóteses e modelos de convivência.' },
+              { title: 'Relatório 8 Dimensões & PDI', desc: 'Síntese completa com gráficos comparativos, gatilhos por categoria, estratégias e plano de ação editável.' },
+            ],
+            record: testsByType['reacao'],
+            isCompleted: !!testsByType['reacao'],
+            isInProgress: false,
+            resultBadge: testsByType['reacao']
+              ? testsByType['reacao'].blendKey || 'Reação Mapeada'
               : undefined,
           },
         ];
@@ -509,6 +710,8 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
           className={`relative z-10 w-full ${
             levels.length === 1
               ? 'max-w-md mx-auto flex flex-col items-center'
+              : levels.length === 2
+              ? 'grid grid-cols-1 sm:grid-cols-2 gap-4 lg:gap-6 max-w-3xl mx-auto'
               : levels.length === 3
               ? 'grid grid-cols-1 md:grid-cols-3 gap-3.5 sm:gap-4 lg:gap-5 max-w-5xl mx-auto'
               : 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-3.5 lg:gap-4'
@@ -535,7 +738,7 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
                   title={
                     isCompleted
                       ? `Nível Conquistado: ${level.testName} (Clique para ver apresentação e relatório)`
-                      : `Iniciar ${level.testName} agora`
+                      : `Ver apresentação e iniciar ${level.testName}`
                   }
                 >
                   <ChallengeEmblem
@@ -550,9 +753,10 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
 
                 {/* CARD DE INFORMAÇÃO E AÇÃO DO NÍVEL */}
                 <div
-                  className={`w-full p-3 sm:p-3.5 rounded-2xl border transition-all duration-300 text-left flex flex-col justify-between flex-1 ${
+                  onClick={() => handleLevelClick(level)}
+                  className={`w-full p-3 sm:p-3.5 rounded-2xl border transition-all duration-300 text-left flex flex-col justify-between flex-1 cursor-pointer ${
                     isCompleted
-                      ? 'bg-white dark:bg-slate-900/90 border-slate-200 dark:border-slate-800 shadow-xs dark:shadow-sm'
+                      ? 'bg-white dark:bg-slate-900/90 border-slate-200 dark:border-slate-800 shadow-xs dark:shadow-sm hover:border-amber-300 dark:hover:border-amber-700/70'
                       : 'bg-white/90 dark:bg-slate-900/60 border-slate-200 dark:border-slate-800/80 hover:border-slate-300 dark:hover:border-slate-700 shadow-2xs'
                   }`}
                 >
@@ -591,7 +795,10 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
                         </span>
 
                         <button
-                          onClick={() => setSelectedCompletedLevel(level)}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleLevelClick(level);
+                          }}
                           className="px-2 py-1 text-[11px] font-bold text-amber-600 dark:text-amber-400 hover:text-amber-700 dark:hover:text-amber-300 flex items-center gap-0.5 transition-colors cursor-pointer shrink-0"
                         >
                           <span>Ver Resumo</span>
@@ -606,11 +813,14 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
                         </span>
 
                         <button
-                          onClick={() => onStartTest(level.id)}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleLevelClick(level);
+                          }}
                           style={{ backgroundColor: level.accentColor }}
                           className="px-2.5 py-1.5 rounded-xl font-black text-white text-[11px] flex items-center gap-1 shadow-xs hover:opacity-95 active:scale-95 cursor-pointer transition-all shrink-0"
                         >
-                          <span>Jogar Nível</span>
+                          <span>Ver / Iniciar</span>
                           <ArrowRight className="w-3 h-3" />
                         </button>
                       </>

@@ -27,7 +27,7 @@ export function exportDocxReport({
   const tempTest = userTests.find((t) => t.testType === 'temperamento' || t.id.includes('temperamento'));
   const bigfiveTest = userTests.find((t) => t.testType === 'bigfive' || t.id.includes('bigfive'));
   const mindsetTest = userTests.find((t) => t.testType === 'mindset' || t.id.includes('mindset'));
-  const qeTest = userTests.find((t) => t.testType === 'qe' || t.id.includes('qe'));
+  const qeTest = userTests.find((t) => t.testType === 'ie' || t.id.includes('rec_ie_'));
 
   const scores = discTest?.scores || { D: 50, I: 50, S: 50, C: 50 };
 

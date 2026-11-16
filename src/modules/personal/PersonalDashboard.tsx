@@ -48,6 +48,14 @@ import { TriadeModule } from '../triade';
 import { MentalidadeModule } from '../mentalidade';
 import { MindsetTopModule } from '../mindset_top';
 import { SabotadoresModule } from '../sabotadores';
+import { AncorasModule } from '../ancoras';
+import { IEModule } from '../ie';
+import { DERSModule } from '../ders';
+import { PEAPModule } from '../peap';
+import { PERMAModule } from '../perma';
+import { TCIModule } from '../tci';
+import { KTSModule } from '../kts';
+import { ReacaoModule } from '../reacao';
 
 interface PersonalDashboardProps {
   currentUser: AuthUser;
@@ -113,6 +121,22 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
   const [showMindsetTopRunner, setShowMindsetTopRunner] = useState(false);
   const [viewingSabotadoresRecord, setViewingSabotadoresRecord] = useState<CompletedTestRecord | null>(null);
   const [showSabotadoresRunner, setShowSabotadoresRunner] = useState(false);
+  const [viewingAncorasRecord, setViewingAncorasRecord] = useState<CompletedTestRecord | null>(null);
+  const [showAncorasRunner, setShowAncorasRunner] = useState(false);
+  const [viewingIERecord, setViewingIERecord] = useState<CompletedTestRecord | null>(null);
+  const [showIERunner, setShowIERunner] = useState(false);
+  const [viewingDERSRecord, setViewingDERSRecord] = useState<CompletedTestRecord | null>(null);
+  const [showDERSRunner, setShowDERSRunner] = useState(false);
+  const [viewingPEAPRecord, setViewingPEAPRecord] = useState<CompletedTestRecord | null>(null);
+  const [showPEAPRunner, setShowPEAPRunner] = useState(false);
+  const [viewingPERMARecord, setViewingPERMARecord] = useState<CompletedTestRecord | null>(null);
+  const [showPERMARunner, setShowPERMARunner] = useState(false);
+  const [viewingTCIRecord, setViewingTCIRecord] = useState<CompletedTestRecord | null>(null);
+  const [showTCIRunner, setShowTCIRunner] = useState(false);
+  const [viewingKTSRecord, setViewingKTSRecord] = useState<CompletedTestRecord | null>(null);
+  const [showKTSRunner, setShowKTSRunner] = useState(false);
+  const [viewingReacaoRecord, setViewingReacaoRecord] = useState<CompletedTestRecord | null>(null);
+  const [showReacaoRunner, setShowReacaoRunner] = useState(false);
 
   if (!currentUser) return null;
 
@@ -190,22 +214,22 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
         'Fundamentado nas teorias de dominância cerebral e quadrantes cognitivos de pensamento (Herrmann/Benziger).',
     },
     {
-      id: 'qe',
+      id: 'ie',
       trackId: 'emocional',
       trackName: 'Emocional',
       phaseNumber: 'Fase 04',
       stepIndex: 4,
-      trackDesc: 'Autorregulação, inteligência relacional, empatia e dinamismo.',
-      badgeLabel: 'Equilíbrio Emocional',
+      trackDesc: 'Autoconsciência, gestão emocional, automotivação, empatia e habilidades sociais.',
+      badgeLabel: 'Inteligência Emocional',
       icon: <HeartPulse className="w-4 h-4" />,
       accentColor: '#F43F5E',
       accentBg: 'bg-rose-500/10 text-rose-500 border-rose-500/30',
       accentGlow: 'rgba(244, 63, 94, 0.35)',
-      testName: 'Inteligência e Equilíbrio Emocional',
+      testName: 'Inteligência Emocional (COMET IE)',
       estimatedMinutes: 10,
-      testDesc: 'Avalia a consciência dos próprios sentimentos e a capacidade de gerir o estresse.',
+      testDesc: 'Instrumento de 40 questões em 5 dimensões com gráfico radar e Plano de Desenvolvimento Individual (PDI).',
       methodologyInfo:
-        'Baseado no constructo de Daniel Goleman e psicometria moderna de QE: autoconsciência, gestão emocional, empatia e habilidades sociais.',
+        'Inspirado nas cinco dimensões de Daniel Goleman: Autoconsciência, Gestão das Emoções, Automotivação, Empatia e Habilidades Sociais.',
     },
     {
       id: 'temperamento',
@@ -244,6 +268,8 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
       setShowBigFiveRunner(true);
     } else if (track.id === 'mapamental' || track.id === 'mentalidade') {
       setShowMentalidadeRunner(true);
+    } else if (track.id === 'ie') {
+      setShowIERunner(true);
     } else {
       setActiveInstrumentId(track.id);
     }
@@ -258,6 +284,8 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
         setViewingBigFiveRecord(record);
       } else if (track.id === 'mapamental' || track.id === 'mentalidade') {
         setViewingMentalidadeRecord(record);
+      } else if (track.id === 'ie') {
+        setViewingIERecord(record);
       } else {
         onViewReport(record);
       }
@@ -313,11 +341,32 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
       icon: <Brain className="w-4 h-4 text-cyan-500" />,
     },
     {
-      id: 'qe_master',
-      title: 'Equilíbrio Emocional',
-      desc: 'Mapeou pilares de autorregulação e empatia.',
-      unlocked: !!testsByType['qe'],
+      id: 'ie_master',
+      title: 'Inteligência Emocional',
+      desc: 'Mapeou as 5 dimensões de Inteligência Emocional e gerou seu PDI.',
+      unlocked: !!testsByType['ie'],
       icon: <HeartPulse className="w-4 h-4 text-rose-500" />,
+    },
+    {
+      id: 'ders_master',
+      title: 'Regulação Emocional (DERS-36)',
+      desc: 'Mapeou as 6 dimensões da Escala de Dificuldades na Regulação Emocional.',
+      unlocked: !!testsByType['ders'],
+      icon: <HeartPulse className="w-4 h-4 text-teal-500" />,
+    },
+    {
+      id: 'peap_master',
+      title: 'Mentalidade de Realização (PEAP)',
+      desc: 'Completou os 4 instrumentos científicos: P-Scale, ELOT, ASQ e PCQ-24.',
+      unlocked: !!testsByType['peap'],
+      icon: <HeartPulse className="w-4 h-4 text-orange-500" />,
+    },
+    {
+      id: 'perma_master',
+      title: 'Florescimento (PERMA)',
+      desc: 'Mapeou os 5 pilares do bem-estar autêntico de Martin Seligman.',
+      unlocked: !!testsByType['perma'],
+      icon: <HeartPulse className="w-4 h-4 text-violet-500" />,
     },
     {
       id: 'temperamento_master',
@@ -325,6 +374,27 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
       desc: 'Mapeou tendências inatas dos 4 temperamentos.',
       unlocked: !!testsByType['temperamento'],
       icon: <Compass className="w-4 h-4 text-emerald-500" />,
+    },
+    {
+      id: 'tci_master',
+      title: 'Temperamento & Caráter (TCI)',
+      desc: 'Mapeou as 7 dimensões psicobiológicas de Cloninger e seu arquétipo TCI.',
+      unlocked: !!testsByType['tci'],
+      icon: <Compass className="w-4 h-4 text-emerald-600" />,
+    },
+    {
+      id: 'kts_master',
+      title: 'Temperamentos de Keirsey (KTS-II)',
+      desc: 'Completou as 70 questões do KTS-II e revelou seu papel de caráter.',
+      unlocked: !!testsByType['kts'],
+      icon: <Compass className="w-4 h-4 text-teal-600" />,
+    },
+    {
+      id: 'reacao_master',
+      title: 'Padrão de Reação à Frustração',
+      desc: 'Mapeou 8 dimensões de reação à frustração e construiu seu PDI comportamental.',
+      unlocked: !!testsByType['reacao'],
+      icon: <Compass className="w-4 h-4 text-teal-500" />,
     },
     {
       id: 'integral_master',
@@ -797,7 +867,7 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
                   ) : (
                     <>
                       <button
-                        onClick={() => handleStartPhase(track)}
+                        onClick={() => setSelectedPhaseForModal(track.id)}
                         style={{ background: track.accentColor }}
                         className="w-full py-2.5 px-3 rounded-xl font-black text-xs text-white transition-all cursor-pointer flex items-center justify-center gap-1.5 shadow-xs hover:opacity-95 active:scale-95"
                       >
@@ -1023,13 +1093,17 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
         </div>
       )}
 
-      {/* ── MODAL INSTRUMENTO RUNNER (ÂNCORAS, MINDSET, QE, TEMPERAMENTO) ── */}
+      {/* ── MODAL INSTRUMENTO RUNNER (P³, MINDSET, QE, TEMPERAMENTO) ── */}
       {activeInstrumentId && (
         <InstrumentModal
           instrumentId={activeInstrumentId}
           currentUser={currentUser}
-          onClose={() => setActiveInstrumentId(null)}
+          onClose={() => {
+            setActiveInstrumentId(null);
+            setTests(getStoredTests());
+          }}
           onCompleted={handleInstrumentCompleted}
+          onRecordSaved={() => setTests(getStoredTests())}
         />
       )}
 
@@ -1169,15 +1243,17 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
 
       {/* ── MODAL TESTE BIG FIVE (ÁREA ORIGEM) ── */}
       {showBigFiveRunner && (
-        <BigFiveModule
-          currentUser={currentUser}
-          initialViewMode="test"
-          onClose={() => setShowBigFiveRunner(false)}
-          onCompleted={() => {
-            setShowBigFiveRunner(false);
-            setTests(getStoredTests());
-          }}
-        />
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-50 dark:bg-slate-950 transition-colors">
+          <BigFiveModule
+            currentUser={currentUser}
+            initialViewMode="test"
+            onClose={() => setShowBigFiveRunner(false)}
+            onCompleted={() => {
+              setShowBigFiveRunner(false);
+              setTests(getStoredTests());
+            }}
+          />
+        </div>
       )}
 
       {/* ── MODAL VISUALIZAÇÃO DO RELATÓRIO BIG FIVE (ÁREA ORIGEM) ── */}
@@ -1194,15 +1270,17 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
 
       {/* ── MODAL TESTE YSQ-S3 (ÁREA ORIGEM) ── */}
       {showYSQRunner && (
-        <YSQModule
-          currentUser={currentUser}
-          initialViewMode="welcome"
-          onClose={() => setShowYSQRunner(false)}
-          onCompleted={() => {
-            setShowYSQRunner(false);
-            setTests(getStoredTests());
-          }}
-        />
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-50 dark:bg-slate-950 transition-colors">
+          <YSQModule
+            currentUser={currentUser}
+            initialViewMode="test"
+            onClose={() => setShowYSQRunner(false)}
+            onCompleted={() => {
+              setShowYSQRunner(false);
+              setTests(getStoredTests());
+            }}
+          />
+        </div>
       )}
 
       {/* ── MODAL VISUALIZAÇÃO DO RELATÓRIO YSQ-S3 (ÁREA ORIGEM) ── */}
@@ -1219,15 +1297,17 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
 
       {/* ── MODAL TESTE APEGO (ÁREA ORIGEM) ── */}
       {showApegoRunner && (
-        <ApegoModule
-          currentUser={currentUser}
-          initialViewMode="test"
-          onClose={() => setShowApegoRunner(false)}
-          onCompleted={() => {
-            setShowApegoRunner(false);
-            setTests(getStoredTests());
-          }}
-        />
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-50 dark:bg-slate-950 transition-colors">
+          <ApegoModule
+            currentUser={currentUser}
+            initialViewMode="test"
+            onClose={() => setShowApegoRunner(false)}
+            onCompleted={() => {
+              setShowApegoRunner(false);
+              setTests(getStoredTests());
+            }}
+          />
+        </div>
       )}
 
       {/* ── MODAL VISUALIZAÇÃO DO RELATÓRIO APEGO (ÁREA ORIGEM) ── */}
@@ -1286,6 +1366,30 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
             } else if (rec.testType === 'sabotadores' || rec.id.includes('sabotadores')) {
               setSelectedPhaseForModal(null);
               setViewingSabotadoresRecord(rec);
+            } else if (rec.testType === 'ancoras' || rec.id.includes('ancoras')) {
+              setSelectedPhaseForModal(null);
+              setViewingAncorasRecord(rec);
+            } else if (rec.testType === 'ie' || rec.id.includes('rec_ie_')) {
+              setSelectedPhaseForModal(null);
+              setViewingIERecord(rec);
+            } else if (rec.testType === 'ders' || rec.id.includes('rec_ders_')) {
+              setSelectedPhaseForModal(null);
+              setViewingDERSRecord(rec);
+            } else if (rec.testType === 'peap' || rec.id.includes('rec_peap_')) {
+              setSelectedPhaseForModal(null);
+              setViewingPEAPRecord(rec);
+            } else if (rec.testType === 'perma' || rec.id.includes('rec_perma_')) {
+              setSelectedPhaseForModal(null);
+              setViewingPERMARecord(rec);
+            } else if (rec.testType === 'tci' || rec.id.includes('rec_tci_')) {
+              setSelectedPhaseForModal(null);
+              setViewingTCIRecord(rec);
+            } else if (rec.testType === 'kts' || rec.id.includes('rec_kts_')) {
+              setSelectedPhaseForModal(null);
+              setViewingKTSRecord(rec);
+            } else if (rec.testType === 'reacao' || rec.id.includes('rec_reacao_')) {
+              setSelectedPhaseForModal(null);
+              setViewingReacaoRecord(rec);
             } else {
               onViewReport(rec);
             }
@@ -1331,20 +1435,54 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
             setSelectedPhaseForModal(null);
             setShowSabotadoresRunner(true);
           }}
+          onStartAncorasTest={() => {
+            setSelectedPhaseForModal(null);
+            setShowAncorasRunner(true);
+          }}
+          onStartIETest={() => {
+            setSelectedPhaseForModal(null);
+            setShowIERunner(true);
+          }}
+          onStartDERSTest={() => {
+            setSelectedPhaseForModal(null);
+            setShowDERSRunner(true);
+          }}
+          onStartPEAPTest={() => {
+            setSelectedPhaseForModal(null);
+            setShowPEAPRunner(true);
+          }}
+          onStartPERMATest={() => {
+            setSelectedPhaseForModal(null);
+            setShowPERMARunner(true);
+          }}
+          onStartTCITest={() => {
+            setSelectedPhaseForModal(null);
+            setShowTCIRunner(true);
+          }}
+          onStartKTSTest={() => {
+            setSelectedPhaseForModal(null);
+            setShowKTSRunner(true);
+          }}
+          onStartReacaoTest={() => {
+            setSelectedPhaseForModal(null);
+            setShowReacaoRunner(true);
+          }}
         />
       )}
 
       {/* ── MODAL TESTE TRÍADE OBSCURA SD3 (ÁREA ORIGEM) ── */}
       {showTriadeRunner && (
-        <TriadeModule
-          currentUser={currentUser}
-          initialViewMode="form"
-          onClose={() => setShowTriadeRunner(false)}
-          onCompleted={() => {
-            setShowTriadeRunner(false);
-            setTests(getStoredTests());
-          }}
-        />
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-50 dark:bg-slate-950 transition-colors">
+          <TriadeModule
+            currentUser={currentUser}
+            initialViewMode="form"
+            onClose={() => setShowTriadeRunner(false)}
+            onCompleted={() => {
+              setShowTriadeRunner(false);
+              setTests(getStoredTests());
+            }}
+          />
+        </div>
       )}
 
       {/* ── MODAL VISUALIZAÇÃO DO RELATÓRIO TRÍADE OBSCURA SD3 (ÁREA ORIGEM) ── */}
@@ -1361,15 +1499,17 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
 
       {/* ── MODAL TESTE MAPA DO PERFIL MENTAL (ÁREA MENTALIDADE) ── */}
       {showMentalidadeRunner && (
-        <MentalidadeModule
-          currentUser={currentUser}
-          initialViewMode="intro"
-          onClose={() => setShowMentalidadeRunner(false)}
-          onCompleted={() => {
-            setShowMentalidadeRunner(false);
-            setTests(getStoredTests());
-          }}
-        />
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-50 dark:bg-slate-950 transition-colors">
+          <MentalidadeModule
+            currentUser={currentUser}
+            initialViewMode="questionnaire"
+            onClose={() => setShowMentalidadeRunner(false)}
+            onCompleted={() => {
+              setShowMentalidadeRunner(false);
+              setTests(getStoredTests());
+            }}
+          />
+        </div>
       )}
 
       {/* ── MODAL VISUALIZAÇÃO DO RELATÓRIO PERFIL MENTAL (ÁREA MENTALIDADE) ── */}
@@ -1386,15 +1526,17 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
 
       {/* ── MODAL TESTE MINDSET DE CRESCIMENTO DWECK & COMET (ÁREA MENTALIDADE) ── */}
       {showMindsetTopRunner && (
-        <MindsetTopModule
-          currentUser={currentUser}
-          initialViewMode="landing"
-          onClose={() => setShowMindsetTopRunner(false)}
-          onCompleted={() => {
-            setShowMindsetTopRunner(false);
-            setTests(getStoredTests());
-          }}
-        />
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-50 dark:bg-slate-950 transition-colors">
+          <MindsetTopModule
+            currentUser={currentUser}
+            initialViewMode="assessment"
+            onClose={() => setShowMindsetTopRunner(false)}
+            onCompleted={() => {
+              setShowMindsetTopRunner(false);
+              setTests(getStoredTests());
+            }}
+          />
+        </div>
       )}
 
       {/* ── MODAL VISUALIZAÇÃO DO RELATÓRIO MINDSET TOP (ÁREA MENTALIDADE) ── */}
@@ -1411,15 +1553,17 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
 
       {/* ── MODAL TESTE SABOTADORES DA MENTE (ÁREA MENTALIDADE) ── */}
       {showSabotadoresRunner && (
-        <SabotadoresModule
-          currentUser={currentUser}
-          initialViewMode="welcome"
-          onClose={() => setShowSabotadoresRunner(false)}
-          onCompleted={() => {
-            setShowSabotadoresRunner(false);
-            setTests(getStoredTests());
-          }}
-        />
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-50 dark:bg-slate-950 transition-colors">
+          <SabotadoresModule
+            currentUser={currentUser}
+            initialViewMode="quiz"
+            onClose={() => setShowSabotadoresRunner(false)}
+            onCompleted={() => {
+              setShowSabotadoresRunner(false);
+              setTests(getStoredTests());
+            }}
+          />
+        </div>
       )}
 
       {/* ── MODAL VISUALIZAÇÃO DO RELATÓRIO SABOTADORES (ÁREA MENTALIDADE) ── */}
@@ -1430,6 +1574,286 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
             initialViewMode="results"
             initialResult={viewingSabotadoresRecord.sabotadoresResult || null}
             onClose={() => setViewingSabotadoresRecord(null)}
+          />
+        </div>
+      )}
+
+      {/* ── MODAL TESTE P³ - PERFIL PROFISSIONAL POTENCIAL (ÁREA MENTALIDADE) ── */}
+      {showAncorasRunner && (
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-50 dark:bg-slate-950 transition-colors">
+          <AncorasModule
+            currentUser={currentUser}
+            initialViewMode="home"
+            onClose={() => {
+              setShowAncorasRunner(false);
+              setTests(getStoredTests());
+            }}
+            onRecordSaved={() => {
+              setTests(getStoredTests());
+            }}
+          />
+        </div>
+      )}
+
+      {/* ── MODAL VISUALIZAÇÃO DO RELATÓRIO P³ - PERFIL PROFISSIONAL POTENCIAL (ÁREA MENTALIDADE) ── */}
+      {viewingAncorasRecord && (
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-50 dark:bg-slate-950 transition-colors">
+          <AncorasModule
+            currentUser={currentUser}
+            initialViewMode="result"
+            initialResult={viewingAncorasRecord.ancorasResult || null}
+            onClose={() => {
+              setViewingAncorasRecord(null);
+              setTests(getStoredTests());
+            }}
+            onRecordSaved={() => {
+              setTests(getStoredTests());
+            }}
+          />
+        </div>
+      )}
+
+      {/* ── MODAL TESTE INTELIGÊNCIA EMOCIONAL COMET IE (ÁREA EMOCIONAL) ── */}
+      {showIERunner && (
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-50 dark:bg-slate-950 transition-colors">
+          <IEModule
+            currentUser={currentUser}
+            initialViewMode="questionnaire"
+            onClose={() => {
+              setShowIERunner(false);
+              setTests(getStoredTests());
+            }}
+            onRecordSaved={() => {
+              setTests(getStoredTests());
+            }}
+          />
+        </div>
+      )}
+
+      {/* ── MODAL VISUALIZAÇÃO DO RELATÓRIO INTELIGÊNCIA EMOCIONAL (ÁREA EMOCIONAL) ── */}
+      {viewingIERecord && (
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-50 dark:bg-slate-950 transition-colors">
+          <IEModule
+            currentUser={currentUser}
+            initialViewMode="report"
+            initialResult={viewingIERecord.ieResult || null}
+            onClose={() => {
+              setViewingIERecord(null);
+              setTests(getStoredTests());
+            }}
+            onRecordSaved={() => {
+              setTests(getStoredTests());
+            }}
+          />
+        </div>
+      )}
+
+      {/* ── MODAL TESTE DERS-36 REGULAÇÃO EMOCIONAL (ÁREA EMOCIONAL) ── */}
+      {showDERSRunner && (
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-50 dark:bg-slate-950 transition-colors">
+          <DERSModule
+            currentUser={currentUser}
+            initialViewMode="questionnaire"
+            onClose={() => {
+              setShowDERSRunner(false);
+              setTests(getStoredTests());
+            }}
+            onRecordSaved={() => {
+              setTests(getStoredTests());
+            }}
+          />
+        </div>
+      )}
+
+      {/* ── MODAL VISUALIZAÇÃO DO RELATÓRIO DERS-36 (ÁREA EMOCIONAL) ── */}
+      {viewingDERSRecord && (
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-50 dark:bg-slate-950 transition-colors">
+          <DERSModule
+            currentUser={currentUser}
+            initialViewMode="report"
+            initialResult={viewingDERSRecord.dersResult || null}
+            onClose={() => {
+              setViewingDERSRecord(null);
+              setTests(getStoredTests());
+            }}
+            onRecordSaved={() => {
+              setTests(getStoredTests());
+            }}
+          />
+        </div>
+      )}
+
+      {/* ── MODAL TESTE PEAP — MENTALIDADE DE REALIZAÇÃO (ÁREA EMOCIONAL) ── */}
+      {showPEAPRunner && (
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-50 dark:bg-slate-950 transition-colors">
+          <PEAPModule
+            currentUser={currentUser}
+            initialViewMode="testing"
+            onClose={() => {
+              setShowPEAPRunner(false);
+              setTests(getStoredTests());
+            }}
+            onRecordSaved={() => {
+              setTests(getStoredTests());
+            }}
+          />
+        </div>
+      )}
+
+      {/* ── MODAL VISUALIZAÇÃO DO RELATÓRIO PEAP (ÁREA EMOCIONAL) ── */}
+      {viewingPEAPRecord && (
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-50 dark:bg-slate-950 transition-colors">
+          <PEAPModule
+            currentUser={currentUser}
+            initialViewMode="report"
+            initialResult={viewingPEAPRecord.peapResult || null}
+            onClose={() => {
+              setViewingPEAPRecord(null);
+              setTests(getStoredTests());
+            }}
+            onRecordSaved={() => {
+              setTests(getStoredTests());
+            }}
+          />
+        </div>
+      )}
+
+      {/* ── MODAL TESTE PERMA — BEM-ESTAR & FLORESCIMENTO (ÁREA EMOCIONAL) ── */}
+      {showPERMARunner && (
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-50 dark:bg-slate-950 transition-colors">
+          <PERMAModule
+            currentUser={currentUser}
+            initialViewMode="quiz"
+            onClose={() => {
+              setShowPERMARunner(false);
+              setTests(getStoredTests());
+            }}
+            onRecordSaved={() => {
+              setTests(getStoredTests());
+            }}
+          />
+        </div>
+      )}
+
+      {/* ── MODAL VISUALIZAÇÃO DO RELATÓRIO PERMA (ÁREA EMOCIONAL) ── */}
+      {viewingPERMARecord && (
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-50 dark:bg-slate-950 transition-colors">
+          <PERMAModule
+            currentUser={currentUser}
+            initialViewMode="report"
+            initialResult={viewingPERMARecord.permaResult || null}
+            onClose={() => {
+              setViewingPERMARecord(null);
+              setTests(getStoredTests());
+            }}
+            onRecordSaved={() => {
+              setTests(getStoredTests());
+            }}
+          />
+        </div>
+      )}
+
+      {/* ── MODAL TESTE TCI — TEMPERAMENTO & CARÁTER CLONINGER (ÁREA TEMPERAMENTOS) ── */}
+      {showTCIRunner && (
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-50 dark:bg-slate-950 transition-colors">
+          <TCIModule
+            currentUser={currentUser}
+            initialViewMode="quiz"
+            onClose={() => {
+              setShowTCIRunner(false);
+              setTests(getStoredTests());
+            }}
+            onRecordSaved={() => {
+              setTests(getStoredTests());
+            }}
+          />
+        </div>
+      )}
+
+      {/* ── MODAL VISUALIZAÇÃO DO RELATÓRIO TCI (ÁREA TEMPERAMENTOS) ── */}
+      {viewingTCIRecord && (
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-50 dark:bg-slate-950 transition-colors">
+          <TCIModule
+            currentUser={currentUser}
+            initialViewMode="report"
+            initialResult={viewingTCIRecord.tciResult || null}
+            onClose={() => {
+              setViewingTCIRecord(null);
+              setTests(getStoredTests());
+            }}
+            onRecordSaved={() => {
+              setTests(getStoredTests());
+            }}
+          />
+        </div>
+      )}
+
+      {/* ── MODAL TESTE KTS-II — TEMPERAMENTOS DE KEIRSEY (ÁREA TEMPERAMENTOS) ── */}
+      {showKTSRunner && (
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-50 dark:bg-slate-950 transition-colors">
+          <KTSModule
+            currentUser={currentUser}
+            initialViewMode="quiz"
+            onClose={() => {
+              setShowKTSRunner(false);
+              setTests(getStoredTests());
+            }}
+            onRecordSaved={() => {
+              setTests(getStoredTests());
+            }}
+          />
+        </div>
+      )}
+
+      {/* ── MODAL VISUALIZAÇÃO DO RELATÓRIO KTS-II (ÁREA TEMPERAMENTOS) ── */}
+      {viewingKTSRecord && (
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-50 dark:bg-slate-950 transition-colors">
+          <KTSModule
+            currentUser={currentUser}
+            initialViewMode="report"
+            initialResult={viewingKTSRecord.ktsResult || null}
+            onClose={() => {
+              setViewingKTSRecord(null);
+              setTests(getStoredTests());
+            }}
+            onRecordSaved={() => {
+              setTests(getStoredTests());
+            }}
+          />
+        </div>
+      )}
+
+      {/* ── MODAL TESTE PADRÃO DE REAÇÃO À FRUSTRAÇÃO (ÁREA TEMPERAMENTOS) ── */}
+      {showReacaoRunner && (
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-50 dark:bg-slate-950 transition-colors">
+          <ReacaoModule
+            currentUser={currentUser}
+            initialViewMode="quiz"
+            onClose={() => {
+              setShowReacaoRunner(false);
+              setTests(getStoredTests());
+            }}
+            onRecordSaved={() => {
+              setTests(getStoredTests());
+            }}
+          />
+        </div>
+      )}
+
+      {/* ── MODAL VISUALIZAÇÃO DO RELATÓRIO PADRÃO DE REAÇÃO (ÁREA TEMPERAMENTOS) ── */}
+      {viewingReacaoRecord && (
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-50 dark:bg-slate-950 transition-colors">
+          <ReacaoModule
+            currentUser={currentUser}
+            initialViewMode="report"
+            initialResult={viewingReacaoRecord.reacaoResult || null}
+            onClose={() => {
+              setViewingReacaoRecord(null);
+              setTests(getStoredTests());
+            }}
+            onRecordSaved={() => {
+              setTests(getStoredTests());
+            }}
           />
         </div>
       )}

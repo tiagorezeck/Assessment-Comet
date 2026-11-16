@@ -57,7 +57,7 @@ export const LevelDetailModal: React.FC<LevelDetailModalProps> = ({
   const { record } = level;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-slate-950/75 dark:bg-slate-950/85 backdrop-blur-md animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-[60] flex items-center justify-center p-3 sm:p-5 bg-slate-950/75 dark:bg-slate-950/85 backdrop-blur-md animate-in fade-in duration-200">
       <div className="relative w-full max-w-3xl max-h-[92vh] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl flex flex-col overflow-hidden text-slate-900 dark:text-slate-100">
         
         {/* Topo do Modal com Destaque na Cor da Dimensão */}
@@ -307,7 +307,11 @@ export const LevelDetailModal: React.FC<LevelDetailModalProps> = ({
         <div className="px-5 sm:px-7 py-3.5 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/80 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs shrink-0">
           <div className="flex items-center gap-2 text-slate-500 dark:text-slate-400">
             <Award className="w-4 h-4 text-amber-500" />
-            <span>Nível completado com sucesso e integrado ao seu perfil pessoal.</span>
+            <span>
+              {level.isCompleted
+                ? 'Nível completado com sucesso e integrado ao seu perfil pessoal.'
+                : 'Ao concluir este teste, seus resultados serão integrados ao seu perfil pessoal.'}
+            </span>
           </div>
 
           <div className="flex items-center gap-2.5 w-full sm:w-auto justify-end">

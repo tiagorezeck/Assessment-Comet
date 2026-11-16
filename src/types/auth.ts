@@ -49,5 +49,13 @@ export interface CompletedTestRecord {
   mapaMentalResult?: any;
   mindsetTopResult?: any;
   sabotadoresResult?: any;
+  ancorasResult?: any;
+  ieResult?: any;
+  dersResult?: any;
+  peapResult?: any;
+  permaResult?: any;
+  tciResult?: any;
+  ktsResult?: any;
+  reacaoResult?: any;
   avatarUrl?: string;
 }

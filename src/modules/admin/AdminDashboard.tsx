@@ -534,9 +534,41 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold border bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/30">
                           <span>Sabotadores da Mente</span>
                         </span>
+                      ) : rec.testType === 'ancoras' ? (
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold border bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border-indigo-500/30">
+                          <span>P³ - Perfil Profissional Potencial</span>
+                        </span>
+                      ) : rec.testType === 'ie' ? (
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold border bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/30">
+                          <span>Inteligência Emocional</span>
+                        </span>
+                      ) : rec.testType === 'ders' ? (
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold border bg-teal-500/10 text-teal-600 dark:text-teal-400 border-teal-500/30">
+                          <span>DERS-36 · Regulação Emocional</span>
+                        </span>
+                      ) : rec.testType === 'peap' ? (
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold border bg-orange-500/10 text-orange-600 dark:text-orange-400 border-orange-500/30">
+                          <span>PEAP · Realização</span>
+                        </span>
+                      ) : rec.testType === 'perma' ? (
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold border bg-violet-500/10 text-violet-600 dark:text-violet-400 border-violet-500/30">
+                          <span>PERMA · Bem-Estar</span>
+                        </span>
                       ) : rec.testType === 'temperamento' ? (
                         <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold border bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30">
                           <span>4 Temperamentos</span>
+                        </span>
+                      ) : rec.testType === 'tci' ? (
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold border bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/30">
+                          <span>TCI · Temperamento &amp; Caráter</span>
+                        </span>
+                      ) : rec.testType === 'kts' ? (
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold border bg-teal-500/10 text-teal-700 dark:text-teal-400 border-teal-500/30">
+                          <span>KTS-II · Temperamento Keirsey</span>
+                        </span>
+                      ) : rec.testType === 'reacao' ? (
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold border bg-teal-500/10 text-teal-700 dark:text-teal-400 border-teal-500/30">
+                          <span>Padrão de Reação</span>
                         </span>
                       ) : (
                         <span

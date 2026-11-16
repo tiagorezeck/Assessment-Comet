@@ -99,7 +99,7 @@ export default function TemperamentModule({
           clienteNome={cliente.nome || currentUser.name || 'Participante'}
           dataRealizacao={new Date().toLocaleDateString('pt-BR')}
           onBackToComet={onClose}
-          onRetakeTest={() => setStep('gate')}
+          onRetakeTest={() => setStep(initialViewMode === 'quiz' ? 'quiz' : 'gate')}
         />
       </div>
     );
@@ -112,7 +112,7 @@ export default function TemperamentModule({
         <TesteDeTemperamentoPage
           cliente={cliente}
           onFinish={handleQuizFinish}
-          onBack={() => setStep('gate')}
+          onBack={initialViewMode === 'quiz' ? onClose : () => setStep('gate')}
         />
       </div>
     );

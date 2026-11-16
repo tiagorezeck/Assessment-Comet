@@ -34,7 +34,7 @@ export const ScarfTestComponent: React.FC<ScarfTestComponentProps> = ({
   onFinish,
   onCancel,
 }) => {
-  const [step, setStep] = useState<Step>('identify');
+  const [step, setStep] = useState<Step>(currentUser?.name ? 'testing' : 'identify');
   const [name, setName] = useState(currentUser?.name || '');
   const [email, setEmail] = useState(currentUser?.email || '');
   const [phone, setPhone] = useState(currentUser?.whatsapp || '');

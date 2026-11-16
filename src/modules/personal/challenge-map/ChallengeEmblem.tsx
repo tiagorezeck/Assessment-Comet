@@ -71,18 +71,24 @@ export const ChallengeEmblem: React.FC<ChallengeEmblemProps> = ({
       case 'apego':
       case 'triade':
       case 'sd3':
-      case 'ancoras':
       case 'origem':
         return '/assets/aistudio/origem_48e8a7c3.png';
       case 'mapamental':
       case 'mindset_top':
       case 'sabotadores':
+      case 'ancoras':
       case 'mindset':
       case 'mentalidade':
         return '/assets/aistudio/mentalidade_af444712.png';
-      case 'qe':
+      case 'ie':
+      case 'ders':
+      case 'peap':
+      case 'perma':
       case 'emocional':
         return '/assets/aistudio/emocional_2a09cb00.png';
+      case 'kts':
+      case 'tci':
+      case 'reacao':
       case 'temperamento':
       default:
         return '/assets/aistudio/temperamento_6193d77c.png';
