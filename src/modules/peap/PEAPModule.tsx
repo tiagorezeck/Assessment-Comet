@@ -142,14 +142,15 @@ export const PEAPModule: React.FC<PEAPModuleProps> = ({
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col font-sans transition-colors">
-      {/* Clean Header: only Voltar ao COMET + Title */}
-      <PEAPHeader onBackToComet={onClose} />
+    <div className="min-h-dvh bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col font-sans transition-colors">
+      {/* Clean Header only outside active testing; UnifiedPresentationView renders unified AssessmentHeader */}
+      {viewMode !== 'testing' && <PEAPHeader onBackToComet={onClose} />}
 
-      <main className="flex-1 pb-16 print:pb-0">
+      <main className={viewMode === 'testing' ? 'flex-1 min-h-0 flex flex-col print:pb-0' : 'flex-1 pb-16 print:pb-0'}>
         {viewMode === 'testing' && (
           <UnifiedPresentationView
             participant={participant}
+            userId={currentUser?.id}
             initialAnswers={currentReport?.answers}
             onComplete={handleCompleteTest}
             onCancel={onClose}

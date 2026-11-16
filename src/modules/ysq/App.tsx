@@ -7,6 +7,7 @@ import { HistoryModal } from './components/HistoryModal';
 import { AssessmentReport, ParticipantProfile } from './types/ysq';
 import { calculateAssessmentReport } from './utils/scoring';
 import { DEMO_PRESETS } from './data/ysqData';
+import { scrollPageToTop } from '../../utils/scrollTop';
 
 const STORAGE_SAVED_REPORTS = 'ysq_saved_reports_v1';
 const STORAGE_DRAFT_ANSWERS = 'ysq_draft_answers_v1';
@@ -40,6 +41,7 @@ export default function App() {
   useEffect(() => {
     const handleFsChange = () => {
       setIsFullscreen(!!document.fullscreenElement);
+      scrollPageToTop();
     };
     document.addEventListener('fullscreenchange', handleFsChange);
     return () => {
@@ -62,11 +64,14 @@ export default function App() {
       }
     } catch {
       setIsFullscreen((prev) => !prev);
+    } finally {
+      scrollPageToTop();
     }
   };
 
   const handleToggleExpandAll = () => {
     setIsAllExpanded((prev) => !prev);
+    scrollPageToTop();
   };
 
   // Auto-save draft when answering in 'test' mode
@@ -186,6 +191,7 @@ export default function App() {
   // Cancel test / Reset
   const handleResetToWelcome = () => {
     setStep('welcome');
+    scrollPageToTop();
   };
 
   return (

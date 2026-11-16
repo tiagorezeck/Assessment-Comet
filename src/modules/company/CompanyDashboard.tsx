@@ -29,6 +29,7 @@ import {
 } from 'lucide-react';
 import { InterrelationsTab } from '../interrelations/InterrelationsTab';
 import { IntegratedReportModal } from '../../components/integrated-report/IntegratedReportModal';
+import { scrollPageToTop } from '../../utils/scrollTop';
 
 interface CompanyDashboardProps {
   currentUser: AuthUser;
@@ -443,7 +444,10 @@ export const CompanyDashboard: React.FC<CompanyDashboardProps> = ({
         <IntegratedReportModal
           currentUser={selectedIntegratedReportUser}
           allTests={tests}
-          onClose={() => setSelectedIntegratedReportUser(null)}
+          onClose={() => {
+            setSelectedIntegratedReportUser(null);
+            scrollPageToTop();
+          }}
           availableParticipants={companyTests.map((t) => ({
             id: t.participantId || t.id,
             name: t.participantName,

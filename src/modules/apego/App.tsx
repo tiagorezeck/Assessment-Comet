@@ -91,10 +91,8 @@ export default function App() {
             respostas={respostas}
             onEditAnswers={() => setCurrentView('test')}
             onRestartTest={() => {
-              if (window.confirm('Tem certeza de que deseja reiniciar o teste do zero?')) {
-                handleClear();
-                setCurrentView('test');
-              }
+              handleClear();
+              setCurrentView('test');
             }}
           />
         )}

@@ -121,11 +121,9 @@ export default function LikertQuizRunner({
   };
 
   const handleReset = () => {
-    if (window.confirm(locale === 'pt' ? 'Deseja reiniciar este teste do começo?' : 'Restart this quiz from the beginning?')) {
-      clearQuizProgress('gardner');
-      setAnswers(new Array(questions.length).fill(null));
-      setCurrentIndex(0);
-    }
+    clearQuizProgress('gardner');
+    setAnswers(new Array(questions.length).fill(null));
+    setCurrentIndex(0);
   };
 
   const scaleOptions = [1, 2, 3, 4, 5];

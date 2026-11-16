@@ -32,6 +32,8 @@ import { TemperamentTabsSection } from '../temperamentos/original/TemperamentTab
 import { DiscIntegratedReportPages } from '../../components/integrated-report/DiscIntegratedReportPages';
 import { TemperamentIntegratedReportPages } from '../../components/integrated-report/TemperamentIntegratedReportPages';
 import { A4PageWrapper } from '../../components/integrated-report/A4PageWrapper';
+import { normalizeScoresRecord } from '../perma';
+import { getVerdictForScores } from '../perma/data/verdicts';
 
 // Ícones
 import {
@@ -1963,26 +1965,30 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
       return { status: 'completed', record: sorted[0] };
     },
     renderSummary: (record) => {
-      const s = record.permaResult?.scores;
+      const s = record.permaResult?.scores
+        ? normalizeScoresRecord(record.permaResult.scores)
+        : null;
       const overall = s?.overall ?? 0;
+      const verdict = s ? getVerdictForScores(s) : null;
       return (
         <div className="space-y-6">
           <div className="p-6 rounded-2xl bg-gradient-to-r from-slate-900 via-violet-950 to-slate-900 text-white border border-slate-800 shadow-sm flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
             <div>
               <div className="text-[10px] font-black uppercase tracking-widest text-violet-400">
-                Índice Geral PERMA · Psicologia Positiva
+                PERMA-Profiler Oficial · Butler & Kern (2016)
               </div>
               <h3 className="text-xl sm:text-2xl font-black mt-1">
                 {record.blendKey || 'Bem-Estar & Florescimento'}
               </h3>
               <p className="text-xs text-slate-300 mt-1 max-w-xl leading-relaxed">
-                Avaliação dos 5 pilares de Martin Seligman: Emoções Positivas, Engajamento,
-                Relacionamentos, Sentido e Realização.
+                {verdict
+                  ? `${verdict.patternLabel}: ${verdict.title}`
+                  : 'Avaliação dos 5 pilares de Martin Seligman com indicadores complementares de saúde e regulação emocional.'}
               </p>
             </div>
             <div className="bg-white/10 backdrop-blur-md px-4 py-3 rounded-xl border border-white/15 text-center shrink-0">
               <span className="text-[10px] font-black uppercase tracking-widest text-violet-300 block">
-                Média Geral
+                Bem-Estar Geral
               </span>
               <span className="text-xl font-black text-violet-300">
                 {s ? `${overall.toFixed(1)}/10` : record.blendKey || 'Mapeado'}
@@ -1993,7 +1999,10 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
       );
     },
     renderDetails: (record) => {
-      const s = record.permaResult?.scores;
+      const s = record.permaResult?.scores
+        ? normalizeScoresRecord(record.permaResult.scores)
+        : null;
+      const verdict = s ? getVerdictForScores(s) : null;
       const pillars = s
         ? [
             { key: 'P', name: 'Emoções Positivas', score: s.pos },
@@ -2001,39 +2010,58 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
             { key: 'R', name: 'Relacionamentos Positivos', score: s.rel },
             { key: 'M', name: 'Sentido & Propósito', score: s.mea },
             { key: 'A', name: 'Realização & Maestria', score: s.acc },
+            { key: 'N', name: 'Emoções Negativas (menor é melhor)', score: s.neg },
+            { key: 'H', name: 'Saúde Física', score: s.health },
+            { key: 'S', name: 'Solidão Percebida (menor é melhor)', score: s.loneliness },
+            { key: 'F', name: 'Felicidade Geral (Item 23)', score: s.happiness },
           ]
         : [];
       return (
         <div className="space-y-6 mt-6">
           <div className="border-b border-slate-200 dark:border-slate-800 pb-3">
             <span className="text-[10px] font-black uppercase tracking-widest text-violet-600 dark:text-violet-400">
-              Detalhamento Completo PERMA
+              Detalhamento Completo PERMA-Profiler (23 Itens)
             </span>
             <h3 className="text-xl font-black text-slate-900 dark:text-white">
-              Os 5 Pilares do Florescimento Humano
+              Os 5 Pilares & Indicadores Complementares
             </h3>
           </div>
           {pillars.length > 0 ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-              {pillars.map((p) => (
-                <div
-                  key={p.key}
-                  className="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 flex items-center justify-between"
-                >
-                  <div>
-                    <span className="text-[10px] font-black uppercase text-violet-500 block">
-                      Pilar {p.key}
-                    </span>
-                    <span className="text-xs font-black text-slate-900 dark:text-white">
-                      {p.name}
+            <>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                {pillars.map((p) => (
+                  <div
+                    key={p.key}
+                    className="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2"
+                  >
+                    <div>
+                      <span className="text-[10px] font-black uppercase text-violet-500 block">
+                        Eixo {p.key}
+                      </span>
+                      <span className="text-xs font-black text-slate-900 dark:text-white">
+                        {p.name}
+                      </span>
+                    </div>
+                    <span className="text-sm font-mono font-bold text-violet-600 dark:text-violet-400 shrink-0 tabular-nums">
+                      {Number(p.score).toFixed(1)}/10
                     </span>
                   </div>
-                  <span className="text-sm font-mono font-bold text-violet-600 dark:text-violet-400">
-                    {Number(p.score).toFixed(1)}/10
-                  </span>
+                ))}
+              </div>
+              {verdict && (
+                <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-2">
+                  <div className="text-xs font-bold text-violet-600 dark:text-violet-400">
+                    Diagnóstico Cruzado · {verdict.patternLabel}
+                  </div>
+                  <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+                    {verdict.verdict}
+                  </p>
+                  <p className="text-xs font-semibold text-slate-900 dark:text-white">
+                    Ação recomendada: {verdict.shortAdvice}
+                  </p>
                 </div>
-              ))}
-            </div>
+              )}
+            </>
           ) : (
             <div className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800">
               <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">

@@ -1,15 +1,22 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { AuthUser, CompletedTestRecord } from '../../types/auth';
 import { saveCompletedTest } from '../auth/authStore';
 import { DERSResults } from './types/ders';
 import { getNormativeBand36 } from './utils/scoring';
-import { DERSHeader } from './components/DERSHeader';
 import { Questionnaire } from './components/Questionnaire';
 import { ResultsReport } from './components/ResultsReport';
 import { SelfRegulationGuide } from './components/SelfRegulationGuide';
 import { ScientificDoc } from './components/ScientificDoc';
 import { HiringCompliance } from './components/HiringCompliance';
 import { Sparkles, Target, BookOpen, ShieldAlert } from 'lucide-react';
+import {
+  AssessmentHeader,
+  AssessmentIntroCard,
+  AssessmentStatusModal,
+  AssessmentBlockStatus,
+  getAssessmentConfig,
+  useAssessmentTimer,
+} from '../../components/assessment';
 
 export interface DERSModuleProps {
   currentUser?: AuthUser;
@@ -28,20 +35,28 @@ export const DERSModule: React.FC<DERSModuleProps> = ({
   onCompleted,
   onRecordSaved,
 }) => {
+  const config = getAssessmentConfig('ders');
+  const isViewingReport = initialViewMode === 'report' && Boolean(initialResult);
+
+  const [introAccepted, setIntroAccepted] = useState<boolean>(
+    isViewingReport || initialViewMode !== 'questionnaire'
+  );
   const [viewMode, setViewMode] = useState<
     'questionnaire' | 'report' | 'guide' | 'science' | 'compliance'
-  >(
-    initialViewMode === 'report' && initialResult
-      ? 'report'
-      : initialViewMode || 'questionnaire'
-  );
+  >(isViewingReport ? 'report' : initialViewMode || 'questionnaire');
 
+  const [answers, setAnswers] = useState<Record<number, number>>(initialResult?.answers || {});
+  const [resetKey, setResetKey] = useState(0);
   const [currentResults, setCurrentResults] = useState<DERSResults | null>(initialResult);
   const [showResetConfirm, setShowResetConfirm] = useState(false);
+  const [statusModal, setStatusModal] = useState<AssessmentBlockStatus>(null);
+  const [timeCheckInfo, setTimeCheckInfo] = useState<{ elapsed: number; min: number }>({
+    elapsed: 0,
+    min: config.minElapsedSeconds,
+  });
 
   const recordIdRef = useRef<string | null>(null);
 
-  // Sync theme with COMET (.dark class + themechange event)
   const [, setThemeTick] = useState(0);
   useEffect(() => {
     const handleThemeChange = () => setThemeTick((t) => t + 1);
@@ -52,11 +67,28 @@ export const DERSModule: React.FC<DERSModuleProps> = ({
   useEffect(() => {
     if (initialResult) {
       setCurrentResults(initialResult);
+      setAnswers(initialResult.answers || {});
       if (initialViewMode === 'report') {
         setViewMode('report');
+        setIntroAccepted(true);
       }
     }
   }, [initialResult, initialViewMode]);
+
+  const handleTimerExpire = useCallback(() => {
+    setAnswers({});
+    setResetKey((k) => k + 1);
+    setStatusModal('expired');
+  }, []);
+
+  const isTimerActive = introAccepted && viewMode === 'questionnaire' && !statusModal;
+
+  const { secondsLeft, validateCompletionTime, resetTimer } = useAssessmentTimer({
+    maxSeconds: config.maxSeconds,
+    minElapsedSeconds: config.minElapsedSeconds,
+    active: isTimerActive,
+    onExpire: handleTimerExpire,
+  });
 
   const persistToComet = (res: DERSResults) => {
     if (!recordIdRef.current) {
@@ -97,6 +129,13 @@ export const DERSModule: React.FC<DERSModuleProps> = ({
   };
 
   const handleCompleteTest = (results: DERSResults) => {
+    const check = validateCompletionTime();
+    if (!check.valid) {
+      setTimeCheckInfo({ elapsed: check.elapsedSeconds, min: check.minRequiredSeconds });
+      setStatusModal('too_fast');
+      return;
+    }
+
     const enriched: DERSResults = {
       ...results,
       participantName: currentUser?.name || results.participantName || 'Participante',
@@ -114,10 +153,30 @@ export const DERSModule: React.FC<DERSModuleProps> = ({
 
   const handleConfirmRetake = () => {
     setShowResetConfirm(false);
+    setStatusModal(null);
     recordIdRef.current = null;
+    setAnswers({});
+    setResetKey((k) => k + 1);
     setCurrentResults(null);
     setViewMode('questionnaire');
+    setIntroAccepted(true);
+    resetTimer();
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleExitRequested = () => {
+    if (!introAccepted || viewMode !== 'questionnaire') {
+      onClose?.();
+      return;
+    }
+    setStatusModal('confirm_exit');
+  };
+
+  const handleConfirmExit = () => {
+    setAnswers({});
+    setResetKey((k) => k + 1);
+    setStatusModal(null);
+    onClose?.();
   };
 
   const isPostCompletionView =
@@ -126,10 +185,22 @@ export const DERSModule: React.FC<DERSModuleProps> = ({
     viewMode === 'science' ||
     viewMode === 'compliance';
 
+  const answeredCount = Object.keys(answers).filter((k) => answers[Number(k)] >= 1).length;
+
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col font-sans transition-colors">
-      {/* Clean Header: only Voltar ao COMET + Title */}
-      <DERSHeader onBackToComet={onClose} />
+    <div className="min-h-dvh bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col font-sans transition-colors">
+      <AssessmentHeader
+        testTitle={config.title}
+        subtitle={config.subtitle}
+        currentStep={answeredCount}
+        totalSteps={config.totalQuestions}
+        maxSeconds={config.maxSeconds}
+        secondsLeft={secondsLeft}
+        timerActive={isTimerActive}
+        onExit={handleExitRequested}
+        isReportMode={isPostCompletionView}
+        accentColor={config.accentColor}
+      />
 
       {/* Secondary Sub-navigation inside Report / Post-test views */}
       {isPostCompletionView && (
@@ -191,46 +262,74 @@ export const DERSModule: React.FC<DERSModuleProps> = ({
       )}
 
       {/* Main Content */}
-      <main className="flex-1 pb-16 print:pb-0">
-        {viewMode === 'questionnaire' && (
-          <Questionnaire
-            onComplete={handleCompleteTest}
-            initialAnswers={currentResults?.answers || {}}
-          />
-        )}
-
-        {viewMode === 'report' && currentResults && (
-          <ResultsReport
-            results={currentResults}
-            onSaveNotes={handleSaveNotes}
-            onNewTest={() => setShowResetConfirm(true)}
-            onOpenGuide={() => {
-              setViewMode('guide');
-              window.scrollTo({ top: 0, behavior: 'smooth' });
+      <main
+        className={
+          viewMode === 'questionnaire'
+            ? 'flex-1 flex flex-col print:pb-0'
+            : 'flex-1 pb-16 print:pb-0'
+        }
+      >
+        {viewMode === 'questionnaire' && !introAccepted ? (
+          <AssessmentIntroCard
+            config={config}
+            participantName={currentUser?.name}
+            onStart={() => {
+              setAnswers({});
+              setResetKey((k) => k + 1);
+              setIntroAccepted(true);
+              resetTimer();
             }}
+            onCancel={() => onClose?.()}
           />
+        ) : (
+          <>
+            {viewMode === 'questionnaire' && (
+              <Questionnaire
+                onComplete={handleCompleteTest}
+                answers={answers}
+                onChangeAnswers={setAnswers}
+                participantName={currentUser?.name}
+                accentColor={config.accentColor}
+                resetKey={resetKey}
+                disabled={Boolean(statusModal)}
+              />
+            )}
+
+            {viewMode === 'report' && currentResults && (
+              <ResultsReport
+                results={currentResults}
+                onSaveNotes={handleSaveNotes}
+                onNewTest={() => setShowResetConfirm(true)}
+                onOpenGuide={() => {
+                  setViewMode('guide');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+              />
+            )}
+
+            {viewMode === 'report' && !currentResults && (
+              <div className="max-w-md mx-auto py-16 text-center space-y-4">
+                <p className="text-slate-500 dark:text-slate-400 text-sm">
+                  Nenhum resultado DERS-36 registrado ainda.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setViewMode('questionnaire');
+                    setIntroAccepted(false);
+                  }}
+                  className="px-6 py-2.5 bg-teal-400 hover:bg-teal-300 text-slate-950 font-bold rounded-xl text-xs cursor-pointer"
+                >
+                  Responder às 36 Questões
+                </button>
+              </div>
+            )}
+
+            {viewMode === 'guide' && <SelfRegulationGuide results={currentResults} />}
+            {viewMode === 'science' && <ScientificDoc />}
+            {viewMode === 'compliance' && <HiringCompliance />}
+          </>
         )}
-
-        {viewMode === 'report' && !currentResults && (
-          <div className="max-w-md mx-auto py-16 text-center space-y-4">
-            <p className="text-slate-500 dark:text-slate-400 text-sm">
-              Nenhum resultado DERS-36 registrado ainda.
-            </p>
-            <button
-              type="button"
-              onClick={() => setViewMode('questionnaire')}
-              className="px-6 py-2.5 bg-teal-400 hover:bg-teal-300 text-slate-950 font-bold rounded-xl text-xs cursor-pointer"
-            >
-              Responder às 36 Questões
-            </button>
-          </div>
-        )}
-
-        {viewMode === 'guide' && <SelfRegulationGuide results={currentResults} />}
-
-        {viewMode === 'science' && <ScientificDoc />}
-
-        {viewMode === 'compliance' && <HiringCompliance />}
       </main>
 
       {/* In-App Confirmation Modal for Retaking Test */}
@@ -263,6 +362,16 @@ export const DERSModule: React.FC<DERSModuleProps> = ({
           </div>
         </div>
       )}
+
+      <AssessmentStatusModal
+        status={statusModal}
+        testTitle={config.title}
+        elapsedSeconds={timeCheckInfo.elapsed}
+        minRequiredSeconds={timeCheckInfo.min}
+        onRestart={handleConfirmRetake}
+        onExit={handleConfirmExit}
+        onResume={() => setStatusModal(null)}
+      />
     </div>
   );
 };

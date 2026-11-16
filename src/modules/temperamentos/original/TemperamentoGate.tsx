@@ -120,7 +120,7 @@ export default function TemperamentoGate({
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white transition-colors duration-200">
+    <div className="min-h-dvh flex items-center justify-center p-4 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white transition-colors duration-200">
       <div className="w-full max-w-xl bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-white/10 backdrop-blur-xl rounded-3xl p-6 sm:p-8 space-y-6 shadow-xl dark:shadow-2xl relative">
         {/* Barra superior de controle (Voltar e Toggle de Tema) */}
         <div className="flex items-center justify-between">

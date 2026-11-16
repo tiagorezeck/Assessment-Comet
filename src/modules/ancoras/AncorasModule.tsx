@@ -58,6 +58,17 @@ import P3HomeGuide from './P3HomeGuide';
 import { INTEGRATED_DEMO_PROFILES } from './integratedReportEngine';
 import { TestAnswers as RiasecAnswers, calculateRiasecResult } from './riasecData';
 import { calculateCabinScores } from './cabinData';
+import {
+  AssessmentHeader,
+  AssessmentIntroCard,
+  AssessmentStatusModal,
+  AssessmentBlockStatus,
+  QuestionnaireShell,
+  buildQuestionStatuses,
+  markVisitedRange,
+  getAssessmentConfig,
+  useAssessmentTimer,
+} from '../../components/assessment';
 
 const STORAGE_KEY = 'ancora-carreira-progress-v1';
 const ANCORAS_COMPLETED_STORAGE_KEY = 'comet_ancoras_completed_v1';
@@ -67,7 +78,7 @@ const TOTAL_BLOCKS = Math.ceil(TOTAL_QUESTIONS / BLOCK_SIZE);
 const BONUS_LIMIT = 3;
 const BONUS_POINTS = 4;
 const ANCHOR_ORDER: AnchorLetter[] = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
-const AUTO_ADVANCE_MS = 280;
+const AUTO_ADVANCE_MS = 180;
 
 interface SavedState {
   blockIndex: number;
@@ -296,13 +307,13 @@ export const AncorasModule: React.FC<AncorasModuleProps> = ({
       : null
   );
 
-  // Helpers to read CABIN and RIASEC progress from localStorage safely (falling back to initialResult if present)
+  // Helpers to read COMPLETED CABIN and RIASEC records from localStorage safely
   const getCabinAnswersFromStorage = (): Record<number, number> => {
     try {
       const raw = localStorage.getItem('comet_cabin_v1');
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (parsed && typeof parsed.answers === 'object' && Object.keys(parsed.answers).length > 0) {
+        if (parsed && typeof parsed.answers === 'object' && Object.keys(parsed.answers).length >= 164) {
           return parsed.answers;
         }
       }
@@ -317,8 +328,13 @@ export const AncorasModule: React.FC<AncorasModuleProps> = ({
       const raw = localStorage.getItem('comet_riasec_v1');
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (parsed && typeof parsed.answers === 'object' && Object.keys(parsed.answers).length > 0) {
-          return parsed.answers;
+        if (parsed && typeof parsed.answers === 'object') {
+          let blocks = 0;
+          for (let i = 1; i <= 12; i++) {
+            const b = parsed.answers[i];
+            if (b && b.first && b.second && b.third) blocks++;
+          }
+          if (blocks >= 12) return parsed.answers;
         }
       }
     } catch {
@@ -329,13 +345,20 @@ export const AncorasModule: React.FC<AncorasModuleProps> = ({
 
   const [screen, setScreen] = useState<Screen>('home');
   const [blockIndex, setBlockIndex] = useState<number>(0);
+  const [questionIdx, setQuestionIdx] = useState<number>(0);
+  const [visitedQuestionIndices, setVisitedQuestionIndices] = useState<Set<number>>(() => new Set([0]));
+  const [ancorasValidationNotice, setAncorasValidationNotice] = useState<string | null>(null);
   const [ratings, setRatings] = useState<Record<number, number>>(resolvedInitialRatings);
   const [bonus, setBonus] = useState<number[]>(resolvedInitialBonus);
   const [savedProgress, setSavedProgress] = useState<SavedState | null>(null);
+  const [ancorasIntroAccepted, setAncorasIntroAccepted] = useState<boolean>(false);
+  const [ancorasStatusModal, setAncorasStatusModal] = useState<AssessmentBlockStatus>(null);
+  const [ancorasLastElapsed, setAncorasLastElapsed] = useState<number>(0);
   const [resultTab, setResultTab] = useState<ResultTab>('overview');
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [isDemoMode, setIsDemoMode] = useState<boolean>(false);
   const [activeDemoId, setActiveDemoId] = useState<string>(SAMPLE_PROFILES[0].id);
+  const ancorasConfig = getAssessmentConfig('ancoras');
   const [tutorialFilter, setTutorialFilter] = useState<'all' | 'top' | AnchorLetter>('all');
   const [expandedTutorialLetters, setExpandedTutorialLetters] = useState<Record<string, boolean>>({
     A: true,
@@ -540,18 +563,14 @@ export const AncorasModule: React.FC<AncorasModuleProps> = ({
 
     if (mod === 'ancoras') {
       setIsDemoMode(false);
-      if (savedProgress && isValidProgress(savedProgress)) {
-        const clampedIndex = clampBlockIndex(savedProgress.blockIndex);
-        setRatings({ ...savedProgress.ratings });
-        setBonus([...savedProgress.bonus]);
-        setBlockIndex(clampedIndex);
-        setScreen(clampedIndex >= TOTAL_BLOCKS ? 'bonus' : 'quiz');
-      } else {
-        setBlockIndex(0);
-        setRatings({});
-        setBonus([]);
-        setScreen('quiz');
-      }
+      safeStorage.clear();
+      setSavedProgress(null);
+      setBlockIndex(0);
+      setRatings({});
+      setBonus([]);
+      setAncorasIntroAccepted(false);
+      setAncorasStatusModal(null);
+      setScreen('quiz');
     } else if (mod === 'cabin') {
       setCabinInitialStep('test');
     } else if (mod === 'riasec') {
@@ -583,9 +602,16 @@ export const AncorasModule: React.FC<AncorasModuleProps> = ({
 
     if (first === 'ancoras') {
       setIsDemoMode(false);
+      safeStorage.clear();
+      setSavedProgress(null);
       setBlockIndex(0);
+      setQuestionIdx(0);
+      setVisitedQuestionIndices(new Set([0]));
+      setAncorasValidationNotice(null);
       setRatings({});
       setBonus([]);
+      setAncorasIntroAccepted(false);
+      setAncorasStatusModal(null);
       setScreen('quiz');
     } else if (first === 'cabin') {
       setCabinInitialStep('test');
@@ -614,8 +640,13 @@ export const AncorasModule: React.FC<AncorasModuleProps> = ({
       if (nextMod === 'ancoras') {
         setIsDemoMode(false);
         setBlockIndex(0);
+        setQuestionIdx(0);
+        setVisitedQuestionIndices(new Set([0]));
+        setAncorasValidationNotice(null);
         setRatings({});
         setBonus([]);
+        setAncorasIntroAccepted(false);
+        setAncorasStatusModal(null);
         setScreen('quiz');
       } else if (nextMod === 'cabin') {
         setCabinInitialStep('test');
@@ -743,12 +774,10 @@ export const AncorasModule: React.FC<AncorasModuleProps> = ({
 
   const autoAdvanceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Check saved progress and completed Ancoras on initial load
+  // Check completed Ancoras on initial load (clear any incomplete partial drafts)
   useEffect(() => {
-    const saved = safeStorage.get();
-    if (isValidProgress(saved)) {
-      setSavedProgress(saved);
-    }
+    safeStorage.clear();
+    setSavedProgress(null);
     try {
       const completedRaw = window.localStorage.getItem(ANCORAS_COMPLETED_STORAGE_KEY);
       if (completedRaw) {
@@ -762,18 +791,44 @@ export const AncorasModule: React.FC<AncorasModuleProps> = ({
     }
   }, []);
 
-  // Save progress whenever blockIndex, ratings, or bonus change (during real quiz/bonus)
+  const ancorasTimerActive =
+    activeView === 'assessment' &&
+    activeAssessment === 'ancoras' &&
+    (screen === 'quiz' || screen === 'bonus') &&
+    ancorasIntroAccepted &&
+    !ancorasStatusModal;
+
+  const {
+    secondsLeft: ancorasSecondsLeft,
+    validateCompletionTime: validateAncorasTime,
+    resetTimer: resetAncorasTimer,
+  } = useAssessmentTimer({
+    maxSeconds: ancorasConfig.maxSeconds,
+    minElapsedSeconds: ancorasConfig.minElapsedSeconds,
+    active: ancorasTimerActive,
+    onExpire: () => {
+      if (autoAdvanceTimerRef.current) {
+        clearTimeout(autoAdvanceTimerRef.current);
+        autoAdvanceTimerRef.current = null;
+      }
+      setBlockIndex(0);
+      setQuestionIdx(0);
+      setVisitedQuestionIndices(new Set([0]));
+      setAncorasValidationNotice(null);
+      setRatings({});
+      setBonus([]);
+      setScreen('quiz');
+      setAncorasStatusModal('expired');
+    },
+  });
+
+  // Rule: incomplete Âncoras attempts do NOT persist between sessions
   const saveCurrentProgress = (
-    newBlockIndex: number,
-    newRatings: Record<number, number>,
-    newBonus: number[]
+    _newBlockIndex: number,
+    _newRatings: Record<number, number>,
+    _newBonus: number[]
   ) => {
-    if (isDemoMode) return;
-    safeStorage.set({
-      blockIndex: newBlockIndex,
-      ratings: newRatings,
-      bonus: newBonus,
-    });
+    // Only saved on module completion
   };
 
   const showToast = (msg: string) => {
@@ -814,6 +869,9 @@ export const AncorasModule: React.FC<AncorasModuleProps> = ({
   const handleStartNew = () => {
     setIsDemoMode(false);
     setBlockIndex(0);
+    setQuestionIdx(0);
+    setVisitedQuestionIndices(new Set([0]));
+    setAncorasValidationNotice(null);
     setRatings({});
     setBonus([]);
     setScreen('quiz');
@@ -861,68 +919,67 @@ export const AncorasModule: React.FC<AncorasModuleProps> = ({
     showToast(`Carregado perfil de demonstração: ${profile.name}`);
   };
 
-  // Helper functions for quiz
-  const currentBlockQuestions = (): Question[] => {
-    const start = blockIndex * BLOCK_SIZE;
-    return QUESTIONS.slice(start, start + BLOCK_SIZE);
-  };
-
-  const isBlockComplete = (
-    blockQuestions: Question[],
-    currentRatings: Record<number, number>
-  ): boolean => {
-    return blockQuestions.every((q) => currentRatings[q.number] != null);
+  const jumpToAncorasQuestion = (nextIdx0: number) => {
+    const clamped = Math.max(0, Math.min(TOTAL_QUESTIONS - 1, nextIdx0));
+    if (autoAdvanceTimerRef.current) {
+      clearTimeout(autoAdvanceTimerRef.current);
+      autoAdvanceTimerRef.current = null;
+    }
+    setVisitedQuestionIndices((prev) => markVisitedRange(prev, questionIdx, clamped));
+    setQuestionIdx(clamped);
+    setBlockIndex(Math.floor(clamped / BLOCK_SIZE));
+    setAncorasValidationNotice(null);
   };
 
   const handleRatingChange = (questionNumber: number, value: number) => {
     const updatedRatings = { ...ratings, [questionNumber]: value };
     setRatings(updatedRatings);
-
-    const blockQuestions = currentBlockQuestions();
-    const isComplete = isBlockComplete(blockQuestions, updatedRatings);
-
-    saveCurrentProgress(blockIndex, updatedRatings, bonus);
+    setAncorasValidationNotice(null);
 
     if (autoAdvanceTimerRef.current) {
       clearTimeout(autoAdvanceTimerRef.current);
       autoAdvanceTimerRef.current = null;
     }
 
-    if (isComplete) {
+    if (questionIdx < TOTAL_QUESTIONS - 1) {
+      const targetNext = questionIdx + 1;
       autoAdvanceTimerRef.current = setTimeout(() => {
-        handleGoNext(updatedRatings);
+        setVisitedQuestionIndices((prev) => markVisitedRange(prev, questionIdx, targetNext));
+        setQuestionIdx(targetNext);
+        setBlockIndex(Math.floor(targetNext / BLOCK_SIZE));
       }, AUTO_ADVANCE_MS);
     }
   };
 
-  const handleGoNext = (currentRatings = ratings) => {
+  const handleGoNext = () => {
     if (autoAdvanceTimerRef.current) {
       clearTimeout(autoAdvanceTimerRef.current);
       autoAdvanceTimerRef.current = null;
     }
-    const blockQuestions = currentBlockQuestions();
-    if (!isBlockComplete(blockQuestions, currentRatings)) return;
-
-    const nextIndex = blockIndex + 1;
-    setBlockIndex(nextIndex);
-    saveCurrentProgress(nextIndex, currentRatings, bonus);
-
-    if (nextIndex >= TOTAL_BLOCKS) {
-      setScreen('bonus');
+    if (questionIdx < TOTAL_QUESTIONS - 1) {
+      jumpToAncorasQuestion(questionIdx + 1);
+      return;
     }
+
+    const firstMissingIdx = QUESTIONS.findIndex((q) => ratings[q.number] == null);
+    if (firstMissingIdx >= 0) {
+      setVisitedQuestionIndices((prev) => markVisitedRange(prev, questionIdx, firstMissingIdx));
+      setQuestionIdx(firstMissingIdx);
+      setBlockIndex(Math.floor(firstMissingIdx / BLOCK_SIZE));
+      setAncorasValidationNotice(
+        `Afirmação ${firstMissingIdx + 1} de ${TOTAL_QUESTIONS} pendente. Responda antes de ir para o bônus final.`
+      );
+      return;
+    }
+
+    setAncorasValidationNotice(null);
+    setScreen('bonus');
     scrollTop();
   };
 
   const handleGoBack = () => {
-    if (blockIndex === 0) return;
-    if (autoAdvanceTimerRef.current) {
-      clearTimeout(autoAdvanceTimerRef.current);
-      autoAdvanceTimerRef.current = null;
-    }
-    const prevIndex = blockIndex - 1;
-    setBlockIndex(prevIndex);
-    saveCurrentProgress(prevIndex, ratings, bonus);
-    scrollTop();
+    if (questionIdx === 0) return;
+    jumpToAncorasQuestion(questionIdx - 1);
   };
 
   // Bonus logic
@@ -959,6 +1016,12 @@ export const AncorasModule: React.FC<AncorasModuleProps> = ({
       return;
     }
     if (!isDemoMode) {
+      const validation = validateAncorasTime();
+      if (!validation.valid) {
+        setAncorasLastElapsed(validation.elapsedSeconds);
+        setAncorasStatusModal('too_fast');
+        return;
+      }
       const completedPayload = {
         ratings: { ...ratings },
         bonus: [...bonus],
@@ -987,10 +1050,41 @@ export const AncorasModule: React.FC<AncorasModuleProps> = ({
   };
 
   const handleBackFromBonus = () => {
-    const lastBlockIndex = TOTAL_BLOCKS - 1;
-    setBlockIndex(lastBlockIndex);
-    saveCurrentProgress(lastBlockIndex, ratings, bonus);
+    setQuestionIdx(TOTAL_QUESTIONS - 1);
+    setBlockIndex(TOTAL_BLOCKS - 1);
     setScreen('quiz');
+    scrollTop();
+  };
+
+  const handleExitAncorasQuiz = () => {
+    if (autoAdvanceTimerRef.current) {
+      clearTimeout(autoAdvanceTimerRef.current);
+      autoAdvanceTimerRef.current = null;
+    }
+    setRatings({});
+    setBonus([]);
+    setBlockIndex(0);
+    setQuestionIdx(0);
+    setVisitedQuestionIndices(new Set([0]));
+    setAncorasValidationNotice(null);
+    setAncorasIntroAccepted(false);
+    setAncorasStatusModal(null);
+    setIntegratedJourney({ active: false, queue: [], currentIndex: 0 });
+    setActiveView('home');
+    scrollTop();
+  };
+
+  const handleRestartAncorasQuiz = () => {
+    if (autoAdvanceTimerRef.current) {
+      clearTimeout(autoAdvanceTimerRef.current);
+      autoAdvanceTimerRef.current = null;
+    }
+    setRatings({});
+    setBonus([]);
+    setBlockIndex(0);
+    setScreen('quiz');
+    setAncorasStatusModal(null);
+    resetAncorasTimer(ancorasConfig.maxSeconds);
     scrollTop();
   };
 
@@ -1109,16 +1203,15 @@ Relatório confidencial gerado com base no instrumento de 40 afirmações.
     const handleKey = (e: KeyboardEvent) => {
       const val = parseInt(e.key, 10);
       if (val >= 1 && val <= 6) {
-        const blockQuestions = currentBlockQuestions();
-        const unanswered = blockQuestions.find((q) => ratings[q.number] == null);
-        if (unanswered) {
-          handleRatingChange(unanswered.number, val);
+        const currentQ = QUESTIONS[questionIdx];
+        if (currentQ) {
+          handleRatingChange(currentQ.number, val);
         }
       }
     };
     window.addEventListener('keydown', handleKey);
     return () => window.removeEventListener('keydown', handleKey);
-  }, [activeView, activeAssessment, screen, blockIndex, ratings]);
+  }, [activeView, activeAssessment, screen, questionIdx, ratings]);
 
   const themeVars: React.CSSProperties =
     theme === 'dark'
@@ -1176,82 +1269,84 @@ Relatório confidencial gerado com base no instrumento de 40 afirmações.
         </div>
       )}
 
-      {/* TOP NAVBAR — Voltar ao COMET · Test Name · Histórico · Light/Dark Toggle */}
-      <header
-        className="sticky top-0 z-40 backdrop-blur-md border-b transition-colors duration-200 no-print"
-        style={{
-          backgroundColor:
-            theme === 'dark' ? 'rgba(11, 15, 25, 0.88)' : 'rgba(248, 250, 252, 0.92)',
-          borderColor: 'var(--border-color)',
-        }}
-      >
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3 min-w-0">
-            {onClose && (
+      {/* TOP NAVBAR (Hidden during active quizzes so unified AssessmentHeader is exclusive) */}
+      {activeView !== 'assessment' && (
+        <header
+          className="sticky top-0 z-40 backdrop-blur-md border-b transition-colors duration-200 no-print"
+          style={{
+            backgroundColor:
+              theme === 'dark' ? 'rgba(11, 15, 25, 0.88)' : 'rgba(248, 250, 252, 0.92)',
+            borderColor: 'var(--border-color)',
+          }}
+        >
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+            <div className="flex items-center gap-3 min-w-0">
+              {onClose && (
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-800 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition-colors cursor-pointer shrink-0"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">Voltar ao COMET</span>
+                  <span className="sm:hidden">COMET</span>
+                </button>
+              )}
+
               <button
                 type="button"
-                onClick={onClose}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-800 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition-colors cursor-pointer shrink-0"
+                onClick={() => {
+                  setActiveView('home');
+                  setSelectedHistoryPersonId(null);
+                  scrollTop();
+                }}
+                className="text-left focus:outline-none cursor-pointer group min-w-0"
               >
-                <ArrowLeft className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">Voltar ao COMET</span>
-                <span className="sm:hidden">COMET</span>
+                <div className="font-bold text-sm sm:text-base tracking-tight text-slate-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors truncate">
+                  P³ — Perfil Profissional Potencial
+                </div>
               </button>
-            )}
+            </div>
 
-            <button
-              type="button"
-              onClick={() => {
-                setActiveView('home');
-                setSelectedHistoryPersonId(null);
-                scrollTop();
-              }}
-              className="text-left focus:outline-none cursor-pointer group min-w-0"
-            >
-              <div className="font-bold text-sm sm:text-base tracking-tight text-slate-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors truncate">
-                P³ — Perfil Profissional Potencial
-              </div>
-            </button>
+            <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveView('history');
+                  setSelectedHistoryPersonId(null);
+                  scrollTop();
+                }}
+                className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition-colors cursor-pointer whitespace-nowrap ${
+                  activeView === 'history'
+                    ? 'bg-indigo-600 text-white border-indigo-600'
+                    : 'border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/70'
+                }`}
+              >
+                <History className="w-4 h-4" />
+                <span>Histórico</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={toggleTheme}
+                aria-label={theme === 'dark' ? 'Ativar modo claro' : 'Ativar modo escuro'}
+                title={theme === 'dark' ? 'Mudar para Modo Claro' : 'Mudar para Modo Escuro'}
+                className="p-2.5 rounded-xl border transition-colors cursor-pointer flex items-center justify-center border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800/70"
+                style={{
+                  backgroundColor: 'var(--bg-surface)',
+                  color: 'var(--text-secondary)',
+                }}
+              >
+                {theme === 'dark' ? (
+                  <Sun className="w-4 h-4 text-amber-400" />
+                ) : (
+                  <Moon className="w-4 h-4 text-indigo-600" />
+                )}
+              </button>
+            </div>
           </div>
-
-          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-            <button
-              type="button"
-              onClick={() => {
-                setActiveView('history');
-                setSelectedHistoryPersonId(null);
-                scrollTop();
-              }}
-              className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition-colors cursor-pointer whitespace-nowrap ${
-                activeView === 'history'
-                  ? 'bg-indigo-600 text-white border-indigo-600'
-                  : 'border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/70'
-              }`}
-            >
-              <History className="w-4 h-4" />
-              <span>Histórico</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={toggleTheme}
-              aria-label={theme === 'dark' ? 'Ativar modo claro' : 'Ativar modo escuro'}
-              title={theme === 'dark' ? 'Mudar para Modo Claro' : 'Mudar para Modo Escuro'}
-              className="p-2.5 rounded-xl border transition-colors cursor-pointer flex items-center justify-center border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800/70"
-              style={{
-                backgroundColor: 'var(--bg-surface)',
-                color: 'var(--text-secondary)',
-              }}
-            >
-              {theme === 'dark' ? (
-                <Sun className="w-4 h-4 text-amber-400" />
-              ) : (
-                <Moon className="w-4 h-4 text-indigo-600" />
-              )}
-            </button>
-          </div>
-        </div>
-      </header>
+        </header>
+      )}
 
       {/* ===================== VIEW 1: PÁGINA INICIAL P³ ===================== */}
       {activeView === 'home' &&
@@ -1610,29 +1705,13 @@ Relatório confidencial gerado com base no instrumento de 40 afirmações.
       {/* ===================== VIEW 3: REALIZAÇÃO DO TESTE (ASSESSMENT) ===================== */}
       {activeView === 'assessment' && (
         <div>
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-5 flex items-center justify-between gap-4 no-print">
-            <button
-              type="button"
-              onClick={() => {
+          {activeAssessment === 'cabin' && (
+            <CabinApp
+              participantName={currentUser?.name}
+              onBackToMain={() => {
                 setIntegratedJourney({ active: false, queue: [], currentIndex: 0 });
                 setActiveView('home');
                 scrollTop();
-              }}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Voltar ao Início do P³</span>
-            </button>
-
-            <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-              {getModuleName(activeAssessment)}
-            </span>
-          </div>
-
-          {activeAssessment === 'cabin' && (
-            <CabinApp
-              onBackToMain={() => {
-                setActiveView('home');
               }}
               onViewReports={() => {
                 persistP3RecordToComet({ cabinAnswers: getCabinAnswersFromStorage() });
@@ -1663,39 +1742,40 @@ Relatório confidencial gerado com base no instrumento de 40 afirmações.
           )}
 
           {activeAssessment === 'riasec' && (
-            <main className="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
-              <RiasecApp
-                theme={theme}
-                onBackToMain={() => {
-                  setActiveView('home');
-                }}
-                onViewReports={() => {
-                  persistP3RecordToComet({ riasecAnswers: getRiasecAnswersFromStorage() });
-                  if (integratedJourney.active) {
-                    handleAdvanceIntegratedJourney();
-                  } else {
-                    setActiveView('history');
-                    setSelectedHistoryPersonId('self');
-                    setHistoryReportTab('riasec');
-                  }
-                }}
-                initialScreen={riasecInitialScreen}
-                integratedInfo={
-                  integratedJourney.active &&
-                  integratedJourney.queue[integratedJourney.currentIndex] === 'riasec'
-                    ? {
-                        currentStepNumber: integratedJourney.currentIndex + 1,
-                        totalSteps: integratedJourney.queue.length,
-                        nextModuleName: getNextModuleName(),
-                        onProceedNext: () => {
-                          persistP3RecordToComet({ riasecAnswers: getRiasecAnswersFromStorage() });
-                          handleAdvanceIntegratedJourney();
-                        },
-                      }
-                    : undefined
+            <RiasecApp
+              theme={theme}
+              participantName={currentUser?.name}
+              onBackToMain={() => {
+                setIntegratedJourney({ active: false, queue: [], currentIndex: 0 });
+                setActiveView('home');
+                scrollTop();
+              }}
+              onViewReports={() => {
+                persistP3RecordToComet({ riasecAnswers: getRiasecAnswersFromStorage() });
+                if (integratedJourney.active) {
+                  handleAdvanceIntegratedJourney();
+                } else {
+                  setActiveView('history');
+                  setSelectedHistoryPersonId('self');
+                  setHistoryReportTab('riasec');
                 }
-              />
-            </main>
+              }}
+              initialScreen={riasecInitialScreen}
+              integratedInfo={
+                integratedJourney.active &&
+                integratedJourney.queue[integratedJourney.currentIndex] === 'riasec'
+                  ? {
+                      currentStepNumber: integratedJourney.currentIndex + 1,
+                      totalSteps: integratedJourney.queue.length,
+                      nextModuleName: getNextModuleName(),
+                      onProceedNext: () => {
+                        persistP3RecordToComet({ riasecAnswers: getRiasecAnswersFromStorage() });
+                        handleAdvanceIntegratedJourney();
+                      },
+                    }
+                  : undefined
+              }
+            />
           )}
         </div>
       )}
@@ -1710,7 +1790,13 @@ Relatório confidencial gerado com base no instrumento de 40 afirmações.
             if (selectedHistoryPersonId === 'self') return sum.ancoras.isCompleted;
             return INTEGRATED_DEMO_PROFILES.some((d) => d.id === selectedHistoryPersonId);
           })())) && (
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8">
+        <div
+          className={
+            activeView === 'assessment' && (screen === 'quiz' || screen === 'bonus')
+              ? 'w-full'
+              : 'max-w-6xl mx-auto px-4 sm:px-6 py-8'
+          }
+        >
           {/* ===================== HOME SCREEN ===================== */}
           {activeView === 'assessment' && screen === 'home' && (
             <div className="space-y-10 animate-in fade-in duration-300">
@@ -2005,245 +2091,185 @@ Relatório confidencial gerado com base no instrumento de 40 afirmações.
             </div>
           )}
 
-          {/* ===================== QUIZ SCREEN ===================== */}
+          {/* ===================== ANCORAS INTRO GATE ===================== */}
+          {activeView === 'assessment' &&
+            (screen === 'quiz' || screen === 'bonus') &&
+            !ancorasIntroAccepted &&
+            (() => {
+              const sum = getModuleSummary();
+              const completedLabels: string[] = [];
+              if (sum.riasec.isCompleted) completedLabels.push('RIASEC');
+              if (sum.cabin.isCompleted) completedLabels.push('CABIN');
+              if (sum.ancoras.isCompleted) completedLabels.push('Âncoras');
+              return (
+                <div className="min-h-dvh flex flex-col bg-slate-50 dark:bg-slate-950 transition-colors">
+                  <AssessmentHeader
+                    testTitle={ancorasConfig.title}
+                    subtitle={ancorasConfig.subtitle}
+                    currentStep={0}
+                    totalSteps={TOTAL_QUESTIONS}
+                    maxSeconds={ancorasConfig.maxSeconds}
+                    timerActive={false}
+                    onExit={handleExitAncorasQuiz}
+                    accentColor={ancorasConfig.accentColor}
+                  />
+                  <AssessmentIntroCard
+                    config={ancorasConfig}
+                    participantName={currentUser?.name}
+                    completedBlockLabels={completedLabels}
+                    onStart={() => setAncorasIntroAccepted(true)}
+                    onCancel={handleExitAncorasQuiz}
+                  />
+                </div>
+              );
+            })()}
+
+          {/* ===================== QUIZ SCREEN (1 QUESTION PER SCREEN) ===================== */}
           {activeView === 'assessment' &&
             screen === 'quiz' &&
+            ancorasIntroAccepted &&
             (() => {
-              const blockQuestions = currentBlockQuestions();
-              const isFirstBlock = blockIndex === 0;
-              const isLastBlock = blockIndex + 1 >= TOTAL_BLOCKS;
-              const percentDone = Math.round((blockIndex / TOTAL_BLOCKS) * 100);
-              const blockComplete = isBlockComplete(blockQuestions, ratings);
-              const answeredInCurrent = blockQuestions.filter(
-                (q) => ratings[q.number] != null
-              ).length;
+              const currentQuestion = QUESTIONS[questionIdx];
+              const currentRating = ratings[currentQuestion.number];
+              const isFirstQuestion = questionIdx === 0;
+              const isLastQuestion = questionIdx === TOTAL_QUESTIONS - 1;
+              const answeredTotal = Object.keys(ratings).length;
+              const ancorasQuestionStatuses = buildQuestionStatuses(
+                TOTAL_QUESTIONS,
+                questionIdx,
+                visitedQuestionIndices,
+                (idx) => ratings[QUESTIONS[idx].number] != null
+              );
 
               return (
-                <div className="space-y-8 animate-in fade-in duration-200">
-                  {/* Banner de Jornada Integrada se ativo */}
-                  {integratedJourney.active && (
-                    <div className="p-4 rounded-2xl bg-gradient-to-r from-indigo-500/15 via-teal-500/10 to-indigo-500/15 border border-indigo-500/30 flex flex-wrap items-center justify-between gap-3 shadow-sm">
-                      <div className="flex items-center gap-2.5">
-                        <span className="px-2.5 py-1 rounded-lg bg-indigo-600 text-white font-black text-[11px] uppercase tracking-wider">
-                          Jornada Integrada
-                        </span>
-                        <div>
-                          <span className="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-slate-100">
-                            Etapa {integratedJourney.currentIndex + 1} de{' '}
-                            {integratedJourney.queue.length}: Âncoras de Carreira
-                          </span>
-                          <span className="text-xs text-slate-500 dark:text-slate-400 block sm:inline sm:ml-2">
-                            (Valores e Motivações Profissionais)
-                          </span>
-                        </div>
-                      </div>
-                      {getNextModuleName() && (
-                        <span className="text-xs font-semibold text-indigo-500 dark:text-indigo-400">
-                          Próxima Etapa: {getNextModuleName()} →
-                        </span>
-                      )}
-                    </div>
-                  )}
+                <div className="min-h-dvh flex flex-col bg-slate-50 dark:bg-slate-950 transition-colors">
+                  <AssessmentHeader
+                    testTitle={ancorasConfig.title}
+                    subtitle={ancorasConfig.subtitle}
+                    currentStep={answeredTotal}
+                    totalSteps={TOTAL_QUESTIONS}
+                    maxSeconds={ancorasConfig.maxSeconds}
+                    secondsLeft={ancorasSecondsLeft}
+                    timerActive={ancorasTimerActive}
+                    onExit={() => setAncorasStatusModal('confirm_exit')}
+                    accentColor={ancorasConfig.accentColor}
+                  />
 
-                  {/* BLOCK STEPPER BAR */}
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between text-xs font-semibold">
-                      <div className="flex items-center gap-2">
-                        <span className="text-indigo-500 uppercase tracking-wider font-bold">
-                          Bloco {blockIndex + 1} de {TOTAL_BLOCKS}
-                        </span>
-                        <span className="text-slate-400">•</span>
-                        <span className="text-slate-500 dark:text-slate-400 font-normal">
-                          {answeredInCurrent} de {BLOCK_SIZE} respondidas
-                        </span>
-                      </div>
-                      <span className="text-slate-500 dark:text-slate-400">
-                        {percentDone}% concluído
-                      </span>
-                    </div>
+                  <AssessmentStatusModal
+                    status={ancorasStatusModal}
+                    testTitle={ancorasConfig.title}
+                    elapsedSeconds={ancorasLastElapsed}
+                    minRequiredSeconds={ancorasConfig.minElapsedSeconds}
+                    hasSavedBlocks={false}
+                    onRestart={handleRestartAncorasQuiz}
+                    onExit={handleExitAncorasQuiz}
+                    onResume={() => setAncorasStatusModal(null)}
+                  />
 
-                    {/* Stepper Dots / Bars */}
-                    <div className="grid grid-cols-5 sm:grid-cols-10 gap-1.5 sm:gap-2">
-                      {Array.from({ length: TOTAL_BLOCKS }).map((_, i) => {
-                        const isDone = i < blockIndex;
-                        const isCurrent = i === blockIndex;
-                        return (
-                          <div
-                            key={i}
-                            className={`h-2 rounded-full transition-all duration-300 ${
-                              isDone
-                                ? 'bg-indigo-500'
-                                : isCurrent
-                                ? 'bg-indigo-400 ring-2 ring-indigo-500/30'
-                                : 'bg-slate-200 dark:bg-slate-800'
-                            }`}
-                          />
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  {/* HELPER SCALE BANNER */}
-                  <div
-                    className="p-3.5 sm:p-4 rounded-xl border text-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3"
-                    style={{
-                      backgroundColor: 'var(--bg-surface)',
-                      borderColor: 'var(--border-color)',
-                    }}
-                  >
-                    <div className="flex items-center gap-2 font-medium text-slate-700 dark:text-slate-300">
-                      <HelpCircle className="w-4 h-4 text-indigo-500 flex-shrink-0" />
-                      <span>
-                        Escala de 1 a 6: o quanto cada afirmação reflete sua verdade?
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400 flex-wrap">
-                      <span className="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 font-medium">
-                        1
-                      </span>{' '}
-                      Nunca
-                      <span>→</span>
-                      <span className="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 font-medium">
-                        3
-                      </span>{' '}
-                      Ocasionalmente
-                      <span>→</span>
-                      <span className="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 font-medium">
-                        6
-                      </span>{' '}
-                      Sempre
-                    </div>
-                  </div>
-
-                  {/* QUESTIONS LIST */}
-                  <div className="space-y-4">
-                    {blockQuestions.map((q) => {
-                      const currentRating = ratings[q.number];
-                      return (
-                        <div
-                          key={q.number}
-                          className={`p-5 sm:p-6 rounded-2xl border transition-all duration-200 ${
-                            currentRating != null
-                              ? 'border-indigo-500/30 dark:border-indigo-500/20'
-                              : ''
-                          }`}
-                          style={{
-                            backgroundColor: 'var(--bg-surface)',
-                            borderColor:
-                              currentRating != null ? undefined : 'var(--border-color)',
-                          }}
+                  <QuestionnaireShell
+                    title="Âncoras de Carreira (Edgar Schein)"
+                    subtitle={`AFIRMAÇÃO ${questionIdx + 1} DE ${TOTAL_QUESTIONS} · ESCALA DE 1 A 6`}
+                    currentIndex={questionIdx + 1}
+                    totalItems={TOTAL_QUESTIONS}
+                    questionStatuses={ancorasQuestionStatuses}
+                    onJumpToQuestion={jumpToAncorasQuestion}
+                    categoryTag={
+                      integratedJourney.active
+                        ? `Jornada P³ · Etapa ${integratedJourney.currentIndex + 1}/${integratedJourney.queue.length}`
+                        : 'Inventário de 40 Afirmações'
+                    }
+                    participantName={currentUser?.name}
+                    accentColor={ancorasConfig.accentColor}
+                    footerNav={
+                      <div className="flex items-center justify-between gap-3">
+                        <button
+                          type="button"
+                          onClick={handleGoBack}
+                          disabled={isFirstQuestion}
+                          className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all disabled:opacity-30 disabled:cursor-not-allowed bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 cursor-pointer"
                         >
-                          <div className="flex items-start justify-between gap-3 mb-3">
-                            <div className="flex items-center gap-2">
-                              <span className="text-[11px] font-bold tracking-wider uppercase px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
-                                Afirmação {q.number} de {TOTAL_QUESTIONS}
-                              </span>
-                              {currentRating != null && (
-                                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
-                                  <Check className="w-3 h-3" /> Respondida
-                                </span>
-                              )}
-                            </div>
-                          </div>
+                          <ArrowLeft className="w-4 h-4" />
+                          <span>Anterior</span>
+                        </button>
 
-                          <p className="text-base sm:text-lg font-medium leading-relaxed mb-6 text-slate-800 dark:text-slate-100">
-                            {q.text}
-                          </p>
-
-                          {/* Tactile Rating Selector 1 to 6 */}
-                          <div className="grid grid-cols-3 sm:grid-cols-6 gap-2 sm:gap-2.5">
-                            {[1, 2, 3, 4, 5, 6].map((val) => {
-                              const isSelected = currentRating === val;
-                              const desc = SCALE_DESCRIPTIONS[val];
-                              return (
-                                <button
-                                  key={val}
-                                  type="button"
-                                  onClick={() => handleRatingChange(q.number, val)}
-                                  className={`group relative flex flex-col items-center justify-center py-2.5 sm:py-3.5 px-1 rounded-xl sm:rounded-2xl border text-sm sm:text-base font-bold transition-all duration-150 cursor-pointer ${
-                                    isSelected
-                                      ? 'bg-indigo-600 text-white border-indigo-600 shadow-md shadow-indigo-500/25 scale-102 ring-2 ring-indigo-400/40'
-                                      : 'hover:bg-indigo-50 dark:hover:bg-indigo-950/40 hover:border-indigo-300 dark:hover:border-indigo-700/50 text-slate-700 dark:text-slate-200'
-                                  }`}
-                                  style={{
-                                    borderColor: isSelected
-                                      ? undefined
-                                      : 'var(--border-color)',
-                                    backgroundColor: isSelected
-                                      ? undefined
-                                      : 'var(--bg-surface-elevated)',
-                                  }}
-                                  title={`${val} - ${desc.label}: ${desc.detail}`}
-                                >
-                                  <span>{val}</span>
-                                  <span
-                                    className={`text-[9px] sm:text-[10px] font-normal truncate max-w-full hidden sm:block ${
-                                      isSelected
-                                        ? 'text-indigo-100'
-                                        : 'text-slate-400 dark:text-slate-500 group-hover:text-indigo-500'
-                                    }`}
-                                  >
-                                    {val === 1
-                                      ? 'Nunca'
-                                      : val === 6
-                                      ? 'Sempre'
-                                      : desc.label.slice(0, 7)}
-                                  </span>
-                                </button>
-                              );
-                            })}
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-
-                  {/* NAVIGATION CONTROLS */}
-                  <div
-                    className="flex items-center justify-between pt-4 border-t no-print"
-                    style={{ borderColor: 'var(--border-color)' }}
+                        <button
+                          type="button"
+                          onClick={handleGoNext}
+                          className="flex items-center gap-2 px-6 py-2.5 rounded-xl font-bold text-xs sm:text-sm text-white bg-indigo-600 hover:bg-indigo-500 transition-all shadow-md hover:shadow-indigo-500/25 cursor-pointer"
+                        >
+                          <span>
+                            {isLastQuestion
+                              ? 'Ir para Bônus Final'
+                              : currentRating != null
+                              ? 'Próxima'
+                              : 'Pular / Próxima'}
+                          </span>
+                          <ArrowRight className="w-4 h-4" />
+                        </button>
+                      </div>
+                    }
                   >
-                    <button
-                      type="button"
-                      onClick={handleGoBack}
-                      disabled={isFirstBlock}
-                      className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition-all disabled:opacity-30 disabled:cursor-not-allowed hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 cursor-pointer"
-                    >
-                      <ArrowLeft className="w-4 h-4" />
-                      <span>Voltar</span>
-                    </button>
+                    <div className="space-y-3.5 sm:space-y-4">
+                      {ancorasValidationNotice && (
+                        <div className="p-2.5 sm:p-3 rounded-xl border border-amber-300 dark:border-amber-500/40 bg-amber-50 dark:bg-amber-950/30 text-amber-800 dark:text-amber-200 text-xs sm:text-sm font-medium flex items-center gap-2">
+                          <AlertTriangle className="w-4 h-4 shrink-0 text-amber-600 dark:text-amber-400" />
+                          <span>{ancorasValidationNotice}</span>
+                        </div>
+                      )}
 
-                    <div className="flex items-center gap-3">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          openResetDialog(() => {
-                            setBlockIndex(0);
-                            setRatings({});
-                            setBonus([]);
-                            safeStorage.clear();
-                            setSavedProgress(null);
-                            setScreen('home');
-                          })
-                        }
-                        className="px-3 py-2 rounded-xl text-xs font-medium text-slate-400 hover:text-rose-500 transition-colors cursor-pointer"
-                      >
-                        Reiniciar
-                      </button>
+                      <div className="p-2.5 sm:p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 text-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-1.5">
+                        <div className="flex items-center gap-2 font-medium text-slate-700 dark:text-slate-300">
+                          <HelpCircle className="w-4 h-4 text-indigo-500 flex-shrink-0" />
+                          <span>Escala de 1 a 6: o quanto esta afirmação reflete sua verdade?</span>
+                        </div>
+                        <div className="flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400 flex-wrap">
+                          <span className="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 font-medium">1</span> Nunca
+                          <span>→</span>
+                          <span className="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 font-medium">3</span> Ocasionalmente
+                          <span>→</span>
+                          <span className="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 font-medium">6</span> Sempre
+                        </div>
+                      </div>
 
-                      <button
-                        type="button"
-                        onClick={() => handleGoNext()}
-                        disabled={!blockComplete}
-                        className="flex items-center gap-2 px-6 py-2.5 rounded-xl font-bold text-sm text-white bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 disabled:cursor-not-allowed transition-all shadow-md hover:shadow-indigo-500/25 active:scale-98 cursor-pointer"
-                      >
-                        <span>
-                          {isLastBlock ? 'Ir para Revisão de Bônus' : 'Próximo Bloco'}
-                        </span>
-                        <ArrowRight className="w-4 h-4" />
-                      </button>
+                      <div className="space-y-1">
+                        <h2 className="text-lg sm:text-2xl font-extrabold leading-snug text-slate-900 dark:text-white">
+                          {currentQuestion.text}
+                        </h2>
+                      </div>
+
+                      {/* Tactile Rating Selector 1 to 6 */}
+                      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 sm:gap-2.5">
+                        {[1, 2, 3, 4, 5, 6].map((val) => {
+                          const isSelected = currentRating === val;
+                          const desc = SCALE_DESCRIPTIONS[val];
+                          return (
+                            <button
+                              key={val}
+                              type="button"
+                              onClick={() => handleRatingChange(currentQuestion.number, val)}
+                              className={`group relative flex flex-col items-center justify-center py-2.5 sm:py-4 px-2.5 rounded-xl sm:rounded-2xl border-2 transition-all duration-150 cursor-pointer ${
+                                isSelected
+                                  ? 'bg-indigo-600 text-white border-indigo-600 shadow-lg shadow-indigo-500/25 scale-[1.02] ring-2 ring-indigo-400/40'
+                                  : 'bg-slate-50/90 dark:bg-slate-800/60 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 hover:border-indigo-400 dark:hover:border-indigo-600/60 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700'
+                              }`}
+                              title={`${val} - ${desc.label}: ${desc.detail}`}
+                            >
+                              <span className="text-lg sm:text-2xl font-black mb-0.5">{val}</span>
+                              <span
+                                className={`text-[11px] sm:text-xs font-semibold text-center leading-tight ${
+                                  isSelected
+                                    ? 'text-indigo-100'
+                                    : 'text-slate-500 dark:text-slate-400 group-hover:text-indigo-600 dark:group-hover:text-indigo-300'
+                                }`}
+                              >
+                                {desc.label}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
                     </div>
-                  </div>
+                  </QuestionnaireShell>
                 </div>
               );
             })()}
@@ -2251,149 +2277,165 @@ Relatório confidencial gerado com base no instrumento de 40 afirmações.
           {/* ===================== BONUS STEP SCREEN ===================== */}
           {activeView === 'assessment' &&
             screen === 'bonus' &&
+            ancorasIntroAccepted &&
             (() => {
               const candidates = bonusCandidates();
               const requiredBonus = Math.min(BONUS_LIMIT, candidates.length);
               const isSatisfied = bonus.length === requiredBonus;
 
-              return (
-                <div className="space-y-8 animate-in fade-in duration-200">
-                  {/* BONUS HEADER */}
-                  <div className="text-center max-w-2xl mx-auto space-y-3">
-                    <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/40">
-                      <Star className="w-3.5 h-3.5 fill-current" />
-                      <span>Etapa Final • Bônus de Pontuação</span>
-                    </div>
-                    <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-                      Selecione as {requiredBonus} afirmações mais verdadeiras
-                    </h1>
-                    <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
-                      {candidates.length === 0
-                        ? 'Nenhuma afirmação recebeu nota 4 ou mais. Você pode avançar direto para o resultado!'
-                        : `Segundo o instrumento original de Edgar Schein, localize entre as afirmações com nota 4 ou mais aquelas que são os pilares mais autênticos da sua carreira. Cada uma receberá +4 pontos de bonificação.`}
-                    </p>
-                  </div>
+              const bonusQuestionStatuses = buildQuestionStatuses(
+                TOTAL_QUESTIONS,
+                TOTAL_QUESTIONS - 1,
+                visitedQuestionIndices,
+                (idx) => ratings[QUESTIONS[idx].number] != null
+              );
 
-                  {/* BONUS COUNTER STICKY BADGE */}
-                  {candidates.length > 0 && (
-                    <div
-                      className="sticky top-20 z-30 p-3 sm:p-4 rounded-xl border backdrop-blur-md shadow-md flex items-center justify-between"
-                      style={{
-                        backgroundColor:
-                          theme === 'dark'
-                            ? 'rgba(19, 25, 41, 0.92)'
-                            : 'rgba(255, 255, 255, 0.92)',
-                        borderColor: 'var(--border-color)',
-                      }}
-                    >
-                      <div className="flex items-center gap-2">
-                        <Star
-                          className={`w-5 h-5 ${
+              return (
+                <div className="min-h-dvh flex flex-col bg-slate-50 dark:bg-slate-950 transition-colors">
+                  <AssessmentHeader
+                    testTitle={ancorasConfig.title}
+                    subtitle={ancorasConfig.subtitle}
+                    currentStep={TOTAL_QUESTIONS}
+                    totalSteps={TOTAL_QUESTIONS}
+                    maxSeconds={ancorasConfig.maxSeconds}
+                    secondsLeft={ancorasSecondsLeft}
+                    timerActive={ancorasTimerActive}
+                    onExit={() => setAncorasStatusModal('confirm_exit')}
+                    accentColor={ancorasConfig.accentColor}
+                  />
+
+                  <AssessmentStatusModal
+                    status={ancorasStatusModal}
+                    testTitle={ancorasConfig.title}
+                    elapsedSeconds={ancorasLastElapsed}
+                    minRequiredSeconds={ancorasConfig.minElapsedSeconds}
+                    hasSavedBlocks={false}
+                    onRestart={handleRestartAncorasQuiz}
+                    onExit={handleExitAncorasQuiz}
+                    onResume={() => setAncorasStatusModal(null)}
+                  />
+
+                  <QuestionnaireShell
+                    title="Âncoras de Carreira · Etapa Final"
+                    subtitle={`PRIORIZE AS ${requiredBonus} AFIRMAÇÕES MAIS AUTÊNTICAS (+4 BÔNUS)`}
+                    currentIndex={TOTAL_QUESTIONS}
+                    totalItems={TOTAL_QUESTIONS}
+                    questionStatuses={bonusQuestionStatuses}
+                    onJumpToQuestion={(idx) => {
+                      setScreen('quiz');
+                      jumpToAncorasQuestion(idx);
+                    }}
+                    categoryTag="Bônus de Pontuação"
+                    participantName={currentUser?.name}
+                    accentColor={ancorasConfig.accentColor}
+                    footerNav={
+                      <div className="flex items-center justify-between">
+                        <button
+                          type="button"
+                          onClick={handleBackFromBonus}
+                          className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 cursor-pointer"
+                        >
+                          <ArrowLeft className="w-4 h-4" />
+                          <span>Voltar às perguntas</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={handleFinishBonus}
+                          disabled={!isSatisfied}
+                          className="flex items-center gap-2 px-7 py-3 rounded-xl font-bold text-xs sm:text-sm text-white bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 disabled:cursor-not-allowed transition-all shadow-lg cursor-pointer"
+                        >
+                          <span>Ver Meu Relatório Completo</span>
+                          <ArrowRight className="w-4 h-4" />
+                        </button>
+                      </div>
+                    }
+                  >
+                    <div className="space-y-1">
+                      <h2 className="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white">
+                        Selecione as {requiredBonus} afirmações mais verdadeiras
+                      </h2>
+                      <p className="text-xs text-slate-600 dark:text-slate-300 leading-snug">
+                        {candidates.length === 0
+                          ? 'Nenhuma afirmação recebeu nota 4 ou mais. Você pode avançar direto para o resultado!'
+                          : `Localize entre as afirmações com nota 4 ou mais aquelas que são os pilares mais autênticos da sua carreira (+4 pontos cada).`}
+                      </p>
+                    </div>
+
+                    {candidates.length > 0 && (
+                      <div className="p-2.5 sm:p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                          <Star
+                            className={`w-4 h-4 ${
+                              isSatisfied ? 'text-amber-500 fill-amber-500' : 'text-slate-400'
+                            }`}
+                          />
+                          <span className="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100">
+                            Bônus selecionados: {bonus.length} de {requiredBonus}
+                          </span>
+                        </div>
+
+                        <span
+                          className={`text-xs font-bold px-2.5 py-0.5 rounded-full ${
                             isSatisfied
-                              ? 'text-amber-500 fill-amber-500'
-                              : 'text-slate-400'
+                              ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400'
+                              : 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300'
                           }`}
-                        />
-                        <span className="text-sm font-semibold">
-                          Bônus selecionados: {bonus.length} de {requiredBonus}
+                        >
+                          {isSatisfied ? '✓ Meta atingida' : `Faltam ${requiredBonus - bonus.length}`}
                         </span>
                       </div>
+                    )}
 
-                      <span
-                        className={`text-xs font-bold px-3 py-1 rounded-full ${
-                          isSatisfied
-                            ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400'
-                            : 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300'
-                        }`}
-                      >
-                        {isSatisfied
-                          ? '✓ Meta atingida'
-                          : `Faltam ${requiredBonus - bonus.length}`}
-                      </span>
-                    </div>
-                  )}
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 max-h-[34vh] sm:max-h-[40vh] overflow-y-auto pr-1 custom-scrollbar">
+                      {candidates.map((q) => {
+                        const rating = ratings[q.number];
+                        const isMarked = bonus.includes(q.number);
+                        const isMaxedOut = !isMarked && bonus.length >= requiredBonus;
 
-                  {/* CANDIDATES LIST */}
-                  <div className="space-y-3">
-                    {candidates.map((q) => {
-                      const rating = ratings[q.number];
-                      const isMarked = bonus.includes(q.number);
-                      const isMaxedOut = !isMarked && bonus.length >= requiredBonus;
-
-                      return (
-                        <div
-                          key={q.number}
-                          className={`p-4 sm:p-5 rounded-2xl border transition-all duration-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 ${
-                            isMarked
-                              ? 'border-amber-500/40 bg-amber-50/20 dark:bg-amber-950/10 shadow-sm'
-                              : ''
-                          }`}
-                          style={{
-                            backgroundColor: isMarked ? undefined : 'var(--bg-surface)',
-                            borderColor: isMarked ? undefined : 'var(--border-color)',
-                          }}
-                        >
-                          <div className="space-y-1.5 flex-1">
-                            <div className="flex items-center gap-2">
-                              <span className="text-xs font-bold text-indigo-500">
-                                Afirmação {q.number}
-                              </span>
-                              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
-                                Nota dada: {rating}/6
-                              </span>
-                              <span className="text-[10px] font-medium text-slate-400">
-                                {CAREER_ANCHORS[q.anchor].name}
-                              </span>
-                            </div>
-                            <p className="text-sm sm:text-base font-medium text-slate-800 dark:text-slate-100">
-                              {q.text}
-                            </p>
-                          </div>
-
-                          <button
-                            type="button"
-                            onClick={() => toggleBonus(q.number, requiredBonus)}
-                            disabled={isMaxedOut}
-                            className={`flex-shrink-0 flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all duration-150 cursor-pointer ${
+                        return (
+                          <div
+                            key={q.number}
+                            className={`p-4 rounded-2xl border transition-all duration-200 flex flex-col justify-between gap-3 ${
                               isMarked
-                                ? 'bg-amber-500 text-white shadow-md shadow-amber-500/25 hover:bg-amber-600'
-                                : isMaxedOut
-                                ? 'opacity-40 cursor-not-allowed bg-slate-100 dark:bg-slate-800 text-slate-400'
-                                : 'border border-amber-500/40 text-amber-600 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/40'
+                                ? 'border-amber-500/40 bg-amber-50/40 dark:bg-amber-950/20 shadow-sm'
+                                : 'border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/40'
                             }`}
                           >
-                            <Star className={`w-4 h-4 ${isMarked ? 'fill-current' : ''}`} />
-                            <span>{isMarked ? '★ +4 Bônus Ativo' : 'Marcar +4 Bônus'}</span>
-                          </button>
-                        </div>
-                      );
-                    })}
-                  </div>
+                            <div className="space-y-1.5 flex-1">
+                              <div className="flex items-center gap-2">
+                                <span className="text-xs font-bold text-indigo-500">
+                                  Afirmação {q.number}
+                                </span>
+                                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+                                  Nota dada: {rating}/6
+                                </span>
+                              </div>
+                              <p className="text-sm font-medium text-slate-800 dark:text-slate-100">
+                                {q.text}
+                              </p>
+                            </div>
 
-                  {/* BONUS NAVIGATION */}
-                  <div
-                    className="flex items-center justify-between pt-6 border-t no-print"
-                    style={{ borderColor: 'var(--border-color)' }}
-                  >
-                    <button
-                      type="button"
-                      onClick={handleBackFromBonus}
-                      className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 cursor-pointer"
-                    >
-                      <ArrowLeft className="w-4 h-4" />
-                      <span>Voltar às perguntas</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={handleFinishBonus}
-                      disabled={!isSatisfied}
-                      className="flex items-center gap-2 px-7 py-3 rounded-xl font-bold text-sm text-white bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 disabled:cursor-not-allowed transition-all shadow-lg hover:shadow-indigo-500/30 cursor-pointer"
-                    >
-                      <span>Ver Meu Relatório Completo</span>
-                      <ArrowRight className="w-4 h-4" />
-                    </button>
-                  </div>
+                            <button
+                              type="button"
+                              onClick={() => toggleBonus(q.number, requiredBonus)}
+                              disabled={isMaxedOut}
+                              className={`w-full flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all duration-150 cursor-pointer ${
+                                isMarked
+                                  ? 'bg-amber-500 text-white shadow-md shadow-amber-500/25 hover:bg-amber-600'
+                                  : isMaxedOut
+                                  ? 'opacity-40 cursor-not-allowed bg-slate-100 dark:bg-slate-800 text-slate-400'
+                                  : 'border border-amber-500/40 text-amber-600 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/40'
+                              }`}
+                            >
+                              <Star className={`w-4 h-4 ${isMarked ? 'fill-current' : ''}`} />
+                              <span>{isMarked ? '★ +4 Bônus Ativo' : 'Marcar +4 Bônus'}</span>
+                            </button>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </QuestionnaireShell>
                 </div>
               );
             })()}

@@ -224,19 +224,17 @@ export default function App() {
   };
 
   const handleReset = () => {
-    if (window.confirm('Tem certeza de que deseja reiniciar o questionário TKI do início? Suas respostas atuais serão redefinidas.')) {
-      setAnswersMap({});
-      setResult(null);
-      setIsCompleted(false);
-      setCurrentQuestionIndex(0);
-      try {
-        localStorage.removeItem('tki_answers_map_br');
-        localStorage.removeItem('tki_last_result_br');
-      } catch (e) {
-        console.warn(e);
-      }
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+    setAnswersMap({});
+    setResult(null);
+    setIsCompleted(false);
+    setCurrentQuestionIndex(0);
+    try {
+      localStorage.removeItem('tki_answers_map_br');
+      localStorage.removeItem('tki_last_result_br');
+    } catch (e) {
+      console.warn(e);
     }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleExportPDF = async () => {
@@ -248,7 +246,6 @@ export default function App() {
       await exportReportToPDF('pdf-export-container', filename);
     } catch (err) {
       console.error('Erro ao exportar PDF:', err);
-      alert('Não foi possível gerar o PDF no momento. Por favor, tente novamente.');
     } finally {
       setIsExportingPDF(false);
     }

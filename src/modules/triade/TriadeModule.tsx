@@ -1,19 +1,31 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { AuthUser, CompletedTestRecord } from '../../types/auth';
 import { saveCompletedTest } from '../auth/authStore';
-import { Header } from './components/Header';
+import { SD3_QUESTIONS } from './data/sd3Questions';
 import { AssessmentForm } from './components/AssessmentForm';
 import { ReportView } from './components/ReportView';
 import { AuditPanel } from './components/AuditPanel';
 import { HistoryModal } from './components/HistoryModal';
 import { SD3ReportData } from './types/sd3';
+import { RotateCcw, History } from 'lucide-react';
 import {
   calculateCorrectedAnswers,
   calculateDimensionScores,
-  analyzeTriadPattern
+  analyzeTriadPattern,
 } from './services/sd3Scoring';
 import { generateFullReport } from './services/sd3Interpreter';
-import { loadHistory, saveReportToHistory } from './services/sd3Storage';
+import { clearDraft, loadHistory, saveReportToHistory } from './services/sd3Storage';
+import {
+  AssessmentBlockStatus,
+  AssessmentHeader,
+  AssessmentIntroCard,
+  AssessmentStatusModal,
+  QuestionnaireShell,
+  buildQuestionStatuses,
+  markVisitedRange,
+  getAssessmentConfig,
+  useAssessmentTimer,
+} from '../../components/assessment';
 
 export interface TriadeModuleProps {
   currentUser?: AuthUser;
@@ -28,18 +40,31 @@ export const TriadeModule: React.FC<TriadeModuleProps> = ({
   initialViewMode = 'form',
   initialResult,
   onClose,
-  onCompleted
+  onCompleted,
 }) => {
+  const config = getAssessmentConfig('triade');
+  const participantName = currentUser?.name || 'Participante';
+
   const resolvedInitialReport: SD3ReportData | null =
     initialResult?.scores ? initialResult : initialResult?.report ? initialResult.report : null;
 
   const [currentView, setCurrentView] = useState<'form' | 'report' | 'audit' | 'history'>(
     resolvedInitialReport ? 'report' : initialViewMode
   );
+  const [introAccepted, setIntroAccepted] = useState<boolean>(
+    Boolean(resolvedInitialReport) || initialViewMode !== 'form'
+  );
+  const [answers, setAnswers] = useState<Record<number, number>>({});
+  const [currentIdx, setCurrentIdx] = useState<number>(0);
+  const [visitedIndices, setVisitedIndices] = useState<Set<number>>(() => new Set([0]));
   const [currentReport, setCurrentReport] = useState<SD3ReportData | null>(resolvedInitialReport);
   const [history, setHistory] = useState<SD3ReportData[]>([]);
+  const [statusModal, setStatusModal] = useState<AssessmentBlockStatus>(null);
+  const [timeFailInfo, setTimeFailInfo] = useState<{ elapsed: number; minRequired: number }>({
+    elapsed: 0,
+    minRequired: config.minElapsedSeconds,
+  });
 
-  // Sincronização com o tema do sistema COMET
   const [theme, setTheme] = useState<'light' | 'dark'>(() =>
     document.documentElement.classList.contains('dark') ? 'dark' : 'light'
   );
@@ -52,20 +77,6 @@ export const TriadeModule: React.FC<TriadeModuleProps> = ({
     return () => window.removeEventListener('themechange', handleThemeChange);
   }, []);
 
-  const toggleTheme = () => {
-    const isDark = document.documentElement.classList.contains('dark');
-    if (isDark) {
-      document.documentElement.classList.remove('dark');
-      localStorage.setItem('comet_theme', 'light');
-      setTheme('light');
-    } else {
-      document.documentElement.classList.add('dark');
-      localStorage.setItem('comet_theme', 'dark');
-      setTheme('dark');
-    }
-    window.dispatchEvent(new Event('themechange'));
-  };
-
   useEffect(() => {
     refreshHistory();
   }, []);
@@ -73,9 +84,72 @@ export const TriadeModule: React.FC<TriadeModuleProps> = ({
   const refreshHistory = () => {
     const list = loadHistory();
     setHistory(list);
-    if (!currentReport && list.length > 0 && !resolvedInitialReport) {
-      setCurrentReport(list[0]);
+  };
+
+  const triadeStatuses = useMemo(
+    () =>
+      buildQuestionStatuses(
+        SD3_QUESTIONS.length,
+        currentIdx,
+        visitedIndices,
+        (idx) => answers[SD3_QUESTIONS[idx].id] !== undefined
+      ),
+    [currentIdx, visitedIndices, answers]
+  );
+
+  const handleJumpQuestion = useCallback(
+    (nextIdx: number) => {
+      const clamped = Math.max(0, Math.min(SD3_QUESTIONS.length - 1, nextIdx));
+      setVisitedIndices((prev) => markVisitedRange(prev, currentIdx, clamped));
+      setCurrentIdx(clamped);
+    },
+    [currentIdx]
+  );
+
+  const clearPartialAnswers = useCallback(() => {
+    setAnswers({});
+    setCurrentIdx(0);
+    setVisitedIndices(new Set([0]));
+    try {
+      clearDraft();
+    } catch {
+      // ignore
     }
+  }, []);
+
+  const handleExpire = useCallback(() => {
+    clearPartialAnswers();
+    setStatusModal('expired');
+  }, [clearPartialAnswers]);
+
+  const { secondsLeft, validateCompletionTime, resetTimer } = useAssessmentTimer({
+    maxSeconds: config.maxSeconds,
+    minElapsedSeconds: config.minElapsedSeconds,
+    active: currentView === 'form' && introAccepted && !statusModal,
+    onExpire: handleExpire,
+  });
+
+  const handleRestart = () => {
+    clearPartialAnswers();
+    setCurrentView('form');
+    setStatusModal(null);
+    setIntroAccepted(false);
+    resetTimer(config.maxSeconds);
+  };
+
+  const handleRequestExit = () => {
+    if (currentView !== 'form' || !introAccepted || Object.keys(answers).length === 0) {
+      clearPartialAnswers();
+      if (onClose) onClose();
+      return;
+    }
+    setStatusModal('confirm_exit');
+  };
+
+  const handleExitConfirmed = () => {
+    clearPartialAnswers();
+    setStatusModal(null);
+    if (onClose) onClose();
   };
 
   const handleCompleteAssessment = (data: {
@@ -85,12 +159,22 @@ export const TriadeModule: React.FC<TriadeModuleProps> = ({
     evaluatorName?: string;
     rawAnswers: Record<number, number>;
   }) => {
+    const check = validateCompletionTime();
+    if (!check.valid) {
+      setTimeFailInfo({
+        elapsed: check.elapsedSeconds,
+        minRequired: check.minRequiredSeconds,
+      });
+      setStatusModal('too_fast');
+      return;
+    }
+
     const correctedAnswers = calculateCorrectedAnswers(data.rawAnswers);
     const scores = calculateDimensionScores(data.rawAnswers, correctedAnswers);
     const pattern = analyzeTriadPattern(scores);
 
     const fullReport = generateFullReport(
-      data.participantName || currentUser?.name || 'Participante',
+      data.participantName || participantName,
       data.rawAnswers,
       correctedAnswers,
       scores,
@@ -100,13 +184,13 @@ export const TriadeModule: React.FC<TriadeModuleProps> = ({
       data.organization || currentUser?.companyName
     );
 
+    clearPartialAnswers();
     saveReportToHistory(fullReport);
     setCurrentReport(fullReport);
     refreshHistory();
     setCurrentView('report');
     window.scrollTo({ top: 0, behavior: 'smooth' });
 
-    // Salva no registro central do COMET
     const rec: CompletedTestRecord = {
       id: `rec_triade_${Date.now()}`,
       testType: 'triade',
@@ -122,11 +206,11 @@ export const TriadeModule: React.FC<TriadeModuleProps> = ({
         D: Math.round(((scores.psychopathy?.mean || 3) / 5) * 100),
         I: Math.round(((scores.narcissism?.mean || 3) / 5) * 100),
         S: 50,
-        C: Math.round(((scores.machiavellianism?.mean || 3) / 5) * 100)
+        C: Math.round(((scores.machiavellianism?.mean || 3) / 5) * 100),
       },
       primaryStyle: 'C',
       blendKey: pattern.patternLabel,
-      triadeResult: fullReport
+      triadeResult: fullReport,
     };
 
     saveCompletedTest(rec);
@@ -141,47 +225,95 @@ export const TriadeModule: React.FC<TriadeModuleProps> = ({
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const totalAnswered = Object.keys(answers).length;
+
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-[#0b0f17] text-slate-900 dark:text-slate-100 flex flex-col selection:bg-orange-600 selection:text-white transition-colors duration-200">
-      <Header
-        currentView={currentView}
-        onNavigate={(view) => {
-          setCurrentView(view);
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }}
-        hasCurrentReport={!!currentReport}
-        historyCount={history.length}
-        theme={theme}
-        onToggleTheme={toggleTheme}
-        onClose={onClose}
+    <div className="min-h-dvh bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col transition-colors duration-200">
+      <AssessmentHeader
+        testTitle={config.title}
+        subtitle={config.subtitle}
+        currentStep={introAccepted ? totalAnswered : 0}
+        totalSteps={27}
+        maxSeconds={config.maxSeconds}
+        secondsLeft={secondsLeft}
+        timerActive={currentView === 'form' && introAccepted && !statusModal}
+        onExit={handleRequestExit}
+        isReportMode={currentView !== 'form'}
+        accentColor={config.accentColor}
+        showSubBanner={currentView === 'form' && introAccepted}
+        rightExtra={
+          currentView === 'report' ? (
+            <div className="hidden sm:flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setCurrentView('history')}
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-slate-200 text-xs font-bold cursor-pointer"
+              >
+                <History className="w-3.5 h-3.5" />
+                <span>Histórico ({history.length})</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleRestart}
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-slate-200 text-xs font-bold cursor-pointer"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                <span>Refazer</span>
+              </button>
+            </div>
+          ) : undefined
+        }
       />
 
-      <main className="flex-1 pb-16">
-        {currentView === 'form' && (
-          <AssessmentForm
-            onComplete={handleCompleteAssessment}
-            onCancel={() => {
-              if (currentReport) setCurrentView('report');
-              else if (onClose) onClose();
+      <main className="flex-1 flex flex-col pb-4">
+        {currentView === 'form' && !introAccepted && (
+          <AssessmentIntroCard
+            config={config}
+            participantName={participantName}
+            onStart={() => {
+              resetTimer(config.maxSeconds);
+              setIntroAccepted(true);
             }}
-            defaultValues={{
-              participantName: currentUser?.name || '',
-              participantRole: currentUser?.profissao || '',
-              organization: currentUser?.companyName || '',
-              evaluatorName: 'Instituto COMET'
-            }}
+            onCancel={() => onClose && onClose()}
           />
         )}
 
+        {currentView === 'form' && introAccepted && (
+          <QuestionnaireShell
+            title={config.title}
+            subtitle="SUA RESPOSTA É MUITO IMPORTANTE"
+            currentIndex={currentIdx + 1}
+            totalItems={27}
+            questionStatuses={triadeStatuses}
+            onJumpToQuestion={handleJumpQuestion}
+            categoryTag={`Short Dark Triad · Item ${currentIdx + 1} de 27`}
+            participantName={participantName}
+            accentColor={config.accentColor}
+          >
+            <AssessmentForm
+              onComplete={handleCompleteAssessment}
+              answers={answers}
+              onAnswersChange={setAnswers}
+              currentIndex={currentIdx}
+              onIndexChange={handleJumpQuestion}
+              defaultValues={{
+                participantName,
+                participantRole: currentUser?.profissao || '',
+                organization: currentUser?.companyName || '',
+                evaluatorName: 'Instituto COMET',
+              }}
+            />
+          </QuestionnaireShell>
+        )}
+
         {currentView === 'report' && currentReport && (
-          <ReportView
-            report={currentReport}
-            onNewAssessment={() => {
-              setCurrentView('form');
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
-            theme={theme}
-          />
+          <div className="py-6">
+            <ReportView
+              report={currentReport}
+              onNewAssessment={handleRestart}
+              theme={theme}
+            />
+          </div>
         )}
 
         {currentView === 'audit' && (
@@ -205,22 +337,15 @@ export const TriadeModule: React.FC<TriadeModuleProps> = ({
         )}
       </main>
 
-      <footer className="border-t border-slate-200 dark:border-slate-900 bg-white dark:bg-slate-950 py-8 px-4 text-xs text-slate-500 transition-colors no-print">
-        <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4 text-center md:text-left">
-          <div>
-            <p className="font-semibold text-slate-700 dark:text-slate-400">
-              Assessment COMET — Área ORIGEM · SD3 Short Dark Triad
-            </p>
-            <p className="mt-1 text-[11px] text-slate-500 max-w-xl">
-              Referência científica primária: Jones, D. N., & Paulhus, D. L. (2014). Introducing the Short Dark Triad (SD3): A Brief Measure of Dark Personality Traits. <em>Assessment</em>, 21(1), 28–41.
-            </p>
-          </div>
-          <div className="text-[11px] text-slate-500">
-            <p>© {new Date().getFullYear()} Instituto COMET. Todos os direitos reservados.</p>
-            <p className="mt-0.5 text-slate-500 dark:text-slate-600">Instrumento de desenvolvimento pessoal e executivo · Natureza não clínica</p>
-          </div>
-        </div>
-      </footer>
+      <AssessmentStatusModal
+        status={statusModal}
+        testTitle={config.title}
+        elapsedSeconds={timeFailInfo.elapsed}
+        minRequiredSeconds={timeFailInfo.minRequired}
+        onRestart={handleRestart}
+        onExit={handleExitConfirmed}
+        onResume={() => setStatusModal(null)}
+      />
     </div>
   );
 };

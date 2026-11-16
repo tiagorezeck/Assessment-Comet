@@ -2,9 +2,10 @@ import React, { useState } from 'react';
 import { X, FileText, Copy, Check, Sparkles } from 'lucide-react';
 import { PermaScores } from '../types/perma';
 import { getVerdictForScores } from '../data/verdicts';
+import { normalizeScoresRecord } from '../utils/scoring';
 
 interface ShareSummaryModalProps {
-  scores: PermaScores;
+  scores: Partial<PermaScores>;
   participantName?: string;
   participantEmail?: string;
   isOpen: boolean;
@@ -12,7 +13,7 @@ interface ShareSummaryModalProps {
 }
 
 export const ShareSummaryModal: React.FC<ShareSummaryModalProps> = ({
-  scores,
+  scores: rawScores,
   participantName,
   participantEmail,
   isOpen,
@@ -22,31 +23,38 @@ export const ShareSummaryModal: React.FC<ShareSummaryModalProps> = ({
 
   if (!isOpen) return null;
 
+  const scores = normalizeScoresRecord(rawScores);
   const verdictData = getVerdictForScores(scores);
   const participantLabel = participantName || participantEmail || 'Participante';
 
-  const plainTextSummary = `Relatório PERMA — Bem-Estar & Florescimento
+  const plainTextSummary = `Relatório Oficial PERMA-Profiler (23 Itens)
 
 Participante: ${participantLabel}
 Data: ${new Date().toLocaleDateString('pt-BR')}
 
-Resultados no Modelo PERMA (0 a 10):
+Índice Geral de Bem-Estar (16 itens): ${scores.overall.toFixed(1)} / 10,0
+Felicidade Geral (Item 23): ${scores.happiness.toFixed(1)} / 10,0
+
+Os 5 Pilares PERMA:
 - Emoções Positivas (P): ${scores.pos.toFixed(1)} / 10
-- Engajamento & Flow (E): ${scores.eng.toFixed(1)} / 10
+- Engajamento (E): ${scores.eng.toFixed(1)} / 10
 - Relacionamentos (R): ${scores.rel.toFixed(1)} / 10
 - Sentido / Propósito (M): ${scores.mea.toFixed(1)} / 10
 - Realização (A): ${scores.acc.toFixed(1)} / 10
 
-Média Geral de Bem-Estar: ${scores.overall.toFixed(1)} / 10
+Indicadores Complementares:
+- Emoções Negativas (N - menor é melhor): ${scores.neg.toFixed(1)} / 10
+- Saúde Física (H): ${scores.health.toFixed(1)} / 10
+- Solidão (menor é melhor): ${scores.loneliness.toFixed(1)} / 10
 
-Diagnóstico Personalizado:
+Diagnóstico Cruzado (${verdictData.patternLabel}):
 ${verdictData.title}
-"${verdictData.verdict}"
+${verdictData.verdict}
 
 Ação Recomendada:
 ${verdictData.shortAdvice}
 
-Baseado no Modelo PERMA de Psicologia Positiva (Dr. Martin Seligman).`;
+Baseado no PERMA-Profiler (Butler & Kern, 2016) · Modelo de Martin Seligman.`;
 
   const handleCopy = () => {
     navigator.clipboard.writeText(plainTextSummary);
@@ -65,10 +73,10 @@ Baseado no Modelo PERMA de Psicologia Positiva (Dr. Martin Seligman).`;
             </div>
             <div>
               <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
-                Resumo Estruturado PERMA
+                Resumo Estruturado PERMA-Profiler
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Síntese completa pronta para cópia e compartilhamento
+                Relatório formatado com todas as subescalas oficiais
               </p>
             </div>
           </div>
@@ -94,14 +102,15 @@ Baseado no Modelo PERMA de Psicologia Positiva (Dr. Martin Seligman).`;
               PERMA — Bem-Estar & Florescimento
             </h1>
             <p className="text-xs text-slate-500 mb-5">
-              Participante: <strong>{participantLabel}</strong>
+              Participante: <strong>{participantLabel}</strong> · Índice Geral:{' '}
+              <strong className="tabular-nums text-slate-800">{scores.overall.toFixed(1)}/10</strong>
             </p>
 
-            <div className="text-left bg-slate-50 border border-slate-100 rounded-lg p-4 mb-5">
-              <p className="text-xs text-slate-600 font-semibold mb-2">
-                Suas Pontuações PERMA Calculadas:
+            <div className="text-left bg-slate-50 border border-slate-200 rounded-lg p-4 mb-4">
+              <p className="text-xs text-slate-600 font-bold mb-2">
+                Os 5 Pilares PERMA (0–10):
               </p>
-              <div className="space-y-1.5 text-xs text-slate-800">
+              <div className="space-y-1.5 text-xs text-slate-800 tabular-nums">
                 <div className="flex justify-between">
                   <span>Emoções Positivas (P):</span>
                   <strong>{scores.pos.toFixed(1)} / 10</strong>
@@ -122,19 +131,37 @@ Baseado no Modelo PERMA de Psicologia Positiva (Dr. Martin Seligman).`;
                   <span>Realização (A):</span>
                   <strong>{scores.acc.toFixed(1)} / 10</strong>
                 </div>
-                <div className="flex justify-between pt-2 border-t border-slate-200 font-bold text-indigo-700">
-                  <span>Média Geral PERMA:</span>
-                  <span>{scores.overall.toFixed(1)} / 10</span>
+              </div>
+
+              <p className="text-xs text-slate-600 font-bold mt-3 pt-3 border-t border-slate-200 mb-1.5">
+                Indicadores Complementares:
+              </p>
+              <div className="space-y-1 text-xs text-slate-700 tabular-nums">
+                <div className="flex justify-between">
+                  <span>Emoções Negativas (N):</span>
+                  <strong>{scores.neg.toFixed(1)} / 10</strong>
+                </div>
+                <div className="flex justify-between">
+                  <span>Saúde Física (H):</span>
+                  <strong>{scores.health.toFixed(1)} / 10</strong>
+                </div>
+                <div className="flex justify-between">
+                  <span>Solidão:</span>
+                  <strong>{scores.loneliness.toFixed(1)} / 10</strong>
+                </div>
+                <div className="flex justify-between pt-1.5 border-t border-slate-200 font-bold text-indigo-700">
+                  <span>Felicidade Geral (Item 23):</span>
+                  <span>{scores.happiness.toFixed(1)} / 10</span>
                 </div>
               </div>
             </div>
 
-            <div className="text-left bg-indigo-50/60 border border-indigo-100 rounded-lg p-4">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-indigo-700 block mb-1">
+            <div className="text-left bg-indigo-50/70 border border-indigo-100 rounded-lg p-4">
+              <span className="text-[11px] font-bold text-indigo-700 block mb-1">
                 {verdictData.title}
               </span>
-              <p className="text-xs text-slate-700 italic leading-relaxed">
-                "{verdictData.verdict}"
+              <p className="text-xs text-slate-700 leading-relaxed">
+                {verdictData.verdict}
               </p>
             </div>
           </div>
@@ -155,7 +182,7 @@ Baseado no Modelo PERMA de Psicologia Positiva (Dr. Martin Seligman).`;
             ) : (
               <>
                 <Copy className="w-4 h-4" />
-                <span>Copiar Texto Completo</span>
+                <span>Copiar Relatório</span>
               </>
             )}
           </button>

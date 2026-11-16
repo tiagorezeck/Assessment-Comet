@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
   RiasecType,
   RiasecResult,
@@ -50,6 +50,17 @@ import {
   AlertCircle,
   Building,
 } from 'lucide-react';
+import {
+  AssessmentHeader,
+  AssessmentIntroCard,
+  AssessmentStatusModal,
+  AssessmentBlockStatus,
+  QuestionnaireShell,
+  buildQuestionStatuses,
+  markVisitedRange,
+  getAssessmentConfig,
+  useAssessmentTimer,
+} from '../../components/assessment';
 
 interface RiasecAppProps {
   theme?: 'light' | 'dark';
@@ -86,7 +97,9 @@ export default function RiasecApp({
   integratedInfo,
 }: RiasecAppProps) {
   const [screen, setScreen] = useState<RiasecScreen>(reportOnly ? 'result' : (initialScreen || 'home'));
-  const [currentBlock, setCurrentBlock] = useState<number>(1);
+  const [currentStepIdx, setCurrentStepIdx] = useState<number>(0); // 0..35 (12 blocks × 3 rank choices)
+  const [visitedIndices, setVisitedIndices] = useState<Set<number>>(() => new Set([0]));
+  const [validationNotice, setValidationNotice] = useState<string | null>(null);
   const [answers, setAnswers] = useState<TestAnswers>(externalAnswers || {});
   const [resultTab, setResultTab] = useState<ResultTab>('overview');
   const [isDemoMode, setIsDemoMode] = useState<boolean>(false);
@@ -94,6 +107,13 @@ export default function RiasecApp({
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [selectedDimensionModal, setSelectedDimensionModal] = useState<RiasecType | null>(null);
   const [confirmResetOpen, setConfirmResetOpen] = useState<boolean>(false);
+  const [introAccepted, setIntroAccepted] = useState<boolean>(false);
+  const [statusModal, setStatusModal] = useState<AssessmentBlockStatus>(null);
+  const [lastElapsed, setLastElapsed] = useState<number>(0);
+
+  const autoAdvanceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const riasecConfig = getAssessmentConfig('ancoras-riasec');
+  const TOTAL_STEPS = 36; // 12 blocks × 3 rank stages ('first', 'second', 'third')
 
   // Sync initialScreen / reportOnly if changed by parent
   useEffect(() => {
@@ -103,6 +123,10 @@ export default function RiasecApp({
     }
     if (initialScreen) {
       setScreen(initialScreen);
+      if (initialScreen === 'quiz') {
+        setIntroAccepted(false);
+        setStatusModal(null);
+      }
     }
   }, [initialScreen, reportOnly]);
 
@@ -113,17 +137,24 @@ export default function RiasecApp({
     }
   }, [externalAnswers]);
 
-  // Restore saved state from localStorage (only when not in reportOnly mode)
+  // Restore saved state ONLY if previously completed (rule: unfinished modules must restart fresh)
   useEffect(() => {
     if (reportOnly || externalAnswers) return;
     try {
       const saved = localStorage.getItem(STORAGE_KEY_RIASEC);
       if (saved) {
         const parsed: SavedRiasecState = JSON.parse(saved);
-        if (parsed.answers && Object.keys(parsed.answers).length > 0) {
-          setAnswers(parsed.answers);
-          if (parsed.currentBlock) {
-            setCurrentBlock(Math.min(Math.max(parsed.currentBlock, 1), 12));
+        if (parsed.answers) {
+          let doneBlocks = 0;
+          for (let i = 1; i <= 12; i++) {
+            const b = parsed.answers[i];
+            if (b && b.first && b.second && b.third) doneBlocks++;
+          }
+          if (doneBlocks >= 12) {
+            setAnswers(parsed.answers);
+            setCurrentStepIdx(0);
+          } else {
+            localStorage.removeItem(STORAGE_KEY_RIASEC);
           }
         }
       }
@@ -132,17 +163,43 @@ export default function RiasecApp({
     }
   }, [reportOnly, externalAnswers]);
 
-  // Save progress unless in demo mode or reportOnly mode
-  const persistProgress = (newAnswers: TestAnswers, blockNum: number) => {
+  useEffect(() => {
+    return () => {
+      if (autoAdvanceTimerRef.current) clearTimeout(autoAdvanceTimerRef.current);
+    };
+  }, []);
+
+  // Timer Hook (+30% max cap, <40% anti-rush protection)
+  const timerActive = !reportOnly && screen === 'quiz' && introAccepted && !statusModal;
+  const {
+    secondsLeft,
+    validateCompletionTime,
+    resetTimer,
+  } = useAssessmentTimer({
+    maxSeconds: riasecConfig.maxSeconds,
+    minElapsedSeconds: riasecConfig.minElapsedSeconds,
+    active: timerActive,
+    onExpire: () => {
+      if (autoAdvanceTimerRef.current) clearTimeout(autoAdvanceTimerRef.current);
+      setAnswers({});
+      setCurrentStepIdx(0);
+      setVisitedIndices(new Set([0]));
+      setValidationNotice(null);
+      setStatusModal('expired');
+    },
+  });
+
+  // Save final completed module answers ONLY when completed
+  const persistCompletedRiasec = (newAnswers: TestAnswers) => {
     if (isDemoMode || reportOnly || externalAnswers) return;
     try {
       const stateToSave: SavedRiasecState = {
         answers: newAnswers,
-        currentBlock: blockNum,
+        currentBlock: 12,
       };
       localStorage.setItem(STORAGE_KEY_RIASEC, JSON.stringify(stateToSave));
     } catch (e) {
-      console.warn('Erro ao salvar progresso RIASEC:', e);
+      console.warn('Erro ao salvar conclusão RIASEC:', e);
     }
   };
 
@@ -154,6 +211,27 @@ export default function RiasecApp({
   };
 
   const activeAnswers = externalAnswers || answers;
+
+  const getStepInfo = (stepIdx0: number) => {
+    const blockNumber = Math.floor(stepIdx0 / 3) + 1;
+    const rankIndex = stepIdx0 % 3;
+    const rankKey: 'first' | 'second' | 'third' =
+      rankIndex === 0 ? 'first' : rankIndex === 1 ? 'second' : 'third';
+    return { blockNumber, rankIndex, rankKey };
+  };
+
+  const isStepAnswered = (stepIdx0: number, src: TestAnswers = activeAnswers): boolean => {
+    const { blockNumber, rankKey } = getStepInfo(stepIdx0);
+    return Boolean(src[blockNumber]?.[rankKey]);
+  };
+
+  const answeredStepsCount = useMemo(() => {
+    let count = 0;
+    for (let i = 0; i < TOTAL_STEPS; i++) {
+      if (isStepAnswered(i, activeAnswers)) count++;
+    }
+    return count;
+  }, [activeAnswers]);
 
   // Completed count (12 total blocks)
   const completedBlocksCount = useMemo(() => {
@@ -169,6 +247,11 @@ export default function RiasecApp({
 
   const isTestComplete = completedBlocksCount === 12;
 
+  const questionStatuses = useMemo(
+    () => buildQuestionStatuses(TOTAL_STEPS, currentStepIdx, visitedIndices, (idx) => isStepAnswered(idx, answers)),
+    [currentStepIdx, visitedIndices, answers]
+  );
+
   // Active result calculation
   const computedResult: RiasecResult | null = useMemo(() => {
     if (completedBlocksCount < 12 && !isDemoMode) return null;
@@ -179,18 +262,18 @@ export default function RiasecApp({
   const handleStartTest = () => {
     setIsDemoMode(false);
     setActiveDemoId('');
-    if (completedBlocksCount === 12) {
-      setCurrentBlock(1);
-    }
+    setAnswers({});
+    setCurrentStepIdx(0);
+    setVisitedIndices(new Set([0]));
+    setValidationNotice(null);
+    setIntroAccepted(false);
+    setStatusModal(null);
     setScreen('quiz');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleResumeTest = () => {
-    setIsDemoMode(false);
-    setActiveDemoId('');
-    setScreen('quiz');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    handleStartTest();
   };
 
   const handleLoadDemo = (demoId: string) => {
@@ -198,7 +281,7 @@ export default function RiasecApp({
     setIsDemoMode(true);
     setActiveDemoId(demo.id);
     setAnswers(demo.answers);
-    setCurrentBlock(1);
+    setCurrentStepIdx(0);
     setScreen('result');
     setResultTab('overview');
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -208,72 +291,123 @@ export default function RiasecApp({
   const handleClearTest = () => {
     localStorage.removeItem(STORAGE_KEY_RIASEC);
     setAnswers({});
-    setCurrentBlock(1);
+    setCurrentStepIdx(0);
+    setVisitedIndices(new Set([0]));
+    setValidationNotice(null);
     setIsDemoMode(false);
     setActiveDemoId('');
     setConfirmResetOpen(false);
+    setIntroAccepted(false);
+    setStatusModal(null);
     setScreen('home');
     showToast('Avaliação RIASEC reiniciada.');
   };
 
-  // Ranking action in current block
-  const handleSelectRank = (questionId: string, rank: 'first' | 'second' | 'third') => {
-    const curBlockAnswer: BlockAnswer = { ...(answers[currentBlock] || {}) };
-
-    // If already set to this rank, remove it
-    if (curBlockAnswer[rank] === questionId) {
-      delete curBlockAnswer[rank];
-    } else {
-      // If question was already in another rank, remove from that rank
-      if (curBlockAnswer.first === questionId) delete curBlockAnswer.first;
-      if (curBlockAnswer.second === questionId) delete curBlockAnswer.second;
-      if (curBlockAnswer.third === questionId) delete curBlockAnswer.third;
-
-      // Assign to this rank
-      curBlockAnswer[rank] = questionId;
-    }
-
-    const updated = {
-      ...answers,
-      [currentBlock]: curBlockAnswer,
-    };
-    setAnswers(updated);
-    persistProgress(updated, currentBlock);
+  const jumpToStep = (nextIdx0: number) => {
+    const clamped = Math.max(0, Math.min(TOTAL_STEPS - 1, nextIdx0));
+    if (autoAdvanceTimerRef.current) clearTimeout(autoAdvanceTimerRef.current);
+    setVisitedIndices((prev) => markVisitedRange(prev, currentStepIdx, clamped));
+    setCurrentStepIdx(clamped);
+    setValidationNotice(null);
   };
 
-  const handleNextBlock = () => {
-    const cur = answers[currentBlock];
-    if (!cur?.first || !cur?.second || !cur?.third) {
-      showToast('Por favor, defina suas 3 escolhas (1º, 2º e 3º lugar) antes de avançar.');
+  // Single-decision rank selection for the current step (1st, 2nd, or 3rd)
+  const handleSelectCurrentStepRank = (questionId: string) => {
+    const { blockNumber, rankKey } = getStepInfo(currentStepIdx);
+    const curBlockAnswer: BlockAnswer = { ...(answers[blockNumber] || {}) };
+
+    // Remove this activity from any rank it held in the block before assigning rankKey
+    if (curBlockAnswer.first === questionId) delete curBlockAnswer.first;
+    if (curBlockAnswer.second === questionId) delete curBlockAnswer.second;
+    if (curBlockAnswer.third === questionId) delete curBlockAnswer.third;
+    curBlockAnswer[rankKey] = questionId;
+
+    const updated: TestAnswers = {
+      ...answers,
+      [blockNumber]: curBlockAnswer,
+    };
+    setAnswers(updated);
+    setValidationNotice(null);
+
+    if (autoAdvanceTimerRef.current) clearTimeout(autoAdvanceTimerRef.current);
+    if (currentStepIdx < TOTAL_STEPS - 1) {
+      const targetNext = currentStepIdx + 1;
+      autoAdvanceTimerRef.current = setTimeout(() => {
+        setVisitedIndices((prev) => markVisitedRange(prev, currentStepIdx, targetNext));
+        setCurrentStepIdx(targetNext);
+      }, 180);
+    }
+  };
+
+  const handleFinishQuiz = () => {
+    let firstMissing = -1;
+    for (let i = 0; i < TOTAL_STEPS; i++) {
+      if (!isStepAnswered(i, answers)) {
+        firstMissing = i;
+        break;
+      }
+    }
+    if (firstMissing >= 0) {
+      setVisitedIndices((prev) => markVisitedRange(prev, currentStepIdx, firstMissing));
+      setCurrentStepIdx(firstMissing);
+      setValidationNotice(`Escolha pendente na etapa ${firstMissing + 1} de ${TOTAL_STEPS}. Selecione uma opção para concluir.`);
       return;
     }
 
-    if (currentBlock < 12) {
-      const nextB = currentBlock + 1;
-      setCurrentBlock(nextB);
-      persistProgress(answers, nextB);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+    const validation = validateCompletionTime();
+    if (!validation.valid) {
+      setLastElapsed(validation.elapsedSeconds);
+      setStatusModal('too_fast');
+      return;
+    }
+    persistCompletedRiasec(answers);
+    if (onViewReports) {
+      onViewReports('riasec');
     } else {
-      // Completed all 12 blocks
-      persistProgress(answers, 12);
-      if (onViewReports) {
-        onViewReports('riasec');
-      } else {
-        setScreen('result');
-        setResultTab('overview');
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      }
-      showToast('Avaliação RIASEC concluída com sucesso!');
+      setScreen('result');
+      setResultTab('overview');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    showToast('Avaliação RIASEC concluída com sucesso!');
+  };
+
+  const handleNextStep = () => {
+    if (currentStepIdx < TOTAL_STEPS - 1) {
+      jumpToStep(currentStepIdx + 1);
+    } else {
+      handleFinishQuiz();
     }
   };
 
-  const handlePrevBlock = () => {
-    if (currentBlock > 1) {
-      const prevB = currentBlock - 1;
-      setCurrentBlock(prevB);
-      persistProgress(answers, prevB);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+  const handlePrevStep = () => {
+    if (currentStepIdx > 0) {
+      jumpToStep(currentStepIdx - 1);
     }
+  };
+
+  const handleExitQuiz = () => {
+    if (autoAdvanceTimerRef.current) clearTimeout(autoAdvanceTimerRef.current);
+    setAnswers({});
+    setCurrentStepIdx(0);
+    setVisitedIndices(new Set([0]));
+    setValidationNotice(null);
+    setIntroAccepted(false);
+    setStatusModal(null);
+    if (onBackToMain) {
+      onBackToMain();
+    } else {
+      setScreen('home');
+    }
+  };
+
+  const handleRestartQuiz = () => {
+    if (autoAdvanceTimerRef.current) clearTimeout(autoAdvanceTimerRef.current);
+    setAnswers({});
+    setCurrentStepIdx(0);
+    setVisitedIndices(new Set([0]));
+    setValidationNotice(null);
+    setStatusModal(null);
+    resetTimer(riasecConfig.maxSeconds);
   };
 
   return (
@@ -554,7 +688,7 @@ export default function RiasecApp({
                   onClick={handleResumeTest}
                   className="px-6 py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold flex items-center gap-2 shadow-lg shadow-indigo-600/20 transition-all cursor-pointer transform hover:-translate-y-0.5"
                 >
-                  <ArrowRight className="w-4 h-4" /> Continuar Avaliação (Bloco {currentBlock})
+                  <ArrowRight className="w-4 h-4" /> Continuar Avaliação (Bloco {Math.floor(currentStepIdx / 3) + 1})
                 </button>
               )}
 
@@ -691,259 +825,214 @@ export default function RiasecApp({
         </div>
       )}
 
-      {/* SCREEN 2: QUIZ / TEST VIEW */}
-      {screen === 'quiz' && (
-        <div className="max-w-6xl mx-auto space-y-6 animate-in fade-in duration-200">
-          {/* Banner de Jornada Integrada se ativo */}
-          {integratedInfo && (
-            <div className="p-4 rounded-2xl bg-gradient-to-r from-indigo-500/15 via-purple-500/10 to-indigo-500/15 border border-indigo-500/30 flex flex-wrap items-center justify-between gap-3 shadow-sm">
-              <div className="flex items-center gap-2.5">
-                <span className="px-2.5 py-1 rounded-lg bg-indigo-600 text-white font-black text-[11px] uppercase tracking-wider">
-                  Jornada Integrada
-                </span>
-                <div>
-                  <span className="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-slate-100">
-                    Etapa {integratedInfo.currentStepNumber} de {integratedInfo.totalSteps}: RIASEC Holland
-                  </span>
-                  <span className="text-xs text-slate-500 dark:text-slate-400 block sm:inline sm:ml-2">
-                    (Ambientes e Tipos Vocacionais)
-                  </span>
-                </div>
-              </div>
-              {integratedInfo.nextModuleName ? (
-                <span className="text-xs font-semibold text-indigo-400">
-                  Próxima Etapa: {integratedInfo.nextModuleName} →
-                </span>
-              ) : (
-                <span className="text-xs font-bold text-emerald-400">
-                  Etapa Final da Jornada
-                </span>
-              )}
-            </div>
-          )}
+      {/* SCREEN 2A: PRE-TEST INSTRUCTIONS GATE */}
+      {screen === 'quiz' && !introAccepted && (
+        <div className="min-h-dvh flex flex-col bg-slate-50 dark:bg-slate-950 transition-colors">
+          <AssessmentHeader
+            testTitle={riasecConfig.title}
+            subtitle={riasecConfig.subtitle}
+            currentStep={0}
+            totalSteps={TOTAL_STEPS}
+            maxSeconds={riasecConfig.maxSeconds}
+            timerActive={false}
+            onExit={handleExitQuiz}
+            accentColor={riasecConfig.accentColor}
+          />
+          <AssessmentIntroCard
+            config={riasecConfig}
+            participantName={participantName}
+            onStart={() => setIntroAccepted(true)}
+            onCancel={handleExitQuiz}
+          />
+        </div>
+      )}
 
-          {/* Progress Header */}
-          <div
-            className={`p-5 rounded-2xl border ${
-              theme === 'dark' ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200 shadow-xs'
-            }`}
-          >
-            <div className="flex items-center justify-between text-xs font-semibold mb-2">
-              <span className="flex items-center gap-1.5 text-indigo-400">
-                <Compass className="w-4 h-4" /> Bloco {currentBlock} de 12
-              </span>
-              <span className={theme === 'dark' ? 'text-slate-400' : 'text-slate-500'}>
-                {completedBlocksCount} de 12 blocos respondidos ({Math.round((completedBlocksCount / 12) * 100)}%)
-              </span>
-            </div>
+      {/* SCREEN 2B: QUIZ / TEST VIEW (36 single-decision steps across 12 blocks) */}
+      {screen === 'quiz' && introAccepted && (
+        <div className="min-h-dvh flex flex-col bg-slate-50 dark:bg-slate-950 transition-colors">
+          <AssessmentHeader
+            testTitle={riasecConfig.title}
+            subtitle={riasecConfig.subtitle}
+            currentStep={answeredStepsCount}
+            totalSteps={TOTAL_STEPS}
+            maxSeconds={riasecConfig.maxSeconds}
+            secondsLeft={secondsLeft}
+            timerActive={timerActive}
+            onExit={() => setStatusModal('confirm_exit')}
+            accentColor={riasecConfig.accentColor}
+          />
 
-            {/* Progress bar */}
-            <div className="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
-              <div
-                className="h-full bg-gradient-to-r from-indigo-500 to-emerald-500 transition-all duration-300"
-                style={{ width: `${(completedBlocksCount / 12) * 100}%` }}
-              />
-            </div>
+          <AssessmentStatusModal
+            status={statusModal}
+            testTitle={riasecConfig.title}
+            elapsedSeconds={lastElapsed}
+            minRequiredSeconds={riasecConfig.minElapsedSeconds}
+            hasSavedBlocks={false}
+            onRestart={handleRestartQuiz}
+            onExit={handleExitQuiz}
+            onResume={() => setStatusModal(null)}
+          />
 
-            {/* Block Jump Pills */}
-            <div className="mt-4 flex flex-wrap gap-1.5 justify-center">
-              {DEFAULT_BLOCKS.map((b) => {
-                const bAns = answers[b.blockNumber];
-                const isDone = bAns?.first && bAns?.second && bAns?.third;
-                const isCurrent = b.blockNumber === currentBlock;
-                return (
-                  <button
-                    key={b.blockNumber}
-                    onClick={() => {
-                      setCurrentBlock(b.blockNumber);
-                      persistProgress(answers, b.blockNumber);
-                    }}
-                    className={`w-7 h-7 text-xs font-bold rounded-lg transition-all cursor-pointer ${
-                      isCurrent
-                        ? 'bg-indigo-600 text-white ring-2 ring-indigo-400/50 scale-105'
-                        : isDone
-                        ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/40'
-                        : theme === 'dark'
-                        ? 'bg-slate-800 text-slate-400 hover:bg-slate-700'
-                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                    }`}
-                  >
-                    {b.blockNumber}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Current Block Content */}
           {(() => {
-            const blockData = DEFAULT_BLOCKS[currentBlock - 1];
-            const blockAnswer: BlockAnswer = answers[currentBlock] || {};
-            const isBlockComplete = Boolean(blockAnswer.first && blockAnswer.second && blockAnswer.third);
+            const { blockNumber, rankKey } = getStepInfo(currentStepIdx);
+            const blockData = DEFAULT_BLOCKS[blockNumber - 1];
+            const blockAnswer: BlockAnswer = answers[blockNumber] || {};
+            const selectedForStage = blockAnswer[rankKey];
+            const rankMeta =
+              rankKey === 'first'
+                ? { label: '1ª Preferência (3 pts)', badge: '1º LUGAR', color: 'text-amber-600 dark:text-amber-400', prompt: 'Qual destas atividades MAIS atrai você neste conjunto?' }
+                : rankKey === 'second'
+                ? { label: '2ª Preferência (2 pts)', badge: '2º LUGAR', color: 'text-indigo-600 dark:text-indigo-400', prompt: 'Qual destas atividades ocupa seu 2º lugar de preferência?' }
+                : { label: '3ª Preferência (1 pt)', badge: '3º LUGAR', color: 'text-emerald-600 dark:text-emerald-400', prompt: 'Qual destas atividades ocupa seu 3º lugar de preferência?' };
 
             return (
-              <div
-                className={`p-6 sm:p-8 rounded-3xl border transition ${
-                  theme === 'dark' ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200 shadow-md'
-                }`}
-              >
-                <div className="mb-6">
-                  <span className="text-xs uppercase tracking-wider font-bold text-indigo-400">
-                    Etapa {currentBlock} de 12
-                  </span>
-                  <h2 className="text-xl sm:text-2xl font-bold mt-1">
-                    {blockData.title}
-                  </h2>
-                  <p className={`mt-2 text-xs sm:text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-slate-600'}`}>
-                    Analise as 6 afirmações abaixo e selecione na ordem de preferência:{' '}
-                    <strong className="text-amber-400"> 1º Lugar (3 pts)</strong>,{' '}
-                    <strong className="text-slate-300"> 2º Lugar (2 pts)</strong> e{' '}
-                    <strong className="text-amber-600"> 3º Lugar (1 pt)</strong>.
-                  </p>
-                </div>
-
-                {/* 6 Questions in Block */}
-                <div className="space-y-3">
-                  {blockData.questions.map((q) => {
-                    const isFirst = blockAnswer.first === q.id;
-                    const isSecond = blockAnswer.second === q.id;
-                    const isThird = blockAnswer.third === q.id;
-                    const color = RIASEC_COLORS[q.letter];
-
-                    return (
-                      <div
-                        key={q.id}
-                        className={`p-4 rounded-2xl border transition-all ${
-                          isFirst
-                            ? 'bg-indigo-500/10 border-indigo-500/50 shadow-sm'
-                            : isSecond
-                            ? 'bg-blue-500/10 border-blue-500/40 shadow-sm'
-                            : isThird
-                            ? 'bg-emerald-500/10 border-emerald-500/40 shadow-sm'
-                            : theme === 'dark'
-                            ? 'bg-slate-800/40 border-slate-800 hover:border-slate-700'
-                            : 'bg-slate-50 border-slate-200 hover:border-slate-300'
-                        }`}
-                      >
-                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                          <div className="flex items-start gap-3 flex-1">
-                            <span
-                              className="w-7 h-7 rounded-lg shrink-0 flex items-center justify-center font-bold text-xs text-white shadow-xs mt-0.5"
-                              style={{ backgroundColor: color.primary }}
-                            >
-                              {q.letter}
-                            </span>
-                            <div>
-                              <p className="text-sm font-medium leading-snug">{q.title}</p>
-                              <span className={`text-[11px] ${theme === 'dark' ? 'text-slate-400' : 'text-slate-500'}`}>
-                                {RIASEC_TYPE_LABELS[q.letter]}
-                              </span>
-                            </div>
-                          </div>
-
-                          {/* 1st, 2nd, 3rd Selection Buttons */}
-                          <div className="flex flex-wrap items-center gap-1.5 shrink-0 self-start sm:self-center">
-                            <button
-                              onClick={() => handleSelectRank(q.id, 'first')}
-                              className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1 cursor-pointer ${
-                                isFirst
-                                  ? 'bg-amber-500 text-slate-950 shadow-md ring-2 ring-amber-400/50 font-bold'
-                                  : theme === 'dark'
-                                  ? 'bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700'
-                                  : 'bg-white hover:bg-slate-100 text-slate-700 border border-slate-200'
-                              }`}
-                            >
-                              {isFirst && <Check className="w-3.5 h-3.5" />}
-                              1º (3 pts)
-                            </button>
-
-                            <button
-                              onClick={() => handleSelectRank(q.id, 'second')}
-                              className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1 cursor-pointer ${
-                                isSecond
-                                  ? 'bg-slate-300 text-slate-900 shadow-md ring-2 ring-slate-400/50 font-bold'
-                                  : theme === 'dark'
-                                  ? 'bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700'
-                                  : 'bg-white hover:bg-slate-100 text-slate-700 border border-slate-200'
-                              }`}
-                            >
-                              {isSecond && <Check className="w-3.5 h-3.5" />}
-                              2º (2 pts)
-                            </button>
-
-                            <button
-                              onClick={() => handleSelectRank(q.id, 'third')}
-                              className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1 cursor-pointer ${
-                                isThird
-                                  ? 'bg-amber-700 text-white shadow-md ring-2 ring-amber-600/50 font-bold'
-                                  : theme === 'dark'
-                                  ? 'bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700'
-                                  : 'bg-white hover:bg-slate-100 text-slate-700 border border-slate-200'
-                              }`}
-                            >
-                              {isThird && <Check className="w-3.5 h-3.5" />}
-                              3º (1 pt)
-                            </button>
-                          </div>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-
-                {/* Validation Status Bar */}
-                <div className="mt-6 pt-5 border-t border-slate-800/60 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                  <div className="text-xs">
-                    {isBlockComplete ? (
-                      <span className="text-emerald-400 font-semibold flex items-center gap-1.5">
-                        <CheckCircle2 className="w-4 h-4" /> As 3 posições foram atribuídas corretamente.
-                      </span>
-                    ) : (
-                      <span className="text-amber-400 font-medium flex items-center gap-1.5">
-                        <AlertCircle className="w-4 h-4" /> Atribua 1º, 2º e 3º lugar para avançar.
-                      </span>
-                    )}
-                  </div>
-
-                  <div className="flex items-center gap-3">
+              <QuestionnaireShell
+                title={riasecConfig.title}
+                subtitle={`BLOCO ${blockNumber} DE 12 · ${rankMeta.badge}`}
+                currentIndex={currentStepIdx + 1}
+                totalItems={TOTAL_STEPS}
+                questionStatuses={questionStatuses}
+                onJumpToQuestion={jumpToStep}
+                categoryTag={
+                  integratedInfo
+                    ? `Jornada P³ · Etapa ${integratedInfo.currentStepNumber}/${integratedInfo.totalSteps} · ${blockData.title}`
+                    : `${blockData.title} · ${rankMeta.label}`
+                }
+                participantName={participantName}
+                accentColor={riasecConfig.accentColor}
+                footerNav={
+                  <div className="flex flex-wrap items-center justify-between gap-3">
                     <button
-                      onClick={handlePrevBlock}
-                      disabled={currentBlock === 1}
-                      className={`px-4 py-2.5 rounded-xl text-xs font-semibold transition flex items-center gap-1 cursor-pointer ${
-                        currentBlock === 1
-                          ? 'opacity-40 cursor-not-allowed text-slate-500'
-                          : theme === 'dark'
-                          ? 'bg-slate-800 hover:bg-slate-700 text-slate-300'
-                          : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
+                      type="button"
+                      onClick={handlePrevStep}
+                      disabled={currentStepIdx === 0}
+                      className={`px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 cursor-pointer ${
+                        currentStepIdx === 0
+                          ? 'opacity-40 cursor-not-allowed text-slate-400 dark:text-slate-600'
+                          : 'bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200'
                       }`}
                     >
                       <ChevronLeft className="w-4 h-4" /> Anterior
                     </button>
 
+                    <div className="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">
+                      {selectedForStage ? (
+                        <span className="text-emerald-600 dark:text-emerald-400 font-semibold flex items-center gap-1.5">
+                          <CheckCircle2 className="w-4 h-4" /> Escolha registrada para {rankMeta.label}.
+                        </span>
+                      ) : (
+                        <span>Selecione 1 atividade ou avance para pular e responder depois</span>
+                      )}
+                    </div>
+
                     <button
-                      onClick={handleNextBlock}
-                      disabled={!isBlockComplete}
-                      className={`px-6 py-2.5 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 shadow-md cursor-pointer ${
-                        !isBlockComplete
-                          ? 'opacity-50 cursor-not-allowed bg-slate-800 text-slate-500'
-                          : currentBlock === 12
-                          ? 'bg-emerald-600 hover:bg-emerald-500 text-white shadow-emerald-600/30 font-bold'
-                          : 'bg-indigo-600 hover:bg-indigo-500 text-white shadow-indigo-600/30'
+                      type="button"
+                      onClick={handleNextStep}
+                      className={`px-5 sm:px-6 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 shadow-md cursor-pointer ${
+                        currentStepIdx === TOTAL_STEPS - 1
+                          ? 'bg-emerald-600 hover:bg-emerald-500 text-white shadow-emerald-600/25'
+                          : 'bg-indigo-600 hover:bg-indigo-500 text-white shadow-indigo-600/25'
                       }`}
                     >
-                      {currentBlock === 12 ? (
+                      {currentStepIdx === TOTAL_STEPS - 1 ? (
                         <>
                           Finalizar e Ver Relatório <Sparkles className="w-4 h-4" />
                         </>
                       ) : (
                         <>
-                          Próximo Bloco <ChevronRight className="w-4 h-4" />
+                          {selectedForStage ? 'Próxima' : 'Pular / Próxima'} <ChevronRight className="w-4 h-4" />
                         </>
                       )}
                     </button>
                   </div>
+                }
+              >
+                <div className="space-y-3 sm:space-y-4">
+                  {validationNotice && (
+                    <div className="p-2.5 sm:p-3 rounded-xl border border-amber-300 dark:border-amber-500/40 bg-amber-50 dark:bg-amber-950/30 text-amber-800 dark:text-amber-200 text-xs sm:text-sm font-medium flex items-center gap-2">
+                      <AlertCircle className="w-4 h-4 shrink-0 text-amber-600 dark:text-amber-400" />
+                      <span>{validationNotice}</span>
+                    </div>
+                  )}
+
+                  <div className="space-y-1">
+                    <div className="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider">
+                      <span className={rankMeta.color}>{rankMeta.label}</span>
+                      <span className="text-slate-400">·</span>
+                      <span className="text-slate-500 dark:text-slate-400">Conjunto {blockNumber}/12</span>
+                    </div>
+                    <h2 className="text-lg sm:text-2xl font-extrabold text-slate-900 dark:text-white leading-tight">
+                      {rankMeta.prompt}
+                    </h2>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                      Clique diretamente na atividade abaixo para atribuir sua <strong className={rankMeta.color}>{rankMeta.badge}</strong>.
+                    </p>
+                  </div>
+
+                  {/* 6 Options in Responsive Compact Grid (Blind A-F Labels, Single Screen Fit) */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-3">
+                    {blockData.questions.map((q, optIdx) => {
+                      const isThisRank = selectedForStage === q.id;
+                      const assignedRank =
+                        blockAnswer.first === q.id
+                          ? '1º (3 pts)'
+                          : blockAnswer.second === q.id
+                          ? '2º (2 pts)'
+                          : blockAnswer.third === q.id
+                          ? '3º (1 pt)'
+                          : null;
+                      const optLetter = ['A', 'B', 'C', 'D', 'E', 'F'][optIdx] || String(optIdx + 1);
+
+                      return (
+                        <button
+                          key={q.id}
+                          type="button"
+                          onClick={() => handleSelectCurrentStepRank(q.id)}
+                          className={`group text-left p-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl border-2 transition-all flex flex-col justify-between gap-2 cursor-pointer ${
+                            isThisRank
+                              ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-500/15 shadow-lg shadow-indigo-500/15 scale-[1.01]'
+                              : assignedRank
+                              ? 'border-emerald-400/70 dark:border-emerald-500/40 bg-emerald-50/50 dark:bg-emerald-950/20'
+                              : 'border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/40 hover:border-indigo-400 dark:hover:border-indigo-500/60 hover:bg-white dark:hover:bg-slate-800'
+                          }`}
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span
+                              className={`w-7 h-7 rounded-lg shrink-0 flex items-center justify-center font-extrabold text-xs shadow-2xs transition-colors ${
+                                isThisRank
+                                  ? 'bg-indigo-600 text-white'
+                                  : assignedRank
+                                  ? 'bg-emerald-600 text-white'
+                                  : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 group-hover:bg-indigo-600 group-hover:text-white'
+                              }`}
+                            >
+                              {optLetter}
+                            </span>
+
+                            {isThisRank ? (
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-indigo-600 text-white text-[10px] sm:text-[11px] font-bold">
+                                <Check className="w-3 h-3" /> {rankMeta.badge}
+                              </span>
+                            ) : assignedRank ? (
+                              <span className="px-2 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[10px] sm:text-[11px] font-bold">
+                                Marcada: {assignedRank}
+                              </span>
+                            ) : (
+                              <span className="text-[11px] font-semibold text-slate-400 group-hover:text-indigo-500 transition-colors">
+                                Selecionar
+                              </span>
+                            )}
+                          </div>
+
+                          <p className="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100 leading-snug">
+                            {q.title}
+                          </p>
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
-              </div>
+              </QuestionnaireShell>
             );
           })()}
         </div>

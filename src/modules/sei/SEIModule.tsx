@@ -93,6 +93,8 @@ const SEIModuleContent: React.FC<SEIModuleProps> = ({
     return (
       <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors">
         <UnifiedQuizRunner
+          userId={currentUser.id}
+          participantName={currentUser.name}
           onComplete={handleQuizComplete}
           onExit={onClose}
         />

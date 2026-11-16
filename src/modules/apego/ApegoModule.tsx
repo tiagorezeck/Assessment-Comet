@@ -1,15 +1,25 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { AuthUser, CompletedTestRecord } from '../../types/auth';
 import { saveCompletedTest } from '../auth/authStore';
-import { Header } from './components/Header';
 import { AssessmentView } from './components/AssessmentView';
 import { ReportView } from './components/ReportView';
 import { TheoryView } from './components/TheoryView';
+import { RotateCcw } from 'lucide-react';
 import {
   calcularDiagnostico,
   TESTE_AVANCADO_DATA,
-  PRESETS_TESTE,
 } from './data/assessmentData';
+import {
+  AssessmentBlockStatus,
+  AssessmentHeader,
+  AssessmentIntroCard,
+  AssessmentStatusModal,
+  QuestionnaireShell,
+  buildQuestionStatuses,
+  markVisitedRange,
+  getAssessmentConfig,
+  useAssessmentTimer,
+} from '../../components/assessment';
 
 const STORAGE_KEY = 'inventario_apego_respostas_v1';
 
@@ -28,30 +38,98 @@ export const ApegoModule: React.FC<ApegoModuleProps> = ({
   onClose,
   onCompleted,
 }) => {
+  const config = getAssessmentConfig('apego');
+  const participantName = currentUser?.name || 'Participante';
+  const resolvedStartView = initialResult ? 'report' : initialViewMode === 'theory' ? 'test' : initialViewMode;
+
   const [respostas, setRespostas] = useState<Record<number, number>>(() => {
     if (initialResult?.answers) return initialResult.answers;
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        return JSON.parse(saved);
-      }
-    } catch (e) {
-      console.error('Falha ao restaurar respostas salvas:', e);
-    }
     return {};
   });
 
-  const [currentView, setCurrentView] = useState<'test' | 'report' | 'theory'>(
-    initialResult ? 'report' : initialViewMode
-  );
+  const [currentView, setCurrentView] = useState<'test' | 'report' | 'theory'>(resolvedStartView);
+  const [introAccepted, setIntroAccepted] = useState<boolean>(resolvedStartView === 'report');
+  const [currentIndex, setCurrentIndex] = useState<number>(0);
+  const [visitedIndices, setVisitedIndices] = useState<Set<number>>(() => new Set([0]));
+  const [statusModal, setStatusModal] = useState<AssessmentBlockStatus>(null);
+  const [timeFailInfo, setTimeFailInfo] = useState<{ elapsed: number; minRequired: number }>({
+    elapsed: 0,
+    minRequired: config.minElapsedSeconds,
+  });
 
   useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(respostas));
-    } catch (e) {
-      console.error('Falha ao salvar respostas:', e);
+    if (initialResult?.answers) {
+      setRespostas(initialResult.answers);
+      setCurrentView('report');
+      setIntroAccepted(true);
     }
-  }, [respostas]);
+  }, [initialResult]);
+
+  const apegoStatuses = useMemo(
+    () =>
+      buildQuestionStatuses(
+        TESTE_AVANCADO_DATA.length,
+        currentIndex,
+        visitedIndices,
+        (idx) => respostas[TESTE_AVANCADO_DATA[idx].id] !== undefined
+      ),
+    [currentIndex, visitedIndices, respostas]
+  );
+
+  const handleJumpIndex = useCallback(
+    (nextIdx: number) => {
+      const clamped = Math.max(0, Math.min(TESTE_AVANCADO_DATA.length - 1, nextIdx));
+      setVisitedIndices((prev) => markVisitedRange(prev, currentIndex, clamped));
+      setCurrentIndex(clamped);
+    },
+    [currentIndex]
+  );
+
+  const clearPartialAnswers = useCallback(() => {
+    setRespostas({});
+    setCurrentIndex(0);
+    setVisitedIndices(new Set([0]));
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  const handleExpire = useCallback(() => {
+    clearPartialAnswers();
+    setStatusModal('expired');
+  }, [clearPartialAnswers]);
+
+  const { secondsLeft, validateCompletionTime, resetTimer } = useAssessmentTimer({
+    maxSeconds: config.maxSeconds,
+    minElapsedSeconds: config.minElapsedSeconds,
+    active: currentView === 'test' && introAccepted && !statusModal,
+    onExpire: handleExpire,
+  });
+
+  const handleRestart = () => {
+    clearPartialAnswers();
+    setCurrentView('test');
+    setStatusModal(null);
+    setIntroAccepted(false);
+    resetTimer(config.maxSeconds);
+  };
+
+  const handleRequestExit = () => {
+    if (currentView !== 'test' || !introAccepted || Object.keys(respostas).length === 0) {
+      clearPartialAnswers();
+      if (onClose) onClose();
+      return;
+    }
+    setStatusModal('confirm_exit');
+  };
+
+  const handleExitConfirmed = () => {
+    clearPartialAnswers();
+    setStatusModal(null);
+    if (onClose) onClose();
+  };
 
   const handleAnswer = (questionId: number, value: number) => {
     setRespostas((prev) => ({
@@ -60,36 +138,32 @@ export const ApegoModule: React.FC<ApegoModuleProps> = ({
     }));
   };
 
-  const handleLoadPreset = (presetKey: string) => {
-    const preset = PRESETS_TESTE[presetKey];
-    if (preset) {
-      setRespostas(preset.answers);
-      setCurrentView('report');
-    }
-  };
-
-  const handleClear = () => {
-    setRespostas({});
-    try {
-      localStorage.removeItem(STORAGE_KEY);
-    } catch (e) {
-      console.error(e);
-    }
-  };
-
   const diagnostic = calcularDiagnostico(respostas);
   const totalAnswered = Object.keys(respostas).length;
-  const isComplete = totalAnswered === TESTE_AVANCADO_DATA.length;
 
   const handleFinish = () => {
-    setCurrentView('report');
+    if (totalAnswered < TESTE_AVANCADO_DATA.length) return;
+
+    const check = validateCompletionTime();
+    if (!check.valid) {
+      setTimeFailInfo({
+        elapsed: check.elapsedSeconds,
+        minRequired: check.minRequiredSeconds,
+      });
+      setStatusModal('too_fast');
+      return;
+    }
+
+    clearPartialAnswers();
     const diag = calcularDiagnostico(respostas);
+    setCurrentView('report');
+
     const rec: CompletedTestRecord = {
       id: `rec_apego_${Date.now()}`,
       testType: 'apego',
       testTitle: 'Inventário Estendido de Origem Comportamental e Apego',
       participantId: currentUser?.id,
-      participantName: currentUser?.name || 'Participante',
+      participantName,
       participantEmail: currentUser?.email || '',
       companyId: currentUser?.companyId,
       companyName: currentUser?.companyName,
@@ -115,71 +189,99 @@ export const ApegoModule: React.FC<ApegoModuleProps> = ({
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans selection:bg-indigo-500 selection:text-white transition-colors">
-      <div className="no-print bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 sticky top-0 z-40 flex items-center justify-between px-4 sm:px-6 h-16">
-        <Header
-          currentView={currentView}
-          onNavigate={setCurrentView}
-          answeredCount={totalAnswered}
-          totalQuestions={TESTE_AVANCADO_DATA.length}
-          hasCompletedTest={isComplete}
-          onReset={handleClear}
-        />
+    <div className="min-h-dvh flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans transition-colors">
+      <AssessmentHeader
+        testTitle={config.title}
+        subtitle={config.subtitle}
+        currentStep={introAccepted ? totalAnswered : 0}
+        totalSteps={TESTE_AVANCADO_DATA.length}
+        maxSeconds={config.maxSeconds}
+        secondsLeft={secondsLeft}
+        timerActive={currentView === 'test' && introAccepted && !statusModal}
+        onExit={handleRequestExit}
+        isReportMode={currentView === 'report'}
+        accentColor={config.accentColor}
+        showSubBanner={currentView === 'test' && introAccepted}
+        rightExtra={
+          currentView === 'report' ? (
+            <button
+              type="button"
+              onClick={handleRestart}
+              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-slate-200 hover:text-white text-xs font-bold transition-all cursor-pointer"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              <span>Refazer</span>
+            </button>
+          ) : undefined
+        }
+      />
 
-        {onClose && (
-          <button
-            onClick={onClose}
-            className="ml-2 px-3.5 py-1.5 rounded-xl bg-slate-900 dark:bg-slate-800 text-white font-bold text-xs hover:bg-slate-800 dark:hover:bg-slate-700 transition cursor-pointer shadow-xs"
-          >
-            Voltar ao COMET
-          </button>
-        )}
-      </div>
-
-      <main className="flex-1 py-6">
-        {currentView === 'test' && (
-          <AssessmentView
-            respostas={respostas}
-            onAnswer={handleAnswer}
-            onLoadPreset={handleLoadPreset}
-            onClear={handleClear}
-            onFinish={handleFinish}
+      <main className="flex-1 min-h-0 flex flex-col">
+        {currentView === 'test' && !introAccepted && (
+          <AssessmentIntroCard
+            config={config}
+            participantName={participantName}
+            onStart={() => {
+              resetTimer(config.maxSeconds);
+              setIntroAccepted(true);
+            }}
+            onCancel={() => onClose && onClose()}
           />
+        )}
+
+        {currentView === 'test' && introAccepted && (
+          <QuestionnaireShell
+            title={config.title}
+            subtitle="SUA RESPOSTA É MUITO IMPORTANTE"
+            currentIndex={currentIndex + 1}
+            totalItems={TESTE_AVANCADO_DATA.length}
+            questionStatuses={apegoStatuses}
+            onJumpToQuestion={handleJumpIndex}
+            categoryTag="Apego Adulto · Collins & Read"
+            participantName={participantName}
+            accentColor={config.accentColor}
+          >
+            <AssessmentView
+              respostas={respostas}
+              currentIndex={currentIndex}
+              onIndexChange={handleJumpIndex}
+              onAnswer={handleAnswer}
+              onClear={clearPartialAnswers}
+              onFinish={handleFinish}
+            />
+          </QuestionnaireShell>
         )}
 
         {currentView === 'report' && (
-          <ReportView
-            diagnostic={diagnostic}
-            respostas={respostas}
-            onEditAnswers={() => setCurrentView('test')}
-            onRestartTest={() => {
-              if (window.confirm('Tem certeza de que deseja reiniciar o teste do zero?')) {
-                handleClear();
+          <div className="py-6">
+            <ReportView
+              diagnostic={diagnostic}
+              respostas={respostas}
+              onEditAnswers={() => {
                 setCurrentView('test');
-              }
-            }}
-          />
+                setIntroAccepted(true);
+              }}
+              onRestartTest={handleRestart}
+            />
+          </div>
         )}
 
         {currentView === 'theory' && (
-          <TheoryView onStartTest={() => setCurrentView('test')} />
+          <div className="py-6">
+            <TheoryView onStartTest={() => setCurrentView('test')} />
+          </div>
         )}
       </main>
 
-      <footer className="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 py-6 mt-auto text-xs text-slate-500 dark:text-slate-400 no-print transition-colors">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
-          <div>
-            <span className="font-semibold text-slate-800 dark:text-slate-200">
-              Inventário Estendido de Origem Comportamental e Apego
-            </span>
-            <span className="mx-2">·</span>
-            <span>36 Itens Psicométricos</span>
-          </div>
-          <div className="text-slate-400 dark:text-slate-500">
-            Baseado no modelo clínico de apego adulto (Bowlby, Ainsworth e Collins & Read)
-          </div>
-        </div>
-      </footer>
+      <AssessmentStatusModal
+        status={statusModal}
+        testTitle={config.title}
+        elapsedSeconds={timeFailInfo.elapsed}
+        minRequiredSeconds={timeFailInfo.minRequired}
+        onRestart={handleRestart}
+        onExit={handleExitConfirmed}
+        onResume={() => setStatusModal(null)}
+      />
     </div>
   );
 };

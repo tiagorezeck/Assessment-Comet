@@ -4,6 +4,21 @@ import { AuthUser, CompletedTestRecord, UserRole } from './types/auth';
 import { FONT, NAVY, SANS, T } from './data/discData';
 import { computeFullBreakdown, computeScores, drawQuestions, getBlend, getPrimary } from './utils/scoring';
 import { Timer } from './components/Timer';
+import { scrollPageToTop } from './utils/scrollTop';
+import {
+  AssessmentHeader,
+  AssessmentIntroCard,
+  AssessmentStatusModal,
+  AssessmentBlockStatus,
+  QuestionnaireShell,
+  getAssessmentConfig,
+  useAssessmentTimer,
+  loadCompletedBlocks,
+  saveCompletedBlock,
+  clearCompletedBlocks,
+  buildQuestionStatuses,
+  markVisitedRange,
+} from './components/assessment';
 import { Report } from './components/Report';
 import { LoginView } from './modules/auth/LoginView';
 import { AdminDashboard } from './modules/admin/AdminDashboard';
@@ -58,6 +73,8 @@ import {
   Minimize2,
   Sun,
   Moon,
+  PlusCircle,
+  MinusCircle,
 } from 'lucide-react';
 
 export default function App() {
@@ -137,8 +154,23 @@ export default function App() {
 
   const [forcedIdx, setForcedIdx] = useState(0);
   const [strengthsBlocks] = useState(STRENGTHS_ASSESSMENT_BLOCKS);
-  const [strengthsIdx, setStrengthsIdx] = useState(0);
+  const strengthsItems = React.useMemo(
+    () =>
+      strengthsBlocks.flatMap((block, blockIdx) =>
+        block.statements.map((stmt, stmtIdx) => ({
+          blockId: block.id,
+          blockTitle: block.title,
+          blockIdx,
+          stmt,
+          stmtIdx,
+        }))
+      ),
+    [strengthsBlocks]
+  );
+  const [strengthsItemIdx, setStrengthsItemIdx] = useState(0);
   const [agreeIdx, setAgreeIdx] = useState(0);
+  const [visitedGlobalIndices, setVisitedGlobalIndices] = useState<Set<number>>(() => new Set([0]));
+  const [discValidationNotice, setDiscValidationNotice] = useState<string | null>(null);
 
   const [forcedAns, setForcedAns] = useState<Record<string, ForcedAnswer>>({});
   const [strengthsAns, setStrengthsAns] = useState<Record<string, StrengthsBlockAnswer>>({});
@@ -155,11 +187,55 @@ export default function App() {
   const [tempMi, setTempMi] = useState<number | null>(null);
   const [tempLi, setTempLi] = useState<number | null>(null);
 
-  // Temporary selection for Strengths phase (Likert 1-5 per statement)
-  const [tempBlockRatings, setTempBlockRatings] = useState<Record<string, number>>({});
+  const [discIntroDone, setDiscIntroDone] = useState<boolean>(false);
+  const [discStatusModal, setDiscStatusModal] = useState<AssessmentBlockStatus>(null);
+  const [discTooFastInfo, setDiscTooFastInfo] = useState<{ elapsed: number; minReq: number }>({ elapsed: 0, minReq: 0 });
+  const [discSavedBlockLabels, setDiscSavedBlockLabels] = useState<string[]>([]);
+  const [discSessionMinSeconds, setDiscSessionMinSeconds] = useState<number>(
+    getAssessmentConfig('disc').minElapsedSeconds
+  );
+  const [discSessionMaxSeconds, setDiscSessionMaxSeconds] = useState<number>(
+    getAssessmentConfig('disc').maxSeconds
+  );
 
+  const discConfig = getAssessmentConfig('disc');
 
-  const [tempAgree, setTempAgree] = useState<number | null>(null);
+  const handleDiscTimeout = () => {
+    // Keep already-completed blocks saved; reset current uncompleted block
+    setTempMost(null);
+    setTempLeast(null);
+    setTempMi(null);
+    setTempLi(null);
+    setDiscValidationNotice(null);
+    if (phase === 'forced') {
+      setForcedIdx(0);
+      setForcedAns({});
+      setVisitedGlobalIndices(new Set([0]));
+    } else if (phase === 'strengths') {
+      setStrengthsItemIdx(0);
+      setStrengthsAns({});
+      setSituAns({});
+      setVisitedGlobalIndices(new Set([28]));
+    } else {
+      setAgreeIdx(0);
+      setAgreeAns({});
+      setVisitedGlobalIndices(new Set([76]));
+    }
+    setTimerOn(false);
+    setDiscStatusModal('expired');
+  };
+
+  const {
+    secondsLeft: discSecondsLeft,
+    validateCompletionTime: validateDiscTime,
+    resetTimer: resetDiscTimer,
+  } = useAssessmentTimer({
+    maxSeconds: discSessionMaxSeconds,
+    minElapsedSeconds: discSessionMinSeconds,
+    active: view === 'assessment' && discIntroDone && timerOn && !discStatusModal,
+    onExpire: handleDiscTimeout,
+  });
+
   const [activeTemperamentRecord, setActiveTemperamentRecord] = useState<CompletedTestRecord | null>(null);
   const [activeScarfRecord, setActiveScarfRecord] = useState<CompletedTestRecord | null>(null);
   const [activeTKIRecord, setActiveTKIRecord] = useState<CompletedTestRecord | null>(null);
@@ -193,10 +269,11 @@ export default function App() {
     }
   }, []);
 
-  // Listen to fullscreen changes to update icon state
+  // Listen to fullscreen changes to update icon state and reset scroll top
   useEffect(() => {
     const handleFullscreenChange = () => {
       setIsFullscreen(Boolean(document.fullscreenElement));
+      scrollPageToTop();
     };
 
     document.addEventListener('fullscreenchange', handleFullscreenChange);
@@ -204,6 +281,32 @@ export default function App() {
       document.removeEventListener('fullscreenchange', handleFullscreenChange);
     };
   }, []);
+
+  // Ensure initial dashboard or view switches always show the top of the page
+  useEffect(() => {
+    scrollPageToTop();
+  }, [
+    view,
+    activeTemperamentRecord,
+    activeScarfRecord,
+    activeTKIRecord,
+    activeSEIRecord,
+    activeBigFiveRecord,
+    activeYSQRecord,
+    activeApegoRecord,
+    activeTriadeRecord,
+    activeMentalidadeRecord,
+    activeMindsetTopRecord,
+    activeSabotadoresRecord,
+    activeAncorasRecord,
+    activeIERecord,
+    activeDERSRecord,
+    activePEAPRecord,
+    activePERMARecord,
+    activeTCIRecord,
+    activeKTSRecord,
+    activeReacaoRecord,
+  ]);
 
   const toggleFullscreen = async () => {
     try {
@@ -219,6 +322,8 @@ export default function App() {
     } catch {
       // Fallback toggling state in case of restricted iframe permissions
       setIsFullscreen((prev) => !prev);
+    } finally {
+      scrollPageToTop();
     }
   };
 
@@ -232,6 +337,7 @@ export default function App() {
     setStoredCurrentUser(user);
     setShowLoginModal(false);
     setView('dashboard');
+    scrollPageToTop();
   };
 
   const handleSwitchRole = (role: UserRole) => {
@@ -239,6 +345,7 @@ export default function App() {
     setCurrentUser(demo);
     setStoredCurrentUser(demo);
     setView('dashboard');
+    scrollPageToTop();
   };
 
   const handleLogout = () => {
@@ -261,157 +368,416 @@ export default function App() {
 
   // Start Assessment Flow
   const startAssessment = (overrideCompanyId?: string) => {
-    const q = drawQuestions();
+    const saved = loadCompletedBlocks<{
+      questions: QuestionSet;
+      forcedAns: Record<string, ForcedAnswer>;
+      strengthsAns: Record<string, StrengthsBlockAnswer>;
+      situAns: Record<string, DiscStyle | null>;
+    }>(currentUser?.id, 'disc');
+
+    const hasForced = Boolean(
+      saved.questions && saved.forcedAns && Object.keys(saved.forcedAns).length >= 28
+    );
+    const hasStrengths = Boolean(
+      hasForced && saved.strengthsAns && Object.keys(saved.strengthsAns).length >= strengthsBlocks.length
+    );
+
+    const q = hasForced && saved.questions ? saved.questions : drawQuestions();
     setQuestions(q);
-    setPhase('forced');
-    setForcedIdx(0);
-    setStrengthsIdx(0);
-    setAgreeIdx(0);
-    setForcedAns({});
-    setStrengthsAns({});
-    setSituAns({});
+    setForcedAns(hasForced && saved.forcedAns ? saved.forcedAns : {});
+    setStrengthsAns(hasStrengths && saved.strengthsAns ? saved.strengthsAns : {});
+    setSituAns(hasStrengths && saved.situAns ? saved.situAns : {});
     setAgreeAns({});
+
+    const labels: string[] = [];
+    if (hasForced) labels.push('Bloco 1: Escolha Forçada (28)');
+    if (hasStrengths) labels.push('Bloco 2: Força & Liderança (48)');
+    setDiscSavedBlockLabels(labels);
+
+    const nextPhase: 'forced' | 'strengths' | 'agree' = hasStrengths
+      ? 'agree'
+      : hasForced
+      ? 'strengths'
+      : 'forced';
+    setPhase(nextPhase);
+    setForcedIdx(0);
+    setStrengthsItemIdx(0);
+    setAgreeIdx(0);
+    setVisitedGlobalIndices(new Set([nextPhase === 'agree' ? 76 : nextPhase === 'strengths' ? 28 : 0]));
+    setDiscValidationNotice(null);
     setTempMost(null);
     setTempLeast(null);
     setTempMi(null);
     setTempLi(null);
-    setTempBlockRatings({});
-    setTempAgree(null);
+
+    const remainingRatio = hasStrengths ? 15 / 91 : hasForced ? 63 / 91 : 1;
+    setDiscSessionMaxSeconds(Math.max(120, Math.round(discConfig.maxSeconds * remainingRatio)));
+    setDiscSessionMinSeconds(Math.max(30, Math.round(discConfig.minElapsedSeconds * remainingRatio)));
+
     setParticipantName(currentUser?.name || '');
-    setTimerOn(true);
+    setDiscStatusModal(null);
+    setDiscIntroDone(false);
+    setTimerOn(false);
     setView('assessment');
   };
 
-  const totalQ = 28 + strengthsBlocks.length + 15; // 28 escolhas forçadas + 12 blocos de forças + 15 likert = 55
+  const handleBeginDiscQuiz = () => {
+    setDiscIntroDone(true);
+    setTimerOn(true);
+    resetDiscTimer(discSessionMaxSeconds);
+  };
+
+  const handleRestartCurrentDiscSession = () => {
+    setDiscStatusModal(null);
+    startAssessment();
+  };
+
+  const totalQ = 28 + strengthsItems.length + 15; // 28 escolhas forçadas + 48 afirmações de forças + 15 likert = 91
   const doneQ =
     phase === 'forced'
       ? forcedIdx
       : phase === 'strengths'
-      ? 28 + strengthsIdx
-      : 28 + strengthsBlocks.length + agreeIdx;
+      ? 28 + strengthsItemIdx
+      : 28 + strengthsItems.length + agreeIdx;
 
-  const submitForced = () => {
-    if (!questions) return;
+  const lockedBeforeDisc = phase === 'agree' ? 28 + strengthsItems.length : phase === 'strengths' ? 28 : 0;
+
+  const loadForcedTemp = (qId: string, source: Record<string, ForcedAnswer>) => {
+    const savedA = source[qId];
+    setTempMost(savedA?.most || null);
+    setTempLeast(savedA?.least || null);
+    setTempMi(typeof savedA?.mi === 'number' ? savedA.mi : null);
+    setTempLi(typeof savedA?.li === 'number' ? savedA.li : null);
+  };
+
+  const syncCurrentForcedToAnswers = (): Record<string, ForcedAnswer> => {
+    if (!questions) return forcedAns;
     const g = questions.forced[forcedIdx];
-    const upd = {
-      ...forcedAns,
-      [g.id]: {
-        most: tempMost,
-        least: tempLeast,
-        mi: tempMi,
-        li: tempLi,
-      },
-    };
-    setForcedAns(upd);
-    setTempMost(null);
-    setTempLeast(null);
-    setTempMi(null);
-    setTempLi(null);
+    if (tempMost && tempLeast && tempMost !== tempLeast) {
+      const upd = {
+        ...forcedAns,
+        [g.id]: { most: tempMost, least: tempLeast, mi: tempMi, li: tempLi },
+      };
+      setForcedAns(upd);
+      return upd;
+    }
+    return forcedAns;
+  };
 
-    if (forcedIdx + 1 < questions.forced.length) {
-      slide(() => setForcedIdx((i) => i + 1));
-    } else {
+  const isDiscQuestionAnswered = (globalIdx0: number): boolean => {
+    if (!questions) return false;
+    if (globalIdx0 < 28) {
+      const g = questions.forced[globalIdx0];
+      if (phase === 'forced' && globalIdx0 === forcedIdx && tempMost && tempLeast && tempMost !== tempLeast) {
+        return true;
+      }
+      const a = forcedAns[g?.id];
+      return Boolean(a?.most && a?.least && a.most !== a.least);
+    }
+    if (globalIdx0 < 28 + strengthsItems.length) {
+      const item = strengthsItems[globalIdx0 - 28];
+      return typeof strengthsAns[item.blockId]?.ratings?.[item.stmt.id] === 'number';
+    }
+    const agreeQ = questions.agree[globalIdx0 - 28 - strengthsItems.length];
+    return typeof agreeAns[agreeQ?.id] === 'number';
+  };
+
+  const discQuestionStatuses = buildQuestionStatuses(
+    totalQ,
+    doneQ,
+    visitedGlobalIndices,
+    isDiscQuestionAnswered,
+    lockedBeforeDisc
+  );
+
+  const handleJumpDiscQuestion = (targetGlobalIdx0: number) => {
+    if (!questions || targetGlobalIdx0 < lockedBeforeDisc || targetGlobalIdx0 >= totalQ) return;
+    setDiscValidationNotice(null);
+
+    let nextForcedAns = forcedAns;
+    if (phase === 'forced') {
+      nextForcedAns = syncCurrentForcedToAnswers();
+    }
+
+    setVisitedGlobalIndices((prev) => markVisitedRange(prev, doneQ, targetGlobalIdx0));
+
+    if (targetGlobalIdx0 < 28) {
+      if (phase !== 'forced') return;
+      const targetQ = questions.forced[targetGlobalIdx0];
       slide(() => {
-        setPhase('strengths');
-        setStrengthsIdx(0);
+        setForcedIdx(targetGlobalIdx0);
+        loadForcedTemp(targetQ.id, nextForcedAns);
+      });
+    } else if (targetGlobalIdx0 < 28 + strengthsItems.length) {
+      if (phase !== 'strengths') return;
+      slide(() => {
+        setStrengthsItemIdx(targetGlobalIdx0 - 28);
+      });
+    } else {
+      if (phase !== 'agree') return;
+      slide(() => {
+        setAgreeIdx(targetGlobalIdx0 - 28 - strengthsItems.length);
       });
     }
   };
 
+  const submitForced = () => {
+    if (!questions) return;
+    setDiscValidationNotice(null);
+    const upd = syncCurrentForcedToAnswers();
+
+    if (forcedIdx + 1 < questions.forced.length) {
+      setVisitedGlobalIndices((prev) => markVisitedRange(prev, forcedIdx, forcedIdx + 1));
+      const nextQ = questions.forced[forcedIdx + 1];
+      slide(() => {
+        setForcedIdx(forcedIdx + 1);
+        loadForcedTemp(nextQ.id, upd);
+      });
+    } else {
+      const missingIdx = questions.forced.findIndex((fq) => {
+        const a = upd[fq.id];
+        return !(a?.most && a?.least && a.most !== a.least);
+      });
+      if (missingIdx >= 0) {
+        setDiscValidationNotice(
+          `Há questões puladas neste bloco. Direcionando para a questão ${missingIdx + 1}.`
+        );
+        setVisitedGlobalIndices((prev) => markVisitedRange(prev, forcedIdx, missingIdx));
+        slide(() => {
+          setForcedIdx(missingIdx);
+          loadForcedTemp(questions.forced[missingIdx].id, upd);
+        });
+        return;
+      }
+      // Finalizou Bloco 1 -> salva bloco completo
+      saveCompletedBlock(currentUser?.id, 'disc', 'questions', questions);
+      saveCompletedBlock(currentUser?.id, 'disc', 'forcedAns', upd);
+      setDiscSavedBlockLabels(['Bloco 1: Escolha Forçada (28)']);
+      setTempMost(null);
+      setTempLeast(null);
+      setTempMi(null);
+      setTempLi(null);
+      setVisitedGlobalIndices((prev) => new Set([...prev, 28]));
+      slide(() => {
+        setPhase('strengths');
+        setStrengthsItemIdx(0);
+      });
+    }
+  };
+
+  const prevForced = () => {
+    if (!questions || forcedIdx <= 0) return;
+    setDiscValidationNotice(null);
+    const upd = syncCurrentForcedToAnswers();
+    const prevIdx = forcedIdx - 1;
+    setVisitedGlobalIndices((prev) => markVisitedRange(prev, forcedIdx, prevIdx));
+    slide(() => {
+      setForcedIdx(prevIdx);
+      loadForcedTemp(questions.forced[prevIdx].id, upd);
+    });
+  };
+
+  const handleSelectStrengthsRating = (rating: number) => {
+    const item = strengthsItems[strengthsItemIdx];
+    if (!item) return;
+    setDiscValidationNotice(null);
+    setStrengthsAns((prev) => ({
+      ...prev,
+      [item.blockId]: {
+        ratings: {
+          ...(prev[item.blockId]?.ratings || {}),
+          [item.stmt.id]: rating,
+        },
+      },
+    }));
+
+    if (strengthsItemIdx + 1 < strengthsItems.length) {
+      const curGlobal = 28 + strengthsItemIdx;
+      setVisitedGlobalIndices((prev) => markVisitedRange(prev, curGlobal, curGlobal + 1));
+      setTimeout(() => {
+        slide(() => setStrengthsItemIdx((i) => Math.min(i + 1, strengthsItems.length - 1)));
+      }, 180);
+    }
+  };
+
   const submitStrengths = () => {
-    const curBlock = strengthsBlocks[strengthsIdx];
-    if (!curBlock) return;
+    setDiscValidationNotice(null);
+    if (strengthsItemIdx + 1 < strengthsItems.length) {
+      const curGlobal = 28 + strengthsItemIdx;
+      setVisitedGlobalIndices((prev) => markVisitedRange(prev, curGlobal, curGlobal + 1));
+      slide(() => setStrengthsItemIdx((i) => i + 1));
+      return;
+    }
 
-    const upd = {
-      ...strengthsAns,
-      [curBlock.id]: { ratings: tempBlockRatings },
-    };
-    setStrengthsAns(upd);
+    const missingIdx = strengthsItems.findIndex(
+      (it) => typeof strengthsAns[it.blockId]?.ratings?.[it.stmt.id] !== 'number'
+    );
+    if (missingIdx >= 0) {
+      setDiscValidationNotice(
+        `Há afirmações sem resposta no Bloco 2. Direcionando para a questão ${28 + missingIdx + 1}.`
+      );
+      setVisitedGlobalIndices((prev) => markVisitedRange(prev, 28 + strengthsItemIdx, 28 + missingIdx));
+      slide(() => setStrengthsItemIdx(missingIdx));
+      return;
+    }
 
-    // Mapeia para situAns para alimentar a modulação do Adaptado no DISC (usando o item com maior nota no bloco)
-    let highestStmt = curBlock.statements[0];
-    let maxRating = -1;
-    curBlock.statements.forEach((stmt) => {
-      const r = tempBlockRatings[stmt.id] || 3;
-      if (r > maxRating) {
-        maxRating = r;
-        highestStmt = stmt;
+    const nextSitu: Record<string, DiscStyle | null> = { ...situAns };
+    strengthsBlocks.forEach((blk) => {
+      const ratings = strengthsAns[blk.id]?.ratings || {};
+      let highestStmt = blk.statements[0];
+      let maxRating = -1;
+      blk.statements.forEach((stmt) => {
+        const r = ratings[stmt.id] || 3;
+        if (r > maxRating) {
+          maxRating = r;
+          highestStmt = stmt;
+        }
+      });
+      if (highestStmt) {
+        nextSitu[blk.id] = highestStmt.discStyle;
       }
     });
 
-    if (highestStmt) {
-      setSituAns((prev) => ({ ...prev, [curBlock.id]: highestStmt.discStyle }));
-    }
+    setSituAns(nextSitu);
+    saveCompletedBlock(currentUser?.id, 'disc', 'strengthsAns', strengthsAns);
+    saveCompletedBlock(currentUser?.id, 'disc', 'situAns', nextSitu);
+    setDiscSavedBlockLabels([
+      'Bloco 1: Escolha Forçada (28)',
+      'Bloco 2: Força & Liderança (48)',
+    ]);
+    setVisitedGlobalIndices((prev) => new Set([...prev, 28 + strengthsItems.length]));
+    slide(() => {
+      setPhase('agree');
+      setAgreeIdx(0);
+    });
+  };
 
-    setTempBlockRatings({});
+  const prevStrengths = () => {
+    if (strengthsItemIdx <= 0) return;
+    setDiscValidationNotice(null);
+    const curGlobal = 28 + strengthsItemIdx;
+    setVisitedGlobalIndices((prev) => markVisitedRange(prev, curGlobal, curGlobal - 1));
+    slide(() => {
+      setStrengthsItemIdx((i) => i - 1);
+    });
+  };
 
-    if (strengthsIdx + 1 < strengthsBlocks.length) {
-      slide(() => setStrengthsIdx((i) => i + 1));
-    } else {
-      slide(() => {
-        setPhase('agree');
-        setAgreeIdx(0);
-      });
+  const handleSelectAgree = (rating: number) => {
+    if (!questions) return;
+    setDiscValidationNotice(null);
+    const q = questions.agree[agreeIdx];
+    const upd = { ...agreeAns, [q.id]: rating };
+    setAgreeAns(upd);
+
+    if (agreeIdx + 1 < questions.agree.length) {
+      const curGlobal = 28 + strengthsItems.length + agreeIdx;
+      setVisitedGlobalIndices((prev) => markVisitedRange(prev, curGlobal, curGlobal + 1));
+      setTimeout(() => {
+        slide(() => setAgreeIdx((i) => Math.min(i + 1, questions.agree.length - 1)));
+      }, 180);
     }
   };
 
   const submitAgree = () => {
     if (!questions) return;
-    const q = questions.agree[agreeIdx];
-    const upd = { ...agreeAns, [q.id]: tempAgree };
-    setAgreeAns(upd);
-    setTempAgree(null);
+    setDiscValidationNotice(null);
 
     if (agreeIdx + 1 < questions.agree.length) {
+      const curGlobal = 28 + strengthsItems.length + agreeIdx;
+      setVisitedGlobalIndices((prev) => markVisitedRange(prev, curGlobal, curGlobal + 1));
       slide(() => setAgreeIdx((i) => i + 1));
-    } else {
-      const fullRes = computeFullBreakdown(forcedAns, situAns, upd, questions.forced);
-      const s = fullRes.scores;
-      const breakdown = fullRes.breakdown;
-      const primary = getPrimary(s);
-      const blends = getBlend(s);
-      const blendKey = blends ? [blends[0], blends[1]].sort().join('') : null;
-
-      // Calcula o resultado integrado de Força & Liderança
-      const strengthsRes = computeStrengthsResult(strengthsAns, s);
-
-      // Determine company binding
-      const effectiveCompany =
-        invitedCompany ||
-        (currentUser?.role === 'empresa' && currentUser.companyId
-          ? companies.find((c) => c.id === currentUser.companyId)
-          : null);
-
-      const finalName = participantName.trim() || currentUser?.name || 'Participante';
-
-      // Record completed test
-      const record: CompletedTestRecord = {
-        id: `rec_${Date.now()}`,
-        testType: 'disc',
-        testTitle: 'Avaliação de Perfil DISC & Forças de Liderança',
-        participantId: currentUser?.id,
-        participantName: finalName,
-        participantEmail: participantEmail.trim() || currentUser?.email,
-        companyId: effectiveCompany?.id,
-        companyName: effectiveCompany?.name,
-        department: 'Geral',
-        completedAt: new Date().toISOString(),
-        scores: s,
-        breakdown,
-        primaryStyle: primary,
-        blendKey,
-        strengthsResult: strengthsRes,
-      };
-
-      saveCompletedTest(record);
-
-      setActiveReportScores(s);
-      setActiveReportBreakdown(breakdown);
-      setActiveReportName(finalName);
-      setActiveReportStrengths(strengthsRes);
-      setTimerOn(false);
-      slide(() => setView('report'));
+      return;
     }
+
+    const missingAgreeIdx = questions.agree.findIndex(
+      (aq) => typeof agreeAns[aq.id] !== 'number'
+    );
+    if (missingAgreeIdx >= 0) {
+      setDiscValidationNotice(
+        `Há afirmações sem resposta no Bloco 3. Direcionando para a questão ${
+          28 + strengthsItems.length + missingAgreeIdx + 1
+        }.`
+      );
+      setVisitedGlobalIndices((prev) =>
+        markVisitedRange(
+          prev,
+          28 + strengthsItems.length + agreeIdx,
+          28 + strengthsItems.length + missingAgreeIdx
+        )
+      );
+      slide(() => setAgreeIdx(missingAgreeIdx));
+      return;
+    }
+
+    // Anti-rush check (< 40% do tempo base proporcional à sessão atual)
+    const timeCheck = validateDiscTime(discSessionMinSeconds);
+    if (!timeCheck.valid) {
+      setTimerOn(false);
+      setDiscTooFastInfo({
+        elapsed: timeCheck.elapsedSeconds,
+        minReq: timeCheck.minRequiredSeconds,
+      });
+      setDiscStatusModal('too_fast');
+      return;
+    }
+
+    const fullRes = computeFullBreakdown(forcedAns, situAns, agreeAns, questions.forced);
+    const s = fullRes.scores;
+    const breakdown = fullRes.breakdown;
+    const primary = getPrimary(s);
+    const blends = getBlend(s);
+    const blendKey = blends ? [blends[0], blends[1]].sort().join('') : null;
+
+    // Calcula o resultado integrado de Força & Liderança
+    const strengthsRes = computeStrengthsResult(strengthsAns, s);
+
+    // Determine company binding
+    const effectiveCompany =
+      invitedCompany ||
+      (currentUser?.role === 'empresa' && currentUser.companyId
+        ? companies.find((c) => c.id === currentUser.companyId)
+        : null);
+
+    const finalName = participantName.trim() || currentUser?.name || 'Participante';
+
+    // Record completed test
+    const record: CompletedTestRecord = {
+      id: `rec_${Date.now()}`,
+      testType: 'disc',
+      testTitle: 'Avaliação de Perfil DISC & Forças de Liderança',
+      participantId: currentUser?.id,
+      participantName: finalName,
+      participantEmail: participantEmail.trim() || currentUser?.email,
+      companyId: effectiveCompany?.id,
+      companyName: effectiveCompany?.name,
+      department: 'Geral',
+      completedAt: new Date().toISOString(),
+      scores: s,
+      breakdown,
+      primaryStyle: primary,
+      blendKey,
+      strengthsResult: strengthsRes,
+    };
+
+    saveCompletedTest(record);
+    clearCompletedBlocks(currentUser?.id, 'disc');
+
+    setActiveReportScores(s);
+    setActiveReportBreakdown(breakdown);
+    setActiveReportName(finalName);
+    setActiveReportStrengths(strengthsRes);
+    setTimerOn(false);
+    slide(() => setView('report'));
+  };
+
+  const prevAgree = () => {
+    if (!questions || agreeIdx <= 0) return;
+    setDiscValidationNotice(null);
+    const curGlobal = 28 + strengthsItems.length + agreeIdx;
+    setVisitedGlobalIndices((prev) => markVisitedRange(prev, curGlobal, curGlobal - 1));
+    slide(() => {
+      setAgreeIdx((i) => i - 1);
+    });
   };
 
   const handleViewHistoricalReport = (record: CompletedTestRecord) => {
@@ -778,12 +1144,16 @@ export default function App() {
   }
 
   return (
-    <div style={{ fontFamily: SANS }} className="min-h-screen bg-[#F7F8FC] dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col transition-colors">
-      {/* ── TOP MULTI-MODULE NAVBAR (STICKY NO TOPO - 56px) ── */}
-      <nav style={{ background: NAVY }} className="sticky top-0 z-50 px-4 md:px-8 h-[56px] min-h-[56px] text-white flex items-center justify-between shadow-lg print:hidden backdrop-blur-md">
+    <div style={{ fontFamily: SANS }} className="min-h-dvh bg-[#F7F8FC] dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col transition-colors">
+      {/* ── TOP MULTI-MODULE NAVBAR (HIDDEN DURING STANDARDIZED ASSESSMENT MODE) ── */}
+      {view !== 'assessment' && (
+        <nav style={{ background: NAVY }} className="sticky top-0 z-50 px-4 md:px-8 h-[56px] min-h-[56px] text-white flex items-center justify-between shadow-lg print:hidden backdrop-blur-md">
         <div className="flex items-center gap-2.5 sm:gap-3">
           <div
-            onClick={() => setView('dashboard')}
+            onClick={() => {
+              setView('dashboard');
+              scrollPageToTop();
+            }}
             className="flex items-center cursor-pointer hover:opacity-90 transition-opacity py-1"
           >
             <img
@@ -882,6 +1252,7 @@ export default function App() {
           </button>
         </div>
       </nav>
+      )}
 
       {/* ── VIEW ROUTER ── */}
       <main className="flex-1">
@@ -938,386 +1309,408 @@ export default function App() {
           </>
         )}
 
-        {/* VIEW 3: ASSESSMENT FLOW (ESTILO MODERNO IMAGEM 5) */}
+        {/* VIEW 3: ASSESSMENT FLOW */}
         {view === 'assessment' && questions && (
-          <div className="min-h-screen bg-slate-50 dark:bg-slate-950 pb-16">
-            {/* Header Superior Moderno */}
-            <header className="bg-slate-900 text-white sticky top-0 z-30 shadow-md">
-              <div className="max-w-4xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-4">
-                <div className="flex items-center gap-3">
-                  <img
-                    src="/logo.png"
-                    alt="Assessment COMET"
-                    className="h-10 sm:h-12 md:h-13 w-auto object-contain"
-                  />
-                  <div className="hidden sm:block">
-                    <div className="text-xs font-bold text-white tracking-wide flex items-center gap-2">
-                      <span className="text-emerald-400 font-semibold">Força & Liderança</span>
+          <div className="min-h-dvh flex flex-col bg-slate-50 dark:bg-slate-950 transition-colors">
+            <AssessmentHeader
+              testTitle={discConfig.shortTitle}
+              subtitle={discConfig.subtitle}
+              currentStep={discIntroDone ? doneQ : 0}
+              totalSteps={totalQ}
+              maxSeconds={discSessionMaxSeconds}
+              secondsLeft={discSecondsLeft}
+              timerActive={discIntroDone && timerOn && !discStatusModal}
+              accentColor={discConfig.accentColor}
+              showSubBanner={discIntroDone}
+              onExit={() => {
+                if (!discIntroDone) {
+                  setView('dashboard');
+                  scrollPageToTop();
+                } else {
+                  setDiscStatusModal('confirm_exit');
+                }
+              }}
+            />
+
+            {!discIntroDone ? (
+              <AssessmentIntroCard
+                config={discConfig}
+                participantName={currentUser?.name}
+                completedBlockLabels={discSavedBlockLabels}
+                onStart={() => {
+                  scrollPageToTop();
+                  handleBeginDiscQuiz();
+                }}
+                onCancel={() => {
+                  setView('dashboard');
+                  scrollPageToTop();
+                }}
+              />
+            ) : (
+              <div style={anim} className="flex-1 min-h-0 flex flex-col">
+                <QuestionnaireShell
+                  title="DISC & Forças de Liderança"
+                  subtitle="Sua resposta é muito importante"
+                  currentIndex={doneQ + 1}
+                  totalItems={totalQ}
+                  categoryTag={
+                    phase === 'forced'
+                      ? 'Bloco 1 de 3 · Escolha Forçada'
+                      : phase === 'strengths'
+                      ? `Bloco 2 de 3 · ${strengthsItems[strengthsItemIdx]?.blockTitle || 'Força & Liderança'}`
+                      : 'Bloco 3 de 3 · Autoavaliação'
+                  }
+                  participantName={currentUser?.name || participantName || 'Participante'}
+                  accentColor={discConfig.accentColor}
+                  questionStatuses={discQuestionStatuses}
+                  onJumpToQuestion={handleJumpDiscQuestion}
+                  footerNav={
+                    phase === 'forced' ? (
+                      <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+                        <div className="flex items-center gap-3">
+                          <button
+                            type="button"
+                            onClick={prevForced}
+                            disabled={forcedIdx === 0}
+                            className="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer transition-colors"
+                          >
+                            ‹ Anterior
+                          </button>
+                          <div className="hidden md:flex items-center gap-2 text-xs">
+                            <span
+                              className={`px-2.5 py-1 rounded-lg font-bold inline-flex items-center gap-1.5 ${
+                                tempMost
+                                  ? 'bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-200'
+                                  : 'bg-slate-100 dark:bg-slate-800 text-slate-400'
+                              }`}
+                            >
+                              <PlusCircle className="w-3.5 h-3.5 shrink-0" />
+                              <span>Mais: {tempMi !== null ? questions.forced[forcedIdx].words[tempMi]?.w : 'Pendente'}</span>
+                            </span>
+                            <span
+                              className={`px-2.5 py-1 rounded-lg font-bold inline-flex items-center gap-1.5 ${
+                                tempLeast
+                                  ? 'bg-rose-100 dark:bg-rose-950 text-rose-800 dark:text-rose-200'
+                                  : 'bg-slate-100 dark:bg-slate-800 text-slate-400'
+                              }`}
+                            >
+                              <MinusCircle className="w-3.5 h-3.5 shrink-0" />
+                              <span>Menos: {tempLi !== null ? questions.forced[forcedIdx].words[tempLi]?.w : 'Pendente'}</span>
+                            </span>
+                          </div>
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={submitForced}
+                          className={`w-full sm:w-auto px-7 py-3 rounded-xl font-extrabold text-xs uppercase tracking-wider transition-all cursor-pointer ${
+                            tempMost && tempLeast && tempMost !== tempLeast
+                              ? 'bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg'
+                              : 'bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-300 dark:hover:bg-slate-700'
+                          }`}
+                        >
+                          {forcedIdx + 1 < questions.forced.length
+                            ? tempMost && tempLeast && tempMost !== tempLeast
+                              ? 'Próxima Pergunta ›'
+                              : 'Pular / Próxima ›'
+                            : 'Salvar Bloco 1 e Avançar ›'}
+                        </button>
+                      </div>
+                    ) : phase === 'strengths' ? (
+                      <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+                        <div className="flex items-center gap-3">
+                          <button
+                            type="button"
+                            onClick={prevStrengths}
+                            disabled={strengthsItemIdx === 0}
+                            className="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer transition-colors"
+                          >
+                            ‹ Anterior
+                          </button>
+                          <span className="text-xs text-slate-500 dark:text-slate-400 font-semibold">
+                            Item {strengthsItemIdx + 1} de {strengthsItems.length} do Bloco 2
+                          </span>
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={submitStrengths}
+                          className={`w-full sm:w-auto px-7 py-3 rounded-xl font-extrabold text-xs uppercase tracking-wider transition-all cursor-pointer ${
+                            isDiscQuestionAnswered(doneQ)
+                              ? 'bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg'
+                              : 'bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-300 dark:hover:bg-slate-700'
+                          }`}
+                        >
+                          {strengthsItemIdx + 1 < strengthsItems.length
+                            ? isDiscQuestionAnswered(doneQ)
+                              ? 'Próxima Pergunta ›'
+                              : 'Pular / Próxima ›'
+                            : 'Salvar Bloco 2 e Avançar ›'}
+                        </button>
+                      </div>
+                    ) : (
+                      <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+                        <div className="flex items-center gap-3">
+                          <button
+                            type="button"
+                            onClick={prevAgree}
+                            disabled={agreeIdx === 0}
+                            className="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer transition-colors"
+                          >
+                            ‹ Anterior
+                          </button>
+                          <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">
+                            {typeof agreeAns[questions.agree[agreeIdx]?.id] === 'number'
+                              ? `Nota selecionada: ${agreeAns[questions.agree[agreeIdx].id]}`
+                              : 'Selecione uma nota de 1 a 5'}
+                          </span>
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={submitAgree}
+                          className={`w-full sm:w-auto px-7 py-3 rounded-xl font-extrabold text-xs uppercase tracking-wider transition-all cursor-pointer ${
+                            typeof agreeAns[questions.agree[agreeIdx]?.id] === 'number'
+                              ? 'bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg'
+                              : 'bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-300 dark:hover:bg-slate-700'
+                          }`}
+                        >
+                          {agreeIdx + 1 < questions.agree.length
+                            ? typeof agreeAns[questions.agree[agreeIdx]?.id] === 'number'
+                              ? 'Próxima Pergunta ›'
+                              : 'Pular / Próxima ›'
+                            : 'Concluir e Gerar Relatório ›'}
+                        </button>
+                      </div>
+                    )
+                  }
+                >
+                  {discValidationNotice && (
+                    <div className="p-3.5 rounded-xl border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-200 text-xs sm:text-sm font-semibold">
+                      {discValidationNotice}
                     </div>
-                    <div className="text-[11px] text-slate-400">
-                      Questão <strong>{doneQ + 1}</strong> de <strong>{totalQ}</strong> · <span className="text-emerald-300 font-bold">{Math.round((doneQ / totalQ) * 100)}% Concluído</span>
-                    </div>
-                  </div>
-                </div>
+                  )}
 
-                {/* Timer & Botão Sair */}
-                <div className="flex items-center gap-3">
-                  <Timer started={timerOn} onExpire={() => {}} />
-                  <button
-                    onClick={() => setView('dashboard')}
-                    className="text-slate-400 hover:text-white text-xs underline cursor-pointer transition-colors"
-                  >
-                    Sair
-                  </button>
-                </div>
-              </div>
-
-              {/* Barra de Progresso Fina */}
-              <div className="w-full h-1.5 bg-slate-800">
-                <div
-                  className="h-full bg-linear-to-r from-emerald-500 to-teal-400 transition-all duration-300 shadow-xs"
-                  style={{ width: `${(doneQ / totalQ) * 100}%` }}
-                />
-              </div>
-            </header>
-
-            {/* Banner de Orientação Intuitiva (Estilo Imagem 5) */}
-            <div className="bg-slate-100 dark:bg-slate-900/60 border-b border-slate-200/70 dark:border-slate-800 px-4 py-2 text-center text-xs text-slate-600 dark:text-slate-400 font-medium">
-              🧭 <strong>Resposta por primeira intuição</strong> · Avaliação integrada de perfil comportamental e forças de liderança
-            </div>
-
-            {/* Container Principal do Questionário */}
-            <div className="py-8 md:py-12 px-4 max-w-3xl mx-auto">
-              <div
-                style={anim}
-                className="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 md:p-10 shadow-xl border border-slate-200/80 dark:border-slate-800 space-y-6"
-              >
-                {/* ============================================================== */}
-                {/* FASE 1: ESCOLHA FORÇADA (28 TELAS DISC DETERMINANTES)          */}
-                {/* ============================================================== */}
-                {phase === 'forced' && (
-                  <div className="space-y-6">
-                    <div>
-                      <div className="flex items-center gap-2 mb-3">
-                        <span className="bg-indigo-600 text-white text-[11px] font-bold px-3 py-1 rounded-md tracking-wider uppercase">
-                          Etapa 1 de 3 · Escolha Forçada
-                        </span>
-                        <span className="text-xs text-slate-500 dark:text-slate-400 font-semibold">
-                          Pergunta {forcedIdx + 1} de 28
-                        </span>
+                  {/* FASE 1: ESCOLHA FORÇADA */}
+                  {phase === 'forced' && (
+                    <div className="space-y-3 sm:space-y-4">
+                      <div>
+                        <h2 className="text-lg sm:text-2xl lg:text-3xl font-black text-slate-900 dark:text-white leading-tight mb-1">
+                          Qual palavra é <span className="text-emerald-600 dark:text-emerald-400">MAIS</span> parecida com você — e qual é a <span className="text-rose-600 dark:text-rose-400">MENOS</span>?
+                        </h2>
+                        <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+                          Selecione exatamente 1 <strong>Mais</strong> e 1 <strong>Menos</strong>. Cada palavra só pode ser selecionada uma vez.
+                        </p>
                       </div>
 
-                      <h2 className="text-2xl md:text-3xl font-black text-slate-900 dark:text-white leading-tight mb-2">
-                        Qual palavra é <span className="text-emerald-600 dark:text-emerald-400">MAIS</span> parecida com você — e qual é a <span className="text-rose-600 dark:text-rose-400">MENOS</span>?
-                      </h2>
-                      <p className="text-xs text-slate-500 dark:text-slate-400">
-                        Selecione exatamente 1 <strong>Mais</strong> e 1 <strong>Menos</strong>. Cada palavra só pode ser selecionada uma vez.
-                      </p>
-                    </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3.5">
+                        {questions.forced[forcedIdx].words.map((w, p) => {
+                          const isMost = tempMost === w.s || tempMi === p;
+                          const isLeast = tempLeast === w.s || tempLi === p;
+                          const letter = String.fromCharCode(65 + p);
 
-                    {/* Grade de 4 Opções A, B, C, D (Estilo Imagem 5) */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      {questions.forced[forcedIdx].words.map((w, p) => {
-                        const isMost = tempMost === w.s || tempMi === p;
-                        const isLeast = tempLeast === w.s || tempLi === p;
-                        const letter = String.fromCharCode(65 + p);
+                          return (
+                            <div
+                              key={`${w.s}-${p}`}
+                              className={`rounded-2xl p-3.5 sm:p-4 border-2 transition-all duration-150 flex flex-col justify-between gap-2.5 sm:gap-3 ${
+                                isMost
+                                  ? 'border-emerald-500 bg-emerald-50/50 dark:bg-emerald-950/25 shadow-xs'
+                                  : isLeast
+                                  ? 'border-rose-500 bg-rose-50/50 dark:bg-rose-950/25 shadow-xs'
+                                  : 'border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/40 hover:border-slate-300 dark:hover:border-slate-700'
+                              }`}
+                            >
+                              <div className="flex items-center gap-2.5">
+                                <span
+                                  className={`w-6 h-6 sm:w-7 sm:h-7 rounded-lg flex items-center justify-center font-black text-xs shrink-0 ${
+                                    isMost
+                                      ? 'bg-emerald-600 text-white'
+                                      : isLeast
+                                      ? 'bg-rose-600 text-white'
+                                      : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300'
+                                  }`}
+                                >
+                                  {letter}
+                                </span>
+                                <span className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
+                                  {w.w}
+                                </span>
+                              </div>
 
-                        return (
-                          <div
-                            key={`${w.s}-${p}`}
-                            className={`rounded-2xl p-5 border-2 transition-all duration-150 flex flex-col justify-between gap-4 ${
-                              isMost
-                                ? 'border-emerald-500 bg-emerald-50/50 dark:bg-emerald-950/20 shadow-xs'
-                                : isLeast
-                                ? 'border-rose-500 bg-rose-50/50 dark:bg-rose-950/20 shadow-xs'
-                                : 'border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 hover:border-slate-300 dark:hover:border-slate-700'
-                            }`}
-                          >
-                            <div className="flex items-center gap-3">
-                              <span
-                                className={`w-7 h-7 rounded-lg flex items-center justify-center font-black text-xs shrink-0 ${
-                                  isMost
-                                    ? 'bg-emerald-600 text-white'
-                                    : isLeast
-                                    ? 'bg-rose-600 text-white'
-                                    : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300'
-                                }`}
-                              >
-                                {letter}
-                              </span>
-                              <span className="text-lg font-bold text-slate-900 dark:text-white">
-                                {w.w}
-                              </span>
-                            </div>
-
-                            <div className="flex gap-2.5 pt-1">
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  if (isMost) {
-                                    setTempMost(null);
-                                    setTempMi(null);
-                                  } else {
-                                    if (tempLeast === w.s || tempLi === p) {
-                                      setTempLeast(null);
-                                      setTempLi(null);
-                                    }
-                                    setTempMost(w.s);
-                                    setTempMi(p);
-                                  }
-                                }}
-                                className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1 ${
-                                  isMost
-                                    ? 'bg-emerald-600 text-white shadow-xs'
-                                    : 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 border border-emerald-200/60 dark:border-emerald-800/60'
-                                }`}
-                              >
-                                {isMost ? '✓ Mais' : '+ Mais'}
-                              </button>
-
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  if (isLeast) {
-                                    setTempLeast(null);
-                                    setTempLi(null);
-                                  } else {
-                                    if (tempMost === w.s || tempMi === p) {
+                              <div className="flex gap-2 pt-0.5">
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    if (isMost) {
                                       setTempMost(null);
                                       setTempMi(null);
+                                    } else {
+                                      if (tempLeast === w.s || tempLi === p) {
+                                        setTempLeast(null);
+                                        setTempLi(null);
+                                      }
+                                      setTempMost(w.s);
+                                      setTempMi(p);
                                     }
-                                    setTempLeast(w.s);
-                                    setTempLi(p);
-                                  }
-                                }}
-                                className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1 ${
-                                  isLeast
-                                    ? 'bg-rose-600 text-white shadow-xs'
-                                    : 'bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-900/60 border border-rose-200/60 dark:border-rose-800/60'
+                                  }}
+                                  className={`flex-1 py-2 px-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+                                    isMost
+                                      ? 'bg-emerald-600 text-white shadow-xs'
+                                      : 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 border border-emerald-200/60 dark:border-emerald-800/60'
+                                  }`}
+                                >
+                                  <PlusCircle className="w-4 h-4 shrink-0" />
+                                  <span>{isMost ? '✓ Mais' : 'Mais'}</span>
+                                </button>
+
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    if (isLeast) {
+                                      setTempLeast(null);
+                                      setTempLi(null);
+                                    } else {
+                                      if (tempMost === w.s || tempMi === p) {
+                                        setTempMost(null);
+                                        setTempMi(null);
+                                      }
+                                      setTempLeast(w.s);
+                                      setTempLi(p);
+                                    }
+                                  }}
+                                  className={`flex-1 py-2 px-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+                                    isLeast
+                                      ? 'bg-rose-600 text-white shadow-xs'
+                                      : 'bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-900/60 border border-rose-200/60 dark:border-rose-800/60'
+                                  }`}
+                                >
+                                  <MinusCircle className="w-4 h-4 shrink-0" />
+                                  <span>{isLeast ? '✓ Menos' : 'Menos'}</span>
+                                </button>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* FASE 2: FORÇA & LIDERANÇA (1 AFIRMAÇÃO INDIVIDUAL POR VEZ) */}
+                  {phase === 'strengths' && strengthsItems[strengthsItemIdx] && (() => {
+                    const currentItem = strengthsItems[strengthsItemIdx];
+                    const currentVal = strengthsAns[currentItem.blockId]?.ratings?.[currentItem.stmt.id];
+                    return (
+                      <div className="space-y-4 sm:space-y-5">
+                        <div className="space-y-1.5 sm:space-y-2">
+                          <div className="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+                            {currentItem.blockTitle} · Afirmação {strengthsItemIdx + 1} de {strengthsItems.length}
+                          </div>
+                          <h2 className="text-lg sm:text-2xl lg:text-3xl font-black text-slate-900 dark:text-white leading-snug">
+                            "{currentItem.stmt.text}"
+                          </h2>
+                          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+                            Avalie de 1 (Discordo Totalmente) a 5 (Concordo Totalmente) conforme seu perfil natural.
+                          </p>
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-5 gap-2 sm:gap-3">
+                          {[
+                            { v: 1, label: 'Discordo Totalmente' },
+                            { v: 2, label: 'Discordo' },
+                            { v: 3, label: 'Neutro' },
+                            { v: 4, label: 'Concordo' },
+                            { v: 5, label: 'Concordo Totalmente' },
+                          ].map((opt) => {
+                            const isSelected = currentVal === opt.v;
+                            return (
+                              <button
+                                key={opt.v}
+                                type="button"
+                                onClick={() => handleSelectStrengthsRating(opt.v)}
+                                className={`py-2.5 px-3.5 sm:py-4 sm:px-3 rounded-xl sm:rounded-2xl text-xs sm:text-sm font-bold transition-all cursor-pointer flex sm:flex-col items-center justify-between sm:justify-center gap-1.5 border-2 ${
+                                  isSelected
+                                    ? 'bg-emerald-600 text-white border-emerald-600 shadow-lg scale-[1.01]'
+                                    : 'bg-slate-50/60 dark:bg-slate-800/40 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-emerald-400 dark:hover:border-emerald-600'
                                 }`}
                               >
-                                {isLeast ? '✓ Menos' : '- Menos'}
+                                <span className="text-lg sm:text-2xl font-black">{opt.v}</span>
+                                <span className="text-xs font-semibold text-center leading-tight">
+                                  {opt.label}
+                                </span>
                               </button>
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    );
+                  })()}
 
-                    {/* Faixa Inferior de Seleção e Avanço (Estilo Imagem 5) */}
-                    <div className="pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4">
-                      <div className="flex flex-wrap items-center gap-2 text-xs">
-                        <span className="text-slate-400 font-semibold">Seleção:</span>
-                        <span
-                          className={`px-3 py-1 rounded-lg font-bold ${
-                            tempMost
-                              ? 'bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-200'
-                              : 'bg-slate-100 dark:bg-slate-800 text-slate-400'
-                          }`}
-                        >
-                          Mais: {tempMi !== null ? questions.forced[forcedIdx].words[tempMi]?.w : 'Pendente'}
-                        </span>
-                        <span
-                          className={`px-3 py-1 rounded-lg font-bold ${
-                            tempLeast
-                              ? 'bg-rose-100 dark:bg-rose-950 text-rose-800 dark:text-rose-200'
-                              : 'bg-slate-100 dark:bg-slate-800 text-slate-400'
-                          }`}
-                        >
-                          Menos: {tempLi !== null ? questions.forced[forcedIdx].words[tempLi]?.w : 'Pendente'}
-                        </span>
+                  {/* FASE 3: AUTOAVALIAÇÃO */}
+                  {phase === 'agree' && (
+                    <div className="space-y-4 sm:space-y-5">
+                      <div>
+                        <h2 className="text-lg sm:text-2xl lg:text-3xl font-black text-slate-900 dark:text-white leading-tight mb-1.5">
+                          "{questions.agree[agreeIdx].stmt}"
+                        </h2>
+                        <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+                          O quanto esta afirmação descreve você com precisão? Selecione na escala de 1 a 5.
+                        </p>
                       </div>
 
-                      <button
-                        disabled={!Boolean(tempMost && tempLeast && tempMost !== tempLeast)}
-                        onClick={submitForced}
-                        className={`w-full sm:w-auto px-8 py-3.5 rounded-xl font-bold text-sm tracking-wide transition-all ${
-                          tempMost && tempLeast && tempMost !== tempLeast
-                            ? 'bg-slate-900 hover:bg-slate-800 text-white cursor-pointer shadow-lg hover:shadow-xl'
-                            : 'bg-slate-200 dark:bg-slate-800 text-slate-400 cursor-not-allowed'
-                        }`}
-                      >
-                        Avançar →
-                      </button>
-                    </div>
-                  </div>
-                )}
+                      <div className="grid grid-cols-1 sm:grid-cols-5 gap-2 sm:gap-3">
+                        {[1, 2, 3, 4, 5].map((v) => {
+                          const currentVal = agreeAns[questions.agree[agreeIdx]?.id];
+                          const sel = currentVal === v;
+                          const rColors = ['#C0392B', '#E67E22', '#64748b', '#10b981', '#1E8449'];
+                          const rLabels = ['Discordo\nTotalmente', 'Discordo', 'Neutro', 'Concordo', 'Concordo\nTotalmente'];
+                          const btnColor = rColors[v - 1];
 
-                {/* ============================================================== */}
-                {/* FASE 2: BLOCOS DE FORÇA & LIDERANÇA (12 BLOCOS / T1-T12)       */}
-                {/* ============================================================== */}
-                {/* FASE 2: BLOCOS DE FORÇA & LIDERANÇA (LIKERT 1-5 POR AFIRMAÇÃO) */}
-                {/* ============================================================== */}
-                {phase === 'strengths' && (
-                  <div className="space-y-6">
-                    <div>
-                      <div className="flex items-center gap-2 mb-3">
-                        <span className="bg-emerald-600 text-white text-[11px] font-bold px-3 py-1 rounded-md tracking-wider uppercase">
-                          Etapa 2 de 3 · Força & Liderança
-                        </span>
-                        <span className="text-xs text-slate-500 dark:text-slate-400 font-semibold">
-                          Bloco {strengthsIdx + 1} de {strengthsBlocks.length}
-                        </span>
+                          return (
+                            <button
+                              key={v}
+                              type="button"
+                              onClick={() => handleSelectAgree(v)}
+                              style={{
+                                backgroundColor: sel ? btnColor : undefined,
+                                borderColor: sel ? btnColor : undefined,
+                              }}
+                              className={`text-center cursor-pointer py-2.5 px-3.5 sm:py-4 sm:px-3 rounded-xl sm:rounded-2xl border-2 transition-all duration-150 flex sm:flex-col items-center justify-between sm:justify-center gap-1.5 ${
+                                sel
+                                  ? 'text-white shadow-md scale-[1.01]'
+                                  : 'border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 hover:border-slate-300 dark:hover:border-slate-700'
+                              }`}
+                            >
+                              <div className={`text-lg sm:text-2xl font-extrabold ${sel ? 'text-white' : 'text-slate-700 dark:text-slate-300'}`}>
+                                {v}
+                              </div>
+                              <div className={`text-xs font-bold whitespace-pre-line leading-tight text-center ${sel ? 'text-white' : 'text-slate-500 dark:text-slate-400'}`}>
+                                {rLabels[v - 1]}
+                              </div>
+                            </button>
+                          );
+                        })}
                       </div>
-
-                      <h2 className="text-2xl md:text-3xl font-black text-slate-900 dark:text-white leading-tight mb-2">
-                        Avalie cada afirmação abaixo conforme o seu grau de identificação.
-                      </h2>
-                      <p className="text-xs text-slate-500 dark:text-slate-400">
-                        {strengthsBlocks[strengthsIdx].title} · Avalie de 1 (Discordo Totalmente) a 5 (Concordo Totalmente).
-                      </p>
                     </div>
-
-                    {/* Grade de 4 Afirmações com Escala Likert 1-5 */}
-                    <div className="space-y-4">
-                      {strengthsBlocks[strengthsIdx].statements.map((stmt, p) => {
-                        const currentVal = tempBlockRatings[stmt.id];
-                        const letter = String.fromCharCode(65 + p);
-
-                        return (
-                          <div
-                            key={stmt.id}
-                            className="rounded-2xl p-4 sm:p-5 border-2 border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 space-y-3"
-                          >
-                            <div className="flex items-start gap-3.5">
-                              <span className="w-7 h-7 rounded-lg bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 flex items-center justify-center font-black text-xs shrink-0 mt-0.5">
-                                {letter}
-                              </span>
-                              <p className="text-sm font-semibold text-slate-800 dark:text-slate-200 leading-relaxed">
-                                {stmt.text}
-                              </p>
-                            </div>
-
-                            <div className="grid grid-cols-5 gap-1.5 pt-1">
-                              {[
-                                { v: 1, label: 'Discordo Totalmente' },
-                                { v: 2, label: 'Discordo' },
-                                { v: 3, label: 'Neutro' },
-                                { v: 4, label: 'Concordo' },
-                                { v: 5, label: 'Concordo Totalmente' },
-                              ].map((opt) => {
-                                const isSelected = currentVal === opt.v;
-                                return (
-                                  <button
-                                    key={opt.v}
-                                    type="button"
-                                    onClick={() => setTempBlockRatings((prev) => ({ ...prev, [stmt.id]: opt.v }))}
-                                    className={`py-2 px-1 rounded-xl text-xs font-bold transition-all cursor-pointer flex flex-col items-center justify-center gap-1 border ${
-                                      isSelected
-                                        ? 'bg-emerald-600 text-white border-emerald-700 shadow-sm'
-                                        : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-700 hover:border-slate-300'
-                                    }`}
-                                  >
-                                    <span className="text-sm font-black">{opt.v}</span>
-                                    <span className="text-[9px] truncate max-w-full hidden sm:block">{opt.label}</span>
-                                  </button>
-                                );
-                              })}
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-
-                    {/* Faixa Inferior de Progresso e Avanço */}
-                    <div className="pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4">
-                      <div className="text-xs text-slate-500 font-semibold">
-                        {strengthsBlocks[strengthsIdx].statements.filter((s) => tempBlockRatings[s.id]).length} de 4 afirmações avaliadas neste bloco
-                      </div>
-
-                      <button
-                        disabled={!strengthsBlocks[strengthsIdx].statements.every((s) => tempBlockRatings[s.id])}
-                        onClick={submitStrengths}
-                        className={`w-full sm:w-auto px-8 py-3.5 rounded-xl font-bold text-sm tracking-wide transition-all ${
-                          strengthsBlocks[strengthsIdx].statements.every((s) => tempBlockRatings[s.id])
-                            ? 'bg-slate-900 hover:bg-slate-800 text-white cursor-pointer shadow-lg hover:shadow-xl'
-                            : 'bg-slate-200 dark:bg-slate-800 text-slate-400 cursor-not-allowed'
-                        }`}
-                      >
-                        Avançar →
-                      </button>
-                    </div>
-                  </div>
-                )}
-
-                {/* ============================================================== */}
-                {/* FASE 3: ESCALA DE AUTOAVALIAÇÃO / LIKERT (15 AFIRMAÇÕES)      */}
-                {/* ============================================================== */}
-                {phase === 'agree' && (
-                  <div className="space-y-6">
-                    <div>
-                      <div className="flex items-center gap-2 mb-3">
-                        <span className="bg-amber-600 text-white text-[11px] font-bold px-3 py-1 rounded-md tracking-wider uppercase">
-                          Etapa 3 de 3 · Autoavaliação
-                        </span>
-                        <span className="text-xs text-slate-500 dark:text-slate-400 font-semibold">
-                          Afirmação {agreeIdx + 1} de 15
-                        </span>
-                      </div>
-
-                      <h2 className="text-xl md:text-2xl font-bold text-slate-900 dark:text-white leading-relaxed mb-4 italic">
-                        "{questions.agree[agreeIdx].stmt}"
-                      </h2>
-                      <p className="text-xs text-slate-500 dark:text-slate-400">
-                        O quanto esta afirmação descreve você com precisão? Selecione na escala de 1 a 5.
-                      </p>
-                    </div>
-
-                    {/* Escala Likert de 1 a 5 estilizada */}
-                    <div className="grid grid-cols-5 gap-2 sm:gap-3">
-                      {[1, 2, 3, 4, 5].map((v) => {
-                        const sel = tempAgree === v;
-                        const rColors = ['#C0392B', '#E67E22', '#64748b', '#10b981', '#1E8449'];
-                        const rLabels = ['Discordo\nTotalmente', 'Discordo', 'Neutro', 'Concordo', 'Concordo\nTotalmente'];
-                        const btnColor = rColors[v - 1];
-
-                        return (
-                          <div
-                            key={v}
-                            onClick={() => setTempAgree(v)}
-                            style={{
-                              backgroundColor: sel ? btnColor : undefined,
-                              borderColor: sel ? btnColor : undefined,
-                            }}
-                            className={`text-center cursor-pointer py-4 px-2 rounded-2xl border-2 transition-all duration-150 flex flex-col items-center justify-center ${
-                              sel
-                                ? 'text-white shadow-md'
-                                : 'border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 hover:border-slate-300 dark:hover:border-slate-700'
-                            }`}
-                          >
-                            <div className={`text-2xl sm:text-3xl font-extrabold mb-1 ${sel ? 'text-white' : 'text-slate-700 dark:text-slate-300'}`}>
-                              {v}
-                            </div>
-                            <div className={`text-[10px] sm:text-[11px] font-bold whitespace-pre-line leading-tight text-center ${sel ? 'text-white' : 'text-slate-500 dark:text-slate-400'}`}>
-                              {rLabels[v - 1]}
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-
-                    {/* Faixa Inferior de Avanço */}
-                    <div className="pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4">
-                      <span className="text-xs text-slate-400 font-medium">
-                        {tempAgree !== null ? `Nota selecionada: ${tempAgree}` : 'Selecione uma nota na escala acima'}
-                      </span>
-
-                      <button
-                        disabled={tempAgree === null}
-                        onClick={submitAgree}
-                        className={`w-full sm:w-auto px-8 py-3.5 rounded-xl font-bold text-sm tracking-wide transition-all ${
-                          tempAgree !== null
-                            ? 'bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer shadow-lg hover:shadow-xl'
-                            : 'bg-slate-200 dark:bg-slate-800 text-slate-400 cursor-not-allowed'
-                        }`}
-                      >
-                        {agreeIdx + 1 < questions.agree.length ? 'Avançar →' : 'Gerar Relatório Completo →'}
-                      </button>
-                    </div>
-                  </div>
-                )}
+                  )}
+                </QuestionnaireShell>
               </div>
-            </div>
+            )}
+
+            <AssessmentStatusModal
+              status={discStatusModal}
+              testTitle={discConfig.title}
+              elapsedSeconds={discTooFastInfo.elapsed}
+              minRequiredSeconds={discTooFastInfo.minReq}
+              hasSavedBlocks={discSavedBlockLabels.length > 0}
+              onRestart={handleRestartCurrentDiscSession}
+              onResume={() => setDiscStatusModal(null)}
+              onExit={() => {
+                setDiscStatusModal(null);
+                setTimerOn(false);
+                setView('dashboard');
+                scrollPageToTop();
+              }}
+            />
           </div>
         )}
       </main>

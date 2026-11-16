@@ -4,6 +4,7 @@ import { saveCompletedTest } from '../auth/authStore';
 import { ScarfResponseData } from './types';
 import ScarfTestComponent from './ScarfTestComponent';
 import ScarfResultComponent from './ScarfResultComponent';
+import { AssessmentHeader, getAssessmentConfig } from '../../components/assessment';
 
 export interface ScarfModuleProps {
   currentUser: AuthUser;
@@ -20,6 +21,7 @@ export const ScarfModule: React.FC<ScarfModuleProps> = ({
   initialViewMode = 'quiz',
   initialResult = null,
 }) => {
+  const config = getAssessmentConfig('scarf');
   const [step, setStep] = useState<'quiz' | 'result'>(initialViewMode);
   const [result, setResult] = useState<ScarfResponseData | null>(initialResult);
 
@@ -68,8 +70,17 @@ export const ScarfModule: React.FC<ScarfModuleProps> = ({
 
   if (step === 'result' && result) {
     return (
-      <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-50 dark:bg-slate-950 transition-colors">
-        <ScarfResultComponent data={result} onBackToComet={onClose} />
+      <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-50 dark:bg-slate-950 transition-colors flex flex-col">
+        <AssessmentHeader
+          testTitle={config.title}
+          subtitle={config.subtitle}
+          onExit={onClose}
+          isReportMode
+          accentColor={config.accentColor}
+        />
+        <div className="flex-1">
+          <ScarfResultComponent data={result} onBackToComet={onClose} />
+        </div>
       </div>
     );
   }

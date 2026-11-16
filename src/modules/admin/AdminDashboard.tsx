@@ -15,6 +15,8 @@ import { TeamMatrixView } from '../../components/team/TeamMatrixView';
 import { CollaboratorsListCard } from '../../components/team/CollaboratorsListCard';
 import { InterrelationsTab } from '../interrelations/InterrelationsTab';
 import { LeadershipDiagnosis } from '../../components/team/LeadershipDiagnosis';
+import { IntegratedReportModal } from '../../components/integrated-report/IntegratedReportModal';
+import { scrollPageToTop } from '../../utils/scrollTop';
 import {
   ShieldCheck,
   Building2,
@@ -32,7 +34,6 @@ import {
   GitFork,
   Crown,
 } from 'lucide-react';
-import { IntegratedReportModal } from '../../components/integrated-report/IntegratedReportModal';
 
 interface AdminDashboardProps {
   currentUser: AuthUser;
@@ -858,7 +859,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         <IntegratedReportModal
           currentUser={selectedIntegratedReportUser}
           allTests={tests}
-          onClose={() => setSelectedIntegratedReportUser(null)}
+          onClose={() => {
+            setSelectedIntegratedReportUser(null);
+            scrollPageToTop();
+          }}
           availableParticipants={tests.map((t) => ({
             id: t.participantId || t.id,
             name: t.participantName,

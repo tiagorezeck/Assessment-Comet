@@ -1,11 +1,11 @@
 /**
  * @license
  * SPDX-License-Identifier: Apache-2.0
- * 
+ *
  * LearnerType Brasil - Questionário Unificado SEI 360° (75 Questões em 3 Blocos)
  */
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { useLocale } from '../context/LocaleContext';
 import {
   varkQuestions,
@@ -13,7 +13,6 @@ import {
   gardnerQuestions,
   VarkModality,
   KolbDimension,
-  GardnerIntelligence,
   likertScale,
 } from '../data/quizData';
 import {
@@ -28,84 +27,144 @@ import {
   getGardnerResultProfile,
   localize,
 } from '../lib/scoring';
-import { saveResult, saveQuizProgress, getQuizProgress, clearQuizProgress } from '../lib/storage';
+import { saveResult, clearQuizProgress } from '../lib/storage';
 import {
-  ArrowLeft,
-  ArrowRight,
+  AssessmentHeader,
+  AssessmentIntroCard,
+  AssessmentStatusModal,
+  AssessmentBlockStatus,
+  QuestionnaireShell,
+  getAssessmentConfig,
+  useAssessmentTimer,
+  loadCompletedBlocks,
+  saveCompletedBlock,
+  clearCompletedBlocks,
+  buildQuestionStatuses,
+  markVisitedRange,
+} from '../../../components/assessment';
+import {
   CheckCircle2,
   Sparkles,
-  RotateCcw,
-  Info,
-  Layers,
   Award,
   HelpCircle,
   Brain,
   Coffee,
-  Check
+  Check,
+  ChevronLeft,
+  ChevronRight,
 } from 'lucide-react';
 
 interface UnifiedQuizRunnerProps {
+  userId?: string;
+  participantName?: string;
   onComplete: () => void;
   onExit: () => void;
 }
 
-export default function UnifiedQuizRunner({ onComplete, onExit }: UnifiedQuizRunnerProps) {
-  const { locale, t } = useLocale();
+interface SeiSavedBlocks {
+  varkAnswers: VarkModality[];
+  kolbAnswers: KolbDimension[];
+}
 
-  // Unified State: 75 total questions
+export default function UnifiedQuizRunner({
+  userId,
+  participantName,
+  onComplete,
+  onExit,
+}: UnifiedQuizRunnerProps) {
+  const { locale, t } = useLocale();
+  const seiConfig = getAssessmentConfig('sei');
   const totalQuestions = 75; // 20 VARK + 20 KOLB + 35 GARDNER
 
-  // Try restoring saved progress for unified quiz
-  const [currentIndex, setCurrentIndex] = useState(() => {
-    const saved = getQuizProgress('unified_sei') as any;
-    if (saved && typeof saved.currentIndex === 'number' && saved.currentIndex < totalQuestions) {
-      return saved.currentIndex;
-    }
-    return 0;
+  const initialBlocks = useMemo(
+    () => loadCompletedBlocks<SeiSavedBlocks>(userId, 'sei'),
+    [userId]
+  );
+
+  const hasSavedVark =
+    Array.isArray(initialBlocks.varkAnswers) && initialBlocks.varkAnswers.length === 20;
+  const hasSavedKolb =
+    hasSavedVark &&
+    Array.isArray(initialBlocks.kolbAnswers) &&
+    initialBlocks.kolbAnswers.length === 20;
+
+  const initialBlockStartIndex = hasSavedKolb ? 40 : hasSavedVark ? 20 : 0;
+
+  const [introDone, setIntroDone] = useState<boolean>(false);
+  const [statusModal, setStatusModal] = useState<AssessmentBlockStatus>(null);
+  const [tooFastInfo, setTooFastInfo] = useState<{ elapsed: number; minReq: number }>({
+    elapsed: 0,
+    minReq: 0,
   });
 
-  const [varkAnswers, setVarkAnswers] = useState<(VarkModality | null)[]>(() => {
-    const saved = getQuizProgress('unified_sei') as any;
-    if (saved && Array.isArray(saved.varkAnswers) && saved.varkAnswers.length === 20) {
-      return saved.varkAnswers;
-    }
-    return new Array(20).fill(null);
-  });
-
-  const [kolbAnswers, setKolbAnswers] = useState<(KolbDimension | null)[]>(() => {
-    const saved = getQuizProgress('unified_sei') as any;
-    if (saved && Array.isArray(saved.kolbAnswers) && saved.kolbAnswers.length === 20) {
-      return saved.kolbAnswers;
-    }
-    return new Array(20).fill(null);
-  });
-
-  const [gardnerAnswers, setGardnerAnswers] = useState<(number | string | null)[]>(() => {
-    const saved = getQuizProgress('unified_sei') as any;
-    if (saved && Array.isArray(saved.gardnerAnswers) && saved.gardnerAnswers.length === 35) {
-      return saved.gardnerAnswers;
-    }
-    return new Array(35).fill(null);
-  });
-
+  const [currentIndex, setCurrentIndex] = useState<number>(initialBlockStartIndex);
+  const [varkAnswers, setVarkAnswers] = useState<(VarkModality | null)[]>(() =>
+    hasSavedVark ? [...initialBlocks.varkAnswers!] : new Array(20).fill(null)
+  );
+  const [kolbAnswers, setKolbAnswers] = useState<(KolbDimension | null)[]>(() =>
+    hasSavedKolb ? [...initialBlocks.kolbAnswers!] : new Array(20).fill(null)
+  );
+  const [gardnerAnswers, setGardnerAnswers] = useState<(number | string | null)[]>(() =>
+    new Array(35).fill(null)
+  );
   const [activeBreakModal, setActiveBreakModal] = useState<'block1' | 'block2' | null>(null);
+  const [visitedIndices, setVisitedIndices] = useState<Set<number>>(
+    () => new Set([initialBlockStartIndex])
+  );
+  const [validationNotice, setValidationNotice] = useState<string | null>(null);
 
-  // Auto-save progress
-  useEffect(() => {
-    saveQuizProgress('unified_sei', currentIndex, {
-      varkAnswers,
-      kolbAnswers,
-      gardnerAnswers,
-    } as any);
-  }, [currentIndex, varkAnswers, kolbAnswers, gardnerAnswers]);
+  const savedBlockLabels = useMemo(() => {
+    const out: string[] = [];
+    if (hasSavedVark || currentIndex >= 20) out.push('Bloco 1: VARK (20)');
+    if (hasSavedKolb || currentIndex >= 40) out.push('Bloco 2: Kolb (20)');
+    return out;
+  }, [hasSavedVark, hasSavedKolb, currentIndex]);
 
-  // Determine current block
-  // Q01 - Q20: Bloco 1 (Sensorial)
-  // Q21 - Q40: Bloco 2 (Experiencial)
-  // Q41 - Q75: Bloco 3 (Inteligências Múltiplas)
+  const remainingRatio = hasSavedKolb ? 35 / 75 : hasSavedVark ? 55 / 75 : 1;
+  const sessionMaxSeconds = Math.max(120, Math.round(seiConfig.maxSeconds * remainingRatio));
+  const sessionMinSeconds = Math.max(30, Math.round(seiConfig.minElapsedSeconds * remainingRatio));
+
   const currentBlockIndex = currentIndex < 20 ? 1 : currentIndex < 40 ? 2 : 3;
+  const lockedBeforeIndex = currentBlockIndex === 1 ? 0 : currentBlockIndex === 2 ? 20 : 40;
 
-  // Question within current block
+  const resetCurrentUnfinishedBlock = () => {
+    setValidationNotice(null);
+    if (currentBlockIndex === 1) {
+      setVarkAnswers(new Array(20).fill(null));
+      setCurrentIndex(0);
+      setVisitedIndices(new Set([0]));
+    } else if (currentBlockIndex === 2) {
+      setKolbAnswers(new Array(20).fill(null));
+      setCurrentIndex(20);
+      setVisitedIndices(new Set([20]));
+    } else {
+      setGardnerAnswers(new Array(35).fill(null));
+      setCurrentIndex(40);
+      setVisitedIndices(new Set([40]));
+    }
+  };
+
+  const handleTimeout = () => {
+    resetCurrentUnfinishedBlock();
+    setStatusModal('expired');
+  };
+
+  const {
+    secondsLeft,
+    validateCompletionTime,
+    resetTimer,
+  } = useAssessmentTimer({
+    maxSeconds: sessionMaxSeconds,
+    minElapsedSeconds: sessionMinSeconds,
+    active: introDone && !statusModal && !activeBreakModal,
+    onExpire: handleTimeout,
+  });
+
+  // Clear legacy partial localStorage so unfinished blocks never leak
+  useEffect(() => {
+    clearQuizProgress('unified_sei');
+  }, []);
+
   const blockQuestionNum =
     currentBlockIndex === 1
       ? currentIndex + 1
@@ -115,12 +174,10 @@ export default function UnifiedQuizRunner({ onComplete, onExit }: UnifiedQuizRun
 
   const blockTotalCount = currentBlockIndex === 1 ? 20 : currentBlockIndex === 2 ? 20 : 35;
 
-  // Current Question Object
   const currentVarkQ = currentBlockIndex === 1 ? varkQuestions[currentIndex] : null;
   const currentKolbQ = currentBlockIndex === 2 ? kolbQuestions[currentIndex - 20] : null;
   const currentGardnerQ = currentBlockIndex === 3 ? gardnerQuestions[currentIndex - 40] : null;
 
-  // Current Answer
   const currentAnswer =
     currentBlockIndex === 1
       ? varkAnswers[currentIndex]
@@ -128,7 +185,6 @@ export default function UnifiedQuizRunner({ onComplete, onExit }: UnifiedQuizRun
       ? kolbAnswers[currentIndex - 20]
       : gardnerAnswers[currentIndex - 40];
 
-  // Shuffled options for VARK / KOLB options
   const currentOptions = currentVarkQ?.options || currentKolbQ?.options || [];
   const questionIdForSeed = currentVarkQ?.id || currentKolbQ?.id || 'seed';
 
@@ -150,481 +206,571 @@ export default function UnifiedQuizRunner({ onComplete, onExit }: UnifiedQuizRun
     return opts;
   }, [currentOptions, questionIdForSeed]);
 
-  // Overall progress percentage
-  const progressPercent = Math.round(((currentIndex + 1) / totalQuestions) * 100);
+  const isAnsweredAt = (idx0: number): boolean => {
+    if (idx0 < 20) return varkAnswers[idx0] !== null;
+    if (idx0 < 40) return kolbAnswers[idx0 - 20] !== null;
+    return gardnerAnswers[idx0 - 40] !== null;
+  };
 
-  // Handlers for selecting answers
+  const questionStatuses = useMemo(
+    () =>
+      buildQuestionStatuses(
+        totalQuestions,
+        currentIndex,
+        visitedIndices,
+        isAnsweredAt,
+        lockedBeforeIndex
+      ),
+    [totalQuestions, currentIndex, visitedIndices, varkAnswers, kolbAnswers, gardnerAnswers, lockedBeforeIndex]
+  );
+
+  const handleJumpToQuestion = (targetIdx0: number) => {
+    const blockEnd = currentBlockIndex === 1 ? 19 : currentBlockIndex === 2 ? 39 : 74;
+    if (targetIdx0 < lockedBeforeIndex || targetIdx0 > blockEnd) return;
+    setValidationNotice(null);
+    setVisitedIndices((prev) => markVisitedRange(prev, currentIndex, targetIdx0));
+    setCurrentIndex(targetIdx0);
+  };
+
   const handleSelectVark = (tag: VarkModality) => {
+    setValidationNotice(null);
     const next = [...varkAnswers];
     next[currentIndex] = tag;
     setVarkAnswers(next);
   };
 
   const handleSelectKolb = (tag: KolbDimension) => {
+    setValidationNotice(null);
     const next = [...kolbAnswers];
     next[currentIndex - 20] = tag;
     setKolbAnswers(next);
   };
 
   const handleSelectGardner = (val: number | string) => {
+    setValidationNotice(null);
     const next = [...gardnerAnswers];
     next[currentIndex - 40] = val;
     setGardnerAnswers(next);
   };
 
   const handleNext = () => {
-    // Check if moving from Q20 to Q21 (Block 1 complete)
+    setValidationNotice(null);
     if (currentIndex === 19) {
+      const missingIdx = varkAnswers.findIndex((a) => a === null);
+      if (missingIdx >= 0) {
+        setValidationNotice(
+          `Há questões puladas no Bloco 1 (VARK). Direcionando para a questão ${missingIdx + 1}.`
+        );
+        setVisitedIndices((prev) => markVisitedRange(prev, currentIndex, missingIdx));
+        setCurrentIndex(missingIdx);
+        return;
+      }
+      saveCompletedBlock<SeiSavedBlocks, 'varkAnswers'>(
+        userId,
+        'sei',
+        'varkAnswers',
+        varkAnswers as VarkModality[]
+      );
       setActiveBreakModal('block1');
       return;
     }
-    // Check if moving from Q40 to Q41 (Block 2 complete)
     if (currentIndex === 39) {
+      const missingIdx = kolbAnswers.findIndex((a) => a === null);
+      if (missingIdx >= 0) {
+        setValidationNotice(
+          `Há questões puladas no Bloco 2 (Kolb). Direcionando para a questão ${20 + missingIdx + 1}.`
+        );
+        setVisitedIndices((prev) => markVisitedRange(prev, currentIndex, 20 + missingIdx));
+        setCurrentIndex(20 + missingIdx);
+        return;
+      }
+      saveCompletedBlock<SeiSavedBlocks, 'kolbAnswers'>(
+        userId,
+        'sei',
+        'kolbAnswers',
+        kolbAnswers as KolbDimension[]
+      );
       setActiveBreakModal('block2');
       return;
     }
 
     if (currentIndex === totalQuestions - 1) {
-      // Finish unified test
+      const missingIdx = gardnerAnswers.findIndex((a) => a === null);
+      if (missingIdx >= 0) {
+        setValidationNotice(
+          `Há questões puladas no Bloco 3 (Gardner). Direcionando para a questão ${40 + missingIdx + 1}.`
+        );
+        setVisitedIndices((prev) => markVisitedRange(prev, currentIndex, 40 + missingIdx));
+        setCurrentIndex(40 + missingIdx);
+        return;
+      }
       finishUnifiedQuiz();
     } else {
-      setCurrentIndex((prev: number) => Math.min(prev + 1, totalQuestions - 1));
+      setVisitedIndices((prev) => markVisitedRange(prev, currentIndex, currentIndex + 1));
+      setCurrentIndex((prev) => Math.min(prev + 1, totalQuestions - 1));
     }
   };
 
   const finishUnifiedQuiz = () => {
-    // 1. VARK
+    const timeCheck = validateCompletionTime(sessionMinSeconds);
+    if (!timeCheck.valid) {
+      setTooFastInfo({
+        elapsed: timeCheck.elapsedSeconds,
+        minReq: timeCheck.minRequiredSeconds,
+      });
+      setStatusModal('too_fast');
+      return;
+    }
+
     const vScores = calculateVarkScores(varkAnswers);
     const vResKey = determineVarkResult(vScores);
     const vProfile = getVarkResultProfile(vResKey);
     saveResult('vark', vResKey, localize(vProfile.title, locale), vScores);
 
-    // 2. KOLB
     const kScores = calculateKolbScores(kolbAnswers);
     const kResKey = determineKolbResult(kScores);
     const kProfile = getKolbResultProfile(kResKey);
     saveResult('kolb', kResKey, localize(kProfile.title, locale), kScores);
 
-    // 3. GARDNER
     const gScores = calculateGardnerScores(gardnerAnswers, gardnerQuestions);
     const gTypes = determineGardnerResult(gScores);
     const gProfile = getGardnerResultProfile(gTypes[0]);
     saveResult('gardner', gTypes.join(','), localize(gProfile.title, locale), gScores);
 
     clearQuizProgress('unified_sei');
+    clearCompletedBlocks(userId, 'sei');
     onComplete();
   };
 
   const handleBack = () => {
-    if (currentIndex > 0) {
-      setCurrentIndex((prev: number) => prev - 1);
+    setValidationNotice(null);
+    const blockStart = currentBlockIndex === 1 ? 0 : currentBlockIndex === 2 ? 20 : 40;
+    if (currentIndex > blockStart) {
+      setVisitedIndices((prev) => markVisitedRange(prev, currentIndex, currentIndex - 1));
+      setCurrentIndex((prev) => prev - 1);
     }
   };
 
-  const handleReset = () => {
-    if (window.confirm(locale === 'pt' ? 'Deseja reiniciar o teste unificado SEI 360°?' : 'Restart SEI 360° unified quiz?')) {
-      clearQuizProgress('unified_sei');
-      setVarkAnswers(new Array(20).fill(null));
-      setKolbAnswers(new Array(20).fill(null));
-      setGardnerAnswers(new Array(35).fill(null));
-      setCurrentIndex(0);
-    }
+  const handleRestartAfterInvalid = () => {
+    setStatusModal(null);
+    resetCurrentUnfinishedBlock();
+    setIntroDone(true);
+    resetTimer(sessionMaxSeconds);
   };
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 text-slate-900 dark:text-slate-100">
-      {/* Top Header Bar */}
-      <div className="flex items-center justify-between mb-6">
-        <button
-          onClick={onExit}
-          className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          <span>{locale === 'pt' ? 'Sair do teste' : 'Exit quiz'}</span>
-        </button>
+    <div className="min-h-dvh flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors">
+      <AssessmentHeader
+        testTitle={seiConfig.shortTitle}
+        subtitle={seiConfig.subtitle}
+        currentStep={introDone ? currentIndex : 0}
+        totalSteps={totalQuestions}
+        maxSeconds={sessionMaxSeconds}
+        secondsLeft={secondsLeft}
+        timerActive={introDone && !statusModal && !activeBreakModal}
+        accentColor={seiConfig.accentColor}
+        showSubBanner={introDone}
+        onExit={() => {
+          if (!introDone) {
+            onExit();
+          } else {
+            setStatusModal('confirm_exit');
+          }
+        }}
+      />
 
-        <div className="flex items-center gap-3">
-          <span className="text-xs font-black text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/80 px-3 py-1 rounded-full border border-indigo-200 dark:border-indigo-800 shadow-2xs">
-            {locale === 'pt' ? 'Diagnóstico Unificado SEI 360° (75 Qs)' : 'SEI 360° Unified Diagnostic (75 Qs)'}
-          </span>
-          <button
-            onClick={handleReset}
-            title={locale === 'pt' ? 'Recomeçar teste' : 'Restart quiz'}
-            className="text-xs text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 flex items-center gap-1 transition-colors cursor-pointer"
+      {!introDone ? (
+        <AssessmentIntroCard
+          config={seiConfig}
+          participantName={participantName}
+          completedBlockLabels={savedBlockLabels}
+          onStart={() => {
+            setIntroDone(true);
+            resetTimer(sessionMaxSeconds);
+          }}
+          onCancel={onExit}
+        />
+      ) : (
+        <div className="flex-1 min-h-0 flex flex-col w-full">
+          {/* Block Progress Indicators (compact single strip) */}
+          <div className="w-full max-w-[1440px] mx-auto px-2.5 sm:px-5 lg:px-8 pt-1.5 sm:pt-2">
+            <div className="grid grid-cols-3 gap-1.5 sm:gap-3">
+              <div
+                className={`px-2 py-1.5 sm:px-3 sm:py-2 rounded-xl border text-center transition-all ${
+                  currentBlockIndex === 1
+                    ? 'bg-blue-600 text-white border-blue-600 shadow-sm'
+                    : currentIndex >= 20
+                    ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
+                    : 'bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-800'
+                }`}
+              >
+                <div className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider opacity-80">
+                  Bloco 1 · 20 Qs
+                </div>
+                <div className="text-[11px] sm:text-xs font-black flex items-center justify-center gap-1 truncate">
+                  <span className="truncate">Sensorial (VARK)</span>
+                  {currentIndex >= 20 && <Check className="w-3 h-3 shrink-0" />}
+                </div>
+              </div>
+
+              <div
+                className={`px-2 py-1.5 sm:px-3 sm:py-2 rounded-xl border text-center transition-all ${
+                  currentBlockIndex === 2
+                    ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
+                    : currentIndex >= 40
+                    ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
+                    : 'bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-800'
+                }`}
+              >
+                <div className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider opacity-80">
+                  Bloco 2 · 20 Qs
+                </div>
+                <div className="text-[11px] sm:text-xs font-black flex items-center justify-center gap-1 truncate">
+                  <span className="truncate">Experiencial (Kolb)</span>
+                  {currentIndex >= 40 && <Check className="w-3 h-3 shrink-0" />}
+                </div>
+              </div>
+
+              <div
+                className={`px-2 py-1.5 sm:px-3 sm:py-2 rounded-xl border text-center transition-all ${
+                  currentBlockIndex === 3
+                    ? 'bg-purple-600 text-white border-purple-600 shadow-sm'
+                    : 'bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-800'
+                }`}
+              >
+                <div className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider opacity-80">
+                  Bloco 3 · 35 Qs
+                </div>
+                <div className="text-[11px] sm:text-xs font-black flex items-center justify-center gap-1 truncate">
+                  <span className="truncate">Inteligências (Gardner)</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <QuestionnaireShell
+            title={`SEI 360° · Bloco ${currentBlockIndex} (${blockQuestionNum}/${blockTotalCount})`}
+            subtitle="Sua resposta é muito importante"
+            currentIndex={currentIndex + 1}
+            totalItems={totalQuestions}
+            categoryTag={
+              currentBlockIndex === 1
+                ? 'Pilar S — Sensorial (VARK)'
+                : currentBlockIndex === 2
+                ? 'Pilar E — Experiencial (Kolb)'
+                : 'Pilar I — Inteligências Múltiplas (Gardner)'
+            }
+            participantName={participantName || 'Participante'}
+            accentColor={seiConfig.accentColor}
+            questionStatuses={questionStatuses}
+            onJumpToQuestion={handleJumpToQuestion}
+            footerNav={
+              <div className="flex items-center justify-between gap-4">
+                <button
+                  type="button"
+                  onClick={handleBack}
+                  disabled={
+                    currentIndex === 0 ||
+                    (currentBlockIndex === 2 && currentIndex === 20) ||
+                    (currentBlockIndex === 3 && currentIndex === 40)
+                  }
+                  className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl font-bold text-xs uppercase tracking-wider border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-35 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                  <span>{t('quiz.prevButton')}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleNext}
+                  className={`inline-flex items-center gap-2 px-7 py-3 rounded-xl font-extrabold text-xs uppercase tracking-wider transition-all shadow-md cursor-pointer ${
+                    currentAnswer !== null
+                      ? 'bg-pink-600 hover:bg-pink-500 text-white'
+                      : 'bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-300 dark:hover:bg-slate-700'
+                  }`}
+                >
+                  {currentIndex === totalQuestions - 1 && <Sparkles className="w-4 h-4" />}
+                  <span>
+                    {currentIndex === totalQuestions - 1
+                      ? 'Concluir SEI 360°'
+                      : currentIndex === 19 || currentIndex === 39
+                      ? 'Salvar Bloco e Avançar'
+                      : currentAnswer !== null
+                      ? 'Próxima Pergunta'
+                      : 'Pular / Próxima'}
+                  </span>
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+              </div>
+            }
           >
-            <RotateCcw className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">{locale === 'pt' ? 'Recomeçar' : 'Restart'}</span>
-          </button>
-        </div>
-      </div>
+            {validationNotice && (
+              <div className="p-3.5 rounded-xl border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-200 text-xs sm:text-sm font-semibold">
+                {validationNotice}
+              </div>
+            )}
 
-      {/* Block Progress Indicators */}
-      <div className="grid grid-cols-3 gap-2 sm:gap-4 mb-6">
-        <div
-          className={`p-3 rounded-2xl border text-center transition-all ${
-            currentBlockIndex === 1
-              ? 'bg-blue-600 text-white border-blue-600 shadow-md ring-2 ring-blue-400/20'
-              : currentIndex >= 20
-              ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
-              : 'bg-slate-100 dark:bg-slate-900 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-800'
-          }`}
-        >
-          <div className="text-[10px] font-bold uppercase tracking-wider opacity-80">
-            {locale === 'pt' ? 'Bloco 1 de 3' : 'Block 1 of 3'}
-          </div>
-          <div className="text-xs sm:text-sm font-black flex items-center justify-center gap-1">
-            <span>{locale === 'pt' ? 'Sensorial (VARK)' : 'Sensory (VARK)'}</span>
-            {currentIndex >= 20 && <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />}
-          </div>
-          <div className="text-[10px] font-medium opacity-90 mt-0.5">20 Qs</div>
-        </div>
-
-        <div
-          className={`p-3 rounded-2xl border text-center transition-all ${
-            currentBlockIndex === 2
-              ? 'bg-indigo-600 text-white border-indigo-600 shadow-md ring-2 ring-indigo-400/20'
-              : currentIndex >= 40
-              ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
-              : 'bg-slate-100 dark:bg-slate-900 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-800'
-          }`}
-        >
-          <div className="text-[10px] font-bold uppercase tracking-wider opacity-80">
-            {locale === 'pt' ? 'Bloco 2 de 3' : 'Block 2 of 3'}
-          </div>
-          <div className="text-xs sm:text-sm font-black flex items-center justify-center gap-1">
-            <span>{locale === 'pt' ? 'Experiencial (Kolb)' : 'Experiential (Kolb)'}</span>
-            {currentIndex >= 40 && <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />}
-          </div>
-          <div className="text-[10px] font-medium opacity-90 mt-0.5">20 Qs</div>
-        </div>
-
-        <div
-          className={`p-3 rounded-2xl border text-center transition-all ${
-            currentBlockIndex === 3
-              ? 'bg-purple-600 text-white border-purple-600 shadow-md ring-2 ring-purple-400/20'
-              : 'bg-slate-100 dark:bg-slate-900 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-800'
-          }`}
-        >
-          <div className="text-[10px] font-bold uppercase tracking-wider opacity-80">
-            {locale === 'pt' ? 'Bloco 3 de 3' : 'Block 3 of 3'}
-          </div>
-          <div className="text-xs sm:text-sm font-black flex items-center justify-center gap-1">
-            <span>{locale === 'pt' ? 'Inteligências (Gardner)' : 'Intelligences (Gardner)'}</span>
-          </div>
-          <div className="text-[10px] font-medium opacity-90 mt-0.5">35 Qs</div>
-        </div>
-      </div>
-
-      {/* Global Progress Bar */}
-      <div className="mb-8">
-        <div className="flex justify-between items-center text-xs font-semibold text-slate-600 dark:text-slate-400 mb-2">
-          <span>
-            {locale === 'pt'
-              ? `Questão ${currentIndex + 1} de ${totalQuestions} (Bloco ${currentBlockIndex}: Q${blockQuestionNum} de ${blockTotalCount})`
-              : `Question ${currentIndex + 1} of ${totalQuestions} (Block ${currentBlockIndex}: Q${blockQuestionNum} of ${blockTotalCount})`}
-          </span>
-          <span className="text-indigo-600 dark:text-indigo-400 font-bold">{progressPercent}%</span>
-        </div>
-        <div className="w-full h-2.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
-          <div
-            className="h-full bg-gradient-to-r from-blue-500 via-indigo-500 to-purple-600 rounded-full transition-all duration-300 ease-out"
-            style={{ width: `${progressPercent}%` }}
-          />
-        </div>
-      </div>
-
-      {/* QUESTION CARD */}
-      <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xl p-6 sm:p-9 mb-8 animate-in fade-in duration-200">
-        {/* BLOCK 1 & 2 RENDERING (SINGLE SELECT OPTIONS) */}
-        {(currentBlockIndex === 1 || currentBlockIndex === 2) && (
-          <>
-            <div className="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-2 flex items-center gap-1.5">
-              <span>
-                {currentBlockIndex === 1
-                  ? (locale === 'pt' ? 'Pilar S — Sensorial · Escolha a opção de maior afinidade' : 'Pillar S — Sensory · Select the option with highest affinity')
-                  : (locale === 'pt' ? 'Pilar E — Experiencial · Escolha como você costuma agir' : 'Pillar E — Experiential · Select how you usually act')}
-              </span>
-            </div>
-
-            <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight leading-snug mb-6">
-              {localize((currentVarkQ || currentKolbQ)!.prompt, locale)}
-            </h2>
-
-            <div className="space-y-3.5">
-              {shuffledOptions.map((option, idx) => {
-                const isSelected = currentAnswer === option.tag;
-                const letter = ['A', 'B', 'C', 'D'][idx];
-
-                return (
-                  <button
-                    key={option.id || idx}
-                    onClick={() =>
-                      currentBlockIndex === 1
-                        ? handleSelectVark(option.tag as VarkModality)
-                        : handleSelectKolb(option.tag as KolbDimension)
-                    }
-                    className={`w-full text-left p-4 sm:p-5 rounded-2xl border-2 transition-all duration-200 flex items-center justify-between focus:outline-hidden group cursor-pointer ${
-                      isSelected
-                        ? 'border-indigo-600 dark:border-indigo-500 bg-indigo-50/70 dark:bg-indigo-950/60 shadow-sm ring-2 ring-indigo-500/20'
-                        : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-700 hover:bg-slate-50/60 dark:hover:bg-slate-850'
-                    }`}
-                  >
-                    <div className="flex items-center gap-4 flex-1 pr-2">
-                      <div
-                        className={`w-7 h-7 rounded-xl flex items-center justify-center shrink-0 font-bold text-xs transition-colors ${
-                          isSelected
-                            ? 'bg-indigo-600 text-white shadow-sm'
-                            : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 group-hover:bg-slate-200 dark:group-hover:bg-slate-700'
-                        }`}
-                      >
-                        {isSelected ? <CheckCircle2 className="w-4 h-4" /> : letter}
-                      </div>
-
-                      <span
-                        className={`text-sm sm:text-base leading-relaxed ${
-                          isSelected ? 'font-bold text-indigo-950 dark:text-indigo-200' : 'text-slate-700 dark:text-slate-200'
-                        }`}
-                      >
-                        {localize(option.text, locale)}
-                      </span>
-                    </div>
-
-                    {isSelected && <CheckCircle2 className="w-5 h-5 text-indigo-600 dark:text-indigo-400 shrink-0" />}
-                  </button>
-                );
-              })}
-            </div>
-          </>
-        )}
-
-        {/* BLOCK 3 RENDERING (GARDNER LIKERT / SITUATIONAL) */}
-        {currentBlockIndex === 3 && currentGardnerQ && (
-          <>
-            {/* Gardner question rendering */}
-            {'options' in currentGardnerQ && Array.isArray(currentGardnerQ.options) ? (
-              /* Situational Scenario */
+            {/* BLOCK 1 & 2 RENDERING */}
+            {(currentBlockIndex === 1 || currentBlockIndex === 2) && (
               <>
-                <div className="text-xs font-bold uppercase tracking-wider text-amber-600 mb-2 flex items-center gap-1.5">
-                  <HelpCircle className="w-4 h-4 text-amber-500" />
-                  <span>{locale === 'pt' ? 'Pilar I — Análise Situacional · Escolha 1 opção' : 'Pillar I — Situational Scenario · Choose 1 option'}</span>
-                </div>
-
-                <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight leading-snug mb-8">
-                  {localize(currentGardnerQ.prompt, locale)}
+                <h2 className="text-lg sm:text-xl lg:text-2xl font-black text-slate-900 dark:text-white tracking-tight leading-snug">
+                  {localize((currentVarkQ || currentKolbQ)!.prompt, locale)}
                 </h2>
 
-                <div className="space-y-3">
-                  {currentGardnerQ.options.map((opt, optIdx) => {
-                    const optionLetter = String.fromCharCode(65 + optIdx);
-                    const isSelected = currentAnswer === opt.id || currentAnswer === opt.tag;
-                    const optText = localize(opt.text, locale);
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3">
+                  {shuffledOptions.map((option, idx) => {
+                    const isSelected = currentAnswer === option.tag;
+                    const letter = ['A', 'B', 'C', 'D'][idx];
 
                     return (
                       <button
-                        key={opt.id}
-                        onClick={() => handleSelectGardner(opt.id)}
-                        className={`w-full p-4 rounded-2xl border-2 transition-all flex items-center justify-between text-left focus:outline-hidden ${
+                        key={option.id || idx}
+                        type="button"
+                        onClick={() =>
+                          currentBlockIndex === 1
+                            ? handleSelectVark(option.tag as VarkModality)
+                            : handleSelectKolb(option.tag as KolbDimension)
+                        }
+                        className={`w-full text-left p-3 sm:p-4 rounded-xl sm:rounded-2xl border-2 transition-all duration-150 flex items-center justify-between group cursor-pointer ${
                           isSelected
-                            ? 'border-purple-600 bg-purple-50/90 text-purple-950 font-bold ring-2 ring-purple-500/20 shadow-md scale-[1.01]'
-                            : 'border-slate-200 bg-white hover:border-purple-300 hover:bg-slate-50 text-slate-700'
+                            ? 'border-pink-500 bg-pink-50/70 dark:bg-pink-950/35 shadow-sm'
+                            : 'border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 hover:border-slate-300 dark:hover:border-slate-700'
                         }`}
                       >
-                        <div className="flex items-center gap-3.5 pr-3">
+                        <div className="flex items-center gap-3 flex-1 pr-2">
                           <div
-                            className={`w-8 h-8 rounded-full flex items-center justify-center font-black text-xs shrink-0 transition-colors ${
+                            className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 font-bold text-xs transition-colors ${
                               isSelected
-                                ? 'bg-purple-600 text-white shadow-xs'
-                                : 'bg-slate-100 text-slate-600'
+                                ? 'bg-pink-600 text-white shadow-sm'
+                                : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200'
                             }`}
                           >
-                            {optionLetter}
+                            {isSelected ? <CheckCircle2 className="w-4 h-4" /> : letter}
                           </div>
-                          <span className="text-xs sm:text-sm font-medium leading-relaxed">{optText}</span>
-                        </div>
 
-                        {isSelected && <CheckCircle2 className="w-5 h-5 text-purple-600 shrink-0 ml-2" />}
-                      </button>
-                    );
-                  })}
-                </div>
-              </>
-            ) : (
-              /* Likert 1 to 5 Statement */
-              <>
-                <div className="text-xs font-bold uppercase tracking-wider text-purple-600 mb-2">
-                  {locale === 'pt' ? 'Pilar I — Avalie o quanto esta afirmação se aplica a você' : 'Pillar I — Rate how much this statement applies to you'}
-                </div>
-
-                <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight leading-snug mb-8">
-                  "{localize(currentGardnerQ.prompt, locale)}"
-                </h2>
-
-                <div className="space-y-2.5 sm:space-y-0 sm:grid sm:grid-cols-5 sm:gap-3">
-                  {[1, 2, 3, 4, 5].map((num) => {
-                    const isSelected = currentAnswer === num;
-                    const labelObj = (likertScale.labels as any)[num];
-                    const labelText = localize(labelObj, locale);
-
-                    return (
-                      <button
-                        key={num}
-                        onClick={() => handleSelectGardner(num)}
-                        className={`w-full p-4 rounded-2xl border-2 transition-all flex flex-row sm:flex-col items-center justify-between sm:justify-center text-center focus:outline-hidden ${
-                          isSelected
-                            ? 'border-purple-600 bg-purple-50 text-purple-950 font-bold ring-2 ring-purple-500/20 shadow-md scale-[1.02]'
-                            : 'border-slate-200 bg-white hover:border-purple-300 hover:bg-slate-50/70 text-slate-700'
-                        }`}
-                      >
-                        <div className="flex items-center gap-3 sm:flex-col sm:gap-1.5">
-                          <div
-                            className={`w-8 h-8 rounded-full flex items-center justify-center font-black text-sm transition-colors ${
+                          <span
+                            className={`text-xs sm:text-sm leading-snug ${
                               isSelected
-                                ? 'bg-purple-600 text-white shadow-xs'
-                                : 'bg-slate-100 text-slate-700'
+                                ? 'font-bold text-slate-900 dark:text-white'
+                                : 'text-slate-700 dark:text-slate-200'
                             }`}
                           >
-                            {num}
-                          </div>
-                          <span className="text-xs sm:text-[11px] leading-tight text-left sm:text-center font-medium">
-                            {labelText}
+                            {localize(option.text, locale)}
                           </span>
                         </div>
 
-                        {isSelected && <CheckCircle2 className="w-4 h-4 text-purple-600 sm:mt-1 shrink-0" />}
+                        {isSelected && (
+                          <CheckCircle2 className="w-4 h-4 text-pink-600 dark:text-pink-400 shrink-0" />
+                        )}
                       </button>
                     );
                   })}
                 </div>
-
-                <div className="hidden sm:flex justify-between text-[11px] font-semibold text-slate-400 mt-4 px-1">
-                  <span>← {locale === 'pt' ? 'Discordo totalmente' : 'Strongly disagree'}</span>
-                  <span>{locale === 'pt' ? 'Concordo totalmente' : 'Strongly agree'} →</span>
-                </div>
               </>
             )}
-          </>
-        )}
-      </div>
 
-      {/* Navigation Buttons */}
-      <div className="flex items-center justify-between gap-4">
-        <button
-          onClick={handleBack}
-          disabled={currentIndex === 0}
-          className={`flex items-center gap-2 px-5 py-3 rounded-xl font-bold text-sm transition-colors ${
-            currentIndex === 0
-              ? 'bg-slate-100 text-slate-400 cursor-not-allowed opacity-50'
-              : 'bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 shadow-xs'
-          }`}
-        >
-          <ArrowLeft className="w-4 h-4" />
-          <span>{t('quiz.prevButton')}</span>
-        </button>
+            {/* BLOCK 3 RENDERING */}
+            {currentBlockIndex === 3 && currentGardnerQ && (
+              <>
+                {'options' in currentGardnerQ && Array.isArray(currentGardnerQ.options) ? (
+                  <>
+                    <div className="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400 flex items-center gap-1.5">
+                      <HelpCircle className="w-3.5 h-3.5" />
+                      <span>Análise Situacional · Escolha 1 opção</span>
+                    </div>
 
-        <button
-          onClick={handleNext}
-          disabled={currentAnswer === null}
-          className={`flex items-center gap-2 px-7 py-3.5 rounded-xl font-black text-sm text-white transition-all shadow-md ${
-            currentAnswer !== null
-              ? 'bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 hover:from-indigo-700 hover:to-pink-700 shadow-indigo-200 transform hover:scale-[1.02] active:scale-[0.98]'
-              : 'bg-slate-300 cursor-not-allowed opacity-70'
-          }`}
-        >
-          <span>
-            {currentIndex === totalQuestions - 1
-              ? (locale === 'pt' ? 'Concluir Diagnóstico Unificado' : 'Finish Unified Diagnostic')
-              : currentIndex === 19 || currentIndex === 39
-              ? (locale === 'pt' ? 'Concluir Bloco e Avançar' : 'Complete Block & Proceed')
-              : t('quiz.nextButton')}
-          </span>
-          <ArrowRight className="w-4 h-4" />
-        </button>
-      </div>
+                    <h2 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white tracking-tight leading-snug">
+                      {localize(currentGardnerQ.prompt, locale)}
+                    </h2>
 
-      {/* CELEBRATORY BLOCK BREAK MODALS */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3">
+                      {currentGardnerQ.options.map((opt, optIdx) => {
+                        const optionLetter = String.fromCharCode(65 + optIdx);
+                        const isSelected = currentAnswer === opt.id || currentAnswer === opt.tag;
+                        const optText = localize(opt.text, locale);
+
+                        return (
+                          <button
+                            key={opt.id}
+                            type="button"
+                            onClick={() => handleSelectGardner(opt.id)}
+                            className={`w-full p-3 sm:p-3.5 rounded-xl sm:rounded-2xl border-2 transition-all flex items-center justify-between text-left cursor-pointer ${
+                              isSelected
+                                ? 'border-pink-500 bg-pink-50/70 dark:bg-pink-950/35 text-slate-900 dark:text-white font-bold shadow-sm'
+                                : 'border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 hover:border-slate-300 dark:hover:border-slate-700 text-slate-700 dark:text-slate-200'
+                            }`}
+                          >
+                            <div className="flex items-center gap-2.5 pr-2">
+                              <div
+                                className={`w-7 h-7 rounded-full flex items-center justify-center font-black text-xs shrink-0 transition-colors ${
+                                  isSelected
+                                    ? 'bg-pink-600 text-white'
+                                    : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200'
+                                }`}
+                              >
+                                {optionLetter}
+                              </div>
+                              <span className="text-xs sm:text-sm font-medium leading-snug">
+                                {optText}
+                              </span>
+                            </div>
+
+                            {isSelected && (
+                              <CheckCircle2 className="w-4 h-4 text-pink-600 dark:text-pink-400 shrink-0 ml-1" />
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <h2 className="text-lg sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight leading-snug">
+                      "{localize(currentGardnerQ.prompt, locale)}"
+                    </h2>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-5 gap-2 sm:gap-3">
+                      {[1, 2, 3, 4, 5].map((num) => {
+                        const isSelected = currentAnswer === num;
+                        const labelObj = (likertScale.labels as any)[num];
+                        const labelText = localize(labelObj, locale);
+
+                        return (
+                          <button
+                            key={num}
+                            type="button"
+                            onClick={() => handleSelectGardner(num)}
+                            className={`w-full py-2.5 px-3.5 sm:py-4 sm:px-3 rounded-xl sm:rounded-2xl border-2 transition-all flex flex-row sm:flex-col items-center justify-between sm:justify-center text-center cursor-pointer ${
+                              isSelected
+                                ? 'border-pink-500 bg-pink-50/70 dark:bg-pink-950/35 text-slate-900 dark:text-white font-bold shadow-sm'
+                                : 'border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 hover:border-slate-300 dark:hover:border-slate-700 text-slate-700 dark:text-slate-200'
+                            }`}
+                          >
+                            <div className="flex items-center gap-2.5 sm:flex-col sm:gap-1.5">
+                              <div
+                                className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center font-black text-xs sm:text-sm transition-colors ${
+                                  isSelected
+                                    ? 'bg-pink-600 text-white'
+                                    : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200'
+                                }`}
+                              >
+                                {num}
+                              </div>
+                              <span className="text-xs sm:text-[11px] leading-tight text-left sm:text-center font-medium">
+                                {labelText}
+                              </span>
+                            </div>
+
+                            {isSelected && (
+                              <CheckCircle2 className="w-4 h-4 text-pink-600 dark:text-pink-400 sm:mt-0.5 shrink-0" />
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </>
+                )}
+              </>
+            )}
+          </QuestionnaireShell>
+        </div>
+      )}
+
+      {/* BLOCK 1 & 2 COMPLETION MODALS */}
       {activeBreakModal === 'block1' && (
-        <div className="fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-200">
-          <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 border border-slate-200 shadow-2xl text-center space-y-6">
-            <div className="w-16 h-16 rounded-2xl bg-blue-100 text-blue-600 flex items-center justify-center mx-auto shadow-sm">
+        <div className="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white dark:bg-slate-900 rounded-3xl max-w-lg w-full p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-2xl text-center space-y-6">
+            <div className="w-16 h-16 rounded-2xl bg-blue-100 dark:bg-blue-950 text-blue-600 dark:text-blue-400 flex items-center justify-center mx-auto">
               <Award className="w-8 h-8" />
             </div>
-
             <div>
-              <span className="text-xs font-black text-blue-600 uppercase tracking-wider block mb-1">
-                {locale === 'pt' ? 'Bloco 1 Concluído (20 / 20)' : 'Block 1 Completed (20 / 20)'}
+              <span className="text-xs font-black text-emerald-600 dark:text-emerald-400 uppercase tracking-wider block mb-1">
+                Bloco 1 Salvo (20 / 20)
               </span>
-              <h3 className="text-2xl font-black text-slate-900 tracking-tight">
-                {locale === 'pt' ? 'Pilar S — Canais Sensoriais Finalizado!' : 'Pillar S — Sensory Modalities Complete!'}
+              <h3 className="text-2xl font-black text-slate-900 dark:text-white tracking-tight">
+                Pilar S — Canais Sensoriais Finalizado!
               </h3>
-              <p className="text-sm text-slate-600 mt-2 leading-relaxed">
-                {locale === 'pt'
-                  ? 'Você mapeou com sucesso a forma como seu cérebro capta estímulos sensoriais. Faça uma pausa de 10 segundos, tome um gole de água e continue para o Bloco 2.'
-                  : 'You have successfully mapped your sensory perception. Take a short breather and start Block 2.'}
+              <p className="text-sm text-slate-600 dark:text-slate-300 mt-2 leading-relaxed">
+                Seu Bloco 1 foi concluído e salvo automaticamente. Prossiga para o Bloco 2 (Ciclo Experiencial de Kolb).
               </p>
             </div>
-
-            <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex items-center gap-3 text-left">
-              <Coffee className="w-5 h-5 text-indigo-600 shrink-0" />
-              <div className="text-xs text-slate-600">
-                <span className="font-bold text-slate-900 block">{locale === 'pt' ? 'Próxima Etapa: Pilar E — Experiencial' : 'Next Step: Pillar E — Experiential'}</span>
-                <span>{locale === 'pt' ? '20 questões situacionais sobre o ciclo de aprendizagem de Kolb.' : '20 situational questions on Kolb’s learning cycle.'}</span>
+            <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 flex items-center gap-3 text-left">
+              <Coffee className="w-5 h-5 text-indigo-600 dark:text-indigo-400 shrink-0" />
+              <div className="text-xs text-slate-600 dark:text-slate-300">
+                <span className="font-bold text-slate-900 dark:text-white block">
+                  Próxima Etapa: Pilar E — Experiencial
+                </span>
+                <span>20 questões situacionais sobre o ciclo de aprendizagem de Kolb.</span>
               </div>
             </div>
-
             <button
+              type="button"
               onClick={() => {
                 setActiveBreakModal(null);
                 setCurrentIndex(20);
               }}
-              className="w-full py-4 rounded-2xl font-black text-sm text-white bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 shadow-lg shadow-indigo-200 transition-all transform hover:scale-[1.01]"
+              className="w-full py-4 rounded-2xl font-black text-sm text-white bg-indigo-600 hover:bg-indigo-500 shadow-lg cursor-pointer transition-colors"
             >
-              <span>{locale === 'pt' ? 'Iniciar Bloco 2: Pilar Experiencial (20 Qs)' : 'Start Block 2: Experiential Pillar (20 Qs)'}</span>
+              Iniciar Bloco 2: Pilar Experiencial (20 Qs)
             </button>
           </div>
         </div>
       )}
 
       {activeBreakModal === 'block2' && (
-        <div className="fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-200">
-          <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 border border-slate-200 shadow-2xl text-center space-y-6">
-            <div className="w-16 h-16 rounded-2xl bg-purple-100 text-purple-600 flex items-center justify-center mx-auto shadow-sm">
+        <div className="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white dark:bg-slate-900 rounded-3xl max-w-lg w-full p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-2xl text-center space-y-6">
+            <div className="w-16 h-16 rounded-2xl bg-purple-100 dark:bg-purple-950 text-purple-600 dark:text-purple-400 flex items-center justify-center mx-auto">
               <Brain className="w-8 h-8" />
             </div>
-
             <div>
-              <span className="text-xs font-black text-purple-600 uppercase tracking-wider block mb-1">
-                {locale === 'pt' ? 'Bloco 2 Concluído (40 / 75 Questões)' : 'Block 2 Completed (40 / 75 Questions)'}
+              <span className="text-xs font-black text-emerald-600 dark:text-emerald-400 uppercase tracking-wider block mb-1">
+                Bloco 2 Salvo (40 / 75 Questões)
               </span>
-              <h3 className="text-2xl font-black text-slate-900 tracking-tight">
-                {locale === 'pt' ? 'Pilar E — Ciclo Experiencial Finalizado!' : 'Pillar E — Experiential Cycle Complete!'}
+              <h3 className="text-2xl font-black text-slate-900 dark:text-white tracking-tight">
+                Pilar E — Ciclo Experiencial Finalizado!
               </h3>
-              <p className="text-sm text-slate-600 mt-2 leading-relaxed">
-                {locale === 'pt'
-                  ? 'Você já concluiu 53% do teste total! Falta apenas o último bloco com as 35 questões do Pilar I (Inteligências Múltiplas).'
-                  : 'You are over 50% done! Only Block 3 remains for Pillar I (Multiple Intelligences).'}
+              <p className="text-sm text-slate-600 dark:text-slate-300 mt-2 leading-relaxed">
+                Seu Bloco 2 foi concluído e salvo automaticamente. Falta apenas o Bloco 3 (Inteligências Múltiplas).
               </p>
             </div>
-
-            <div className="p-4 rounded-2xl bg-purple-50 border border-purple-200 flex items-center gap-3 text-left">
-              <Sparkles className="w-5 h-5 text-purple-600 shrink-0" />
-              <div className="text-xs text-slate-700">
-                <span className="font-bold text-slate-900 block">{locale === 'pt' ? 'Etapa Final: Pilar I — Inteligências Múltiplas' : 'Final Step: Pillar I — Multiple Intelligences'}</span>
-                <span>{locale === 'pt' ? '30 declarações em escala de 1 a 5 + 5 situações cotidianas.' : '30 statements on a 1-5 scale + 5 everyday scenarios.'}</span>
+            <div className="p-4 rounded-2xl bg-purple-50 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-800/50 flex items-center gap-3 text-left">
+              <Sparkles className="w-5 h-5 text-purple-600 dark:text-purple-400 shrink-0" />
+              <div className="text-xs text-slate-700 dark:text-slate-300">
+                <span className="font-bold text-slate-900 dark:text-white block">
+                  Etapa Final: Pilar I — Inteligências Múltiplas
+                </span>
+                <span>35 itens avaliando as 7 competências cognitivas.</span>
               </div>
             </div>
-
             <button
+              type="button"
               onClick={() => {
                 setActiveBreakModal(null);
                 setCurrentIndex(40);
               }}
-              className="w-full py-4 rounded-2xl font-black text-sm text-white bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 shadow-lg shadow-purple-200 transition-all transform hover:scale-[1.01]"
+              className="w-full py-4 rounded-2xl font-black text-sm text-white bg-pink-600 hover:bg-pink-500 shadow-lg cursor-pointer transition-colors"
             >
-              <span>{locale === 'pt' ? 'Iniciar Bloco 3: Inteligências Múltiplas (35 Qs)' : 'Start Block 3: Multiple Intelligences (35 Qs)'}</span>
+              Iniciar Bloco 3: Inteligências Múltiplas (35 Qs)
             </button>
           </div>
         </div>
       )}
+
+      <AssessmentStatusModal
+        status={statusModal}
+        testTitle={seiConfig.title}
+        elapsedSeconds={tooFastInfo.elapsed}
+        minRequiredSeconds={tooFastInfo.minReq}
+        hasSavedBlocks={savedBlockLabels.length > 0}
+        onRestart={handleRestartAfterInvalid}
+        onResume={() => setStatusModal(null)}
+        onExit={() => {
+          setStatusModal(null);
+          resetCurrentUnfinishedBlock();
+          onExit();
+        }}
+      />
     </div>
   );
 }

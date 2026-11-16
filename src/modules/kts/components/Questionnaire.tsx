@@ -1,380 +1,282 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { KTS_QUESTIONS } from '../data/questions';
 import { LikertValue, QuestionResponse } from '../types/kts';
 import { QuestionCard } from './QuestionCard';
 import {
+  QuestionnaireShell,
+  buildQuestionStatuses,
+  markVisitedRange,
+} from '../../../components/assessment';
+import {
   ChevronLeft,
   ChevronRight,
-  LayoutGrid,
   RotateCcw,
-  ArrowRight,
-  AlertCircle,
+  CheckCircle2,
+  AlertTriangle,
 } from 'lucide-react';
 
 interface QuestionnaireProps {
   participantName: string;
   responses: Record<number, QuestionResponse>;
+  accentColor?: string;
+  resetKey?: number;
+  disabled?: boolean;
   onAnswerChoice: (questionId: number, choice: 'A' | 'B') => void;
   onAnswerLikert: (questionId: number, value: LikertValue) => void;
   onSubmit: () => void;
   onRequestReset: () => void;
 }
 
+const isQuestionAnswered = (r?: QuestionResponse): boolean =>
+  Boolean(
+    r &&
+      ((r.choice !== null && r.choice !== undefined) ||
+        (r.scaleValue !== null && r.scaleValue !== undefined))
+  );
+
 export const Questionnaire: React.FC<QuestionnaireProps> = ({
   participantName,
   responses,
+  accentColor = '#0D9488',
+  resetKey = 0,
+  disabled = false,
   onAnswerChoice,
   onAnswerLikert,
   onSubmit,
   onRequestReset,
 }) => {
   const [answeringMode, setAnsweringMode] = useState<'binary' | 'likert'>('binary');
-  const [viewType, setViewType] = useState<'blocks' | 'continuous'>('blocks');
-  const [currentBlockIndex, setCurrentBlockIndex] = useState(0);
-  const [showGridDrawer, setShowGridDrawer] = useState(false);
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [visitedIndices, setVisitedIndices] = useState<Set<number>>(() => new Set([0]));
   const [validationWarning, setValidationWarning] = useState<string | null>(null);
+  const advanceTimerRef = useRef<number | null>(null);
 
-  const totalQuestions = 70;
-  const answeredCount = useMemo(() => {
-    return Object.values(responses).filter(
-      (r) => r.choice !== null || (r.scaleValue !== null && r.scaleValue !== undefined)
-    ).length;
-  }, [responses]);
-
-  const progressPercent = Math.round((answeredCount / totalQuestions) * 100);
-
-  const blocks = useMemo(() => {
-    const list = [];
-    for (let i = 0; i < 7; i++) {
-      list.push(KTS_QUESTIONS.slice(i * 10, (i + 1) * 10));
+  const clearAdvanceTimer = () => {
+    if (advanceTimerRef.current !== null) {
+      window.clearTimeout(advanceTimerRef.current);
+      advanceTimerRef.current = null;
     }
-    return list;
+  };
+
+  useEffect(() => {
+    return () => clearAdvanceTimer();
   }, []);
 
-  const currentQuestions = viewType === 'blocks' ? blocks[currentBlockIndex] : KTS_QUESTIONS;
+  useEffect(() => {
+    clearAdvanceTimer();
+    setCurrentIndex(0);
+    setVisitedIndices(new Set([0]));
+    setValidationWarning(null);
+  }, [resetKey]);
 
-  const handleNextBlock = () => {
-    if (currentBlockIndex < 6) {
-      setCurrentBlockIndex((prev) => prev + 1);
-      window.scrollTo({ top: 100, behavior: 'smooth' });
+  const navigateToIndex = (nextIdx: number) => {
+    clearAdvanceTimer();
+    setVisitedIndices((prev) => {
+      const updated = markVisitedRange(prev, currentIndex, nextIdx);
+      updated.add(nextIdx);
+      return updated;
+    });
+    setCurrentIndex(nextIdx);
+  };
+
+  const totalQuestions = KTS_QUESTIONS.length;
+  const currentQuestion = KTS_QUESTIONS[currentIndex];
+  const isCurrentAnswered = isQuestionAnswered(responses[currentQuestion.id]);
+
+  const answeredCount = useMemo(
+    () => KTS_QUESTIONS.filter((q) => isQuestionAnswered(responses[q.id])).length,
+    [responses]
+  );
+
+  const handleSelectChoice = (questionId: number, choice: 'A' | 'B') => {
+    onAnswerChoice(questionId, choice);
+    setValidationWarning(null);
+    clearAdvanceTimer();
+    if (currentIndex < totalQuestions - 1) {
+      const target = currentIndex + 1;
+      advanceTimerRef.current = window.setTimeout(() => {
+        navigateToIndex(target);
+      }, 180);
     }
   };
 
-  const handlePrevBlock = () => {
-    if (currentBlockIndex > 0) {
-      setCurrentBlockIndex((prev) => prev - 1);
-      window.scrollTo({ top: 100, behavior: 'smooth' });
-    }
-  };
-
-  const handleJumpToQuestion = (qId: number) => {
-    if (viewType === 'blocks') {
-      const blockIdx = Math.floor((qId - 1) / 10);
-      setCurrentBlockIndex(blockIdx);
-    }
-    setShowGridDrawer(false);
-    setTimeout(() => {
-      const el = document.getElementById(`question-${qId}`);
-      if (el) {
-        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      }
-    }, 100);
-  };
-
-  const handleJumpToFirstUnanswered = () => {
-    for (let i = 1; i <= 70; i++) {
-      const r = responses[i];
-      if (!r || (r.choice === null && (r.scaleValue === null || r.scaleValue === undefined))) {
-        handleJumpToQuestion(i);
-        return;
-      }
+  const handleSelectLikert = (questionId: number, value: LikertValue) => {
+    onAnswerLikert(questionId, value);
+    setValidationWarning(null);
+    clearAdvanceTimer();
+    if (currentIndex < totalQuestions - 1) {
+      const target = currentIndex + 1;
+      advanceTimerRef.current = window.setTimeout(() => {
+        navigateToIndex(target);
+      }, 180);
     }
   };
 
   const handleAttemptSubmit = () => {
-    if (answeredCount < totalQuestions) {
+    const firstMissingIdx = KTS_QUESTIONS.findIndex((q) => !isQuestionAnswered(responses[q.id]));
+    if (firstMissingIdx !== -1) {
       const remaining = totalQuestions - answeredCount;
       setValidationWarning(
-        `Ainda restam ${remaining} questão(ões) sem resposta. Para a maior precisão do perfil, recomendamos responder a todas.`
+        `Ainda ${remaining === 1 ? 'falta 1 questão sem resposta' : `faltam ${remaining} questões sem resposta`}. Direcionamos você para a questão ${firstMissingIdx + 1}.`
       );
-    } else {
-      setValidationWarning(null);
-      onSubmit();
+      navigateToIndex(firstMissingIdx);
+      return;
     }
+    setValidationWarning(null);
+    onSubmit();
   };
 
+  useEffect(() => {
+    if (disabled) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (['INPUT', 'TEXTAREA'].includes((e.target as HTMLElement)?.tagName)) return;
+
+      if (answeringMode === 'binary') {
+        if (['a', 'A', '1'].includes(e.key)) {
+          handleSelectChoice(currentQuestion.id, 'A');
+          return;
+        }
+        if (['b', 'B', '2'].includes(e.key)) {
+          handleSelectChoice(currentQuestion.id, 'B');
+          return;
+        }
+      } else {
+        if (['1', '2', '3', '4', '5'].includes(e.key)) {
+          handleSelectLikert(currentQuestion.id, Number(e.key) as LikertValue);
+          return;
+        }
+      }
+
+      if (e.key === 'ArrowRight') {
+        if (currentIndex < totalQuestions - 1) navigateToIndex(currentIndex + 1);
+        else handleAttemptSubmit();
+      } else if (e.key === 'ArrowLeft' && currentIndex > 0) {
+        navigateToIndex(currentIndex - 1);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [disabled, answeringMode, currentIndex, currentQuestion.id, responses]);
+
+  const questionStatuses = buildQuestionStatuses(
+    totalQuestions,
+    currentIndex,
+    visitedIndices,
+    (idx) => {
+      const q = KTS_QUESTIONS[idx];
+      return q ? isQuestionAnswered(responses[q.id]) : false;
+    }
+  );
+
+  const footerNav = (
+    <div className="flex items-center justify-between gap-3">
+      <button
+        type="button"
+        onClick={() => navigateToIndex(Math.max(0, currentIndex - 1))}
+        disabled={currentIndex === 0}
+        className={`flex items-center gap-1.5 px-4 py-2.5 text-xs font-bold rounded-xl border transition-colors ${
+          currentIndex === 0
+            ? 'opacity-40 cursor-not-allowed border-slate-200 dark:border-slate-800 text-slate-400'
+            : 'border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 cursor-pointer'
+        }`}
+      >
+        <ChevronLeft className="w-4 h-4" />
+        <span>Anterior</span>
+      </button>
+
+      {currentIndex < totalQuestions - 1 ? (
+        <button
+          type="button"
+          onClick={() => navigateToIndex(Math.min(totalQuestions - 1, currentIndex + 1))}
+          className="flex items-center gap-1.5 px-6 py-2.5 text-xs font-bold rounded-xl bg-slate-900 dark:bg-emerald-600 hover:bg-slate-800 dark:hover:bg-emerald-700 text-white transition-colors shadow-sm cursor-pointer"
+        >
+          <span>{isCurrentAnswered ? 'Próxima Questão' : 'Pular / Próxima'}</span>
+          <ChevronRight className="w-4 h-4" />
+        </button>
+      ) : (
+        <button
+          type="button"
+          onClick={handleAttemptSubmit}
+          className="flex items-center gap-2 px-6 py-2.5 text-xs font-extrabold rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white shadow-md transition-colors cursor-pointer"
+        >
+          <CheckCircle2 className="w-4 h-4" />
+          <span>Ver Relatório e Temperamento</span>
+        </button>
+      )}
+    </div>
+  );
+
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 py-6 space-y-6">
-      {/* Sticky Progress & Controls Bar */}
-      <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 shadow-xs sticky top-16 z-30 space-y-3 transition-colors">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="space-y-1">
-            <div className="text-xs text-slate-500 dark:text-slate-400 font-medium">
-              Participante: <span className="font-semibold text-slate-700 dark:text-slate-200">{participantName}</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="text-sm font-bold text-slate-900 dark:text-white tabular-nums">
-                {answeredCount} de {totalQuestions}
-              </span>
-              <span className="text-xs text-slate-500 dark:text-slate-400">
-                questões respondidas ({progressPercent}%)
-              </span>
-            </div>
-          </div>
-
-          {/* Quick controls and mode switches */}
-          <div className="flex flex-wrap items-center gap-2">
-            {/* Mode: Binary vs Likert */}
-            <div className="inline-flex rounded-lg p-0.5 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
-              <button
-                type="button"
-                onClick={() => setAnsweringMode('binary')}
-                className={`px-2.5 py-1 font-medium rounded-md transition-all cursor-pointer ${
-                  answeringMode === 'binary'
-                    ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-2xs font-semibold'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                }`}
-              >
-                Modo A/B
-              </button>
-              <button
-                type="button"
-                onClick={() => setAnsweringMode('likert')}
-                className={`px-2.5 py-1 font-medium rounded-md transition-all cursor-pointer ${
-                  answeringMode === 'likert'
-                    ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-2xs font-semibold'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                }`}
-              >
-                Escala Gradual (1-5)
-              </button>
-            </div>
-
-            {/* Grid Map Button */}
-            <button
-              type="button"
-              onClick={() => setShowGridDrawer(!showGridDrawer)}
-              className="p-1.5 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700 transition-colors flex items-center gap-1 text-xs font-medium cursor-pointer"
-              title="Abrir mapa de todas as questões"
-            >
-              <LayoutGrid className="w-4 h-4" />
-              <span className="hidden sm:inline">Mapa</span>
-            </button>
-
-            {answeredCount < totalQuestions && (
-              <button
-                type="button"
-                onClick={handleJumpToFirstUnanswered}
-                className="px-2.5 py-1 text-xs font-medium text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg transition-colors cursor-pointer"
-              >
-                Próxima pendente
-              </button>
-            )}
-          </div>
-        </div>
-
-        {/* Progress Bar */}
-        <div className="w-full bg-slate-100 dark:bg-slate-800 h-2 rounded-full overflow-hidden">
-          <div
-            className="bg-emerald-600 h-full transition-all duration-300 ease-out"
-            style={{ width: `${progressPercent}%` }}
-          />
-        </div>
-
-        {/* Question Grid Drawer */}
-        {showGridDrawer && (
-          <div className="pt-3 border-t border-slate-100 dark:border-slate-800">
-            <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-2">
-              <span className="font-semibold text-slate-700 dark:text-slate-200">
-                Navegação Rápida (1 a 70):
-              </span>
-              <div className="flex items-center gap-3">
-                <span className="flex items-center gap-1">
-                  <span className="w-2.5 h-2.5 rounded-xs bg-emerald-600 inline-block" /> Respondida
-                </span>
-                <span className="flex items-center gap-1">
-                  <span className="w-2.5 h-2.5 rounded-xs bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 inline-block" />{' '}
-                  Pendente
-                </span>
-              </div>
-            </div>
-            <div className="grid grid-cols-10 sm:grid-cols-14 gap-1">
-              {Array.from({ length: 70 }, (_, i) => i + 1).map((qNum) => {
-                const r = responses[qNum];
-                const done =
-                  r &&
-                  (r.choice !== null || (r.scaleValue !== null && r.scaleValue !== undefined));
-                return (
-                  <button
-                    key={qNum}
-                    type="button"
-                    onClick={() => handleJumpToQuestion(qNum)}
-                    className={`h-7 text-xs font-mono font-medium rounded-sm transition-colors cursor-pointer flex items-center justify-center ${
-                      done
-                        ? 'bg-emerald-600 text-white hover:bg-emerald-700'
-                        : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700'
-                    }`}
-                  >
-                    {qNum}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        )}
-      </section>
-
-      {/* Block Pagination / View Switcher */}
-      <div className="flex items-center justify-between gap-4 text-xs">
-        <div className="inline-flex rounded-lg p-0.5 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+    <QuestionnaireShell
+      title="KTS-II — Temperamentos de Keirsey"
+      subtitle="INVENTÁRIO OFICIAL DOS 70 ITENS DE DAVID KEIRSEY"
+      currentIndex={currentIndex + 1}
+      totalItems={totalQuestions}
+      categoryTag={`Questão ${currentIndex + 1} de ${totalQuestions} · Coluna ${currentQuestion.column}`}
+      participantName={participantName}
+      accentColor={accentColor}
+      questionStatuses={questionStatuses}
+      onJumpToQuestion={(idx) => {
+        setValidationWarning(null);
+        navigateToIndex(idx);
+      }}
+      footerNav={footerNav}
+    >
+      {/* Answer Format Selector + Clear */}
+      <div className="pb-4 border-b border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+        <div className="inline-flex rounded-xl p-0.5 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
           <button
             type="button"
-            onClick={() => setViewType('blocks')}
-            className={`px-3 py-1 font-medium rounded-md transition-colors cursor-pointer ${
-              viewType === 'blocks'
+            onClick={() => setAnsweringMode('binary')}
+            className={`px-3 py-1.5 font-medium rounded-lg transition-all cursor-pointer ${
+              answeringMode === 'binary'
                 ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-2xs font-semibold'
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
-            Paginado (10 por bloco)
+            Modo A/B
           </button>
           <button
             type="button"
-            onClick={() => setViewType('continuous')}
-            className={`px-3 py-1 font-medium rounded-md transition-colors cursor-pointer ${
-              viewType === 'continuous'
+            onClick={() => setAnsweringMode('likert')}
+            className={`px-3 py-1.5 font-medium rounded-lg transition-all cursor-pointer ${
+              answeringMode === 'likert'
                 ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-2xs font-semibold'
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
-            Lista Contínua (Todas)
+            Escala Gradual (1-5)
           </button>
         </div>
 
-        {viewType === 'blocks' && (
-          <div className="text-slate-500 dark:text-slate-400 font-medium">
-            Bloco {currentBlockIndex + 1} de 7 ({currentBlockIndex * 10 + 1} a{' '}
-            {(currentBlockIndex + 1) * 10})
-          </div>
-        )}
-      </div>
-
-      {/* Question Cards List */}
-      <div className="space-y-4">
-        {currentQuestions.map((question) => (
-          <QuestionCard
-            key={question.id}
-            question={question}
-            response={responses[question.id]}
-            mode={answeringMode}
-            onAnswerChoice={onAnswerChoice}
-            onAnswerLikert={onAnswerLikert}
-          />
-        ))}
-      </div>
-
-      {/* Bottom Block Navigation Bar */}
-      {viewType === 'blocks' && (
-        <div className="flex items-center justify-between gap-4 pt-4 border-t border-slate-200 dark:border-slate-800">
-          <button
-            type="button"
-            onClick={handlePrevBlock}
-            disabled={currentBlockIndex === 0}
-            className={`flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-lg border transition-colors ${
-              currentBlockIndex === 0
-                ? 'opacity-40 cursor-not-allowed border-slate-200 dark:border-slate-800 text-slate-400'
-                : 'border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 cursor-pointer'
-            }`}
-          >
-            <ChevronLeft className="w-4 h-4" />
-            <span>Bloco Anterior</span>
-          </button>
-
-          <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-            {currentBlockIndex + 1} de 7
-          </span>
-
-          {currentBlockIndex < 6 ? (
-            <button
-              type="button"
-              onClick={handleNextBlock}
-              className="flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-lg bg-slate-900 dark:bg-emerald-600 hover:bg-slate-800 dark:hover:bg-emerald-700 text-white transition-colors cursor-pointer"
-            >
-              <span>Próximo Bloco</span>
-              <ChevronRight className="w-4 h-4" />
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={handleAttemptSubmit}
-              className="flex items-center gap-1.5 px-5 py-2 text-xs font-semibold rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs transition-colors cursor-pointer"
-            >
-              <span>Concluir Questionário</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
-          )}
-        </div>
-      )}
-
-      {/* Warning Notice if uncompleted */}
-      {validationWarning && (
-        <div className="p-4 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-amber-900 dark:text-amber-200 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-start gap-2">
-            <AlertCircle className="w-4 h-4 text-amber-700 dark:text-amber-400 shrink-0 mt-0.5" />
-            <p>{validationWarning}</p>
-          </div>
-          <div className="flex items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={handleJumpToFirstUnanswered}
-              className="px-3 py-1.5 font-semibold bg-amber-200 dark:bg-amber-900 hover:bg-amber-300 dark:hover:bg-amber-800 text-amber-950 dark:text-amber-100 rounded-md transition-colors cursor-pointer"
-            >
-              Ir para pendentes
-            </button>
-            <button
-              type="button"
-              onClick={onSubmit}
-              className="px-3 py-1.5 font-medium text-amber-800 dark:text-amber-300 hover:underline cursor-pointer"
-            >
-              Gerar assim mesmo
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* Bottom Completion & Utility Row (No demo/mock fill button) */}
-      <div className="p-6 rounded-2xl bg-slate-900 dark:bg-slate-900 border border-slate-800 text-white space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <h4 className="text-base font-bold text-white">Finalização do Teste KTS-II</h4>
-            <p className="text-xs text-slate-300">
-              {answeredCount === 70
-                ? 'Todas as 70 perguntas foram respondidas! Pronto para gerar seu relatório.'
-                : `${totalQuestions - answeredCount} questão(ões) pendente(s).`}
-            </p>
-          </div>
-
-          <button
-            type="button"
-            onClick={handleAttemptSubmit}
-            className="inline-flex items-center justify-center gap-2 px-6 py-3 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg shadow-sm transition-colors cursor-pointer"
-          >
-            <span>Ver Relatório e Temperamento</span>
-            <ArrowRight className="w-4 h-4" />
-          </button>
-        </div>
-
-        <div className="pt-3 border-t border-slate-800 flex items-center justify-start text-xs text-slate-400">
+        {answeredCount > 0 && (
           <button
             type="button"
             onClick={onRequestReset}
-            className="hover:text-rose-300 flex items-center gap-1.5 transition-colors cursor-pointer"
+            className="text-xs text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 flex items-center gap-1.5 transition-colors cursor-pointer font-medium"
           >
             <RotateCcw className="w-3.5 h-3.5" />
-            <span>Limpar Todas as Respostas</span>
+            <span>Limpar respostas</span>
           </button>
-        </div>
+        )}
       </div>
-    </div>
+
+      {validationWarning && (
+        <div className="p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-300 dark:border-amber-700/70 text-amber-800 dark:text-amber-200 text-xs sm:text-sm flex items-center gap-2.5 font-medium">
+          <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
+          <span>{validationWarning}</span>
+        </div>
+      )}
+
+      {/* Single Question Card */}
+      <QuestionCard
+        question={currentQuestion}
+        response={responses[currentQuestion.id]}
+        mode={answeringMode}
+        onAnswerChoice={handleSelectChoice}
+        onAnswerLikert={handleSelectLikert}
+      />
+    </QuestionnaireShell>
   );
 };

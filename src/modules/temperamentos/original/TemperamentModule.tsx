@@ -1,11 +1,18 @@
-import React, { useState } from 'react';
-import TemperamentoGate from './TemperamentoGate';
+import React, { useState, useCallback } from 'react';
 import TesteDeTemperamentoPage from './TesteDeTemperamentoPage';
 import TemperamentResultComponent from './TemperamentResultComponent';
 import { Scores, ClienteData } from './types';
 import { toPercentages } from './temperamentosScores';
 import { saveCompletedTest } from '../../auth/authStore';
 import { AuthUser, CompletedTestRecord } from '../../../types/auth';
+import {
+  AssessmentHeader,
+  AssessmentIntroCard,
+  AssessmentStatusModal,
+  AssessmentBlockStatus,
+  getAssessmentConfig,
+  useAssessmentTimer,
+} from '../../../components/assessment';
 
 export interface TemperamentModuleProps {
   currentUser: AuthUser;
@@ -16,52 +23,72 @@ export interface TemperamentModuleProps {
   initialClientData?: Partial<ClienteData>;
 }
 
-/**
- * Contêiner principal do módulo original de Teste de Temperamentos.
- * Encapsula o fluxo do repositório original:
- * 1. Página Inicial (Gate de boas-vindas e identificação)
- * 2. Questionário Completo (40 blocos de Forças e Fraquezas)
- * 3. Relatório Oficial de Resultados dos 4 Temperamentos
- *
- * Garante o isolamento completo da lógica original enquanto persiste os
- * resultados de forma compatível e segura no Assessment COMET (Fase 05).
- */
 export default function TemperamentModule({
   currentUser,
   onClose,
   onCompleted,
-  initialViewMode = 'gate',
+  initialViewMode = 'quiz',
   initialScores = null,
   initialClientData,
 }: TemperamentModuleProps) {
-  const [step, setStep] = useState<'gate' | 'quiz' | 'result'>(initialViewMode);
-  const [cliente, setCliente] = useState<ClienteData>({
-    nome: initialClientData?.nome || currentUser.name || '',
+  const config = getAssessmentConfig('temperamento');
+  const isViewingResult = initialViewMode === 'result' && Boolean(initialScores);
+
+  const [introAccepted, setIntroAccepted] = useState<boolean>(isViewingResult);
+  const [step, setStep] = useState<'quiz' | 'result'>(isViewingResult ? 'result' : 'quiz');
+  const [answeredCount, setAnsweredCount] = useState<number>(0);
+  const [resetKey, setResetKey] = useState<number>(0);
+  const [cliente] = useState<ClienteData>({
+    nome: initialClientData?.nome || currentUser.name || 'Participante',
     email: initialClientData?.email || currentUser.email || '',
     telefone: initialClientData?.telefone || '',
     createdAt: initialClientData?.createdAt || Date.now(),
   });
   const [finalScores, setFinalScores] = useState<Scores | null>(initialScores);
+  const [statusModal, setStatusModal] = useState<AssessmentBlockStatus>(null);
+  const [timeCheckInfo, setTimeCheckInfo] = useState<{ elapsed: number; min: number }>({
+    elapsed: 0,
+    min: config.minElapsedSeconds,
+  });
 
-  // 1. Passo do Gate (Página Inicial original)
-  const handleGateProceed = (data: ClienteData) => {
-    setCliente(data);
-    setStep('quiz');
-  };
+  const handleTimerExpire = useCallback(() => {
+    setResetKey((k) => k + 1);
+    setAnsweredCount(0);
+    setStatusModal('expired');
+  }, []);
 
-  // 2. Conclusão do Questionário original
+  const isTimerActive = introAccepted && step === 'quiz' && !statusModal;
+
+  const { secondsLeft, validateCompletionTime, resetTimer } = useAssessmentTimer({
+    maxSeconds: config.maxSeconds,
+    minElapsedSeconds: config.minElapsedSeconds,
+    active: isTimerActive,
+    onExpire: handleTimerExpire,
+  });
+
   const handleQuizFinish = (scores: Scores) => {
+    const check = validateCompletionTime();
+    if (!check.valid) {
+      setTimeCheckInfo({ elapsed: check.elapsedSeconds, min: check.minRequiredSeconds });
+      setStatusModal('too_fast');
+      return;
+    }
+
     setFinalScores(scores);
     const percentages = toPercentages(scores);
 
-    // Identifica o temperamento dominante original
     const sorted = Object.entries(percentages) as Array<[keyof Scores, number]>;
     sorted.sort((a, b) => b[1] - a[1]);
     const dominant = sorted[0][0];
 
-    // Mapeamento limpo para o registro do COMET (D=Colérico, I=Sanguíneo, S=Fleumático, C=Melancólico)
     const primaryStyle =
-      dominant === 'colerico' ? 'D' : dominant === 'sanguineo' ? 'I' : dominant === 'fleumatico' ? 'S' : 'C';
+      dominant === 'colerico'
+        ? 'D'
+        : dominant === 'sanguineo'
+        ? 'I'
+        : dominant === 'fleumatico'
+        ? 'S'
+        : 'C';
 
     const record: CompletedTestRecord = {
       id: `rec_temperamento_${Date.now()}`,
@@ -88,44 +115,94 @@ export default function TemperamentModule({
       onCompleted(record);
     }
     setStep('result');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  // 3. Tela de Resultados Oficial Original
-  if (step === 'result' && finalScores) {
-    return (
-      <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-50 dark:bg-slate-950 transition-colors">
-        <TemperamentResultComponent
-          scores={finalScores}
-          clienteNome={cliente.nome || currentUser.name || 'Participante'}
-          dataRealizacao={new Date().toLocaleDateString('pt-BR')}
-          onBackToComet={onClose}
-          onRetakeTest={() => setStep(initialViewMode === 'quiz' ? 'quiz' : 'gate')}
-        />
-      </div>
-    );
-  }
+  const handleRestart = () => {
+    setStatusModal(null);
+    setFinalScores(null);
+    setAnsweredCount(0);
+    setResetKey((k) => k + 1);
+    setStep('quiz');
+    setIntroAccepted(true);
+    resetTimer();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
-  // 2. Questionário Original
-  if (step === 'quiz') {
-    return (
-      <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-50 dark:bg-slate-950 transition-colors">
-        <TesteDeTemperamentoPage
-          cliente={cliente}
-          onFinish={handleQuizFinish}
-          onBack={initialViewMode === 'quiz' ? onClose : () => setStep('gate')}
-        />
-      </div>
-    );
-  }
+  const handleExitRequested = () => {
+    if (!introAccepted || step === 'result') {
+      onClose();
+      return;
+    }
+    setStatusModal('confirm_exit');
+  };
 
-  // 1. Página Inicial / Gate Original
+  const handleConfirmExit = () => {
+    setStatusModal(null);
+    setAnsweredCount(0);
+    setResetKey((k) => k + 1);
+    onClose();
+  };
+
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-50 dark:bg-slate-950 transition-colors">
-      <TemperamentoGate
-        defaultName={currentUser.name}
-        defaultEmail={currentUser.email || ''}
-        onProceed={handleGateProceed}
-        onBackToComet={onClose}
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col transition-colors">
+      <AssessmentHeader
+        testTitle={config.title}
+        subtitle={config.subtitle}
+        currentStep={answeredCount}
+        totalSteps={config.totalQuestions}
+        maxSeconds={config.maxSeconds}
+        secondsLeft={secondsLeft}
+        timerActive={isTimerActive}
+        onExit={handleExitRequested}
+        isReportMode={step === 'result'}
+        accentColor={config.accentColor}
+      />
+
+      <main className={step === 'quiz' ? 'flex-1 min-h-0 flex flex-col' : 'flex-1'}>
+        {step === 'quiz' && !introAccepted && (
+          <AssessmentIntroCard
+            config={config}
+            participantName={cliente.nome}
+            onStart={() => {
+              setAnsweredCount(0);
+              setResetKey((k) => k + 1);
+              setIntroAccepted(true);
+              resetTimer();
+            }}
+            onCancel={onClose}
+          />
+        )}
+
+        {step === 'quiz' && introAccepted && (
+          <TesteDeTemperamentoPage
+            cliente={cliente}
+            onFinish={handleQuizFinish}
+            onProgress={setAnsweredCount}
+            resetKey={resetKey}
+            accentColor={config.accentColor}
+          />
+        )}
+
+        {step === 'result' && finalScores && (
+          <TemperamentResultComponent
+            scores={finalScores}
+            clienteNome={cliente.nome || currentUser.name || 'Participante'}
+            dataRealizacao={new Date().toLocaleDateString('pt-BR')}
+            onBackToComet={onClose}
+            onRetakeTest={handleRestart}
+          />
+        )}
+      </main>
+
+      <AssessmentStatusModal
+        status={statusModal}
+        testTitle={config.title}
+        elapsedSeconds={timeCheckInfo.elapsed}
+        minRequiredSeconds={timeCheckInfo.min}
+        onRestart={handleRestart}
+        onExit={handleConfirmExit}
+        onResume={() => setStatusModal(null)}
       />
     </div>
   );

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
   CABIN_SCALES,
   CABIN_ITEMS,
@@ -34,10 +34,19 @@ import {
   ShieldAlert,
   Brain
 } from 'lucide-react';
+import {
+  AssessmentHeader,
+  AssessmentIntroCard,
+  AssessmentStatusModal,
+  AssessmentBlockStatus,
+  QuestionnaireShell,
+  buildQuestionStatuses,
+  markVisitedRange,
+  getAssessmentConfig,
+  useAssessmentTimer,
+} from '../../components/assessment';
 
 const STORAGE_KEY = 'comet_cabin_v1';
-const ITEMS_PER_PAGE = 15;
-const TOTAL_PAGES = Math.ceil(CABIN_ITEMS.length / ITEMS_PER_PAGE); // 11 pages
 
 interface CabinAppProps {
   onBackToMain?: () => void;
@@ -67,12 +76,20 @@ export const CabinApp: React.FC<CabinAppProps> = ({
     reportOnly ? 'report' : (initialStep || 'intro')
   );
   const [answers, setAnswers] = useState<Record<number, number>>(externalAnswers || {});
-  const [currentPage, setCurrentPage] = useState<number>(1);
+  const [currentItemIdx, setCurrentItemIdx] = useState<number>(0);
+  const [visitedIndices, setVisitedIndices] = useState<Set<number>>(() => new Set([0]));
+  const [validationNotice, setValidationNotice] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<'setpoint' | 'scales' | 'clusters' | 'applied'>('setpoint');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedDimensionFilter, setSelectedDimensionFilter] = useState<string>('ALL');
   const [expandedScaleId, setExpandedScaleId] = useState<number | null>(null);
   const [confirmResetOpen, setConfirmResetOpen] = useState(false);
+  const [introAccepted, setIntroAccepted] = useState<boolean>(false);
+  const [statusModal, setStatusModal] = useState<AssessmentBlockStatus>(null);
+  const [lastElapsed, setLastElapsed] = useState<number>(0);
+  const autoAdvanceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const cabinConfig = getAssessmentConfig('ancoras-cabin');
 
   // Sync initialStep / reportOnly if passed from parent
   useEffect(() => {
@@ -82,6 +99,10 @@ export const CabinApp: React.FC<CabinAppProps> = ({
     }
     if (initialStep) {
       setStep(initialStep);
+      if (initialStep === 'test' || initialStep === 'instructions') {
+        setIntroAccepted(false);
+        setStatusModal(null);
+      }
     }
   }, [initialStep, reportOnly]);
 
@@ -92,22 +113,20 @@ export const CabinApp: React.FC<CabinAppProps> = ({
     }
   }, [externalAnswers]);
 
-  // Restore saved answers from localStorage (only when not in reportOnly mode)
+  // Restore saved answers ONLY if previously completed (164/164)
   useEffect(() => {
     if (reportOnly || externalAnswers) return;
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (parsed && typeof parsed.answers === 'object') {
+        if (parsed && typeof parsed.answers === 'object' && Object.keys(parsed.answers).length >= CABIN_ITEMS.length) {
           setAnswers(parsed.answers);
-          if (!initialStep && parsed.step && ['test', 'review', 'report'].includes(parsed.step)) {
-            // Keep user on their saved step if they had progressed
-            setStep(parsed.step);
+          if (!initialStep && parsed.step === 'report') {
+            setStep('report');
           }
-          if (parsed.currentPage) {
-            setCurrentPage(parsed.currentPage);
-          }
+        } else {
+          localStorage.removeItem(STORAGE_KEY);
         }
       }
     } catch (e) {
@@ -115,23 +134,31 @@ export const CabinApp: React.FC<CabinAppProps> = ({
     }
   }, [initialStep, reportOnly, externalAnswers]);
 
-  // Save to localStorage on change (only when not in reportOnly mode)
   useEffect(() => {
-    if (reportOnly || externalAnswers) return;
-    try {
-      localStorage.setItem(
-        STORAGE_KEY,
-        JSON.stringify({
-          answers,
-          step,
-          currentPage,
-          updatedAt: new Date().toISOString()
-        })
-      );
-    } catch (e) {
-      console.error('Error saving CABIN storage', e);
-    }
-  }, [answers, step, currentPage, reportOnly, externalAnswers]);
+    return () => {
+      if (autoAdvanceTimerRef.current) clearTimeout(autoAdvanceTimerRef.current);
+    };
+  }, []);
+
+  const timerActive = !reportOnly && (step === 'test' || step === 'review') && introAccepted && !statusModal;
+  const {
+    secondsLeft,
+    validateCompletionTime,
+    resetTimer,
+  } = useAssessmentTimer({
+    maxSeconds: cabinConfig.maxSeconds,
+    minElapsedSeconds: cabinConfig.minElapsedSeconds,
+    active: timerActive,
+    onExpire: () => {
+      if (autoAdvanceTimerRef.current) clearTimeout(autoAdvanceTimerRef.current);
+      setAnswers({});
+      setCurrentItemIdx(0);
+      setVisitedIndices(new Set([0]));
+      setValidationNotice(null);
+      setStep('test');
+      setStatusModal('expired');
+    },
+  });
 
   const activeAnswers = externalAnswers || answers;
 
@@ -145,21 +172,41 @@ export const CabinApp: React.FC<CabinAppProps> = ({
 
   const completionPercentage = Math.round((answeredCount / CABIN_ITEMS.length) * 100);
 
-  // Pagination for test questions
-  const currentItems = useMemo(() => {
-    const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
-    return CABIN_ITEMS.slice(startIndex, startIndex + ITEMS_PER_PAGE);
-  }, [currentPage]);
+  const cabinQuestionStatuses = useMemo(
+    () =>
+      buildQuestionStatuses(
+        CABIN_ITEMS.length,
+        currentItemIdx,
+        visitedIndices,
+        (idx) => typeof answers[CABIN_ITEMS[idx].id] === 'number'
+      ),
+    [currentItemIdx, visitedIndices, answers]
+  );
 
-  const isCurrentPageComplete = useMemo(() => {
-    return currentItems.every((item) => typeof answers[item.id] === 'number');
-  }, [currentItems, answers]);
+  const jumpToCabinQuestion = (nextIdx0: number) => {
+    const clamped = Math.max(0, Math.min(CABIN_ITEMS.length - 1, nextIdx0));
+    if (autoAdvanceTimerRef.current) clearTimeout(autoAdvanceTimerRef.current);
+    setVisitedIndices((prev) => markVisitedRange(prev, currentItemIdx, clamped));
+    setCurrentItemIdx(clamped);
+    setValidationNotice(null);
+    if (step === 'review') setStep('test');
+  };
 
   const handleSelectAnswer = (itemId: number, val: number) => {
     setAnswers((prev) => ({
       ...prev,
       [itemId]: val
     }));
+    setValidationNotice(null);
+
+    if (autoAdvanceTimerRef.current) clearTimeout(autoAdvanceTimerRef.current);
+    if (currentItemIdx < CABIN_ITEMS.length - 1) {
+      const nextIdx = currentItemIdx + 1;
+      autoAdvanceTimerRef.current = setTimeout(() => {
+        setVisitedIndices((prev) => markVisitedRange(prev, currentItemIdx, nextIdx));
+        setCurrentItemIdx(nextIdx);
+      }, 180);
+    }
   };
 
   const handleLoadDemo = (profile: 'tech' | 'health') => {
@@ -176,8 +223,13 @@ export const CabinApp: React.FC<CabinAppProps> = ({
   };
 
   const confirmResetTest = () => {
+    if (autoAdvanceTimerRef.current) clearTimeout(autoAdvanceTimerRef.current);
     setAnswers({});
-    setCurrentPage(1);
+    setCurrentItemIdx(0);
+    setVisitedIndices(new Set([0]));
+    setValidationNotice(null);
+    setIntroAccepted(false);
+    setStatusModal(null);
     setStep('intro');
     setConfirmResetOpen(false);
     try {
@@ -185,12 +237,37 @@ export const CabinApp: React.FC<CabinAppProps> = ({
     } catch (e) {}
   };
 
-  const handleFinishToReview = () => {
-    setStep('review');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
   const handleProcessResults = () => {
+    const firstMissingIdx = CABIN_ITEMS.findIndex((it) => typeof answers[it.id] !== 'number');
+    if (firstMissingIdx >= 0) {
+      setVisitedIndices((prev) => markVisitedRange(prev, currentItemIdx, firstMissingIdx));
+      setCurrentItemIdx(firstMissingIdx);
+      setStep('test');
+      setValidationNotice(`Questão ${firstMissingIdx + 1} de ${CABIN_ITEMS.length} pendente. Responda para concluir.`);
+      return;
+    }
+
+    const validation = validateCompletionTime();
+    if (!validation.valid) {
+      setLastElapsed(validation.elapsedSeconds);
+      setStatusModal('too_fast');
+      return;
+    }
+
+    try {
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({
+          answers,
+          step: 'report',
+          currentPage: CABIN_ITEMS.length,
+          updatedAt: new Date().toISOString()
+        })
+      );
+    } catch (e) {
+      console.error('Error saving CABIN storage', e);
+    }
+
     setStep('processing');
     window.scrollTo({ top: 0, behavior: 'smooth' });
     setTimeout(() => {
@@ -201,6 +278,32 @@ export const CabinApp: React.FC<CabinAppProps> = ({
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
     }, 800);
+  };
+
+  const handleExitQuiz = () => {
+    if (autoAdvanceTimerRef.current) clearTimeout(autoAdvanceTimerRef.current);
+    setAnswers({});
+    setCurrentItemIdx(0);
+    setVisitedIndices(new Set([0]));
+    setValidationNotice(null);
+    setIntroAccepted(false);
+    setStatusModal(null);
+    if (onBackToMain) {
+      onBackToMain();
+    } else {
+      setStep('intro');
+    }
+  };
+
+  const handleRestartQuiz = () => {
+    if (autoAdvanceTimerRef.current) clearTimeout(autoAdvanceTimerRef.current);
+    setAnswers({});
+    setCurrentItemIdx(0);
+    setVisitedIndices(new Set([0]));
+    setValidationNotice(null);
+    setStep('test');
+    setStatusModal(null);
+    resetTimer(cabinConfig.maxSeconds);
   };
 
   // Helper for score interpretation
@@ -412,380 +515,173 @@ export const CabinApp: React.FC<CabinAppProps> = ({
   }
 
   // -------------------------------------------------------------
-  // VIEW: INSTRUCTIONS
+  // PRE-TEST INSTRUCTIONS GATE (before starting test timer)
   // -------------------------------------------------------------
-  if (step === 'instructions') {
+  if ((step === 'test' || step === 'review' || step === 'instructions') && !introAccepted) {
     return (
-      <div className="max-w-3xl mx-auto px-4 py-8">
-        <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 sm:p-10 shadow-sm">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 mb-4">
-            <HelpCircle className="w-3.5 h-3.5" />
-            <span>Instruções Oficiais de Preenchimento</span>
-          </div>
-
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-slate-100 mb-4">
-            Como responder ao questionário CABIN
-          </h1>
-
-          <div className="prose dark:prose-invert text-slate-600 dark:text-slate-300 text-sm sm:text-base space-y-4 mb-8">
-            <p className="leading-relaxed">
-              O questionário a seguir apresenta <strong>164 atividades profissionais e cotidianas</strong>. Para cada atividade,
-              indique o quanto você gostaria ou desgostaria de realizá-la.
-            </p>
-
-            <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-900 dark:text-amber-200">
-              <p className="font-semibold flex items-center gap-2 mb-1">
-                <Info className="w-4 h-4 text-amber-600 dark:text-amber-400" />
-                Regra Psicométrica Fundamental:
-              </p>
-              <p className="text-xs sm:text-sm leading-relaxed">
-                Responda <strong>EXCLUSIVAMENTE</strong> com base em como você se sente em relação a engajar-se na atividade.
-                <strong> NÃO</strong> pense sobre se você possui ou não as habilidades técnicas, formação prévia ou quanto dinheiro ganharia fazendo-a.
-              </p>
-            </div>
-
-            <p className="font-medium text-slate-900 dark:text-slate-100 pt-2">
-              Você responderá utilizando a escala original de 5 pontos:
-            </p>
-
-            <div className="space-y-2.5 pt-1">
-              {CABIN_LIKERT_OPTIONS.map((opt) => (
-                <div
-                  key={opt.value}
-                  className="flex items-center gap-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/60"
-                >
-                  <div className="w-8 h-8 rounded-lg bg-teal-500/20 text-teal-700 dark:text-teal-300 font-black flex items-center justify-center shrink-0 text-sm">
-                    {opt.value}
-                  </div>
-                  <div>
-                    <div className="font-bold text-sm text-slate-900 dark:text-slate-100">{opt.label}</div>
-                    <div className="text-xs text-slate-500 dark:text-slate-400">{opt.description}</div>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            <p className="text-xs text-slate-500 dark:text-slate-400 pt-3">
-              * Nota: Em conformidade com o método psicométrico de Su et al. (2019), os nomes das escalas e dimensões não serão exibidos
-              durante o questionário para evitar viés de resposta ou desejabilidade social.
-            </p>
-          </div>
-
-          <div className="flex items-center justify-between pt-4 border-t border-slate-100 dark:border-slate-800">
-            <button
-              onClick={() => setStep('intro')}
-              className="inline-flex items-center gap-2 text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 transition-colors"
-            >
-              <ArrowLeft className="w-4 h-4" />
-              <span>Voltar</span>
-            </button>
-
-            <button
-              onClick={() => {
-                setStep('test');
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }}
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold text-sm shadow-md transition-all hover:scale-[1.02]"
-            >
-              <span>Entendido, Começar</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
-          </div>
-        </div>
+      <div className="min-h-dvh flex flex-col bg-slate-50 dark:bg-slate-950 transition-colors">
+        <AssessmentHeader
+          testTitle={cabinConfig.title}
+          subtitle={cabinConfig.subtitle}
+          currentStep={0}
+          totalSteps={cabinConfig.totalQuestions}
+          maxSeconds={cabinConfig.maxSeconds}
+          timerActive={false}
+          onExit={handleExitQuiz}
+          accentColor={cabinConfig.accentColor}
+        />
+        <AssessmentIntroCard
+          config={cabinConfig}
+          participantName={participantName}
+          onStart={() => {
+            setIntroAccepted(true);
+            if (step === 'instructions' || step === 'review') setStep('test');
+          }}
+          onCancel={handleExitQuiz}
+        />
       </div>
     );
   }
 
   // -------------------------------------------------------------
-  // VIEW: QUESTIONNAIRE (TEST)
+  // VIEW: QUESTIONNAIRE (1 ITEM PER SCREEN + MAPA)
   // -------------------------------------------------------------
-  if (step === 'test') {
-    const pageStartNum = (currentPage - 1) * ITEMS_PER_PAGE + 1;
-    const pageEndNum = Math.min(currentPage * ITEMS_PER_PAGE, CABIN_ITEMS.length);
+  if (step === 'test' || step === 'review') {
+    const currentItem = CABIN_ITEMS[currentItemIdx];
+    const currentVal = answers[currentItem.id];
+    const scaleMeta = CABIN_SCALES.find((s) => s.id === currentItem.scaleId);
 
     return (
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8">
-        {/* Banner de Jornada Integrada se ativo */}
-        {integratedInfo && (
-          <div className="mb-6 p-4 rounded-2xl bg-gradient-to-r from-teal-500/15 via-indigo-500/10 to-teal-500/15 border border-teal-500/30 flex flex-wrap items-center justify-between gap-3 shadow-sm">
-            <div className="flex items-center gap-2.5">
-              <span className="px-2.5 py-1 rounded-lg bg-teal-500 text-slate-950 font-black text-[11px] uppercase tracking-wider">
-                Jornada Integrada
-              </span>
-              <div>
-                <span className="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-slate-100">
-                  Etapa {integratedInfo.currentStepNumber} de {integratedInfo.totalSteps}: CABIN Interesses Básicos
-                </span>
-                <span className="text-xs text-slate-500 dark:text-slate-400 block sm:inline sm:ml-2">
-                  (Atividades e Tarefas Reais)
-                </span>
-              </div>
-            </div>
-            {integratedInfo.nextModuleName && (
-              <span className="text-xs font-semibold text-teal-600 dark:text-teal-400">
-                Próxima Etapa: {integratedInfo.nextModuleName} →
-              </span>
-            )}
-          </div>
-        )}
+      <div className="min-h-dvh flex flex-col bg-slate-50 dark:bg-slate-950 transition-colors">
+        <AssessmentHeader
+          testTitle={cabinConfig.title}
+          subtitle={cabinConfig.subtitle}
+          currentStep={answeredCount}
+          totalSteps={CABIN_ITEMS.length}
+          maxSeconds={cabinConfig.maxSeconds}
+          secondsLeft={secondsLeft}
+          timerActive={timerActive}
+          onExit={() => setStatusModal('confirm_exit')}
+          accentColor={cabinConfig.accentColor}
+        />
 
-        {/* Barra superior de status & navegação */}
-        <div className="sticky top-20 z-20 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-md mb-8">
-          <div className="flex flex-wrap items-center justify-between gap-3 mb-2.5">
-            <div className="flex items-center gap-2">
-              <span className="px-2.5 py-1 rounded-lg bg-teal-500/10 text-teal-600 dark:text-teal-400 font-bold text-xs">
-                Etapa {currentPage} de {TOTAL_PAGES}
-              </span>
-              <span className="text-xs text-slate-500 dark:text-slate-400">
-                Itens {pageStartNum} a {pageEndNum} de {CABIN_ITEMS.length}
-              </span>
-            </div>
+        <AssessmentStatusModal
+          status={statusModal}
+          testTitle={cabinConfig.title}
+          elapsedSeconds={lastElapsed}
+          minRequiredSeconds={cabinConfig.minElapsedSeconds}
+          hasSavedBlocks={false}
+          onRestart={handleRestartQuiz}
+          onExit={handleExitQuiz}
+          onResume={() => setStatusModal(null)}
+        />
 
-            <div className="flex items-center gap-3">
-              <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                {answeredCount} de {CABIN_ITEMS.length} respondidas ({completionPercentage}%)
-              </span>
+        <QuestionnaireShell
+          title={cabinConfig.title}
+          subtitle={`QUESTÃO ${currentItemIdx + 1} DE ${CABIN_ITEMS.length} · INTERESSES BÁSICOS`}
+          currentIndex={currentItemIdx + 1}
+          totalItems={CABIN_ITEMS.length}
+          questionStatuses={cabinQuestionStatuses}
+          onJumpToQuestion={jumpToCabinQuestion}
+          categoryTag={
+            integratedInfo
+              ? `Jornada P³ · Etapa ${integratedInfo.currentStepNumber}/${integratedInfo.totalSteps}${scaleMeta ? ` · ${scaleMeta.namePt}` : ''}`
+              : scaleMeta
+              ? `${scaleMeta.namePt} (Escala 1 a 5)`
+              : 'Interesses Básicos (Escala 1 a 5)'
+          }
+          participantName={participantName}
+          accentColor={cabinConfig.accentColor}
+          footerNav={
+            <div className="flex flex-wrap items-center justify-between gap-4">
               <button
-                onClick={handleFinishToReview}
-                className="text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:underline"
+                type="button"
+                onClick={() => {
+                  if (currentItemIdx > 0) {
+                    jumpToCabinQuestion(currentItemIdx - 1);
+                  } else {
+                    setIntroAccepted(false);
+                  }
+                }}
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-xs sm:text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
               >
-                Revisar Respostas
+                <ArrowLeft className="w-4 h-4" />
+                <span>{currentItemIdx === 0 ? 'Instruções' : 'Anterior'}</span>
               </button>
-            </div>
-          </div>
 
-          {/* Progress bar */}
-          <div className="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-            <div
-              className="h-full bg-gradient-to-r from-teal-500 to-indigo-500 rounded-full transition-all duration-300"
-              style={{ width: `${completionPercentage}%` }}
-            />
-          </div>
-        </div>
-
-        {/* Lista de itens da página atual */}
-        <div className="space-y-4 mb-8">
-          {currentItems.map((item) => {
-            const currentVal = answers[item.id];
-            return (
-              <div
-                key={item.id}
-                className={`p-4 sm:p-5 rounded-2xl border transition-all ${
-                  typeof currentVal === 'number'
-                    ? 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800'
-                    : 'bg-white dark:bg-slate-900 border-amber-300/60 dark:border-amber-500/40 shadow-sm'
-                }`}
-              >
-                <div className="flex items-start justify-between gap-4 mb-3">
-                  <div className="flex items-baseline gap-2.5">
-                    <span className="font-mono text-xs font-bold text-slate-400 dark:text-slate-500 shrink-0">
-                      #{item.id}
-                    </span>
-                    <h3 className="text-sm sm:text-base font-medium text-slate-900 dark:text-slate-100 leading-snug">
-                      {item.textPt}
-                    </h3>
-                  </div>
-
-                  {typeof currentVal === 'number' && (
-                    <span className="shrink-0 text-teal-500 text-xs font-semibold flex items-center gap-1">
-                      <CheckCircle2 className="w-3.5 h-3.5" />
-                      <span className="hidden sm:inline">Respondido</span>
-                    </span>
-                  )}
-                </div>
-
-                {/* Opções Likert 1 a 5 */}
-                <div className="grid grid-cols-5 gap-1.5 sm:gap-2 pt-1">
-                  {CABIN_LIKERT_OPTIONS.map((opt) => {
-                    const isSelected = currentVal === opt.value;
-                    return (
-                      <button
-                        key={opt.value}
-                        type="button"
-                        onClick={() => handleSelectAnswer(item.id, opt.value)}
-                        className={`group flex flex-col items-center justify-center py-2.5 px-1 sm:px-2 rounded-xl text-center transition-all ${
-                          isSelected
-                            ? 'bg-teal-500 text-slate-950 font-black shadow-md shadow-teal-500/25 scale-[1.02]'
-                            : 'bg-slate-50 dark:bg-slate-800/80 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-200/60 dark:border-slate-700/50'
-                        }`}
-                      >
-                        <span className="text-base sm:text-lg font-black leading-none mb-1">{opt.value}</span>
-                        <span className="text-[10px] sm:text-xs leading-tight line-clamp-1 font-medium opacity-90">
-                          {opt.shortLabel}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
+              <div className="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">
+                {typeof currentVal === 'number' ? (
+                  <span className="text-teal-600 dark:text-teal-400 font-semibold">
+                    Resposta registrada. Você pode alterar ou avançar.
+                  </span>
+                ) : (
+                  <span>Selecione de 1 a 5 ou avance para pular esta questão</span>
+                )}
               </div>
-            );
-          })}
-        </div>
 
-        {/* Barra de navegação inferior */}
-        <div className="flex items-center justify-between gap-4 p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
-          <button
-            onClick={() => {
-              if (currentPage > 1) {
-                setCurrentPage((p) => p - 1);
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              } else {
-                setStep('instructions');
-              }
-            }}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-sm font-semibold hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            <span>{currentPage === 1 ? 'Instruções' : 'Etapa Anterior'}</span>
-          </button>
-
-          <div className="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">
-            {isCurrentPageComplete ? (
-              <span className="text-teal-600 dark:text-teal-400 font-medium">Todos os itens desta etapa foram respondidos!</span>
-            ) : (
-              <span>Responda a todas as perguntas para avançar com precisão</span>
-            )}
-          </div>
-
-          {currentPage < TOTAL_PAGES ? (
-            <button
-              onClick={() => {
-                setCurrentPage((p) => p + 1);
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 text-sm font-bold shadow-md transition-all hover:scale-[1.02]"
-            >
-              <span>Próxima Etapa</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
-          ) : (
-            <button
-              onClick={handleFinishToReview}
-              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-gradient-to-r from-teal-500 to-indigo-600 hover:from-teal-400 hover:to-indigo-500 text-white font-bold text-sm shadow-md transition-all hover:scale-[1.02]"
-            >
-              <span>Revisar e Finalizar</span>
-              <CheckCircle2 className="w-4 h-4" />
-            </button>
-          )}
-        </div>
-      </div>
-    );
-  }
-
-  // -------------------------------------------------------------
-  // VIEW: REVIEW ANSWERS
-  // -------------------------------------------------------------
-  if (step === 'review') {
-    const unAnsweredCount = CABIN_ITEMS.length - answeredCount;
-
-    return (
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8">
-        <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm mb-6">
-          <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
-            <div>
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 mb-2">
-                <CheckCircle2 className="w-3.5 h-3.5" />
-                <span>Auditoria e Revisão Geral</span>
-              </div>
-              <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-slate-100">
-                Revisão das 164 Questões
-              </h1>
-            </div>
-
-            <div className="flex items-center gap-2">
-              <button
-                onClick={() => setStep('test')}
-                className="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-800"
-              >
-                Voltar ao Questionário
-              </button>
-              <button
-                onClick={handleProcessResults}
-                disabled={answeredCount === 0}
-                className="px-5 py-2 rounded-xl bg-teal-500 hover:bg-teal-400 disabled:opacity-50 text-slate-950 font-bold text-xs shadow-md"
-              >
-                Gerar Relatório Oficial
-              </button>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 mb-6">
-            <div>
-              <div className="text-xs text-slate-500 dark:text-slate-400">Total de Questões</div>
-              <div className="text-xl font-black text-slate-900 dark:text-slate-100">{CABIN_ITEMS.length}</div>
-            </div>
-            <div>
-              <div className="text-xs text-slate-500 dark:text-slate-400">Respondidas</div>
-              <div className="text-xl font-black text-teal-600 dark:text-teal-400">{answeredCount}</div>
-            </div>
-            <div>
-              <div className="text-xs text-slate-500 dark:text-slate-400">Pendentes</div>
-              <div className={`text-xl font-black ${unAnsweredCount > 0 ? 'text-amber-500' : 'text-slate-400'}`}>
-                {unAnsweredCount}
-              </div>
-            </div>
-            <div>
-              <div className="text-xs text-slate-500 dark:text-slate-400">Completude</div>
-              <div className="text-xl font-black text-indigo-600 dark:text-indigo-400">{completionPercentage}%</div>
-            </div>
-          </div>
-
-          {unAnsweredCount > 0 && (
-            <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-900 dark:text-amber-200 text-xs sm:text-sm flex items-start gap-3 mb-6">
-              <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
-              <div>
-                <p className="font-bold">Atenção: existem {unAnsweredCount} questões sem resposta.</p>
-                <p className="text-xs opacity-90 mt-0.5">
-                  Para máxima fidedignidade psicométrica, recomendamos responder a todos os 164 itens antes de gerar o relatório.
-                </p>
-              </div>
-            </div>
-          )}
-
-          {/* Tabela de itens para conferência rápida */}
-          <div className="divide-y divide-slate-100 dark:divide-slate-800 max-h-[500px] overflow-y-auto rounded-xl border border-slate-200 dark:border-slate-800">
-            {CABIN_ITEMS.map((item) => {
-              const currentVal = answers[item.id];
-              return (
-                <div
-                  key={item.id}
-                  className="p-3.5 sm:p-4 flex items-center justify-between gap-4 hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors"
+              {currentItemIdx < CABIN_ITEMS.length - 1 ? (
+                <button
+                  type="button"
+                  onClick={() => jumpToCabinQuestion(currentItemIdx + 1)}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs sm:text-sm font-bold shadow-md transition-all cursor-pointer"
                 >
-                  <div className="flex items-baseline gap-2.5 min-w-0">
-                    <span className="font-mono text-xs font-bold text-slate-400 shrink-0">#{item.id}</span>
-                    <span className="text-xs sm:text-sm text-slate-800 dark:text-slate-200 truncate">{item.textPt}</span>
-                  </div>
+                  <span>{typeof currentVal === 'number' ? 'Próxima' : 'Pular / Próxima'}</span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={handleProcessResults}
+                  className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs sm:text-sm shadow-md transition-all cursor-pointer"
+                >
+                  <span>Concluir e Gerar Relatório Executivo</span>
+                  <CheckCircle2 className="w-4 h-4" />
+                </button>
+              )}
+            </div>
+          }
+        >
+          <div className="space-y-3.5 sm:space-y-5">
+            {validationNotice && (
+              <div className="p-2.5 sm:p-3 rounded-xl border border-amber-300 dark:border-amber-500/40 bg-amber-50 dark:bg-amber-950/30 text-amber-800 dark:text-amber-200 text-xs sm:text-sm font-medium flex items-center gap-2">
+                <AlertTriangle className="w-4 h-4 shrink-0 text-amber-600 dark:text-amber-400" />
+                <span>{validationNotice}</span>
+              </div>
+            )}
 
-                  <div className="flex items-center gap-1.5 shrink-0">
-                    {[1, 2, 3, 4, 5].map((val) => (
-                      <button
-                        key={val}
-                        type="button"
-                        onClick={() => handleSelectAnswer(item.id, val)}
-                        className={`w-7 h-7 rounded-lg text-xs font-black transition-all ${
-                          currentVal === val
-                            ? 'bg-teal-500 text-slate-950 scale-105 shadow-sm'
-                            : 'bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
-                        }`}
-                      >
-                        {val}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+            <div className="space-y-1.5">
+              <p className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                O quanto você gostaria de realizar esta atividade?
+              </p>
+              <h2 className="text-lg sm:text-2xl lg:text-3xl font-extrabold text-slate-900 dark:text-white leading-snug">
+                {currentItem.textPt}
+              </h2>
+            </div>
 
-          <div className="flex items-center justify-end gap-3 pt-6">
-            <button
-              onClick={handleProcessResults}
-              className="px-6 py-3 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold text-sm shadow-lg shadow-teal-500/20 transition-all hover:scale-[1.02]"
-            >
-              Confirmar e Gerar Relatório Executivo
-            </button>
+            <div className="grid grid-cols-1 sm:grid-cols-5 gap-2 sm:gap-3 pt-1">
+              {CABIN_LIKERT_OPTIONS.map((opt) => {
+                const isSelected = currentVal === opt.value;
+                return (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    onClick={() => handleSelectAnswer(currentItem.id, opt.value)}
+                    className={`group flex sm:flex-col items-center sm:justify-center justify-between gap-1.5 py-2.5 px-3.5 sm:py-4 sm:px-3 rounded-xl sm:rounded-2xl border-2 text-left sm:text-center transition-all cursor-pointer ${
+                      isSelected
+                        ? 'bg-teal-600 border-teal-600 text-white shadow-lg shadow-teal-500/25 scale-[1.02]'
+                        : 'bg-slate-50/90 dark:bg-slate-800/60 hover:bg-teal-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-teal-400 dark:hover:border-teal-500/60'
+                    }`}
+                  >
+                    <span className="text-lg sm:text-2xl font-black leading-none">{opt.value}</span>
+                    <span className="text-xs sm:text-sm font-semibold leading-tight opacity-95">
+                      {opt.shortLabel}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
-        </div>
+        </QuestionnaireShell>
       </div>
     );
   }

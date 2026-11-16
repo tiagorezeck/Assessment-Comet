@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { AuthUser, CompletedTestRecord } from '../../types/auth';
 import { getStoredTests } from '../auth/authStore';
+import { scrollPageToTop } from '../../utils/scrollTop';
 import { FONT, SANS } from '../../data/discData';
 import {
   Users,
@@ -137,6 +138,57 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
   const [showKTSRunner, setShowKTSRunner] = useState(false);
   const [viewingReacaoRecord, setViewingReacaoRecord] = useState<CompletedTestRecord | null>(null);
   const [showReacaoRunner, setShowReacaoRunner] = useState(false);
+
+  const hasOpenOverlay = Boolean(
+    activeInstrumentId ||
+      showMyResultsModal ||
+      showIntegratedModal ||
+      showProfileModal ||
+      showAchievementsModal ||
+      activeInfoModal ||
+      selectedPhaseForModal ||
+      viewingTemperamentoRecord ||
+      viewingScarfRecord ||
+      showScarfRunner ||
+      viewingTKIRecord ||
+      showTKIRunner ||
+      viewingSEIRecord ||
+      showSEIRunner ||
+      viewingBigFiveRecord ||
+      showBigFiveRunner ||
+      viewingYSQRecord ||
+      showYSQRunner ||
+      viewingApegoRecord ||
+      showApegoRunner ||
+      viewingTriadeRecord ||
+      showTriadeRunner ||
+      viewingMentalidadeRecord ||
+      showMentalidadeRunner ||
+      viewingMindsetTopRecord ||
+      showMindsetTopRunner ||
+      viewingSabotadoresRecord ||
+      showSabotadoresRunner ||
+      viewingAncorasRecord ||
+      showAncorasRunner ||
+      viewingIERecord ||
+      showIERunner ||
+      viewingDERSRecord ||
+      showDERSRunner ||
+      viewingPEAPRecord ||
+      showPEAPRunner ||
+      viewingPERMARecord ||
+      showPERMARunner ||
+      viewingTCIRecord ||
+      showTCIRunner ||
+      viewingKTSRecord ||
+      showKTSRunner ||
+      viewingReacaoRecord ||
+      showReacaoRunner
+  );
+
+  useEffect(() => {
+    scrollPageToTop();
+  }, [hasOpenOverlay]);
 
   if (!currentUser) return null;
 

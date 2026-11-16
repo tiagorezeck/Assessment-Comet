@@ -128,11 +128,9 @@ export default function QuizRunner<T extends VarkModality | KolbDimension>({
   };
 
   const handleReset = () => {
-    if (window.confirm(locale === 'pt' ? 'Deseja reiniciar este teste do começo?' : 'Restart this quiz from the beginning?')) {
-      clearQuizProgress(modelKey);
-      setAnswers(new Array(questions.length).fill(null));
-      setCurrentIndex(0);
-    }
+    clearQuizProgress(modelKey);
+    setAnswers(new Array(questions.length).fill(null));
+    setCurrentIndex(0);
   };
 
   return (

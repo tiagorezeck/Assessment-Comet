@@ -1,8 +1,9 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useMemo, useRef, useState, useEffect } from 'react';
 import { AuthUser, CompletedTestRecord } from '../../types/auth';
 import { DiscStyle } from '../../types/disc';
 import { saveCompletedTest } from '../auth/authStore';
 import { SITUATIONS } from './data/situations';
+import { REFLECTION_QUESTIONS } from './data/reflectionQuestions';
 import { calculateAssessmentReport } from './engine/scoringEngine';
 import {
   AlternativeId,
@@ -15,6 +16,24 @@ import { ReacaoHeader } from './components/ReacaoHeader';
 import { SituationStep } from './components/SituationStep';
 import { ReflectionStep } from './components/ReflectionStep';
 import { ReportView } from './components/ReportView';
+import {
+  AssessmentHeader,
+  AssessmentIntroCard,
+  AssessmentStatusModal,
+  AssessmentBlockStatus,
+  QuestionnaireShell,
+  getAssessmentConfig,
+  useAssessmentTimer,
+  loadCompletedBlocks,
+  saveCompletedBlock,
+  clearCompletedBlocks,
+  buildQuestionStatuses,
+  markVisitedRange,
+} from '../../components/assessment';
+
+interface ReacaoSavedBlocks extends Record<string, unknown> {
+  block1?: SituationResponse[];
+}
 
 export interface ReacaoModuleProps {
   currentUser?: AuthUser;
@@ -33,11 +52,41 @@ export const ReacaoModule: React.FC<ReacaoModuleProps> = ({
   onCompleted,
   onRecordSaved,
 }) => {
-  const [currentView, setCurrentView] = useState<'test' | 'reflection' | 'report'>(
-    initialViewMode === 'report' && initialResult ? 'report' : 'test'
+  const reacaoConfig = getAssessmentConfig('reacao');
+  const isReportInitial = initialViewMode === 'report' && Boolean(initialResult);
+  const savedBlocks = !isReportInitial
+    ? loadCompletedBlocks<ReacaoSavedBlocks>(currentUser?.id, 'reacao')
+    : {};
+  const hasSavedBlock1 = Boolean(
+    savedBlocks.block1 && savedBlocks.block1.length >= SITUATIONS.length
   );
+
+  const [currentView, setCurrentView] = useState<'test' | 'reflection' | 'report'>(
+    isReportInitial ? 'report' : hasSavedBlock1 ? 'reflection' : 'test'
+  );
+  const [introAccepted, setIntroAccepted] = useState<boolean>(isReportInitial);
+  const [block1Saved, setBlock1Saved] = useState<boolean>(hasSavedBlock1);
+  const [statusModal, setStatusModal] = useState<AssessmentBlockStatus>(null);
+  const [lastElapsed, setLastElapsed] = useState<number>(0);
+  const [lastMinReq, setLastMinReq] = useState<number>(reacaoConfig.minElapsedSeconds);
+
   const [currentSituationIndex, setCurrentSituationIndex] = useState<number>(0);
-  const [responses, setResponses] = useState<SituationResponse[]>(initialResult?.responses || []);
+  const [visitedSitIndices, setVisitedSitIndices] = useState<Set<number>>(() => new Set([0]));
+  const [sitValidationError, setSitValidationError] = useState<string | null>(null);
+
+  const [currentRefIndex, setCurrentRefIndex] = useState<number>(0);
+  const [visitedRefIndices, setVisitedRefIndices] = useState<Set<number>>(() => new Set([0]));
+  const [refAnswersMap, setRefAnswersMap] = useState<Record<string, { option?: string; notes?: string }>>(() => {
+    const map: Record<string, { option?: string; notes?: string }> = {};
+    (initialResult?.reflectionAnswers || []).forEach((ans) => {
+      map[ans.questionId] = { option: ans.selectedOption, notes: ans.notes };
+    });
+    return map;
+  });
+
+  const [responses, setResponses] = useState<SituationResponse[]>(
+    initialResult?.responses || (hasSavedBlock1 ? savedBlocks.block1! : [])
+  );
   const [reflectionAnswers, setReflectionAnswers] = useState<ReflectionAnswer[]>(
     initialResult?.reflectionAnswers || []
   );
@@ -45,6 +94,41 @@ export const ReacaoModule: React.FC<ReacaoModuleProps> = ({
   const [showRetakeConfirm, setShowRetakeConfirm] = useState<boolean>(false);
 
   const recordIdRef = useRef<string | null>(null);
+
+  // Proportional timer if Bloco 1 already finished and resuming Bloco 2
+  const sessionMaxSeconds = block1Saved
+    ? Math.max(180, Math.round(reacaoConfig.maxSeconds * (6 / 37)))
+    : reacaoConfig.maxSeconds;
+  const block1MinSeconds = Math.round(reacaoConfig.minElapsedSeconds * (31 / 37));
+
+  const timerActive =
+    (currentView === 'test' || currentView === 'reflection') && introAccepted && !statusModal;
+
+  const {
+    secondsLeft,
+    validateCompletionTime,
+    resetTimer,
+  } = useAssessmentTimer({
+    maxSeconds: sessionMaxSeconds,
+    minElapsedSeconds: block1MinSeconds,
+    active: timerActive,
+    onExpire: () => {
+      const latest = loadCompletedBlocks<ReacaoSavedBlocks>(currentUser?.id, 'reacao');
+      if (latest.block1 && latest.block1.length >= SITUATIONS.length) {
+        setReflectionAnswers([]);
+        setRefAnswersMap({});
+        setCurrentRefIndex(0);
+        setVisitedRefIndices(new Set([0]));
+        setCurrentView('reflection');
+      } else {
+        setResponses([]);
+        setCurrentSituationIndex(0);
+        setVisitedSitIndices(new Set([0]));
+        setCurrentView('test');
+      }
+      setStatusModal('expired');
+    },
+  });
 
   // Sync theme with COMET (.dark class + themechange event)
   const [, setThemeTick] = useState(0);
@@ -61,6 +145,7 @@ export const ReacaoModule: React.FC<ReacaoModuleProps> = ({
       setReflectionAnswers(initialResult.reflectionAnswers || []);
       if (initialViewMode === 'report') {
         setCurrentView('report');
+        setIntroAccepted(true);
       }
     }
   }, [initialResult, initialViewMode]);
@@ -119,6 +204,7 @@ export const ReacaoModule: React.FC<ReacaoModuleProps> = ({
   const handleSelectAlternative = (altId: AlternativeId) => {
     const currentSit = SITUATIONS[currentSituationIndex];
     if (!currentSit) return;
+    setSitValidationError(null);
     setResponses((prev) => {
       const existing = prev.find((r) => r.situationId === currentSit.id);
       if (existing) {
@@ -159,39 +245,86 @@ export const ReacaoModule: React.FC<ReacaoModuleProps> = ({
     );
   };
 
+  const handleJumpSituation = (targetIdx: number) => {
+    if (targetIdx < 0 || targetIdx >= SITUATIONS.length) return;
+    setSitValidationError(null);
+    setVisitedSitIndices((prev) => markVisitedRange(prev, currentSituationIndex, targetIdx));
+    setCurrentSituationIndex(targetIdx);
+  };
+
   const handleNextSituation = () => {
+    setSitValidationError(null);
     if (currentSituationIndex < SITUATIONS.length - 1) {
-      setCurrentSituationIndex((prev) => prev + 1);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      handleJumpSituation(currentSituationIndex + 1);
     } else {
+      const missingIdx = SITUATIONS.findIndex(
+        (sit) => !responses.some((r) => r.situationId === sit.id && Boolean(r.selectedAlternativeId))
+      );
+      if (missingIdx >= 0) {
+        setSitValidationError(
+          `Há situações puladas antes de concluir o Bloco 1. Direcionando para a situação ${missingIdx + 1}.`
+        );
+        handleJumpSituation(missingIdx);
+        return;
+      }
+
+      if (!block1Saved) {
+        const validation = validateCompletionTime(block1MinSeconds);
+        if (!validation.valid) {
+          setLastElapsed(validation.elapsedSeconds);
+          setLastMinReq(validation.minRequiredSeconds);
+          setStatusModal('too_fast');
+          return;
+        }
+        saveCompletedBlock<ReacaoSavedBlocks, 'block1'>(
+          currentUser?.id,
+          'reacao',
+          'block1',
+          responses
+        );
+        setBlock1Saved(true);
+      }
+      setCurrentRefIndex(0);
+      setVisitedRefIndices(new Set([0]));
       setCurrentView('reflection');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };
 
   const handlePreviousSituation = () => {
     if (currentSituationIndex > 0) {
-      setCurrentSituationIndex((prev) => prev - 1);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      handleJumpSituation(currentSituationIndex - 1);
     }
   };
 
-  const handleCompleteReflection = (compiledReflection: ReflectionAnswer[]) => {
-    setReflectionAnswers(compiledReflection);
-    const report = calculateAssessmentReport(responses, compiledReflection, participantName);
+  const handleJumpReflection = (targetIdx: number) => {
+    if (targetIdx < 0 || targetIdx >= REFLECTION_QUESTIONS.length) return;
+    setVisitedRefIndices((prev) => markVisitedRange(prev, currentRefIndex, targetIdx));
+    setCurrentRefIndex(targetIdx);
+  };
+
+  const handleCompleteReflection = () => {
+    const compiled: ReflectionAnswer[] = REFLECTION_QUESTIONS.map((q) => ({
+      questionId: q.id,
+      questionText: q.prompt,
+      category: q.category,
+      selectedOption: refAnswersMap[q.id]?.option,
+      notes: refAnswersMap[q.id]?.notes,
+    }));
+    clearCompletedBlocks(currentUser?.id, 'reacao');
+    setReflectionAnswers(compiled);
+    const report = calculateAssessmentReport(responses, compiled, participantName);
     setCurrentReport(report);
     persistToComet(report);
     setCurrentView('report');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleSkipReflection = () => {
+    clearCompletedBlocks(currentUser?.id, 'reacao');
     setReflectionAnswers([]);
     const report = calculateAssessmentReport(responses, [], participantName);
     setCurrentReport(report);
     persistToComet(report);
     setCurrentView('report');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleUpdateActionPlanNotes = (planId: string, notes: string) => {
@@ -205,54 +338,204 @@ export const ReacaoModule: React.FC<ReacaoModuleProps> = ({
   };
 
   const handleConfirmRetake = () => {
+    clearCompletedBlocks(currentUser?.id, 'reacao');
+    setBlock1Saved(false);
     setShowRetakeConfirm(false);
     recordIdRef.current = null;
     setResponses([]);
     setReflectionAnswers([]);
+    setRefAnswersMap({});
     setCurrentSituationIndex(0);
+    setVisitedSitIndices(new Set([0]));
+    setCurrentRefIndex(0);
+    setVisitedRefIndices(new Set([0]));
     setCurrentReport(null);
+    setIntroAccepted(false);
+    setStatusModal(null);
     setCurrentView('test');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleRestartAfterBlockModal = () => {
+    const latest = loadCompletedBlocks<ReacaoSavedBlocks>(currentUser?.id, 'reacao');
+    if (latest.block1 && latest.block1.length >= SITUATIONS.length) {
+      setReflectionAnswers([]);
+      setRefAnswersMap({});
+      setCurrentRefIndex(0);
+      setVisitedRefIndices(new Set([0]));
+      setCurrentView('reflection');
+      resetTimer(Math.max(180, Math.round(reacaoConfig.maxSeconds * (6 / 37))));
+    } else {
+      setResponses([]);
+      setCurrentSituationIndex(0);
+      setVisitedSitIndices(new Set([0]));
+      setCurrentView('test');
+      resetTimer(reacaoConfig.maxSeconds);
+    }
+    setStatusModal(null);
+  };
+
+  const handleExitTest = () => {
+    setStatusModal(null);
+    if (onClose) onClose();
   };
 
   const currentSituation = SITUATIONS[currentSituationIndex];
   const currentResponse = responses.find((r) => r.situationId === currentSituation?.id);
-  const progressPercentage =
-    currentView === 'reflection'
-      ? 100
-      : ((currentSituationIndex + 1) / SITUATIONS.length) * 100;
+  const completedItemsCount =
+    currentView === 'reflection' ? SITUATIONS.length : responses.length;
+
+  const situationStatuses = useMemo(
+    () =>
+      buildQuestionStatuses(
+        SITUATIONS.length,
+        currentSituationIndex,
+        visitedSitIndices,
+        (idx) => {
+          const sit = SITUATIONS[idx];
+          return Boolean(
+            sit && responses.some((r) => r.situationId === sit.id && Boolean(r.selectedAlternativeId))
+          );
+        },
+        0
+      ),
+    [currentSituationIndex, visitedSitIndices, responses]
+  );
+
+  const reflectionStatuses = useMemo(
+    () =>
+      buildQuestionStatuses(
+        REFLECTION_QUESTIONS.length,
+        currentRefIndex,
+        visitedRefIndices,
+        (idx) => {
+          const q = REFLECTION_QUESTIONS[idx];
+          return Boolean(q && (refAnswersMap[q.id]?.option || refAnswersMap[q.id]?.notes?.trim()));
+        },
+        0
+      ),
+    [currentRefIndex, visitedRefIndices, refAnswersMap]
+  );
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col font-sans transition-colors">
-      <ReacaoHeader
-        onBackToComet={onClose}
-        showProgress={currentView === 'test' || currentView === 'reflection'}
-        progressPercentage={progressPercentage}
+    <div className="min-h-dvh bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col font-sans transition-colors">
+      {currentView === 'report' ? (
+        <ReacaoHeader
+          onBackToComet={onClose}
+          showProgress={false}
+          progressPercentage={100}
+        />
+      ) : (
+        <AssessmentHeader
+          testTitle={reacaoConfig.title}
+          subtitle={reacaoConfig.subtitle}
+          currentStep={introAccepted ? completedItemsCount : 0}
+          totalSteps={reacaoConfig.totalQuestions}
+          maxSeconds={sessionMaxSeconds}
+          secondsLeft={secondsLeft}
+          timerActive={timerActive}
+          onExit={() => (introAccepted ? setStatusModal('confirm_exit') : handleExitTest())}
+          accentColor={reacaoConfig.accentColor}
+        />
+      )}
+
+      <AssessmentStatusModal
+        status={statusModal}
+        testTitle={reacaoConfig.title}
+        elapsedSeconds={lastElapsed}
+        minRequiredSeconds={lastMinReq}
+        hasSavedBlocks={block1Saved}
+        onRestart={handleRestartAfterBlockModal}
+        onExit={handleExitTest}
+        onResume={() => setStatusModal(null)}
       />
 
-      <main className="flex-1 pb-16 print:pb-0">
-        {currentView === 'test' && currentSituation && (
-          <SituationStep
-            situation={currentSituation}
-            currentIndex={currentSituationIndex}
-            totalSituations={SITUATIONS.length}
-            currentResponse={currentResponse}
-            onSelectAlternative={handleSelectAlternative}
-            onUpdateIntensity={handleUpdateIntensity}
-            onUpdateFrequency={handleUpdateFrequency}
-            onNext={handleNextSituation}
-            onPrevious={handlePreviousSituation}
-            canGoNext={Boolean(currentResponse?.selectedAlternativeId)}
-            canGoPrevious={currentSituationIndex > 0}
+      <main className="flex-1 min-h-0 flex flex-col print:pb-0">
+        {(currentView === 'test' || currentView === 'reflection') && !introAccepted && (
+          <AssessmentIntroCard
+            config={reacaoConfig}
+            participantName={participantName}
+            completedBlockLabels={block1Saved ? ['Bloco 1 (31 Situações)'] : []}
+            onStart={() => setIntroAccepted(true)}
+            onCancel={handleExitTest}
           />
         )}
 
-        {currentView === 'reflection' && (
-          <ReflectionStep
-            onComplete={handleCompleteReflection}
-            onSkip={handleSkipReflection}
-            initialAnswers={reflectionAnswers}
-          />
+        {currentView === 'test' && introAccepted && currentSituation && (
+          <QuestionnaireShell
+            title={reacaoConfig.title}
+            subtitle={`BLOCO 1 DE 2 · ${currentSituation.category.toUpperCase()}`}
+            currentIndex={currentSituationIndex + 1}
+            totalItems={SITUATIONS.length}
+            categoryTag={currentSituation.category}
+            participantName={participantName}
+            accentColor={reacaoConfig.accentColor}
+            questionStatuses={situationStatuses}
+            onJumpToQuestion={handleJumpSituation}
+          >
+            {sitValidationError && (
+              <div className="p-3.5 rounded-xl border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-200 text-xs sm:text-sm font-semibold">
+                {sitValidationError}
+              </div>
+            )}
+            <SituationStep
+              situation={currentSituation}
+              currentIndex={currentSituationIndex}
+              totalSituations={SITUATIONS.length}
+              currentResponse={currentResponse}
+              onSelectAlternative={handleSelectAlternative}
+              onUpdateIntensity={handleUpdateIntensity}
+              onUpdateFrequency={handleUpdateFrequency}
+              onNext={handleNextSituation}
+              onPrevious={handlePreviousSituation}
+              canGoNext={true}
+              hasSelected={Boolean(currentResponse?.selectedAlternativeId)}
+              canGoPrevious={currentSituationIndex > 0}
+            />
+          </QuestionnaireShell>
+        )}
+
+        {currentView === 'reflection' && introAccepted && REFLECTION_QUESTIONS[currentRefIndex] && (
+          <QuestionnaireShell
+            title={reacaoConfig.title}
+            subtitle="BLOCO 2 DE 2 · REFLEXÃO FORMATIVA (1 POR TELA)"
+            currentIndex={currentRefIndex + 1}
+            totalItems={REFLECTION_QUESTIONS.length}
+            categoryTag={`Padrões Aprendidos · ${REFLECTION_QUESTIONS[currentRefIndex].category}`}
+            participantName={participantName}
+            accentColor={reacaoConfig.accentColor}
+            questionStatuses={reflectionStatuses}
+            onJumpToQuestion={handleJumpReflection}
+          >
+            <ReflectionStep
+              question={REFLECTION_QUESTIONS[currentRefIndex]}
+              currentIndex={currentRefIndex}
+              totalQuestions={REFLECTION_QUESTIONS.length}
+              currentAnswer={refAnswersMap[REFLECTION_QUESTIONS[currentRefIndex].id] || {}}
+              onSelectOption={(opt) => {
+                const qId = REFLECTION_QUESTIONS[currentRefIndex].id;
+                setRefAnswersMap((prev) => ({
+                  ...prev,
+                  [qId]: { ...prev[qId], option: opt },
+                }));
+              }}
+              onNotesChange={(notes) => {
+                const qId = REFLECTION_QUESTIONS[currentRefIndex].id;
+                setRefAnswersMap((prev) => ({
+                  ...prev,
+                  [qId]: { ...prev[qId], notes },
+                }));
+              }}
+              onPrevious={() => handleJumpReflection(currentRefIndex - 1)}
+              onNext={() => {
+                if (currentRefIndex < REFLECTION_QUESTIONS.length - 1) {
+                  handleJumpReflection(currentRefIndex + 1);
+                } else {
+                  handleCompleteReflection();
+                }
+              }}
+              onSkip={handleSkipReflection}
+            />
+          </QuestionnaireShell>
         )}
 
         {currentView === 'report' && currentReport && (
@@ -270,7 +553,10 @@ export const ReacaoModule: React.FC<ReacaoModuleProps> = ({
             </p>
             <button
               type="button"
-              onClick={() => setCurrentView('test')}
+              onClick={() => {
+                setIntroAccepted(false);
+                setCurrentView('test');
+              }}
               className="px-6 py-2.5 bg-teal-600 hover:bg-teal-700 text-white font-bold rounded-xl text-xs cursor-pointer"
             >
               Iniciar Avaliação

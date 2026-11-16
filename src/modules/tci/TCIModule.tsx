@@ -1,11 +1,18 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { AuthUser, CompletedTestRecord } from '../../types/auth';
 import { DiscStyle } from '../../types/disc';
 import { saveCompletedTest } from '../auth/authStore';
 import { TciResult } from './types/tci';
-import { TCIHeader } from './components/TCIHeader';
 import { Questionnaire } from './components/Questionnaire';
 import { ProfileResults } from './components/ProfileResults';
+import {
+  AssessmentHeader,
+  AssessmentIntroCard,
+  AssessmentStatusModal,
+  AssessmentBlockStatus,
+  getAssessmentConfig,
+  useAssessmentTimer,
+} from '../../components/assessment';
 
 export interface TCIModuleProps {
   currentUser?: AuthUser;
@@ -24,15 +31,25 @@ export const TCIModule: React.FC<TCIModuleProps> = ({
   onCompleted,
   onRecordSaved,
 }) => {
+  const config = getAssessmentConfig('tci');
+  const isViewingReport = initialViewMode === 'report' && Boolean(initialResult);
+
+  const [introAccepted, setIntroAccepted] = useState<boolean>(isViewingReport);
   const [viewMode, setViewMode] = useState<'quiz' | 'report'>(
-    initialViewMode === 'report' && initialResult ? 'report' : 'quiz'
+    isViewingReport ? 'report' : 'quiz'
   );
+  const [answers, setAnswers] = useState<Record<number, number>>(initialResult?.answers || {});
+  const [resetKey, setResetKey] = useState(0);
   const [currentResult, setCurrentResult] = useState<TciResult | null>(initialResult);
   const [showResetConfirm, setShowResetConfirm] = useState(false);
+  const [statusModal, setStatusModal] = useState<AssessmentBlockStatus>(null);
+  const [timeCheckInfo, setTimeCheckInfo] = useState<{ elapsed: number; min: number }>({
+    elapsed: 0,
+    min: config.minElapsedSeconds,
+  });
 
   const recordIdRef = useRef<string | null>(null);
 
-  // Sync theme with COMET (.dark class + themechange event)
   const [, setThemeTick] = useState(0);
   useEffect(() => {
     const handleThemeChange = () => setThemeTick((t) => t + 1);
@@ -43,11 +60,28 @@ export const TCIModule: React.FC<TCIModuleProps> = ({
   useEffect(() => {
     if (initialResult) {
       setCurrentResult(initialResult);
+      setAnswers(initialResult.answers || {});
       if (initialViewMode === 'report') {
         setViewMode('report');
+        setIntroAccepted(true);
       }
     }
   }, [initialResult, initialViewMode]);
+
+  const handleTimerExpire = useCallback(() => {
+    setAnswers({});
+    setResetKey((k) => k + 1);
+    setStatusModal('expired');
+  }, []);
+
+  const isTimerActive = introAccepted && viewMode === 'quiz' && !statusModal;
+
+  const { secondsLeft, validateCompletionTime, resetTimer } = useAssessmentTimer({
+    maxSeconds: config.maxSeconds,
+    minElapsedSeconds: config.minElapsedSeconds,
+    active: isTimerActive,
+    onExpire: handleTimerExpire,
+  });
 
   const resolvePrimaryStyle = (archetype: string): DiscStyle => {
     if (archetype.includes('Visionário')) return 'D';
@@ -92,6 +126,13 @@ export const TCIModule: React.FC<TCIModuleProps> = ({
   };
 
   const handleCompleteQuiz = (res: TciResult) => {
+    const check = validateCompletionTime();
+    if (!check.valid) {
+      setTimeCheckInfo({ elapsed: check.elapsedSeconds, min: check.minRequiredSeconds });
+      setStatusModal('too_fast');
+      return;
+    }
+
     const enriched: TciResult = {
       ...res,
       name: currentUser?.name || res.name || 'Participante',
@@ -104,48 +145,105 @@ export const TCIModule: React.FC<TCIModuleProps> = ({
 
   const handleConfirmRetake = () => {
     setShowResetConfirm(false);
+    setStatusModal(null);
     recordIdRef.current = null;
+    setAnswers({});
+    setResetKey((k) => k + 1);
     setCurrentResult(null);
     setViewMode('quiz');
+    setIntroAccepted(true);
+    resetTimer();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const handleExitRequested = () => {
+    if (!introAccepted || viewMode === 'report') {
+      onClose?.();
+      return;
+    }
+    setStatusModal('confirm_exit');
+  };
+
+  const handleConfirmExit = () => {
+    setAnswers({});
+    setResetKey((k) => k + 1);
+    setStatusModal(null);
+    onClose?.();
+  };
+
+  const answeredCount = Object.keys(answers).length;
+
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col font-sans transition-colors">
-      {/* Clean Header: only Voltar ao COMET + Title */}
-      <TCIHeader onBackToComet={onClose} />
+    <div className="min-h-dvh bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col font-sans transition-colors">
+      <AssessmentHeader
+        testTitle={config.title}
+        subtitle={config.subtitle}
+        currentStep={answeredCount}
+        totalSteps={config.totalQuestions}
+        maxSeconds={config.maxSeconds}
+        secondsLeft={secondsLeft}
+        timerActive={isTimerActive}
+        onExit={handleExitRequested}
+        isReportMode={viewMode === 'report'}
+        accentColor={config.accentColor}
+      />
 
-      <main className="flex-1 pb-16 print:pb-0">
-        {viewMode === 'quiz' && (
-          <Questionnaire
-            participantName={currentUser?.name || 'Participante'}
-            initialAnswers={currentResult?.answers}
-            onComplete={handleCompleteQuiz}
-            onCancel={onClose}
+      <main
+        className={
+          viewMode === 'quiz' ? 'flex-1 min-h-0 flex flex-col print:pb-0' : 'flex-1 pb-16 print:pb-0'
+        }
+      >
+        {viewMode === 'quiz' && !introAccepted ? (
+          <AssessmentIntroCard
+            config={config}
+            participantName={currentUser?.name}
+            onStart={() => {
+              setAnswers({});
+              setResetKey((k) => k + 1);
+              setIntroAccepted(true);
+              resetTimer();
+            }}
+            onCancel={() => onClose?.()}
           />
-        )}
+        ) : (
+          <>
+            {viewMode === 'quiz' && (
+              <Questionnaire
+                participantName={currentUser?.name || 'Participante'}
+                answers={answers}
+                onChangeAnswers={setAnswers}
+                accentColor={config.accentColor}
+                resetKey={resetKey}
+                disabled={Boolean(statusModal)}
+                onComplete={handleCompleteQuiz}
+              />
+            )}
 
-        {viewMode === 'report' && currentResult && (
-          <ProfileResults profile={currentResult} onRetake={() => setShowResetConfirm(true)} />
-        )}
+            {viewMode === 'report' && currentResult && (
+              <ProfileResults profile={currentResult} onRetake={() => setShowResetConfirm(true)} />
+            )}
 
-        {viewMode === 'report' && !currentResult && (
-          <div className="max-w-md mx-auto py-16 text-center space-y-4">
-            <p className="text-slate-500 dark:text-slate-400 text-sm">
-              Nenhum resultado TCI registrado ainda.
-            </p>
-            <button
-              type="button"
-              onClick={() => setViewMode('quiz')}
-              className="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs cursor-pointer"
-            >
-              Iniciar Avaliação TCI
-            </button>
-          </div>
+            {viewMode === 'report' && !currentResult && (
+              <div className="max-w-md mx-auto py-16 text-center space-y-4">
+                <p className="text-slate-500 dark:text-slate-400 text-sm">
+                  Nenhum resultado TCI registrado ainda.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setViewMode('quiz');
+                    setIntroAccepted(false);
+                  }}
+                  className="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs cursor-pointer"
+                >
+                  Iniciar Avaliação TCI
+                </button>
+              </div>
+            )}
+          </>
         )}
       </main>
 
-      {/* In-App Confirmation Modal for Retaking Test */}
       {showResetConfirm && (
         <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 print:hidden">
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 max-w-md w-full rounded-2xl p-6 shadow-2xl">
@@ -175,6 +273,16 @@ export const TCIModule: React.FC<TCIModuleProps> = ({
           </div>
         </div>
       )}
+
+      <AssessmentStatusModal
+        status={statusModal}
+        testTitle={config.title}
+        elapsedSeconds={timeCheckInfo.elapsed}
+        minRequiredSeconds={timeCheckInfo.min}
+        onRestart={handleConfirmRetake}
+        onExit={handleConfirmExit}
+        onResume={() => setStatusModal(null)}
+      />
     </div>
   );
 };

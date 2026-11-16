@@ -1,19 +1,28 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { AuthUser, CompletedTestRecord } from '../../types/auth';
 import { saveCompletedTest } from '../auth/authStore';
-import { Header } from './components/Header';
-import { HeroHome } from './components/HeroHome';
-import { TestScreen } from './components/TestScreen';
 import { ResultsScreen } from './components/ResultsScreen';
+import { TestScreen } from './components/TestScreen';
 import { AboutModal } from './components/AboutModal';
 import { FacetsExplorerModal } from './components/FacetsExplorerModal';
-import { Footer } from './components/Footer';
-import { 
-  RAW_QUESTIONS, 
-  SHORT_QUESTIONS, 
-  calculateTestResults 
+import { RotateCcw } from 'lucide-react';
+import {
+  RAW_QUESTIONS,
+  SHORT_QUESTIONS,
+  calculateTestResults,
 } from './data/bigfiveData';
 import { BigFiveResult } from './types/bigfive';
+import {
+  AssessmentBlockStatus,
+  AssessmentHeader,
+  AssessmentIntroCard,
+  AssessmentStatusModal,
+  QuestionnaireShell,
+  buildQuestionStatuses,
+  markVisitedRange,
+  getAssessmentConfig,
+  useAssessmentTimer,
+} from '../../components/assessment';
 
 const STORAGE_KEY_ANSWERS = 'bigfive_ptbr_answers';
 const STORAGE_KEY_MODE = 'bigfive_ptbr_mode';
@@ -29,107 +38,153 @@ export interface BigFiveModuleProps {
 
 export const BigFiveModule: React.FC<BigFiveModuleProps> = ({
   currentUser,
-  initialViewMode = 'home',
+  initialViewMode = 'test',
   initialResult,
   onClose,
   onCompleted,
 }) => {
-  const [currentView, setCurrentView] = useState<'home' | 'test' | 'results'>(initialViewMode);
-  const [mode, setMode] = useState<'full' | 'short'>('full');
+  const config = getAssessmentConfig('bigfive');
+  const participantName = currentUser?.name || 'Participante';
+  const resolvedStartView = initialResult ? 'results' : initialViewMode === 'home' ? 'test' : initialViewMode;
+
+  const [currentView, setCurrentView] = useState<'test' | 'results'>(
+    resolvedStartView === 'results' ? 'results' : 'test'
+  );
+  const [introAccepted, setIntroAccepted] = useState<boolean>(resolvedStartView === 'results');
+  const [mode] = useState<'full' | 'short'>('full');
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [results, setResults] = useState<BigFiveResult | null>(initialResult || null);
+  const [currentIdx, setCurrentIdx] = useState<number>(0);
+  const [visitedIndices, setVisitedIndices] = useState<Set<number>>(() => new Set([0]));
 
   const [isAboutOpen, setIsAboutOpen] = useState<boolean>(false);
   const [isFacetsOpen, setIsFacetsOpen] = useState<boolean>(false);
+  const [statusModal, setStatusModal] = useState<AssessmentBlockStatus>(null);
+  const [timeFailInfo, setTimeFailInfo] = useState<{ elapsed: number; minRequired: number }>({
+    elapsed: 0,
+    minRequired: config.minElapsedSeconds,
+  });
 
-  // Sync initial view mode and result if provided
   useEffect(() => {
     if (initialResult) {
       setResults(initialResult);
       setCurrentView('results');
-    } else if (initialViewMode) {
-      setCurrentView(initialViewMode);
-    }
-  }, [initialResult, initialViewMode]);
-
-  // Load saved state from localStorage on initial render
-  useEffect(() => {
-    if (initialResult) return;
-    try {
-      const savedMode = localStorage.getItem(STORAGE_KEY_MODE) as 'full' | 'short' | null;
-      if (savedMode === 'full' || savedMode === 'short') {
-        setMode(savedMode);
-      }
-
-      const savedAnswersStr = localStorage.getItem(STORAGE_KEY_ANSWERS);
-      if (savedAnswersStr) {
-        const parsedAnswers = JSON.parse(savedAnswersStr);
-        if (parsedAnswers && typeof parsedAnswers === 'object') {
-          setAnswers(parsedAnswers);
-        }
-      }
-
-      const savedResultsStr = localStorage.getItem(STORAGE_KEY_RESULTS);
-      if (savedResultsStr) {
-        const parsedResults = JSON.parse(savedResultsStr);
-        if (parsedResults && parsedResults.results) {
-          setResults(parsedResults);
-        }
-      }
-    } catch {
-      // localStorage read fallback
+      setIntroAccepted(true);
     }
   }, [initialResult]);
 
   const activeQuestions = mode === 'full' ? RAW_QUESTIONS : SHORT_QUESTIONS;
   const answeredCount = Object.keys(answers).length;
 
-  const handleStartTest = (selectedMode: 'full' | 'short') => {
-    if (selectedMode !== mode) {
-      setMode(selectedMode);
-      try {
-        localStorage.setItem(STORAGE_KEY_MODE, selectedMode);
-      } catch {}
+  const bigFiveStatuses = useMemo(
+    () =>
+      buildQuestionStatuses(
+        activeQuestions.length,
+        currentIdx,
+        visitedIndices,
+        (idx) => answers[activeQuestions[idx].id] !== undefined
+      ),
+    [activeQuestions, currentIdx, visitedIndices, answers]
+  );
+
+  const handleJumpQuestion = useCallback(
+    (nextIdx: number) => {
+      const clamped = Math.max(0, Math.min(activeQuestions.length - 1, nextIdx));
+      setVisitedIndices((prev) => markVisitedRange(prev, currentIdx, clamped));
+      setCurrentIdx(clamped);
+    },
+    [activeQuestions.length, currentIdx]
+  );
+
+  const clearPartialAnswers = useCallback(() => {
+    setAnswers({});
+    setCurrentIdx(0);
+    setVisitedIndices(new Set([0]));
+    try {
+      localStorage.removeItem(STORAGE_KEY_ANSWERS);
+      localStorage.removeItem(STORAGE_KEY_MODE);
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  const handleExpire = useCallback(() => {
+    clearPartialAnswers();
+    setStatusModal('expired');
+  }, [clearPartialAnswers]);
+
+  const { secondsLeft, validateCompletionTime, resetTimer } = useAssessmentTimer({
+    maxSeconds: config.maxSeconds,
+    minElapsedSeconds: config.minElapsedSeconds,
+    active: currentView === 'test' && introAccepted && !statusModal,
+    onExpire: handleExpire,
+  });
+
+  const handleRestart = () => {
+    clearPartialAnswers();
+    setResults(null);
+    try {
+      localStorage.removeItem(STORAGE_KEY_RESULTS);
+    } catch {
+      // ignore
     }
     setCurrentView('test');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    setStatusModal(null);
+    setIntroAccepted(false);
+    resetTimer(config.maxSeconds);
   };
 
-  const handleResumeTest = () => {
-    setCurrentView('test');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+  const handleRequestExit = () => {
+    if (currentView === 'results' || !introAccepted || answeredCount === 0) {
+      clearPartialAnswers();
+      if (onClose) onClose();
+      return;
+    }
+    setStatusModal('confirm_exit');
+  };
+
+  const handleExitConfirmed = () => {
+    clearPartialAnswers();
+    setStatusModal(null);
+    if (onClose) onClose();
   };
 
   const handleAnswer = (questionId: string, score: number) => {
-    setAnswers(prev => {
-      const updated = { ...prev, [questionId]: score };
-      try {
-        localStorage.setItem(STORAGE_KEY_ANSWERS, JSON.stringify(updated));
-      } catch {}
-      return updated;
-    });
+    setAnswers((prev) => ({ ...prev, [questionId]: score }));
   };
 
   const handleComplete = () => {
+    const check = validateCompletionTime();
+    if (!check.valid) {
+      setTimeFailInfo({
+        elapsed: check.elapsedSeconds,
+        minRequired: check.minRequiredSeconds,
+      });
+      setStatusModal('too_fast');
+      return;
+    }
+
     const calculated = calculateTestResults(answers, mode);
     setResults(calculated);
+    clearPartialAnswers();
     try {
       localStorage.setItem(STORAGE_KEY_RESULTS, JSON.stringify(calculated));
-    } catch {}
+    } catch {
+      // ignore
+    }
 
-    // Prepare CompletedTestRecord for Assessment COMET
     const recId = `rec_bigfive_${Date.now()}`;
-    const oResult = calculated.results.find(r => r.domain === 'O')?.percentage || 50;
-    const cResult = calculated.results.find(r => r.domain === 'C')?.percentage || 50;
-    const eResult = calculated.results.find(r => r.domain === 'E')?.percentage || 50;
-    const aResult = calculated.results.find(r => r.domain === 'A')?.percentage || 50;
+    const oResult = calculated.results.find((r) => r.domain === 'O')?.percentage || 50;
+    const cResult = calculated.results.find((r) => r.domain === 'C')?.percentage || 50;
+    const eResult = calculated.results.find((r) => r.domain === 'E')?.percentage || 50;
+    const aResult = calculated.results.find((r) => r.domain === 'A')?.percentage || 50;
 
     const record: CompletedTestRecord = {
       id: recId,
       testType: 'bigfive',
       testTitle: 'Big Five — Modelo dos Cinco Grandes Fatores (IPIP-NEO-120)',
       participantId: currentUser?.id,
-      participantName: currentUser?.name || 'Participante',
+      participantName,
       participantEmail: currentUser?.email || '',
       companyId: currentUser?.companyId,
       companyName: currentUser?.companyName,
@@ -155,109 +210,92 @@ export const BigFiveModule: React.FC<BigFiveModuleProps> = ({
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleResetTest = () => {
-    setAnswers({});
-    setResults(null);
-    try {
-      localStorage.removeItem(STORAGE_KEY_ANSWERS);
-      localStorage.removeItem(STORAGE_KEY_RESULTS);
-    } catch {}
-    if (onClose) {
-      setCurrentView('test');
-    } else {
-      setCurrentView('home');
-    }
-  };
-
-  const handleRetake = () => {
-    setAnswers({});
-    setResults(null);
-    try {
-      localStorage.removeItem(STORAGE_KEY_ANSWERS);
-      localStorage.removeItem(STORAGE_KEY_RESULTS);
-    } catch {}
-    setCurrentView('test');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans selection:bg-indigo-500 selection:text-white transition-colors">
-      {/* Header */}
-      <Header
-        currentView={currentView}
-        inProgressCount={answeredCount}
-        totalQuestions={activeQuestions.length}
-        onNavigate={(view) => {
-          setCurrentView(view);
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }}
-        onOpenAbout={() => setIsAboutOpen(true)}
-        onOpenFacets={() => setIsFacetsOpen(true)}
-        onClose={onClose}
+    <div className="min-h-dvh flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans transition-colors">
+      <AssessmentHeader
+        testTitle={config.title}
+        subtitle={config.subtitle}
+        currentStep={introAccepted ? answeredCount : 0}
+        totalSteps={activeQuestions.length}
+        maxSeconds={config.maxSeconds}
+        secondsLeft={secondsLeft}
+        timerActive={currentView === 'test' && introAccepted && !statusModal}
+        onExit={handleRequestExit}
+        isReportMode={currentView === 'results'}
+        accentColor={config.accentColor}
+        showSubBanner={currentView === 'test' && introAccepted}
+        rightExtra={
+          currentView === 'results' ? (
+            <button
+              type="button"
+              onClick={handleRestart}
+              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-slate-200 hover:text-white text-xs font-bold transition-all cursor-pointer"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              <span>Refazer</span>
+            </button>
+          ) : undefined
+        }
       />
 
-      {/* Main View Router */}
-      <main className="flex-1">
-        {currentView === 'home' && (
-          <HeroHome
-            onStartTest={handleStartTest}
-            inProgressCount={answeredCount}
-            totalQuestions={activeQuestions.length}
-            activeMode={mode}
-            onResumeTest={handleResumeTest}
-            onResetTest={handleResetTest}
-            onOpenFacets={() => setIsFacetsOpen(true)}
-            onOpenAbout={() => setIsAboutOpen(true)}
+      <main className="flex-1 min-h-0 flex flex-col">
+        {currentView === 'test' && !introAccepted && (
+          <AssessmentIntroCard
+            config={config}
+            participantName={participantName}
+            onStart={() => {
+              resetTimer(config.maxSeconds);
+              setIntroAccepted(true);
+            }}
+            onCancel={() => onClose && onClose()}
           />
         )}
 
-        {currentView === 'test' && (
-          <TestScreen
-            questions={activeQuestions}
-            mode={mode}
-            answers={answers}
-            onAnswer={handleAnswer}
-            onComplete={handleComplete}
-            onReset={handleResetTest}
-            onBackToHome={() => {
-              if (onClose) {
-                onClose();
-              } else {
-                setCurrentView('home');
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }
-            }}
-          />
+        {currentView === 'test' && introAccepted && (
+          <QuestionnaireShell
+            title={config.title}
+            subtitle="SUA RESPOSTA É MUITO IMPORTANTE"
+            currentIndex={currentIdx + 1}
+            totalItems={activeQuestions.length}
+            questionStatuses={bigFiveStatuses}
+            onJumpToQuestion={handleJumpQuestion}
+            categoryTag="IPIP-NEO-120 · Escala de Precisão"
+            participantName={participantName}
+            accentColor={config.accentColor}
+          >
+            <TestScreen
+              questions={activeQuestions}
+              answers={answers}
+              currentIndex={currentIdx}
+              onIndexChange={handleJumpQuestion}
+              onAnswer={handleAnswer}
+              onComplete={handleComplete}
+            />
+          </QuestionnaireShell>
         )}
 
         {currentView === 'results' && results && (
-          <ResultsScreen
-            results={results}
-            onRetake={handleRetake}
-            onOpenAbout={() => setIsAboutOpen(true)}
-          />
+          <div className="py-6">
+            <ResultsScreen
+              results={results}
+              onRetake={handleRestart}
+              onOpenAbout={() => setIsAboutOpen(true)}
+            />
+          </div>
         )}
       </main>
 
-      {/* Modals */}
-      <AboutModal
-        isOpen={isAboutOpen}
-        onClose={() => setIsAboutOpen(false)}
-      />
+      <AboutModal isOpen={isAboutOpen} onClose={() => setIsAboutOpen(false)} />
+      <FacetsExplorerModal isOpen={isFacetsOpen} onClose={() => setIsFacetsOpen(false)} />
 
-      <FacetsExplorerModal
-        isOpen={isFacetsOpen}
-        onClose={() => setIsFacetsOpen(false)}
-      />
-
-      {/* Footer */}
-      <Footer
-        onNavigateHome={() => {
-          setCurrentView('home');
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }}
-        onOpenAbout={() => setIsAboutOpen(true)}
-        onOpenFacets={() => setIsFacetsOpen(true)}
+      <AssessmentStatusModal
+        status={statusModal}
+        testTitle={config.title}
+        elapsedSeconds={timeFailInfo.elapsed}
+        minRequiredSeconds={timeFailInfo.minRequired}
+        onRestart={handleRestart}
+        onExit={handleExitConfirmed}
+        onResume={() => setStatusModal(null)}
       />
     </div>
   );

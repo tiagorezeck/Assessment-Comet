@@ -1,13 +1,24 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { AuthUser, CompletedTestRecord } from '../../types/auth';
 import { saveCompletedTest } from '../auth/authStore';
 import { AssessmentReport, ParticipantProfile } from './types/ysq';
 import { calculateAssessmentReport } from './utils/scoring';
-import { Header } from './components/Header';
-import { WelcomeScreen } from './components/WelcomeScreen';
+import { QUESTIONS } from './data/ysqData';
 import { TestRunner } from './components/TestRunner';
 import { ReportDashboard } from './components/ReportDashboard';
 import { HistoryModal } from './components/HistoryModal';
+import { Maximize2, Minimize2, History, RotateCcw } from 'lucide-react';
+import {
+  AssessmentBlockStatus,
+  AssessmentHeader,
+  AssessmentIntroCard,
+  AssessmentStatusModal,
+  QuestionnaireShell,
+  buildQuestionStatuses,
+  markVisitedRange,
+  getAssessmentConfig,
+  useAssessmentTimer,
+} from '../../components/assessment';
 
 const STORAGE_SAVED_REPORTS = 'ysq_saved_reports_v1';
 const STORAGE_DRAFT_ANSWERS = 'ysq_draft_answers_v1';
@@ -23,26 +34,41 @@ export interface YSQModuleProps {
 
 export const YSQModule: React.FC<YSQModuleProps> = ({
   currentUser,
-  initialViewMode = 'welcome',
+  initialViewMode = 'test',
   initialResult,
   onClose,
   onCompleted,
 }) => {
-  const [step, setStep] = useState<'welcome' | 'test' | 'report'>(initialResult ? 'report' : initialViewMode);
-  const [participant, setParticipant] = useState<ParticipantProfile | null>(
-    initialResult ? initialResult.participant : {
-      name: currentUser?.name || 'Participante',
-      age: '35',
-      gender: 'Não especificado',
-      profession: currentUser?.profissao || 'Profissional',
-      purpose: 'Autoconhecimento e Desenvolvimento',
-      assessorName: 'Assessment COMET',
-      completedAt: new Date().toLocaleDateString('pt-BR'),
-    }
-  );
-  const [answers, setAnswers] = useState<Record<number, number>>({});
-  const [report, setReport] = useState<AssessmentReport | null>(initialResult || null);
+  const config = getAssessmentConfig('ysq');
+  const resolvedStartStep = initialResult
+    ? 'report'
+    : initialViewMode === 'welcome'
+    ? 'test'
+    : initialViewMode;
 
+  const [step, setStep] = useState<'test' | 'report'>(
+    resolvedStartStep === 'report' ? 'report' : 'test'
+  );
+  const [introAccepted, setIntroAccepted] = useState<boolean>(resolvedStartStep === 'report');
+
+  const [participant, setParticipant] = useState<ParticipantProfile>(
+    initialResult
+      ? initialResult.participant
+      : {
+          name: currentUser?.name || 'Participante',
+          age: '35',
+          gender: 'Não especificado',
+          profession: currentUser?.profissao || 'Profissional',
+          purpose: 'Autoconhecimento e Desenvolvimento',
+          assessorName: 'Assessment COMET',
+          completedAt: new Date().toLocaleDateString('pt-BR'),
+        }
+  );
+
+  const [answers, setAnswers] = useState<Record<number, number>>({});
+  const [currentIdx, setCurrentIdx] = useState<number>(0);
+  const [visitedIndices, setVisitedIndices] = useState<Set<number>>(() => new Set([0]));
+  const [report, setReport] = useState<AssessmentReport | null>(initialResult || null);
   const [savedReports, setSavedReports] = useState<AssessmentReport[]>(() => {
     try {
       const stored = localStorage.getItem(STORAGE_SAVED_REPORTS);
@@ -52,63 +78,90 @@ export const YSQModule: React.FC<YSQModuleProps> = ({
     }
   });
 
-  const [hasDraft, setHasDraft] = useState<boolean>(() => {
-    return !!localStorage.getItem(STORAGE_DRAFT_ANSWERS);
-  });
-
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
   const [isAllExpanded, setIsAllExpanded] = useState(false);
-  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [statusModal, setStatusModal] = useState<AssessmentBlockStatus>(null);
+  const [timeFailInfo, setTimeFailInfo] = useState<{ elapsed: number; minRequired: number }>({
+    elapsed: 0,
+    minRequired: config.minElapsedSeconds,
+  });
 
   useEffect(() => {
     if (initialResult) {
       setReport(initialResult);
       setParticipant(initialResult.participant);
       setStep('report');
-    } else if (initialViewMode === 'test') {
-      try {
-        const storedAns = localStorage.getItem(STORAGE_DRAFT_ANSWERS);
-        if (storedAns) {
-          const parsed = JSON.parse(storedAns);
-          if (parsed && typeof parsed === 'object') {
-            setAnswers(parsed);
-          }
-        }
-      } catch {
-        // ignore draft load error
-      }
+      setIntroAccepted(true);
     }
-  }, [initialResult, initialViewMode]);
+  }, [initialResult]);
 
-  const handleToggleFullscreen = () => {
+  const ysqStatuses = useMemo(
+    () =>
+      buildQuestionStatuses(
+        QUESTIONS.length,
+        currentIdx,
+        visitedIndices,
+        (idx) => answers[QUESTIONS[idx].id] !== undefined
+      ),
+    [currentIdx, visitedIndices, answers]
+  );
+
+  const handleJumpQuestion = useCallback(
+    (nextIdx: number) => {
+      const clamped = Math.max(0, Math.min(QUESTIONS.length - 1, nextIdx));
+      setVisitedIndices((prev) => markVisitedRange(prev, currentIdx, clamped));
+      setCurrentIdx(clamped);
+    },
+    [currentIdx]
+  );
+
+  const clearDraft = useCallback(() => {
+    setAnswers({});
+    setCurrentIdx(0);
+    setVisitedIndices(new Set([0]));
     try {
-      if (!document.fullscreenElement) {
-        document.documentElement.requestFullscreen().catch(() => {
-          setIsFullscreen((prev) => !prev);
-        });
-      } else {
-        if (document.exitFullscreen) {
-          document.exitFullscreen().catch(() => {
-            setIsFullscreen(false);
-          });
-        }
-      }
+      localStorage.removeItem(STORAGE_DRAFT_ANSWERS);
+      localStorage.removeItem(STORAGE_DRAFT_PROFILE);
     } catch {
-      setIsFullscreen((prev) => !prev);
+      // ignore
     }
+  }, []);
+
+  const handleExpire = useCallback(() => {
+    clearDraft();
+    setStatusModal('expired');
+  }, [clearDraft]);
+
+  const { secondsLeft, validateCompletionTime, resetTimer } = useAssessmentTimer({
+    maxSeconds: config.maxSeconds,
+    minElapsedSeconds: config.minElapsedSeconds,
+    active: step === 'test' && introAccepted && !statusModal,
+    onExpire: handleExpire,
+  });
+
+  const handleRestart = () => {
+    clearDraft();
+    setReport(null);
+    setStep('test');
+    setStatusModal(null);
+    setIntroAccepted(false);
+    resetTimer(config.maxSeconds);
   };
 
-  const handleToggleExpandAll = () => {
-    setIsAllExpanded((prev) => !prev);
+  const handleRequestExit = () => {
+    if (step === 'report' || !introAccepted || Object.keys(answers).length === 0) {
+      clearDraft();
+      if (onClose) onClose();
+      return;
+    }
+    setStatusModal('confirm_exit');
   };
 
-  useEffect(() => {
-    if (step === 'test' && participant && Object.keys(answers).length > 0) {
-      localStorage.setItem(STORAGE_DRAFT_ANSWERS, JSON.stringify(answers));
-      localStorage.setItem(STORAGE_DRAFT_PROFILE, JSON.stringify(participant));
-      setHasDraft(true);
-    }
-  }, [answers, participant, step]);
+  const handleExitConfirmed = () => {
+    clearDraft();
+    setStatusModal(null);
+    if (onClose) onClose();
+  };
 
   const handleSaveToHistory = () => {
     if (!report) return;
@@ -136,27 +189,6 @@ export const YSQModule: React.FC<YSQModuleProps> = ({
     setStep('report');
   };
 
-  const handleStartTest = (profile: ParticipantProfile) => {
-    setParticipant(profile);
-    setAnswers({});
-    setReport(null);
-    setStep('test');
-  };
-
-  const handleResumeDraft = () => {
-    try {
-      const storedAns = localStorage.getItem(STORAGE_DRAFT_ANSWERS);
-      const storedProf = localStorage.getItem(STORAGE_DRAFT_PROFILE);
-      if (storedAns && storedProf) {
-        setAnswers(JSON.parse(storedAns));
-        setParticipant(JSON.parse(storedProf));
-        setStep('test');
-      }
-    } catch (e) {
-      console.error('Error resuming draft', e);
-    }
-  };
-
   const handleAnswerChange = (questionId: number, score: number) => {
     setAnswers((prev) => ({
       ...prev,
@@ -165,20 +197,29 @@ export const YSQModule: React.FC<YSQModuleProps> = ({
   };
 
   const handleFinishTest = () => {
-    if (!participant) return;
+    const check = validateCompletionTime();
+    if (!check.valid) {
+      setTimeFailInfo({
+        elapsed: check.elapsedSeconds,
+        minRequired: check.minRequiredSeconds,
+      });
+      setStatusModal('too_fast');
+      return;
+    }
+
     const generatedReport = calculateAssessmentReport(participant, answers);
     setReport(generatedReport);
     setStep('report');
-
-    localStorage.removeItem(STORAGE_DRAFT_ANSWERS);
-    localStorage.removeItem(STORAGE_DRAFT_PROFILE);
-    setHasDraft(false);
+    clearDraft();
 
     const updated = [generatedReport, ...savedReports];
     setSavedReports(updated);
-    localStorage.setItem(STORAGE_SAVED_REPORTS, JSON.stringify(updated));
+    try {
+      localStorage.setItem(STORAGE_SAVED_REPORTS, JSON.stringify(updated));
+    } catch {
+      // ignore
+    }
 
-    // Prepare CompletedTestRecord for COMET
     const rec: CompletedTestRecord = {
       id: `rec_ysq_${Date.now()}`,
       testType: 'ysq',
@@ -207,66 +248,102 @@ export const YSQModule: React.FC<YSQModuleProps> = ({
     }
   };
 
-  const handleResetToWelcome = () => {
-    if (onClose) {
-      onClose();
-    } else {
-      setStep('welcome');
-    }
-  };
+  const answeredCount = Object.keys(answers).length;
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 font-sans selection:bg-indigo-100 selection:text-indigo-900 transition-colors">
-      <div className="no-print bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 sticky top-0 z-40 flex items-center justify-between px-4 sm:px-6 h-16">
-        <Header
-          currentStep={step}
-          savedCount={savedReports.length}
-          onOpenHistory={() => setIsHistoryOpen(true)}
-          onNewTest={handleResetToWelcome}
-          isAllExpanded={isAllExpanded}
-          onToggleExpandAll={handleToggleExpandAll}
-          isFullscreen={isFullscreen}
-          onToggleFullscreen={handleToggleFullscreen}
-        />
+    <div className="min-h-dvh flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 font-sans transition-colors">
+      <AssessmentHeader
+        testTitle={config.title}
+        subtitle={config.subtitle}
+        currentStep={introAccepted ? answeredCount : 0}
+        totalSteps={90}
+        maxSeconds={config.maxSeconds}
+        secondsLeft={secondsLeft}
+        timerActive={step === 'test' && introAccepted && !statusModal}
+        onExit={handleRequestExit}
+        isReportMode={step === 'report'}
+        accentColor={config.accentColor}
+        showSubBanner={step === 'test' && introAccepted}
+        rightExtra={
+          step === 'report' ? (
+            <div className="hidden sm:flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setIsAllExpanded((p) => !p)}
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-slate-200 text-xs font-bold cursor-pointer"
+                title={isAllExpanded ? 'Recolher seções' : 'Expandir seções'}
+              >
+                {isAllExpanded ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
+                <span>{isAllExpanded ? 'Recolher' : 'Expandir'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setIsHistoryOpen(true)}
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-slate-200 text-xs font-bold cursor-pointer"
+              >
+                <History className="w-3.5 h-3.5" />
+                <span>Histórico ({savedReports.length})</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleRestart}
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-slate-200 text-xs font-bold cursor-pointer"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                <span>Refazer</span>
+              </button>
+            </div>
+          ) : undefined
+        }
+      />
 
-        {onClose && (
-          <button
-            onClick={onClose}
-            className="ml-2 px-3.5 py-1.5 rounded-xl bg-slate-900 dark:bg-slate-800 text-white font-bold text-xs hover:bg-slate-800 dark:hover:bg-slate-700 transition cursor-pointer shadow-xs"
+      <main className="flex-1 flex flex-col">
+        {step === 'test' && !introAccepted && (
+          <AssessmentIntroCard
+            config={config}
+            participantName={participant.name}
+            onStart={() => {
+              resetTimer(config.maxSeconds);
+              setIntroAccepted(true);
+            }}
+            onCancel={() => onClose && onClose()}
+          />
+        )}
+
+        {step === 'test' && introAccepted && (
+          <QuestionnaireShell
+            title={config.title}
+            subtitle="SUA RESPOSTA É MUITO IMPORTANTE"
+            currentIndex={currentIdx + 1}
+            totalItems={90}
+            questionStatuses={ysqStatuses}
+            onJumpToQuestion={handleJumpQuestion}
+            categoryTag={`YSQ-S3 · Item ${currentIdx + 1} de 90`}
+            participantName={participant.name}
+            accentColor={config.accentColor}
           >
-            Voltar ao COMET
-          </button>
-        )}
-      </div>
-
-      <main className="py-6">
-        {step === 'welcome' && (
-          <WelcomeScreen
-            onStartTest={handleStartTest}
-            onLoadPreset={(_key) => {}}
-            hasSavedDraft={hasDraft}
-            onResumeDraft={handleResumeDraft}
-          />
-        )}
-
-        {step === 'test' && participant && (
-          <TestRunner
-            participant={participant}
-            answers={answers}
-            onAnswerChange={handleAnswerChange}
-            onFinishTest={handleFinishTest}
-            onCancelTest={handleResetToWelcome}
-          />
+            <TestRunner
+              participant={participant}
+              answers={answers}
+              currentIndex={currentIdx}
+              onIndexChange={handleJumpQuestion}
+              onAnswerChange={handleAnswerChange}
+              onFinishTest={handleFinishTest}
+              onCancelTest={handleRequestExit}
+            />
+          </QuestionnaireShell>
         )}
 
         {step === 'report' && report && (
-          <ReportDashboard
-            report={report}
-            onNewTest={handleResetToWelcome}
-            onSaveToHistory={handleSaveToHistory}
-            isSavedInHistory={isSavedInHistory}
-            isAllExpanded={isAllExpanded}
-          />
+          <div className="py-6">
+            <ReportDashboard
+              report={report}
+              onNewTest={handleRestart}
+              onSaveToHistory={handleSaveToHistory}
+              isSavedInHistory={isSavedInHistory}
+              isAllExpanded={isAllExpanded}
+            />
+          </div>
         )}
       </main>
 
@@ -277,11 +354,20 @@ export const YSQModule: React.FC<YSQModuleProps> = ({
         onSelectReport={(selectedReport) => {
           setReport(selectedReport);
           setParticipant(selectedReport.participant);
-          setAnswers(selectedReport.answers);
           setStep('report');
         }}
         onDeleteReport={handleDeleteReport}
         onImportReport={handleImportReport}
+      />
+
+      <AssessmentStatusModal
+        status={statusModal}
+        testTitle={config.title}
+        elapsedSeconds={timeFailInfo.elapsed}
+        minRequiredSeconds={timeFailInfo.minRequired}
+        onRestart={handleRestart}
+        onExit={handleExitConfirmed}
+        onResume={() => setStatusModal(null)}
       />
     </div>
   );

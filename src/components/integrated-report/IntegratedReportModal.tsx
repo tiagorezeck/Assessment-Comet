@@ -10,6 +10,7 @@ import { IntegratedReportDocument } from './IntegratedReportDocument';
 import { FONT, SANS } from '../../data/discData';
 import { exportHtmlReport } from '../../utils/exportHtmlReport';
 import { exportDocxReport } from '../../utils/exportDocxReport';
+import { scrollPageToTop } from '../../utils/scrollTop';
 import {
   X,
   Printer,
@@ -312,7 +313,10 @@ export const IntegratedReportModal: React.FC<IntegratedReportModalProps> = ({
 
             {/* Alternador de Tela Cheia */}
             <button
-              onClick={() => setIsFullscreen(!isFullscreen)}
+              onClick={() => {
+                setIsFullscreen((prev) => !prev);
+                scrollPageToTop();
+              }}
               className="p-2 rounded-xl text-slate-500 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer hidden sm:flex items-center justify-center"
               title={isFullscreen ? 'Recolher janela' : 'Modo tela cheia'}
             >
@@ -424,7 +428,10 @@ export const IntegratedReportModal: React.FC<IntegratedReportModalProps> = ({
         </div>
 
         {/* ── ÁREA DE VISUALIZAÇÃO DO DOCUMENTO INTEGRADO ── */}
-        <div className="flex-1 overflow-y-auto p-3 sm:p-6 md:p-8 bg-slate-100/70 dark:bg-slate-950 custom-scrollbar print:p-0 print:overflow-visible print:bg-white">
+        <div
+          data-scroll-reset="true"
+          className="flex-1 overflow-y-auto p-3 sm:p-6 md:p-8 bg-slate-100/70 dark:bg-slate-950 custom-scrollbar print:p-0 print:overflow-visible print:bg-white"
+        >
           <IntegratedReportDocument
             user={activeUser}
             allTests={allTests}

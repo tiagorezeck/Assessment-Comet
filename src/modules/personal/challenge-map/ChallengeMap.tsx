@@ -394,7 +394,7 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
             investigates: 'Consciência Emocional, Clareza Emocional, Engajamento em Metas, Controle de Impulsos, Acesso a Estratégias e Não Aceitação Emocional.',
             reveals: 'Pontuação global (36 a 180), faixa normativa, gráfico radar de 6 eixos vs. médias comunitária e clínica, padrão dominante e guia DBT/CBT/ACT.',
             structure: [
-              { title: '36 Itens Psicométricos Oficiais', desc: 'Escala Likert de 1 a 5 nos modos Passo a Passo ou Lista Completa com 11 itens invertidos.' },
+              { title: '36 Itens Psicométricos Oficiais', desc: 'Escala Likert de 1 a 5 em formato focado (1 por tela) com mapa de progresso e 11 itens invertidos.' },
               { title: 'Radar das 6 Subescalas', desc: 'Comparação direta entre o seu perfil perceptual, amostra comunitária e clínica.' },
               { title: 'Guia de Autorregulação & Ética', desc: 'Plano prático com técnicas DBT, CBT e ACT e síntese psicoeducativa personalizada.' },
             ],
@@ -451,27 +451,27 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
             dimensionId: 'emocional',
             dimensionName: 'Emocional',
             accentColor: '#8B5CF6',
-            estimatedMinutes: 5,
+            estimatedMinutes: 7,
             description:
-              'Medidor científico de Bem-Estar Autêntico e Psicologia Positiva baseado nos 5 pilares do Dr. Martin Seligman: Emoções Positivas, Engajamento, Relacionamentos, Sentido e Realização.',
+              'Instrumento científico oficial PERMA-Profiler (Butler & Kern, 2016) baseado nos 5 pilares de Martin Seligman com indicadores complementares de saúde, emoções negativas, solidão e felicidade geral.',
             objective:
-              'Quantificar seu nível de florescimento humano (0 a 10) em cada um dos 5 pilares PERMA e identificar o pilar prioritário de fortalecimento.',
+              'Quantificar o Índice Geral de Bem-Estar (16 itens) e os 5 pilares PERMA em escala contínua de 0 a 10, cruzando com desgaste emocional, solidão e vitalidade física.',
             investigates:
-              '20 questões psicométricas distribuídas nos 5 pilares: Emoções Positivas (P), Engajamento & Flow (E), Relacionamentos (R), Sentido & Propósito (M) e Realização (A), incluindo itens invertidos.',
+              '23 itens oficiais: 15 questões nos 5 pilares (P, E, R, M, A) + 3 de Emoções Negativas (N), 3 de Saúde Física (H), 1 de Solidão e 1 de Felicidade Geral.',
             reveals:
-              'Índice Geral PERMA (Florescente, Saudável, Moderado ou Prioridade), Leaderboard comparativo dos 5 pilares, Diagnóstico Personalizado e Guia de Estratégias Práticas por pilar.',
+              'Gráfico Radar vs. referência saudável (6,5), Leaderboard por subescala, Indicadores Complementares, Diagnóstico Cruzado com alertas e Relatório Sequencial em 8 dimensões.',
             structure: [
               {
-                title: '20 Questões nos 5 Pilares',
-                desc: 'Modos Foco (uma por vez com atalhos 1/2) ou Lista Completa, avaliando os 5 eixos de Seligman.',
+                title: '23 Itens Oficiais (Escala 0 a 10)',
+                desc: 'Uma questão por tela com âncoras semânticas oficiais e mapa de progresso interativo.',
               },
               {
-                title: 'Leaderboard & Diagnóstico',
-                desc: 'Pontuação individual de 0 a 10 por pilar, identificação do foco de melhoria e veredito científico personalizado.',
+                title: 'Radar & Diagnóstico Cruzado',
+                desc: 'Médias oficiais por pilar, análise de Emoções Negativas, Saúde Física e Solidão com alertas inteligentes.',
               },
               {
-                title: 'Guia Prático & Exportação',
-                desc: 'Estratégias acionáveis para os 5 pilares, resumo copiável estruturado e impressão em PDF.',
+                title: 'Guias & Exportação',
+                desc: 'Abas individuais por dimensão, estratégias baseadas em evidências, resumo copiável e PDF.',
               },
             ],
             record: testsByType['perma'],

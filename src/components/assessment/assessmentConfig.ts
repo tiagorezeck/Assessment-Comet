@@ -1,0 +1,494 @@
+export interface AssessmentConfig {
+  id: string;
+  title: string;
+  shortTitle: string;
+  areaLabel: string;
+  subtitle: string;
+  accentColor: string;
+  estimatedMinutes: number;
+  baseSeconds: number;
+  /** Maximum countdown duration = +30% gap over baseSeconds */
+  maxSeconds: number;
+  /** Minimum elapsed duration = 40% of baseSeconds; faster attempts are annulled */
+  minElapsedSeconds: number;
+  totalQuestions: number;
+  isIntegrated?: boolean;
+  blockCount?: number;
+  introMessage: string;
+  instructionBullets: string[];
+}
+
+function makeConfig(
+  cfg: Omit<AssessmentConfig, 'baseSeconds' | 'maxSeconds' | 'minElapsedSeconds'>
+): AssessmentConfig {
+  const baseSeconds = Math.round(cfg.estimatedMinutes * 60);
+  const maxSeconds = Math.round(baseSeconds * 1.3);
+  const minElapsedSeconds = Math.round(baseSeconds * 0.4);
+  return {
+    ...cfg,
+    baseSeconds,
+    maxSeconds,
+    minElapsedSeconds,
+  };
+}
+
+export const ASSESSMENT_CONFIGS: Record<string, AssessmentConfig> = {
+  disc: makeConfig({
+    id: 'disc',
+    title: 'Força & Liderança (DISC)',
+    shortTitle: 'Força & Liderança',
+    areaLabel: 'Comportamento',
+    subtitle: 'Avaliação integrada de perfil comportamental e forças de liderança',
+    accentColor: '#10B981',
+    estimatedMinutes: 12,
+    totalQuestions: 91,
+    isIntegrated: true,
+    blockCount: 3,
+    introMessage:
+      'Você irá realizar o teste DISC & Forças de Liderança. Responda com sinceridade e atenção à sua primeira reação espontânea — não há respostas certas ou erradas.',
+    instructionBullets: [
+      'Bloco 1 (28 telas): escolha 1 palavra MAIS parecida e 1 palavra MENOS parecida com você.',
+      'Bloco 2 (48 itens): avalie cada afirmação de liderança de 1 a 5.',
+      'Bloco 3 (15 itens): avalie seu grau de identificação na escala de 1 a 5.',
+    ],
+  }),
+
+  scarf: makeConfig({
+    id: 'scarf',
+    title: 'SCARF — Neurociência Social',
+    shortTitle: 'SCARF',
+    areaLabel: 'Comportamento',
+    subtitle: 'Gatilhos neurais de ameaça e recompensa nas relações e liderança',
+    accentColor: '#3B82F6',
+    estimatedMinutes: 10,
+    totalQuestions: 30,
+    introMessage:
+      'Você irá realizar o teste SCARF. Responda com sinceridade e atenção sobre como situações sociais e profissionais impactam seu nível de conforto ou tensão.',
+    instructionBullets: [
+      '30 afirmações situacionais em escala de 1 (Discordo Totalmente) a 5 (Concordo Totalmente).',
+      'Pense em como você realmente reage no trabalho e em interações cotidianas.',
+      'Evite respostas neutras automáticas; busque refletir sobre cada cenário.',
+    ],
+  }),
+
+  tki: makeConfig({
+    id: 'tki',
+    title: 'Gestão de Conflitos TKI',
+    shortTitle: 'Conflitos TKI',
+    areaLabel: 'Comportamento',
+    subtitle: 'Instrumento Thomas-Kilmann de estilos de gestão de conflitos',
+    accentColor: '#8B5CF6',
+    estimatedMinutes: 10,
+    totalQuestions: 30,
+    introMessage:
+      'Você irá realizar o inventário TKI (Thomas-Kilmann). Responda com sinceridade e atenção escolhendo entre os pares A e B aquela atitude que melhor descreve sua conduta habitual.',
+    instructionBullets: [
+      '30 pares de afirmações (Opção A ou Opção B) de escolha forçada.',
+      'Em muitos pares ambas parecerão válidas — selecione a mais frequente na sua rotina.',
+      'Baseie-se no que você realmente faz diante de divergências, não no que acha ideal.',
+    ],
+  }),
+
+  sei: makeConfig({
+    id: 'sei',
+    title: 'Diagnóstico SEI 360°',
+    shortTitle: 'SEI 360°',
+    areaLabel: 'Comportamento',
+    subtitle: 'Estilos Sensoriais (VARK), Experienciação (Kolb) e Inteligências (Gardner)',
+    accentColor: '#EC4899',
+    estimatedMinutes: 15,
+    totalQuestions: 75,
+    isIntegrated: true,
+    blockCount: 3,
+    introMessage:
+      'Você irá realizar o Diagnóstico SEI 360° em 3 blocos integrados (VARK, Kolb e Gardner). Responda com sinceridade e atenção para mapear como seu cérebro aprende e entrega resultados.',
+    instructionBullets: [
+      'Bloco 1 (VARK - 20 questões): escolha a alternativa que reflete sua preferência sensorial.',
+      'Bloco 2 (Kolb - 20 cenários): indique sua postura predominante diante de aprendizados práticos.',
+      'Bloco 3 (Gardner - 35 itens): avalie suas habilidades naturais na escala de 1 a 5.',
+    ],
+  }),
+
+  'sei-vark': makeConfig({
+    id: 'sei-vark',
+    title: 'SEI 360° · Bloco 1: VARK',
+    shortTitle: 'SEI · VARK',
+    areaLabel: 'Comportamento',
+    subtitle: 'Pilar Sensorial — Visual, Auditivo, Leitura/Escrita e Cinestésico',
+    accentColor: '#EC4899',
+    estimatedMinutes: 4,
+    totalQuestions: 20,
+    isIntegrated: true,
+    blockCount: 3,
+    introMessage:
+      'Você irá realizar o Bloco 1 (Pilar Sensorial VARK) do SEI 360°. Responda com sinceridade e atenção escolhendo como você prefere absorver informações.',
+    instructionBullets: [
+      '20 cenários práticos com 4 alternativas cada.',
+      'Ao finalizar este bloco, seu progresso no VARK será salvo automaticamente.',
+    ],
+  }),
+
+  'sei-kolb': makeConfig({
+    id: 'sei-kolb',
+    title: 'SEI 360° · Bloco 2: Kolb',
+    shortTitle: 'SEI · Kolb',
+    areaLabel: 'Comportamento',
+    subtitle: 'Pilar Experiencial — Aprendizagem por Experiência Concreta e Abstração',
+    accentColor: '#EC4899',
+    estimatedMinutes: 4,
+    totalQuestions: 20,
+    isIntegrated: true,
+    blockCount: 3,
+    introMessage:
+      'Você irá realizar o Bloco 2 (Ciclo de Kolb) do SEI 360°. Responda com sinceridade e atenção sobre como você transforma experiências em conhecimento.',
+    instructionBullets: [
+      '20 questões situacionais de decisão e processamento.',
+      'Ao concluir este bloco, ele será salvo no seu diagnóstico SEI 360°.',
+    ],
+  }),
+
+  'sei-gardner': makeConfig({
+    id: 'sei-gardner',
+    title: 'SEI 360° · Bloco 3: Gardner',
+    shortTitle: 'SEI · Gardner',
+    areaLabel: 'Comportamento',
+    subtitle: 'Pilar de Inteligências Múltiplas — 7 Competências Cognitivas',
+    accentColor: '#EC4899',
+    estimatedMinutes: 7,
+    totalQuestions: 35,
+    isIntegrated: true,
+    blockCount: 3,
+    introMessage:
+      'Você irá realizar o Bloco 3 (Inteligências Múltiplas de Gardner) do SEI 360°. Responda com sinceridade e atenção avaliando cada afirmação de 1 a 5.',
+    instructionBullets: [
+      '35 afirmações na escala de 1 (Nada a ver comigo) a 5 (Totalmente eu).',
+      'Ao finalizar este último bloco, seu Relatório Integrado SEI 360° será gerado.',
+    ],
+  }),
+
+  bigfive: makeConfig({
+    id: 'bigfive',
+    title: 'Big Five (IPIP-NEO-120)',
+    shortTitle: 'Big Five',
+    areaLabel: 'Origem',
+    subtitle: 'Cinco Grandes Fatores de Personalidade e suas 30 Facetas Científicas',
+    accentColor: '#8B5CF6',
+    estimatedMinutes: 15,
+    totalQuestions: 120,
+    introMessage:
+      'Você irá realizar o inventário Big Five (IPIP-NEO-120). Responda com sinceridade e atenção sobre como você costuma ser na maior parte do tempo.',
+    instructionBullets: [
+      '120 afirmações curtas na escala de 1 (Muito Impreciso) a 5 (Muito Preciso).',
+      'Descreva quem você é hoje em situações habituais, sem buscar respostas "perfeitas".',
+      'Mantenha ritmo constante e reflexivo ao longo de todo o questionário.',
+    ],
+  }),
+
+  ysq: makeConfig({
+    id: 'ysq',
+    title: 'Esquemas Iniciais de Young (YSQ-S3)',
+    shortTitle: 'YSQ-S3',
+    areaLabel: 'Origem',
+    subtitle: 'Mapeamento dos 18 Esquemas Iniciais Desadaptativos em 5 Domínios',
+    accentColor: '#EC4899',
+    estimatedMinutes: 20,
+    totalQuestions: 90,
+    introMessage:
+      'Você irá realizar o Questionário de Esquemas de Young (YSQ-S3). Responda com sinceridade e atenção avaliando o quanto cada frase descreve sentimentos que persistem ao longo da sua vida.',
+    instructionBullets: [
+      '90 afirmações avaliadas em escala clínica de 1 (Totalmente Falso) a 6 (Descreve-me Perfeitamente).',
+      'Considere como você se sente emocionalmente em profundidade, não apenas racionalmente.',
+      'Responda item a item sem pressa para garantir fidelidade nos 18 esquemas.',
+    ],
+  }),
+
+  apego: makeConfig({
+    id: 'apego',
+    title: 'Origem & Apego Adulto',
+    shortTitle: 'Apego Adulto',
+    areaLabel: 'Origem',
+    subtitle: 'Padrões de vínculo afetivo, segurança emocional, ansiedade e evitação',
+    accentColor: '#3B82F6',
+    estimatedMinutes: 15,
+    totalQuestions: 36,
+    introMessage:
+      'Você irá realizar o Inventário de Origem Comportamental e Apego Adulto. Responda com sinceridade e atenção sobre como você vivencia proximidade, confiança e vínculos.',
+    instructionBullets: [
+      '36 afirmações na escala de 1 (Discordo Totalmente) a 5 (Concordo Totalmente).',
+      'Considere seu padrão geral em relacionamentos significativos e parcerias.',
+      'Responda com base em vivências reais, preservando honestidade consigo mesmo.',
+    ],
+  }),
+
+  triade: makeConfig({
+    id: 'triade',
+    title: 'SD3 — Short Dark Triad',
+    shortTitle: 'Tríade Obscura',
+    areaLabel: 'Origem',
+    subtitle: 'Traços táticos e subclínicos de Maquiavelismo, Narcisismo e Psicopatia',
+    accentColor: '#EA580C',
+    estimatedMinutes: 8,
+    totalQuestions: 27,
+    introMessage:
+      'Você irá realizar o inventário SD3 (Tríade Obscura). Responda com sinceridade e atenção avaliando seu grau de concordância com cada afirmação.',
+    instructionBullets: [
+      '27 afirmações oficiais na escala de 1 (Discordo Totalmente) a 5 (Concordo Totalmente).',
+      'Trata-se de mapeamento subclínico confidencial para autoconhecimento e blindagem de liderança.',
+      'Leia atentamente afirmações negativas ou inversas antes de selecionar.',
+    ],
+  }),
+
+  mapamental: makeConfig({
+    id: 'mapamental',
+    title: 'Mapa do Perfil Mental',
+    shortTitle: 'Perfil Mental',
+    areaLabel: 'Mentalidade',
+    subtitle: 'Dominância Cerebral nos Quadrantes Tarefa, Liberdade, Estrutura e Relacionamento',
+    accentColor: '#06B6D4',
+    estimatedMinutes: 10,
+    totalQuestions: 25,
+    introMessage:
+      'Você irá realizar o Mapa do Perfil Mental e Dominância Cerebral. Responda com sinceridade e atenção escolhendo a alternativa que representa sua forma mais natural de pensar e agir.',
+    instructionBullets: [
+      '25 questões situacionais de escolha múltipla entre 4 estilos cognitivos.',
+      'Prefira sua inclinação espontânea quando precisa resolver problemas ou decidir.',
+    ],
+  }),
+
+  mindset_top: makeConfig({
+    id: 'mindset_top',
+    title: 'Mindset de Crescimento (10 Dimensões)',
+    shortTitle: 'Mindset de Crescimento',
+    areaLabel: 'Mentalidade',
+    subtitle: 'Avaliação nas 10 dimensões canônicas de Carol Dweck & COMET',
+    accentColor: '#10B981',
+    estimatedMinutes: 12,
+    totalQuestions: 40,
+    introMessage:
+      'Você irá realizar o diagnóstico de Mindset de Crescimento em 10 Dimensões. Responda com sinceridade e atenção sobre como você enxerga esforço, erros, feedback e potencial.',
+    instructionBullets: [
+      '40 itens mistos (escala Likert e cenários de escolha forçada).',
+      'Avalie suas crenças reais diante de desafios difíceis, não respostas socialmente desejáveis.',
+    ],
+  }),
+
+  sabotadores: makeConfig({
+    id: 'sabotadores',
+    title: 'Sabotadores da Mente',
+    shortTitle: 'Sabotadores',
+    areaLabel: 'Mentalidade',
+    subtitle: 'Mapeamento do Crítico Mestre e dos 9 Sabotadores da Inteligência Positiva',
+    accentColor: '#F59E0B',
+    estimatedMinutes: 15,
+    totalQuestions: 45,
+    introMessage:
+      'Você irá realizar o Diagnóstico dos Sabotadores da Mente. Responda com sinceridade e atenção indicando a frequência com que cada padrão mental ocorre no seu dia a dia.',
+    instructionBullets: [
+      '45 afirmações avaliadas em escala de frequência de 1 (Nunca) a 5 (Sempre).',
+      'Considere especialmente momentos de pressão, cobrança ou frustração.',
+    ],
+  }),
+
+  ancoras: makeConfig({
+    id: 'ancoras',
+    title: 'P³ — Perfil Profissional Potencial',
+    shortTitle: 'P³ Profissional',
+    areaLabel: 'Mentalidade',
+    subtitle: 'Sistema Integrado: RIASEC (Descoberta), CABIN (Exploração) e Âncoras de Carreira',
+    accentColor: '#6366F1',
+    estimatedMinutes: 10,
+    totalQuestions: 40,
+    isIntegrated: true,
+    blockCount: 3,
+    introMessage:
+      'Você irá realizar o instrumento de Âncoras de Carreira do Sistema P³. Responda com sinceridade e atenção sobre quais valores de trajetória profissional são inegociáveis para você.',
+    instructionBullets: [
+      '40 afirmações em escala de 1 a 6 + etapa final de priorização das 3 afirmações mais verdadeiras.',
+      'No sistema integrado P³, cada instrumento concluído (RIASEC, CABIN e Âncoras) fica salvo individualmente.',
+    ],
+  }),
+
+  'ancoras-riasec': makeConfig({
+    id: 'ancoras-riasec',
+    title: 'P³ · Módulo 1: RIASEC Holland',
+    shortTitle: 'P³ · RIASEC',
+    areaLabel: 'Mentalidade',
+    subtitle: 'Descoberta Vocacional em 6 Tipos de Holland (36 escolhas em 12 blocos)',
+    accentColor: '#6366F1',
+    estimatedMinutes: 10,
+    totalQuestions: 36,
+    isIntegrated: true,
+    blockCount: 3,
+    introMessage:
+      'Você irá realizar o Módulo RIASEC (Descoberta) do Sistema P³. Responda com sinceridade e atenção escolhendo suas 1ª, 2ª e 3ª preferências em cada bloco, independentemente de experiência prévia.',
+    instructionBullets: [
+      '36 escolhas rápidas distribuídas em 12 blocos (1º, 2º e 3º lugar por conjunto de atividades).',
+      'Ao finalizar o RIASEC, seu resultado será salvo e permanecerá disponível no Sistema P³.',
+    ],
+  }),
+
+  'ancoras-cabin': makeConfig({
+    id: 'ancoras-cabin',
+    title: 'P³ · Módulo 2: CABIN Interesses Básicos',
+    shortTitle: 'P³ · CABIN',
+    areaLabel: 'Mentalidade',
+    subtitle: 'Exploração de 41 escalas ocupacionais em 164 atividades práticas (SETPOINT)',
+    accentColor: '#6366F1',
+    estimatedMinutes: 15,
+    totalQuestions: 164,
+    isIntegrated: true,
+    blockCount: 3,
+    introMessage:
+      'Você irá realizar o Módulo CABIN (Exploração de Interesses Básicos) do Sistema P³. Responda com sinceridade e atenção avaliando o quanto gostaria de realizar cada atividade no trabalho.',
+    instructionBullets: [
+      '164 atividades avaliadas em escala de interesse de 1 a 5.',
+      'Ao finalizar o CABIN, ele será salvo no seu perfil integrado P³.',
+    ],
+  }),
+
+  ie: makeConfig({
+    id: 'ie',
+    title: 'Inteligência Emocional (COMET IE)',
+    shortTitle: 'Inteligência Emocional',
+    areaLabel: 'Emocional',
+    subtitle: 'Autoconsciência, Gestão Emocional, Automotivação, Empatia e Habilidades Sociais',
+    accentColor: '#F43F5E',
+    estimatedMinutes: 10,
+    totalQuestions: 40,
+    introMessage:
+      'Você irá realizar o teste de Inteligência Emocional COMET. Responda com sinceridade e atenção indicando o quanto cada afirmação reflete sua conduta habitual.',
+    instructionBullets: [
+      '40 questões distribuídas nas 5 dimensões da Inteligência Emocional (escala 1 a 5).',
+      'Ao concluir, você poderá revisar suas escolhas antes de gerar o diagnóstico e PDI.',
+    ],
+  }),
+
+  ders: makeConfig({
+    id: 'ders',
+    title: 'DERS-36 — Regulação Emocional',
+    shortTitle: 'DERS-36',
+    areaLabel: 'Emocional',
+    subtitle: 'Escala de Dificuldades na Regulação Emocional em 6 Dimensões Científicas',
+    accentColor: '#14B8A6',
+    estimatedMinutes: 10,
+    totalQuestions: 36,
+    introMessage:
+      'Você irá realizar o instrumento DERS-36 de Regulação Emocional. Responda com sinceridade e atenção sobre com que frequência cada situação acontece quando você está emocionalmente abalado(a).',
+    instructionBullets: [
+      '36 itens oficiais avaliados de 1 (Quase Nunca / 0–10%) a 5 (Quase Sempre / 91–100%).',
+      'Foque na sua reação real sob estresse emocional para gerar precisão nas 6 subescalas.',
+    ],
+  }),
+
+  peap: makeConfig({
+    id: 'peap',
+    title: 'PEAP — Mentalidade de Realização',
+    shortTitle: 'PEAP',
+    areaLabel: 'Emocional',
+    subtitle: 'Avaliação Integrada: P-Scale, ELOT, ASQ de Seligman e Capital Psicológico HERO',
+    accentColor: '#F97316',
+    estimatedMinutes: 20,
+    totalQuestions: 64,
+    isIntegrated: true,
+    blockCount: 2,
+    introMessage:
+      'Você irá realizar o PEAP — Mentalidade de Realização em 2 Blocos integrados (64 itens). Responda com sinceridade e atenção sobre suas expectativas, estilo explicativo e reservas psicológicas.',
+    instructionBullets: [
+      'Bloco 1 (28 itens): P-Scale (Positividade) e ELOT (Otimismo & Pessimismo).',
+      'Bloco 2 (36 itens): ASQ (Estilo Explicativo) e PCQ-24 (Capital Psicológico HERO).',
+      'Ao finalizar o Bloco 1, ele ficará salvo automaticamente antes de iniciar o Bloco 2.',
+    ],
+  }),
+
+  perma: makeConfig({
+    id: 'perma',
+    title: 'PERMA — Bem-Estar & Florescimento',
+    shortTitle: 'PERMA',
+    areaLabel: 'Emocional',
+    subtitle: 'PERMA-Profiler Oficial (Butler & Kern, 2016) · Escala de 0 a 10',
+    accentColor: '#8B5CF6',
+    estimatedMinutes: 7,
+    totalQuestions: 23,
+    introMessage:
+      'Você irá realizar o PERMA-Profiler Oficial (Butler & Kern, 2016). Responda com sinceridade e atenção avaliando de 0 a 10 como você tem vivenciado os 5 pilares do florescimento e os indicadores complementares de bem-estar.',
+    instructionBullets: [
+      '23 itens oficiais em escala contínua de 0 a 10 (15 itens PERMA + 8 indicadores complementares).',
+      'Avalia Emoções Positivas, Engajamento, Relacionamentos, Sentido, Realização, Emoções Negativas, Saúde Física, Solidão e Felicidade Geral.',
+    ],
+  }),
+
+  temperamento: makeConfig({
+    id: 'temperamento',
+    title: 'Matriz dos 4 Temperamentos Clássicos',
+    shortTitle: '4 Temperamentos',
+    areaLabel: 'Temperamento',
+    subtitle: 'Colérico (Fogo), Sanguíneo (Ar), Fleumático (Água) e Melancólico (Terra)',
+    accentColor: '#10B981',
+    estimatedMinutes: 8,
+    totalQuestions: 40,
+    introMessage:
+      'Você irá realizar o teste dos 4 Temperamentos Clássicos. Responda com sinceridade e atenção selecionando o traço que melhor descreve sua natureza espontânea desde cedo.',
+    instructionBullets: [
+      '40 conjuntos de características inatas de ritmo, energia e reação emocional.',
+      'Escolha o que realmente faz parte da sua essência natural, não papéis aprendidos no trabalho.',
+    ],
+  }),
+
+  tci: makeConfig({
+    id: 'tci',
+    title: 'TCI — Temperamento & Caráter',
+    shortTitle: 'TCI Cloninger',
+    areaLabel: 'Temperamento',
+    subtitle: 'Modelo Psicobiológico de Robert Cloninger em 7 Dimensões (4 Temperamento + 3 Caráter)',
+    accentColor: '#059669',
+    estimatedMinutes: 10,
+    totalQuestions: 28,
+    introMessage:
+      'Você irá realizar o inventário TCI de Temperamento & Caráter (Cloninger). Responda com sinceridade e atenção sobre suas inclinações biológicas e maturidade adaptativa.',
+    instructionBullets: [
+      '28 afirmações na escala de 1 (Discordo Totalmente) a 5 (Concordo Totalmente).',
+      'Observe sua tendência natural diante de novidades, riscos, vínculos e propósito.',
+    ],
+  }),
+
+  kts: makeConfig({
+    id: 'kts',
+    title: 'KTS-II — Temperamentos de Keirsey',
+    shortTitle: 'Keirsey KTS-II',
+    areaLabel: 'Temperamento',
+    subtitle: '70 itens oficiais de David Keirsey (Artesão SP, Guardião SJ, Idealista NF, Racional NT)',
+    accentColor: '#0D9488',
+    estimatedMinutes: 15,
+    totalQuestions: 70,
+    introMessage:
+      'Você irá realizar o questionário oficial KTS-II de David Keirsey. Responda com sinceridade e atenção entre as opções A ou B (ou na escala gradual) conforme sua preferência natural.',
+    instructionBullets: [
+      '70 questões estruturadas nas 7 colunas oficiais da folha KTS-II.',
+      'Escolha aquilo que reflete quem você é espontaneamente sem esforço.',
+    ],
+  }),
+
+  reacao: makeConfig({
+    id: 'reacao',
+    title: 'Padrão de Reação à Frustração',
+    shortTitle: 'Padrão de Reação',
+    areaLabel: 'Temperamento',
+    subtitle: 'Mapeamento de 8 dimensões reativas e construtivas diante de obstáculos e contrariedades',
+    accentColor: '#14B8A6',
+    estimatedMinutes: 12,
+    totalQuestions: 37,
+    isIntegrated: true,
+    blockCount: 2,
+    introMessage:
+      'Você irá realizar o Inventário de Padrão de Reação à Frustração. Responda com sinceridade e atenção escolhendo a reação que melhor traduz sua resposta real em momentos difíceis.',
+    instructionBullets: [
+      'Bloco 1 (31 situações cotidianas): escolha 1 das 4 reações predominantes (com intensidade opcional).',
+      'Bloco 2 (6 reflexões formativas opcionais): explore a origem dos padrões observados.',
+      'Ao concluir o Bloco 1, seu progresso é salvo antes da etapa reflexiva.',
+    ],
+  }),
+};
+
+export function getAssessmentConfig(id: string): AssessmentConfig {
+  return ASSESSMENT_CONFIGS[id] || ASSESSMENT_CONFIGS.disc;
+}

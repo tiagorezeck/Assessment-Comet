@@ -1,22 +1,24 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { AuthUser, CompletedTestRecord } from '../../types/auth';
 import { saveCompletedTest } from '../auth/authStore';
 import { LikertValue, AssessmentResult, PDIItem } from './types/assessment';
 import { QUESTIONS } from './data/questions';
 import { calculateDimensionScores } from './utils/scoring';
 import { generateInitialPDI } from './utils/insights';
-import {
-  loadAssessmentState,
-  saveAssessmentState,
-  savePDIReflections,
-  resetAssessmentState,
-} from './utils/storage';
-import { Header } from './components/Header';
-import { WelcomeScreen } from './components/WelcomeScreen';
+import { saveAssessmentState, savePDIReflections, resetAssessmentState } from './utils/storage';
 import { QuestionnaireScreen } from './components/QuestionnaireScreen';
 import { ReviewScreen } from './components/ReviewScreen';
 import { ReportScreen } from './components/ReportScreen';
-import { ValidationModal } from './components/ValidationModal';
+import {
+  AssessmentHeader,
+  AssessmentIntroCard,
+  AssessmentStatusModal,
+  AssessmentBlockStatus,
+  buildQuestionStatuses,
+  getAssessmentConfig,
+  markVisitedRange,
+  useAssessmentTimer,
+} from '../../components/assessment';
 
 export interface IEModuleProps {
   currentUser?: AuthUser;
@@ -35,15 +37,14 @@ export const IEModule: React.FC<IEModuleProps> = ({
   onCompleted,
   onRecordSaved,
 }) => {
-  const isViewingSavedResult = initialViewMode === 'report' || initialViewMode === 'result';
+  const config = getAssessmentConfig('ie');
+  const isViewingSavedResult =
+    (initialViewMode === 'report' || initialViewMode === 'result') && Boolean(initialResult);
   const resolvedInitialResult: AssessmentResult | null = initialResult || null;
 
-  const [currentStep, setCurrentStep] = useState<'welcome' | 'questionnaire' | 'review' | 'report'>(
-    isViewingSavedResult && resolvedInitialResult
-      ? 'report'
-      : initialViewMode === 'welcome' || initialViewMode === 'review' || initialViewMode === 'questionnaire'
-      ? initialViewMode
-      : 'questionnaire'
+  const [introAccepted, setIntroAccepted] = useState<boolean>(isViewingSavedResult);
+  const [currentStep, setCurrentStep] = useState<'questionnaire' | 'review' | 'report'>(
+    isViewingSavedResult ? 'report' : initialViewMode === 'review' ? 'review' : 'questionnaire'
   );
   const [participantName, setParticipantName] = useState<string>(
     resolvedInitialResult?.participantName || currentUser?.name || ''
@@ -52,30 +53,22 @@ export const IEModule: React.FC<IEModuleProps> = ({
     resolvedInitialResult?.participantRole || currentUser?.profissao || ''
   );
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState<number>(0);
+  const [visitedIndices, setVisitedIndices] = useState<Set<number>>(() => new Set([0]));
   const [answers, setAnswers] = useState<Record<number, LikertValue>>(
     resolvedInitialResult?.answers || {}
   );
   const [completedResult, setCompletedResult] = useState<AssessmentResult | null>(
     resolvedInitialResult
   );
-  const [showValidationModal, setShowValidationModal] = useState<boolean>(false);
-  const [confirmDialog, setConfirmDialog] = useState<{
-    open: boolean;
-    title: string;
-    message: string;
-    confirmLabel: string;
-    onConfirm: () => void;
-  }>({
-    open: false,
-    title: '',
-    message: '',
-    confirmLabel: 'Confirmar',
-    onConfirm: () => {},
+  const [statusModal, setStatusModal] = useState<AssessmentBlockStatus>(null);
+  const [timeCheckInfo, setTimeCheckInfo] = useState<{ elapsed: number; min: number }>({
+    elapsed: 0,
+    min: config.minElapsedSeconds,
   });
 
   const recordIdRef = useRef<string | null>(null);
+  const advanceTimerRef = useRef<number | null>(null);
 
-  // Sync theme with COMET (.dark class + disc_theme + themechange event)
   const [theme, setTheme] = useState<'dark' | 'light'>(() =>
     document.documentElement.classList.contains('dark') ? 'dark' : 'light'
   );
@@ -85,24 +78,68 @@ export const IEModule: React.FC<IEModuleProps> = ({
       setTheme(document.documentElement.classList.contains('dark') ? 'dark' : 'light');
     };
     window.addEventListener('themechange', handleThemeChange);
-    return () => window.removeEventListener('themechange', handleThemeChange);
+    return () => {
+      window.removeEventListener('themechange', handleThemeChange);
+      if (advanceTimerRef.current !== null) {
+        window.clearTimeout(advanceTimerRef.current);
+      }
+    };
   }, []);
 
-  const toggleTheme = () => {
-    const isDark = document.documentElement.classList.contains('dark');
-    if (isDark) {
-      document.documentElement.classList.remove('dark');
-      localStorage.setItem('disc_theme', 'light');
-      setTheme('light');
+  useEffect(() => {
+    if (isViewingSavedResult && resolvedInitialResult) {
+      setCompletedResult(resolvedInitialResult);
+      setAnswers(resolvedInitialResult.answers || {});
+      setParticipantName(resolvedInitialResult.participantName || currentUser?.name || '');
+      setParticipantRole(resolvedInitialResult.participantRole || currentUser?.profissao || '');
+      setCurrentStep('report');
+      setIntroAccepted(true);
     } else {
-      document.documentElement.classList.add('dark');
-      localStorage.setItem('disc_theme', 'dark');
-      setTheme('dark');
+      resetAssessmentState();
     }
-    window.dispatchEvent(new Event('themechange'));
-  };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
-  // Persist COMET record
+  const clearAdvanceTimer = useCallback(() => {
+    if (advanceTimerRef.current !== null) {
+      window.clearTimeout(advanceTimerRef.current);
+      advanceTimerRef.current = null;
+    }
+  }, []);
+
+  const navigateToIndex = useCallback(
+    (nextIdx: number) => {
+      clearAdvanceTimer();
+      setVisitedIndices((prev) => {
+        const updated = markVisitedRange(prev, currentQuestionIndex, nextIdx);
+        updated.add(nextIdx);
+        return updated;
+      });
+      setCurrentQuestionIndex(nextIdx);
+    },
+    [clearAdvanceTimer, currentQuestionIndex]
+  );
+
+  const handleTimerExpire = useCallback(() => {
+    clearAdvanceTimer();
+    resetAssessmentState();
+    setAnswers({});
+    setCurrentQuestionIndex(0);
+    setVisitedIndices(new Set([0]));
+    setCompletedResult(null);
+    setStatusModal('expired');
+  }, [clearAdvanceTimer]);
+
+  const isQuizOrReview = currentStep === 'questionnaire' || currentStep === 'review';
+  const isTimerActive = introAccepted && isQuizOrReview && !statusModal;
+
+  const { secondsLeft, validateCompletionTime, resetTimer } = useAssessmentTimer({
+    maxSeconds: config.maxSeconds,
+    minElapsedSeconds: config.minElapsedSeconds,
+    active: isTimerActive,
+    onExpire: handleTimerExpire,
+  });
+
   const persistToComet = (res: AssessmentResult) => {
     if (!recordIdRef.current) {
       recordIdRef.current = `rec_ie_${Date.now()}`;
@@ -142,7 +179,6 @@ export const IEModule: React.FC<IEModuleProps> = ({
     }
   };
 
-  // Pure helper to compute an AssessmentResult object
   const buildAssessmentResult = (
     currentAnswers: Record<number, LikertValue>,
     name?: string,
@@ -166,190 +202,81 @@ export const IEModule: React.FC<IEModuleProps> = ({
     };
   };
 
-  // Helper to generate and save completed result
-  const generateAndSaveResult = (
-    currentAnswers: Record<number, LikertValue>,
-    name?: string,
-    role?: string,
-    shouldPersistToComet = true
-  ): AssessmentResult => {
-    const newResult = buildAssessmentResult(currentAnswers, name, role);
+  const tryFinalizeAssessment = (finalAnswers: Record<number, LikertValue>) => {
+    const check = validateCompletionTime();
+    if (!check.valid) {
+      setTimeCheckInfo({
+        elapsed: check.elapsedSeconds,
+        min: check.minRequiredSeconds,
+      });
+      setStatusModal('too_fast');
+      return;
+    }
 
+    const newResult = buildAssessmentResult(finalAnswers);
     setCompletedResult(newResult);
     saveAssessmentState({
       isCompleted: true,
       result: newResult,
-      answers: currentAnswers,
+      answers: finalAnswers,
     });
-
-    if (shouldPersistToComet) {
-      persistToComet(newResult);
-    }
-
-    return newResult;
+    persistToComet(newResult);
+    setCurrentStep('report');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  // Initialize from LocalStorage when opening runner (not when viewing a passed historical record)
-  useEffect(() => {
-    if (isViewingSavedResult && resolvedInitialResult) {
-      setCompletedResult(resolvedInitialResult);
-      setAnswers(resolvedInitialResult.answers || {});
-      setParticipantName(resolvedInitialResult.participantName || currentUser?.name || '');
-      setParticipantRole(resolvedInitialResult.participantRole || currentUser?.profissao || '');
-      setCurrentStep('report');
-      return;
-    }
-
-    const saved = loadAssessmentState();
-    if (saved) {
-      const name = saved.participantName || currentUser?.name || '';
-      const role = saved.participantRole || currentUser?.profissao || '';
-      const ans = saved.answers || {};
-      const count = Object.keys(ans).length;
-
-      setParticipantName(name);
-      setParticipantRole(role);
-      setAnswers(ans);
-      setCurrentQuestionIndex(saved.currentQuestionIndex || 0);
-
-      if (saved.result) {
-        setCompletedResult(saved.result);
-      } else if (count === 40) {
-        generateAndSaveResult(ans, name, role, false);
-      }
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  // Update participant data
-  const handleUpdateParticipant = (name: string, role: string) => {
-    setParticipantName(name);
-    setParticipantRole(role);
-    saveAssessmentState({ participantName: name, participantRole: role });
-    if (completedResult) {
-      const updated = {
-        ...completedResult,
-        participantName: name.trim(),
-        participantRole: role.trim(),
-      };
-      setCompletedResult(updated);
-      saveAssessmentState({ result: updated });
-    }
-  };
-
-  // Answer a question
   const handleAnswer = (questionId: number, value: LikertValue) => {
     const nextAnswers = { ...answers, [questionId]: value };
     setAnswers(nextAnswers);
-    const answeredCount = Object.keys(nextAnswers).length;
-
-    saveAssessmentState({
-      answers: nextAnswers,
-      currentQuestionIndex,
-    });
+    clearAdvanceTimer();
 
     if (currentQuestionIndex < QUESTIONS.length - 1) {
-      setCurrentQuestionIndex((prev) => prev + 1);
-    } else if (answeredCount === QUESTIONS.length) {
-      generateAndSaveResult(nextAnswers);
-      setCurrentStep('report');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      const target = currentQuestionIndex + 1;
+      advanceTimerRef.current = window.setTimeout(() => {
+        navigateToIndex(target);
+      }, 180);
     }
   };
 
-  // Quick answer from review screen
   const handleAnswerQuick = (questionId: number, value: LikertValue) => {
     const nextAnswers = { ...answers, [questionId]: value };
     setAnswers(nextAnswers);
-    saveAssessmentState({ answers: nextAnswers });
-    if (Object.keys(nextAnswers).length === 40) {
-      generateAndSaveResult(nextAnswers);
-    }
   };
 
-  // Start / Continue Assessment
-  const handleStart = () => {
-    const answeredCount = Object.keys(answers).length;
-    if (answeredCount === 40) {
-      if (!completedResult) {
-        generateAndSaveResult(answers);
-      }
-      setCurrentStep('report');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+  const handleRestartFromScratch = () => {
+    clearAdvanceTimer();
+    resetAssessmentState();
+    recordIdRef.current = null;
+    setAnswers({});
+    setCurrentQuestionIndex(0);
+    setVisitedIndices(new Set([0]));
+    setCompletedResult(null);
+    setStatusModal(null);
+    setCurrentStep('questionnaire');
+    setIntroAccepted(true);
+    resetTimer();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleExitRequested = () => {
+    if (!introAccepted || currentStep === 'report') {
+      onClose?.();
       return;
     }
-
-    let targetIndex = currentQuestionIndex;
-    for (let i = 0; i < QUESTIONS.length; i++) {
-      if (answers[QUESTIONS[i].id] === undefined) {
-        targetIndex = i;
-        break;
-      }
-    }
-    setCurrentQuestionIndex(targetIndex);
-    setCurrentStep('questionnaire');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    setStatusModal('confirm_exit');
   };
 
-  // Directly view report
-  const handleViewReport = () => {
-    if (!completedResult) {
-      generateAndSaveResult(answers);
-    } else if (!recordIdRef.current && !isViewingSavedResult) {
-      persistToComet(completedResult);
-    }
-    setCurrentStep('report');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+  const handleConfirmExit = () => {
+    clearAdvanceTimer();
+    resetAssessmentState();
+    setAnswers({});
+    setCurrentQuestionIndex(0);
+    setVisitedIndices(new Set([0]));
+    setCompletedResult(null);
+    setStatusModal(null);
+    onClose?.();
   };
 
-  // Reset Assessment (in-app confirmation modal)
-  const handleReset = () => {
-    setConfirmDialog({
-      open: true,
-      title: 'Reiniciar Avaliação?',
-      message: 'Deseja realmente reiniciar todas as respostas desta avaliação? Essa ação apagará seu progresso local atual.',
-      confirmLabel: 'Sim, reiniciar',
-      onConfirm: () => {
-        setConfirmDialog((d) => ({ ...d, open: false }));
-        resetAssessmentState();
-        recordIdRef.current = null;
-        setAnswers({});
-        setCurrentQuestionIndex(0);
-        setCompletedResult(null);
-        setCurrentStep('questionnaire');
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      },
-    });
-  };
-
-  // Retake test from report (in-app confirmation modal)
-  const handleRetake = () => {
-    setConfirmDialog({
-      open: true,
-      title: 'Iniciar Novo Teste?',
-      message: 'Deseja iniciar um novo teste? Suas respostas atuais em andamento serão substituídas para um novo preenchimento.',
-      confirmLabel: 'Iniciar novo teste',
-      onConfirm: () => {
-        setConfirmDialog((d) => ({ ...d, open: false }));
-        resetAssessmentState();
-        recordIdRef.current = null;
-        setAnswers({});
-        setCurrentQuestionIndex(0);
-        setCompletedResult(null);
-        setCurrentStep('questionnaire');
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      },
-    });
-  };
-
-  // Finalize and calculate assessment from review
-  const handleConfirmComplete = () => {
-    generateAndSaveResult(answers);
-    setCurrentStep('report');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
-  // Update PDI item reflection or completion
   const handleUpdatePDIItem = (id: string, updates: Partial<PDIItem>) => {
     if (!completedResult) return;
     const updatedItems = completedResult.pdiItems.map((item) =>
@@ -363,166 +290,123 @@ export const IEModule: React.FC<IEModuleProps> = ({
     }
   };
 
-  // Quick populate for Section 14 verification criteria
-  const handlePopulateTestData = (scenario: 'all_1' | 'all_5' | 'balanced' | 'mixed') => {
-    const mockAnswers: Record<number, LikertValue> = {};
-
-    if (scenario === 'all_1') {
-      for (let i = 1; i <= 40; i++) mockAnswers[i] = 1;
-    } else if (scenario === 'all_5') {
-      for (let i = 1; i <= 40; i++) mockAnswers[i] = 5;
-    } else if (scenario === 'balanced') {
-      for (let i = 1; i <= 40; i++) mockAnswers[i] = 3;
-    } else if (scenario === 'mixed') {
-      [4, 4, 3, 4, 3, 4, 3, 3].forEach((v, idx) => {
-        mockAnswers[idx + 1] = v as LikertValue;
-      });
-      [3, 3, 3, 3, 3, 3, 3, 3].forEach((v, idx) => {
-        mockAnswers[idx + 9] = v as LikertValue;
-      });
-      [5, 4, 5, 4, 5, 4, 4, 4].forEach((v, idx) => {
-        mockAnswers[idx + 17] = v as LikertValue;
-      });
-      [2, 2, 3, 2, 2, 3, 2, 2].forEach((v, idx) => {
-        mockAnswers[idx + 25] = v as LikertValue;
-      });
-      [4, 4, 4, 4, 4, 4, 4, 3].forEach((v, idx) => {
-        mockAnswers[idx + 33] = v as LikertValue;
-      });
-    }
-
-    setAnswers(mockAnswers);
-    saveAssessmentState({ answers: mockAnswers });
-    generateAndSaveResult(mockAnswers);
-    setCurrentStep('report');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
   const answeredCount = Object.keys(answers).length;
-  const activeResult =
-    completedResult ||
-    (answeredCount === 40 ? buildAssessmentResult(answers) : null);
+  const activeResult = completedResult;
+
+  const questionStatuses = buildQuestionStatuses(
+    QUESTIONS.length,
+    currentQuestionIndex,
+    visitedIndices,
+    (idx) => {
+      const q = QUESTIONS[idx];
+      return q ? answers[q.id] !== undefined : false;
+    }
+  );
 
   return (
-    <div className="min-h-screen bg-[#F8F9FA] dark:bg-[#121316] text-[#111827] dark:text-[#F3F4F6] font-sans selection:bg-orange-500/30 selection:text-orange-900 dark:selection:text-orange-200 transition-colors duration-200">
-      {/* Top Header */}
-      <Header
-        currentStep={currentStep}
-        onNavigate={(step) => {
-          if (step === 'report') {
-            if (answeredCount === 40) {
-              handleViewReport();
-            }
-            return;
-          }
-          setCurrentStep(step);
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }}
-        onViewReport={handleViewReport}
-        onOpenValidationModal={() => setShowValidationModal(true)}
-        onExportPDF={() => window.print()}
-        answeredCount={answeredCount}
-        theme={theme}
-        onToggleTheme={toggleTheme}
-        onBackToComet={onClose}
+    <div className="min-h-dvh bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans transition-colors duration-200 flex flex-col">
+      <AssessmentHeader
+        testTitle={config.title}
+        subtitle={config.subtitle}
+        currentStep={answeredCount}
+        totalSteps={QUESTIONS.length}
+        maxSeconds={config.maxSeconds}
+        secondsLeft={secondsLeft}
+        timerActive={isTimerActive}
+        onExit={handleExitRequested}
+        isReportMode={currentStep === 'report'}
+        accentColor={config.accentColor}
       />
 
-      {/* Main Screen Content */}
-      <main className="pb-16 print:pb-0">
-        {currentStep === 'welcome' && (
-          <WelcomeScreen
-            participantName={participantName}
-            participantRole={participantRole}
-            onUpdateParticipant={handleUpdateParticipant}
-            onStart={handleStart}
-            onViewReport={handleViewReport}
-            onReset={handleReset}
-            answeredCount={answeredCount}
-            onOpenValidationModal={() => setShowValidationModal(true)}
-          />
-        )}
-
-        {currentStep === 'questionnaire' && (
-          <QuestionnaireScreen
-            currentIndex={currentQuestionIndex}
-            answers={answers}
-            onAnswer={handleAnswer}
-            onNext={() => {
-              if (currentQuestionIndex < QUESTIONS.length - 1) {
-                setCurrentQuestionIndex((prev) => prev + 1);
-              }
+      <main
+        className={
+          currentStep === 'questionnaire'
+            ? 'flex-1 min-h-0 flex flex-col print:pb-0'
+            : 'flex-1 pb-16 print:pb-0'
+        }
+      >
+        {!introAccepted && currentStep !== 'report' ? (
+          <AssessmentIntroCard
+            config={config}
+            participantName={participantName || currentUser?.name}
+            onStart={() => {
+              resetAssessmentState();
+              setAnswers({});
+              setCurrentQuestionIndex(0);
+              setVisitedIndices(new Set([0]));
+              setIntroAccepted(true);
+              resetTimer();
             }}
-            onPrev={() => {
-              if (currentQuestionIndex > 0) {
-                setCurrentQuestionIndex((prev) => prev - 1);
-              }
-            }}
-            onGoToReview={() => setCurrentStep('review')}
-            onViewReport={handleViewReport}
+            onCancel={() => onClose?.()}
           />
-        )}
+        ) : (
+          <>
+            {currentStep === 'questionnaire' && (
+              <QuestionnaireScreen
+                currentIndex={currentQuestionIndex}
+                answers={answers}
+                participantName={participantName || currentUser?.name}
+                accentColor={config.accentColor}
+                disabled={Boolean(statusModal)}
+                questionStatuses={questionStatuses}
+                onJumpToQuestion={navigateToIndex}
+                onAnswer={handleAnswer}
+                onNext={() => {
+                  if (currentQuestionIndex < QUESTIONS.length - 1) {
+                    navigateToIndex(currentQuestionIndex + 1);
+                  }
+                }}
+                onPrev={() => {
+                  if (currentQuestionIndex > 0) {
+                    navigateToIndex(currentQuestionIndex - 1);
+                  }
+                }}
+                onViewReport={() => {
+                  tryFinalizeAssessment(answers);
+                }}
+              />
+            )}
 
-        {currentStep === 'review' && (
-          <ReviewScreen
-            answers={answers}
-            onSelectQuestion={(idx) => {
-              setCurrentQuestionIndex(idx);
-              setCurrentStep('questionnaire');
-            }}
-            onAnswerQuick={handleAnswerQuick}
-            onConfirmComplete={handleConfirmComplete}
-            onBackToQuestions={() => setCurrentStep('questionnaire')}
-          />
-        )}
+            {currentStep === 'review' && (
+              <ReviewScreen
+                answers={answers}
+                onSelectQuestion={(idx) => {
+                  navigateToIndex(idx);
+                  setCurrentStep('questionnaire');
+                }}
+                onAnswerQuick={handleAnswerQuick}
+                onConfirmComplete={() => {
+                  if (Object.keys(answers).length === QUESTIONS.length) {
+                    tryFinalizeAssessment(answers);
+                  }
+                }}
+                onBackToQuestions={() => setCurrentStep('questionnaire')}
+              />
+            )}
 
-        {currentStep === 'report' && activeResult && (
-          <ReportScreen
-            result={activeResult}
-            onUpdatePDIItem={handleUpdatePDIItem}
-            onRetake={handleRetake}
-            onReviewAnswers={() => setCurrentStep('review')}
-            onOpenValidationModal={() => setShowValidationModal(true)}
-            theme={theme}
-          />
+            {currentStep === 'report' && activeResult && (
+              <ReportScreen
+                result={activeResult}
+                onUpdatePDIItem={handleUpdatePDIItem}
+                onRetake={handleRestartFromScratch}
+                onReviewAnswers={() => setCurrentStep('review')}
+                onOpenValidationModal={() => {}}
+                theme={theme}
+              />
+            )}
+          </>
         )}
       </main>
 
-      {/* Mandatory Validation Tests Modal (Section 14) */}
-      <ValidationModal
-        isOpen={showValidationModal}
-        onClose={() => setShowValidationModal(false)}
-        onPopulateTestData={handlePopulateTestData}
+      <AssessmentStatusModal
+        status={statusModal}
+        testTitle={config.title}
+        elapsedSeconds={timeCheckInfo.elapsed}
+        minRequiredSeconds={timeCheckInfo.min}
+        onRestart={handleRestartFromScratch}
+        onExit={handleConfirmExit}
+        onResume={() => setStatusModal(null)}
       />
-
-      {/* In-App Confirmation Dialog (replaces window.confirm) */}
-      {confirmDialog.open && (
-        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 print:hidden">
-          <div className="bg-white dark:bg-[#181A20] border border-neutral-200 dark:border-neutral-700 max-w-md w-full rounded-2xl p-6 shadow-2xl transition-colors">
-            <h3 className="text-lg font-bold text-neutral-900 dark:text-neutral-100">
-              {confirmDialog.title}
-            </h3>
-            <p className="mt-2 text-xs sm:text-sm text-neutral-600 dark:text-neutral-300 leading-relaxed">
-              {confirmDialog.message}
-            </p>
-            <div className="mt-6 flex items-center justify-end gap-3">
-              <button
-                type="button"
-                onClick={() => setConfirmDialog((d) => ({ ...d, open: false }))}
-                className="px-4 py-2 text-xs font-semibold text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-200 border border-neutral-300 dark:border-neutral-700 rounded-lg transition-colors cursor-pointer"
-              >
-                Cancelar
-              </button>
-              <button
-                type="button"
-                onClick={confirmDialog.onConfirm}
-                className="px-5 py-2 text-xs font-semibold bg-orange-600 hover:bg-orange-500 text-white rounded-lg transition-colors shadow-sm cursor-pointer"
-              >
-                {confirmDialog.confirmLabel}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 };

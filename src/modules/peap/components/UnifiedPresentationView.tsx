@@ -3,25 +3,42 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import {
   ChevronRight,
   ChevronLeft,
   AlertCircle,
-  Brain,
-  Compass,
-  Sparkles,
-  ShieldCheck,
   Send,
-  UserCheck,
 } from 'lucide-react';
 import { ParticipantData } from '../types/assessment';
 import { ASQUserAnswer } from '../types/pcq_asq';
 import { P_SCALE_QUESTIONS, ELOT_QUESTIONS, LIKERT_OPTIONS } from '../data/instruments';
 import { PCQ24_QUESTIONS, PCQ24_LIKERT_OPTIONS, ASQ_SITUATIONS } from '../data/pcq_asq_data';
+import {
+  AssessmentHeader,
+  AssessmentIntroCard,
+  AssessmentStatusModal,
+  AssessmentBlockStatus,
+  QuestionnaireShell,
+  getAssessmentConfig,
+  useAssessmentTimer,
+  loadCompletedBlocks,
+  saveCompletedBlock,
+  clearCompletedBlocks,
+  buildQuestionStatuses,
+  markVisitedRange,
+} from '../../../components/assessment';
+
+interface PeapSavedBlocks extends Record<string, unknown> {
+  block1?: {
+    pScale: Record<number, number>;
+    elot: Record<number, number>;
+  };
+}
 
 interface UnifiedPresentationViewProps {
   participant: ParticipantData;
+  userId?: string;
   initialAnswers?: {
     pScale?: Record<number, number>;
     elot?: Record<number, number>;
@@ -37,20 +54,70 @@ interface UnifiedPresentationViewProps {
   onCancel?: () => void;
 }
 
+type PeapFlatItem =
+  | { kind: 'pscale'; id: number; text: string; stepIndex: number }
+  | { kind: 'elot'; id: number; text: string; stepIndex: number }
+  | { kind: 'asq'; id: number; title: string; text: string; situationType: 'POSITIVE' | 'NEGATIVE'; stepIndex: number }
+  | { kind: 'pcq24'; id: number; text: string; dimensionName: string; stepIndex: number };
+
+const PEAP_ITEMS: PeapFlatItem[] = [
+  ...P_SCALE_QUESTIONS.map((q, i) => ({
+    kind: 'pscale' as const,
+    id: q.id,
+    text: q.textPtBr,
+    stepIndex: i,
+  })),
+  ...ELOT_QUESTIONS.map((q, i) => ({
+    kind: 'elot' as const,
+    id: q.id,
+    text: q.textPtBr,
+    stepIndex: 8 + i,
+  })),
+  ...ASQ_SITUATIONS.map((sit, i) => ({
+    kind: 'asq' as const,
+    id: sit.id,
+    title: sit.titlePtBr,
+    text: sit.textPtBr,
+    situationType: sit.situationType,
+    stepIndex: 28 + i,
+  })),
+  ...PCQ24_QUESTIONS.map((q, i) => ({
+    kind: 'pcq24' as const,
+    id: q.id,
+    text: q.textPtBr,
+    dimensionName: q.dimensionNamePtBr,
+    stepIndex: 40 + i,
+  })),
+];
+
 export const UnifiedPresentationView: React.FC<UnifiedPresentationViewProps> = ({
   participant,
+  userId,
   initialAnswers,
   onComplete,
   onCancel,
 }) => {
-  const [currentBlock, setCurrentBlock] = useState<1 | 2 | 3 | 4>(1);
+  const peapConfig = getAssessmentConfig('peap');
+  const savedBlocks = loadCompletedBlocks<PeapSavedBlocks>(userId, 'peap');
+  const hasSavedBlock1 = Boolean(savedBlocks.block1 && !initialAnswers);
+
+  const [introAccepted, setIntroAccepted] = useState<boolean>(false);
+  const [statusModal, setStatusModal] = useState<AssessmentBlockStatus>(null);
+  const [lastElapsed, setLastElapsed] = useState<number>(0);
+  const [lastMinReq, setLastMinReq] = useState<number>(peapConfig.minElapsedSeconds);
+  const [block1Saved, setBlock1Saved] = useState<boolean>(hasSavedBlock1);
+  const [currentIdx, setCurrentIdx] = useState<number>(hasSavedBlock1 ? 28 : 0);
+  const [visitedIndices, setVisitedIndices] = useState<Set<number>>(
+    () => new Set([hasSavedBlock1 ? 28 : 0])
+  );
+  const [validationError, setValidationError] = useState<string | null>(null);
   const containerTopRef = useRef<HTMLDivElement>(null);
 
   const [pScaleAnswers, setPScaleAnswers] = useState<Record<number, number>>(
-    initialAnswers?.pScale || {}
+    initialAnswers?.pScale || savedBlocks.block1?.pScale || {}
   );
   const [elotAnswers, setElotAnswers] = useState<Record<number, number>>(
-    initialAnswers?.elot || {}
+    initialAnswers?.elot || savedBlocks.block1?.elot || {}
   );
   const [asqAnswers, setAsqAnswers] = useState<Record<number, ASQUserAnswer>>(
     initialAnswers?.asq || {}
@@ -59,37 +126,100 @@ export const UnifiedPresentationView: React.FC<UnifiedPresentationViewProps> = (
     initialAnswers?.pcq24 || {}
   );
 
-  const [validationError, setValidationError] = useState<string | null>(null);
+  // Proportional timer duration if resuming with Bloco 1 already completed
+  const remainingItemsCount = block1Saved ? 36 : 64;
+  const sessionMaxSeconds = block1Saved
+    ? Math.max(120, Math.round(peapConfig.maxSeconds * (remainingItemsCount / 64)))
+    : peapConfig.maxSeconds;
+  const sessionMinSeconds = block1Saved
+    ? Math.max(60, Math.round(peapConfig.minElapsedSeconds * (remainingItemsCount / 64)))
+    : peapConfig.minElapsedSeconds;
 
-  useEffect(() => {
-    containerTopRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-    setValidationError(null);
-  }, [currentBlock]);
+  const timerActive = introAccepted && !statusModal;
+  const {
+    secondsLeft,
+    validateCompletionTime,
+    resetTimer,
+  } = useAssessmentTimer({
+    maxSeconds: sessionMaxSeconds,
+    minElapsedSeconds: sessionMinSeconds,
+    active: timerActive,
+    onExpire: () => {
+      const latestSaved = loadCompletedBlocks<PeapSavedBlocks>(userId, 'peap');
+      if (latestSaved.block1) {
+        setAsqAnswers({});
+        setPcq24Answers({});
+        setCurrentIdx(28);
+        setVisitedIndices(new Set([28]));
+      } else {
+        setPScaleAnswers({});
+        setElotAnswers({});
+        setAsqAnswers({});
+        setPcq24Answers({});
+        setCurrentIdx(0);
+        setVisitedIndices(new Set([0]));
+      }
+      setStatusModal('expired');
+    },
+  });
 
-  const pScaleAnsweredCount = Object.keys(pScaleAnswers).length;
-  const elotAnsweredCount = Object.keys(elotAnswers).length;
-  const asqAnsweredCount = Object.keys(asqAnswers).filter((key) => {
-    const a = asqAnswers[Number(key)];
-    return (
+  const isAnsweredAt = (idx0: number): boolean => {
+    const item = PEAP_ITEMS[idx0];
+    if (!item) return false;
+    if (item.kind === 'pscale') return typeof pScaleAnswers[item.id] === 'number';
+    if (item.kind === 'elot') return typeof elotAnswers[item.id] === 'number';
+    if (item.kind === 'pcq24') return typeof pcq24Answers[item.id] === 'number';
+    const a = asqAnswers[item.id];
+    return Boolean(
       a &&
-      a.causeText &&
-      a.causeText.trim() !== '' &&
-      a.internality > 0 &&
-      a.stability > 0 &&
-      a.globality > 0
+        a.causeText &&
+        a.causeText.trim() !== '' &&
+        a.internality > 0 &&
+        a.stability > 0 &&
+        a.globality > 0
     );
-  }).length;
-  const pcq24AnsweredCount = Object.keys(pcq24Answers).length;
+  };
+
+  const lockedBeforeIndex = block1Saved ? 28 : 0;
+
+  const questionStatuses = useMemo(
+    () =>
+      buildQuestionStatuses(
+        PEAP_ITEMS.length,
+        currentIdx,
+        visitedIndices,
+        isAnsweredAt,
+        lockedBeforeIndex
+      ),
+    [currentIdx, visitedIndices, pScaleAnswers, elotAnswers, asqAnswers, pcq24Answers, lockedBeforeIndex]
+  );
+
+  const totalAnsweredCount = useMemo(
+    () => PEAP_ITEMS.filter((_, idx) => isAnsweredAt(idx)).length,
+    [pScaleAnswers, elotAnswers, asqAnswers, pcq24Answers]
+  );
+
+  const navigateToIdx = (nextIdx: number) => {
+    if (nextIdx < lockedBeforeIndex || nextIdx >= PEAP_ITEMS.length) return;
+    setValidationError(null);
+    setVisitedIndices((prev) => markVisitedRange(prev, currentIdx, nextIdx));
+    setCurrentIdx(nextIdx);
+  };
 
   const handlePScaleAnswer = (questionId: number, val: number) => {
     setPScaleAnswers((prev) => ({ ...prev, [questionId]: val }));
     setValidationError(null);
+    if (currentIdx < 27) {
+      setTimeout(() => navigateToIdx(currentIdx + 1), 180);
+    }
   };
 
   const handleElotAnswer = (questionId: number, val: number) => {
     setElotAnswers((prev) => ({ ...prev, [questionId]: val }));
     setValidationError(null);
+    if (currentIdx < 27) {
+      setTimeout(() => navigateToIdx(currentIdx + 1), 180);
+    }
   };
 
   const handleASQChange = (
@@ -120,604 +250,420 @@ export const UnifiedPresentationView: React.FC<UnifiedPresentationViewProps> = (
   const handlePCQ24Answer = (questionId: number, val: number) => {
     setPcq24Answers((prev) => ({ ...prev, [questionId]: val }));
     setValidationError(null);
+    if (currentIdx < PEAP_ITEMS.length - 1) {
+      setTimeout(() => navigateToIdx(currentIdx + 1), 180);
+    }
   };
 
-  const handleNextBlock = () => {
-    if (currentBlock === 1) {
-      if (pScaleAnsweredCount < 8) {
-        setValidationError(
-          `Por favor, responda a todas as 8 questões do Passo 1: Positividade (P-Scale). Faltam ${8 - pScaleAnsweredCount}.`
-        );
-        return;
+  const handleNext = () => {
+    setValidationError(null);
+
+    if (currentIdx === 27 && !block1Saved) {
+      for (let i = 0; i <= 27; i++) {
+        if (!isAnsweredAt(i)) {
+          setValidationError(
+            `Há questões sem resposta no Bloco 1 (P-Scale / ELOT). Direcionando para a questão ${i + 1}.`
+          );
+          navigateToIdx(i);
+          return;
+        }
       }
-      setCurrentBlock(2);
-    } else if (currentBlock === 2) {
-      if (elotAnsweredCount < 20) {
-        setValidationError(
-          `Por favor, responda a todas as 20 questões do Passo 2: Expectativas (ELOT). Faltam ${20 - elotAnsweredCount}.`
-        );
-        return;
-      }
-      setCurrentBlock(3);
-    } else if (currentBlock === 3) {
-      if (asqAnsweredCount < 12) {
-        setValidationError(
-          `Por favor, preencha a causa e os 3 aspectos das 12 situações do Passo 3: Atribuições (ASQ). Faltam ${12 - asqAnsweredCount}.`
-        );
-        return;
-      }
-      setCurrentBlock(4);
-    } else if (currentBlock === 4) {
-      if (pcq24AnsweredCount < 24) {
-        setValidationError(
-          `Por favor, responda a todas as 24 questões do Passo 4: Recursos Psicológicos (PCQ-24). Faltam ${24 - pcq24AnsweredCount}.`
-        );
-        return;
-      }
-      onComplete({
+      saveCompletedBlock<PeapSavedBlocks, 'block1'>(userId, 'peap', 'block1', {
         pScale: pScaleAnswers,
         elot: elotAnswers,
-        pcq24: pcq24Answers,
-        asq: asqAnswers,
       });
+      setBlock1Saved(true);
+      navigateToIdx(28);
+      return;
+    }
+
+    if (currentIdx < PEAP_ITEMS.length - 1) {
+      navigateToIdx(currentIdx + 1);
+      return;
+    }
+
+    // Final item (63): validate Bloco 2 (indices 28..63)
+    for (let i = 28; i < PEAP_ITEMS.length; i++) {
+      if (!isAnsweredAt(i)) {
+        setValidationError(
+          `Há itens incompletos antes de finalizar. Direcionando para a questão ${i + 1}.`
+        );
+        navigateToIdx(i);
+        return;
+      }
+    }
+
+    const validation = validateCompletionTime(sessionMinSeconds);
+    if (!validation.valid) {
+      setLastElapsed(validation.elapsedSeconds);
+      setLastMinReq(validation.minRequiredSeconds);
+      setStatusModal('too_fast');
+      return;
+    }
+
+    clearCompletedBlocks(userId, 'peap');
+    onComplete({
+      pScale: pScaleAnswers,
+      elot: elotAnswers,
+      pcq24: pcq24Answers,
+      asq: asqAnswers,
+    });
+  };
+
+  const handlePrev = () => {
+    if (currentIdx > lockedBeforeIndex) {
+      navigateToIdx(currentIdx - 1);
     }
   };
 
-  const handlePrevBlock = () => {
-    if (currentBlock > 1) {
-      setCurrentBlock((prev) => (prev - 1) as 1 | 2 | 3 | 4);
+  const handleRestartAfterBlockModal = () => {
+    const latestSaved = loadCompletedBlocks<PeapSavedBlocks>(userId, 'peap');
+    if (latestSaved.block1) {
+      setAsqAnswers({});
+      setPcq24Answers({});
+      setCurrentIdx(28);
+      setVisitedIndices(new Set([28]));
+    } else {
+      setPScaleAnswers({});
+      setElotAnswers({});
+      setAsqAnswers({});
+      setPcq24Answers({});
+      setCurrentIdx(0);
+      setVisitedIndices(new Set([0]));
     }
+    setStatusModal(null);
+    resetTimer(sessionMaxSeconds);
   };
 
-  const totalItemsCount = 8 + 20 + 12 + 24;
-  const totalAnsweredCount =
-    pScaleAnsweredCount + elotAnsweredCount + asqAnsweredCount + pcq24AnsweredCount;
-  const globalProgressPercent = Math.round((totalAnsweredCount / totalItemsCount) * 100);
+  const handleConfirmExit = () => {
+    setStatusModal(null);
+    setIntroAccepted(false);
+    if (onCancel) onCancel();
+  };
+
+  if (!introAccepted) {
+    return (
+      <div className="min-h-dvh flex flex-col bg-slate-50 dark:bg-slate-950 transition-colors">
+        <AssessmentHeader
+          testTitle={peapConfig.title}
+          subtitle={peapConfig.subtitle}
+          currentStep={totalAnsweredCount}
+          totalSteps={PEAP_ITEMS.length}
+          maxSeconds={sessionMaxSeconds}
+          timerActive={false}
+          onExit={() => onCancel && onCancel()}
+          accentColor={peapConfig.accentColor}
+        />
+        <AssessmentIntroCard
+          config={peapConfig}
+          participantName={participant.name}
+          completedBlockLabels={block1Saved ? ['Bloco 1 (P-Scale + ELOT)'] : []}
+          onStart={() => setIntroAccepted(true)}
+          onCancel={() => onCancel && onCancel()}
+        />
+      </div>
+    );
+  }
+
+  const currentItem = PEAP_ITEMS[currentIdx];
+  const currentAnswered = isAnsweredAt(currentIdx);
+
+  const stageLabel =
+    currentItem.kind === 'pscale'
+      ? 'Etapa 1 · Positividade (P-Scale)'
+      : currentItem.kind === 'elot'
+      ? 'Etapa 2 · Expectativas (ELOT)'
+      : currentItem.kind === 'asq'
+      ? 'Etapa 3 · Atribuições (ASQ)'
+      : 'Etapa 4 · Capital Psicológico (PCQ-24)';
 
   return (
-    <div ref={containerTopRef} className="max-w-5xl mx-auto px-4 py-8 space-y-8">
-      {/* Cabeçalho do PEAP */}
-      <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-md border border-slate-200/80 dark:border-slate-700 p-6 md:p-8">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 border-b border-slate-100 dark:border-slate-700/60 pb-6">
-          <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-orange-50 text-orange-700 dark:bg-orange-950/60 dark:text-orange-300 border border-orange-200/60 dark:border-orange-800/40 mb-3">
-              <Sparkles className="w-3.5 h-3.5 text-orange-500" />
-              PEAP · Mentalidade de Realização
-            </div>
-            <h1 className="text-2xl md:text-3xl font-black text-slate-900 dark:text-white uppercase tracking-tight">
-              PEAP — MENTALIDADE DE REALIZAÇÃO
-            </h1>
-            <p className="text-slate-600 dark:text-slate-400 text-sm mt-1">
-              Jornada em 4 Etapas:{' '}
-              <strong>Positividade → Expectativas → Atribuições → Recursos Psicológicos</strong>
-            </p>
-          </div>
+    <div
+      ref={containerTopRef}
+      className="min-h-dvh flex flex-col bg-slate-50 dark:bg-slate-950 transition-colors"
+    >
+      <AssessmentHeader
+        testTitle={peapConfig.title}
+        subtitle={peapConfig.subtitle}
+        currentStep={totalAnsweredCount}
+        totalSteps={PEAP_ITEMS.length}
+        maxSeconds={sessionMaxSeconds}
+        secondsLeft={secondsLeft}
+        timerActive={timerActive}
+        onExit={() => setStatusModal('confirm_exit')}
+        accentColor={peapConfig.accentColor}
+      />
 
-          <div className="flex items-center gap-3 bg-slate-50 dark:bg-slate-900/50 p-3.5 rounded-xl border border-slate-200/60 dark:border-slate-700/50">
-            <div className="w-10 h-10 rounded-full bg-orange-100 dark:bg-orange-950 text-orange-700 dark:text-orange-300 flex items-center justify-center font-bold text-base">
-              {participant.name ? participant.name.charAt(0).toUpperCase() : 'P'}
-            </div>
-            <div>
-              <div className="text-xs text-slate-500 dark:text-slate-400 font-medium">Avaliando</div>
-              <div className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-                {participant.name}
-              </div>
-              {participant.role && (
-                <div className="text-xs text-slate-500 dark:text-slate-400 truncate max-w-[180px]">
-                  {participant.role}
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
+      <AssessmentStatusModal
+        status={statusModal}
+        testTitle={peapConfig.title}
+        elapsedSeconds={lastElapsed}
+        minRequiredSeconds={lastMinReq}
+        hasSavedBlocks={block1Saved}
+        onRestart={handleRestartAfterBlockModal}
+        onExit={handleConfirmExit}
+        onResume={() => setStatusModal(null)}
+      />
 
-        {/* Trilha de Navegação dos 4 Passos Conceituais */}
-        <div className="mt-6">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+      <QuestionnaireShell
+        title="PEAP — Mentalidade de Realização"
+        subtitle={stageLabel}
+        currentIndex={currentIdx + 1}
+        totalItems={PEAP_ITEMS.length}
+        categoryTag={currentIdx <= 27 ? 'Bloco Integrado 1 de 2' : 'Bloco Integrado 2 de 2'}
+        participantName={participant.name}
+        accentColor={peapConfig.accentColor}
+        questionStatuses={questionStatuses}
+        onJumpToQuestion={navigateToIdx}
+        footerNav={
+          <div className="flex items-center justify-between gap-4">
             <button
               type="button"
-              onClick={() => setCurrentBlock(1)}
-              className={`p-3 rounded-xl border transition-all text-left flex items-start gap-3 cursor-pointer ${
-                currentBlock === 1
-                  ? 'bg-orange-50/90 dark:bg-orange-950/50 border-orange-500 ring-2 ring-orange-500/20'
-                  : pScaleAnsweredCount === 8
-                  ? 'bg-emerald-50/40 dark:bg-emerald-950/20 border-emerald-300 dark:border-emerald-800/60 text-slate-700 dark:text-slate-300'
-                  : 'bg-slate-50 dark:bg-slate-900/40 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400'
-              }`}
-            >
-              <div
-                className={`w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 ${
-                  currentBlock === 1
-                    ? 'bg-orange-600 text-white'
-                    : pScaleAnsweredCount === 8
-                    ? 'bg-emerald-600 text-white'
-                    : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300'
-                }`}
-              >
-                P
-              </div>
-              <div>
-                <div className="text-xs font-bold truncate">1. Positividade</div>
-                <div className="text-[11px] text-slate-500 dark:text-slate-400">
-                  P-Scale ({pScaleAnsweredCount}/8)
-                </div>
-              </div>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setCurrentBlock(2)}
-              className={`p-3 rounded-xl border transition-all text-left flex items-start gap-3 cursor-pointer ${
-                currentBlock === 2
-                  ? 'bg-orange-50/90 dark:bg-orange-950/50 border-orange-500 ring-2 ring-orange-500/20'
-                  : elotAnsweredCount === 20
-                  ? 'bg-emerald-50/40 dark:bg-emerald-950/20 border-emerald-300 dark:border-emerald-800/60 text-slate-700 dark:text-slate-300'
-                  : 'bg-slate-50 dark:bg-slate-900/40 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400'
-              }`}
-            >
-              <div
-                className={`w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 ${
-                  currentBlock === 2
-                    ? 'bg-orange-600 text-white'
-                    : elotAnsweredCount === 20
-                    ? 'bg-emerald-600 text-white'
-                    : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300'
-                }`}
-              >
-                E
-              </div>
-              <div>
-                <div className="text-xs font-bold truncate">2. Expectativas</div>
-                <div className="text-[11px] text-slate-500 dark:text-slate-400">
-                  ELOT ({elotAnsweredCount}/20)
-                </div>
-              </div>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setCurrentBlock(3)}
-              className={`p-3 rounded-xl border transition-all text-left flex items-start gap-3 cursor-pointer ${
-                currentBlock === 3
-                  ? 'bg-orange-50/90 dark:bg-orange-950/50 border-orange-500 ring-2 ring-orange-500/20'
-                  : asqAnsweredCount === 12
-                  ? 'bg-emerald-50/40 dark:bg-emerald-950/20 border-emerald-300 dark:border-emerald-800/60 text-slate-700 dark:text-slate-300'
-                  : 'bg-slate-50 dark:bg-slate-900/40 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400'
-              }`}
-            >
-              <div
-                className={`w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 ${
-                  currentBlock === 3
-                    ? 'bg-orange-600 text-white'
-                    : asqAnsweredCount === 12
-                    ? 'bg-emerald-600 text-white'
-                    : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300'
-                }`}
-              >
-                A
-              </div>
-              <div>
-                <div className="text-xs font-bold truncate">3. Atribuições</div>
-                <div className="text-[11px] text-slate-500 dark:text-slate-400">
-                  ASQ ({asqAnsweredCount}/12)
-                </div>
-              </div>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setCurrentBlock(4)}
-              className={`p-3 rounded-xl border transition-all text-left flex items-start gap-3 cursor-pointer ${
-                currentBlock === 4
-                  ? 'bg-orange-50/90 dark:bg-orange-950/50 border-orange-500 ring-2 ring-orange-500/20'
-                  : pcq24AnsweredCount === 24
-                  ? 'bg-emerald-50/40 dark:bg-emerald-950/20 border-emerald-300 dark:border-emerald-800/60 text-slate-700 dark:text-slate-300'
-                  : 'bg-slate-50 dark:bg-slate-900/40 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400'
-              }`}
-            >
-              <div
-                className={`w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 ${
-                  currentBlock === 4
-                    ? 'bg-orange-600 text-white'
-                    : pcq24AnsweredCount === 24
-                    ? 'bg-emerald-600 text-white'
-                    : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300'
-                }`}
-              >
-                P
-              </div>
-              <div>
-                <div className="text-xs font-bold truncate">4. Psicológico</div>
-                <div className="text-[11px] text-slate-500 dark:text-slate-400">
-                  PCQ-24 ({pcq24AnsweredCount}/24)
-                </div>
-              </div>
-            </button>
-          </div>
-
-          <div className="mt-4 flex items-center gap-3">
-            <div className="flex-1 bg-slate-100 dark:bg-slate-700 rounded-full h-2.5 overflow-hidden">
-              <div
-                className="bg-orange-600 dark:bg-orange-500 h-full transition-all duration-300"
-                style={{ width: `${globalProgressPercent}%` }}
-              />
-            </div>
-            <span className="text-xs font-semibold text-slate-600 dark:text-slate-400 min-w-[95px] text-right">
-              {globalProgressPercent}% Concluído
-            </span>
-          </div>
-        </div>
-      </div>
-
-      {validationError && (
-        <div className="bg-amber-50 dark:bg-amber-950/60 border border-amber-300 dark:border-amber-800/80 p-4 rounded-xl text-amber-800 dark:text-amber-200 flex items-center gap-3 text-sm">
-          <AlertCircle className="w-5 h-5 shrink-0 text-amber-600 dark:text-amber-400" />
-          <span>{validationError}</span>
-        </div>
-      )}
-
-      {/* PASSO 1: POSITIVIDADE (P-SCALE - 8 ITENS) */}
-      {currentBlock === 1 && (
-        <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-md border border-slate-200/80 dark:border-slate-700 p-6 md:p-8 space-y-6">
-          <div className="border-b border-slate-100 dark:border-slate-700 pb-4">
-            <div className="flex items-center gap-2 text-orange-600 dark:text-orange-400 text-sm font-bold uppercase tracking-wider">
-              <Brain className="w-4 h-4" /> Etapa 1 • Positividade (P-Scale)
-            </div>
-            <h2 className="text-xl font-bold text-slate-900 dark:text-white mt-1">
-              Como você percebe a si mesmo, a vida, as pessoas e o futuro?
-            </h2>
-            <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
-              Para cada afirmativa abaixo, escolha a alternativa que melhor descreve seu grau de concordância habitual de 1 a 5.
-            </p>
-          </div>
-
-          <div className="space-y-6">
-            {P_SCALE_QUESTIONS.map((q, idx) => {
-              const selectedVal = pScaleAnswers[q.id];
-              return (
-                <div
-                  key={q.id}
-                  className={`p-5 rounded-xl border transition-all ${
-                    selectedVal
-                      ? 'bg-slate-50/50 dark:bg-slate-900/30 border-slate-200 dark:border-slate-700'
-                      : 'bg-white dark:bg-slate-800 border-slate-200/80 dark:border-slate-700/80 hover:border-slate-300'
-                  }`}
-                >
-                  <div className="flex items-start gap-3 mb-4">
-                    <span className="w-6 h-6 rounded-full bg-orange-100 dark:bg-orange-950 text-orange-700 dark:text-orange-300 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">
-                      {idx + 1}
-                    </span>
-                    <p className="text-base font-semibold text-slate-900 dark:text-slate-100">
-                      {q.textPtBr}
-                    </p>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-5 gap-2.5 pt-2">
-                    {LIKERT_OPTIONS.map((opt) => (
-                      <button
-                        key={opt.value}
-                        type="button"
-                        onClick={() => handlePScaleAnswer(q.id, opt.value)}
-                        className={`p-3 rounded-lg border text-xs font-medium text-center transition-all flex flex-col items-center justify-center gap-1 cursor-pointer ${
-                          selectedVal === opt.value
-                            ? 'bg-orange-600 text-white border-orange-600 shadow-sm'
-                            : 'bg-slate-50 dark:bg-slate-900/50 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700/60'
-                        }`}
-                      >
-                        <span className="text-base font-bold">{opt.value}</span>
-                        <span className="text-[11px] leading-tight">{opt.shortLabel}</span>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
-      {/* PASSO 2: EXPECTATIVAS (ELOT - 20 ITENS) */}
-      {currentBlock === 2 && (
-        <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-md border border-slate-200/80 dark:border-slate-700 p-6 md:p-8 space-y-6">
-          <div className="border-b border-slate-100 dark:border-slate-700 pb-4">
-            <div className="flex items-center gap-2 text-indigo-600 dark:text-indigo-400 text-sm font-bold uppercase tracking-wider">
-              <Compass className="w-4 h-4" /> Etapa 2 • Expectativas (ELOT)
-            </div>
-            <h2 className="text-xl font-bold text-slate-900 dark:text-white mt-1">
-              O que você tende a esperar dos acontecimentos futuros?
-            </h2>
-            <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
-              Avalie o quanto você concorda com cada afirmação sobre sua visão de futuro (1 a 5).
-            </p>
-          </div>
-
-          <div className="space-y-6">
-            {ELOT_QUESTIONS.map((q, idx) => {
-              const selectedVal = elotAnswers[q.id];
-              return (
-                <div
-                  key={q.id}
-                  className={`p-5 rounded-xl border transition-all ${
-                    selectedVal
-                      ? 'bg-slate-50/50 dark:bg-slate-900/30 border-slate-200 dark:border-slate-700'
-                      : 'bg-white dark:bg-slate-800 border-slate-200/80 dark:border-slate-700/80 hover:border-slate-300'
-                  }`}
-                >
-                  <div className="flex items-start gap-3 mb-4">
-                    <span className="w-6 h-6 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">
-                      {idx + 1}
-                    </span>
-                    <p className="text-base font-semibold text-slate-900 dark:text-slate-100">
-                      {q.textPtBr}
-                    </p>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-5 gap-2.5 pt-2">
-                    {LIKERT_OPTIONS.map((opt) => (
-                      <button
-                        key={opt.value}
-                        type="button"
-                        onClick={() => handleElotAnswer(q.id, opt.value)}
-                        className={`p-3 rounded-lg border text-xs font-medium text-center transition-all flex flex-col items-center justify-center gap-1 cursor-pointer ${
-                          selectedVal === opt.value
-                            ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
-                            : 'bg-slate-50 dark:bg-slate-900/50 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700/60'
-                        }`}
-                      >
-                        <span className="text-base font-bold">{opt.value}</span>
-                        <span className="text-[11px] leading-tight">{opt.shortLabel}</span>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
-      {/* PASSO 3: ATRIBUIÇÕES (ASQ - 12 SITUAÇÕES) */}
-      {currentBlock === 3 && (
-        <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-md border border-slate-200/80 dark:border-slate-700 p-6 md:p-8 space-y-6">
-          <div className="border-b border-slate-100 dark:border-slate-700 pb-4">
-            <div className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400 text-sm font-bold uppercase tracking-wider">
-              <UserCheck className="w-4 h-4" /> Etapa 3 • Atribuições (ASQ)
-            </div>
-            <h2 className="text-xl font-bold text-slate-900 dark:text-white mt-1">
-              Como você interpreta as causas dos acontecimentos positivos e negativos?
-            </h2>
-            <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
-              Leia cada situação hipotética. Escreva a causa principal e avalie de 1 a 7 nas 3 dimensões (Internalidade, Estabilidade e Globalidade).
-            </p>
-          </div>
-
-          <div className="space-y-8">
-            {ASQ_SITUATIONS.map((sit, idx) => {
-              const currentAns = asqAnswers[sit.id] || {
-                situationId: sit.id,
-                causeText: '',
-                internality: 0,
-                stability: 0,
-                globality: 0,
-              };
-              const isPositive = sit.situationType === 'POSITIVE';
-
-              return (
-                <div
-                  key={sit.id}
-                  className={`p-6 rounded-2xl border transition-all ${
-                    isPositive
-                      ? 'bg-emerald-50/20 dark:bg-emerald-950/10 border-emerald-200/80 dark:border-emerald-800/40'
-                      : 'bg-amber-50/20 dark:bg-amber-950/10 border-amber-200/80 dark:border-amber-800/40'
-                  }`}
-                >
-                  <div className="flex items-center justify-between gap-3 mb-2">
-                    <span className="text-xs font-bold px-2.5 py-1 rounded-full uppercase tracking-wider border bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700">
-                      Situação {idx + 1} de 12 • {isPositive ? 'Evento Favorável' : 'Desafio / Obstáculo'}
-                    </span>
-                  </div>
-
-                  <h3 className="text-base font-bold text-slate-900 dark:text-white mt-2">
-                    {sit.titlePtBr}
-                  </h3>
-                  <p className="text-sm text-slate-700 dark:text-slate-300 mt-1 bg-white/80 dark:bg-slate-900/60 p-3 rounded-xl border border-slate-200/60 dark:border-slate-700/60">
-                    "{sit.textPtBr}"
-                  </p>
-
-                  <div className="mt-4 space-y-1.5">
-                    <label className="text-xs font-bold text-slate-700 dark:text-slate-300 block">
-                      1. Qual seria a CAUSA PRINCIPAL desta situação para você? (Escreva abaixo)
-                    </label>
-                    <input
-                      type="text"
-                      value={currentAns.causeText}
-                      onChange={(e) => handleASQChange(sit.id, 'causeText', e.target.value)}
-                      placeholder="Ex: Minha dedicação continuada / Instabilidade de prazos na equipe"
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-emerald-500 outline-none"
-                    />
-                  </div>
-
-                  <div className="mt-5 grid grid-cols-1 md:grid-cols-3 gap-5 pt-3 border-t border-slate-200/60 dark:border-slate-700/60">
-                    <div className="space-y-2">
-                      <div className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                        Internalidade (1 = Totalmente a fatores externos | 7 = Totalmente a mim)
-                      </div>
-                      <div className="flex justify-between gap-1">
-                        {[1, 2, 3, 4, 5, 6, 7].map((num) => (
-                          <button
-                            key={num}
-                            type="button"
-                            onClick={() => handleASQChange(sit.id, 'internality', num)}
-                            className={`flex-1 py-2 rounded-lg border text-xs font-bold transition-all cursor-pointer ${
-                              currentAns.internality === num
-                                ? 'bg-emerald-600 text-white border-emerald-600 shadow'
-                                : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800'
-                            }`}
-                          >
-                            {num}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-
-                    <div className="space-y-2">
-                      <div className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                        Estabilidade (1 = Nunca mais ocorrerá | 7 = Sempre estará presente)
-                      </div>
-                      <div className="flex justify-between gap-1">
-                        {[1, 2, 3, 4, 5, 6, 7].map((num) => (
-                          <button
-                            key={num}
-                            type="button"
-                            onClick={() => handleASQChange(sit.id, 'stability', num)}
-                            className={`flex-1 py-2 rounded-lg border text-xs font-bold transition-all cursor-pointer ${
-                              currentAns.stability === num
-                                ? 'bg-emerald-600 text-white border-emerald-600 shadow'
-                                : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800'
-                            }`}
-                          >
-                            {num}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-
-                    <div className="space-y-2">
-                      <div className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                        Globalidade (1 = Afeta só essa situação | 7 = Afeta todas as áreas)
-                      </div>
-                      <div className="flex justify-between gap-1">
-                        {[1, 2, 3, 4, 5, 6, 7].map((num) => (
-                          <button
-                            key={num}
-                            type="button"
-                            onClick={() => handleASQChange(sit.id, 'globality', num)}
-                            className={`flex-1 py-2 rounded-lg border text-xs font-bold transition-all cursor-pointer ${
-                              currentAns.globality === num
-                                ? 'bg-emerald-600 text-white border-emerald-600 shadow'
-                                : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800'
-                            }`}
-                          >
-                            {num}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
-      {/* PASSO 4: RECURSOS PSICOLÓGICOS (PCQ-24 - 24 ITENS) */}
-      {currentBlock === 4 && (
-        <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-md border border-slate-200/80 dark:border-slate-700 p-6 md:p-8 space-y-6">
-          <div className="border-b border-slate-100 dark:border-slate-700 pb-4">
-            <div className="flex items-center gap-2 text-violet-600 dark:text-violet-400 text-sm font-bold uppercase tracking-wider">
-              <ShieldCheck className="w-4 h-4" /> Etapa 4 • Recursos Psicológicos (PCQ-24)
-            </div>
-            <h2 className="text-xl font-bold text-slate-900 dark:text-white mt-1">
-              Quais recursos psicológicos você mobiliza para enfrentar desafios e perseguir metas?
-            </h2>
-            <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
-              Escala oficial de 6 pontos (1 = Discordo fortemente a 6 = Concordo fortemente). Responda com base na sua postura atual de trabalho.
-            </p>
-          </div>
-
-          <div className="space-y-6">
-            {PCQ24_QUESTIONS.map((q, idx) => {
-              const selectedVal = pcq24Answers[q.id];
-              return (
-                <div
-                  key={q.id}
-                  className={`p-5 rounded-xl border transition-all ${
-                    selectedVal
-                      ? 'bg-slate-50/50 dark:bg-slate-900/30 border-slate-200 dark:border-slate-700'
-                      : 'bg-white dark:bg-slate-800 border-slate-200/80 dark:border-slate-700/80 hover:border-slate-300'
-                  }`}
-                >
-                  <div className="flex items-start gap-3 mb-2">
-                    <span className="w-6 h-6 rounded-full bg-violet-100 dark:bg-violet-950 text-violet-700 dark:text-violet-300 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">
-                      {idx + 1}
-                    </span>
-                    <div>
-                      <div className="text-xs font-semibold text-violet-600 dark:text-violet-400 uppercase tracking-wide">
-                        {q.dimensionNamePtBr}
-                      </div>
-                      <p className="text-base font-semibold text-slate-900 dark:text-slate-100 mt-0.5">
-                        {q.textPtBr}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-2 sm:grid-cols-6 gap-2 pt-3">
-                    {PCQ24_LIKERT_OPTIONS.map((opt) => (
-                      <button
-                        key={opt.value}
-                        type="button"
-                        onClick={() => handlePCQ24Answer(q.id, opt.value)}
-                        className={`p-2.5 rounded-lg border text-xs font-medium text-center transition-all flex flex-col items-center justify-center gap-1 cursor-pointer ${
-                          selectedVal === opt.value
-                            ? 'bg-violet-600 text-white border-violet-600 shadow-sm'
-                            : 'bg-slate-50 dark:bg-slate-900/50 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700/60'
-                        }`}
-                      >
-                        <span className="text-base font-bold">{opt.value}</span>
-                        <span className="text-[10px] leading-tight text-center">{opt.shortLabel}</span>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
-      {/* Navegação Inferior entre Blocos */}
-      <div className="flex items-center justify-between gap-4 pt-4 border-t border-slate-200 dark:border-slate-700">
-        {currentBlock === 1 ? (
-          onCancel ? (
-            <button
-              type="button"
-              onClick={onCancel}
-              className="px-5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 font-semibold text-sm hover:bg-slate-100 dark:hover:bg-slate-800 transition-all flex items-center gap-2 cursor-pointer"
+              onClick={handlePrev}
+              disabled={currentIdx <= lockedBeforeIndex}
+              className="px-5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-semibold text-xs sm:text-sm hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-35 disabled:cursor-not-allowed transition-all flex items-center gap-2 cursor-pointer"
             >
               <ChevronLeft className="w-4 h-4" />
-              Voltar ao COMET
+              <span>Anterior</span>
             </button>
-          ) : (
-            <div />
-          )
-        ) : (
-          <button
-            type="button"
-            onClick={handlePrevBlock}
-            className="px-5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 font-semibold text-sm hover:bg-slate-100 dark:hover:bg-slate-800 transition-all flex items-center gap-2 cursor-pointer"
-          >
-            <ChevronLeft className="w-4 h-4" />
-            Etapa Anterior
-          </button>
+
+            <button
+              type="button"
+              onClick={handleNext}
+              className={`px-7 py-3 rounded-xl font-bold text-xs sm:text-sm shadow-md transition-all flex items-center gap-2 cursor-pointer ${
+                currentAnswered || currentIdx === PEAP_ITEMS.length - 1 || currentIdx === 27
+                  ? 'bg-orange-600 hover:bg-orange-700 text-white'
+                  : 'bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-300 dark:hover:bg-slate-700'
+              }`}
+            >
+              {currentIdx === PEAP_ITEMS.length - 1 ? (
+                <>
+                  <span>Finalizar e Gerar Relatório PEAP</span>
+                  <Send className="w-4 h-4" />
+                </>
+              ) : currentIdx === 27 && !block1Saved ? (
+                <>
+                  <span>Salvar Bloco 1 e Avançar</span>
+                  <ChevronRight className="w-4 h-4" />
+                </>
+              ) : (
+                <>
+                  <span>{currentAnswered ? 'Próxima Questão' : 'Pular / Próxima'}</span>
+                  <ChevronRight className="w-4 h-4" />
+                </>
+              )}
+            </button>
+          </div>
+        }
+      >
+        {validationError && (
+          <div className="bg-amber-50 dark:bg-amber-950/60 border border-amber-300 dark:border-amber-800/80 p-3.5 rounded-xl text-amber-800 dark:text-amber-200 flex items-center gap-3 text-xs sm:text-sm font-semibold">
+            <AlertCircle className="w-5 h-5 shrink-0 text-amber-600 dark:text-amber-400" />
+            <span>{validationError}</span>
+          </div>
         )}
 
-        <button
-          type="button"
-          onClick={handleNextBlock}
-          className="px-7 py-3 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-bold text-sm shadow-md hover:shadow-lg transition-all flex items-center gap-2 cursor-pointer"
-        >
-          {currentBlock === 4 ? (
-            <>
-              Finalizar e Gerar Relatório PEAP <Send className="w-4 h-4 ml-1" />
-            </>
-          ) : (
-            <>
-              Avançar para Etapa {currentBlock + 1} <ChevronRight className="w-4 h-4" />
-            </>
-          )}
-        </button>
-      </div>
+        {/* ITEM KIND: P-SCALE OR ELOT (5-point Likert) */}
+        {(currentItem.kind === 'pscale' || currentItem.kind === 'elot') && (() => {
+          const selectedVal =
+            currentItem.kind === 'pscale'
+              ? pScaleAnswers[currentItem.id]
+              : elotAnswers[currentItem.id];
+          const onPick =
+            currentItem.kind === 'pscale'
+              ? (v: number) => handlePScaleAnswer(currentItem.id, v)
+              : (v: number) => handleElotAnswer(currentItem.id, v);
+
+          return (
+            <div className="space-y-4 sm:space-y-5">
+              <div className="space-y-1.5 sm:space-y-2">
+                <div className="text-xs font-bold uppercase tracking-wider text-orange-600 dark:text-orange-400">
+                  {stageLabel} · Questão {currentIdx + 1} de {PEAP_ITEMS.length}
+                </div>
+                <h2 className="text-lg sm:text-2xl lg:text-3xl font-black text-slate-900 dark:text-white leading-snug">
+                  "{currentItem.text}"
+                </h2>
+                <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+                  Escolha a alternativa que melhor descreve seu grau de concordância habitual de 1 a 5.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-5 gap-2 sm:gap-3">
+                {LIKERT_OPTIONS.map((opt) => {
+                  const sel = selectedVal === opt.value;
+                  return (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      onClick={() => onPick(opt.value)}
+                      className={`py-2.5 px-3.5 sm:py-4 sm:px-3 rounded-xl sm:rounded-2xl border-2 text-xs sm:text-sm font-bold transition-all flex sm:flex-col items-center justify-between sm:justify-center gap-1.5 cursor-pointer ${
+                        sel
+                          ? 'bg-orange-600 text-white border-orange-600 shadow-lg scale-[1.01]'
+                          : 'bg-slate-50/60 dark:bg-slate-800/40 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-orange-400 dark:hover:border-orange-500'
+                      }`}
+                    >
+                      <span className="text-lg sm:text-2xl font-black">{opt.value}</span>
+                      <span className="text-xs text-center leading-tight">{opt.shortLabel}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })()}
+
+        {/* ITEM KIND: ASQ SITUATION (1 situation per screen, desktop 3-col layout) */}
+        {currentItem.kind === 'asq' && (() => {
+          const currentAns = asqAnswers[currentItem.id] || {
+            situationId: currentItem.id,
+            causeText: '',
+            internality: 0,
+            stability: 0,
+            globality: 0,
+          };
+          const isPositive = currentItem.situationType === 'POSITIVE';
+
+          return (
+            <div className="space-y-3 sm:space-y-4">
+              <div className="space-y-1.5">
+                <div className="flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+                  <span>{stageLabel}</span>
+                  <span aria-hidden="true">·</span>
+                  <span>{isPositive ? 'Evento Favorável' : 'Desafio / Obstáculo'}</span>
+                </div>
+                <h2 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white leading-tight">
+                  {currentItem.title}
+                </h2>
+                <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/50 px-3 py-2 rounded-xl border border-slate-200/70 dark:border-slate-700/70 leading-snug">
+                  "{currentItem.text}"
+                </p>
+              </div>
+
+              <div className="space-y-1">
+                <label className="text-xs font-bold text-slate-700 dark:text-slate-300 block">
+                  1. Qual seria a CAUSA PRINCIPAL desta situação para você?
+                </label>
+                <input
+                  type="text"
+                  value={currentAns.causeText}
+                  onChange={(e) => handleASQChange(currentItem.id, 'causeText', e.target.value)}
+                  placeholder="Ex: Minha dedicação continuada / Instabilidade de prazos na equipe"
+                  className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500 outline-none"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 pt-2 border-t border-slate-100 dark:border-slate-800">
+                <div className="space-y-1.5">
+                  <div className="text-[11px] sm:text-xs font-semibold text-slate-700 dark:text-slate-300">
+                    Internalidade (1 = Externo · 7 = Totalmente a mim)
+                  </div>
+                  <div className="grid grid-cols-7 gap-1">
+                    {[1, 2, 3, 4, 5, 6, 7].map((num) => (
+                      <button
+                        key={num}
+                        type="button"
+                        onClick={() => handleASQChange(currentItem.id, 'internality', num)}
+                        className={`py-1.5 sm:py-2 rounded-lg border text-xs font-bold transition-all cursor-pointer ${
+                          currentAns.internality === num
+                            ? 'bg-emerald-600 text-white border-emerald-600 shadow'
+                            : 'bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-emerald-400'
+                        }`}
+                      >
+                        {num}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <div className="text-[11px] sm:text-xs font-semibold text-slate-700 dark:text-slate-300">
+                    Estabilidade (1 = Nunca mais · 7 = Sempre presente)
+                  </div>
+                  <div className="grid grid-cols-7 gap-1">
+                    {[1, 2, 3, 4, 5, 6, 7].map((num) => (
+                      <button
+                        key={num}
+                        type="button"
+                        onClick={() => handleASQChange(currentItem.id, 'stability', num)}
+                        className={`py-1.5 sm:py-2 rounded-lg border text-xs font-bold transition-all cursor-pointer ${
+                          currentAns.stability === num
+                            ? 'bg-emerald-600 text-white border-emerald-600 shadow'
+                            : 'bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-emerald-400'
+                        }`}
+                      >
+                        {num}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <div className="text-[11px] sm:text-xs font-semibold text-slate-700 dark:text-slate-300">
+                    Globalidade (1 = Pontual · 7 = Todas as áreas)
+                  </div>
+                  <div className="grid grid-cols-7 gap-1">
+                    {[1, 2, 3, 4, 5, 6, 7].map((num) => (
+                      <button
+                        key={num}
+                        type="button"
+                        onClick={() => handleASQChange(currentItem.id, 'globality', num)}
+                        className={`py-1.5 sm:py-2 rounded-lg border text-xs font-bold transition-all cursor-pointer ${
+                          currentAns.globality === num
+                            ? 'bg-emerald-600 text-white border-emerald-600 shadow'
+                            : 'bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-emerald-400'
+                        }`}
+                      >
+                        {num}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          );
+        })()}
+
+        {/* ITEM KIND: PCQ-24 (6-point Likert) */}
+        {currentItem.kind === 'pcq24' && (() => {
+          const selectedVal = pcq24Answers[currentItem.id];
+          return (
+            <div className="space-y-4 sm:space-y-5">
+              <div className="space-y-1.5 sm:space-y-2">
+                <div className="text-xs font-bold uppercase tracking-wider text-violet-600 dark:text-violet-400">
+                  {stageLabel} · {currentItem.dimensionName}
+                </div>
+                <h2 className="text-lg sm:text-2xl lg:text-3xl font-black text-slate-900 dark:text-white leading-snug">
+                  "{currentItem.text}"
+                </h2>
+                <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+                  Escala de 6 pontos (1 = Discordo fortemente a 6 = Concordo fortemente).
+                </p>
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 sm:gap-2.5">
+                {PCQ24_LIKERT_OPTIONS.map((opt) => {
+                  const sel = selectedVal === opt.value;
+                  return (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      onClick={() => handlePCQ24Answer(currentItem.id, opt.value)}
+                      className={`py-2.5 px-2.5 sm:py-4 rounded-xl sm:rounded-2xl border-2 text-xs font-bold transition-all flex flex-col items-center justify-center gap-1 cursor-pointer ${
+                        sel
+                          ? 'bg-violet-600 text-white border-violet-600 shadow-lg scale-[1.01]'
+                          : 'bg-slate-50/60 dark:bg-slate-800/40 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-violet-400 dark:hover:border-violet-500'
+                      }`}
+                    >
+                      <span className="text-lg sm:text-2xl font-black">{opt.value}</span>
+                      <span className="text-[11px] text-center leading-tight">{opt.shortLabel}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })()}
+      </QuestionnaireShell>
     </div>
   );
 };
