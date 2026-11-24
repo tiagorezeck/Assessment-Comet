@@ -57,5 +57,207 @@ export interface CompletedTestRecord {
   tciResult?: any;
   ktsResult?: any;
   reacaoResult?: any;
+  typixDiscoveryResult?: import('../modules/temperamentos/typixDiscoveryData').TypixDiscoveryResult;
+  eneagramaResult?: import('../modules/eneagrama/eneagramaData').EnneagramResult;
   avatarUrl?: string;
+}
+
+export interface TestReleaseRule {
+  testId: string;
+  enabled: boolean;
+  accessMode: 'free' | 'paid';
+  standalonePrice: number;
+}
+
+export type LeadPackagePricingMode = 'fixed' | 'integral_single' | 'variable_discount_5';
+export type LeadPackageSelectionRule =
+  | 'fixed'
+  | 'single_choice'
+  | 'five_one_per_area'
+  | 'free_choice';
+
+export interface LeadPackage {
+  id: string;
+  name: string;
+  description: string;
+  contentSummary?: string;
+  testIds: string[];
+  price: number;
+  priceLabel?: string;
+  pricingMode?: LeadPackagePricingMode;
+  selectionRule?: LeadPackageSelectionRule;
+  installmentCount?: number | null;
+  cashDiscountPercent?: number;
+  maxApplicationsPerTest?: number | null;
+  includesBonusTests?: boolean;
+  footnote?: string;
+  active: boolean;
+  highlighted?: boolean;
+  createdAt: string;
+}
+
+export interface CompanyPlan {
+  id: string;
+  name: string;
+  description: string;
+  contentSummary?: string;
+  price: number;
+  billingCycle?: 'anual' | 'mensal' | 'avulso';
+  installmentCount?: number | null;
+  cashDiscountPercent?: number;
+  monthlyPeopleLimit?: number | null;
+  allowedTestCount?: number;
+  includesBonusTests?: boolean;
+  quotas: Record<string, number>;
+  active: boolean;
+  highlighted?: boolean;
+  createdAt: string;
+}
+
+export interface CompanyPurchaseRecord {
+  id: string;
+  planId?: string;
+  planName: string;
+  quotas: Record<string, number>;
+  price: number;
+  billingCycle?: 'anual' | 'mensal' | 'avulso';
+  monthlyPeopleLimit?: number | null;
+  includesBonusTests?: boolean;
+  purchasedAt: string;
+  grantedByAdmin?: boolean;
+}
+
+export interface CompanyQuotaLedger {
+  companyId: string;
+  allocated: Record<string, number>;
+  used: Record<string, number>;
+  unlimitedTests?: string[];
+  activePlanName?: string;
+  monthlyPeopleLimit?: number | null;
+  includesBonusTests?: boolean;
+  purchaseHistory: CompanyPurchaseRecord[];
+}
+
+export interface InviteRedemption {
+  userId: string;
+  name: string;
+  email: string;
+  redeemedAt: string;
+}
+
+export interface InviteLink {
+  id: string;
+  token: string;
+  type: 'admin_free' | 'company';
+  label: string;
+  testIds: string[];
+  companyId?: string;
+  companyName?: string;
+  maxUses: number | null;
+  usedCount: number;
+  active: boolean;
+  createdAt: string;
+  redeemedUsers: InviteRedemption[];
+}
+
+export interface LeadPurchaseRecord {
+  id: string;
+  packageId?: string;
+  packageName: string;
+  testIds: string[];
+  price: number;
+  purchasedAt: string;
+}
+
+export interface UserEntitlements {
+  userKey: string;
+  unlockedTestIds: string[];
+  redeemedInviteTokens: string[];
+  purchaseHistory: LeadPurchaseRecord[];
+  applicationLimits?: Record<string, number | null>;
+  bonusTestsUnlocked?: boolean;
+}
+
+export interface PendingInviteContext {
+  token?: string;
+  type: 'admin_free' | 'company';
+  testIds: string[];
+  companyId?: string;
+  companyName?: string;
+  label?: string;
+  quotaExhausted?: boolean;
+  expiredOrInactive?: boolean;
+}
+
+export type UserStatus = 'active' | 'blocked';
+
+export interface ManagedUserRecord {
+  id: string;
+  name: string;
+  email: string;
+  role: UserRole;
+  status: UserStatus;
+  password: string;
+  companyId?: string;
+  companyName?: string;
+  profissao?: string;
+  whatsapp?: string;
+  createdAt: string;
+  lastLoginAt?: string;
+  notes?: string;
+}
+
+export type ContractStatus = 'ativo' | 'renovacao' | 'suspenso' | 'encerrado';
+export type BillingCycle = 'mensal' | 'anual' | 'avulso';
+
+export interface ContractRecord {
+  id: string;
+  contractNumber: string;
+  clientType: 'empresa' | 'pessoal';
+  clientId: string;
+  clientName: string;
+  clientEmail?: string;
+  planOrPackageName: string;
+  value: number;
+  billingCycle: BillingCycle;
+  startDate: string;
+  endDate: string;
+  dueDay: number;
+  status: ContractStatus;
+  autoRenew: boolean;
+  notes?: string;
+}
+
+export type InvoiceStatus = 'pago' | 'pendente' | 'em_debito' | 'cancelado';
+export type PaymentMethod = 'PIX' | 'Boleto' | 'Cartão' | 'Transferência';
+
+export interface InvoiceRecord {
+  id: string;
+  invoiceNumber: string;
+  contractId?: string;
+  clientType: 'empresa' | 'pessoal';
+  clientId: string;
+  clientName: string;
+  clientEmail?: string;
+  description: string;
+  amount: number;
+  dueDate: string;
+  paidAt?: string;
+  paymentMethod: PaymentMethod;
+  status: InvoiceStatus;
+}
+
+export interface PlatformSettings {
+  platformName: string;
+  supportEmail: string;
+  supportWhatsapp: string;
+  inviteBaseUrl: string;
+  requireIndividualRegistrationOnLinks: boolean;
+  allowOpenLeadRegistration: boolean;
+  requireWhatsappOnSignup: boolean;
+  defaultSessionMinutes: number;
+  graceDaysOverdue: number;
+  lateFeePercent: number;
+  contractPrefix: string;
+  billingCopyEmail: string;
 }

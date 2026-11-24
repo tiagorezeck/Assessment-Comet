@@ -23,6 +23,11 @@ export function useAssessmentTimer({
   const [expired, setExpired] = useState<boolean>(false);
   const startedAtRef = useRef<number | null>(null);
   const expiredCalledRef = useRef<boolean>(false);
+  const onExpireRef = useRef(onExpire);
+
+  useEffect(() => {
+    onExpireRef.current = onExpire;
+  }, [onExpire]);
 
   const resetTimer = useCallback(
     (newMaxSeconds?: number) => {
@@ -47,8 +52,9 @@ export function useAssessmentTimer({
     if (!startedAtRef.current) {
       startedAtRef.current = Date.now();
     }
+    const initialElapsed = Math.floor((Date.now() - startedAtRef.current) / 1000);
     setExpired(false);
-    setSecondsLeft(maxSeconds);
+    setSecondsLeft(Math.max(0, maxSeconds - initialElapsed));
     expiredCalledRef.current = false;
 
     const interval = setInterval(() => {
@@ -61,12 +67,12 @@ export function useAssessmentTimer({
         expiredCalledRef.current = true;
         setExpired(true);
         clearInterval(interval);
-        if (onExpire) onExpire();
+        if (onExpireRef.current) onExpireRef.current();
       }
     }, 1000);
 
     return () => clearInterval(interval);
-  }, [active, maxSeconds, onExpire]);
+  }, [active, maxSeconds]);
 
   const getElapsedSeconds = useCallback((): number => {
     if (!startedAtRef.current) return 0;

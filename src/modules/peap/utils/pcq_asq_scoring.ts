@@ -221,7 +221,6 @@ export function calculateASQ(
     const ans = answers[i];
     if (
       !ans ||
-      !ans.causeText?.trim() ||
       !ans.internality ||
       !ans.stability ||
       !ans.globality ||

@@ -3,12 +3,13 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ChevronRight,
   ChevronLeft,
   AlertCircle,
   Send,
+  Brain,
 } from 'lucide-react';
 import { ParticipantData } from '../types/assessment';
 import { ASQUserAnswer } from '../types/pcq_asq';
@@ -111,7 +112,9 @@ export const UnifiedPresentationView: React.FC<UnifiedPresentationViewProps> = (
     () => new Set([hasSavedBlock1 ? 28 : 0])
   );
   const [validationError, setValidationError] = useState<string | null>(null);
+  const [asqFocusDim, setAsqFocusDim] = useState<'internality' | 'stability' | 'globality'>('internality');
   const containerTopRef = useRef<HTMLDivElement>(null);
+  const autoAdvanceRef = useRef<number | null>(null);
 
   const [pScaleAnswers, setPScaleAnswers] = useState<Record<number, number>>(
     initialAnswers?.pScale || savedBlocks.block1?.pScale || {}
@@ -172,8 +175,6 @@ export const UnifiedPresentationView: React.FC<UnifiedPresentationViewProps> = (
     const a = asqAnswers[item.id];
     return Boolean(
       a &&
-        a.causeText &&
-        a.causeText.trim() !== '' &&
         a.internality > 0 &&
         a.stability > 0 &&
         a.globality > 0
@@ -199,18 +200,39 @@ export const UnifiedPresentationView: React.FC<UnifiedPresentationViewProps> = (
     [pScaleAnswers, elotAnswers, asqAnswers, pcq24Answers]
   );
 
+  const clearAutoAdvance = () => {
+    if (autoAdvanceRef.current !== null) {
+      window.clearTimeout(autoAdvanceRef.current);
+      autoAdvanceRef.current = null;
+    }
+  };
+
+  useEffect(() => {
+    return () => clearAutoAdvance();
+  }, []);
+
   const navigateToIdx = (nextIdx: number) => {
     if (nextIdx < lockedBeforeIndex || nextIdx >= PEAP_ITEMS.length) return;
+    clearAutoAdvance();
     setValidationError(null);
     setVisitedIndices((prev) => markVisitedRange(prev, currentIdx, nextIdx));
     setCurrentIdx(nextIdx);
+    const targetItem = PEAP_ITEMS[nextIdx];
+    if (targetItem?.kind === 'asq') {
+      const a = asqAnswers[targetItem.id];
+      if (!a || !a.internality) setAsqFocusDim('internality');
+      else if (!a.stability) setAsqFocusDim('stability');
+      else if (!a.globality) setAsqFocusDim('globality');
+      else setAsqFocusDim('internality');
+    }
   };
 
   const handlePScaleAnswer = (questionId: number, val: number) => {
     setPScaleAnswers((prev) => ({ ...prev, [questionId]: val }));
     setValidationError(null);
     if (currentIdx < 27) {
-      setTimeout(() => navigateToIdx(currentIdx + 1), 180);
+      clearAutoAdvance();
+      autoAdvanceRef.current = window.setTimeout(() => navigateToIdx(currentIdx + 1), 180);
     }
   };
 
@@ -218,40 +240,61 @@ export const UnifiedPresentationView: React.FC<UnifiedPresentationViewProps> = (
     setElotAnswers((prev) => ({ ...prev, [questionId]: val }));
     setValidationError(null);
     if (currentIdx < 27) {
-      setTimeout(() => navigateToIdx(currentIdx + 1), 180);
+      clearAutoAdvance();
+      autoAdvanceRef.current = window.setTimeout(() => navigateToIdx(currentIdx + 1), 180);
     }
   };
 
   const handleASQChange = (
     situationId: number,
-    field: keyof ASQUserAnswer,
-    val: string | number
+    field: 'internality' | 'stability' | 'globality',
+    val: number
   ) => {
-    setAsqAnswers((prev) => {
-      const current = prev[situationId] || {
-        situationId,
-        causeText: '',
-        internality: 0,
-        stability: 0,
-        globality: 0,
-      };
-      return {
-        ...prev,
-        [situationId]: {
-          ...current,
-          situationId,
-          [field]: val,
-        },
-      };
-    });
+    const prevAns = asqAnswers[situationId] || {
+      situationId,
+      internality: 0,
+      stability: 0,
+      globality: 0,
+    };
+    const wasComplete =
+      prevAns.internality > 0 && prevAns.stability > 0 && prevAns.globality > 0;
+    const nextAns: ASQUserAnswer = {
+      ...prevAns,
+      situationId,
+      [field]: val,
+    };
+    const nowComplete =
+      nextAns.internality > 0 && nextAns.stability > 0 && nextAns.globality > 0;
+
+    setAsqAnswers((prev) => ({
+      ...prev,
+      [situationId]: nextAns,
+    }));
     setValidationError(null);
+
+    if (field === 'internality') {
+      if (!nextAns.stability) setAsqFocusDim('stability');
+      else if (!nextAns.globality) setAsqFocusDim('globality');
+    } else if (field === 'stability') {
+      if (!nextAns.globality) setAsqFocusDim('globality');
+      else if (!nextAns.internality) setAsqFocusDim('internality');
+    } else if (field === 'globality') {
+      if (!nextAns.internality) setAsqFocusDim('internality');
+      else if (!nextAns.stability) setAsqFocusDim('stability');
+    }
+
+    if (!wasComplete && nowComplete && currentIdx < PEAP_ITEMS.length - 1) {
+      clearAutoAdvance();
+      autoAdvanceRef.current = window.setTimeout(() => navigateToIdx(currentIdx + 1), 220);
+    }
   };
 
   const handlePCQ24Answer = (questionId: number, val: number) => {
     setPcq24Answers((prev) => ({ ...prev, [questionId]: val }));
     setValidationError(null);
     if (currentIdx < PEAP_ITEMS.length - 1) {
-      setTimeout(() => navigateToIdx(currentIdx + 1), 180);
+      clearAutoAdvance();
+      autoAdvanceRef.current = window.setTimeout(() => navigateToIdx(currentIdx + 1), 180);
     }
   };
 
@@ -315,6 +358,49 @@ export const UnifiedPresentationView: React.FC<UnifiedPresentationViewProps> = (
       navigateToIdx(currentIdx - 1);
     }
   };
+
+  useEffect(() => {
+    if (!introAccepted || statusModal) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement)?.tagName;
+      if (tag && ['INPUT', 'TEXTAREA', 'SELECT'].includes(tag)) return;
+
+      const item = PEAP_ITEMS[currentIdx];
+      if (!item) return;
+
+      if (item.kind === 'pscale' && ['1', '2', '3', '4', '5'].includes(e.key)) {
+        e.preventDefault();
+        handlePScaleAnswer(item.id, Number(e.key));
+        return;
+      }
+      if (item.kind === 'elot' && ['1', '2', '3', '4', '5'].includes(e.key)) {
+        e.preventDefault();
+        handleElotAnswer(item.id, Number(e.key));
+        return;
+      }
+      if (item.kind === 'asq' && ['1', '2', '3', '4', '5', '6', '7'].includes(e.key)) {
+        e.preventDefault();
+        handleASQChange(item.id, asqFocusDim, Number(e.key));
+        return;
+      }
+      if (item.kind === 'pcq24' && ['1', '2', '3', '4', '5', '6'].includes(e.key)) {
+        e.preventDefault();
+        handlePCQ24Answer(item.id, Number(e.key));
+        return;
+      }
+
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        handleNext();
+      } else if (e.key === 'ArrowLeft' && currentIdx > lockedBeforeIndex) {
+        e.preventDefault();
+        handlePrev();
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [introAccepted, statusModal, currentIdx, lockedBeforeIndex, block1Saved, asqFocusDim, pScaleAnswers, elotAnswers, asqAnswers, pcq24Answers]);
 
   const handleRestartAfterBlockModal = () => {
     const latestSaved = loadCompletedBlocks<PeapSavedBlocks>(userId, 'peap');
@@ -477,8 +563,11 @@ export const UnifiedPresentationView: React.FC<UnifiedPresentationViewProps> = (
           return (
             <div className="space-y-4 sm:space-y-5">
               <div className="space-y-1.5 sm:space-y-2">
-                <div className="text-xs font-bold uppercase tracking-wider text-orange-600 dark:text-orange-400">
-                  {stageLabel} · Questão {currentIdx + 1} de {PEAP_ITEMS.length}
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold uppercase tracking-wider text-orange-600 dark:text-orange-400">
+                  <span>{stageLabel} · Questão {currentIdx + 1} de {PEAP_ITEMS.length}</span>
+                  <span className="hidden sm:inline font-mono text-[11px] font-normal normal-case tracking-normal text-slate-400">
+                    Atalhos: [1–5] · [← / →]
+                  </span>
                 </div>
                 <h2 className="text-lg sm:text-2xl lg:text-3xl font-black text-slate-900 dark:text-white leading-snug">
                   "{currentItem.text}"
@@ -512,11 +601,10 @@ export const UnifiedPresentationView: React.FC<UnifiedPresentationViewProps> = (
           );
         })()}
 
-        {/* ITEM KIND: ASQ SITUATION (1 situation per screen, desktop 3-col layout) */}
+        {/* ITEM KIND: ASQ SITUATION (1 situation per screen, mental anchor without typing, desktop 3-col layout) */}
         {currentItem.kind === 'asq' && (() => {
           const currentAns = asqAnswers[currentItem.id] || {
             situationId: currentItem.id,
-            causeText: '',
             internality: 0,
             stability: 0,
             globality: 0,
@@ -524,98 +612,157 @@ export const UnifiedPresentationView: React.FC<UnifiedPresentationViewProps> = (
           const isPositive = currentItem.situationType === 'POSITIVE';
 
           return (
-            <div className="space-y-3 sm:space-y-4">
-              <div className="space-y-1.5">
-                <div className="flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
-                  <span>{stageLabel}</span>
-                  <span aria-hidden="true">·</span>
-                  <span>{isPositive ? 'Evento Favorável' : 'Desafio / Obstáculo'}</span>
+            <div className="space-y-2.5 sm:space-y-3">
+              <div className="space-y-1">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+                  <div className="flex items-center gap-2">
+                    <span>{stageLabel}</span>
+                    <span aria-hidden="true">·</span>
+                    <span className={isPositive ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}>
+                      {isPositive ? 'Situação Positiva' : 'Situação Negativa'}
+                    </span>
+                  </div>
+                  <span className="hidden sm:inline font-mono text-[11px] font-normal normal-case tracking-normal text-slate-400">
+                    Atalhos: [1–7] na dimensão destacada · [← / →]
+                  </span>
                 </div>
-                <h2 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white leading-tight">
+                <h2 className="text-base sm:text-xl font-black text-slate-900 dark:text-white leading-tight">
                   {currentItem.title}
                 </h2>
-                <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/50 px-3 py-2 rounded-xl border border-slate-200/70 dark:border-slate-700/70 leading-snug">
-                  "{currentItem.text}"
+                <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-200 bg-slate-50 dark:bg-slate-800/50 px-3 py-2 rounded-xl border border-slate-200/70 dark:border-slate-700/70 leading-snug">
+                  &ldquo;{currentItem.text}&rdquo;
                 </p>
               </div>
 
-              <div className="space-y-1">
-                <label className="text-xs font-bold text-slate-700 dark:text-slate-300 block">
-                  1. Qual seria a CAUSA PRINCIPAL desta situação para você?
-                </label>
-                <input
-                  type="text"
-                  value={currentAns.causeText}
-                  onChange={(e) => handleASQChange(currentItem.id, 'causeText', e.target.value)}
-                  placeholder="Ex: Minha dedicação continuada / Instabilidade de prazos na equipe"
-                  className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500 outline-none"
-                />
+              {/* Âncora Mental da Causa Principal (sem digitação) */}
+              <div className="px-3 py-2 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/25 border border-emerald-200/80 dark:border-emerald-800/50 flex items-start gap-2.5">
+                <Brain className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
+                <p className="text-[11px] sm:text-xs text-slate-700 dark:text-slate-300 leading-snug">
+                  <strong className="text-slate-900 dark:text-white">Passo mental antes de marcar:</strong>{' '}
+                  Imagine essa situação acontecendo com você e pense rapidamente na{' '}
+                  <strong className="text-slate-900 dark:text-white">causa principal</strong> desse acontecimento. Com essa causa em mente, avalie nas 3 escalas abaixo (1 a 7):
+                </p>
               </div>
 
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 pt-2 border-t border-slate-100 dark:border-slate-800">
-                <div className="space-y-1.5">
-                  <div className="text-[11px] sm:text-xs font-semibold text-slate-700 dark:text-slate-300">
-                    Internalidade (1 = Externo · 7 = Totalmente a mim)
+              {/* Três Escalas de Avaliação Causal (1 a 7) */}
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-2.5 sm:gap-3 pt-1">
+                {/* Dimensão A: Internalidade */}
+                <div
+                  onClick={() => setAsqFocusDim('internality')}
+                  className={`p-2.5 sm:p-3 rounded-xl border transition-all flex flex-col justify-between gap-2 ${
+                    asqFocusDim === 'internality'
+                      ? 'bg-emerald-50/40 dark:bg-emerald-950/20 border-emerald-400 dark:border-emerald-500 ring-1 ring-emerald-500/40'
+                      : 'bg-slate-50/60 dark:bg-slate-800/30 border-slate-200 dark:border-slate-700/80'
+                  }`}
+                >
+                  <div className="text-[11px] sm:text-xs font-semibold text-slate-800 dark:text-slate-200 leading-snug">
+                    <span className="font-bold text-emerald-600 dark:text-emerald-400">A) Internalidade:</span>{' '}
+                    A causa se deve a algo sobre você ou a outras pessoas/circunstâncias?
                   </div>
-                  <div className="grid grid-cols-7 gap-1">
-                    {[1, 2, 3, 4, 5, 6, 7].map((num) => (
-                      <button
-                        key={num}
-                        type="button"
-                        onClick={() => handleASQChange(currentItem.id, 'internality', num)}
-                        className={`py-1.5 sm:py-2 rounded-lg border text-xs font-bold transition-all cursor-pointer ${
-                          currentAns.internality === num
-                            ? 'bg-emerald-600 text-white border-emerald-600 shadow'
-                            : 'bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-emerald-400'
-                        }`}
-                      >
-                        {num}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="space-y-1.5">
-                  <div className="text-[11px] sm:text-xs font-semibold text-slate-700 dark:text-slate-300">
-                    Estabilidade (1 = Nunca mais · 7 = Sempre presente)
-                  </div>
-                  <div className="grid grid-cols-7 gap-1">
-                    {[1, 2, 3, 4, 5, 6, 7].map((num) => (
-                      <button
-                        key={num}
-                        type="button"
-                        onClick={() => handleASQChange(currentItem.id, 'stability', num)}
-                        className={`py-1.5 sm:py-2 rounded-lg border text-xs font-bold transition-all cursor-pointer ${
-                          currentAns.stability === num
-                            ? 'bg-emerald-600 text-white border-emerald-600 shadow'
-                            : 'bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-emerald-400'
-                        }`}
-                      >
-                        {num}
-                      </button>
-                    ))}
+                  <div className="space-y-1">
+                    <div className="grid grid-cols-7 gap-1">
+                      {[1, 2, 3, 4, 5, 6, 7].map((num) => (
+                        <button
+                          key={num}
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleASQChange(currentItem.id, 'internality', num);
+                          }}
+                          className={`py-1.5 sm:py-2 rounded-lg border text-xs font-bold font-mono transition-all cursor-pointer ${
+                            currentAns.internality === num
+                              ? 'bg-emerald-600 text-white border-emerald-600 shadow'
+                              : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-emerald-400'
+                          }`}
+                        >
+                          {num}
+                        </button>
+                      ))}
+                    </div>
+                    <div className="flex justify-between text-[10px] text-slate-500 dark:text-slate-400 leading-tight gap-2">
+                      <span>1 = Outras pessoas/circunstâncias</span>
+                      <span className="text-right">7 = Totalmente a mim</span>
+                    </div>
                   </div>
                 </div>
 
-                <div className="space-y-1.5">
-                  <div className="text-[11px] sm:text-xs font-semibold text-slate-700 dark:text-slate-300">
-                    Globalidade (1 = Pontual · 7 = Todas as áreas)
+                {/* Dimensão B: Estabilidade */}
+                <div
+                  onClick={() => setAsqFocusDim('stability')}
+                  className={`p-2.5 sm:p-3 rounded-xl border transition-all flex flex-col justify-between gap-2 ${
+                    asqFocusDim === 'stability'
+                      ? 'bg-emerald-50/40 dark:bg-emerald-950/20 border-emerald-400 dark:border-emerald-500 ring-1 ring-emerald-500/40'
+                      : 'bg-slate-50/60 dark:bg-slate-800/30 border-slate-200 dark:border-slate-700/80'
+                  }`}
+                >
+                  <div className="text-[11px] sm:text-xs font-semibold text-slate-800 dark:text-slate-200 leading-snug">
+                    <span className="font-bold text-emerald-600 dark:text-emerald-400">B) Estabilidade:</span>{' '}
+                    No futuro, em situação semelhante, essa causa estará presente de novo?
                   </div>
-                  <div className="grid grid-cols-7 gap-1">
-                    {[1, 2, 3, 4, 5, 6, 7].map((num) => (
-                      <button
-                        key={num}
-                        type="button"
-                        onClick={() => handleASQChange(currentItem.id, 'globality', num)}
-                        className={`py-1.5 sm:py-2 rounded-lg border text-xs font-bold transition-all cursor-pointer ${
-                          currentAns.globality === num
-                            ? 'bg-emerald-600 text-white border-emerald-600 shadow'
-                            : 'bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-emerald-400'
-                        }`}
-                      >
-                        {num}
-                      </button>
-                    ))}
+                  <div className="space-y-1">
+                    <div className="grid grid-cols-7 gap-1">
+                      {[1, 2, 3, 4, 5, 6, 7].map((num) => (
+                        <button
+                          key={num}
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleASQChange(currentItem.id, 'stability', num);
+                          }}
+                          className={`py-1.5 sm:py-2 rounded-lg border text-xs font-bold font-mono transition-all cursor-pointer ${
+                            currentAns.stability === num
+                              ? 'bg-emerald-600 text-white border-emerald-600 shadow'
+                              : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-emerald-400'
+                          }`}
+                        >
+                          {num}
+                        </button>
+                      ))}
+                    </div>
+                    <div className="flex justify-between text-[10px] text-slate-500 dark:text-slate-400 leading-tight gap-2">
+                      <span>1 = Nunca mais estará presente</span>
+                      <span className="text-right">7 = Estará sempre presente</span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Dimensão C: Globalidade */}
+                <div
+                  onClick={() => setAsqFocusDim('globality')}
+                  className={`p-2.5 sm:p-3 rounded-xl border transition-all flex flex-col justify-between gap-2 ${
+                    asqFocusDim === 'globality'
+                      ? 'bg-emerald-50/40 dark:bg-emerald-950/20 border-emerald-400 dark:border-emerald-500 ring-1 ring-emerald-500/40'
+                      : 'bg-slate-50/60 dark:bg-slate-800/30 border-slate-200 dark:border-slate-700/80'
+                  }`}
+                >
+                  <div className="text-[11px] sm:text-xs font-semibold text-slate-800 dark:text-slate-200 leading-snug">
+                    <span className="font-bold text-emerald-600 dark:text-emerald-400">C) Globalidade:</span>{' '}
+                    Essa causa influencia apenas esta situação ou outras áreas da sua vida?
+                  </div>
+                  <div className="space-y-1">
+                    <div className="grid grid-cols-7 gap-1">
+                      {[1, 2, 3, 4, 5, 6, 7].map((num) => (
+                        <button
+                          key={num}
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleASQChange(currentItem.id, 'globality', num);
+                          }}
+                          className={`py-1.5 sm:py-2 rounded-lg border text-xs font-bold font-mono transition-all cursor-pointer ${
+                            currentAns.globality === num
+                              ? 'bg-emerald-600 text-white border-emerald-600 shadow'
+                              : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-emerald-400'
+                          }`}
+                        >
+                          {num}
+                        </button>
+                      ))}
+                    </div>
+                    <div className="flex justify-between text-[10px] text-slate-500 dark:text-slate-400 leading-tight gap-2">
+                      <span>1 = Apenas esta situação</span>
+                      <span className="text-right">7 = Todas as áreas da vida</span>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -629,8 +776,11 @@ export const UnifiedPresentationView: React.FC<UnifiedPresentationViewProps> = (
           return (
             <div className="space-y-4 sm:space-y-5">
               <div className="space-y-1.5 sm:space-y-2">
-                <div className="text-xs font-bold uppercase tracking-wider text-violet-600 dark:text-violet-400">
-                  {stageLabel} · {currentItem.dimensionName}
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold uppercase tracking-wider text-violet-600 dark:text-violet-400">
+                  <span>{stageLabel} · {currentItem.dimensionName}</span>
+                  <span className="hidden sm:inline font-mono text-[11px] font-normal normal-case tracking-normal text-slate-400">
+                    Atalhos: [1–6] · [← / →]
+                  </span>
                 </div>
                 <h2 className="text-lg sm:text-2xl lg:text-3xl font-black text-slate-900 dark:text-white leading-snug">
                   "{currentItem.text}"

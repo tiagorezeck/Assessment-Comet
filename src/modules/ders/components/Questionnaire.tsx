@@ -124,13 +124,17 @@ export const Questionnaire: React.FC<QuestionnaireProps> = ({
   useEffect(() => {
     if (disabled) return;
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (['INPUT', 'TEXTAREA'].includes((e.target as HTMLElement)?.tagName)) return;
+      const tag = (e.target as HTMLElement)?.tagName;
+      if (tag && ['INPUT', 'TEXTAREA', 'SELECT'].includes(tag)) return;
       if (['1', '2', '3', '4', '5'].includes(e.key)) {
+        e.preventDefault();
         handleSelectAnswer(currentItem.id, Number(e.key));
       } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
         if (currentIndex < DERS36_ITEMS.length - 1) navigateToIndex(currentIndex + 1);
         else handleSubmit();
       } else if (e.key === 'ArrowLeft' && currentIndex > 0) {
+        e.preventDefault();
         navigateToIndex(currentIndex - 1);
       }
     };
@@ -202,17 +206,20 @@ export const Questionnaire: React.FC<QuestionnaireProps> = ({
       }}
       footerNav={footerNav}
     >
-      {/* Auxiliary Meta Bar (Reversed Tag / Clear) */}
-      {(currentItem.isReversed || answeredCount > 0) && (
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            {currentItem.isReversed && (
-              <span className="px-2 py-0.5 bg-indigo-100 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 text-[11px] font-mono rounded-lg inline-flex items-center gap-1">
-                <RotateCcw className="w-3 h-3" />
-                Item Invertido
-              </span>
-            )}
-          </div>
+      {/* Auxiliary Meta Bar (Reversed Tag / Shortcuts / Clear) */}
+      <div className="flex flex-wrap items-center justify-between gap-2 min-h-[20px]">
+        <div className="flex items-center gap-2">
+          {currentItem.isReversed && (
+            <span className="px-2 py-0.5 bg-indigo-100 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 text-[11px] font-mono rounded-lg inline-flex items-center gap-1">
+              <RotateCcw className="w-3 h-3" />
+              Item Invertido
+            </span>
+          )}
+        </div>
+        <div className="flex items-center gap-3">
+          <span className="hidden sm:inline font-mono text-[11px] text-slate-400">
+            Atalhos: [1–5] · [← / →]
+          </span>
           {answeredCount > 0 && (
             <button
               type="button"
@@ -225,7 +232,7 @@ export const Questionnaire: React.FC<QuestionnaireProps> = ({
             </button>
           )}
         </div>
-      )}
+      </div>
 
       {validationError && (
         <div className="p-2.5 sm:p-3 rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-300 dark:border-amber-700/70 text-xs text-amber-800 dark:text-amber-200 flex items-center gap-2 font-medium">

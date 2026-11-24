@@ -14,6 +14,7 @@ interface AssessmentViewProps {
   onLoadPreset?: (presetKey: string) => void;
   onClear: () => void;
   onFinish: () => void;
+  disabled?: boolean;
 }
 
 export const AssessmentView: React.FC<AssessmentViewProps> = ({
@@ -22,6 +23,7 @@ export const AssessmentView: React.FC<AssessmentViewProps> = ({
   onIndexChange,
   onAnswer,
   onFinish,
+  disabled = false,
 }) => {
   const [internalIndex, setInternalIndex] = useState(0);
   const currentIndex = controlledIndex !== undefined ? controlledIndex : internalIndex;
@@ -55,26 +57,6 @@ export const AssessmentView: React.FC<AssessmentViewProps> = ({
     }
   };
 
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (['INPUT', 'TEXTAREA'].includes((e.target as HTMLElement)?.tagName)) return;
-
-      const num = parseInt(e.key, 10);
-      if (num >= 1 && num <= 5) {
-        handleSelectOption(num);
-      } else if (e.key === 'ArrowRight' && currentIndex < TESTE_AVANCADO_DATA.length - 1) {
-        setValidationNotice(null);
-        setIndex(currentIndex + 1);
-      } else if (e.key === 'ArrowLeft' && currentIndex > 0) {
-        setValidationNotice(null);
-        setIndex(currentIndex - 1);
-      }
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [currentIndex, currentQuestion.id, autoAdvance]);
-
   const handleNextOrFinish = () => {
     if (currentIndex < TESTE_AVANCADO_DATA.length - 1) {
       setValidationNotice(null);
@@ -94,6 +76,29 @@ export const AssessmentView: React.FC<AssessmentViewProps> = ({
     onFinish();
   };
 
+  useEffect(() => {
+    if (disabled) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement)?.tagName;
+      if (tag && ['INPUT', 'TEXTAREA', 'SELECT'].includes(tag)) return;
+
+      if (['1', '2', '3', '4', '5'].includes(e.key)) {
+        e.preventDefault();
+        handleSelectOption(parseInt(e.key, 10));
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        handleNextOrFinish();
+      } else if (e.key === 'ArrowLeft' && currentIndex > 0) {
+        e.preventDefault();
+        setValidationNotice(null);
+        setIndex(currentIndex - 1);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [disabled, currentIndex, currentQuestion.id, autoAdvance, respostas]);
+
   const currentAnswer = respostas[currentQuestion.id];
 
   return (
@@ -110,15 +115,20 @@ export const AssessmentView: React.FC<AssessmentViewProps> = ({
           <span className="font-semibold text-slate-700 dark:text-slate-200">{dimensionMeta.title}</span>
         </div>
 
-        <label className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 cursor-pointer select-none">
-          <input
-            type="checkbox"
-            checked={autoAdvance}
-            onChange={(e) => setAutoAdvance(e.target.checked)}
-            className="rounded border-slate-300 dark:border-slate-700 text-blue-600 focus:ring-blue-500"
-          />
-          <span>Avanço automático ao responder</span>
-        </label>
+        <div className="flex items-center gap-3">
+          <span className="hidden md:inline font-mono text-[11px] text-slate-400">
+            Atalhos: [1–5] · [← / →]
+          </span>
+          <label className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 cursor-pointer select-none">
+            <input
+              type="checkbox"
+              checked={autoAdvance}
+              onChange={(e) => setAutoAdvance(e.target.checked)}
+              className="rounded border-slate-300 dark:border-slate-700 text-blue-600 focus:ring-blue-500"
+            />
+            <span>Avanço automático ao responder</span>
+          </label>
+        </div>
       </div>
 
       {validationNotice && (

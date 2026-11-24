@@ -18,41 +18,210 @@ const COLUMN_QUESTIONS: Record<number, number[]> = {
   7: [7, 14, 21, 28, 35, 42, 49, 56, 63, 70],
 };
 
-function getResponseWeights(response?: QuestionResponse): { weightA: number; weightB: number } {
+interface GradualContribution {
+  weightA: number;
+  weightB: number;
+  convictionA: number;
+  convictionB: number;
+  isDecisive: boolean;
+  isNeutral: boolean;
+}
+
+function getResponseWeights(response?: QuestionResponse): GradualContribution {
   if (!response) {
-    return { weightA: 0, weightB: 0 };
+    return {
+      weightA: 0,
+      weightB: 0,
+      convictionA: 0,
+      convictionB: 0,
+      isDecisive: false,
+      isNeutral: false,
+    };
   }
 
   if (response.scaleValue !== null && response.scaleValue !== undefined) {
     switch (response.scaleValue) {
       case 1:
-        return { weightA: 1.0, weightB: 0.0 };
+        return {
+          weightA: 1.0,
+          weightB: 0.0,
+          convictionA: 1.0,
+          convictionB: 0.0,
+          isDecisive: true,
+          isNeutral: false,
+        };
       case 2:
-        return { weightA: 0.75, weightB: 0.25 };
+        return {
+          weightA: 0.75,
+          weightB: 0.25,
+          convictionA: 0.45,
+          convictionB: 0.0,
+          isDecisive: false,
+          isNeutral: false,
+        };
       case 3:
-        return { weightA: 0.5, weightB: 0.5 };
+        return {
+          weightA: 0.5,
+          weightB: 0.5,
+          convictionA: 0.0,
+          convictionB: 0.0,
+          isDecisive: false,
+          isNeutral: true,
+        };
       case 4:
-        return { weightA: 0.25, weightB: 0.75 };
+        return {
+          weightA: 0.25,
+          weightB: 0.75,
+          convictionA: 0.0,
+          convictionB: 0.45,
+          isDecisive: false,
+          isNeutral: false,
+        };
       case 5:
-        return { weightA: 0.0, weightB: 1.0 };
+        return {
+          weightA: 0.0,
+          weightB: 1.0,
+          convictionA: 0.0,
+          convictionB: 1.0,
+          isDecisive: true,
+          isNeutral: false,
+        };
     }
   }
 
   if (response.choice === 'A') {
-    return { weightA: 1.0, weightB: 0.0 };
+    return {
+      weightA: 1.0,
+      weightB: 0.0,
+      convictionA: 1.0,
+      convictionB: 0.0,
+      isDecisive: true,
+      isNeutral: false,
+    };
   }
   if (response.choice === 'B') {
-    return { weightA: 0.0, weightB: 1.0 };
+    return {
+      weightA: 0.0,
+      weightB: 1.0,
+      convictionA: 0.0,
+      convictionB: 1.0,
+      isDecisive: true,
+      isNeutral: false,
+    };
   }
 
-  return { weightA: 0, weightB: 0 };
+  return {
+    weightA: 0,
+    weightB: 0,
+    convictionA: 0,
+    convictionB: 0,
+    isDecisive: false,
+    isNeutral: false,
+  };
 }
 
-function computeStrength(percent: number): 'Leve' | 'Moderada' | 'Clara' | 'Muito Forte' {
-  if (percent >= 85) return 'Muito Forte';
-  if (percent >= 70) return 'Clara';
-  if (percent >= 58) return 'Moderada';
+function computeStrength(
+  percent: number,
+  clarityIndex: number
+): 'Leve' | 'Moderada' | 'Clara' | 'Muito Forte' {
+  if (percent >= 82 || clarityIndex >= 65) return 'Muito Forte';
+  if (percent >= 68 || clarityIndex >= 38) return 'Clara';
+  if (percent >= 56 || clarityIndex >= 14) return 'Moderada';
   return 'Leve';
+}
+
+interface DimensionAggregate {
+  scoreA: number;
+  scoreB: number;
+  convictionA: number;
+  convictionB: number;
+  decisiveItemsCount: number;
+  neutralItemsCount: number;
+}
+
+function aggregateColumns(
+  cols: number[],
+  responses: Record<number, QuestionResponse>
+): DimensionAggregate {
+  let scoreA = 0;
+  let scoreB = 0;
+  let convictionA = 0;
+  let convictionB = 0;
+  let decisiveItemsCount = 0;
+  let neutralItemsCount = 0;
+
+  for (const col of cols) {
+    const qIds = COLUMN_QUESTIONS[col];
+    for (const qId of qIds) {
+      const c = getResponseWeights(responses[qId]);
+      scoreA += c.weightA;
+      scoreB += c.weightB;
+      convictionA += c.convictionA;
+      convictionB += c.convictionB;
+      if (c.isDecisive) decisiveItemsCount++;
+      if (c.isNeutral) neutralItemsCount++;
+    }
+  }
+
+  return {
+    scoreA: Math.round(scoreA * 100) / 100,
+    scoreB: Math.round(scoreB * 100) / 100,
+    convictionA: Math.round(convictionA * 100) / 100,
+    convictionB: Math.round(convictionB * 100) / 100,
+    decisiveItemsCount,
+    neutralItemsCount,
+  };
+}
+
+function buildDimensionScore<
+  LA extends 'E' | 'S' | 'T' | 'J',
+  LB extends 'I' | 'N' | 'F' | 'P'
+>(
+  letterA: LA,
+  letterB: LB,
+  labelA: string,
+  labelB: string,
+  itemCount: number,
+  agg: DimensionAggregate
+): DimensionScore {
+  const total = agg.scoreA + agg.scoreB || itemCount;
+  const percentA = Math.round((agg.scoreA / total) * 100);
+  const percentB = 100 - percentA;
+
+  // Desempate profundo por convicção gradual (respostas extremas 1 vs 5) caso os pesos empatem
+  const diff = agg.scoreA - agg.scoreB;
+  const isADominant =
+    Math.abs(diff) > 0.001
+      ? diff > 0
+      : agg.convictionA >= agg.convictionB;
+  const dominant = isADominant ? letterA : letterB;
+
+  const netDirectionalRatio = Math.abs(agg.scoreA - agg.scoreB) / (total || 1);
+  const netConvictionRatio =
+    Math.abs(agg.convictionA - agg.convictionB) / (itemCount || 1);
+  const clarityIndex = Math.min(
+    100,
+    Math.round((netDirectionalRatio * 0.7 + netConvictionRatio * 0.3) * 100)
+  );
+
+  return {
+    letterA,
+    letterB,
+    scoreA: Math.round(agg.scoreA * 10) / 10,
+    scoreB: Math.round(agg.scoreB * 10) / 10,
+    totalA: itemCount,
+    totalB: itemCount,
+    percentA,
+    percentB,
+    dominant,
+    dominantLabel: isADominant ? labelA : labelB,
+    strength: computeStrength(Math.max(percentA, percentB), clarityIndex),
+    clarityIndex,
+    convictionA: agg.convictionA,
+    convictionB: agg.convictionB,
+    decisiveItemsCount: agg.decisiveItemsCount,
+    neutralItemsCount: agg.neutralItemsCount,
+  };
 }
 
 export function calculateKtsResult(
@@ -82,107 +251,49 @@ export function calculateKtsResult(
   }
 
   // 1. Extraversion (E) vs Introversion (I) -> Coluna 1 (10 itens)
-  const col1 = columnTallies[0];
-  const eScore = col1.scoreA;
-  const iScore = col1.scoreB;
-  const eiTotal = eScore + iScore || 10;
-  const ePercent = Math.round((eScore / eiTotal) * 100);
-  const iPercent = 100 - ePercent;
-  const eiDominant = eScore >= iScore ? 'E' : 'I';
-  const eiScore: DimensionScore = {
-    letterA: 'E',
-    letterB: 'I',
-    scoreA: eScore,
-    scoreB: iScore,
-    totalA: 10,
-    totalB: 10,
-    percentA: ePercent,
-    percentB: iPercent,
-    dominant: eiDominant,
-    dominantLabel:
-      eiDominant === 'E'
-        ? 'Extroversão (Expressivo / Dinâmico)'
-        : 'Introversão (Atento / Reflexivo)',
-    strength: computeStrength(Math.max(ePercent, iPercent)),
-  };
+  const eiScore = buildDimensionScore(
+    'E',
+    'I',
+    'Extroversão (Expressivo / Dinâmico)',
+    'Introversão (Atento / Reflexivo)',
+    10,
+    aggregateColumns([1], responses)
+  );
 
   // 2. Sensing (S) vs Intuition (N) -> Colunas 2 & 3 (20 itens)
-  const col2 = columnTallies[1];
-  const col3 = columnTallies[2];
-  const sScore = Math.round((col2.scoreA + col3.scoreA) * 10) / 10;
-  const nScore = Math.round((col2.scoreB + col3.scoreB) * 10) / 10;
-  const snTotal = sScore + nScore || 20;
-  const sPercent = Math.round((sScore / snTotal) * 100);
-  const nPercent = 100 - sPercent;
-  const snDominant = sScore >= nScore ? 'S' : 'N';
-  const snScore: DimensionScore = {
-    letterA: 'S',
-    letterB: 'N',
-    scoreA: sScore,
-    scoreB: nScore,
-    totalA: 20,
-    totalB: 20,
-    percentA: sPercent,
-    percentB: nPercent,
-    dominant: snDominant,
-    dominantLabel:
-      snDominant === 'S'
-        ? 'Sensação (Observador / Factual)'
-        : 'Intuição (Introspectivo / Conceitual)',
-    strength: computeStrength(Math.max(sPercent, nPercent)),
-  };
+  const snScore = buildDimensionScore(
+    'S',
+    'N',
+    'Sensação (Observador / Factual)',
+    'Intuição (Introspectivo / Conceitual)',
+    20,
+    aggregateColumns([2, 3], responses)
+  );
 
   // 3. Thinking (T) vs Feeling (F) -> Colunas 4 & 5 (20 itens)
-  const col4 = columnTallies[3];
-  const col5 = columnTallies[4];
-  const tScore = Math.round((col4.scoreA + col5.scoreA) * 10) / 10;
-  const fScore = Math.round((col4.scoreB + col5.scoreB) * 10) / 10;
-  const tfTotal = tScore + fScore || 20;
-  const tPercent = Math.round((tScore / tfTotal) * 100);
-  const fPercent = 100 - tPercent;
-  const tfDominant = tScore >= fScore ? 'T' : 'F';
-  const tfScore: DimensionScore = {
-    letterA: 'T',
-    letterB: 'F',
-    scoreA: tScore,
-    scoreB: fScore,
-    totalA: 20,
-    totalB: 20,
-    percentA: tPercent,
-    percentB: fPercent,
-    dominant: tfDominant,
-    dominantLabel:
-      tfDominant === 'T'
-        ? 'Pensamento (Racional / Lógico)'
-        : 'Sentimento (Afetuoso / Empático)',
-    strength: computeStrength(Math.max(tPercent, fPercent)),
-  };
+  const tfScore = buildDimensionScore(
+    'T',
+    'F',
+    'Pensamento (Racional / Lógico)',
+    'Sentimento (Afetuoso / Empático)',
+    20,
+    aggregateColumns([4, 5], responses)
+  );
 
   // 4. Judging (J) vs Perceiving (P) -> Colunas 6 & 7 (20 itens)
-  const col6 = columnTallies[5];
-  const col7 = columnTallies[6];
-  const jScore = Math.round((col6.scoreA + col7.scoreA) * 10) / 10;
-  const pScore = Math.round((col6.scoreB + col7.scoreB) * 10) / 10;
-  const jpTotal = jScore + pScore || 20;
-  const jPercent = Math.round((jScore / jpTotal) * 100);
-  const pPercent = 100 - jPercent;
-  const jpDominant = jScore >= pScore ? 'J' : 'P';
-  const jpScore: DimensionScore = {
-    letterA: 'J',
-    letterB: 'P',
-    scoreA: jScore,
-    scoreB: pScore,
-    totalA: 20,
-    totalB: 20,
-    percentA: jPercent,
-    percentB: pPercent,
-    dominant: jpDominant,
-    dominantLabel:
-      jpDominant === 'J'
-        ? 'Julgamento (Organizado / Estruturado)'
-        : 'Percepção (Adaptável / Espontâneo)',
-    strength: computeStrength(Math.max(jPercent, pPercent)),
-  };
+  const jpScore = buildDimensionScore(
+    'J',
+    'P',
+    'Julgamento (Organizado / Estruturado)',
+    'Percepção (Adaptável / Espontâneo)',
+    20,
+    aggregateColumns([6, 7], responses)
+  );
+
+  const eiDominant = eiScore.dominant;
+  const snDominant = snScore.dominant;
+  const tfDominant = tfScore.dominant;
+  const jpDominant = jpScore.dominant;
 
   const typeCode = `${eiDominant}${snDominant}${tfDominant}${jpDominant}`;
 

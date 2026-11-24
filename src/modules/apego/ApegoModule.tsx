@@ -248,6 +248,7 @@ export const ApegoModule: React.FC<ApegoModuleProps> = ({
               onAnswer={handleAnswer}
               onClear={clearPartialAnswers}
               onFinish={handleFinish}
+              disabled={Boolean(statusModal)}
             />
           </QuestionnaireShell>
         )}

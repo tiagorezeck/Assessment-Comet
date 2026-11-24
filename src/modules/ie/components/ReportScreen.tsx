@@ -43,7 +43,7 @@ export const ReportScreen: React.FC<ReportScreenProps> = ({
   };
 
   return (
-    <div className="max-w-5xl mx-auto px-4 py-8 sm:py-12 print:px-0 print:py-0 print:max-w-none">
+    <div className="w-full max-w-[210mm] mx-auto px-4 py-8 sm:py-10 print:px-0 print:py-0">
       {/* Top Action Bar (hidden in print) */}
       <div className="flex flex-wrap items-center justify-between gap-4 mb-8 pb-6 border-b border-neutral-200 dark:border-neutral-800 print:hidden">
         <div>

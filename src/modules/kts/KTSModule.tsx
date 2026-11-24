@@ -141,22 +141,10 @@ export const KTSModule: React.FC<KTSModuleProps> = ({
     }
   };
 
-  const handleAnswerChoice = (questionId: number, choice: 'A' | 'B') => {
-    setResponses((prev) => ({
-      ...prev,
-      [questionId]: {
-        questionId,
-        choice,
-        scaleValue: choice === 'A' ? 1 : 5,
-      },
-    }));
-  };
-
   const handleAnswerLikert = (questionId: number, value: LikertValue) => {
     let impliedChoice: 'A' | 'B' | null = null;
     if (value <= 2) impliedChoice = 'A';
     else if (value >= 4) impliedChoice = 'B';
-    else impliedChoice = 'A';
 
     setResponses((prev) => ({
       ...prev,
@@ -274,7 +262,6 @@ export const KTSModule: React.FC<KTSModuleProps> = ({
                 accentColor={config.accentColor}
                 resetKey={resetKey}
                 disabled={Boolean(statusModal)}
-                onAnswerChoice={handleAnswerChoice}
                 onAnswerLikert={handleAnswerLikert}
                 onSubmit={handleSubmit}
                 onRequestReset={() => setConfirmModal('clear')}

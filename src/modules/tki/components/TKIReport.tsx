@@ -54,7 +54,7 @@ export const TKIReport: React.FC<TKIReportProps> = ({
   };
 
   return (
-    <div className="space-y-8 animate-fadeIn max-w-5xl mx-auto pb-12">
+    <div className="space-y-8 animate-fadeIn w-full max-w-[210mm] mx-auto pb-12 print:pb-0">
       {/* Executive Hero Banner */}
       <div className="w-full rounded-3xl p-6 sm:p-10 relative overflow-hidden bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950/40 border border-indigo-500/30 shadow-2xl space-y-6">
         {/* Background Ambient Glows */}

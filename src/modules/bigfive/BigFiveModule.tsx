@@ -270,6 +270,7 @@ export const BigFiveModule: React.FC<BigFiveModuleProps> = ({
               onIndexChange={handleJumpQuestion}
               onAnswer={handleAnswer}
               onComplete={handleComplete}
+              disabled={Boolean(statusModal)}
             />
           </QuestionnaireShell>
         )}

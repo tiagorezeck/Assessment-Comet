@@ -2,6 +2,7 @@ import React, { useState, useCallback } from 'react';
 import TesteDeTemperamentoPage from './TesteDeTemperamentoPage';
 import TemperamentResultComponent from './TemperamentResultComponent';
 import { Scores, ClienteData } from './types';
+import { TypixDiscoveryResult } from '../typixDiscoveryData';
 import { toPercentages } from './temperamentosScores';
 import { saveCompletedTest } from '../../auth/authStore';
 import { AuthUser, CompletedTestRecord } from '../../../types/auth';
@@ -20,6 +21,7 @@ export interface TemperamentModuleProps {
   onCompleted?: (record: CompletedTestRecord) => void;
   initialViewMode?: 'gate' | 'quiz' | 'result';
   initialScores?: Scores | null;
+  initialTypixResult?: TypixDiscoveryResult | null;
   initialClientData?: Partial<ClienteData>;
 }
 
@@ -29,6 +31,7 @@ export default function TemperamentModule({
   onCompleted,
   initialViewMode = 'quiz',
   initialScores = null,
+  initialTypixResult = null,
   initialClientData,
 }: TemperamentModuleProps) {
   const config = getAssessmentConfig('temperamento');
@@ -45,6 +48,7 @@ export default function TemperamentModule({
     createdAt: initialClientData?.createdAt || Date.now(),
   });
   const [finalScores, setFinalScores] = useState<Scores | null>(initialScores);
+  const [finalTypixResult, setFinalTypixResult] = useState<TypixDiscoveryResult | null>(initialTypixResult);
   const [statusModal, setStatusModal] = useState<AssessmentBlockStatus>(null);
   const [timeCheckInfo, setTimeCheckInfo] = useState<{ elapsed: number; min: number }>({
     elapsed: 0,
@@ -66,7 +70,7 @@ export default function TemperamentModule({
     onExpire: handleTimerExpire,
   });
 
-  const handleQuizFinish = (scores: Scores) => {
+  const handleQuizFinish = (scores: Scores, typixResult: TypixDiscoveryResult) => {
     const check = validateCompletionTime();
     if (!check.valid) {
       setTimeCheckInfo({ elapsed: check.elapsedSeconds, min: check.minRequiredSeconds });
@@ -75,6 +79,7 @@ export default function TemperamentModule({
     }
 
     setFinalScores(scores);
+    setFinalTypixResult(typixResult);
     const percentages = toPercentages(scores);
 
     const sorted = Object.entries(percentages) as Array<[keyof Scores, number]>;
@@ -93,7 +98,7 @@ export default function TemperamentModule({
     const record: CompletedTestRecord = {
       id: `rec_temperamento_${Date.now()}`,
       testType: 'temperamento',
-      testTitle: 'Matriz Temperamental & Tipologias',
+      testTitle: 'Matriz Temperamental & Relatório Cromático',
       participantId: currentUser.id,
       participantName: cliente.nome || currentUser.name || 'Participante',
       participantEmail: cliente.email || currentUser.email || '',
@@ -108,6 +113,7 @@ export default function TemperamentModule({
       },
       primaryStyle,
       blendKey: `${primaryStyle}S`,
+      typixDiscoveryResult: typixResult,
     };
 
     saveCompletedTest(record);
@@ -121,6 +127,7 @@ export default function TemperamentModule({
   const handleRestart = () => {
     setStatusModal(null);
     setFinalScores(null);
+    setFinalTypixResult(null);
     setAnsweredCount(0);
     setResetKey((k) => k + 1);
     setStep('quiz');
@@ -181,16 +188,19 @@ export default function TemperamentModule({
             onProgress={setAnsweredCount}
             resetKey={resetKey}
             accentColor={config.accentColor}
+            disabled={Boolean(statusModal)}
           />
         )}
 
         {step === 'result' && finalScores && (
           <TemperamentResultComponent
             scores={finalScores}
+            typixResult={finalTypixResult}
             clienteNome={cliente.nome || currentUser.name || 'Participante'}
             dataRealizacao={new Date().toLocaleDateString('pt-BR')}
             onBackToComet={onClose}
             onRetakeTest={handleRestart}
+            hasTopHeader
           />
         )}
       </main>

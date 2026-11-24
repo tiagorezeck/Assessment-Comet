@@ -1,0 +1,1206 @@
+import {
+  AuthUser,
+  CompanyPlan,
+  CompanyQuotaLedger,
+  InviteLink,
+  LeadPackage,
+  TestReleaseRule,
+  UserEntitlements,
+} from '../../types/auth';
+import { AVAILABLE_TESTS, getTestDefinition } from '../tests/registry';
+import { recordAutomatedPurchaseInvoice } from './financialStore';
+import { getPlatformSettings } from './settingsStore';
+
+const STORAGE_KEY_RULES = 'comet_test_release_rules_v1';
+const STORAGE_KEY_LEAD_PACKAGES = 'comet_lead_packages_v3';
+const STORAGE_KEY_COMPANY_PLANS = 'comet_company_plans_v3';
+const STORAGE_KEY_COMPANY_LEDGERS = 'comet_company_ledgers_v1';
+const STORAGE_KEY_INVITE_LINKS = 'comet_invite_links_v1';
+const STORAGE_KEY_USER_ENTITLEMENTS = 'comet_user_entitlements_v1';
+
+export const LICENSING_EVENT = 'comet_licensing_change';
+
+function emitLicensingChange() {
+  try {
+    window.dispatchEvent(new CustomEvent(LICENSING_EVENT));
+  } catch {
+    // ignore
+  }
+}
+
+export function normalizeTestId(testId: string): string {
+  if (testId === 'anchors') return 'ancoras';
+  if (testId === 'mindset') return 'mindset_top';
+  if (testId === 'mentalidade') return 'mapamental';
+  if (testId === 'enneagram') return 'eneagrama';
+  return testId;
+}
+
+function getUserLookupKey(user: Pick<AuthUser, 'id' | 'email'>): string {
+  const email = (user.email || '').trim().toLowerCase();
+  if (email) return `email:${email}`;
+  return `id:${user.id}`;
+}
+
+// ── 1. REGRAS GLOBAIS DE DISPONIBILIDADE E COMPRA POR TESTE ──
+function getDefaultRules(): TestReleaseRule[] {
+  return AVAILABLE_TESTS.map((t) => ({
+    testId: t.id,
+    enabled: t.status === 'active',
+    // DISC aberto como amostra ou pago configurável pelo Admin; demais exigem compra de pacote/plano ou link gratuito
+    accessMode: t.id === 'disc' ? 'free' : 'paid',
+    standalonePrice: t.defaultPrice,
+  }));
+}
+
+export function getTestReleaseRules(): TestReleaseRule[] {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY_RULES);
+    if (raw) {
+      const parsed: TestReleaseRule[] = JSON.parse(raw);
+      // Merge any newly added tests
+      const map = new Map(parsed.map((r) => [r.testId, r]));
+      return AVAILABLE_TESTS.map((t) => {
+        const existing = map.get(t.id);
+        return (
+          existing || {
+            testId: t.id,
+            enabled: t.status === 'active',
+            accessMode: t.id === 'disc' ? 'free' : 'paid',
+            standalonePrice: t.defaultPrice,
+          }
+        );
+      });
+    }
+  } catch {
+    // ignore
+  }
+  return getDefaultRules();
+}
+
+export function saveTestReleaseRules(rules: TestReleaseRule[]) {
+  try {
+    localStorage.setItem(STORAGE_KEY_RULES, JSON.stringify(rules));
+  } catch {
+    // ignore
+  }
+  emitLicensingChange();
+  return rules;
+}
+
+export function updateTestReleaseRule(
+  testId: string,
+  patch: Partial<Omit<TestReleaseRule, 'testId'>>
+): TestReleaseRule[] {
+  const norm = normalizeTestId(testId);
+  const rules = getTestReleaseRules();
+  const updated = rules.map((r) => (r.testId === norm ? { ...r, ...patch } : r));
+  return saveTestReleaseRules(updated);
+}
+
+export function getRuleForTest(testId: string): TestReleaseRule | undefined {
+  const norm = normalizeTestId(testId);
+  return getTestReleaseRules().find((r) => r.testId === norm);
+}
+
+export function getEffectiveStandalonePrice(testId: string): number {
+  const norm = normalizeTestId(testId);
+  const rule = getRuleForTest(norm);
+  if (rule && typeof rule.standalonePrice === 'number') return rule.standalonePrice;
+  return getTestDefinition(norm)?.defaultPrice ?? 89;
+}
+
+export function calculateCometSelectionPricing(testIds: string[]): {
+  rawTotal: number;
+  discountAmount: number;
+  finalTotal: number;
+  discountedBlocks: number;
+  discountedCount: number;
+} {
+  const uniqueIds = Array.from(new Set(testIds.map(normalizeTestId)));
+  const prices = uniqueIds.map((id) => getEffectiveStandalonePrice(id));
+  const rawTotal = prices.reduce((acc, p) => acc + p, 0);
+  const discountedBlocks = Math.floor(uniqueIds.length / 5);
+  const discountedCount = discountedBlocks * 5;
+  const discountableSubtotal = prices
+    .slice(0, discountedCount)
+    .reduce((acc, p) => acc + p, 0);
+  const discountAmount = Math.round(discountableSubtotal * 0.1 * 100) / 100;
+  const finalTotal = Math.max(0, Math.round((rawTotal - discountAmount) * 100) / 100);
+  return {
+    rawTotal,
+    discountAmount,
+    finalTotal,
+    discountedBlocks,
+    discountedCount,
+  };
+}
+
+export function calculateInstallmentValue(
+  totalPrice: number,
+  installmentCount?: number | null
+): { count: number; installmentValue: number } | null {
+  if (!totalPrice || totalPrice <= 0 || !installmentCount || installmentCount <= 1) {
+    return null;
+  }
+  return {
+    count: installmentCount,
+    installmentValue: Math.round((totalPrice / installmentCount) * 100) / 100,
+  };
+}
+
+export function calculateCashDiscountPrice(
+  totalPrice: number,
+  cashDiscountPercent?: number
+): { discountPercent: number; cashPrice: number; savings: number } {
+  const pct = Math.min(95, Math.max(0, Number(cashDiscountPercent) || 0));
+  if (!totalPrice || totalPrice <= 0 || pct <= 0) {
+    return { discountPercent: 0, cashPrice: Math.max(0, totalPrice || 0), savings: 0 };
+  }
+  const cashPrice = Math.round(totalPrice * (1 - pct / 100) * 100) / 100;
+  const savings = Math.max(0, Math.round((totalPrice - cashPrice) * 100) / 100);
+  return { discountPercent: pct, cashPrice, savings };
+}
+
+// ── 2. PLANOS INDIVIDUAIS COMET (LEADS) ──
+const ALL_TWENTY_TEST_IDS = AVAILABLE_TESTS.filter((t) => t.dimensionId !== 'bonus').map((t) => t.id);
+
+const INITIAL_LEAD_PACKAGES: LeadPackage[] = [
+  {
+    id: 'comet_one',
+    name: 'COMET One',
+    contentSummary: '1 teste à escolha, sem desconto',
+    description: 'Escolha 1 teste do catálogo COMET pelo valor integral do instrumento, com liberação imediata.',
+    testIds: ['disc'],
+    price: 0,
+    priceLabel: 'Valor integral do teste',
+    pricingMode: 'integral_single',
+    selectionRule: 'single_choice',
+    installmentCount: null,
+    cashDiscountPercent: 0,
+    maxApplicationsPerTest: 1,
+    includesBonusTests: false,
+    active: true,
+    createdAt: '2026-02-01T10:00:00Z',
+  },
+  {
+    id: 'comet_five',
+    name: 'COMET FIVE',
+    contentSummary: '5 testes principais, um de cada área',
+    description:
+      'Os 5 testes principais — um representante de cada área COMET (Comportamento, Origem, Mentalidade, Emocional e Temperamento).',
+    footnote: '*Valor anteriormente sugerido para o pacote de cinco testes principais.',
+    testIds: ['disc', 'bigfive', 'ancoras', 'ie', 'temperamento'],
+    price: 698,
+    pricingMode: 'fixed',
+    selectionRule: 'five_one_per_area',
+    installmentCount: 12,
+    cashDiscountPercent: 0,
+    maxApplicationsPerTest: 1,
+    includesBonusTests: false,
+    active: true,
+    highlighted: true,
+    createdAt: '2026-02-02T10:00:00Z',
+  },
+  {
+    id: 'comet_selection',
+    name: 'COMET Selection',
+    contentSummary: 'Escolha livre; a cada 5 testes, 10% de desconto',
+    description:
+      'Escolha livremente os testes desejados. A cada bloco completo de 5 testes selecionados, aplica-se 10% de desconto automático.',
+    testIds: ['disc', 'scarf', 'bigfive', 'ie', 'temperamento'],
+    price: 0,
+    priceLabel: '10% de desconto a cada 5 testes',
+    pricingMode: 'variable_discount_5',
+    selectionRule: 'free_choice',
+    installmentCount: null,
+    cashDiscountPercent: 0,
+    maxApplicationsPerTest: 1,
+    includesBonusTests: false,
+    active: true,
+    createdAt: '2026-02-03T10:00:00Z',
+  },
+  {
+    id: 'comet_conduct',
+    name: 'COMET Conduct',
+    contentSummary: 'Todos os 4 testes de Comportamento',
+    description: 'Trilha completa de Comportamento: DISC, SCARF, Gestão de Conflitos TKI e Diagnóstico SEI 360°.',
+    testIds: ['disc', 'scarf', 'tki', 'sei'],
+    price: 358,
+    pricingMode: 'fixed',
+    selectionRule: 'fixed',
+    installmentCount: 12,
+    cashDiscountPercent: 0,
+    maxApplicationsPerTest: 1,
+    includesBonusTests: false,
+    active: true,
+    createdAt: '2026-02-04T10:00:00Z',
+  },
+  {
+    id: 'comet_origin',
+    name: 'COMET Origin',
+    contentSummary: 'Todos os 4 testes de Origem',
+    description: 'Trilha completa de Origem: Big Five (IPIP-NEO-120), Esquemas YSQ-S3, Apego Adulto e Tríade Obscura.',
+    testIds: ['bigfive', 'ysq', 'apego', 'triade'],
+    price: 358,
+    pricingMode: 'fixed',
+    selectionRule: 'fixed',
+    installmentCount: 12,
+    cashDiscountPercent: 0,
+    maxApplicationsPerTest: 1,
+    includesBonusTests: false,
+    active: true,
+    createdAt: '2026-02-05T10:00:00Z',
+  },
+  {
+    id: 'comet_mindset',
+    name: 'COMET Mindset',
+    contentSummary: 'Todos os 4 testes de Mentalidade',
+    description: 'Trilha completa de Mentalidade: Perfil Mental, Mindset de Crescimento, Sabotadores e P³ Carreira.',
+    testIds: ['mapamental', 'mindset_top', 'sabotadores', 'ancoras'],
+    price: 368,
+    pricingMode: 'fixed',
+    selectionRule: 'fixed',
+    installmentCount: 12,
+    cashDiscountPercent: 0,
+    maxApplicationsPerTest: 1,
+    includesBonusTests: false,
+    active: true,
+    createdAt: '2026-02-06T10:00:00Z',
+  },
+  {
+    id: 'comet_emotion',
+    name: 'COMET Emotion',
+    contentSummary: 'Todos os 4 testes de Emocional',
+    description: 'Trilha completa Emocional: Inteligência Emocional, DERS-36, PEAP e PERMA-Profiler.',
+    testIds: ['ie', 'ders', 'peap', 'perma'],
+    price: 318,
+    pricingMode: 'fixed',
+    selectionRule: 'fixed',
+    installmentCount: 12,
+    cashDiscountPercent: 0,
+    maxApplicationsPerTest: 1,
+    includesBonusTests: false,
+    active: true,
+    createdAt: '2026-02-07T10:00:00Z',
+  },
+  {
+    id: 'comet_temperament',
+    name: 'COMET Temperament',
+    contentSummary: 'Todos os 4 testes de Temperamento',
+    description:
+      'Trilha completa de Temperamento: 4 Temperamentos Clássicos, TCI Cloninger, Keirsey KTS-II e Reação à Frustração.',
+    testIds: ['temperamento', 'tci', 'kts', 'reacao'],
+    price: 288,
+    pricingMode: 'fixed',
+    selectionRule: 'fixed',
+    installmentCount: 12,
+    cashDiscountPercent: 0,
+    maxApplicationsPerTest: 1,
+    includesBonusTests: false,
+    active: true,
+    createdAt: '2026-02-08T10:00:00Z',
+  },
+  {
+    id: 'comet_imersao',
+    name: 'COMET Imersão',
+    contentSummary: 'Todos os 20 testes, uma única aplicação de cada',
+    description:
+      'Imersão completa nas 5 dimensões COMET com todos os 20 testes oficiais liberados para 1 aplicação de cada.',
+    testIds: ALL_TWENTY_TEST_IDS,
+    price: 1497,
+    pricingMode: 'fixed',
+    selectionRule: 'fixed',
+    installmentCount: 12,
+    cashDiscountPercent: 0,
+    maxApplicationsPerTest: 1,
+    includesBonusTests: false,
+    active: true,
+    highlighted: true,
+    createdAt: '2026-02-09T10:00:00Z',
+  },
+  {
+    id: 'comet_infinity',
+    name: 'COMET Infinity',
+    contentSummary: 'Todos os 20 testes + testes bônus, com aplicações ilimitadas',
+    description:
+      'Acesso total aos 20 testes das 5 dimensões + testes bônus exclusivos, com aplicações e retestes ilimitados.',
+    testIds: ALL_TWENTY_TEST_IDS,
+    price: 1797,
+    pricingMode: 'fixed',
+    selectionRule: 'fixed',
+    installmentCount: 12,
+    cashDiscountPercent: 0,
+    maxApplicationsPerTest: null,
+    includesBonusTests: true,
+    active: true,
+    highlighted: true,
+    createdAt: '2026-02-10T10:00:00Z',
+  },
+];
+
+export function getLeadPackages(): LeadPackage[] {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY_LEAD_PACKAGES);
+    if (raw) return JSON.parse(raw);
+  } catch {
+    // ignore
+  }
+  try {
+    localStorage.setItem(STORAGE_KEY_LEAD_PACKAGES, JSON.stringify(INITIAL_LEAD_PACKAGES));
+  } catch {
+    // ignore
+  }
+  return INITIAL_LEAD_PACKAGES;
+}
+
+export function saveLeadPackage(pkg: LeadPackage): LeadPackage[] {
+  const current = getLeadPackages();
+  const exists = current.some((p) => p.id === pkg.id);
+  const updated = exists ? current.map((p) => (p.id === pkg.id ? pkg : p)) : [pkg, ...current];
+  try {
+    localStorage.setItem(STORAGE_KEY_LEAD_PACKAGES, JSON.stringify(updated));
+  } catch {
+    // ignore
+  }
+  emitLicensingChange();
+  return updated;
+}
+
+export function deleteLeadPackage(packageId: string): LeadPackage[] {
+  const updated = getLeadPackages().filter((p) => p.id !== packageId);
+  try {
+    localStorage.setItem(STORAGE_KEY_LEAD_PACKAGES, JSON.stringify(updated));
+  } catch {
+    // ignore
+  }
+  emitLicensingChange();
+  return updated;
+}
+
+// ── 3. PLANOS EMPRESARIAIS — ASSINATURA MENSAL ──
+function buildUniformQuotas(testIds: string[], qtyPerTest: number): Record<string, number> {
+  const q: Record<string, number> = {};
+  testIds.forEach((id) => {
+    q[id] = qtyPerTest;
+  });
+  return q;
+}
+
+const INITIAL_COMPANY_PLANS: CompanyPlan[] = [
+  {
+    id: 'comet_emp_professional',
+    name: 'COMET Professional',
+    contentSummary: '5 testes',
+    description: 'Plano anual corporativo com 5 testes liberados e limite de até 10 pessoas por mês.',
+    price: 1997,
+    billingCycle: 'anual',
+    installmentCount: 12,
+    cashDiscountPercent: 0,
+    monthlyPeopleLimit: 10,
+    allowedTestCount: 5,
+    includesBonusTests: false,
+    quotas: buildUniformQuotas(['disc', 'bigfive', 'ancoras', 'ie', 'temperamento'], 10),
+    active: true,
+    highlighted: false,
+    createdAt: '2026-02-01T10:00:00Z',
+  },
+  {
+    id: 'comet_emp_evolution',
+    name: 'COMET Evolution',
+    contentSummary: '10 testes',
+    description: 'Plano anual corporativo com 10 testes liberados e limite de até 20 pessoas por mês.',
+    price: 2497,
+    billingCycle: 'anual',
+    installmentCount: 12,
+    cashDiscountPercent: 0,
+    monthlyPeopleLimit: 20,
+    allowedTestCount: 10,
+    includesBonusTests: false,
+    quotas: buildUniformQuotas(
+      ['disc', 'scarf', 'tki', 'bigfive', 'ysq', 'mapamental', 'ancoras', 'ie', 'peap', 'temperamento'],
+      20
+    ),
+    active: true,
+    highlighted: true,
+    createdAt: '2026-02-05T10:00:00Z',
+  },
+  {
+    id: 'comet_emp_performance',
+    name: 'COMET Performance',
+    contentSummary: 'Todos os 20 testes',
+    description: 'Plano anual com todos os 20 testes das 5 dimensões COMET e limite de até 50 pessoas por mês.',
+    price: 2997,
+    billingCycle: 'anual',
+    installmentCount: 12,
+    cashDiscountPercent: 0,
+    monthlyPeopleLimit: 50,
+    allowedTestCount: 20,
+    includesBonusTests: false,
+    quotas: buildUniformQuotas(ALL_TWENTY_TEST_IDS, 50),
+    active: true,
+    highlighted: false,
+    createdAt: '2026-02-10T10:00:00Z',
+  },
+  {
+    id: 'comet_emp_excellence',
+    name: 'COMET Excellence',
+    contentSummary: 'Todos os 20 testes + testes bônus',
+    description:
+      'Plano anual enterprise com todos os 20 testes + testes bônus e limite mensal ilimitado de colaboradores.',
+    price: 3594,
+    billingCycle: 'anual',
+    installmentCount: 12,
+    cashDiscountPercent: 0,
+    monthlyPeopleLimit: null,
+    allowedTestCount: 20,
+    includesBonusTests: true,
+    quotas: buildUniformQuotas(ALL_TWENTY_TEST_IDS, 9999),
+    active: true,
+    highlighted: true,
+    createdAt: '2026-02-15T10:00:00Z',
+  },
+];
+
+export function getCompanyPlans(): CompanyPlan[] {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY_COMPANY_PLANS);
+    if (raw) return JSON.parse(raw);
+  } catch {
+    // ignore
+  }
+  try {
+    localStorage.setItem(STORAGE_KEY_COMPANY_PLANS, JSON.stringify(INITIAL_COMPANY_PLANS));
+  } catch {
+    // ignore
+  }
+  return INITIAL_COMPANY_PLANS;
+}
+
+export function saveCompanyPlan(plan: CompanyPlan): CompanyPlan[] {
+  const current = getCompanyPlans();
+  const exists = current.some((p) => p.id === plan.id);
+  const updated = exists ? current.map((p) => (p.id === plan.id ? plan : p)) : [plan, ...current];
+  try {
+    localStorage.setItem(STORAGE_KEY_COMPANY_PLANS, JSON.stringify(updated));
+  } catch {
+    // ignore
+  }
+  emitLicensingChange();
+  return updated;
+}
+
+export function deleteCompanyPlan(planId: string): CompanyPlan[] {
+  const updated = getCompanyPlans().filter((p) => p.id !== planId);
+  try {
+    localStorage.setItem(STORAGE_KEY_COMPANY_PLANS, JSON.stringify(updated));
+  } catch {
+    // ignore
+  }
+  emitLicensingChange();
+  return updated;
+}
+
+// ── 4. SALDOS & COTAS POR EMPRESA ──
+const INITIAL_COMPANY_LEDGERS: Record<string, CompanyQuotaLedger> = {
+  empresa_nexus: {
+    companyId: 'empresa_nexus',
+    allocated: {
+      disc: 50,
+      scarf: 25,
+      tki: 20,
+      ie: 20,
+      perma: 15,
+      peap: 15,
+      bigfive: 10,
+    },
+    used: {
+      disc: 8,
+      scarf: 1,
+      perma: 1,
+    },
+    purchaseHistory: [
+      {
+        id: 'cp_init_1',
+        planId: 'plan_team_pro',
+        planName: 'Plano Liderança & Sinergia (50x DISC + 25x SCARF + 25x TKI)',
+        quotas: { disc: 50, scarf: 25, tki: 20, ie: 20, perma: 15, peap: 15, bigfive: 10 },
+        price: 4290,
+        purchasedAt: '2026-10-01T09:00:00Z',
+      },
+    ],
+  },
+  empresa_tech: {
+    companyId: 'empresa_tech',
+    allocated: { disc: 30, scarf: 15 },
+    used: {},
+    purchaseHistory: [
+      {
+        id: 'cp_init_2',
+        planId: 'plan_disc_50',
+        planName: 'Crédito Inicial Corporativo (30x DISC + 15x SCARF)',
+        quotas: { disc: 30, scarf: 15 },
+        price: 1850,
+        purchasedAt: '2026-10-05T14:00:00Z',
+      },
+    ],
+  },
+};
+
+export function getAllCompanyLedgers(): Record<string, CompanyQuotaLedger> {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY_COMPANY_LEDGERS);
+    if (raw) return JSON.parse(raw);
+  } catch {
+    // ignore
+  }
+  return INITIAL_COMPANY_LEDGERS;
+}
+
+function saveAllCompanyLedgers(ledgers: Record<string, CompanyQuotaLedger>) {
+  try {
+    localStorage.setItem(STORAGE_KEY_COMPANY_LEDGERS, JSON.stringify(ledgers));
+  } catch {
+    // ignore
+  }
+  emitLicensingChange();
+}
+
+export function getCompanyQuotaLedger(companyId: string): CompanyQuotaLedger {
+  const all = getAllCompanyLedgers();
+  return (
+    all[companyId] || {
+      companyId,
+      allocated: {},
+      used: {},
+      purchaseHistory: [],
+    }
+  );
+}
+
+export function getCompanyTestBalance(companyId: string, testId: string): {
+  allocated: number;
+  used: number;
+  remaining: number;
+  isUnlimited: boolean;
+} {
+  const norm = normalizeTestId(testId);
+  const ledger = getCompanyQuotaLedger(companyId);
+  const isUnlimited = Boolean(ledger.unlimitedTests?.includes(norm));
+  const allocated = ledger.allocated[norm] || 0;
+  const used = ledger.used[norm] || 0;
+  return {
+    allocated,
+    used,
+    remaining: isUnlimited ? 999999 : Math.max(0, allocated - used),
+    isUnlimited,
+  };
+}
+
+export function purchaseCompanyPlan(
+  companyId: string,
+  plan: CompanyPlan,
+  grantedByAdmin = false,
+  customSelectedTestIds?: string[],
+  overridePrice?: number
+): CompanyQuotaLedger {
+  const all = getAllCompanyLedgers();
+  const current = getCompanyQuotaLedger(companyId);
+  const nextAllocated = { ...current.allocated };
+  const isUnlimited = plan.monthlyPeopleLimit === null;
+
+  const effectiveQuotas: Record<string, number> =
+    customSelectedTestIds && customSelectedTestIds.length > 0
+      ? buildUniformQuotas(
+          customSelectedTestIds.map(normalizeTestId),
+          isUnlimited ? 9999 : Math.max(1, plan.monthlyPeopleLimit ?? 10)
+        )
+      : { ...plan.quotas };
+
+  if ((!customSelectedTestIds || customSelectedTestIds.length === 0) && plan.includesBonusTests) {
+    AVAILABLE_TESTS.filter((t) => t.dimensionId === 'bonus').forEach((bonusTest) => {
+      if (!(bonusTest.id in effectiveQuotas)) {
+        effectiveQuotas[bonusTest.id] = isUnlimited ? 9999 : Math.max(1, plan.monthlyPeopleLimit ?? 10);
+      }
+    });
+  }
+
+  const nextUnlimited = new Set(current.unlimitedTests || []);
+  Object.entries(effectiveQuotas).forEach(([rawTestId, qty]) => {
+    const tId = normalizeTestId(rawTestId);
+    if (isUnlimited) {
+      nextUnlimited.add(tId);
+      nextAllocated[tId] = Math.max(nextAllocated[tId] || 0, qty || 9999);
+    } else if (qty > 0) {
+      nextAllocated[tId] = (nextAllocated[tId] || 0) + qty;
+    }
+  });
+
+  const finalPrice =
+    grantedByAdmin
+      ? 0
+      : typeof overridePrice === 'number'
+      ? overridePrice
+      : plan.price;
+
+  const nextLedger: CompanyQuotaLedger = {
+    ...current,
+    companyId,
+    allocated: nextAllocated,
+    unlimitedTests: Array.from(nextUnlimited),
+    activePlanName: plan.name,
+    monthlyPeopleLimit: plan.monthlyPeopleLimit,
+    includesBonusTests: Boolean(current.includesBonusTests || plan.includesBonusTests),
+    purchaseHistory: [
+      {
+        id: `cp_${Date.now()}`,
+        planId: plan.id,
+        planName: plan.name,
+        quotas: effectiveQuotas,
+        price: finalPrice,
+        billingCycle: plan.billingCycle || 'anual',
+        monthlyPeopleLimit: plan.monthlyPeopleLimit,
+        includesBonusTests: plan.includesBonusTests,
+        purchasedAt: new Date().toISOString(),
+        grantedByAdmin,
+      },
+      ...current.purchaseHistory,
+    ],
+  };
+
+  all[companyId] = nextLedger;
+  saveAllCompanyLedgers(all);
+
+  if (!grantedByAdmin && finalPrice > 0) {
+    const cycleLabel =
+      plan.billingCycle === 'anual'
+        ? 'Plano Anual'
+        : plan.billingCycle === 'mensal'
+        ? 'Assinatura Mensal'
+        : 'Compra Automática';
+    recordAutomatedPurchaseInvoice({
+      clientType: 'empresa',
+      clientId: companyId,
+      clientName: companyId,
+      description: `${cycleLabel} · ${plan.name}`,
+      amount: finalPrice,
+      paymentMethod: 'PIX',
+    });
+  }
+
+  return nextLedger;
+}
+
+export function grantCompanyCustomCredits(
+  companyId: string,
+  quotas: Record<string, number>,
+  label = 'Liberação Manual pelo Administrador'
+): CompanyQuotaLedger {
+  const all = getAllCompanyLedgers();
+  const current = getCompanyQuotaLedger(companyId);
+  const nextAllocated = { ...current.allocated };
+
+  Object.entries(quotas).forEach(([rawTestId, qty]) => {
+    const tId = normalizeTestId(rawTestId);
+    if (qty > 0) {
+      nextAllocated[tId] = (nextAllocated[tId] || 0) + qty;
+    }
+  });
+
+  const nextLedger: CompanyQuotaLedger = {
+    ...current,
+    companyId,
+    allocated: nextAllocated,
+    purchaseHistory: [
+      {
+        id: `cp_admin_${Date.now()}`,
+        planName: label,
+        quotas: { ...quotas },
+        price: 0,
+        purchasedAt: new Date().toISOString(),
+        grantedByAdmin: true,
+      },
+      ...current.purchaseHistory,
+    ],
+  };
+
+  all[companyId] = nextLedger;
+  saveAllCompanyLedgers(all);
+  return nextLedger;
+}
+
+export function consumeCompanyCredits(companyId: string, testIds: string[]): boolean {
+  const all = getAllCompanyLedgers();
+  const current = getCompanyQuotaLedger(companyId);
+  const nextUsed = { ...current.used };
+  const unlimitedSet = new Set(current.unlimitedTests || []);
+
+  // Verify availability for all requested tests
+  for (const rawId of testIds) {
+    const tId = normalizeTestId(rawId);
+    const alloc = current.allocated[tId] || 0;
+    const used = nextUsed[tId] || 0;
+    if (!unlimitedSet.has(tId) && alloc - used <= 0) {
+      return false;
+    }
+    nextUsed[tId] = used + 1;
+  }
+
+  all[companyId] = {
+    ...current,
+    used: nextUsed,
+  };
+  saveAllCompanyLedgers(all);
+  return true;
+}
+
+const ALL_SYSTEM_TEST_IDS = [
+  'disc',
+  'scarf',
+  'tki',
+  'sei',
+  'bigfive',
+  'ysq',
+  'apego',
+  'triade',
+  'mapamental',
+  'mindset_top',
+  'sabotadores',
+  'ancoras',
+  'ie',
+  'ders',
+  'peap',
+  'perma',
+  'temperamento',
+  'tci',
+  'kts',
+  'reacao',
+  'eneagrama',
+];
+
+// ── 5. ENTITLEMENTS DOS LEADS (LIBERAÇÃO AUTOMÁTICA NA COMPRA OU POR LINK) ──
+const INITIAL_ENTITLEMENTS: Record<string, UserEntitlements> = {
+  'email:carlos.silva@email.com': {
+    userKey: 'email:carlos.silva@email.com',
+    unlockedTestIds: ALL_SYSTEM_TEST_IDS,
+    redeemedInviteTokens: [],
+    purchaseHistory: [
+      {
+        id: 'lp_init_1',
+        packageId: 'pkg_all_unlimited',
+        packageName: 'Pleno Acesso — Todos os Testes & Relatórios COMET',
+        testIds: ALL_SYSTEM_TEST_IDS,
+        price: 299,
+        purchasedAt: '2026-10-08T19:00:00Z',
+      },
+    ],
+  },
+};
+
+function getAllUserEntitlements(): Record<string, UserEntitlements> {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY_USER_ENTITLEMENTS);
+    if (raw) return JSON.parse(raw);
+  } catch {
+    // ignore
+  }
+  return INITIAL_ENTITLEMENTS;
+}
+
+function saveAllUserEntitlements(map: Record<string, UserEntitlements>) {
+  try {
+    localStorage.setItem(STORAGE_KEY_USER_ENTITLEMENTS, JSON.stringify(map));
+  } catch {
+    // ignore
+  }
+  emitLicensingChange();
+}
+
+export function getUserEntitlements(user: Pick<AuthUser, 'id' | 'email'>): UserEntitlements {
+  const all = getAllUserEntitlements();
+  const key = getUserLookupKey(user);
+  const base = all[key] || {
+    userKey: key,
+    unlockedTestIds: [],
+    redeemedInviteTokens: [],
+    purchaseHistory: [],
+  };
+
+  if (user?.email === 'carlos.silva@email.com' || user?.id === 'user_pessoal_carlos') {
+    return {
+      ...base,
+      unlockedTestIds: ALL_SYSTEM_TEST_IDS,
+    };
+  }
+
+  return base;
+}
+
+export function isTestUnlockedForUser(user: AuthUser | null, testId: string): boolean {
+  const norm = normalizeTestId(testId);
+  const rule = getRuleForTest(norm);
+  const def = getTestDefinition(norm);
+
+  // If disabled globally by Admin (unless admin role), cannot run
+  if (rule && !rule.enabled && user?.role !== 'admin') {
+    return false;
+  }
+
+  // Admin master always has access to test anything
+  if (user?.role === 'admin') return true;
+
+  // If rule is free/open to everyone
+  if (!rule || rule.accessMode === 'free') return true;
+
+  if (!user) return false;
+
+  const ent = getUserEntitlements(user);
+  if (ent.unlockedTestIds.includes(norm)) return true;
+
+  // Área Bônus liberada por plano individual com bônus ou plano empresarial com bônus
+  if (def?.dimensionId === 'bonus') {
+    if (ent.bonusTestsUnlocked) return true;
+    if (user.companyId && getCompanyQuotaLedger(user.companyId).includesBonusTests) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
+export function isBonusAreaVisibleForUser(user: AuthUser | null): boolean {
+  const bonusTests = AVAILABLE_TESTS.filter((t) => t.dimensionId === 'bonus');
+  if (bonusTests.length === 0) return false;
+  return bonusTests.some((t) => {
+    const rule = getRuleForTest(t.id);
+    if (user?.role === 'admin') return rule ? rule.enabled : true;
+    if (rule && !rule.enabled) return false;
+    return isTestUnlockedForUser(user, t.id);
+  });
+}
+
+export function purchaseLeadPackageForUser(
+  user: Pick<AuthUser, 'id' | 'email'>,
+  pkg: LeadPackage,
+  options?: { overrideTestIds?: string[]; overridePrice?: number }
+): UserEntitlements {
+  const all = getAllUserEntitlements();
+  const key = getUserLookupKey(user);
+  const current = getUserEntitlements(user);
+  const chosenIds =
+    options?.overrideTestIds && options.overrideTestIds.length > 0
+      ? options.overrideTestIds
+      : pkg.testIds;
+  const normalizedIds = Array.from(new Set(chosenIds.map(normalizeTestId)));
+  const merged = Array.from(new Set([...current.unlockedTestIds, ...normalizedIds]));
+  const finalPrice =
+    typeof options?.overridePrice === 'number' ? options.overridePrice : pkg.price;
+
+  const nextLimits: Record<string, number | null> = { ...(current.applicationLimits || {}) };
+  normalizedIds.forEach((id) => {
+    if (pkg.maxApplicationsPerTest === null) {
+      nextLimits[id] = null;
+    } else if (nextLimits[id] !== null) {
+      const existing = nextLimits[id] ?? 0;
+      nextLimits[id] = existing + (pkg.maxApplicationsPerTest ?? 1);
+    }
+  });
+
+  const updated: UserEntitlements = {
+    ...current,
+    userKey: key,
+    unlockedTestIds: merged,
+    applicationLimits: nextLimits,
+    bonusTestsUnlocked: Boolean(current.bonusTestsUnlocked || pkg.includesBonusTests),
+    purchaseHistory: [
+      {
+        id: `lp_${Date.now()}`,
+        packageId: pkg.id,
+        packageName: pkg.name,
+        testIds: normalizedIds,
+        price: finalPrice,
+        purchasedAt: new Date().toISOString(),
+      },
+      ...current.purchaseHistory,
+    ],
+  };
+
+  all[key] = updated;
+  saveAllUserEntitlements(all);
+
+  if (finalPrice > 0) {
+    recordAutomatedPurchaseInvoice({
+      clientType: 'pessoal',
+      clientId: user.id,
+      clientName: user.email || user.id,
+      clientEmail: user.email,
+      description: `Compra Online · ${pkg.name}`,
+      amount: finalPrice,
+      paymentMethod: 'Cartão',
+    });
+  }
+
+  return updated;
+}
+
+export function setUserUnlockedTests(
+  user: Pick<AuthUser, 'id' | 'email'>,
+  testIds: string[]
+): UserEntitlements {
+  const all = getAllUserEntitlements();
+  const key = getUserLookupKey(user);
+  const current = getUserEntitlements(user);
+  const normalizedIds = Array.from(new Set(testIds.map(normalizeTestId)));
+
+  const updated: UserEntitlements = {
+    ...current,
+    userKey: key,
+    unlockedTestIds: normalizedIds,
+  };
+
+  all[key] = updated;
+  saveAllUserEntitlements(all);
+  return updated;
+}
+
+export function purchaseStandaloneTestForUser(
+  user: Pick<AuthUser, 'id' | 'email'>,
+  testId: string,
+  testName: string,
+  price: number
+): UserEntitlements {
+  const norm = normalizeTestId(testId);
+  return purchaseLeadPackageForUser(user, {
+    id: `avulso_${norm}`,
+    name: `Liberação Individual — ${testName}`,
+    description: 'Compra avulsa de teste individual',
+    testIds: [norm],
+    price,
+    active: true,
+    createdAt: new Date().toISOString(),
+  });
+}
+
+// ── 6. LINKS GRATUITOS (ADMIN) & LINKS CORPORATIVOS (EMPRESA) ──
+const INITIAL_INVITE_LINKS: InviteLink[] = [
+  {
+    id: 'inv_admin_free_scarf',
+    token: 'FREE-SCARF-2026',
+    type: 'admin_free',
+    label: 'Campanha Gratuita — SCARF Neurociência',
+    testIds: ['scarf'],
+    maxUses: 100,
+    usedCount: 0,
+    active: true,
+    createdAt: '2026-10-12T10:00:00Z',
+    redeemedUsers: [],
+  },
+  {
+    id: 'inv_company_nexus_disc',
+    token: 'NEXUS-DISC-2026',
+    type: 'company',
+    label: 'Nexus Inovação — Avaliação DISC',
+    testIds: ['disc'],
+    companyId: 'empresa_nexus',
+    companyName: 'Nexus Inovação Corporativa',
+    maxUses: null,
+    usedCount: 8,
+    active: true,
+    createdAt: '2026-10-01T10:00:00Z',
+    redeemedUsers: [],
+  },
+];
+
+export function getInviteLinks(): InviteLink[] {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY_INVITE_LINKS);
+    if (raw) return JSON.parse(raw);
+  } catch {
+    // ignore
+  }
+  return INITIAL_INVITE_LINKS;
+}
+
+function saveInviteLinks(links: InviteLink[]) {
+  try {
+    localStorage.setItem(STORAGE_KEY_INVITE_LINKS, JSON.stringify(links));
+  } catch {
+    // ignore
+  }
+  emitLicensingChange();
+  return links;
+}
+
+function generateToken(prefix: string): string {
+  const rand = Math.random().toString(36).substring(2, 7).toUpperCase();
+  return `${prefix}-${rand}`;
+}
+
+export function createAdminFreeInviteLink(params: {
+  label: string;
+  testIds: string[];
+  maxUses: number | null;
+}): InviteLink {
+  const normalizedIds = params.testIds.map(normalizeTestId);
+  const firstCode = (normalizedIds[0] || 'COMET').toUpperCase().slice(0, 6);
+  const newLink: InviteLink = {
+    id: `inv_free_${Date.now()}`,
+    token: generateToken(`FREE-${firstCode}`),
+    type: 'admin_free',
+    label: params.label.trim() || `Convite Gratuito (${normalizedIds.length} teste${normalizedIds.length > 1 ? 's' : ''})`,
+    testIds: normalizedIds,
+    maxUses: params.maxUses,
+    usedCount: 0,
+    active: true,
+    createdAt: new Date().toISOString(),
+    redeemedUsers: [],
+  };
+  saveInviteLinks([newLink, ...getInviteLinks()]);
+  return newLink;
+}
+
+export function createCompanyTestInviteLink(params: {
+  companyId: string;
+  companyName: string;
+  testId: string;
+  label?: string;
+}): InviteLink {
+  const norm = normalizeTestId(params.testId);
+  const existing = getInviteLinks().find(
+    (l) =>
+      l.type === 'company' &&
+      l.companyId === params.companyId &&
+      l.active &&
+      l.testIds.length === 1 &&
+      l.testIds[0] === norm
+  );
+  if (existing) return existing;
+
+  const newLink: InviteLink = {
+    id: `inv_emp_${Date.now()}_${norm}`,
+    token: generateToken(`EMP-${norm.toUpperCase().slice(0, 5)}`),
+    type: 'company',
+    label: params.label || `${params.companyName} — ${norm.toUpperCase()}`,
+    testIds: [norm],
+    companyId: params.companyId,
+    companyName: params.companyName,
+    maxUses: null,
+    usedCount: 0,
+    active: true,
+    createdAt: new Date().toISOString(),
+    redeemedUsers: [],
+  };
+  saveInviteLinks([newLink, ...getInviteLinks()]);
+  return newLink;
+}
+
+export function toggleInviteLinkActive(linkId: string): InviteLink[] {
+  const updated = getInviteLinks().map((l) => (l.id === linkId ? { ...l, active: !l.active } : l));
+  return saveInviteLinks(updated);
+}
+
+export function deleteInviteLink(linkId: string): InviteLink[] {
+  const updated = getInviteLinks().filter((l) => l.id !== linkId);
+  return saveInviteLinks(updated);
+}
+
+export function getInviteLinkByToken(token: string): InviteLink | undefined {
+  return getInviteLinks().find((l) => l.token === token);
+}
+
+export function buildInviteUrl(link: InviteLink): string {
+  const configuredBase = getPlatformSettings().inviteBaseUrl?.trim();
+  const baseHref = configuredBase || window.location.origin + window.location.pathname;
+  let url: URL;
+  try {
+    url = new URL(baseHref);
+  } catch {
+    url = new URL(window.location.origin + window.location.pathname);
+  }
+  if (link.type === 'company' && link.companyId) {
+    url.searchParams.set('empresa', link.companyId);
+    if (link.testIds[0]) {
+      url.searchParams.set('teste', link.testIds[0]);
+    }
+    url.searchParams.set('convite', link.token);
+  } else {
+    url.searchParams.set('convite', link.token);
+    if (link.testIds[0]) {
+      url.searchParams.set('teste', link.testIds[0]);
+    }
+  }
+  return url.toString();
+}
+
+export function redeemInviteOnRegistration(params: {
+  user: AuthUser;
+  token?: string;
+  testIds: string[];
+  companyId?: string;
+}): { ok: boolean; reason?: string; unlockedTestIds: string[] } {
+  const normalizedTests = params.testIds.map(normalizeTestId);
+  const allLinks = getInviteLinks();
+  const link = params.token ? allLinks.find((l) => l.token === params.token) : undefined;
+
+  if (link) {
+    if (!link.active) {
+      return { ok: false, reason: 'Este link de convite foi desativado.', unlockedTestIds: [] };
+    }
+    if (link.maxUses !== null && link.usedCount >= link.maxUses) {
+      return { ok: false, reason: 'Este link de convite atingiu o limite máximo de cadastros.', unlockedTestIds: [] };
+    }
+  }
+
+  // If company invite, consume 1 credit per assigned test
+  if (params.companyId) {
+    const consumed = consumeCompanyCredits(params.companyId, normalizedTests);
+    if (!consumed) {
+      return {
+        ok: false,
+        reason: 'A empresa não possui saldo disponível para este teste no momento.',
+        unlockedTestIds: [],
+      };
+    }
+  }
+
+  // Unlock tests in user's entitlements
+  const allEnt = getAllUserEntitlements();
+  const key = getUserLookupKey(params.user);
+  const currentEnt = getUserEntitlements(params.user);
+  const mergedTests = Array.from(new Set([...currentEnt.unlockedTestIds, ...normalizedTests]));
+  const mergedTokens = params.token
+    ? Array.from(new Set([...currentEnt.redeemedInviteTokens, params.token]))
+    : currentEnt.redeemedInviteTokens;
+
+  allEnt[key] = {
+    ...currentEnt,
+    userKey: key,
+    unlockedTestIds: mergedTests,
+    redeemedInviteTokens: mergedTokens,
+  };
+  saveAllUserEntitlements(allEnt);
+
+  // Record redemption on the invite link
+  if (link) {
+    const updatedLinks = allLinks.map((l) =>
+      l.id === link.id
+        ? {
+            ...l,
+            usedCount: l.usedCount + 1,
+            redeemedUsers: [
+              {
+                userId: params.user.id,
+                name: params.user.name,
+                email: params.user.email,
+                redeemedAt: new Date().toISOString(),
+              },
+              ...l.redeemedUsers,
+            ],
+          }
+        : l
+    );
+    saveInviteLinks(updatedLinks);
+  }
+
+  return { ok: true, unlockedTestIds: normalizedTests };
+}

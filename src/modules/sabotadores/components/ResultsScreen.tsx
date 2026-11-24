@@ -140,7 +140,7 @@ Descubra seus sabotadores mentais e assuma a autoliderança da sua vida!`;
   };
 
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-14 space-y-10 print-page">
+    <div className="w-full max-w-[210mm] mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-10 print-page print:px-0 print:py-0">
       {/* Demo Profile Notification Banner */}
       {isSample && (
         <div className="bg-amber-50/95 border border-amber-300 rounded-2xl p-4 text-xs sm:text-sm text-amber-950 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-2xs no-print">

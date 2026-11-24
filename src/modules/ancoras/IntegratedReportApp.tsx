@@ -394,7 +394,7 @@ export const IntegratedReportApp: React.FC<IntegratedReportAppProps> = ({
       )}
 
       {/* MAIN REPORT BODY */}
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 py-8 print:p-0 print:max-w-none">
+      <main className="w-full max-w-[210mm] mx-auto px-4 sm:px-6 py-8 print:p-0">
         {/* ========================================================================= */}
         {/* TAB 1: CAPA & VISÃO GERAL */}
         {/* ========================================================================= */}

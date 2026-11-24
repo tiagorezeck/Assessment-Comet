@@ -7,9 +7,8 @@ import { PROFILES_CATALOG } from '../../data/discProfilesData';
 import { DiscVerticalBarCard } from '../DiscVerticalBarCard';
 import { DISCQuadrantChart, calculateCoordinatesFromScores } from '../DISCQuadrantChart';
 import { AutoimagemVsPercebidaCard } from '../AutoimagemVsPercebidaCard';
+import { DiscCircularWheel } from '../DiscCircularWheel';
 import { RadarDiscComet } from '../RadarDiscComet';
-import { CromaticasChart } from '../CromaticasChart';
-import { CHROMATIC_DEFINITIONS, getChromaticIntersection, getChromaticCombination } from '../../data/chromaticData';
 import { ReportValuesSection } from '../ReportValuesSection';
 import { TalentosCompetenciasCard } from '../RealTalentCard';
 import { AtributosMarcantesCard } from '../AtributosMarcantesCard';
@@ -68,9 +67,6 @@ export const DiscIntegratedReportPages: React.FC<DiscIntegratedReportPagesProps>
   const naturalCoords = useMemo(() => calculateCoordinatesFromScores(natural), [natural]);
   const adaptedCoords = useMemo(() => calculateCoordinatesFromScores(adapted), [adapted]);
   const currentCoords = useMemo(() => calculateCoordinatesFromScores(current), [current]);
-
-  const chromaticInfo = useMemo(() => getChromaticIntersection(profileCode), [profileCode]);
-  const chromaticAxisResult = useMemo(() => getChromaticCombination(current || scores), [current, scores]);
 
   const pontosFortes = useMemo(() => calcularRadarPontosFortes(natural, adapted, current), [natural, adapted, current]);
   const pontosFracos = useMemo(() => calcularRadarPontosFracos(natural, adapted, current), [natural, adapted, current]);
@@ -170,10 +166,89 @@ export const DiscIntegratedReportPages: React.FC<DiscIntegratedReportPagesProps>
       </A4PageWrapper>
 
       {/* ══════════════════════════════════════════════════════════════════════ */}
-      {/* PÁGINA 2: QUADRANTES DISC + AUTOIMAGEM VS IMAGEM PERCEBIDA             */}
+      {/* PÁGINA 2: SÍNTESE DO PERFIL COM RODA CIRCULAR DISC                     */}
       {/* ══════════════════════════════════════════════════════════════════════ */}
       <A4PageWrapper
         pageNumber={startPage + 1}
+        areaName="DIMENSÃO COMPORTAMENTO"
+        testName="SÍNTESE DO PERFIL DISC"
+        participantName={personName}
+      >
+        <div className="space-y-4">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl p-5 shadow-xs border border-slate-200 dark:border-slate-800 space-y-4">
+            <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2.5">
+              <div>
+                <div className="text-xs font-black uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+                  Síntese do Perfil
+                </div>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                  Roda comportamental DISC (Estilo Atual) e leitura integrada do perfil
+                </p>
+              </div>
+              <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400">
+                Atual · Natural · Adaptado
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+              <div className="lg:col-span-5 flex justify-center">
+                <DiscCircularWheel scores={current} modeLabel="Perfil Atual" compact={true} />
+              </div>
+
+              <div className="lg:col-span-7 space-y-3">
+                <div>
+                  <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                    {participantProfileDetails.title}
+                  </h3>
+                  <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed mt-1">
+                    {prof.summary}
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-700/80">
+                    <span className="text-[10px] font-bold text-slate-800 dark:text-slate-200 block mb-1">
+                      Contextos de Melhor Desempenho:
+                    </span>
+                    <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-snug">
+                      Ambientes dinâmicos com autonomia para tomada de decisão e clareza de metas orientadas a entregas.
+                    </p>
+                  </div>
+                  <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-700/80">
+                    <span className="text-[10px] font-bold text-slate-800 dark:text-slate-200 block mb-1">
+                      Fatores de Influência:
+                    </span>
+                    <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-snug">
+                      Foco em eficiência, pragmatismo analítico e rigor na execução sem perder a velocidade de resposta.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="p-4 rounded-2xl bg-indigo-50/60 dark:bg-indigo-950/30 border border-indigo-200/70 dark:border-indigo-900/60 space-y-2">
+              <div className="text-[10px] font-black uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
+                Roda Natural (Essência)
+              </div>
+              <DiscCircularWheel scores={natural} modeLabel="Natural" compact={true} />
+            </div>
+            <div className="p-4 rounded-2xl bg-amber-50/60 dark:bg-amber-950/30 border border-amber-200/70 dark:border-amber-900/60 space-y-2">
+              <div className="text-[10px] font-black uppercase tracking-wider text-amber-700 dark:text-amber-300">
+                Roda Adaptada (Exigência)
+              </div>
+              <DiscCircularWheel scores={adapted} modeLabel="Adaptado" compact={true} />
+            </div>
+          </div>
+        </div>
+      </A4PageWrapper>
+
+      {/* ══════════════════════════════════════════════════════════════════════ */}
+      {/* PÁGINA 3: QUADRANTES DISC + AUTOIMAGEM VS IMAGEM PERCEBIDA             */}
+      {/* ══════════════════════════════════════════════════════════════════════ */}
+      <A4PageWrapper
+        pageNumber={startPage + 2}
         areaName="DIMENSÃO COMPORTAMENTO"
         testName="QUADRANTES & AUTOIMAGEM"
         participantName={personName}
@@ -248,10 +323,10 @@ export const DiscIntegratedReportPages: React.FC<DiscIntegratedReportPagesProps>
       </A4PageWrapper>
 
       {/* ══════════════════════════════════════════════════════════════════════ */}
-      {/* PÁGINA 3: RADAR 12 TRAÇOS DE PERSONALIDADE DISC (PÁGINA DEDICADA)       */}
+      {/* PÁGINA 4: RADAR 12 TRAÇOS DE PERSONALIDADE DISC (PÁGINA DEDICADA)       */}
       {/* ══════════════════════════════════════════════════════════════════════ */}
       <A4PageWrapper
-        pageNumber={startPage + 2}
+        pageNumber={startPage + 3}
         areaName="DIMENSÃO COMPORTAMENTO"
         testName="RADAR DOS 12 TRAÇOS"
         participantName={personName}
@@ -307,10 +382,10 @@ export const DiscIntegratedReportPages: React.FC<DiscIntegratedReportPagesProps>
       </A4PageWrapper>
 
       {/* ══════════════════════════════════════════════════════════════════════ */}
-      {/* PÁGINA 4: RADAR DOS 28 PONTOS FORTES (PÁGINA DEDICADA)                 */}
+      {/* PÁGINA 5: RADAR DOS 28 PONTOS FORTES (PÁGINA DEDICADA)                 */}
       {/* ══════════════════════════════════════════════════════════════════════ */}
       <A4PageWrapper
-        pageNumber={startPage + 3}
+        pageNumber={startPage + 4}
         areaName="DIMENSÃO COMPORTAMENTO"
         testName="RADAR DE PONTOS FORTES"
         participantName={personName}
@@ -363,10 +438,10 @@ export const DiscIntegratedReportPages: React.FC<DiscIntegratedReportPagesProps>
       </A4PageWrapper>
 
       {/* ══════════════════════════════════════════════════════════════════════ */}
-      {/* PÁGINA 5: RADAR DOS 28 PONTOS FRACOS / RISCOS (PÁGINA DEDICADA)        */}
+      {/* PÁGINA 6: RADAR DOS 28 PONTOS FRACOS / RISCOS (PÁGINA DEDICADA)        */}
       {/* ══════════════════════════════════════════════════════════════════════ */}
       <A4PageWrapper
-        pageNumber={startPage + 4}
+        pageNumber={startPage + 5}
         areaName="DIMENSÃO COMPORTAMENTO"
         testName="RADAR DE PONTOS FRACOS"
         participantName={personName}
@@ -412,72 +487,6 @@ export const DiscIntegratedReportPages: React.FC<DiscIntegratedReportPagesProps>
               <Compass className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
               <p className="text-[10px] text-slate-700 dark:text-slate-300 leading-tight">
                 <strong>Estratégia de Blindagem:</strong> Riscos elevados costumam manifestar-se sob pressão ou cansaço. Estabeleça acordos de feedback transparente com pares para identificar precocemente esses sinais de sobretensão.
-              </p>
-            </div>
-          </div>
-        </div>
-      </A4PageWrapper>
-
-      {/* ══════════════════════════════════════════════════════════════════════ */}
-      {/* PÁGINA 6: PERFIL CROMÁTICO DISC (PÁGINA DEDICADA)                       */}
-      {/* ══════════════════════════════════════════════════════════════════════ */}
-      <A4PageWrapper
-        pageNumber={startPage + 5}
-        areaName="DIMENSÃO COMPORTAMENTO"
-        testName="PERFIL CROMÁTICO DISC"
-        participantName={personName}
-      >
-        <div className="space-y-4">
-          <div className="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-xs border border-slate-200 dark:border-slate-800 space-y-3">
-            <div className="text-xs font-black uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
-              Perfil Cromático (Cromáticas DISC)
-            </div>
-
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
-              <div className="lg:col-span-6 flex justify-center">
-                <CromaticasChart
-                  personName={personName}
-                  scores={current}
-                  natural={natural}
-                  adapted={adapted}
-                  current={current}
-                  showCardWrapper={false}
-                />
-              </div>
-
-              <div className="lg:col-span-6 space-y-2 text-xs">
-                <div>
-                  <h4 className="text-xs font-bold text-slate-900 dark:text-white">{chromaticInfo.tagline}</h4>
-                  <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-snug mt-1">{chromaticInfo.synthesis}</p>
-                </div>
-
-                <div className="p-2 rounded-xl bg-slate-50 dark:bg-slate-800 text-[11px] text-slate-600 dark:text-slate-300 border border-slate-100 dark:border-slate-700">
-                  <strong>Equilíbrio dos Eixos:</strong> {chromaticInfo.axesExplanation}
-                </div>
-
-                <div className="grid grid-cols-2 gap-1.5 text-[10px]">
-                  {CHROMATIC_DEFINITIONS.map((def) => (
-                    <div key={def.title} className="p-1.5 rounded-lg bg-slate-50/80 dark:bg-slate-800/40 border border-slate-200/60 dark:border-slate-700/60">
-                      <strong className="text-slate-800 dark:text-slate-200 block">{def.title}</strong>
-                      <p className="text-slate-500 leading-tight">{def.description}</p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            {/* Box Resultado Cromático */}
-            <div className="p-3 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200/80 dark:border-indigo-800/60 space-y-1 text-xs">
-              <div className="flex items-center justify-between">
-                <span className="text-[10px] font-black uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
-                  Resultado Cromático
-                </span>
-                <span className="text-[11px] font-black px-2 py-0.5 rounded-full bg-indigo-600 text-white">
-                  {chromaticAxisResult.combinationName}
-                </span>
-              </div>
-              <p className="text-[11px] text-slate-700 dark:text-slate-300 leading-snug">
-                {chromaticAxisResult.interpretation}
               </p>
             </div>
           </div>

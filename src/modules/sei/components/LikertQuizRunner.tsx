@@ -61,24 +61,24 @@ export default function LikertQuizRunner({
     saveQuizProgress('gardner', currentIndex, answers);
   }, [answers, currentIndex]);
 
-  // Keyboard shortcuts (1-5 for Likert, 1-7 or A-G for Situational, arrows, enter)
+  // Keyboard shortcuts (1-5 for Likert, A-G for Situational, arrows, enter)
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement)?.tagName;
+      if (tag && ['INPUT', 'TEXTAREA', 'SELECT'].includes(tag)) return;
+
       if (!isSituational) {
         if (['1', '2', '3', '4', '5'].includes(e.key)) {
-          const val = parseInt(e.key);
+          e.preventDefault();
+          const val = parseInt(e.key, 10);
           handleSelectValue(val);
         }
       } else {
         const keyUpper = e.key.toUpperCase();
-        if (['1', '2', '3', '4', '5', '6', '7'].includes(e.key)) {
-          const idx = parseInt(e.key) - 1;
-          if (currentQuestion.options[idx]) {
-            handleSelectValue(currentQuestion.options[idx].id);
-          }
-        } else if (['A', 'B', 'C', 'D', 'E', 'F', 'G'].includes(keyUpper)) {
+        if (['A', 'B', 'C', 'D', 'E', 'F', 'G'].includes(keyUpper)) {
           const idx = keyUpper.charCodeAt(0) - 65;
           if (currentQuestion.options[idx]) {
+            e.preventDefault();
             handleSelectValue(currentQuestion.options[idx].id);
           }
         }
@@ -86,9 +86,11 @@ export default function LikertQuizRunner({
 
       if (e.key === 'ArrowRight' || e.key === 'Enter') {
         if (currentAnswer !== null) {
+          e.preventDefault();
           handleNext();
         }
       } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
         handleBack();
       }
     };
@@ -340,8 +342,8 @@ export default function LikertQuizRunner({
         <Info className="w-3.5 h-3.5" />
         <span>
           {!isSituational
-            ? (locale === 'pt' ? 'Dica: Você pode teclar de 1 a 5 para responder rapidamente.' : 'Tip: Press keys 1 to 5 to answer quickly.')
-            : (locale === 'pt' ? 'Dica: Você pode teclar de 1 a 7 ou A a G para escolher a opção.' : 'Tip: Press keys 1 to 7 or A to G to pick an option.')}
+            ? (locale === 'pt' ? 'Atalhos: [1–5] · [← / →]' : 'Shortcuts: [1–5] · [← / →]')
+            : (locale === 'pt' ? 'Atalhos: [A–G] · [← / →]' : 'Shortcuts: [A–G] · [← / →]')}
         </span>
       </div>
     </div>

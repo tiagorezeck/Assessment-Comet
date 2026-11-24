@@ -32,6 +32,7 @@ interface IntegratedReportSummaryProps {
   pageNumber?: number;
   totalPages?: number;
   participantName?: string;
+  showBonusInReport?: boolean;
 }
 
 export const IntegratedReportSummary: React.FC<IntegratedReportSummaryProps> = ({
@@ -41,6 +42,7 @@ export const IntegratedReportSummary: React.FC<IntegratedReportSummaryProps> = (
   pageNumber = 2,
   totalPages = 28,
   participantName,
+  showBonusInReport = false,
 }) => {
   // Navegação unificada (por página ou por âncora de ID)
   const handleItemClick = (targetPage?: number, testId?: string) => {
@@ -110,7 +112,7 @@ export const IntegratedReportSummary: React.FC<IntegratedReportSummaryProps> = (
         { title: 'Gráficos de Quadrantes & Autoimagem', offset: 1 },
         { title: 'Radar Comportamental COMET (8 Eixos)', offset: 2 },
         { title: 'Régua de 12 Traços Comportamentais', offset: 3 },
-        { title: 'Análise Cromática & Estilo de Comunicação', offset: 4 },
+        { title: 'Síntese Circular do Perfil & Comunicação DISC', offset: 4 },
         { title: 'Valores e Fatores de Motivação', offset: 5 },
         { title: 'Talentos Naturais & Competências Principais', offset: 6 },
         { title: 'Atributos Marcantes & Assinatura Pessoal', offset: 7 },
@@ -176,9 +178,9 @@ export const IntegratedReportSummary: React.FC<IntegratedReportSummaryProps> = (
 
     // 03. OUTRAS DIMENSÕES E TESTES REGISTRADOS DINAMICAMENTE
     // Lê todos os testes do registro que não sejam o DISC (pois o DISC já tem seu bloco dedicado)
-    const otherTests = ASSESSMENT_TESTS_REGISTRY.filter((t) => t.id !== 'disc').sort(
-      (a, b) => a.order - b.order
-    );
+    const otherTests = ASSESSMENT_TESTS_REGISTRY.filter(
+      (t) => t.id !== 'disc' && (t.areaId !== 'bonus' || showBonusInReport || Boolean(completedTestPages[t.id]?.isCompleted))
+    ).sort((a, b) => a.order - b.order);
 
     otherTests.forEach((testDef) => {
       const info = completedTestPages[testDef.id];
@@ -191,7 +193,7 @@ export const IntegratedReportSummary: React.FC<IntegratedReportSummaryProps> = (
         pageNumber: isComp ? startP : undefined,
         isCompleted: isComp,
         statusBadge: isComp ? undefined : testDef.status === 'coming_soon' ? 'Em breve' : 'Não realizado',
-        category: '03. DIMENSÕES & TESTES INTEGRADOS',
+        category: testDef.areaId === 'bonus' ? '03. BÔNUS & TESTES COMPLEMENTARES' : '03. DIMENSÕES & TESTES INTEGRADOS',
         badgeColor: testDef.badgeColor || '#06B6D4',
       });
     });
@@ -207,7 +209,7 @@ export const IntegratedReportSummary: React.FC<IntegratedReportSummaryProps> = (
     });
 
     return list;
-  }, [isDiscCompleted, discStart, completedTestPages, totalPages]);
+  }, [isDiscCompleted, discStart, completedTestPages, totalPages, showBonusInReport]);
 
   // Renderizador de um item do sumário rigorosamente com FONT SIZE 12 (text-[12px])
   const renderItemRow = (item: SummaryIndexEntry) => {

@@ -86,7 +86,7 @@ ${estilo.dinamicaAdulto}
       : TESTE_AVANCADO_DATA.filter((q) => q.dimensao === filterDim);
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 print:py-0 print:px-0">
+    <div className="w-full max-w-[210mm] mx-auto px-4 sm:px-6 py-8 print:py-0 print:px-0">
       {/* Top Banner / Actions Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 mb-8 border-b border-slate-200 dark:border-slate-800 no-print">
         <div>

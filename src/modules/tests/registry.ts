@@ -1,141 +1,365 @@
-import { TestDefinition } from './types';
+import { DimensionId, TestDefinition } from './types';
+
+export const DIMENSIONS_ORDER: Array<{ id: DimensionId; name: string; color: string }> = [
+  { id: 'comportamento', name: 'Comportamento', color: '#F26522' },
+  { id: 'origem', name: 'Origem', color: '#8B5CF6' },
+  { id: 'mentalidade', name: 'Mentalidade', color: '#06B6D4' },
+  { id: 'emocional', name: 'Emocional', color: '#F43F5E' },
+  { id: 'temperamento', name: 'Temperamento', color: '#10B981' },
+];
+
+export const BONUS_DIMENSION: { id: DimensionId; name: string; color: string } = {
+  id: 'bonus',
+  name: 'Bônus',
+  color: '#D97706',
+};
+
+export const ALL_DIMENSIONS_ORDER: Array<{ id: DimensionId; name: string; color: string }> = [
+  ...DIMENSIONS_ORDER,
+  BONUS_DIMENSION,
+];
 
 export const AVAILABLE_TESTS: TestDefinition[] = [
+  // ── DIMENSÃO 1: COMPORTAMENTO ──
   {
     id: 'disc',
-    name: 'Avaliação de Perfil DISC',
+    name: 'DISC — Perfil Comportamental & Forças',
     shortName: 'DISC',
-    category: 'Comportamental',
-    description: 'Mapeia Dominância, Influência, Estabilidade e Conformidade em 68 questões dinâmicas.',
+    category: 'Comportamento',
+    dimensionId: 'comportamento',
+    dimensionName: 'Comportamento',
+    description:
+      'Mapeia os 4 fatores universais (D, I, S, C), forças de liderança e a matriz de 12 traços essenciais.',
     status: 'active',
-    questionCount: 68,
+    questionCount: 91,
     estimatedMinutes: 12,
-    badgeColor: '#1A5276',
+    badgeColor: '#F26522',
+    defaultPrice: 97,
   },
   {
-    id: 'temperamento',
-    name: 'Teste dos 4 Temperamentos Clássicos',
-    shortName: 'Temperamentos',
-    category: 'Tipologia Biocomportamental',
-    description: 'Mapeia Sanguíneo, Colérico, Melancólico e Fleumático com 40 questões oficiais e emissão de relatório PDF.',
+    id: 'scarf',
+    name: 'SCARF — Neurociência Social',
+    shortName: 'SCARF',
+    category: 'Comportamento',
+    dimensionId: 'comportamento',
+    dimensionName: 'Comportamento',
+    description:
+      'Diagnostica os 5 domínios de ameaça e recompensa social: Status, Certeza, Autonomia, Relacionamento e Justiça.',
+    status: 'active',
+    questionCount: 30,
+    estimatedMinutes: 10,
+    badgeColor: '#3B82F6',
+    defaultPrice: 79,
+  },
+  {
+    id: 'tki',
+    name: 'Gestão de Conflitos TKI (Thomas-Kilmann)',
+    shortName: 'Conflitos TKI',
+    category: 'Comportamento',
+    dimensionId: 'comportamento',
+    dimensionName: 'Comportamento',
+    description:
+      'Avalia posturas diante de divergências: Competição, Colaboração, Compromisso, Abstenção e Acomodação.',
+    status: 'active',
+    questionCount: 30,
+    estimatedMinutes: 10,
+    badgeColor: '#8B5CF6',
+    defaultPrice: 79,
+  },
+  {
+    id: 'sei',
+    name: 'Diagnóstico SEI 360° (VARK, Kolb & Gardner)',
+    shortName: 'SEI 360°',
+    category: 'Comportamento',
+    dimensionId: 'comportamento',
+    dimensionName: 'Comportamento',
+    description:
+      'Mapeamento integrado de estilos sensoriais (VARK), aprendizagem experiencial (Kolb) e inteligências múltiplas.',
+    status: 'active',
+    questionCount: 75,
+    estimatedMinutes: 15,
+    badgeColor: '#EC4899',
+    defaultPrice: 119,
+  },
+
+  // ── DIMENSÃO 2: ORIGEM ──
+  {
+    id: 'bigfive',
+    name: 'Big Five — Modelo dos Cinco Grandes Fatores (IPIP-NEO-120)',
+    shortName: 'Big Five',
+    category: 'Origem',
+    dimensionId: 'origem',
+    dimensionName: 'Origem',
+    description:
+      'Avalia Abertura, Conscienciosidade, Extroversão, Amabilidade e Neuroticismo com 30 facetas científicas.',
+    status: 'active',
+    questionCount: 120,
+    estimatedMinutes: 15,
+    badgeColor: '#8B5CF6',
+    defaultPrice: 129,
+  },
+  {
+    id: 'ysq',
+    name: 'Esquemas Iniciais de Young (YSQ-S3)',
+    shortName: 'YSQ-S3',
+    category: 'Origem',
+    dimensionId: 'origem',
+    dimensionName: 'Origem',
+    description:
+      'Identifica 18 Esquemas Iniciais Desadaptativos divididos em 5 domínios existenciais de crenças centrais.',
+    status: 'active',
+    questionCount: 90,
+    estimatedMinutes: 20,
+    badgeColor: '#EC4899',
+    defaultPrice: 119,
+  },
+  {
+    id: 'apego',
+    name: 'Origem Comportamental e Apego Adulto',
+    shortName: 'Apego Adulto',
+    category: 'Origem',
+    dimensionId: 'origem',
+    dimensionName: 'Origem',
+    description:
+      'Mapeia estilos de apego adulto (Seguro, Ansioso, Evitativo e Desorganizado) nas relações e vínculos.',
+    status: 'active',
+    questionCount: 36,
+    estimatedMinutes: 15,
+    badgeColor: '#3B82F6',
+    defaultPrice: 89,
+  },
+  {
+    id: 'triade',
+    name: 'SD3 — Short Dark Triad (Tríade Obscura)',
+    shortName: 'Tríade Obscura',
+    category: 'Origem',
+    dimensionId: 'origem',
+    dimensionName: 'Origem',
+    description:
+      'Avalia Maquiavelismo, Narcisismo e Psicopatia Subclínica em contextos táticos de liderança e decisão.',
+    status: 'active',
+    questionCount: 27,
+    estimatedMinutes: 8,
+    badgeColor: '#EA580C',
+    defaultPrice: 89,
+  },
+
+  // ── DIMENSÃO 3: MENTALIDADE ──
+  {
+    id: 'mapamental',
+    name: 'Mapa do Perfil Mental & Dominância Cerebral',
+    shortName: 'Perfil Mental',
+    category: 'Mentalidade',
+    dimensionId: 'mentalidade',
+    dimensionName: 'Mentalidade',
+    description:
+      'Diagnostica a dominância cognitiva entre Tarefa (T), Liberdade (L), Estrutura (E) e Relacionamento (R).',
+    status: 'active',
+    questionCount: 25,
+    estimatedMinutes: 10,
+    badgeColor: '#06B6D4',
+    defaultPrice: 79,
+  },
+  {
+    id: 'mindset_top',
+    name: 'Mindset de Crescimento Dweck & COMET',
+    shortName: 'Mindset Crescimento',
+    category: 'Mentalidade',
+    dimensionId: 'mentalidade',
+    dimensionName: 'Mentalidade',
+    description:
+      'Avaliação nas 10 dimensões canônicas de Carol Dweck com radar decagonal e dossiê de desenvolvimento.',
     status: 'active',
     questionCount: 40,
-    estimatedMinutes: 8,
-    badgeColor: '#06B6D4',
+    estimatedMinutes: 12,
+    badgeColor: '#10B981',
+    defaultPrice: 89,
   },
   {
-    id: 'mbti',
-    name: 'Tipos Psicológicos (MBTI)',
-    shortName: 'MBTI',
-    category: 'Personalidade Cognitiva',
-    description: 'Identifica preferências psicológicas na tomada de decisões e percepção do mundo.',
-    status: 'coming_soon',
-    questionCount: 60,
+    id: 'sabotadores',
+    name: 'Diagnóstico dos Sabotadores da Mente',
+    shortName: 'Sabotadores',
+    category: 'Mentalidade',
+    dimensionId: 'mentalidade',
+    dimensionName: 'Mentalidade',
+    description:
+      'Identifica o Sabotador Mestre (Crítico) e os 9 cúmplices que interferem na performance e paz interior.',
+    status: 'active',
+    questionCount: 45,
     estimatedMinutes: 15,
-    badgeColor: '#6B21A8',
+    badgeColor: '#F59E0B',
+    defaultPrice: 89,
   },
   {
-    id: 'anchors',
-    name: 'P³ - Perfil Profissional Potencial',
-    shortName: 'P³',
-    category: 'Orientação Profissional',
-    description: 'Sistema integrado com RIASEC Holland, CABIN Interesses Básicos e Âncoras de Carreira.',
+    id: 'ancoras',
+    name: 'P³ — Perfil Profissional Potencial (RIASEC, CABIN & Âncoras)',
+    shortName: 'P³ Carreira',
+    category: 'Mentalidade',
+    dimensionId: 'mentalidade',
+    dimensionName: 'Mentalidade',
+    description:
+      'Sistema integrado com RIASEC Holland, CABIN Interesses Básicos e Âncoras de Carreira de Edgar Schein.',
     status: 'active',
     questionCount: 276,
     estimatedMinutes: 35,
-    badgeColor: '#047857',
+    badgeColor: '#6366F1',
+    defaultPrice: 149,
   },
-  {
-    id: 'enneagram',
-    name: 'Eneagrama das Personalidades',
-    shortName: 'Eneagrama',
-    category: 'Autoconhecimento Profundo',
-    description: 'Mapeamento de 9 tipos essenciais de personalidade, motivações e pontos cegos.',
-    status: 'coming_soon',
-    questionCount: 45,
-    estimatedMinutes: 12,
-    badgeColor: '#B45309',
-  },
+
+  // ── DIMENSÃO 4: EMOCIONAL ──
   {
     id: 'ie',
     name: 'Inteligência Emocional (COMET IE)',
     shortName: 'Inteligência Emocional',
-    category: 'Competências Emocionais',
-    description: 'Instrumento estruturado em 40 questões nas 5 dimensões: Autoconsciência, Gestão das Emoções, Automotivação, Empatia e Habilidades Sociais.',
+    category: 'Emocional',
+    dimensionId: 'emocional',
+    dimensionName: 'Emocional',
+    description:
+      'Instrumento em 40 questões nas 5 dimensões: Autoconsciência, Gestão Emocional, Automotivação, Empatia e Social.',
     status: 'active',
     questionCount: 40,
     estimatedMinutes: 10,
     badgeColor: '#F43F5E',
+    defaultPrice: 89,
   },
   {
     id: 'ders',
     name: 'DERS-36 — Regulação Emocional Completa',
     shortName: 'DERS-36',
-    category: 'Competências Emocionais',
-    description: 'Escala completa de 36 itens (Gratz & Roemer, 2004) nas 6 subescalas psicométricas com radar comparativo e guia DBT/CBT/ACT.',
+    category: 'Emocional',
+    dimensionId: 'emocional',
+    dimensionName: 'Emocional',
+    description:
+      'Escala de 36 itens (Gratz & Roemer) nas 6 subescalas psicométricas com radar comparativo e guia DBT/CBT/ACT.',
     status: 'active',
     questionCount: 36,
     estimatedMinutes: 10,
     badgeColor: '#14B8A6',
+    defaultPrice: 89,
   },
   {
     id: 'peap',
     name: 'PEAP — Mentalidade de Realização',
     shortName: 'PEAP',
-    category: 'Competências Emocionais',
+    category: 'Emocional',
+    dimensionId: 'emocional',
+    dimensionName: 'Emocional',
     description:
-      'Avaliação integrada de 4 instrumentos psicométricos: P-Scale (Positividade), ELOT (Otimismo & Pessimismo), ASQ (Estilo Explicativo) e PCQ-24 (Capital Psicológico HERO).',
+      'Avaliação integrada de 4 instrumentos: P-Scale (Positividade), ELOT (Otimismo), ASQ (Estilo Explicativo) e PCQ-24 (HERO).',
     status: 'active',
     questionCount: 64,
     estimatedMinutes: 20,
     badgeColor: '#F97316',
+    defaultPrice: 119,
   },
   {
     id: 'perma',
-    name: 'PERMA — Bem-Estar & Florescimento',
+    name: 'PERMA-Profiler — Bem-Estar & Florescimento',
     shortName: 'PERMA',
-    category: 'Competências Emocionais',
+    category: 'Emocional',
+    dimensionId: 'emocional',
+    dimensionName: 'Emocional',
     description:
-      'Avaliação dos 5 pilares da Psicologia Positiva de Martin Seligman: Emoções Positivas, Engajamento, Relacionamentos, Sentido e Realização.',
+      'Os 5 pilares de Martin Seligman (P, E, R, M, A) mais indicadores de saúde física, emoções negativas e solidão.',
     status: 'active',
-    questionCount: 20,
-    estimatedMinutes: 5,
+    questionCount: 23,
+    estimatedMinutes: 7,
     badgeColor: '#8B5CF6',
+    defaultPrice: 69,
+  },
+
+  // ── DIMENSÃO 5: TEMPERAMENTO ──
+  {
+    id: 'temperamento',
+    name: 'Matriz dos 4 Temperamentos Clássicos + Cromático Typix',
+    shortName: '4 Temperamentos',
+    category: 'Temperamento',
+    dimensionId: 'temperamento',
+    dimensionName: 'Temperamento',
+    description:
+      'Mapeia os 4 Temperamentos Clássicos (40) integrado ao Relatório Cromático Typix Discovery (50) em duas etapas.',
+    status: 'active',
+    questionCount: 90,
+    estimatedMinutes: 16,
+    badgeColor: '#10B981',
+    defaultPrice: 79,
   },
   {
     id: 'tci',
     name: 'TCI — Temperamento & Caráter (Cloninger)',
-    shortName: 'TCI',
-    category: 'Temperamento Psicobiológico',
+    shortName: 'TCI Cloninger',
+    category: 'Temperamento',
+    dimensionId: 'temperamento',
+    dimensionName: 'Temperamento',
     description:
-      'Inventário de 28 itens baseado no modelo psicobiológico de Robert Cloninger: 4 dimensões de Temperamento (NS, HA, RD, P) e 3 de Caráter (SD, C, ST).',
+      'Inventário de 28 itens baseado em Robert Cloninger: 4 dimensões de Temperamento e 3 de Caráter.',
     status: 'active',
     questionCount: 28,
     estimatedMinutes: 10,
     badgeColor: '#059669',
+    defaultPrice: 89,
   },
   {
     id: 'kts',
     name: 'KTS-II — Temperamentos de Keirsey',
     shortName: 'Keirsey KTS-II',
-    category: 'Tipologia de Temperamento',
+    category: 'Temperamento',
+    dimensionId: 'temperamento',
+    dimensionName: 'Temperamento',
     description:
-      'Questionário de Temperamento de David Keirsey (70 questões em 7 colunas) revelando os 4 Temperamentos (SP, SJ, NF, NT) e os 16 Papéis de Caráter.',
+      'Questionário de David Keirsey (70 questões) revelando os 4 Temperamentos (SP, SJ, NF, NT) e 16 Papéis.',
     status: 'active',
     questionCount: 70,
     estimatedMinutes: 15,
     badgeColor: '#0D9488',
+    defaultPrice: 97,
   },
   {
     id: 'reacao',
     name: 'Padrão de Reação à Frustração',
-    shortName: 'Padrão de Reação',
-    category: 'Temperamento e Reatividade',
+    shortName: 'Reação à Frustração',
+    category: 'Temperamento',
+    dimensionId: 'temperamento',
+    dimensionName: 'Temperamento',
     description:
-      'Mapeia 8 dimensões de resposta comportamental frente a obstáculos, críticas, contrariedades e imprevistos em 31 situações cotidianas, com reflexão formativa e PDI editável.',
+      'Mapeia 8 dimensões comportamentais frente a obstáculos e contrariedades em 31 situações cotidianas com PDI.',
     status: 'active',
     questionCount: 31,
     estimatedMinutes: 12,
     badgeColor: '#14B8A6',
+    defaultPrice: 89,
+  },
+
+  // ── ÁREA BÔNUS ──
+  {
+    id: 'eneagrama',
+    name: 'Eneagrama das Personalidades',
+    shortName: 'Eneagrama',
+    category: 'Bônus',
+    dimensionId: 'bonus',
+    dimensionName: 'Bônus',
+    description:
+      'Mapeia os 9 Tipos do Eneagrama, Asa dominante (XwY), Centros de Inteligência e setas de Integração e Estresse em 50 questões.',
+    status: 'active',
+    questionCount: 50,
+    estimatedMinutes: 12,
+    badgeColor: '#D97706',
+    defaultPrice: 89,
   },
 ];
+
+export const CORE_TESTS = AVAILABLE_TESTS.filter((t) => t.dimensionId !== 'bonus');
+
+export function getTestDefinition(testId: string): TestDefinition | undefined {
+  const normalized =
+    testId === 'anchors'
+      ? 'ancoras'
+      : testId === 'mindset'
+      ? 'mindset_top'
+      : testId === 'mentalidade'
+      ? 'mapamental'
+      : testId === 'enneagram'
+      ? 'eneagrama'
+      : testId;
+  return AVAILABLE_TESTS.find((t) => t.id === normalized);
+}

@@ -739,7 +739,7 @@ export const ResultScreen: React.FC<ResultScreenProps> = ({
   const participantDisplay = participantName || participantEmail;
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-7 sm:py-10">
+    <div className="w-full max-w-[210mm] mx-auto px-4 sm:px-6 py-7 sm:py-10 print:px-0 print:py-0">
       {/* Report Header */}
       <div className="text-center mb-6">
         <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-tr from-amber-400 via-orange-500 to-yellow-500 shadow-lg shadow-amber-500/20 mb-3">

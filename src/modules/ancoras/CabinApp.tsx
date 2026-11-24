@@ -209,6 +209,35 @@ export const CabinApp: React.FC<CabinAppProps> = ({
     }
   };
 
+  useEffect(() => {
+    if (reportOnly || (step !== 'test' && step !== 'review') || !introAccepted || statusModal) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement)?.tagName;
+      if (tag && ['INPUT', 'TEXTAREA', 'SELECT'].includes(tag)) return;
+
+      if (['1', '2', '3', '4', '5'].includes(e.key)) {
+        const currentItem = CABIN_ITEMS[currentItemIdx];
+        if (currentItem) {
+          e.preventDefault();
+          handleSelectAnswer(currentItem.id, Number(e.key));
+        }
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        if (currentItemIdx < CABIN_ITEMS.length - 1) {
+          jumpToCabinQuestion(currentItemIdx + 1);
+        } else {
+          handleProcessResults();
+        }
+      } else if (e.key === 'ArrowLeft' && currentItemIdx > 0) {
+        e.preventDefault();
+        jumpToCabinQuestion(currentItemIdx - 1);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [reportOnly, step, introAccepted, statusModal, currentItemIdx, answers]);
+
   const handleLoadDemo = (profile: 'tech' | 'health') => {
     const demoAnswers = profile === 'tech' ? DEMO_PROFILE_TECH_LEAD : DEMO_PROFILE_HEALTH_PEOPLE;
     setAnswers({ ...demoAnswers });
@@ -650,9 +679,14 @@ export const CabinApp: React.FC<CabinAppProps> = ({
             )}
 
             <div className="space-y-1.5">
-              <p className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-                O quanto você gostaria de realizar esta atividade?
-              </p>
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                  O quanto você gostaria de realizar esta atividade?
+                </p>
+                <span className="hidden sm:inline font-mono text-[11px] text-slate-400">
+                  Atalhos: [1–5] · [← / →]
+                </span>
+              </div>
               <h2 className="text-lg sm:text-2xl lg:text-3xl font-extrabold text-slate-900 dark:text-white leading-snug">
                 {currentItem.textPt}
               </h2>
@@ -712,7 +746,7 @@ export const CabinApp: React.FC<CabinAppProps> = ({
   // VIEW: EXECUTIVE REPORT
   // -------------------------------------------------------------
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8">
+    <div className="w-full max-w-[210mm] mx-auto px-4 sm:px-6 py-8 print:px-0 print:py-0">
       {/* Banner de Avanço na Jornada Integrada se ativo */}
       {integratedInfo?.onProceedNext && (
         <div className="mb-6 p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-teal-500/15 via-indigo-500/15 to-teal-500/15 border-2 border-teal-500/40 shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4 print:hidden">

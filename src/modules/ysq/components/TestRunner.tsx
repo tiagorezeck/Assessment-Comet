@@ -17,6 +17,7 @@ interface TestRunnerProps {
   onAnswerChange: (questionId: number, score: number) => void;
   onFinishTest: () => void;
   onCancelTest: () => void;
+  disabled?: boolean;
 }
 
 export const TestRunner: React.FC<TestRunnerProps> = ({
@@ -25,6 +26,7 @@ export const TestRunner: React.FC<TestRunnerProps> = ({
   onIndexChange: controlledOnIndexChange,
   onAnswerChange,
   onFinishTest,
+  disabled = false,
 }) => {
   const [internalIndex, setInternalIndex] = useState(0);
   const currentIndex = controlledIndex !== undefined ? controlledIndex : internalIndex;
@@ -77,25 +79,35 @@ export const TestRunner: React.FC<TestRunnerProps> = ({
   };
 
   useEffect(() => {
+    if (disabled) return;
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (['INPUT', 'TEXTAREA'].includes((e.target as HTMLElement)?.tagName)) return;
+      const tag = (e.target as HTMLElement)?.tagName;
+      if (tag && ['INPUT', 'TEXTAREA', 'SELECT'].includes(tag)) return;
       if (['1', '2', '3', '4', '5', '6'].includes(e.key)) {
+        e.preventDefault();
         handleScoreSelect(currentQuestion.id, parseInt(e.key, 10));
-      } else if (e.key === 'ArrowRight' && safeIdx < totalQuestions - 1) {
-        setIndex(safeIdx + 1);
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        handleNext();
       } else if (e.key === 'ArrowLeft' && safeIdx > 0) {
+        e.preventDefault();
         setIndex(safeIdx - 1);
       }
     };
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [safeIdx, currentQuestion.id, totalQuestions]);
+  }, [disabled, safeIdx, currentQuestion.id, totalQuestions, answers]);
 
   return (
     <div className="flex-1 flex flex-col justify-between gap-6">
-      <div className="bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-xl p-3.5 text-xs text-slate-700 dark:text-slate-300">
-        <strong className="font-bold text-slate-900 dark:text-white">Escala 1 a 6:</strong> Avalie o quanto esta frase descreve sentimentos persistentes ao longo da sua vida.
+      <div className="bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-xl p-3.5 text-xs text-slate-700 dark:text-slate-300 flex items-center justify-between gap-2">
+        <span>
+          <strong className="font-bold text-slate-900 dark:text-white">Escala 1 a 6:</strong> Avalie o quanto esta frase descreve sentimentos persistentes ao longo da sua vida.
+        </span>
+        <span className="hidden sm:inline font-mono text-[11px] text-slate-400 shrink-0">
+          Atalhos: [1–6] · [← / →]
+        </span>
       </div>
 
       {validationNotice && (

@@ -307,8 +307,11 @@ export const AncorasModule: React.FC<AncorasModuleProps> = ({
       : null
   );
 
-  // Helpers to read COMPLETED CABIN and RIASEC records from localStorage safely
+  // Helpers to read COMPLETED CABIN and RIASEC records safely (prioritizing initialResult when provided)
   const getCabinAnswersFromStorage = (): Record<number, number> => {
+    if (initialCabinDone) {
+      return resolvedInitialCabin;
+    }
     try {
       const raw = localStorage.getItem('comet_cabin_v1');
       if (raw) {
@@ -324,6 +327,9 @@ export const AncorasModule: React.FC<AncorasModuleProps> = ({
   };
 
   const getRiasecAnswersFromStorage = (): RiasecAnswers => {
+    if (initialRiasecDone) {
+      return resolvedInitialRiasec;
+    }
     try {
       const raw = localStorage.getItem('comet_riasec_v1');
       if (raw) {
@@ -1195,23 +1201,39 @@ Relatório confidencial gerado com base no instrumento de 40 afirmações.
     }
   };
 
-  // Keyboard shortcut for quiz numbers (1 to 6)
+  // Keyboard shortcut for quiz numbers (1 to 6) and arrow navigation
   useEffect(() => {
-    if (activeView !== 'assessment' || activeAssessment !== 'ancoras' || screen !== 'quiz') {
+    if (
+      activeView !== 'assessment' ||
+      activeAssessment !== 'ancoras' ||
+      screen !== 'quiz' ||
+      !ancorasIntroAccepted ||
+      ancorasStatusModal
+    ) {
       return;
     }
     const handleKey = (e: KeyboardEvent) => {
-      const val = parseInt(e.key, 10);
-      if (val >= 1 && val <= 6) {
+      const tag = (e.target as HTMLElement)?.tagName;
+      if (tag && ['INPUT', 'TEXTAREA', 'SELECT'].includes(tag)) return;
+
+      if (['1', '2', '3', '4', '5', '6'].includes(e.key)) {
+        const val = parseInt(e.key, 10);
         const currentQ = QUESTIONS[questionIdx];
         if (currentQ) {
+          e.preventDefault();
           handleRatingChange(currentQ.number, val);
         }
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        handleGoNext();
+      } else if (e.key === 'ArrowLeft' && questionIdx > 0) {
+        e.preventDefault();
+        handleGoBack();
       }
     };
     window.addEventListener('keydown', handleKey);
     return () => window.removeEventListener('keydown', handleKey);
-  }, [activeView, activeAssessment, screen, questionIdx, ratings]);
+  }, [activeView, activeAssessment, screen, ancorasIntroAccepted, ancorasStatusModal, questionIdx, ratings]);
 
   const themeVars: React.CSSProperties =
     theme === 'dark'
@@ -1600,7 +1622,7 @@ Relatório confidencial gerado com base no instrumento de 40 afirmações.
               )}
 
               {historyReportTab === 'riasec' && (
-                <main className="max-w-6xl mx-auto px-4 sm:px-6 py-8">
+                <main className="w-full max-w-[210mm] mx-auto px-4 sm:px-6 py-8 print:px-0 print:py-0">
                   {selectedPerson.riasecCompleted ? (
                     <RiasecApp
                       theme={theme}
@@ -1794,6 +1816,8 @@ Relatório confidencial gerado com base no instrumento de 40 afirmações.
           className={
             activeView === 'assessment' && (screen === 'quiz' || screen === 'bonus')
               ? 'w-full'
+              : activeView === 'history' || screen === 'result'
+              ? 'w-full max-w-[210mm] mx-auto px-4 sm:px-6 py-8 print:px-0 print:py-0'
               : 'max-w-6xl mx-auto px-4 sm:px-6 py-8'
           }
         >
@@ -2228,6 +2252,7 @@ Relatório confidencial gerado com base no instrumento de 40 afirmações.
                           <span className="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 font-medium">3</span> Ocasionalmente
                           <span>→</span>
                           <span className="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 font-medium">6</span> Sempre
+                          <span className="hidden md:inline font-mono text-slate-400 ml-2">· Atalhos: [1–6] · [← / →]</span>
                         </div>
                       </div>
 

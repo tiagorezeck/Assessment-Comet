@@ -1,4 +1,5 @@
 import { AuthUser, Company, CompletedTestRecord, UserRole } from '../../types/auth';
+import { buildCarlosCompletedTests } from './carlosMockReports';
 
 const STORAGE_KEY_USER = 'disc_current_user';
 const STORAGE_KEY_COMPANIES = 'disc_companies_data';
@@ -176,44 +177,60 @@ export const INITIAL_TESTS: CompletedTestRecord[] = [
     primaryStyle: 'D',
     blendKey: 'DC',
   },
+  ...buildCarlosCompletedTests(),
   {
-    id: 'rec_9',
-    testType: 'disc',
-    testTitle: 'Avaliação de Perfil DISC',
-    participantId: 'user_pessoal_carlos',
-    participantName: 'Carlos Eduardo Silva',
-    participantEmail: 'carlos.silva@email.com',
-    completedAt: '2026-10-08T20:30:00Z',
-    scores: { D: 75, I: 85, S: 50, C: 45 },
-    primaryStyle: 'I',
-    blendKey: 'ID',
-  },
-  {
-    id: 'rec_scarf_carlos',
+    id: 'rec_nexus_carlos_scarf',
     testType: 'scarf',
-    testTitle: 'SCARF — Mapa de Sensibilidade Social',
-    participantId: 'user_pessoal_carlos',
-    participantName: 'Carlos Eduardo Silva',
-    participantEmail: 'carlos.silva@email.com',
-    completedAt: '2026-10-18T14:15:00Z',
-    scores: { D: 73, I: 37, S: 47, C: 63 },
+    testTitle: 'SCARF — Neurociência Social',
+    participantId: 'emp_101',
+    participantName: 'Pr. Carlos Eduardo',
+    participantEmail: 'carlos.eduardo@nexuscorp.com.br',
+    companyId: 'empresa_nexus',
+    companyName: 'Nexus Inovação Corporativa',
+    department: 'Pastor Presidente / Diretor Geral',
+    completedAt: '2026-10-14T10:30:00Z',
+    scores: { D: 82, I: 54, S: 46, C: 65 },
     primaryStyle: 'D',
     blendKey: 'SCARF',
     scarfResult: {
-      id: 'scarf_carlos',
-      name: 'Carlos Eduardo Silva',
-      email: 'carlos.silva@email.com',
-      phone: '(11) 98765-4321',
-      created_at: '2026-10-18T14:15:00Z',
+      id: 'scarf_emp_101',
+      name: 'Pr. Carlos Eduardo',
+      email: 'carlos.eduardo@nexuscorp.com.br',
+      created_at: '2026-10-14T10:30:00Z',
       answers: {},
       scores: {
-        autonomia: 26,
-        status: 22,
-        justica: 19,
-        certeza: 14,
-        relacionamento: 11,
+        autonomia: 25,
+        status: 23,
+        justica: 20,
+        certeza: 16,
+        relacionamento: 14,
       },
       ranking: ['autonomia', 'status', 'justica', 'certeza', 'relacionamento'],
+    },
+  },
+  {
+    id: 'rec_nexus_mariana_perma',
+    testType: 'perma',
+    testTitle: 'PERMA-Profiler — Bem-Estar & Florescimento',
+    participantId: 'emp_103',
+    participantName: 'Mariana Lima',
+    participantEmail: 'mariana.lima@nexuscorp.com.br',
+    companyId: 'empresa_nexus',
+    companyName: 'Nexus Inovação Corporativa',
+    department: 'Coordenadora de Kids & Famílias',
+    completedAt: '2026-10-15T15:10:00Z',
+    scores: { D: 48, I: 90, S: 84, C: 52 },
+    primaryStyle: 'I',
+    blendKey: 'PERMA 8.4',
+    permaResult: {
+      id: 'perma_emp_103',
+      overallWellbeing: 8.4,
+      pillars: { P: 8.7, E: 8.2, R: 9.1, M: 8.6, A: 7.8 },
+      negativeEmotion: 2.3,
+      health: 8.1,
+      loneliness: 1.5,
+      happiness: 8.8,
+      completedAt: '2026-10-15T15:10:00Z',
     },
   },
 ];
@@ -268,36 +285,60 @@ export function saveCompany(company: Company) {
 }
 
 export function getStoredTests(): CompletedTestRecord[] {
+  let parsed: CompletedTestRecord[] = [];
   try {
     const raw = localStorage.getItem(STORAGE_KEY_TESTS);
     if (raw) {
-      let parsed: CompletedTestRecord[] = JSON.parse(raw);
-      // Garante que o 8º colaborador da empresa_nexus (rec_8) esteja sempre presente
-      const hasEmp108 = parsed.some((t) => t.id === 'rec_8' && t.companyId === 'empresa_nexus');
-      if (!hasEmp108) {
-        parsed = parsed.map((t) =>
-          t.id === 'rec_8' && t.participantId === 'user_pessoal_carlos' ? { ...t, id: 'rec_9' } : t
-        );
-        const rec8 = INITIAL_TESTS.find((t) => t.id === 'rec_8');
-        if (rec8 && !parsed.some((t) => t.id === 'rec_8')) {
-          parsed.push(rec8);
-        }
-        localStorage.setItem(STORAGE_KEY_TESTS, JSON.stringify(parsed));
-      }
-      const hasScarf = parsed.some((t) => t.testType === 'scarf');
-      if (!hasScarf) {
-        const scarfInitial = INITIAL_TESTS.find((t) => t.testType === 'scarf');
-        if (scarfInitial) {
-          parsed.unshift(scarfInitial);
-          localStorage.setItem(STORAGE_KEY_TESTS, JSON.stringify(parsed));
-        }
-      }
-      return parsed;
+      parsed = JSON.parse(raw);
     }
   } catch {
     // ignore
   }
-  return INITIAL_TESTS;
+  if (!parsed || parsed.length === 0) {
+    parsed = [...INITIAL_TESTS];
+  } else {
+    const carlosInit = INITIAL_TESTS.filter((t) => t.participantId === 'user_pessoal_carlos');
+    for (const ci of carlosInit) {
+      const idx = parsed.findIndex(
+        (p) => p.id === ci.id || (p.participantId === 'user_pessoal_carlos' && p.testType === ci.testType)
+      );
+      if (idx >= 0) {
+        if (parsed[idx].id === ci.id && parsed[idx].completedAt === ci.completedAt) {
+          parsed[idx] = { ...ci };
+        } else {
+          parsed[idx] = {
+            ...ci,
+            ...parsed[idx],
+            breakdown: parsed[idx].breakdown || ci.breakdown,
+            strengthsResult: parsed[idx].strengthsResult || ci.strengthsResult,
+            bigfiveResult: parsed[idx].bigfiveResult || ci.bigfiveResult,
+            ysqResult: parsed[idx].ysqResult || ci.ysqResult,
+            apegoResult: parsed[idx].apegoResult || ci.apegoResult,
+            triadeResult: parsed[idx].triadeResult || ci.triadeResult,
+            mapaMentalResult: parsed[idx].mapaMentalResult || ci.mapaMentalResult,
+            mindsetTopResult: parsed[idx].mindsetTopResult || ci.mindsetTopResult,
+            sabotadoresResult: parsed[idx].sabotadoresResult || ci.sabotadoresResult,
+            ancorasResult: parsed[idx].ancorasResult || ci.ancorasResult,
+            ieResult: parsed[idx].ieResult || ci.ieResult,
+            dersResult: parsed[idx].dersResult || ci.dersResult,
+            peapResult: parsed[idx].peapResult || ci.peapResult,
+            permaResult: parsed[idx].permaResult || ci.permaResult,
+            tciResult: parsed[idx].tciResult || ci.tciResult,
+            ktsResult: parsed[idx].ktsResult || ci.ktsResult,
+            reacaoResult: parsed[idx].reacaoResult || ci.reacaoResult,
+            seiResult: parsed[idx].seiResult || ci.seiResult,
+            tkiResult: parsed[idx].tkiResult || ci.tkiResult,
+            eneagramaResult: parsed[idx].eneagramaResult || ci.eneagramaResult,
+            typixDiscoveryResult: parsed[idx].typixDiscoveryResult || ci.typixDiscoveryResult,
+            scarfResult: parsed[idx].scarfResult || ci.scarfResult,
+          };
+        }
+      } else {
+        parsed.unshift(ci);
+      }
+    }
+  }
+  return parsed;
 }
 
 export function saveCompletedTest(test: CompletedTestRecord) {
@@ -322,9 +363,12 @@ export function deleteCompletedTest(testId: string) {
   return updated;
 }
 
-export function generateCompanyInviteLink(companyId: string, testType = 'disc'): string {
-  const url = new URL(window.location.href);
+export function generateCompanyInviteLink(companyId: string, testType = 'disc', token?: string): string {
+  const url = new URL(window.location.origin + window.location.pathname);
   url.searchParams.set('empresa', companyId);
   url.searchParams.set('teste', testType);
+  if (token) {
+    url.searchParams.set('convite', token);
+  }
   return url.toString();
 }

@@ -10,8 +10,19 @@ import { ReguaTracosDISC, calcular12Tracos } from '../../components/ReguaTracosD
 import { DiscProfileDetailsCard } from '../../components/DiscProfileDetailsCard';
 import { DiscTransitionProfileCard } from '../../components/DiscTransitionProfileCard';
 import { AutoimagemVsPercebidaCard } from '../../components/AutoimagemVsPercebidaCard';
-import { CromaticasChart } from '../../components/CromaticasChart';
 import { ReportValuesSection } from '../../components/ReportValuesSection';
+import {
+  EnneagramDiagramSvg,
+  ENNEAGRAM_TYPES_LIST,
+  ENNEAGRAM_TYPES_META,
+  ENNEAGRAM_CENTRES_META,
+  ENNEAGRAM_CENTRES_LIST,
+  ENNEAGRAM_SHAPE_CONTENT,
+  ENNEAGRAM_SEPARATION_TEMPLATES,
+  ENNEAGRAM_RESPONSE_STYLE_NOTES,
+  deriveFallbackEnneagramFromScores,
+  EnneagramCentre,
+} from '../eneagrama';
 import { AtributosMarcantesCard } from '../../components/AtributosMarcantesCard';
 import { IndicadoresAdaptacaoCard } from '../../components/IndicadoresAdaptacaoCard';
 import { CamadasComportamentoAdaptacao } from '../../components/CamadasComportamentoAdaptacao';
@@ -270,19 +281,7 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
             />
           </div>
 
-          {/* 2. Cromáticas do Perfil */}
-          <div className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs">
-            <CromaticasChart
-              personName={user.name || record.participantName}
-              scores={scores}
-              natural={breakdown.natural}
-              adapted={breakdown.adapted}
-              current={breakdown.current}
-              showCardWrapper={false}
-            />
-          </div>
-
-          {/* 3. Seção Oficial de Valores Prioritários e Riscos COMET */}
+          {/* 2. Seção Oficial de Valores Prioritários e Riscos COMET */}
           <div className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs">
             <ReportValuesSection scores={scores} />
           </div>
@@ -383,17 +382,17 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
     },
   },
 
-  // ── 2. TEMPERAMENTO: 4 TEMPERAMENTOS CLÁSSICOS ──
+  // ── 2. TEMPERAMENTO: 4 TEMPERAMENTOS CLÁSSICOS + TYPIX DISCOVERY ──
   {
     id: 'temperamento',
-    name: 'Teste dos 4 Temperamentos Clássicos',
+    name: 'Teste dos 4 Temperamentos Clássicos + Cromático Typix',
     shortName: 'Temperamentos',
     areaId: 'temperamento',
     areaName: 'Temperamento',
     order: 2,
     badgeColor: '#06B6D4',
-    estimatedMinutes: 8,
-    description: 'Mapeia Sanguíneo, Colérico, Melancólico e Fleumático com tipologia neurobiológica e arquétipo combinado.',
+    estimatedMinutes: 16,
+    description: 'Mapeia Sanguíneo, Colérico, Melancólico e Fleumático (40 questões) integrado ao Relatório Cromático Typix Discovery (50 questões).',
     status: 'active',
     checkStatus: (allTests, user) => {
       const userTests = allTests.filter(
@@ -559,12 +558,14 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
               secondary={secondary}
               blend={blend}
               clienteNome={user.name || record.participantName}
+              scores={{ colerico, sanguineo, melancolico, fleumatico }}
+              typixResult={record.typixDiscoveryResult}
             />
           </div>
         </div>
       );
     },
-    pageCount: 4,
+    pageCount: 6,
     renderPages: (record, user, startPage) => {
       const colerico = record.scores?.D ?? 0;
       const sanguineo = record.scores?.I ?? 0;
@@ -603,6 +604,7 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
             fleumatico: pF,
             melancolico: pM,
           }}
+          typixResult={record.typixDiscoveryResult}
         />
       );
     },
@@ -2126,32 +2128,329 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
     renderDetails: () => null,
   },
 
-  // ── 7. ORIGEM: ENEAGRAMA DAS PERSONALIDADES ──
+  // ── BÔNUS: ENEAGRAMA DAS PERSONALIDADES ──
   {
-    id: 'enneagram',
+    id: 'eneagrama',
     name: 'Eneagrama das Personalidades',
     shortName: 'Eneagrama',
-    areaId: 'origem',
-    areaName: 'Origem',
-    order: 7,
-    badgeColor: '#B45309',
+    areaId: 'bonus',
+    areaName: 'Bônus',
+    order: 9,
+    badgeColor: '#D97706',
     estimatedMinutes: 12,
-    description: 'Mapeamento de 9 tipos essenciais de personalidade, motivações e pontos cegos.',
-    status: 'coming_soon',
+    description:
+      'Mapeamento dos 9 Tipos do Eneagrama, Asa dominante (XwY), Centros de Inteligência e setas de Integração e Estresse em 50 questões.',
+    status: 'active',
+    pageCount: 2,
     checkStatus: (allTests, user) => {
       const userTests = allTests.filter(
         (t) =>
-          (t.testType === 'enneagram' || t.id.includes('enneagram')) &&
+          (t.testType === 'eneagrama' ||
+            t.testType === 'enneagram' ||
+            t.id.includes('eneagram')) &&
           (t.participantId === user.id ||
             (user.email && t.participantEmail === user.email) ||
             t.participantName === user.name)
       );
 
       if (userTests.length === 0) return { status: 'not_started' };
-      return { status: 'completed', record: userTests[0] };
+      const sorted = [...userTests].sort(
+        (a, b) => new Date(b.completedAt).getTime() - new Date(a.completedAt).getTime()
+      );
+      return { status: 'completed', record: sorted[0] };
     },
-    renderSummary: () => null,
-    renderDetails: () => null,
+    renderSummary: (record) => {
+      const res = record.eneagramaResult || deriveFallbackEnneagramFromScores(record.scores);
+      const domMeta = ENNEAGRAM_TYPES_META[res.dominant];
+      const wingMeta = ENNEAGRAM_TYPES_META[res.wing];
+      const centreMeta = ENNEAGRAM_CENTRES_META[res.dominantCentre];
+
+      return (
+        <div className="space-y-6">
+          <div className="p-6 rounded-2xl bg-gradient-to-r from-slate-900 via-amber-950/80 to-slate-900 text-white border border-slate-800 shadow-sm flex flex-col md:flex-row items-center justify-between gap-6">
+            <div className="space-y-2 max-w-xl">
+              <div className="text-[10px] font-black uppercase tracking-widest text-amber-400">
+                Área Bônus · Eneagrama das Personalidades
+              </div>
+              <h3 className="text-xl sm:text-2xl font-black">
+                Tipo {res.dominant} — {domMeta.name} ({res.wingCode})
+              </h3>
+              <p className="text-xs text-slate-300 leading-relaxed">{domMeta.subtitle}</p>
+              <div className="flex flex-wrap gap-2 pt-1 text-[11px] font-bold">
+                <span className="px-2.5 py-1 rounded-lg bg-white/10 border border-white/15">
+                  Asa: {res.wing} ({wingMeta.shortName})
+                </span>
+                <span className="px-2.5 py-1 rounded-lg bg-white/10 border border-white/15">
+                  {centreMeta.label}
+                </span>
+              </div>
+            </div>
+
+            <div className="bg-white dark:bg-slate-950/60 p-3 rounded-2xl border border-white/10 shrink-0">
+              <EnneagramDiagramSvg result={res} size={220} />
+            </div>
+          </div>
+        </div>
+      );
+    },
+    renderDetails: (record) => {
+      const res = record.eneagramaResult || deriveFallbackEnneagramFromScores(record.scores);
+      const domMeta = ENNEAGRAM_TYPES_META[res.dominant];
+      const runnerMeta = ENNEAGRAM_TYPES_META[res.runnerUp];
+      const growthMeta = ENNEAGRAM_TYPES_META[res.growthTarget];
+      const stressMeta = ENNEAGRAM_TYPES_META[res.stressTarget];
+      const shapeMeta = ENNEAGRAM_SHAPE_CONTENT[res.spreadBand];
+      const sepText = ENNEAGRAM_SEPARATION_TEMPLATES[res.separationBand]
+        .replace('{first}', `Tipo ${res.dominant} (${domMeta.shortName})`)
+        .replace('{second}', `Tipo ${res.runnerUp} (${runnerMeta.shortName})`)
+        .replace('{gap}', String(res.separationGap));
+
+      return (
+        <div className="space-y-6 mt-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2">
+              <div className="text-[10px] font-black uppercase tracking-widest text-amber-600 dark:text-amber-400">
+                Motivação &amp; Medo Básico
+              </div>
+              <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+                <strong>Motivação Central:</strong> {domMeta.motivation}
+              </p>
+              <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                <strong>Medo Básico:</strong> {domMeta.fear}
+              </p>
+            </div>
+
+            <div className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2">
+              <div className="text-[10px] font-black uppercase tracking-widest text-emerald-600 dark:text-emerald-400">
+                Setas Dinâmicas &amp; Forma do Perfil
+              </div>
+              <p className="text-xs text-slate-700 dark:text-slate-300">
+                <strong>Integração (Crescimento):</strong> Tipo {res.growthTarget} — {growthMeta.name}
+              </p>
+              <p className="text-xs text-slate-700 dark:text-slate-300">
+                <strong>Estresse (Sobrecarga):</strong> Tipo {res.stressTarget} — {stressMeta.name}
+              </p>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+                {shapeMeta.label}: {sepText}
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-3 sm:grid-cols-9 gap-2">
+            {res.ranking.map((tNum) => {
+              const meta = ENNEAGRAM_TYPES_META[tNum];
+              const pct = res.percentages[tNum] || 0;
+              return (
+                <div
+                  key={tNum}
+                  className={`p-2.5 rounded-xl border text-center ${
+                    tNum === res.dominant
+                      ? 'border-amber-500 bg-amber-50/70 dark:bg-amber-950/30'
+                      : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900'
+                  }`}
+                >
+                  <div className="text-xs font-black" style={{ color: meta.color }}>
+                    T{tNum}
+                  </div>
+                  <div className="text-sm font-black font-mono tabular-nums text-slate-900 dark:text-white">
+                    {pct}%
+                  </div>
+                  <div className="text-[9px] text-slate-500 truncate">{meta.shortName}</div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      );
+    },
+    renderPages: (record, user, startPage) => {
+      const res = record.eneagramaResult || deriveFallbackEnneagramFromScores(record.scores);
+      const domMeta = ENNEAGRAM_TYPES_META[res.dominant];
+      const runnerMeta = ENNEAGRAM_TYPES_META[res.runnerUp];
+      const wingMeta = ENNEAGRAM_TYPES_META[res.wing];
+      const growthMeta = ENNEAGRAM_TYPES_META[res.growthTarget];
+      const stressMeta = ENNEAGRAM_TYPES_META[res.stressTarget];
+      const shapeMeta = ENNEAGRAM_SHAPE_CONTENT[res.spreadBand];
+      const sepText = ENNEAGRAM_SEPARATION_TEMPLATES[res.separationBand]
+        .replace('{first}', `Tipo ${res.dominant} (${domMeta.shortName})`)
+        .replace('{second}', `Tipo ${res.runnerUp} (${runnerMeta.shortName})`)
+        .replace('{gap}', String(res.separationGap));
+      const pName = user.name || record.participantName;
+
+      return (
+        <>
+          <A4PageWrapper pageNumber={startPage} areaName="Bônus" testName="Eneagrama das Personalidades" participantName={pName}>
+            <div className="border-b border-slate-200 dark:border-slate-800 pb-3 flex items-center justify-between">
+              <div>
+                <div className="text-[10px] font-black uppercase tracking-widest text-amber-600 dark:text-amber-400">
+                  ÁREA BÔNUS · MAPEAMENTO MOTIVACIONAL
+                </div>
+                <h3 className="text-lg font-black text-slate-900 dark:text-white">
+                  Eneagrama das Personalidades — Tipo {res.dominant} ({res.wingCode})
+                </h3>
+              </div>
+              <span className="text-xs font-mono tabular-nums text-slate-400">Pág. {startPage}</span>
+            </div>
+
+            <div className="p-5 rounded-2xl bg-slate-900 text-white flex flex-col sm:flex-row items-center justify-between gap-4">
+              <div className="space-y-2 flex-1">
+                <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-md bg-amber-500/20 border border-amber-400/40 text-amber-300 text-[10px] font-black uppercase">
+                  Arquétipo Dominante · Asa {res.wingCode}
+                </div>
+                <h4 className="text-xl font-black">
+                  Tipo {res.dominant}: {domMeta.name}
+                </h4>
+                <p className="text-xs text-slate-300 leading-relaxed">{domMeta.subtitle}</p>
+                <div className="text-[11px] text-slate-300 pt-1">
+                  Asa Secundária: <strong>Tipo {res.wing} ({wingMeta.shortName})</strong> · {ENNEAGRAM_CENTRES_META[res.dominantCentre].label}
+                </div>
+              </div>
+              <div className="bg-white rounded-2xl p-2 shrink-0">
+                <EnneagramDiagramSvg result={res} size={230} />
+              </div>
+            </div>
+
+            <div>
+              <h4 className="text-xs font-black uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-2">
+                Distribuição Percentual nos 9 Tipos (Ranking)
+              </h4>
+              <div className="grid grid-cols-3 gap-2.5">
+                {res.ranking.map((tNum, idx) => {
+                  const m = ENNEAGRAM_TYPES_META[tNum];
+                  const pct = res.percentages[tNum] || 0;
+                  return (
+                    <div
+                      key={tNum}
+                      className={`p-3 rounded-xl border ${
+                        idx === 0
+                          ? 'border-amber-500 bg-amber-50/70 dark:bg-amber-950/30'
+                          : 'border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/40'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-black" style={{ color: m.color }}>
+                          #{idx + 1} Tipo {tNum}
+                        </span>
+                        <span className="text-sm font-black font-mono tabular-nums text-slate-900 dark:text-white">
+                          {pct}%
+                        </span>
+                      </div>
+                      <div className="text-[11px] font-bold text-slate-700 dark:text-slate-200 truncate">
+                        {m.name}
+                      </div>
+                      <div className="mt-1.5 h-1.5 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+                        <div className="h-full rounded-full" style={{ width: `${Math.min(100, pct * 2.5)}%`, backgroundColor: m.color }} />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {res.responseStyle && (
+              <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-[11px] text-slate-600 dark:text-slate-300">
+                <strong>Estilo de Resposta:</strong> {ENNEAGRAM_RESPONSE_STYLE_NOTES[res.responseStyle]}
+              </div>
+            )}
+          </A4PageWrapper>
+
+          <A4PageWrapper pageNumber={startPage + 1} areaName="Bônus" testName="Eneagrama das Personalidades" participantName={pName}>
+            <div className="border-b border-slate-200 dark:border-slate-800 pb-3 flex items-center justify-between">
+              <div>
+                <div className="text-[10px] font-black uppercase tracking-widest text-amber-600 dark:text-amber-400">
+                  CENTROS DE INTELIGÊNCIA &amp; DESENVOLVIMENTO
+                </div>
+                <h3 className="text-lg font-black text-slate-900 dark:text-white">
+                  Dinâmica Motivacional — Tipo {res.dominant} ({domMeta.shortName})
+                </h3>
+              </div>
+              <span className="text-xs font-mono tabular-nums text-slate-400">Pág. {startPage + 1}</span>
+            </div>
+
+            <div className="grid grid-cols-3 gap-3">
+              {ENNEAGRAM_CENTRES_LIST.map((cKey: EnneagramCentre) => {
+                const cMeta = ENNEAGRAM_CENTRES_META[cKey];
+                const pct = res.centrePercentages[cKey] || 0;
+                const isDom = cKey === res.dominantCentre;
+                return (
+                  <div
+                    key={cKey}
+                    className={`p-3.5 rounded-xl border ${
+                      isDom
+                        ? 'border-amber-500 bg-amber-50/50 dark:bg-amber-950/20'
+                        : 'border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40'
+                    }`}
+                  >
+                    <div className="text-[10px] font-black uppercase tracking-wider" style={{ color: cMeta.color }}>
+                      {cMeta.emotion}
+                    </div>
+                    <div className="text-xs font-extrabold text-slate-900 dark:text-white mt-0.5">
+                      {cMeta.label}
+                    </div>
+                    <div className="text-lg font-black font-mono tabular-nums mt-1 text-slate-900 dark:text-white">
+                      {pct}%
+                    </div>
+                    <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
+                      {cMeta.description}
+                    </p>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 space-y-2">
+                <div className="text-[10px] font-black uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+                  Motivação &amp; Traços Centrais
+                </div>
+                <p className="text-xs text-slate-700 dark:text-slate-200">
+                  <strong>Motivação:</strong> {domMeta.motivation}
+                </p>
+                <p className="text-xs text-slate-600 dark:text-slate-300">
+                  <strong>Medo Básico:</strong> {domMeta.fear}
+                </p>
+                <ul className="space-y-1 pt-1">
+                  {domMeta.traits.map((tr, i) => (
+                    <li key={i} className="text-[11px] text-slate-600 dark:text-slate-300 flex items-start gap-1.5">
+                      <span className="text-amber-500 font-bold">•</span>
+                      <span>{tr}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 space-y-2">
+                <div className="text-[10px] font-black uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+                  Crescimento, Setas &amp; Leitura de Perfil
+                </div>
+                <p className="text-xs text-slate-700 dark:text-slate-200">
+                  <strong>Integração (Seta Positiva):</strong> Tipo {res.growthTarget} — {growthMeta.name}
+                </p>
+                <p className="text-xs text-slate-700 dark:text-slate-200">
+                  <strong>Estresse (Seta de Tensão):</strong> Tipo {res.stressTarget} — {stressMeta.name}
+                </p>
+                <div className="pt-1 space-y-1">
+                  {domMeta.growth.map((gr, i) => (
+                    <div key={i} className="text-[11px] text-slate-600 dark:text-slate-300 flex items-start gap-1.5">
+                      <span className="text-emerald-500 font-bold">✓</span>
+                      <span>{gr}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div className="p-4 rounded-xl border border-amber-200 dark:border-amber-900/50 bg-amber-50/60 dark:bg-amber-950/20 space-y-1">
+              <div className="text-[10px] font-black uppercase tracking-wider text-amber-700 dark:text-amber-400">
+                Forma &amp; Separação Tipológica — {shapeMeta.label}
+              </div>
+              <p className="text-xs text-slate-700 dark:text-slate-200 leading-relaxed">{shapeMeta.description}</p>
+              <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">{sepText}</p>
+            </div>
+          </A4PageWrapper>
+        </>
+      );
+    },
   },
 ];
 
@@ -2173,6 +2472,7 @@ export function getRegisteredAreas(): AssessmentAreaDefinition[] {
     origem: 3,
     mentalidade: 4,
     emocional: 5,
+    bonus: 6,
   };
 
   const descPresets: Record<string, string> = {
@@ -2181,6 +2481,7 @@ export function getRegisteredAreas(): AssessmentAreaDefinition[] {
     origem: 'Valores mestres, âncoras inegociáveis de trajetória e referências aprendidas.',
     mentalidade: 'Modelos cognitivos, flexibilidade para aprendizagem contínua e raciocínio.',
     emocional: 'Autorregulação sob estresse, autoconsciência situacional e dinamismo relacional.',
+    bonus: 'Testes bônus complementares desbloqueados via planos especiais.',
   };
 
   ASSESSMENT_TESTS_REGISTRY.forEach((test) => {

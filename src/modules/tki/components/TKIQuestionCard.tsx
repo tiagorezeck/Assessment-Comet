@@ -13,6 +13,7 @@ interface TKIQuestionCardProps {
   onSubmit: () => void;
   canSubmit: boolean;
   hideNavigation?: boolean;
+  disabled?: boolean;
 }
 
 export const TKIQuestionCard: React.FC<TKIQuestionCardProps> = ({
@@ -24,25 +25,31 @@ export const TKIQuestionCard: React.FC<TKIQuestionCardProps> = ({
   onPrevious,
   onNext,
   hideNavigation = false,
+  disabled = false,
 }) => {
-  // Keyboard navigation: 'A' or '1' selects A, 'B' or '2' selects B, ArrowLeft previous, ArrowRight next
   useEffect(() => {
+    if (disabled) return;
     const handleKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement;
       if (target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return;
-      if (e.key === 'a' || e.key === 'A' || e.key === '1') {
+      const upper = e.key.toUpperCase();
+      if (upper === 'A') {
+        e.preventDefault();
         onSelectOption(question.id, 'A');
-      } else if (e.key === 'b' || e.key === 'B' || e.key === '2') {
+      } else if (upper === 'B') {
+        e.preventDefault();
         onSelectOption(question.id, 'B');
       } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
         onPrevious();
       } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
         onNext();
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [question.id, onSelectOption, onPrevious, onNext]);
+  }, [disabled, question.id, onSelectOption, onPrevious, onNext]);
 
   return (
     <div className="w-full space-y-3.5 sm:space-y-4 select-none">
@@ -54,7 +61,7 @@ export const TKIQuestionCard: React.FC<TKIQuestionCardProps> = ({
           </span>
           <span className="hidden sm:inline-flex items-center gap-1.5">
             <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-            <span>Atalhos: Teclas [A]/[B] ou [1]/[2]</span>
+            <span>Atalhos: Teclas [A] / [B] · [← / →]</span>
           </span>
         </div>
         <h3 className="text-base sm:text-xl font-extrabold text-slate-900 dark:text-white leading-snug">
@@ -86,7 +93,7 @@ export const TKIQuestionCard: React.FC<TKIQuestionCardProps> = ({
                 Opção A
               </span>
               <span className="hidden sm:inline text-[10px] text-slate-500 dark:text-slate-400 uppercase tracking-wider font-mono">
-                Atalho: [A] ou [1]
+                Atalho: [A]
               </span>
             </div>
             <p className="text-xs sm:text-base text-slate-800 dark:text-slate-100 font-semibold leading-snug">
@@ -129,7 +136,7 @@ export const TKIQuestionCard: React.FC<TKIQuestionCardProps> = ({
                 Opção B
               </span>
               <span className="hidden sm:inline text-[10px] text-slate-500 dark:text-slate-400 uppercase tracking-wider font-mono">
-                Atalho: [B] ou [2]
+                Atalho: [B]
               </span>
             </div>
             <p className="text-xs sm:text-base text-slate-800 dark:text-slate-100 font-semibold leading-snug">

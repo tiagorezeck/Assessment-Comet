@@ -11,6 +11,7 @@ interface QuestionnaireProps {
   onFinish: () => void;
   currentIndex?: number;
   onIndexChange?: (idx: number) => void;
+  disabled?: boolean;
 }
 
 export const Questionnaire: React.FC<QuestionnaireProps> = ({
@@ -19,6 +20,7 @@ export const Questionnaire: React.FC<QuestionnaireProps> = ({
   onFinish,
   currentIndex: controlledIndex,
   onIndexChange,
+  disabled = false,
 }) => {
   const [internalIndex, setInternalIndex] = useState(0);
   const [validationNotice, setValidationNotice] = useState<string | null>(null);
@@ -95,29 +97,34 @@ export const Questionnaire: React.FC<QuestionnaireProps> = ({
   };
 
   useEffect(() => {
+    if (disabled) return;
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (['INPUT', 'TEXTAREA'].includes((e.target as HTMLElement)?.tagName)) {
+      const tag = (e.target as HTMLElement)?.tagName;
+      if (tag && ['INPUT', 'TEXTAREA', 'SELECT'].includes(tag)) {
         return;
       }
 
       if (e.key === 'ArrowLeft') {
+        e.preventDefault();
         handlePrev();
-      } else if (e.key === 'ArrowRight') {
+        return;
+      }
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
         handleNext();
-      } else if (['1', 'a', 'A'].includes(e.key) && currentQuestion.options[0]) {
-        handleChooseOption(currentQuestion.options[0].dimension);
-      } else if (['2', 'b', 'B'].includes(e.key) && currentQuestion.options[1]) {
-        handleChooseOption(currentQuestion.options[1].dimension);
-      } else if (['3', 'c', 'C'].includes(e.key) && currentQuestion.options[2]) {
-        handleChooseOption(currentQuestion.options[2].dimension);
-      } else if (['4', 'd', 'D'].includes(e.key) && currentQuestion.options[3]) {
-        handleChooseOption(currentQuestion.options[3].dimension);
+        return;
+      }
+
+      const letterIdx = ['A', 'B', 'C', 'D'].indexOf(e.key.toUpperCase());
+      if (letterIdx !== -1 && currentQuestion.options[letterIdx]) {
+        e.preventDefault();
+        handleChooseOption(currentQuestion.options[letterIdx].dimension);
       }
     };
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [currentIndex, isAllAnswered, currentQuestion]);
+  }, [disabled, currentIndex, isAllAnswered, currentQuestion, answers]);
 
   return (
     <div className="flex-1 flex flex-col justify-between gap-3 sm:gap-4">
@@ -134,13 +141,18 @@ export const Questionnaire: React.FC<QuestionnaireProps> = ({
           <span className="font-bold tracking-wider text-cyan-600 dark:text-cyan-400 uppercase">
             Questão {currentIndex + 1} de {totalQuestions}
           </span>
-          {selectedDimension ? (
-            <span className="text-emerald-600 dark:text-emerald-400 flex items-center gap-1 font-semibold">
-              <CheckCircle2 className="w-3.5 h-3.5" /> Respondida
+          <div className="flex items-center gap-3">
+            <span className="hidden sm:inline font-mono text-[11px] text-slate-400">
+              Atalhos: [A–D] · [← / →]
             </span>
-          ) : (
-            <span className="text-amber-600 dark:text-amber-400 font-semibold">Pendente</span>
-          )}
+            {selectedDimension ? (
+              <span className="text-emerald-600 dark:text-emerald-400 flex items-center gap-1 font-semibold">
+                <CheckCircle2 className="w-3.5 h-3.5" /> Respondida
+              </span>
+            ) : (
+              <span className="text-amber-600 dark:text-amber-400 font-semibold">Pendente</span>
+            )}
+          </div>
         </div>
 
         <h2 className="text-lg sm:text-xl lg:text-2xl font-bold text-slate-900 dark:text-white leading-snug">

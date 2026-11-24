@@ -5,17 +5,31 @@ import { ShieldCheck, Award, CheckCircle2 } from 'lucide-react';
 interface IntegratedReportBackCoverProps {
   pageNumber?: number;
   totalPages?: number;
+  footerLabel?: string;
+  summaryTargetId?: string;
+  blockClassName?: string;
+  hidePageNumber?: boolean;
+  orientation?: 'portrait' | 'landscape';
 }
 
 export const IntegratedReportBackCover: React.FC<IntegratedReportBackCoverProps> = ({
   pageNumber,
   totalPages,
+  footerLabel = 'Relatório Integrado de Assessment',
+  summaryTargetId = 'report-summary',
+  blockClassName = 'report-section-block',
+  hidePageNumber = false,
+  orientation = 'portrait',
 }) => {
+  const isLandscape = orientation === 'landscape';
   const displayPage = pageNumber || totalPages;
 
   const handleReturnToSummary = (e: React.MouseEvent) => {
     e.preventDefault();
-    const summaryEl = document.getElementById('report-summary') || document.querySelector('[data-page-number="2"]');
+    const summaryEl =
+      document.getElementById(summaryTargetId) ||
+      document.getElementById('report-summary') ||
+      document.querySelector('[data-page-number="2"]');
     if (summaryEl) {
       summaryEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
@@ -26,7 +40,11 @@ export const IntegratedReportBackCover: React.FC<IntegratedReportBackCoverProps>
       id="report-back-cover"
       data-page-number={displayPage}
       style={{ fontFamily: SANS }}
-      className="report-section-block w-[210mm] max-w-[210mm] min-h-[297mm] h-[297mm] mx-auto relative flex flex-col justify-between p-8 sm:p-12 md:p-14 bg-gradient-to-t from-slate-950 via-[#0A1128] to-slate-950 text-white rounded-none sm:rounded-3xl border border-slate-800 shadow-xl overflow-hidden mb-8 box-border"
+      className={`${blockClassName} ${
+        isLandscape
+          ? 'w-full max-w-full min-h-[480px] sm:min-h-[560px] lg:min-h-[660px] p-5 sm:p-8 md:p-10 rounded-2xl sm:rounded-3xl'
+          : 'w-full max-w-[210mm] min-h-[260mm] sm:min-h-[297mm] p-6 sm:p-12 md:p-14 rounded-none sm:rounded-3xl'
+      } mx-auto relative flex flex-col justify-between bg-gradient-to-t from-slate-950 via-[#0A1128] to-slate-950 text-white border border-slate-800 shadow-xl overflow-hidden mb-6 sm:mb-8 box-border`}
     >
       {/* Elementos Gráficos Sofisticados */}
       <div className="absolute bottom-0 right-0 w-[450px] h-[450px] bg-gradient-to-tl from-[#F26522]/20 via-indigo-600/10 to-transparent rounded-full blur-3xl pointer-events-none" />
@@ -50,7 +68,7 @@ export const IntegratedReportBackCover: React.FC<IntegratedReportBackCoverProps>
             type="button"
             data-target-page="2"
             onClick={handleReturnToSummary}
-            className="btn-return-summary group inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider text-slate-200 hover:text-[#F26522] bg-white/10 hover:bg-white/20 transition-all border border-white/15 cursor-pointer"
+            className="btn-return-summary print:hidden group inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider text-slate-200 hover:text-[#F26522] bg-white/10 hover:bg-white/20 transition-all border border-white/15 cursor-pointer"
             title="Clique para retornar ao Sumário Digital"
           >
             <span className="text-[#F26522]">↵</span>
@@ -64,7 +82,11 @@ export const IntegratedReportBackCover: React.FC<IntegratedReportBackCoverProps>
       </div>
 
       {/* ── CENTRO: MENSAGEM INSTITUCIONAL & VALIDAÇÃO CIENTÍFICA ── */}
-      <div className="relative z-10 my-auto py-6 flex flex-col items-center text-center space-y-8 max-w-2xl mx-auto">
+      <div
+        className={`relative z-10 my-auto flex flex-col items-center text-center mx-auto ${
+          isLandscape ? 'py-3 space-y-5 max-w-4xl' : 'py-6 space-y-8 max-w-2xl'
+        }`}
+      >
         
         {/* Logo Oficial COMET */}
         <div className="p-4 sm:p-5 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-md shadow-xl flex items-center justify-center">
@@ -121,10 +143,10 @@ export const IntegratedReportBackCover: React.FC<IntegratedReportBackCoverProps>
           <span>Todos os direitos reservados · © 2026 Instituto COMET</span>
         </div>
         <div className="flex items-center gap-4 text-[11px] text-slate-300">
-          <span>Relatório Integrado de Assessment</span>
+          <span>{footerLabel}</span>
           <span>·</span>
           <span>Versão Oficial 4.0</span>
-          {displayPage && (
+          {!hidePageNumber && displayPage && (
             <>
               <span>·</span>
               <span className="font-mono font-bold text-slate-200">Pág. {displayPage}</span>

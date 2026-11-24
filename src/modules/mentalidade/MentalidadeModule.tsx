@@ -318,6 +318,7 @@ export const MentalidadeModule: React.FC<MentalidadeModuleProps> = ({
               onFinish={handleFinishQuestionnaire}
               currentIndex={currentIndex}
               onIndexChange={handleNavigateIndex}
+              disabled={Boolean(statusModal)}
             />
           </QuestionnaireShell>
         )}

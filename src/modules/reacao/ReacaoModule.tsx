@@ -94,6 +94,23 @@ export const ReacaoModule: React.FC<ReacaoModuleProps> = ({
   const [showRetakeConfirm, setShowRetakeConfirm] = useState<boolean>(false);
 
   const recordIdRef = useRef<string | null>(null);
+  const responsesRef = useRef<SituationResponse[]>(responses);
+  const autoAdvanceTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    responsesRef.current = responses;
+  }, [responses]);
+
+  const clearAutoAdvanceTimer = () => {
+    if (autoAdvanceTimerRef.current !== null) {
+      window.clearTimeout(autoAdvanceTimerRef.current);
+      autoAdvanceTimerRef.current = null;
+    }
+  };
+
+  useEffect(() => {
+    return () => clearAutoAdvanceTimer();
+  }, []);
 
   // Proportional timer if Bloco 1 already finished and resuming Bloco 2
   const sessionMaxSeconds = block1Saved
@@ -201,68 +218,86 @@ export const ReacaoModule: React.FC<ReacaoModuleProps> = ({
     }
   };
 
-  const handleSelectAlternative = (altId: AlternativeId) => {
+  const isSituationMandatoryComplete = (r?: SituationResponse): boolean =>
+    Boolean(r && r.selectedAlternativeId && typeof r.emotionalIntensity === 'number');
+
+  const isSituationAllFilled = (r?: SituationResponse): boolean =>
+    Boolean(
+      r &&
+        r.selectedAlternativeId &&
+        typeof r.emotionalIntensity === 'number' &&
+        typeof r.reactionFrequency === 'number'
+    );
+
+  const updateCurrentSituationResponse = (patch: Partial<SituationResponse>) => {
     const currentSit = SITUATIONS[currentSituationIndex];
     if (!currentSit) return;
     setSitValidationError(null);
-    setResponses((prev) => {
-      const existing = prev.find((r) => r.situationId === currentSit.id);
-      if (existing) {
-        return prev.map((r) =>
-          r.situationId === currentSit.id
-            ? { ...r, selectedAlternativeId: altId, answeredAt: new Date().toISOString() }
-            : r
-        );
-      }
-      return [
-        ...prev,
-        {
-          situationId: currentSit.id,
-          selectedAlternativeId: altId,
-          answeredAt: new Date().toISOString(),
-        },
-      ];
-    });
+    clearAutoAdvanceTimer();
+
+    const prevList = responsesRef.current;
+    const existing = prevList.find((r) => r.situationId === currentSit.id);
+    const updatedItem: SituationResponse = {
+      situationId: currentSit.id,
+      selectedAlternativeId: existing?.selectedAlternativeId || ('' as AlternativeId),
+      emotionalIntensity: existing?.emotionalIntensity,
+      reactionFrequency: existing?.reactionFrequency,
+      ...patch,
+      answeredAt: new Date().toISOString(),
+    };
+
+    const nextList = existing
+      ? prevList.map((r) => (r.situationId === currentSit.id ? updatedItem : r))
+      : [...prevList, updatedItem];
+
+    responsesRef.current = nextList;
+    setResponses(nextList);
+
+    if (
+      isSituationAllFilled(updatedItem) &&
+      currentSituationIndex < SITUATIONS.length - 1
+    ) {
+      const targetNext = currentSituationIndex + 1;
+      autoAdvanceTimerRef.current = window.setTimeout(() => {
+        setVisitedSitIndices((prev) => markVisitedRange(prev, currentSituationIndex, targetNext));
+        setCurrentSituationIndex(targetNext);
+      }, 200);
+    }
+  };
+
+  const handleSelectAlternative = (altId: AlternativeId) => {
+    updateCurrentSituationResponse({ selectedAlternativeId: altId });
   };
 
   const handleUpdateIntensity = (intensity: number) => {
-    const currentSit = SITUATIONS[currentSituationIndex];
-    if (!currentSit) return;
-    setResponses((prev) =>
-      prev.map((r) =>
-        r.situationId === currentSit.id ? { ...r, emotionalIntensity: intensity } : r
-      )
-    );
+    updateCurrentSituationResponse({ emotionalIntensity: intensity });
   };
 
   const handleUpdateFrequency = (frequency: number) => {
-    const currentSit = SITUATIONS[currentSituationIndex];
-    if (!currentSit) return;
-    setResponses((prev) =>
-      prev.map((r) =>
-        r.situationId === currentSit.id ? { ...r, reactionFrequency: frequency } : r
-      )
-    );
+    updateCurrentSituationResponse({ reactionFrequency: frequency });
   };
 
   const handleJumpSituation = (targetIdx: number) => {
     if (targetIdx < 0 || targetIdx >= SITUATIONS.length) return;
+    clearAutoAdvanceTimer();
     setSitValidationError(null);
     setVisitedSitIndices((prev) => markVisitedRange(prev, currentSituationIndex, targetIdx));
     setCurrentSituationIndex(targetIdx);
   };
 
   const handleNextSituation = () => {
+    clearAutoAdvanceTimer();
     setSitValidationError(null);
     if (currentSituationIndex < SITUATIONS.length - 1) {
       handleJumpSituation(currentSituationIndex + 1);
     } else {
-      const missingIdx = SITUATIONS.findIndex(
-        (sit) => !responses.some((r) => r.situationId === sit.id && Boolean(r.selectedAlternativeId))
-      );
+      const missingIdx = SITUATIONS.findIndex((sit) => {
+        const resp = responsesRef.current.find((r) => r.situationId === sit.id);
+        return !isSituationMandatoryComplete(resp);
+      });
       if (missingIdx >= 0) {
         setSitValidationError(
-          `Há situações puladas antes de concluir o Bloco 1. Direcionando para a situação ${missingIdx + 1}.`
+          `Há situações sem alternativa ou intensidade emocional obrigatória preenchida. Direcionando para a situação ${missingIdx + 1}.`
         );
         handleJumpSituation(missingIdx);
         return;
@@ -280,7 +315,7 @@ export const ReacaoModule: React.FC<ReacaoModuleProps> = ({
           currentUser?.id,
           'reacao',
           'block1',
-          responses
+          responsesRef.current
         );
         setBlock1Saved(true);
       }
@@ -338,10 +373,12 @@ export const ReacaoModule: React.FC<ReacaoModuleProps> = ({
   };
 
   const handleConfirmRetake = () => {
+    clearAutoAdvanceTimer();
     clearCompletedBlocks(currentUser?.id, 'reacao');
     setBlock1Saved(false);
     setShowRetakeConfirm(false);
     recordIdRef.current = null;
+    responsesRef.current = [];
     setResponses([]);
     setReflectionAnswers([]);
     setRefAnswersMap({});
@@ -356,6 +393,7 @@ export const ReacaoModule: React.FC<ReacaoModuleProps> = ({
   };
 
   const handleRestartAfterBlockModal = () => {
+    clearAutoAdvanceTimer();
     const latest = loadCompletedBlocks<ReacaoSavedBlocks>(currentUser?.id, 'reacao');
     if (latest.block1 && latest.block1.length >= SITUATIONS.length) {
       setReflectionAnswers([]);
@@ -365,6 +403,7 @@ export const ReacaoModule: React.FC<ReacaoModuleProps> = ({
       setCurrentView('reflection');
       resetTimer(Math.max(180, Math.round(reacaoConfig.maxSeconds * (6 / 37))));
     } else {
+      responsesRef.current = [];
       setResponses([]);
       setCurrentSituationIndex(0);
       setVisitedSitIndices(new Set([0]));
@@ -381,8 +420,9 @@ export const ReacaoModule: React.FC<ReacaoModuleProps> = ({
 
   const currentSituation = SITUATIONS[currentSituationIndex];
   const currentResponse = responses.find((r) => r.situationId === currentSituation?.id);
+  const completedMandatoryCount = responses.filter((r) => isSituationMandatoryComplete(r)).length;
   const completedItemsCount =
-    currentView === 'reflection' ? SITUATIONS.length : responses.length;
+    currentView === 'reflection' ? SITUATIONS.length : completedMandatoryCount;
 
   const situationStatuses = useMemo(
     () =>
@@ -392,9 +432,8 @@ export const ReacaoModule: React.FC<ReacaoModuleProps> = ({
         visitedSitIndices,
         (idx) => {
           const sit = SITUATIONS[idx];
-          return Boolean(
-            sit && responses.some((r) => r.situationId === sit.id && Boolean(r.selectedAlternativeId))
-          );
+          const resp = sit ? responses.find((r) => r.situationId === sit.id) : undefined;
+          return isSituationMandatoryComplete(resp);
         },
         0
       ),
@@ -488,8 +527,9 @@ export const ReacaoModule: React.FC<ReacaoModuleProps> = ({
               onNext={handleNextSituation}
               onPrevious={handlePreviousSituation}
               canGoNext={true}
-              hasSelected={Boolean(currentResponse?.selectedAlternativeId)}
+              hasSelected={isSituationMandatoryComplete(currentResponse)}
               canGoPrevious={currentSituationIndex > 0}
+              disabled={Boolean(statusModal)}
             />
           </QuestionnaireShell>
         )}
@@ -511,6 +551,7 @@ export const ReacaoModule: React.FC<ReacaoModuleProps> = ({
               currentIndex={currentRefIndex}
               totalQuestions={REFLECTION_QUESTIONS.length}
               currentAnswer={refAnswersMap[REFLECTION_QUESTIONS[currentRefIndex].id] || {}}
+              disabled={Boolean(statusModal)}
               onSelectOption={(opt) => {
                 const qId = REFLECTION_QUESTIONS[currentRefIndex].id;
                 setRefAnswersMap((prev) => ({

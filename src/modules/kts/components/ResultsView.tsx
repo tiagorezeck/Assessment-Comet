@@ -109,13 +109,20 @@ Julgamento/Percepção: ${result.scores.JP.percentA}% J vs ${result.scores.JP.pe
           </div>
         </div>
 
-        <p className="text-[11px] text-slate-500 dark:text-slate-400">{score.dominantLabel}</p>
+        <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+          <span>{score.dominantLabel}</span>
+          {typeof score.clarityIndex === 'number' && (
+            <span className="font-mono text-[10px] text-emerald-700 dark:text-emerald-400 font-semibold">
+              Clareza gradual: {score.clarityIndex}%
+            </span>
+          )}
+        </div>
       </div>
     );
   };
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8 space-y-8">
+    <div className="w-full max-w-[210mm] mx-auto px-4 sm:px-6 py-8 space-y-8 print:px-0 print:py-0">
       {/* Top Action Bar (No-print) */}
       <div className="print:hidden flex flex-wrap items-center justify-between gap-4 p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xs">
         <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
@@ -485,11 +492,19 @@ Julgamento/Percepção: ${result.scores.JP.percentA}% J vs ${result.scores.JP.pe
                       const resp = result.responses[qId];
                       let choiceLetter = '-';
                       if (resp) {
-                        if (resp.choice) {
-                          choiceLetter = resp.choice.toLowerCase();
-                        } else if (resp.scaleValue) {
+                        if (resp.scaleValue !== null && resp.scaleValue !== undefined) {
                           choiceLetter =
-                            resp.scaleValue <= 2 ? 'a' : resp.scaleValue >= 4 ? 'b' : '50/50';
+                            resp.scaleValue === 1
+                              ? 'A++ (1)'
+                              : resp.scaleValue === 2
+                              ? 'A+ (2)'
+                              : resp.scaleValue === 3
+                              ? '50/50 (3)'
+                              : resp.scaleValue === 4
+                              ? 'B+ (4)'
+                              : 'B++ (5)';
+                        } else if (resp.choice) {
+                          choiceLetter = resp.choice.toLowerCase();
                         }
                       }
                       return (

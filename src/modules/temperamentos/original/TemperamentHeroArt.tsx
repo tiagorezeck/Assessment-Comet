@@ -20,10 +20,10 @@ export const TemperamentHeroArt: React.FC<TemperamentHeroArtProps> = ({
   const isPure = secondaryPercent === 0 || secondary === primary;
   const blendKey = getBlendKey(primary, secondary);
   const blendInfo = BLEND_PROFILES[blendKey];
-  const imageSrc = blendInfo?.imageSrc || pInfo.imageSrc;
+  const imageSrc = isPure ? pInfo.imageSrc : blendInfo?.imageSrc || pInfo.imageSrc;
 
   return (
-    <div className="relative w-full max-w-[240px] sm:max-w-[270px] flex flex-col items-center">
+    <div className="relative w-full max-w-[270px] sm:max-w-[310px] flex flex-col items-center">
       {/* Card de Fundo Preto Vertical (proporção de carta 3:4) com bordas ajustadas */}
       <div className="relative w-full aspect-[3/4] rounded-2xl sm:rounded-3xl overflow-hidden border border-slate-700/80 bg-slate-950 shadow-2xl flex flex-col items-center justify-center p-1.5 sm:p-2 group transition-all">
         {/* Glow dinâmico opcional no fundo com a cor do temperamento dominante */}
@@ -35,13 +35,13 @@ export const TemperamentHeroArt: React.FC<TemperamentHeroArtProps> = ({
         {/* Imagem Ilustrativa Exibida por Inteiro sem cortes */}
         <img
           src={imageSrc}
-          alt={`Temperamento ${pInfo.name}`}
+          alt={`Temperamento ${isPure ? pInfo.name : blendInfo?.title || pInfo.name}`}
           className="relative z-10 w-full h-full object-contain rounded-xl filter drop-shadow-md transition-transform duration-500 group-hover:scale-102"
           onError={(e) => {
             // Fallback para pasta assets caso path raiz falhe
             const target = e.currentTarget;
             if (!target.src.includes('/assets/temperamentos/')) {
-              target.src = `/assets/temperamentos/${pInfo.imageSrc.replace('/', '')}`;
+              target.src = `/assets/temperamentos/${primary}.png`;
             }
           }}
         />

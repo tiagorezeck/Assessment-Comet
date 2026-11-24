@@ -61,6 +61,11 @@ export const TestEmblem: React.FC<TestEmblemProps> = ({
       case 'sd3':
       case 'origem':
         return '/assets/aistudio/origem_48e8a7c3.png';
+      case 'eneagrama':
+      case 'enneagram':
+      case 'bonus':
+      case 'autoconhecimento':
+        return '/assets/aistudio/Emblema_Dourado_do_Autoconhecimento_9f5f9791.png';
       case 'mapamental':
       case 'mindset_top':
       case 'sabotadores':

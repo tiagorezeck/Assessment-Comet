@@ -108,12 +108,37 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
   useEffect(() => {
     if (disabled) return;
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (['INPUT', 'TEXTAREA'].includes((e.target as HTMLElement)?.tagName)) return;
+      const tag = (e.target as HTMLElement)?.tagName;
+      if (tag && ['INPUT', 'TEXTAREA', 'SELECT'].includes(tag)) return;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+      // Tecla ' (ou Backquote sem Shift) seleciona 0 imediatamente
+      if (e.key === "'" || (e.code === 'Backquote' && !e.shiftKey)) {
+        e.preventDefault();
+        handleSelectValue(currentQuestion.id, 0);
+        return;
+      }
+
+      // Teclas 1–9 selecionam 1–9 imediatamente
+      if (/^[1-9]$/.test(e.key)) {
+        e.preventDefault();
+        handleSelectValue(currentQuestion.id, Number(e.key));
+        return;
+      }
+
+      // Tecla 0 seleciona 10 imediatamente
+      if (e.key === '0') {
+        e.preventDefault();
+        handleSelectValue(currentQuestion.id, 10);
+        return;
+      }
 
       if (e.key === 'ArrowRight') {
+        e.preventDefault();
         if (currentIndex < totalQuestions - 1) navigateToIndex(currentIndex + 1);
         else handleFinalSubmit();
       } else if (e.key === 'ArrowLeft' && currentIndex > 0) {
+        e.preventDefault();
         navigateToIndex(currentIndex - 1);
       }
     };
@@ -195,11 +220,16 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
           <span className="font-medium tabular-nums">
             Selecione um valor na escala contínua de 0 a 10
           </span>
-          {selectedVal !== undefined && (
-            <span className="text-emerald-600 dark:text-emerald-400 font-semibold tabular-nums">
-              Selecionado: {selectedVal}/10
+          <div className="flex items-center gap-3">
+            <span className="hidden sm:inline font-mono text-[11px] text-slate-400">
+              Atalhos: [&apos;] = 0 · [1–9] · [0] = 10 · [← / →]
             </span>
-          )}
+            {selectedVal !== undefined && (
+              <span className="text-emerald-600 dark:text-emerald-400 font-semibold tabular-nums">
+                Selecionado: {selectedVal}/10
+              </span>
+            )}
+          </div>
         </div>
 
         <h3 className="text-lg sm:text-xl lg:text-2xl font-bold text-slate-900 dark:text-white leading-snug">
@@ -215,6 +245,7 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
           >
             {LIKERT_VALUES.map((val) => {
               const isSelected = selectedVal === val;
+              const keyLabel = val === 0 ? "'" : val === 10 ? '0' : null;
               return (
                 <button
                   key={val}
@@ -222,13 +253,22 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
                   role="radio"
                   aria-checked={isSelected}
                   onClick={() => handleSelectValue(currentQuestion.id, val)}
-                  className={`min-h-[42px] sm:min-h-[50px] rounded-xl font-bold text-sm sm:text-base tabular-nums transition-all duration-150 cursor-pointer border-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
+                  className={`min-h-[42px] sm:min-h-[52px] rounded-xl font-bold text-sm sm:text-base tabular-nums transition-all duration-150 cursor-pointer border-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 flex flex-col items-center justify-center leading-none ${
                     isSelected
                       ? 'bg-indigo-600 border-indigo-500 dark:border-indigo-400 text-white shadow-lg shadow-indigo-600/25 scale-[1.03]'
                       : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100 hover:border-slate-300 hover:text-slate-900 dark:bg-slate-900/70 dark:border-slate-700/80 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:border-slate-500 dark:hover:text-white'
                   }`}
                 >
-                  {val}
+                  <span>{val}</span>
+                  {keyLabel && (
+                    <span
+                      className={`hidden sm:inline text-[9px] font-mono mt-0.5 ${
+                        isSelected ? 'text-indigo-100' : 'text-slate-400 dark:text-slate-500'
+                      }`}
+                    >
+                      [{keyLabel}]
+                    </span>
+                  )}
                 </button>
               );
             })}

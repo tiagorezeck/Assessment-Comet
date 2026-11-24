@@ -12,6 +12,7 @@ interface DesenvolvimentoTabProps {
   natural: Scores;
   current: Scores;
   reportMode?: boolean;
+  onPdiRequested?: () => void;
 }
 
 export const DesenvolvimentoTab: React.FC<DesenvolvimentoTabProps> = ({
@@ -22,6 +23,7 @@ export const DesenvolvimentoTab: React.FC<DesenvolvimentoTabProps> = ({
   arquetipo,
   current,
   reportMode = false,
+  onPdiRequested,
 }) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
 
@@ -221,7 +223,10 @@ export const DesenvolvimentoTab: React.FC<DesenvolvimentoTabProps> = ({
             </p>
           </div>
           <button
-            onClick={() => setIsModalOpen(true)}
+            onClick={() => {
+              onPdiRequested?.();
+              setIsModalOpen(true);
+            }}
             className="px-6 py-3.5 rounded-2xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-black text-xs uppercase tracking-wider transition-all shadow-lg flex items-center gap-2 shrink-0 cursor-pointer"
           >
             <Sparkles className="w-4 h-4" />

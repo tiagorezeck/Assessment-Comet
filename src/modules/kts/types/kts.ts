@@ -45,6 +45,11 @@ export interface DimensionScore {
   dominant: 'E' | 'I' | 'S' | 'N' | 'T' | 'F' | 'J' | 'P' | 'X';
   dominantLabel: string;
   strength: 'Leve' | 'Moderada' | 'Clara' | 'Muito Forte';
+  clarityIndex?: number;
+  convictionA?: number;
+  convictionB?: number;
+  decisiveItemsCount?: number;
+  neutralItemsCount?: number;
 }
 
 export type TemperamentId = 'SP' | 'SJ' | 'NF' | 'NT';

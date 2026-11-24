@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { CompletedTestRecord } from '../../types/auth';
 import { DiscStyle } from '../../types/disc';
 import { FONT, T, SANS } from '../../data/discData';
 import { PROFILE_SYNTHESIS } from '../../data/synergyData';
+import { getTestDefinition } from '../../modules/tests/registry';
 import {
   Users,
   LayoutGrid,
@@ -13,6 +14,9 @@ import {
   Trash2,
   UserPlus,
   Sparkles,
+  FileText,
+  Calendar,
+  ChevronRight,
 } from 'lucide-react';
 
 interface CollaboratorsListCardProps {
@@ -21,6 +25,18 @@ interface CollaboratorsListCardProps {
   onViewIntegratedReport?: (record: CompletedTestRecord) => void;
   onDeleteMember?: (memberId: string) => void;
   onAddMember?: () => void;
+}
+
+interface EmployeeGroup {
+  key: string;
+  participantName: string;
+  participantEmail?: string;
+  department?: string;
+  avatarUrl?: string;
+  latestCompletedAt: string;
+  discRecord?: CompletedTestRecord;
+  primaryRecord: CompletedTestRecord;
+  records: CompletedTestRecord[];
 }
 
 export const CollaboratorsListCard: React.FC<CollaboratorsListCardProps> = ({
@@ -33,37 +49,94 @@ export const CollaboratorsListCard: React.FC<CollaboratorsListCardProps> = ({
   const [memberViewMode, setMemberViewMode] = useState<'cards' | 'list'>('list');
   const [memberSearch, setMemberSearch] = useState('');
   const [memberStyleFilter, setMemberStyleFilter] = useState<string>('all');
+  const [selectedEmployeeKey, setSelectedEmployeeKey] = useState<string | null>(null);
 
-  // Counts of each DISC style
+  // Agrupa todos os testes concluídos por colaborador (empregado)
+  const employeeGroups = useMemo<EmployeeGroup[]>(() => {
+    const map = new Map<string, CompletedTestRecord[]>();
+
+    members.forEach((rec) => {
+      const key =
+        (rec.participantId && `id:${rec.participantId}`) ||
+        (rec.participantEmail && `email:${rec.participantEmail.toLowerCase().trim()}`) ||
+        `name:${rec.participantName.toLowerCase().trim()}`;
+
+      const list = map.get(key) || [];
+      list.push(rec);
+      map.set(key, list);
+    });
+
+    const groups: EmployeeGroup[] = [];
+    map.forEach((records, key) => {
+      const sorted = [...records].sort(
+        (a, b) => new Date(b.completedAt).getTime() - new Date(a.completedAt).getTime()
+      );
+      const discRecord = sorted.find((r) => !r.testType || r.testType === 'disc');
+      const primaryRecord = discRecord || sorted[0];
+
+      groups.push({
+        key,
+        participantName: primaryRecord.participantName,
+        participantEmail: primaryRecord.participantEmail,
+        department: primaryRecord.department,
+        avatarUrl: sorted.find((r) => r.avatarUrl)?.avatarUrl,
+        latestCompletedAt: sorted[0].completedAt,
+        discRecord,
+        primaryRecord,
+        records: sorted,
+      });
+    });
+
+    return groups.sort(
+      (a, b) => new Date(b.latestCompletedAt).getTime() - new Date(a.latestCompletedAt).getTime()
+    );
+  }, [members]);
+
+  // Counts of each DISC style (by unique employee)
   const counts: Record<DiscStyle, number> = { D: 0, I: 0, S: 0, C: 0 };
-  members.forEach((m) => {
-    if (m.primaryStyle) counts[m.primaryStyle] = (counts[m.primaryStyle] || 0) + 1;
+  employeeGroups.forEach((g) => {
+    const st = g.discRecord?.primaryStyle || g.primaryRecord.primaryStyle;
+    if (st) counts[st] = (counts[st] || 0) + 1;
   });
 
-  // Filtered members list
-  const filteredMembers = members.filter((member: CompletedTestRecord) => {
+  // Filtered employees
+  const filteredEmployees = employeeGroups.filter((emp) => {
+    const disc = emp.discRecord || emp.primaryRecord;
     const matchesSearch =
-      member.participantName.toLowerCase().includes(memberSearch.toLowerCase()) ||
-      (member.department && member.department.toLowerCase().includes(memberSearch.toLowerCase())) ||
-      (member.blendKey && member.blendKey.toLowerCase().includes(memberSearch.toLowerCase()));
-    const matchesStyle = memberStyleFilter === 'all' || member.primaryStyle === memberStyleFilter;
+      emp.participantName.toLowerCase().includes(memberSearch.toLowerCase()) ||
+      (emp.department && emp.department.toLowerCase().includes(memberSearch.toLowerCase())) ||
+      (emp.participantEmail && emp.participantEmail.toLowerCase().includes(memberSearch.toLowerCase())) ||
+      (disc.blendKey && disc.blendKey.toLowerCase().includes(memberSearch.toLowerCase())) ||
+      emp.records.some((r) =>
+        (r.testTitle || r.testType).toLowerCase().includes(memberSearch.toLowerCase())
+      );
+
+    const matchesStyle =
+      memberStyleFilter === 'all' || disc.primaryStyle === memberStyleFilter;
     return matchesSearch && matchesStyle;
   });
 
+  const selectedEmployee = selectedEmployeeKey
+    ? employeeGroups.find((e) => e.key === selectedEmployeeKey) || null
+    : null;
+
   return (
-    <div style={{ fontFamily: SANS }} className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200/80 dark:border-slate-800">
+    <div
+      style={{ fontFamily: SANS }}
+      className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200/80 dark:border-slate-800"
+    >
       {/* Header estático com título, estatística e alternador de visão */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-slate-200 dark:border-slate-800">
         <div>
           <div className="text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 flex items-center gap-1.5 mb-1">
             <Users className="w-3.5 h-3.5" />
-            <span>Quadro de Líderes & Equipe</span>
+            <span>Colaboradores & Relatórios Individuais</span>
           </div>
           <h3 style={{ fontFamily: FONT }} className="text-xl sm:text-2xl font-bold">
-            Visão Detalhada dos Membros Cadastrados
+            Relatórios Agrupados por Empregado
           </h3>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-            Consulte a equipe, compare perfis comportamentais e acesse relatórios individuais completos.
+            Clique em qualquer colaborador para abrir a lista completa de todos os testes executados por ele e acessar cada relatório individual ou integrado.
           </p>
         </div>
 
@@ -108,8 +181,8 @@ export const CollaboratorsListCard: React.FC<CollaboratorsListCardProps> = ({
             </button>
           </div>
 
-          <span className="text-xs text-slate-700 dark:text-slate-300 font-semibold bg-slate-100 dark:bg-slate-800 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 whitespace-nowrap">
-            {filteredMembers.length} {filteredMembers.length === 1 ? 'colaborador' : 'colaboradores'}
+          <span className="text-xs text-slate-700 dark:text-slate-300 font-semibold font-mono tabular-nums bg-slate-100 dark:bg-slate-800 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 whitespace-nowrap">
+            {filteredEmployees.length} {filteredEmployees.length === 1 ? 'empregado' : 'empregados'}
           </span>
         </div>
       </div>
@@ -122,7 +195,7 @@ export const CollaboratorsListCard: React.FC<CollaboratorsListCardProps> = ({
             type="text"
             value={memberSearch}
             onChange={(e) => setMemberSearch(e.target.value)}
-            placeholder="Buscar colaborador por nome, cargo ou perfil..."
+            placeholder="Buscar empregado por nome, cargo, e-mail ou teste..."
             className="w-full pl-9 pr-8 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-indigo-500 transition-all shadow-2xs"
           />
           {memberSearch && (
@@ -146,7 +219,7 @@ export const CollaboratorsListCard: React.FC<CollaboratorsListCardProps> = ({
                 : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 border border-slate-200 dark:border-slate-700'
             }`}
           >
-            Todos ({members.length})
+            Todos ({employeeGroups.length})
           </button>
           {(['D', 'I', 'S', 'C'] as DiscStyle[]).map((st) => (
             <button
@@ -172,12 +245,12 @@ export const CollaboratorsListCard: React.FC<CollaboratorsListCardProps> = ({
 
       {/* CONTAINER ESTÁTICO COM ROLAGEM INDEPENDENTE */}
       <div className="max-h-[560px] overflow-y-auto pr-1.5 custom-scrollbar">
-        {filteredMembers.length === 0 ? (
+        {filteredEmployees.length === 0 ? (
           <div className="text-center py-14 px-4 bg-slate-50 dark:bg-slate-900/40 rounded-2xl border border-slate-200 dark:border-slate-800/80">
             <Users className="w-10 h-10 text-slate-400 dark:text-slate-600 mx-auto mb-2" />
             <div className="text-sm font-bold text-slate-700 dark:text-slate-300">Nenhum colaborador encontrado</div>
             <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
-              Não há membros correspondentes aos termos buscados ou filtros selecionados.
+              Não há empregados correspondentes aos termos buscados ou filtros selecionados.
             </p>
             {(memberSearch || memberStyleFilter !== 'all') && (
               <button
@@ -192,26 +265,32 @@ export const CollaboratorsListCard: React.FC<CollaboratorsListCardProps> = ({
             )}
           </div>
         ) : memberViewMode === 'cards' ? (
-          /* ── VISÃO EM CARDS (GRID COM ROLAGEM INDEPENDENTE) ── */
+          /* ── VISÃO EM CARDS AGRUPADA POR EMPREGADO ── */
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 pb-2">
-            {filteredMembers.map((member) => {
+            {filteredEmployees.map((emp) => {
+              const member = emp.discRecord || emp.primaryRecord;
               const blend = member.blendKey || member.primaryStyle;
               const synthesis =
                 PROFILE_SYNTHESIS[blend] ||
                 `${T[member.primaryStyle].label} — ${T[member.primaryStyle].tag}`;
 
+              const executedNames = emp.records
+                .map((r) => getTestDefinition(r.testType || 'disc')?.shortName || r.testType.toUpperCase())
+                .join(' · ');
+
               return (
                 <div
-                  key={member.id}
-                  className="bg-white dark:bg-[#0F172A] rounded-2xl p-5 border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 transition-all shadow-sm flex flex-col justify-between group"
+                  key={emp.key}
+                  onClick={() => setSelectedEmployeeKey(emp.key)}
+                  className="bg-white dark:bg-[#0F172A] rounded-2xl p-5 border border-slate-200 dark:border-slate-800 hover:border-indigo-400 dark:hover:border-indigo-600 transition-all shadow-sm flex flex-col justify-between group cursor-pointer"
                 >
                   <div>
                     <div className="flex items-start justify-between gap-3 mb-2.5">
-                      <div className="flex items-center gap-3">
-                        {member.avatarUrl ? (
+                      <div className="flex items-center gap-3 min-w-0">
+                        {emp.avatarUrl ? (
                           <img
-                            src={member.avatarUrl}
-                            alt={member.participantName}
+                            src={emp.avatarUrl}
+                            alt={emp.participantName}
                             className="w-10 h-10 rounded-xl object-cover border border-slate-200 dark:border-slate-700 shrink-0 shadow-2xs"
                           />
                         ) : (
@@ -223,74 +302,55 @@ export const CollaboratorsListCard: React.FC<CollaboratorsListCardProps> = ({
                             }}
                             className="w-10 h-10 rounded-xl flex items-center justify-center font-black text-sm border shrink-0 shadow-2xs"
                           >
-                            {member.participantName.charAt(0).toUpperCase()}
+                            {emp.participantName.charAt(0).toUpperCase()}
                           </div>
                         )}
-                        <div>
-                          <h4 className="font-bold text-slate-900 dark:text-white text-base leading-tight group-hover:text-indigo-600 dark:group-hover:text-indigo-200 transition-colors">
-                            {member.participantName}
+                        <div className="min-w-0">
+                          <h4 className="font-bold text-slate-900 dark:text-white text-base leading-tight group-hover:text-indigo-600 dark:group-hover:text-indigo-300 transition-colors truncate">
+                            {emp.participantName}
                           </h4>
-                          <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                            {member.department || 'Colaborador'}
+                          <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate">
+                            {emp.department || 'Colaborador'}
                           </div>
                         </div>
                       </div>
 
-                      <span
-                        style={{
-                          background: `${T[member.primaryStyle].hex}22`,
-                          color: T[member.primaryStyle].hex,
-                          borderColor: `${T[member.primaryStyle].hex}60`,
-                        }}
-                        className="px-2 py-0.5 rounded-lg text-xs font-black border uppercase tracking-wider shrink-0"
-                      >
-                        {blend}
+                      <span className="text-[11px] font-mono tabular-nums font-bold text-indigo-600 dark:text-indigo-400 shrink-0">
+                        {emp.records.length} {emp.records.length === 1 ? 'teste' : 'testes'}
                       </span>
                     </div>
 
-                    {/* Mini barras/índices DISC */}
-                    {member.scores && (
-                      <div className="grid grid-cols-4 gap-1.5 mt-3 py-1.5 px-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800/80 text-[10px] font-mono font-bold text-center">
-                        <div style={{ color: T.D.hex }}>D: {member.scores.D}%</div>
-                        <div style={{ color: T.I.hex }}>I: {member.scores.I}%</div>
-                        <div style={{ color: T.S.hex }}>S: {member.scores.S}%</div>
-                        <div style={{ color: T.C.hex }}>C: {member.scores.C}%</div>
-                      </div>
-                    )}
+                    <div className="text-[11px] font-semibold text-slate-600 dark:text-slate-300 py-1.5 px-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800/80 truncate">
+                      {executedNames}
+                    </div>
 
-                    <p className="text-xs text-slate-600 dark:text-slate-300 mt-3 leading-relaxed font-normal line-clamp-3">
+                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-3 leading-relaxed font-normal line-clamp-2">
                       {synthesis}
                     </p>
                   </div>
 
-                  <div className="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800/90 flex items-center justify-between gap-2 flex-wrap">
-                    <div className="flex items-center gap-3">
-                      <button
-                        onClick={() => onViewReport(member)}
-                        className="inline-flex items-center gap-1.5 text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 cursor-pointer"
-                      >
-                        <ExternalLink className="w-3.5 h-3.5" />
-                        <span>Relatório Individual</span>
-                      </button>
-                      {onViewIntegratedReport && (
-                        <button
-                          onClick={() => onViewIntegratedReport(member)}
-                          className="inline-flex items-center gap-1 text-xs font-bold text-[#F26522] hover:opacity-85 cursor-pointer"
-                          title="Gerar Relatório Integrado do Assessment COMET"
-                        >
-                          <Sparkles className="w-3.5 h-3.5" />
-                          <span>Relatório Integrado</span>
-                        </button>
-                      )}
-                    </div>
+                  <div
+                    onClick={(e) => e.stopPropagation()}
+                    className="mt-4 pt-3.5 border-t border-slate-100 dark:border-slate-800/90 flex items-center justify-between gap-2 flex-wrap"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setSelectedEmployeeKey(emp.key)}
+                      className="inline-flex items-center gap-1.5 text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 cursor-pointer"
+                    >
+                      <FileText className="w-3.5 h-3.5" />
+                      <span>Abrir Testes ({emp.records.length})</span>
+                    </button>
 
-                    {onDeleteMember && (
+                    {onViewIntegratedReport && (
                       <button
-                        onClick={() => onDeleteMember(member.id)}
-                        className="text-slate-400 hover:text-rose-500 transition-colors p-1 cursor-pointer rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"
-                        title="Excluir membro da equipe"
+                        type="button"
+                        onClick={() => onViewIntegratedReport(member)}
+                        className="inline-flex items-center gap-1 text-xs font-bold text-[#F26522] hover:opacity-85 cursor-pointer"
+                        title="Gerar Relatório Integrado do Assessment COMET"
                       >
-                        <Trash2 className="w-4 h-4" />
+                        <Sparkles className="w-3.5 h-3.5" />
+                        <span>Integrado</span>
                       </button>
                     )}
                   </div>
@@ -299,37 +359,38 @@ export const CollaboratorsListCard: React.FC<CollaboratorsListCardProps> = ({
             })}
           </div>
         ) : (
-          /* ── VISÃO EM LISTA (TABELA COMPACTA COM ROLAGEM INDEPENDENTE - IMAGEM 1) ── */
+          /* ── VISÃO EM LISTA AGRUPADA POR EMPREGADO ── */
           <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0F172A]/90 shadow-sm overflow-x-auto">
             <table className="w-full text-left text-xs min-w-[760px] lg:min-w-0">
               <thead className="bg-slate-50 dark:bg-[#070D19] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider text-[10px] border-b border-slate-200 dark:border-slate-800 sticky top-0 z-10">
                 <tr>
-                  <th className="py-3 px-4 w-[22%]">Colaborador</th>
+                  <th className="py-3 px-4 w-[24%]">Empregado / Colaborador</th>
                   <th className="py-3 px-4 w-[18%]">Cargo / Setor</th>
-                  <th className="py-3 px-4 w-[15%]">Perfil DISC</th>
-                  <th className="py-3 px-4 w-[17%]">Pontuações DISC</th>
-                  <th className="py-3 px-4 w-[20%]">Síntese Comportamental</th>
-                  <th className="py-3 px-4 w-[8%] text-right">Ação</th>
+                  <th className="py-3 px-4 w-[14%]">Perfil DISC</th>
+                  <th className="py-3 px-4 w-[24%]">Testes Executados</th>
+                  <th className="py-3 px-4 w-[20%] text-right">Relatórios</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
-                {filteredMembers.map((member) => {
+                {filteredEmployees.map((emp) => {
+                  const member = emp.discRecord || emp.primaryRecord;
                   const blend = member.blendKey || member.primaryStyle;
-                  const synthesis =
-                    PROFILE_SYNTHESIS[blend] ||
-                    `${T[member.primaryStyle].label} — ${T[member.primaryStyle].tag}`;
+                  const executedList = emp.records
+                    .map((r) => getTestDefinition(r.testType || 'disc')?.shortName || r.testType.toUpperCase())
+                    .join(' · ');
 
                   return (
                     <tr
-                      key={member.id}
-                      className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors group"
+                      key={emp.key}
+                      onClick={() => setSelectedEmployeeKey(emp.key)}
+                      className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors group cursor-pointer"
                     >
                       <td className="py-3.5 px-4">
                         <div className="flex items-center gap-3">
-                          {member.avatarUrl ? (
+                          {emp.avatarUrl ? (
                             <img
-                              src={member.avatarUrl}
-                              alt={member.participantName}
+                              src={emp.avatarUrl}
+                              alt={emp.participantName}
                               className="w-8 h-8 rounded-lg object-cover border border-slate-200 dark:border-slate-700 shrink-0"
                             />
                           ) : (
@@ -341,83 +402,74 @@ export const CollaboratorsListCard: React.FC<CollaboratorsListCardProps> = ({
                               }}
                               className="w-8 h-8 rounded-lg flex items-center justify-center font-bold text-xs border shrink-0"
                             >
-                              {member.participantName.charAt(0).toUpperCase()}
+                              {emp.participantName.charAt(0).toUpperCase()}
                             </div>
                           )}
                           <div className="min-w-0">
                             <div className="font-bold text-slate-900 dark:text-white text-xs group-hover:text-indigo-600 dark:group-hover:text-indigo-200 transition-colors truncate">
-                              {member.participantName}
+                              {emp.participantName}
                             </div>
-                            <div className="text-[10px] text-slate-400 dark:text-slate-500">
-                              {member.completedAt ? new Date(member.completedAt).toLocaleDateString('pt-BR') : 'Cadastrado'}
+                            <div className="text-[10px] text-slate-400 dark:text-slate-500 truncate">
+                              {emp.participantEmail || 'Sem e-mail'}
                             </div>
                           </div>
                         </div>
                       </td>
                       <td className="py-3.5 px-4 text-slate-600 dark:text-slate-300 font-medium text-xs leading-snug">
                         <div className="line-clamp-2 leading-tight">
-                          {member.department || 'Colaborador'}
+                          {emp.department || 'Colaborador'}
                         </div>
                       </td>
                       <td className="py-3.5 px-4">
-                        <span
-                          style={{
-                            background: `${T[member.primaryStyle].hex}22`,
-                            color: T[member.primaryStyle].hex,
-                            borderColor: `${T[member.primaryStyle].hex}60`,
-                          }}
-                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold border uppercase tracking-wider"
-                        >
-                          <span>{blend}</span>
-                          <span>-</span>
-                          <span className="text-[10px] opacity-90">{T[member.primaryStyle].label.toUpperCase()}</span>
-                        </span>
-                      </td>
-                      <td className="py-3.5 px-4">
-                        {member.scores ? (
-                          <div className="flex items-center gap-1.5 font-mono font-bold text-[11px] whitespace-nowrap">
-                            <span style={{ color: T.D.hex }}>D:{member.scores.D}%</span>
-                            <span style={{ color: T.I.hex }}>I:{member.scores.I}%</span>
-                            <span style={{ color: T.S.hex }}>S:{member.scores.S}%</span>
-                            <span style={{ color: T.C.hex }}>C:{member.scores.C}%</span>
-                          </div>
+                        {emp.discRecord ? (
+                          <span
+                            style={{
+                              background: `${T[member.primaryStyle].hex}22`,
+                              color: T[member.primaryStyle].hex,
+                              borderColor: `${T[member.primaryStyle].hex}60`,
+                            }}
+                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-bold border uppercase tracking-wider"
+                          >
+                            <span>{blend}</span>
+                            <span>·</span>
+                            <span>{T[member.primaryStyle].label}</span>
+                          </span>
                         ) : (
-                          <span className="text-slate-400 dark:text-slate-500">—</span>
+                          <span className="text-slate-400 text-[11px]">Sem DISC</span>
                         )}
                       </td>
                       <td className="py-3.5 px-4">
-                        <div className="text-xs text-slate-600 dark:text-slate-300 line-clamp-2 leading-snug font-normal" title={synthesis}>
-                          {synthesis}
+                        <div className="font-bold text-slate-900 dark:text-white text-xs font-mono tabular-nums">
+                          {emp.records.length} {emp.records.length === 1 ? 'teste realizado' : 'testes realizados'}
+                        </div>
+                        <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate max-w-[240px]">
+                          {executedList}
                         </div>
                       </td>
-                      <td className="py-3.5 px-4 text-right">
+                      <td
+                        className="py-3.5 px-4 text-right"
+                        onClick={(e) => e.stopPropagation()}
+                      >
                         <div className="flex items-center justify-end gap-1.5">
                           {onViewIntegratedReport && (
                             <button
+                              type="button"
                               onClick={() => onViewIntegratedReport(member)}
-                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-orange-50 dark:bg-orange-950/60 text-[#F26522] border border-orange-200 dark:border-orange-800 hover:bg-orange-100 dark:hover:bg-orange-900/60 font-bold text-xs transition-colors cursor-pointer shadow-xs shrink-0"
-                              title="Gerar Relatório Integrado Completo do COMET"
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-orange-50 dark:bg-orange-950/60 text-[#F26522] border border-orange-200 dark:border-orange-800 hover:bg-orange-100 dark:hover:bg-orange-900/60 font-bold text-xs transition-colors cursor-pointer shrink-0"
+                              title="Gerar Relatório Integrado COMET"
                             >
                               <Sparkles className="w-3 h-3" />
                               <span>Integrado</span>
                             </button>
                           )}
                           <button
-                            onClick={() => onViewReport(member)}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs transition-colors cursor-pointer shadow-xs shrink-0"
+                            type="button"
+                            onClick={() => setSelectedEmployeeKey(emp.key)}
+                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs transition-colors cursor-pointer shrink-0"
                           >
-                            <span>Individual</span>
-                            <ExternalLink className="w-3 h-3" />
+                            <span>Ver Testes ({emp.records.length})</span>
+                            <ChevronRight className="w-3.5 h-3.5" />
                           </button>
-                          {onDeleteMember && (
-                            <button
-                              onClick={() => onDeleteMember(member.id)}
-                              className="text-slate-400 hover:text-rose-500 p-1.5 transition-colors cursor-pointer rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 shrink-0"
-                              title="Excluir membro"
-                            >
-                              <Trash2 className="w-3.5 h-3.5" />
-                            </button>
-                          )}
                         </div>
                       </td>
                     </tr>
@@ -428,6 +480,142 @@ export const CollaboratorsListCard: React.FC<CollaboratorsListCardProps> = ({
           </div>
         )}
       </div>
+
+      {/* ── MODAL DOSSIÊ DO EMPREGADO: TODOS OS TESTES EXECUTADOS POR ELE ── */}
+      {selectedEmployee && (
+        <div className="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 w-full max-w-2xl max-h-[88vh] flex flex-col overflow-hidden shadow-2xl">
+            <div className="px-6 py-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-4 bg-slate-50 dark:bg-slate-950/60">
+              <div>
+                <div className="text-[10px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+                  Relatórios por Colaborador
+                </div>
+                <h3 style={{ fontFamily: FONT }} className="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white">
+                  {selectedEmployee.participantName}
+                </h3>
+                <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                  {selectedEmployee.department || 'Colaborador'}
+                  {selectedEmployee.participantEmail ? ` · ${selectedEmployee.participantEmail}` : ''}
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setSelectedEmployeeKey(null)}
+                className="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-slate-800 cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="p-6 overflow-y-auto space-y-3 flex-1">
+              <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-1">
+                <span>
+                  <strong className="text-slate-900 dark:text-white font-mono tabular-nums">
+                    {selectedEmployee.records.length}
+                  </strong>{' '}
+                  {selectedEmployee.records.length === 1
+                    ? 'avaliação executada por este colaborador'
+                    : 'avaliações executadas por este colaborador'}
+                </span>
+                {onViewIntegratedReport && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const refRec = selectedEmployee.discRecord || selectedEmployee.primaryRecord;
+                      setSelectedEmployeeKey(null);
+                      onViewIntegratedReport(refRec);
+                    }}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#F26522] hover:bg-[#d95517] text-white font-bold text-xs cursor-pointer"
+                  >
+                    <Sparkles className="w-3.5 h-3.5" />
+                    <span>Relatório Integrado COMET</span>
+                  </button>
+                )}
+              </div>
+
+              {selectedEmployee.records.map((rec) => {
+                const def = getTestDefinition(rec.testType || 'disc');
+                return (
+                  <div
+                    key={rec.id}
+                    className="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                  >
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                          {def?.dimensionName || 'Avaliação'}
+                        </span>
+                        {rec.blendKey && (
+                          <span className="text-[11px] font-bold text-indigo-600 dark:text-indigo-400">
+                            · {rec.blendKey}
+                          </span>
+                        )}
+                      </div>
+                      <div className="font-extrabold text-sm text-slate-900 dark:text-white">
+                        {rec.testTitle || def?.name || rec.testType}
+                      </div>
+                      <div className="flex items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400 font-mono tabular-nums">
+                        <Calendar className="w-3 h-3" />
+                        <span>
+                          {new Date(rec.completedAt).toLocaleDateString('pt-BR')} às{' '}
+                          {new Date(rec.completedAt).toLocaleTimeString('pt-BR', {
+                            hour: '2-digit',
+                            minute: '2-digit',
+                          })}
+                        </span>
+                        {rec.testType === 'disc' && rec.scores && (
+                          <>
+                            <span>·</span>
+                            <span>
+                              D:{rec.scores.D}% I:{rec.scores.I}% S:{rec.scores.S}% C:{rec.scores.C}%
+                            </span>
+                          </>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSelectedEmployeeKey(null);
+                          onViewReport(rec);
+                        }}
+                        className="px-4 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-950 font-bold text-xs flex items-center gap-1.5 cursor-pointer hover:opacity-90"
+                      >
+                        <span>Abrir Relatório</span>
+                        <ExternalLink className="w-3.5 h-3.5" />
+                      </button>
+
+                      {onDeleteMember && (
+                        <button
+                          type="button"
+                          onClick={() => onDeleteMember(rec.id)}
+                          className="p-2 rounded-xl text-slate-400 hover:text-rose-500 hover:bg-slate-200/60 dark:hover:bg-slate-800 cursor-pointer"
+                          title="Excluir este registro de teste"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="px-6 py-3.5 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 flex justify-end">
+              <button
+                type="button"
+                onClick={() => setSelectedEmployeeKey(null)}
+                className="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+              >
+                Fechar
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

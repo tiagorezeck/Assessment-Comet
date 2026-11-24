@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { AuthUser, CompletedTestRecord } from '../../../types/auth';
 import { ChallengeEmblem } from './ChallengeEmblem';
 import { LevelDetailModal, ChallengeLevelItem } from './LevelDetailModal';
+import { isTestUnlockedForUser, LICENSING_EVENT } from '../../auth/licensingStore';
 import { FONT } from '../../../data/discData';
 import {
   Trophy,
@@ -17,6 +18,8 @@ import {
   ExternalLink,
   Flame,
   Award,
+  Lock,
+  ShoppingBag,
 } from 'lucide-react';
 
 interface ChallengeMapProps {
@@ -30,6 +33,7 @@ interface ChallengeMapProps {
   onStartTest: (testId: string) => void;
   onViewReport: (record: CompletedTestRecord) => void;
   onOpenIntegratedReport?: () => void;
+  onRequestUnlockTest?: (testId: string) => void;
 }
 
 export const ChallengeMap: React.FC<ChallengeMapProps> = ({
@@ -43,8 +47,16 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
   onStartTest,
   onViewReport,
   onOpenIntegratedReport,
+  onRequestUnlockTest,
 }) => {
   const [selectedCompletedLevel, setSelectedCompletedLevel] = useState<ChallengeLevelItem | null>(null);
+  const [, setLicenseTick] = useState(0);
+
+  useEffect(() => {
+    const handler = () => setLicenseTick((t) => t + 1);
+    window.addEventListener(LICENSING_EVENT, handler);
+    return () => window.removeEventListener(LICENSING_EVENT, handler);
+  }, []);
 
   // Mapeamento dinâmico e rico de todos os testes por dimensão
   const getLevelsForDimension = (dim: string): ChallengeLevelItem[] => {
@@ -489,20 +501,20 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
           {
             id: 'temperamento',
             levelNumber: 1,
-            testName: 'Matriz dos 4 Temperamentos Clássicos',
+            testName: 'Matriz dos 4 Temperamentos Clássicos + Cromático Typix',
             shortName: 'Temperamento',
             dimensionId: 'temperamento',
             dimensionName: 'Temperamento',
             accentColor: '#10B981',
-            estimatedMinutes: 8,
-            description: 'Identifica a predisposição inata e a base neuropsíquica dos 4 temperamentos universais.',
+            estimatedMinutes: 16,
+            description: 'Mapeia os 4 temperamentos clássicos (40 questões) integrado ao Relatório Cromático Typix Discovery (50 questões).',
             objective: 'Compreender seu ritmo psicofísico natural, velocidade de reação e sustentação da energia vital.',
             investigates: 'A correlação entre Colérico (Fogo), Sanguíneo (Ar), Fleumático (Água) e Melancólico (Terra).',
             reveals: 'Qual temperamento exerce liderança no seu sistema e a régua de interação de forças entre a dupla dominante.',
             structure: [
-              { title: '40 Questões Oficiais', desc: 'Questionário clássico com emissão de radar e réguas de intensidade.' },
-              { title: 'Régua Automática de Interação', desc: 'Cálculo de complementaridade, riscos e potencializações.' },
-              { title: 'Radar de Qualidades e Debilidades', desc: 'Análise balanceada das inclinações inatas do comportamento.' },
+              { title: '40 Questões + 50 Typix Discovery', desc: 'Etapa 1 dos 4 Temperamentos integrada à Etapa 2 do Relatório Cromático Typix Discovery.' },
+              { title: 'Régua Automática & Cromático', desc: 'Cálculo de complementaridade, riscos e roda cromática comportamental das 4 cores.' },
+              { title: 'Radar de Qualidades e Debilidades', desc: 'Análise balanceada das inclinações inatas e expressão cromática.' },
             ],
             record: testsByType['temperamento'],
             isCompleted: !!testsByType['temperamento'],
@@ -592,6 +604,39 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
             isInProgress: false,
             resultBadge: testsByType['reacao']
               ? testsByType['reacao'].blendKey || 'Reação Mapeada'
+              : undefined,
+          },
+        ];
+
+      case 'bonus':
+        return [
+          {
+            id: 'eneagrama',
+            levelNumber: 1,
+            testName: 'Eneagrama das Personalidades (Bônus)',
+            shortName: 'Eneagrama',
+            dimensionId: 'bonus',
+            dimensionName: 'Autoconhecimento',
+            accentColor: '#D97706',
+            estimatedMinutes: 12,
+            description:
+              'Mapeia os 9 Tipos do Eneagrama, Asa dominante (XwY), Centros de Inteligência e setas de Integração e Estresse em 50 questões.',
+            objective:
+              'Identificar sua estrutura motivacional central, medos inconscientes e caminhos de crescimento integrativo.',
+            investigates:
+              'Os 9 eneatipos, asas adjacentes, Centros Instintivo/Emocional/Mental e dinâmicas de estresse e evolução.',
+            reveals:
+              'Diagrama do Eneagrama interativo, ranking percentual dos 9 tipos, asa dominante e guia prático de evolução.',
+            structure: [
+              { title: '50 Questões em Escala Likert (0–6)', desc: 'Avaliação calibrada por intensidade para equilibrar itens entre os 9 tipos.' },
+              { title: 'Diagrama & Asa Dominante', desc: 'Mandala dos 9 pontos com setas de crescimento (integração) e tensão (estresse).' },
+              { title: 'Centros de Inteligência', desc: 'Análise comparativa dos centros Visceral, Coração e Mental com recomendações.' },
+            ],
+            record: testsByType['eneagrama'] || testsByType['enneagram'],
+            isCompleted: !!(testsByType['eneagrama'] || testsByType['enneagram']),
+            isInProgress: false,
+            resultBadge: (testsByType['eneagrama'] || testsByType['enneagram'])
+              ? (testsByType['eneagrama'] || testsByType['enneagram']).blendKey || 'Eneagrama'
               : undefined,
           },
         ];
@@ -720,6 +765,7 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
           {levels.map((level, idx) => {
             const isCompleted = level.isCompleted;
             const isInProgress = level.isInProgress;
+            const isUnlocked = isCompleted || isTestUnlockedForUser(currentUser, level.id);
 
             return (
               <div
@@ -805,11 +851,33 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
                           <ChevronRight className="w-3 h-3" />
                         </button>
                       </>
+                    ) : !isUnlocked ? (
+                      <>
+                        <span className="inline-flex items-center gap-1 text-[10px] font-bold text-slate-600 dark:text-slate-400 bg-slate-100 dark:bg-slate-800/80 px-2 py-0.5 rounded-md border border-slate-200 dark:border-slate-700 shrink-0">
+                          <Lock className="w-2.5 h-2.5 text-slate-500" />
+                          <span>Requer Compra</span>
+                        </span>
+
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            if (onRequestUnlockTest) {
+                              onRequestUnlockTest(level.id);
+                            } else {
+                              handleLevelClick(level);
+                            }
+                          }}
+                          className="px-2.5 py-1.5 rounded-xl font-black bg-[#F26522] hover:bg-[#d95517] text-white text-[11px] flex items-center gap-1 shadow-xs cursor-pointer transition-all shrink-0"
+                        >
+                          <ShoppingBag className="w-3 h-3" />
+                          <span>Liberar</span>
+                        </button>
+                      </>
                     ) : (
                       <>
                         <span className="inline-flex items-center gap-1 text-[10px] font-bold text-slate-600 dark:text-slate-400 bg-slate-100 dark:bg-slate-800/80 px-2 py-0.5 rounded-md border border-slate-200 dark:border-transparent shrink-0">
                           <Sparkles className="w-2.5 h-2.5 text-amber-500" />
-                          <span>Disponível</span>
+                          <span>Liberado</span>
                         </span>
 
                         <button
@@ -859,11 +927,18 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
       {selectedCompletedLevel && (
         <LevelDetailModal
           level={selectedCompletedLevel}
+          isLocked={!isTestUnlockedForUser(currentUser, selectedCompletedLevel.id)}
           onClose={() => setSelectedCompletedLevel(null)}
           onViewReport={onViewReport}
           onRetakeTest={(lvl) => {
             setSelectedCompletedLevel(null);
             onStartTest(lvl.id);
+          }}
+          onUnlockTest={(testId) => {
+            setSelectedCompletedLevel(null);
+            if (onRequestUnlockTest) {
+              onRequestUnlockTest(testId);
+            }
           }}
           onOpenIntegratedReport={onOpenIntegratedReport}
         />

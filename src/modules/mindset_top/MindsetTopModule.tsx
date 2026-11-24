@@ -235,6 +235,37 @@ export const MindsetTopModule: React.FC<MindsetTopModuleProps> = ({
     }
   };
 
+  useEffect(() => {
+    if (view !== 'assessment' || !introAccepted || statusModal) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement)?.tagName;
+      if (tag && ['INPUT', 'TEXTAREA', 'SELECT'].includes(tag)) return;
+
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const current = INTEGRATED_QUESTIONS[currentQuestionIndex];
+      if (!current) return;
+
+      const upper = e.key.toUpperCase();
+      const letterIdx = ['A', 'B', 'C', 'D', 'E'].indexOf(upper);
+      if (letterIdx !== -1 && current.options[letterIdx]) {
+        e.preventDefault();
+        handleSelectAnswer(current.id, current.options[letterIdx].growthScore);
+        return;
+      }
+
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        handleNext();
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        handlePrev();
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [view, introAccepted, statusModal, currentQuestionIndex, answers]);
+
   const renderRadarChart = (dimensions: DimensionScore[]) => {
     const width = 380;
     const height = 340;
@@ -468,6 +499,11 @@ export const MindsetTopModule: React.FC<MindsetTopModuleProps> = ({
                 </div>
               )}
 
+              <div className="hidden sm:flex items-center justify-between text-[11px] text-slate-400 dark:text-slate-500 font-mono">
+                <span>Escolha a alternativa que mais combina com você</span>
+                <span>Atalhos: [A–E] · [← / →]</span>
+              </div>
+
               <h2 className="text-lg sm:text-xl lg:text-2xl font-bold text-slate-900 dark:text-white leading-snug">
                 {currentQ.text}
               </h2>
@@ -475,6 +511,7 @@ export const MindsetTopModule: React.FC<MindsetTopModuleProps> = ({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3">
                 {currentQ.options.map((opt, idx) => {
                   const isSelected = answers[currentQ.id] === opt.growthScore;
+                  const letter = ['A', 'B', 'C', 'D', 'E'][idx] || String.fromCharCode(65 + idx);
                   return (
                     <button
                       key={idx}
@@ -486,7 +523,18 @@ export const MindsetTopModule: React.FC<MindsetTopModuleProps> = ({
                           : 'bg-slate-50/70 dark:bg-slate-800/40 border-slate-200 dark:border-slate-800 hover:border-emerald-400 dark:hover:border-emerald-500 text-slate-700 dark:text-slate-200'
                       }`}
                     >
-                      <span className="leading-snug">{opt.label}</span>
+                      <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                        <span
+                          className={`w-7 h-7 sm:w-8 sm:h-8 rounded-lg flex items-center justify-center font-mono text-xs font-bold shrink-0 transition-colors ${
+                            isSelected
+                              ? 'bg-emerald-600 text-white'
+                              : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
+                          }`}
+                        >
+                          {letter}
+                        </span>
+                        <span className="leading-snug">{opt.label}</span>
+                      </div>
                       <div
                         className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 ${
                           isSelected
@@ -505,7 +553,7 @@ export const MindsetTopModule: React.FC<MindsetTopModuleProps> = ({
         )}
 
         {view === 'report' && result && (
-          <div className="max-w-6xl mx-auto w-full space-y-8 p-4 sm:p-6 lg:p-8">
+          <div className="w-full max-w-[210mm] mx-auto space-y-8 p-4 sm:p-6 print:p-0">
             <div className="p-6 sm:p-8 rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xl flex flex-col md:flex-row items-center justify-between gap-8">
               <div className="space-y-3 text-center md:text-left max-w-xl">
                 <span className="text-[10px] font-black uppercase tracking-widest px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">

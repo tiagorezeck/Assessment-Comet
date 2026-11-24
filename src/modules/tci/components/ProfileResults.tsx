@@ -36,7 +36,7 @@ export const ProfileResults: React.FC<ProfileResultsProps> = ({ profile, onRetak
   };
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6 pb-12">
+    <div className="w-full max-w-[210mm] mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6 pb-12 print:px-0 print:py-0 print:pb-0">
       {/* Top Banner */}
       <div className="bg-white dark:bg-slate-900 p-6 sm:p-8 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
         <div>

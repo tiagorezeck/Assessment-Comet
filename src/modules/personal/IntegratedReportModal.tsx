@@ -1,11 +1,12 @@
 import React from 'react';
-import { CompletedTestRecord } from '../../types/auth';
+import { AuthUser, CompletedTestRecord } from '../../types/auth';
 import { IntegratedReportModal as BaseIntegratedReportModal } from '../../components/integrated-report/IntegratedReportModal';
 
 interface IntegratedReportModalProps {
   tests: CompletedTestRecord[];
   userName: string;
   companyName?: string;
+  currentUser?: AuthUser;
   onClose: () => void;
   onOpenDiscReport?: (record: CompletedTestRecord) => void;
 }
@@ -14,10 +15,10 @@ export const IntegratedReportModal: React.FC<IntegratedReportModalProps> = ({
   tests,
   userName,
   companyName,
+  currentUser,
   onClose,
 }) => {
-  // Constrói o usuário mock para o contexto do relatório
-  const user = {
+  const user: AuthUser = currentUser || {
     id: tests[0]?.participantId || 'user_active',
     name: userName,
     email: tests[0]?.participantEmail || '',

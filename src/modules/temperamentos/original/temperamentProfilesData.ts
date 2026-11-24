@@ -31,7 +31,7 @@ export const TEMPERAMENTS_BASE: Record<TemperamentKey, TemperamentInfo> = {
     color: '#F59E0B',
     gradient: 'from-amber-400 to-amber-600',
     barColor: '#f59e0b',
-    imageSrc: '/assets/aistudio/image_166ef2a0.png',
+    imageSrc: '/assets/aistudio/image_c3637983.png',
     fraseDeEfeito: '"A vida é uma festa para ser compartilhada com conexões humanas alegres e autênticas."',
     forcas: [
       'Comunicativo e altamente persuasivo',
@@ -72,7 +72,7 @@ export const TEMPERAMENTS_BASE: Record<TemperamentKey, TemperamentInfo> = {
     color: '#EF4444',
     gradient: 'from-red-500 to-rose-600',
     barColor: '#ef4444',
-    imageSrc: '/assets/aistudio/image_c8f1741a.png',
+    imageSrc: '/assets/aistudio/image_d53c6513.png',
     fraseDeEfeito: '"O sucesso não é um acidente, é o resultado direto de determinação implacável e coragem para liderar."',
     forcas: [
       'Liderança natural, audácia e firmeza sob pressão',
@@ -113,7 +113,7 @@ export const TEMPERAMENTS_BASE: Record<TemperamentKey, TemperamentInfo> = {
     color: '#3B82F6',
     gradient: 'from-blue-500 to-indigo-600',
     barColor: '#3b82f6',
-    imageSrc: '/assets/aistudio/image_f6cfccb3.png',
+    imageSrc: '/assets/aistudio/image_b832f8c5.png',
     fraseDeEfeito: '"A verdadeira grandeza reside na busca da verdade, na profundidade do pensamento e na perfeição dos detalhes."',
     forcas: [
       'Capacidade analítica excepcional e profundidade intelectual',
@@ -154,7 +154,7 @@ export const TEMPERAMENTS_BASE: Record<TemperamentKey, TemperamentInfo> = {
     color: '#10B981',
     gradient: 'from-emerald-500 to-green-600',
     barColor: '#10b981',
-    imageSrc: '/assets/aistudio/image_2e5fe494.png',
+    imageSrc: '/assets/aistudio/image_1a43bd82.png',
     fraseDeEfeito: '"A paz interior e a serenidade são a maior fortaleza diante de qualquer tempestade no mundo."',
     forcas: [
       'Equilíbrio emocional, serenidade e controle incomparável sob pressão',
@@ -204,7 +204,7 @@ export const BLEND_PROFILES: Record<string, BlendProfile> = {
       'Combina o carisma e extroversão do Sanguíneo com a garra de execução e liderança do Colérico. É uma personalidade magnética, altamente motivadora e capaz de tirar grandes ideias do papel com velocidade.',
     superpower: 'Inspirar multidões e liderar projetos de alto impacto com energia contagiante.',
     attentionPoint: 'Cuidado com o risco de impulsividade acelerada e falta de escuta paciente.',
-    imageSrc: '/assets/aistudio/image_b832f8c5.png',
+    imageSrc: '/assets/aistudio/image_64ffcce3.png',
   },
   'sanguineo-melancolico': {
     title: 'Sanguíneo-Melancólico',
@@ -222,7 +222,7 @@ export const BLEND_PROFILES: Record<string, BlendProfile> = {
       'Une o calor humano e a simpatia do Sanguíneo à serenidade e lealdade do Fleumático. Conquista a todos pela gentileza, excelente senso de humor e postura acolhedora.',
     superpower: 'Construir harmonia em grupos divididos e fazer todos se sentirem seguros e felizes.',
     attentionPoint: 'Evitar adiar decisões difíceis para não desagradar as pessoas queridas.',
-    imageSrc: '/assets/aistudio/image_6cad588d.png',
+    imageSrc: '/assets/aistudio/image_3bc075f2.png',
   },
   'colerico-sanguineo': {
     title: 'Colérico-Sanguíneo',
@@ -231,7 +231,7 @@ export const BLEND_PROFILES: Record<string, BlendProfile> = {
       'Força de realização pura aliada a grande persuasão. Não apenas traça metas ambiciosas como consegue contagiar o time inteiro para atingi-las no tempo recorde.',
     superpower: 'Mobilizar recursos em tempo mínimo e superar qualquer barreira com otimismo voraz.',
     attentionPoint: 'Dificuldade em desacelerar e ouvir quando os liderados sinalizam cansaço.',
-    imageSrc: '/assets/aistudio/image_1a43bd82.png',
+    imageSrc: '/assets/aistudio/image_0e9aaf0d.png',
   },
   'colerico-melancolico': {
     title: 'Colérico-Melancólico',
@@ -240,7 +240,7 @@ export const BLEND_PROFILES: Record<string, BlendProfile> = {
       'A fusão da obstinação executiva do Colérico com o rigor analítico do Melancólico. Exigente, preciso e implacável em relação a qualidade e cumprimento de prazos.',
     superpower: 'Desenhar estratégias blindadas e executá-las com precisão cirúrgica.',
     attentionPoint: 'Perfeccionismo punitivo consigo mesmo e com as pessoas ao redor.',
-    imageSrc: '/assets/aistudio/image_3bc075f2.png',
+    imageSrc: '/assets/aistudio/image_9a0f090c.png',
   },
   'colerico-fleumatico': {
     title: 'Colérico-Fleumático',
@@ -267,7 +267,7 @@ export const BLEND_PROFILES: Record<string, BlendProfile> = {
       'Sensibilidade profunda combinada com expressividade comunicativa. Excelente professor, escritor ou consultor que sabe tornar conceitos densos em algo humano.',
     superpower: 'Comunicar verdades profundas e reflexivas de forma acessível e cativante.',
     attentionPoint: 'Vulnerabilidade a críticas e excesso de preocupação com a opinião alheia.',
-    imageSrc: '/assets/aistudio/image_d53c6513.png',
+    imageSrc: '/assets/aistudio/image_2e5fe494.png',
   },
   'melancolico-fleumatico': {
     title: 'Melancólico-Fleumático',
@@ -276,7 +276,7 @@ export const BLEND_PROFILES: Record<string, BlendProfile> = {
       'O perfil mais paciente, cuidadoso e minucioso. Trabalha em silêncio com extrema devoção e ética, gerando trabalhos de confiabilidade absoluta.',
     superpower: 'Análise aprofundada com calma imperturbável e qualidade técnica impecável.',
     attentionPoint: 'Grande relutância em sair da zona de conforto e tomar riscos.',
-    imageSrc: '/assets/aistudio/image_9a0f090c.png',
+    imageSrc: '/assets/aistudio/image_c8f1741a.png',
   },
   'fleumatico-colerico': {
     title: 'Fleumático-Colérico',
@@ -285,7 +285,7 @@ export const BLEND_PROFILES: Record<string, BlendProfile> = {
       'A estabilidade do Fleumático com a determinação oculta do Colérico. Paciente até o ponto de decisão, quando age de maneira firme e incontestável.',
     superpower: 'Gestão sólida e silenciosa que entrega resultados com zero desperdício de energia.',
     attentionPoint: 'Pode adiar confrontos necessários até que a situação vire um impasse.',
-    imageSrc: '/assets/aistudio/image_e432a2b7.png',
+    imageSrc: '/assets/aistudio/image_a3900cea.png',
   },
   'fleumatico-sanguineo': {
     title: 'Fleumático-Sanguíneo',
@@ -294,7 +294,7 @@ export const BLEND_PROFILES: Record<string, BlendProfile> = {
       'Afável, simpático e pacífico. Excelente em criar ambientes acolhedores onde todos se sentem ouvidos e valorizados sem disputas de ego.',
     superpower: 'Dissolver atritos interpessoais e manter a equipe coesa e relaxada.',
     attentionPoint: 'Falta de assertividade para cobrar entregas e impor limites claros.',
-    imageSrc: '/assets/aistudio/image_0e9aaf0d.png',
+    imageSrc: '/assets/aistudio/image_e432a2b7.png',
   },
   'fleumatico-melancolico': {
     title: 'Fleumático-Melancólico',
@@ -303,7 +303,7 @@ export const BLEND_PROFILES: Record<string, BlendProfile> = {
       'Sereno, discreto e meticuloso. Prefere atuar nos bastidores, garantindo que processos complexos ocorram com ordem, disciplina e tranquilidade.',
     superpower: 'Garantir consistência operacional e estabilidade contínua sem alarde.',
     attentionPoint: 'Passividade extrema e timidez excessiva diante de grandes oportunidades.',
-    imageSrc: '/assets/aistudio/image_64ffcce3.png',
+    imageSrc: '/assets/aistudio/image_166ef2a0.png',
   },
   'fleumatico-fleumatico': {
     title: 'Fleumático Puro',
@@ -312,7 +312,7 @@ export const BLEND_PROFILES: Record<string, BlendProfile> = {
       'Personificação máxima da serenidade, paciência e constância. Imperturbável diante de pressões externas, leal e extremamente diplomático em qualquer contexto social ou profissional.',
     superpower: 'Criar ambientes de tranquilidade absoluta e manter a estabilidade em meio ao caos.',
     attentionPoint: 'Risco de inércia, acomodação e relutância em expressar descontentamentos.',
-    imageSrc: '/assets/aistudio/image_c3637983.png',
+    imageSrc: '/assets/aistudio/image_1a43bd82.png',
   },
   'sanguineo-sanguineo': {
     title: 'Sanguíneo Puro',
@@ -330,7 +330,7 @@ export const BLEND_PROFILES: Record<string, BlendProfile> = {
       'Força motriz imparável de realização e liderança. Destemido, rápido nas decisões e guiado por um senso inegociável de vitória e superação de limites.',
     superpower: 'Executar projetos monumentais com coragem e ritmo alucinante de vitória.',
     attentionPoint: 'Severidade excessiva, intolerância com falhas alheias e risco de autoritarismo.',
-    imageSrc: '/assets/aistudio/image_c3637983.png',
+    imageSrc: '/assets/aistudio/image_d53c6513.png',
   },
   'melancolico-melancolico': {
     title: 'Melancólico Puro',
@@ -339,7 +339,7 @@ export const BLEND_PROFILES: Record<string, BlendProfile> = {
       'Rigor analítico, sensibilidade artística e perfeccionismo em grau máximo. Incapaz de aceitar mediocridade, dedicado à verdade e à excelência estética e ética.',
     superpower: 'Criar obras de arte, teorias e sistemas com acabamento impecável e sem defeitos.',
     attentionPoint: 'Isolamento profundo, pessimismo reflexivo e paralisia por análise.',
-    imageSrc: '/assets/aistudio/image_c3637983.png',
+    imageSrc: '/assets/aistudio/image_b832f8c5.png',
   },
 };
 

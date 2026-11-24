@@ -15,6 +15,7 @@ import {
   Award,
   BarChart3,
   CheckCircle2,
+  Palette,
 } from 'lucide-react';
 import {
   TemperamentKey,
@@ -25,6 +26,12 @@ import {
 import { TemperamentRadialChart } from '../../../components/temperamentos/TemperamentRadialChart';
 import { TemperamentBiopsychologicalAxes } from '../../../components/temperamentos/TemperamentBiopsychologicalAxes';
 import { TemperamentInteractionRuler } from '../../../components/temperamentos/TemperamentInteractionRuler';
+import { TypixChromaticReportTab } from '../../../components/temperamentos/TypixChromaticReportTab';
+import { TemperamentElementsSection } from '../../../components/temperamentos/TemperamentElementsSection';
+import {
+  deriveFallbackTypixFromTemperaments,
+  TypixDiscoveryResult,
+} from '../typixDiscoveryData';
 import {
   calculateGlobalPercentages,
   classifyTemperament,
@@ -32,6 +39,19 @@ import {
   RawScores,
   TraitScore,
 } from '../temperamentAlgorithm';
+import { CompleteReportSectionHeader } from '../../../components/complete-report/CompleteReportSectionHeader';
+import { REPORT_LAYOUT_STANDARD } from '../../../config/reportLayoutConfig';
+
+export type TemperamentTabKey =
+  | 'visao_geral'
+  | 'painel'
+  | 'elementos'
+  | 'cromatico'
+  | 'forcas'
+  | 'compatibilidade'
+  | 'carreira'
+  | 'relacionamentos'
+  | 'mentor';
 
 interface TemperamentTabsSectionProps {
   primary: TemperamentKey;
@@ -39,6 +59,11 @@ interface TemperamentTabsSectionProps {
   blend: BlendProfile;
   clienteNome: string;
   scores?: RawScores;
+  typixResult?: TypixDiscoveryResult | null;
+  isCompleteMode?: boolean;
+  stickyTopClass?: string;
+  radarSection?: React.ReactNode;
+  onTabChange?: (tab: TemperamentTabKey) => void;
 }
 
 export const TemperamentTabsSection: React.FC<TemperamentTabsSectionProps> = ({
@@ -47,10 +72,18 @@ export const TemperamentTabsSection: React.FC<TemperamentTabsSectionProps> = ({
   blend,
   clienteNome,
   scores = { colerico: 40, sanguineo: 30, melancolico: 20, fleumatico: 10 },
+  typixResult = null,
+  isCompleteMode = false,
+  stickyTopClass = 'top-0',
+  radarSection,
+  onTabChange,
 }) => {
-  const [activeTab, setActiveTab] = useState<
-    'visao_geral' | 'forcas' | 'compatibilidade' | 'carreira' | 'relacionamentos' | 'gemini' | 'mentor'
-  >('visao_geral');
+  const [activeTab, setActiveTab] = useState<TemperamentTabKey>('visao_geral');
+
+  const effectiveTypixResult = useMemo(
+    () => typixResult || deriveFallbackTypixFromTemperaments(scores),
+    [typixResult, scores]
+  );
 
   // Cálculo algorítmico centralizado (Seções 6, 7, 8)
   const globalPercentages = useMemo(() => calculateGlobalPercentages(scores), [scores]);
@@ -112,43 +145,83 @@ export const TemperamentTabsSection: React.FC<TemperamentTabsSectionProps> = ({
     }, 700);
   };
 
-  return (
-    <div className="space-y-6">
-      {/* ── BARRA DE NAVEGAÇÃO DAS ABAS (COM GUIA DE COMPATIBILIDADES AO LADO DE VISÃO GERAL E FORÇAS) ── */}
-      <div className="border-b border-slate-200 dark:border-slate-800 flex items-center gap-1 sm:gap-2 overflow-x-auto no-scrollbar">
-        {[
-          { id: 'visao_geral', label: 'Visão Geral', icon: <Zap className="w-4 h-4 text-cyan-500" /> },
-          { id: 'forcas', label: 'Forças & Desafios', icon: <Sparkles className="w-4 h-4 text-emerald-500" /> },
-          {
-            id: 'compatibilidade',
-            label: 'Guia de Compatibilidades',
-            icon: <Users className="w-4 h-4 text-amber-500 dark:text-amber-400" />,
-          },
-          { id: 'carreira', label: 'Carreira & Liderança', icon: <Briefcase className="w-4 h-4 text-blue-500" /> },
-          { id: 'relacionamentos', label: 'Relacionamentos', icon: <Heart className="w-4 h-4 text-rose-500" /> },
-          { id: 'mentor', label: 'Análise & Mentor IA', icon: <MessageSquare className="w-4 h-4 text-purple-400" /> },
-        ].map((tab) => {
-          const isActive = activeTab === tab.id;
-          return (
-            <button
-              key={tab.id}
-              onClick={() => setActiveTab(tab.id as any)}
-              className={`px-4 sm:px-5 py-3.5 text-xs sm:text-sm font-bold flex items-center gap-2 whitespace-nowrap transition-all border-b-2 cursor-pointer ${
-                isActive
-                  ? 'border-amber-500 text-amber-600 dark:text-amber-400 bg-amber-500/10'
-                  : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:border-slate-300 dark:hover:border-slate-700'
-              }`}
-            >
-              {tab.icon}
-              <span>{tab.label}</span>
-            </button>
-          );
-        })}
-      </div>
+  const isSectionVisible = (tabId: TemperamentTabKey) =>
+    isCompleteMode ||
+    activeTab === tabId ||
+    (tabId === 'painel' && activeTab === 'visao_geral') ||
+    (tabId === 'visao_geral' && activeTab === 'painel');
 
-      {/* ── CONTEÚDO DA ABA 1: VISÃO GERAL ── */}
-      {activeTab === 'visao_geral' && (
-        <div className="space-y-6 animate-in fade-in duration-200">
+  const handleSelectTab = (tabId: TemperamentTabKey) => {
+    setActiveTab(tabId);
+    onTabChange?.(tabId);
+  };
+
+  return (
+    <div className={isCompleteMode ? 'space-y-6 sm:space-y-8' : ''}>
+      {/* ── BARRA DE NAVEGAÇÃO DAS ABAS (PADRÃO DISC STICKY FULL-WIDTH) ── */}
+      {!isCompleteMode && (
+        <div
+          className="print:hidden border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md sticky top-[56px] z-50 shadow-sm overflow-x-auto"
+        >
+          <div className="flex lg:grid lg:grid-cols-8 gap-0.5 px-2 md:px-4 w-full mx-auto min-w-max lg:min-w-0">
+            {[
+              { id: 'painel' as const, label: 'Painel', icon: <Zap className="w-4 h-4 text-cyan-500" /> },
+              { id: 'elementos' as const, label: 'Elementos', icon: <Sparkles className="w-4 h-4 text-orange-500" /> },
+              { id: 'cromatico' as const, label: 'Cromático', icon: <Palette className="w-4 h-4 text-rose-500" /> },
+              { id: 'forcas' as const, label: 'Forças', icon: <Sparkles className="w-4 h-4 text-emerald-500" /> },
+              {
+                id: 'compatibilidade' as const,
+                label: 'Compatibilidade',
+                icon: <Users className="w-4 h-4 text-amber-500 dark:text-amber-400" />,
+              },
+              { id: 'carreira' as const, label: 'Carreira', icon: <Briefcase className="w-4 h-4 text-blue-500" /> },
+              { id: 'relacionamentos' as const, label: 'Relações', icon: <Heart className="w-4 h-4 text-rose-500" /> },
+              { id: 'mentor' as const, label: 'Mentor IA', icon: <MessageSquare className="w-4 h-4 text-purple-400" /> },
+            ].map((tab) => {
+              const isActive = activeTab === tab.id || (tab.id === 'painel' && activeTab === 'visao_geral');
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => handleSelectTab(tab.id)}
+                  className={`flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 py-3 px-3 sm:px-2 text-[11px] sm:text-xs font-bold border-b-2 transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+                    isActive
+                      ? 'border-amber-500 text-amber-600 dark:text-amber-400 bg-amber-50/60 dark:bg-amber-950/30'
+                      : 'border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800'
+                  }`}
+                  title={tab.label}
+                >
+                  {tab.icon}
+                  <span>{tab.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* ── CONTEÚDO DAS SEÇÕES ── */}
+      <div className={isCompleteMode ? 'space-y-6 sm:space-y-8' : REPORT_LAYOUT_STANDARD.containers.tabbedBodyClass}>
+        {/* ── 01. VISÃO GERAL & RADAR ── */}
+        {isSectionVisible('visao_geral') && (
+          <div
+            className={
+              isCompleteMode
+                ? REPORT_LAYOUT_STANDARD.containers.completeBlockClass
+                : 'space-y-6 sm:space-y-8 animate-in fade-in duration-200'
+            }
+          >
+            {isCompleteMode && (
+              <CompleteReportSectionHeader
+                id="complete-temp-visao-geral"
+                orderNumber={1}
+                title="Visão Geral, Radar & Eixos"
+                subtitle="Mapeamento radar, distribuição relativa, qualidades/debilidades e matriz biopsicológica"
+                icon={<Zap className="w-4 h-4" />}
+                accentColor="#0891b2"
+              />
+            )}
+            {radarSection}
           {/* 1. PAINEL DE CLASSIFICAÇÃO ALGORÍTMICA DO PERFIL (REGRAS A - F) */}
           <div className="p-5 sm:p-7 rounded-3xl border border-slate-200 dark:border-slate-800 bg-gradient-to-br from-white via-slate-50 to-slate-100 dark:from-slate-900 dark:via-slate-900/80 dark:to-slate-950 shadow-md space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-3">
@@ -269,7 +342,14 @@ export const TemperamentTabsSection: React.FC<TemperamentTabsSectionProps> = ({
             secondary={secondary}
           />
 
-          {/* 5. CARD DE ESSÊNCIA DO TEMPERAMENTO PRIMÁRIO */}
+          {/* 5. TEORIA DOS 4 ELEMENTOS (ÁGUA, TERRA, AR E FOGO) */}
+          <TemperamentElementsSection
+            percentages={globalPercentages}
+            primary={primary}
+            secondary={secondary}
+          />
+
+          {/* 6. CARD DE ESSÊNCIA DO TEMPERAMENTO PRIMÁRIO */}
           <div className="p-5 sm:p-7 rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 backdrop-blur-xl shadow-md dark:shadow-xl space-y-4">
             <h4 className="text-base sm:text-lg font-black text-slate-900 dark:text-white flex items-center gap-2 font-serif">
               <Zap className="w-4 h-4 text-amber-500" />
@@ -308,9 +388,78 @@ export const TemperamentTabsSection: React.FC<TemperamentTabsSectionProps> = ({
         </div>
       )}
 
-      {/* ── CONTEÚDO DA ABA 2: FORÇAS & DESAFIOS ── */}
-      {activeTab === 'forcas' && (
-        <div className="space-y-6 animate-in fade-in duration-200">
+      {/* ── ELEMENTOS (TEORIA DOS 4 ELEMENTOS) ── */}
+      {isSectionVisible('elementos') && (
+        <div
+          className={
+            isCompleteMode
+              ? REPORT_LAYOUT_STANDARD.containers.completeBlockClass
+              : 'animate-in fade-in duration-200'
+          }
+        >
+          {isCompleteMode && (
+            <CompleteReportSectionHeader
+              id="complete-temp-elementos"
+              orderNumber={2}
+              title="Dinâmica Elemental"
+              subtitle="Teoria dos 4 Elementos (Água, Terra, Ar e Fogo), losango elemental e polaridade"
+              icon={<Sparkles className="w-4 h-4" />}
+              accentColor="#f97316"
+            />
+          )}
+          <TemperamentElementsSection
+            percentages={globalPercentages}
+            primary={primary}
+            secondary={secondary}
+          />
+        </div>
+      )}
+
+      {/* ── 02. RELATÓRIO CROMÁTICO ── */}
+      {isSectionVisible('cromatico') && (
+        <div
+          className={
+            isCompleteMode
+              ? REPORT_LAYOUT_STANDARD.containers.completeBlockClass
+              : 'animate-in fade-in duration-200'
+          }
+        >
+          {isCompleteMode && (
+            <CompleteReportSectionHeader
+              id="complete-temp-cromatico"
+              orderNumber={2}
+              title="Relatório Cromático"
+              subtitle="Ponte 4 Temperamentos × 8 Arquétipos, Roda Degradê e Matriz Cromática 5×5"
+              icon={<Palette className="w-4 h-4" />}
+              accentColor="#e11d48"
+            />
+          )}
+          <TypixChromaticReportTab
+            result={effectiveTypixResult}
+            personName={clienteNome}
+          />
+        </div>
+      )}
+
+      {/* ── 03. FORÇAS & DESAFIOS ── */}
+      {isSectionVisible('forcas') && (
+        <div
+          className={
+            isCompleteMode
+              ? REPORT_LAYOUT_STANDARD.containers.completeBlockClass
+              : 'space-y-6 animate-in fade-in duration-200'
+          }
+        >
+          {isCompleteMode && (
+            <CompleteReportSectionHeader
+              id="complete-temp-forcas"
+              orderNumber={3}
+              title="Forças & Desafios"
+              subtitle="Traços de maior expressão, forças nativas, áreas de melhoria e práticas"
+              icon={<Sparkles className="w-4 h-4" />}
+              accentColor="#10b981"
+            />
+          )}
           {/* Card de Análise Direta do Radar de Qualidades e Debilidades */}
           <div className="p-6 sm:p-8 rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/80 backdrop-blur-xl shadow-xl space-y-5">
             <div>
@@ -449,9 +598,25 @@ export const TemperamentTabsSection: React.FC<TemperamentTabsSectionProps> = ({
         </div>
       )}
 
-      {/* ── CONTEÚDO DA ABA 3: GUIA DE COMPATIBILIDADES ── */}
-      {activeTab === 'compatibilidade' && (
-        <div className="space-y-6 animate-in fade-in duration-200">
+      {/* ── 04. GUIA DE COMPATIBILIDADES ── */}
+      {isSectionVisible('compatibilidade') && (
+        <div
+          className={
+            isCompleteMode
+              ? REPORT_LAYOUT_STANDARD.containers.completeBlockClass
+              : 'space-y-6 animate-in fade-in duration-200'
+          }
+        >
+          {isCompleteMode && (
+            <CompleteReportSectionHeader
+              id="complete-temp-compatibilidade"
+              orderNumber={4}
+              title="Guia de Compatibilidades"
+              subtitle="Dinâmica entre temperamentos, forças relacionais e pontos de atrito"
+              icon={<Users className="w-4 h-4" />}
+              accentColor="#d97706"
+            />
+          )}
           {/* Módulos de Compatibilidade e Interação dos Temperamentos e Elementos */}
           <TemperamentInteractionRuler
             classification={classification}
@@ -586,9 +751,26 @@ export const TemperamentTabsSection: React.FC<TemperamentTabsSectionProps> = ({
         </div>
       )}
 
-      {/* ── CONTEÚDO DA ABA 3: CARREIRA & LIDERANÇA (IMAGEM 3) ── */}
-      {activeTab === 'carreira' && (
-        <div className="p-6 sm:p-8 rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 backdrop-blur-xl shadow-xl space-y-6 animate-in fade-in duration-200">
+      {/* ── 05. CARREIRA & LIDERANÇA ── */}
+      {isSectionVisible('carreira') && (
+        <div
+          className={
+            isCompleteMode
+              ? REPORT_LAYOUT_STANDARD.containers.completeBlockClass
+              : 'space-y-6 animate-in fade-in duration-200'
+          }
+        >
+          {isCompleteMode && (
+            <CompleteReportSectionHeader
+              id="complete-temp-carreira"
+              orderNumber={5}
+              title="Carreira & Liderança"
+              subtitle="Ambientes recomendados e estilo natural de condução de equipes"
+              icon={<Briefcase className="w-4 h-4" />}
+              accentColor="#2563eb"
+            />
+          )}
+          <div className="p-5 sm:p-8 rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 backdrop-blur-xl shadow-sm space-y-6">
           <div>
             <h3 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white font-serif tracking-tight">
               Carreira & Estilo de Liderança Ideal
@@ -624,12 +806,30 @@ export const TemperamentTabsSection: React.FC<TemperamentTabsSectionProps> = ({
               claro de expectativas.
             </p>
           </div>
+          </div>
         </div>
       )}
 
-      {/* ── CONTEÚDO DA ABA 4: RELACIONAMENTOS (IMAGEM 4) ── */}
-      {activeTab === 'relacionamentos' && (
-        <div className="p-6 sm:p-8 rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 backdrop-blur-xl shadow-xl space-y-6 animate-in fade-in duration-200">
+      {/* ── 06. RELACIONAMENTOS ── */}
+      {isSectionVisible('relacionamentos') && (
+        <div
+          className={
+            isCompleteMode
+              ? REPORT_LAYOUT_STANDARD.containers.completeBlockClass
+              : 'space-y-6 animate-in fade-in duration-200'
+          }
+        >
+          {isCompleteMode && (
+            <CompleteReportSectionHeader
+              id="complete-temp-relacionamentos"
+              orderNumber={6}
+              title="Relacionamentos & Comunicação"
+              subtitle="Estilo comunicativo, padrões afetivos e convivência diária"
+              icon={<Heart className="w-4 h-4" />}
+              accentColor="#e11d48"
+            />
+          )}
+          <div className="p-5 sm:p-8 rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 backdrop-blur-xl shadow-sm space-y-6">
           <div>
             <h3 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white font-serif tracking-tight">
               Comunicação & Dinâmica de Relacionamento
@@ -656,55 +856,73 @@ export const TemperamentTabsSection: React.FC<TemperamentTabsSectionProps> = ({
               {pInfo.conselhoCasal}
             </p>
           </div>
-        </div>
-      )}
-
-      {/* ── CONTEÚDO DA ABA 5: ANÁLISE IA GEMINI ── */}
-      {activeTab === 'gemini' && (
-        <div className="p-6 sm:p-8 rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 backdrop-blur-xl shadow-xl space-y-6 animate-in fade-in duration-200">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-purple-500/20 text-purple-600 dark:text-purple-400 flex items-center justify-center font-bold">
-              <Dna className="w-5 h-5" />
-            </div>
-            <div>
-              <h3 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white font-serif tracking-tight">
-                Análise Aprofundada com IA Gemini
-              </h3>
-              <p className="text-xs text-purple-600 dark:text-purple-300">
-                Cruzamento algorítmico da combinação {blend.title} ({blend.subtitle})
-              </p>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="p-4 rounded-2xl border border-purple-300 dark:border-purple-500/30 bg-purple-50/50 dark:bg-purple-950/20 space-y-2">
-              <h5 className="text-xs font-black uppercase tracking-wider text-purple-700 dark:text-purple-300">
-                Padrão Neurocomportamental Inato
-              </h5>
-              <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
-                A dinâmica entre {pInfo.elementIcon} {pInfo.name} ({pInfo.element}) e{' '}
-                {sInfo.elementIcon} {sInfo.name} ({sInfo.element}) produz alta velocidade de resposta
-                adaptativa com sustentação de metas a curto e médio prazo.
-              </p>
-            </div>
-
-            <div className="p-4 rounded-2xl border border-emerald-300 dark:border-emerald-500/30 bg-emerald-50/50 dark:bg-emerald-950/20 space-y-2">
-              <h5 className="text-xs font-black uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
-                Impacto em Equipes de Alta Performance
-              </h5>
-              <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
-                Você atua como catalisador emocional e motor de iniciativa. Para extrair seu melhor
-                resultado, conte com pares de temperamento Melancólico ou Fleumático para ancorar a
-                rotina e os detalhes finos.
-              </p>
-            </div>
           </div>
         </div>
       )}
 
-      {/* ── CONTEÚDO DA ABA 6: MENTOR AI INTERATIVO (IMAGEM 5) ── */}
-      {activeTab === 'mentor' && (
-        <div className="p-5 sm:p-7 rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 backdrop-blur-xl shadow-xl space-y-5 animate-in fade-in duration-200">
+      {/* ── 07. SÍNTESE NEUROCOMPORTAMENTAL & MENTOR IA ── */}
+      {isSectionVisible('mentor') && (
+        <div
+          className={
+            isCompleteMode
+              ? REPORT_LAYOUT_STANDARD.containers.completeBlockClass
+              : 'space-y-6 animate-in fade-in duration-200'
+          }
+        >
+          {isCompleteMode && (
+            <CompleteReportSectionHeader
+              id="complete-temp-mentor"
+              orderNumber={7}
+              title="Síntese Neurocomportamental & Sinergia"
+              subtitle={`Dinâmica combinada ${blend.title} (${blend.subtitle}) e atuação em equipe`}
+              icon={<Dna className="w-4 h-4" />}
+              accentColor="#7c3aed"
+            />
+          )}
+
+          {/* Síntese Neurocomportamental (visível tanto no Relatório Completo quanto acima do Mentor na aba) */}
+          <div className="p-5 sm:p-7 rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 backdrop-blur-xl shadow-sm space-y-5">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-2xl bg-purple-500/15 text-purple-600 dark:text-purple-400 flex items-center justify-center font-bold shrink-0">
+                <Dna className="w-5 h-5" />
+              </div>
+              <div>
+                <h3 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white font-serif tracking-tight">
+                  Síntese Neurocomportamental da Combinação {blend.title}
+                </h3>
+                <p className="text-xs text-purple-600 dark:text-purple-300">
+                  Cruzamento algorítmico entre {pInfo.name} ({pInfo.element}) e {sInfo.name} ({sInfo.element})
+                </p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="p-4 rounded-2xl border border-purple-200 dark:border-purple-500/30 bg-purple-50/50 dark:bg-purple-950/20 space-y-2">
+                <h5 className="text-xs font-black uppercase tracking-wider text-purple-700 dark:text-purple-300">
+                  Padrão Neurocomportamental Inato
+                </h5>
+                <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
+                  A dinâmica entre {pInfo.elementIcon} {pInfo.name} ({pInfo.element}) e{' '}
+                  {sInfo.elementIcon} {sInfo.name} ({sInfo.element}) produz velocidade de resposta
+                  adaptativa alinhada à sua assinatura {blend.subtitle}.
+                </p>
+              </div>
+
+              <div className="p-4 rounded-2xl border border-emerald-200 dark:border-emerald-500/30 bg-emerald-50/50 dark:bg-emerald-950/20 space-y-2">
+                <h5 className="text-xs font-black uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
+                  Impacto em Equipes de Alta Performance
+                </h5>
+                <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
+                  Seu temperamento principal ({pInfo.name}) impulsiona iniciativa e presença, enquanto o
+                  secundário ({sInfo.name}) modula o ritmo de entrega e a sinergia complementar com o time.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Chat interativo apenas no modo de abas (oculto no Relatório Completo/PDF) */}
+          {!isCompleteMode && (
+            <div className="p-5 sm:p-7 rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 backdrop-blur-xl shadow-sm space-y-5">
           {/* Header do Chat */}
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-purple-500 to-amber-500 flex items-center justify-center text-white font-black shadow-md">
@@ -791,7 +1009,10 @@ export const TemperamentTabsSection: React.FC<TemperamentTabsSectionProps> = ({
             </button>
           </div>
         </div>
+          )}
+        </div>
       )}
+      </div>
     </div>
   );
 };

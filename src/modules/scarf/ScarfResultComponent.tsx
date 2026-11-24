@@ -100,7 +100,7 @@ export const ScarfResultComponent: React.FC<ScarfResultComponentProps> = ({
       id="scarf-report-content"
       className="min-h-screen px-3 sm:px-6 lg:px-8 py-6 sm:py-10 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white transition-colors duration-200 print:bg-white print:p-0"
     >
-      <div className="max-w-5xl mx-auto space-y-6">
+      <div className="w-full max-w-[210mm] mx-auto space-y-6">
         {/* Barra Superior de Ações (Oculta na Impressão) */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 print:hidden">
           {onBackToComet ? (

@@ -13,6 +13,7 @@ export interface SavedResultItem {
   resultKey: string;
   resultTitle: string;
   scores: VarkScores | KolbScores | GardnerScores;
+  durationSeconds?: number;
 }
 
 const STORAGE_KEY_SAVED_RESULTS = 'learnertype_saved_results_v1';
@@ -22,7 +23,8 @@ export function saveResult(
   model: 'vark' | 'kolb' | 'gardner',
   resultKey: string,
   resultTitle: string,
-  scores: VarkScores | KolbScores | GardnerScores
+  scores: VarkScores | KolbScores | GardnerScores,
+  durationSeconds?: number
 ): void {
   try {
     const list = getSavedResults();
@@ -34,6 +36,7 @@ export function saveResult(
       resultKey,
       resultTitle,
       scores,
+      ...(typeof durationSeconds === 'number' ? { durationSeconds } : {}),
     };
     const updated = [item, ...list.filter((x) => x.model !== model)];
     localStorage.setItem(STORAGE_KEY_SAVED_RESULTS, JSON.stringify(updated));

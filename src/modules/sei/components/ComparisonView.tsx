@@ -44,13 +44,24 @@ import {
   Award
 } from 'lucide-react';
 
+import { Clock } from 'lucide-react';
 import ReportTabs from './ReportTabs';
+import type { SeiBlockTimings } from './UnifiedQuizRunner';
 
 interface ComparisonViewProps {
   onSelectModel: (model: ModelType | 'unified') => void;
+  timings?: SeiBlockTimings;
+  initialResult?: any;
 }
 
-export default function ComparisonView({ onSelectModel }: ComparisonViewProps) {
+function formatTimeSummary(seconds?: number): string {
+  if (typeof seconds !== 'number' || seconds <= 0) return '—';
+  const m = Math.floor(seconds / 60);
+  const s = seconds % 60;
+  return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+}
+
+export default function ComparisonView({ onSelectModel, timings, initialResult }: ComparisonViewProps) {
   const { locale } = useLocale();
 
   // Active intersection node state for interactive SVG Triad
@@ -64,25 +75,43 @@ export default function ComparisonView({ onSelectModel }: ComparisonViewProps) {
   const savedKolb = savedResults.find((r) => r.model === 'kolb');
   const savedGardner = savedResults.find((r) => r.model === 'gardner');
 
-  // Effective Scores (use sample fallbacks if not taken yet)
-  const varkScores: VarkScores = (savedVark?.scores as VarkScores) || { V: 7, A: 2, R: 3, K: 6 };
-  const varkKey = savedVark?.resultKey || 'V+K';
+  const varkDuration = timings?.varkSeconds ?? initialResult?.timings?.varkSeconds ?? savedVark?.durationSeconds;
+  const kolbDuration = timings?.kolbSeconds ?? initialResult?.timings?.kolbSeconds ?? savedKolb?.durationSeconds;
+  const gardnerDuration = timings?.gardnerSeconds ?? initialResult?.timings?.gardnerSeconds ?? savedGardner?.durationSeconds;
+  const totalDuration =
+    timings?.totalSeconds ??
+    initialResult?.timings?.totalSeconds ??
+    ((varkDuration || 0) + (kolbDuration || 0) + (gardnerDuration || 0) || undefined);
+
+  // Effective Scores (prioritize initialResult -> localStorage -> sample fallbacks)
+  const varkScores: VarkScores =
+    (initialResult?.varkScores as VarkScores) ||
+    (savedVark?.scores as VarkScores) ||
+    { V: 7, A: 2, R: 3, K: 6 };
+  const varkKey = initialResult?.varkKey || savedVark?.resultKey || 'V+K';
   const varkProfile = getVarkResultProfile(varkKey);
 
-  const kolbScores: KolbScores = (savedKolb?.scores as KolbScores) || { CE: 5, RO: 4, AC: 1, AE: 2 };
-  const kolbKey = savedKolb?.resultKey || 'DIVERGER';
+  const kolbScores: KolbScores =
+    (initialResult?.kolbScores as KolbScores) ||
+    (savedKolb?.scores as KolbScores) ||
+    { CE: 5, RO: 4, AC: 1, AE: 2 };
+  const kolbKey = initialResult?.kolbKey || savedKolb?.resultKey || 'DIVERGER';
   const kolbProfile = getKolbResultProfile(kolbKey);
 
-  const gardnerScores: GardnerScores = (savedGardner?.scores as GardnerScores) || {
-    LOG: 4.7,
-    LIN: 3.3,
-    SPA: 4.3,
-    MUS: 2.7,
-    KIN: 3.0,
-    INTER: 3.7,
-    INTRA: 4.0,
-  };
-  const gardnerTopTypes = savedGardner
+  const gardnerScores: GardnerScores =
+    (initialResult?.gardnerScores as GardnerScores) ||
+    (savedGardner?.scores as GardnerScores) || {
+      LOG: 4.7,
+      LIN: 3.3,
+      SPA: 4.3,
+      MUS: 2.7,
+      KIN: 3.0,
+      INTER: 3.7,
+      INTRA: 4.0,
+    };
+  const gardnerTopTypes: GardnerIntelligence[] = Array.isArray(initialResult?.gardnerKeys) && initialResult.gardnerKeys.length > 0
+    ? (initialResult.gardnerKeys as GardnerIntelligence[])
+    : savedGardner
     ? (savedGardner.resultKey.split(',') as GardnerIntelligence[])
     : (['LOG', 'SPA', 'INTRA'] as GardnerIntelligence[]);
   const gardnerPrimaryProfile = getGardnerResultProfile(gardnerTopTypes[0]);
@@ -216,7 +245,7 @@ export default function ComparisonView({ onSelectModel }: ComparisonViewProps) {
   const activeNode = intersectionDetails[selectedIntersection];
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 animate-in fade-in duration-300 space-y-10">
+    <div className="w-full max-w-[210mm] mx-auto px-4 sm:px-6 py-8 sm:py-10 animate-in fade-in duration-300 space-y-10 print:px-0 print:py-0">
       {/* SEI REPORT SUB-NAVIGATION TABS */}
       <ReportTabs
         currentModel="comparison"
@@ -237,11 +266,32 @@ export default function ComparisonView({ onSelectModel }: ComparisonViewProps) {
             : 'Integrated Diagnostic of the 3 Cognitive Pillars'}
         </h1>
 
-        <p className="text-base sm:text-lg text-slate-600 max-w-3xl mx-auto leading-relaxed">
+        <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300 max-w-3xl mx-auto leading-relaxed">
           {locale === 'pt'
             ? 'A aprendizagem de alto rendimento acontece na confluência entre como você capta o mundo (Sensorial), como transforma a vivência em ação (Experiencial) e quais são suas forças mentais dominantes (Inteligências Múltiplas).'
             : 'High-performance learning occurs at the intersection of sensory input, experiential action, and cognitive superpowers.'}
         </p>
+
+        {typeof totalDuration === 'number' && totalDuration > 0 && (
+          <div className="mt-5 inline-flex flex-wrap items-center justify-center gap-2 sm:gap-3 px-4 py-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs text-xs font-mono">
+            <span className="inline-flex items-center gap-1.5 font-sans font-bold text-slate-700 dark:text-slate-200">
+              <Clock className="w-3.5 h-3.5 text-pink-600 dark:text-pink-400" />
+              <span>Tempo Realizado:</span>
+            </span>
+            <span className="px-2 py-0.5 rounded-lg bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-900">
+              VARK: {formatTimeSummary(varkDuration)}
+            </span>
+            <span className="px-2 py-0.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-900">
+              Kolb: {formatTimeSummary(kolbDuration)}
+            </span>
+            <span className="px-2 py-0.5 rounded-lg bg-purple-50 dark:bg-purple-950/50 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-900">
+              Gardner: {formatTimeSummary(gardnerDuration)}
+            </span>
+            <span className="px-2.5 py-0.5 rounded-lg bg-emerald-600 text-white font-bold">
+              Total: {formatTimeSummary(totalDuration)}
+            </span>
+          </div>
+        )}
       </div>
 
       {/* SECTION 1: INTERACTIVE TRIAD GRAPHIC (GRÁFICO DE INTERSEÇÃO 3D / VENN) */}

@@ -68,13 +68,13 @@ export const DnaHelixVisualizer: React.FC<DnaHelixVisualizerProps> = ({ talents 
   const sortedTalents = [...normalizedTalents].sort((a, b) => a.rank - b.rank);
 
   const width = 640;
-  const height = 480;
+  const height = 620;
   const centerX = width / 2;
-  const topPadding = 40;
-  const bottomPadding = 40;
+  const topPadding = 50;
+  const bottomPadding = 50;
   const usableHeight = height - topPadding - bottomPadding;
   const stepY = usableHeight / 11;
-  const amplitude = 140;
+  const amplitude = 170;
 
   // Gerar coordenadas dos 12 nós para as duas fitas da hélice (Strand A e Strand B)
   const nodes = sortedTalents.map((talent, i) => {
@@ -151,7 +151,7 @@ export const DnaHelixVisualizer: React.FC<DnaHelixVisualizerProps> = ({ talents 
       </div>
 
       {/* SVG Canvas da Hélice */}
-      <div className="relative w-full max-w-2xl h-[440px] flex items-center justify-center">
+      <div className="relative w-full max-w-2xl h-[600px] flex items-center justify-center">
         <svg
           viewBox={`0 0 ${width} ${height}`}
           className="w-full h-full select-none"

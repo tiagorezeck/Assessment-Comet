@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   SCARF_QUESTIONS,
   calculateScarfScores,
@@ -210,6 +210,34 @@ export const ScarfTestComponent: React.FC<ScarfTestComponentProps> = ({
     }
   }
 
+  useEffect(() => {
+    if (!introAccepted || step !== 'testing' || statusModal) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement)?.tagName;
+      if (tag && ['INPUT', 'TEXTAREA', 'SELECT'].includes(tag)) return;
+
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const currentOpts = optionOrders[index];
+      const letterIdx = ['A', 'B', 'C', 'D', 'E'].indexOf(e.key.toUpperCase());
+      if (letterIdx !== -1 && currentOpts?.[letterIdx]) {
+        e.preventDefault();
+        choose(currentOpts[letterIdx].domain);
+        return;
+      }
+
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        goNext();
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        goBack();
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [introAccepted, step, statusModal, index, answers, optionOrders]);
+
   if (step === 'submitting') {
     return (
       <div className="min-h-dvh bg-slate-50 dark:bg-slate-950 transition-colors flex flex-col">
@@ -327,14 +355,20 @@ export const ScarfTestComponent: React.FC<ScarfTestComponentProps> = ({
                 <h2 className="text-lg sm:text-xl lg:text-2xl font-black text-slate-900 dark:text-white leading-snug">
                   {q.text}
                 </h2>
-                <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
-                  Escolha a alternativa que mais espontaneamente reflete sua reação habitual:
-                </p>
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+                    Escolha a alternativa que mais espontaneamente reflete sua reação habitual:
+                  </p>
+                  <span className="hidden sm:inline font-mono text-[11px] text-slate-400 shrink-0">
+                    Atalhos: [A–E] · [← / →]
+                  </span>
+                </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3">
                 {currentOptions.map((opt, i) => {
                   const isSelected = currentSelected === opt.domain;
+                  const letter = ['A', 'B', 'C', 'D', 'E'][i] || String.fromCharCode(65 + i);
                   return (
                     <button
                       key={i}
@@ -346,23 +380,34 @@ export const ScarfTestComponent: React.FC<ScarfTestComponentProps> = ({
                           : 'border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/40 hover:border-blue-400 dark:hover:border-blue-500 hover:bg-blue-50/40 dark:hover:bg-blue-950/20'
                       }`}
                     >
+                      <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                        <span
+                          className={`w-7 h-7 sm:w-8 sm:h-8 rounded-lg border flex items-center justify-center shrink-0 font-mono text-xs font-extrabold transition-all ${
+                            isSelected
+                              ? 'border-blue-600 bg-blue-600 text-white'
+                              : 'border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 group-hover:border-blue-500 group-hover:text-blue-600'
+                          }`}
+                        >
+                          {letter}
+                        </span>
+                        <span
+                          className={`text-xs sm:text-sm font-semibold leading-snug ${
+                            isSelected
+                              ? 'text-blue-900 dark:text-blue-200'
+                              : 'text-slate-800 dark:text-slate-200 group-hover:text-blue-700 dark:group-hover:text-blue-300'
+                          }`}
+                        >
+                          {opt.text}
+                        </span>
+                      </div>
                       <span
-                        className={`text-xs sm:text-sm font-semibold leading-snug ${
-                          isSelected
-                            ? 'text-blue-900 dark:text-blue-200'
-                            : 'text-slate-800 dark:text-slate-200 group-hover:text-blue-700 dark:group-hover:text-blue-300'
-                        }`}
-                      >
-                        {opt.text}
-                      </span>
-                      <span
-                        className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full border-2 flex items-center justify-center shrink-0 text-xs font-extrabold transition-all ${
+                        className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition-all ${
                           isSelected
                             ? 'border-blue-600 bg-blue-600 text-white'
-                            : 'border-slate-300 dark:border-slate-700 text-slate-500 dark:text-slate-400 group-hover:border-blue-500 group-hover:text-blue-600'
+                            : 'border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900'
                         }`}
                       >
-                        {isSelected ? <CheckCircle2 className="w-4 h-4" /> : i + 1}
+                        {isSelected && <CheckCircle2 className="w-3.5 h-3.5" />}
                       </span>
                     </button>
                   );

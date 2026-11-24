@@ -86,7 +86,7 @@ export const IndividualReport: React.FC<IndividualReportProps> = ({
   };
 
   return (
-    <div className="w-full max-w-5xl mx-auto px-4 py-8 print:p-0 print:max-w-none">
+    <div className="w-full max-w-[210mm] mx-auto px-4 py-8 print:p-0">
       {/* Barra de Ações Superior (Oculta na Impressão) */}
       <div className="no-print mb-8 p-4 rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 shadow-xs flex flex-wrap items-center justify-between gap-4">
         <div>

@@ -15,10 +15,9 @@ import { DiscTransitionProfileCard } from './DiscTransitionProfileCard';
 import { AutoimagemVsPercebidaCard } from './AutoimagemVsPercebidaCard';
 import { DiscProfileDetailsCard } from './DiscProfileDetailsCard';
 import { DISCQuadrantChart, calculateCoordinatesFromScores } from './DISCQuadrantChart';
-import { CromaticasChart } from './CromaticasChart';
+import { DiscCircularWheel } from './DiscCircularWheel';
 import { RadarDiscComet } from './RadarDiscComet';
 import { ReguaTracosDISC, calcular12Tracos } from './ReguaTracosDISC';
-import { getChromaticIntersection, CHROMATIC_DEFINITIONS, getChromaticCombination } from '../data/chromaticData';
 import { ReportValuesSection } from './ReportValuesSection';
 import { TalentosCompetenciasCard } from './RealTalentCard';
 import { IndicadoresAdaptacaoCard } from './IndicadoresAdaptacaoCard';
@@ -58,10 +57,19 @@ import {
   TrendingUp,
   TrendingDown,
   AlertTriangle,
+  FileStack,
+  Download,
+  ArrowLeft,
 } from 'lucide-react';
 import { getDefaultStrengthsResult, StrengthsLeadershipReport, StrengthsResult } from '../modules/strengths';
 import { IntegratedReportModal } from './integrated-report/IntegratedReportModal';
+import { IntegratedReportCover } from './integrated-report/IntegratedReportCover';
+import { IntegratedReportBackCover } from './integrated-report/IntegratedReportBackCover';
+import { CompleteReportSummary, CompleteReportSectionMeta } from './complete-report/CompleteReportSummary';
+import { CompleteReportSectionHeader } from './complete-report/CompleteReportSectionHeader';
+import { exportSinglePagePdf } from '../utils/exportSinglePagePdf';
 import { getStoredTests } from '../modules/auth/authStore';
+import { REPORT_LAYOUT_STANDARD } from '../config/reportLayoutConfig';
 
 export interface ReportProps {
   scores: Scores;
@@ -75,10 +83,25 @@ type TabKey = 'perfil' | 'potenciais' | 'sabotadores' | 'relacionamentos' | 'lid
 
 export const Report: React.FC<ReportProps> = ({ scores, breakdown: propBreakdown, name, onRetake, strengthsResult }) => {
   const [activeTab, setActiveTab] = useState<TabKey>('perfil');
+  const [isCompleteMode, setIsCompleteMode] = useState(false);
+  const [pdiRequested, setPdiRequested] = useState(false);
+  const [isExportingSinglePdf, setIsExportingSinglePdf] = useState(false);
+  const [singlePdfProgress, setSinglePdfProgress] = useState('');
   const [copied, setCopied] = useState(false);
   const [showIntegratedModal, setShowIntegratedModal] = useState(false);
   const reportTopRef = useRef<HTMLDivElement>(null);
+  const completeContainerRef = useRef<HTMLDivElement>(null);
   const isFirstMount = useRef(true);
+
+  const generationDate = useMemo(
+    () =>
+      new Date().toLocaleDateString('pt-BR', {
+        day: '2-digit',
+        month: 'long',
+        year: 'numeric',
+      }),
+    []
+  );
 
   const effectiveStrengthsResult = useMemo(
     () => strengthsResult || getDefaultStrengthsResult(scores),
@@ -136,6 +159,23 @@ export const Report: React.FC<ReportProps> = ({ scores, breakdown: propBreakdown
 
   const tracos12 = calcular12Tracos(natural, adapted).sort((a, b) => a.nome.localeCompare(b.nome));
 
+  // Alternância de perfil na Roda Circular da Síntese do Perfil (Atual por padrão)
+  const [synthesisWheelMode, setSynthesisWheelMode] = useState<'current' | 'natural' | 'adapted'>('current');
+
+  const synthesisWheelScores =
+    synthesisWheelMode === 'natural'
+      ? natural
+      : synthesisWheelMode === 'adapted'
+      ? adapted
+      : current;
+
+  const synthesisWheelLabel =
+    synthesisWheelMode === 'natural'
+      ? 'Perfil Natural'
+      : synthesisWheelMode === 'adapted'
+      ? 'Perfil Adaptado'
+      : 'Perfil Atual';
+
   // Alternância de perfil no gráfico de quadrantes DISC
   const [selectedQuadrantProfile, setSelectedQuadrantProfile] = useState<'natural' | 'adapted' | null>(null);
 
@@ -180,8 +220,6 @@ export const Report: React.FC<ReportProps> = ({ scores, breakdown: propBreakdown
   }
 
   const participantProfileDetails = PROFILES_CATALOG[participantProfileCode] || PROFILES_CATALOG[primary] || PROFILES_CATALOG['D'];
-  const chromaticInfo = getChromaticIntersection(participantProfileCode);
-  const chromaticAxisResult = getChromaticCombination(current || scores);
   const codeLetters = (participantProfileCode.split('') as DiscStyle[]).filter((k) => T[k]);
 
   // Radar Data Geral
@@ -345,11 +383,113 @@ Perfil Atual: D: ${current.D}% | I: ${current.I}% | S: ${current.S}% | C: ${curr
     { id: 'lideranca', label: 'Liderança', icon: <Compass className="w-4 h-4" /> },
     { id: 'estresse', label: 'Adaptação', icon: <Flame className="w-4 h-4" /> },
     { id: 'carreira', label: 'Carreira', icon: <Briefcase className="w-4 h-4" /> },
-    { id: 'pdi', label: 'Desenvolvimento', icon: <Target className="w-4 h-4 text-emerald-500" /> },
+    ...(pdiRequested ? [{ id: 'pdi' as TabKey, label: 'Desenvolvimento', icon: <Target className="w-4 h-4 text-emerald-500" /> }] : []),
   ];
+
+  const completeSectionsMeta: CompleteReportSectionMeta[] = [
+    {
+      id: 'perfil',
+      orderLabel: '01',
+      title: 'Perfil',
+      subtitle: 'Visão integrada, fatores DISC, quadrantes, autoimagem e valores',
+      anchorId: 'complete-section-perfil',
+      accentColor: '#4f46e5',
+    },
+    {
+      id: 'potenciais',
+      orderLabel: '02',
+      title: 'Talentos',
+      subtitle: 'Pontos fortes, competências-chave, 20 réguas e superpoderes',
+      anchorId: 'complete-section-potenciais',
+      accentColor: '#d97706',
+    },
+    {
+      id: 'sabotadores',
+      orderLabel: '03',
+      title: 'Desafios',
+      subtitle: 'Padrões limitantes, pontos cegos e 28 pontos fracos integrados',
+      anchorId: 'complete-section-sabotadores',
+      accentColor: '#e11d48',
+    },
+    {
+      id: 'relacionamentos',
+      orderLabel: '04',
+      title: 'Relações',
+      subtitle: 'Comunicação interpessoal, feedback e camadas de adaptação',
+      anchorId: 'complete-section-relacionamentos',
+      accentColor: '#0284c7',
+    },
+    {
+      id: 'lideranca',
+      orderLabel: '05',
+      title: 'Liderança',
+      subtitle: 'Força e liderança, como lidera e guia prático para gestores',
+      anchorId: 'complete-section-lideranca',
+      accentColor: '#7c3aed',
+    },
+    {
+      id: 'estresse',
+      orderLabel: '06',
+      title: 'Adaptação',
+      subtitle: 'Respostas sob pressão, 12 traços psicométricos e modulação ao cargo',
+      anchorId: 'complete-section-estresse',
+      accentColor: '#dc2626',
+    },
+    {
+      id: 'carreira',
+      orderLabel: '07',
+      title: 'Carreira',
+      subtitle: 'Áreas profissionais sugeridas e aderência comportamental à função',
+      anchorId: 'complete-section-carreira',
+      accentColor: '#0d9488',
+    },
+    ...(pdiRequested ? [{
+      id: 'pdi',
+      orderLabel: '08',
+      title: 'Desenvolvimento',
+      subtitle: 'Plano de Desenvolvimento Individual (PDI) e evolução prática',
+      anchorId: 'complete-section-pdi',
+      accentColor: '#059669',
+    }] : []),
+  ];
+
+  const handleToggleCompleteMode = () => {
+    setIsCompleteMode((prev) => !prev);
+    scrollToReportTop();
+    requestAnimationFrame(() => scrollToReportTop());
+  };
+
+  const handleDownloadCompleteSinglePdf = async () => {
+    if (isExportingSinglePdf || !completeContainerRef.current) return;
+    setIsExportingSinglePdf(true);
+    try {
+      const cleanName = name
+        ? name.replace(/[^a-zA-Z0-9à-úÀ-Ú_\s-]/g, '').trim().replace(/\s+/g, '_')
+        : 'Participante';
+      await exportSinglePagePdf({
+        containerElement: completeContainerRef.current,
+        fileName: `Relatorio_Completo_DISC_${cleanName}.pdf`,
+        title: `Relatório Completo DISC - ${name || 'Participante'}`,
+        subject: 'Relatório Completo de Avaliação Comportamental DISC (A4 Paisagem · Página Única)',
+        orientation: REPORT_LAYOUT_STANDARD.pdfExport.orientation,
+        blockSelector: REPORT_LAYOUT_STANDARD.pdfExport.blockSelector,
+        gapMm: REPORT_LAYOUT_STANDARD.pdfExport.gapMm,
+        onProgress: setSinglePdfProgress,
+      });
+    } catch (err) {
+      console.error('Erro ao gerar PDF contínuo em página única:', err);
+      window.print();
+    } finally {
+      setIsExportingSinglePdf(false);
+      setSinglePdfProgress('');
+    }
+  };
+
+  const isSectionVisible = (tabId: TabKey) => isCompleteMode || activeTab === tabId;
 
   return (
     <div ref={reportTopRef} className="w-full print:bg-white text-slate-900 dark:text-slate-100 scroll-mt-4">
+      <style media="print">{REPORT_LAYOUT_STANDARD.printPageCss}</style>
       {/* Top action toolbar (hidden on print) */}
       <div className="print:hidden flex flex-wrap items-center justify-between gap-3 mb-4 px-1">
         <div className="flex items-center gap-2">
@@ -357,13 +497,14 @@ Perfil Atual: D: ${current.D}% | I: ${current.I}% | S: ${current.S}% | C: ${curr
             Sistema Integrado COMET
           </span>
           <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">
-            Relatório Multidimensional
+            {isCompleteMode ? 'Relatório Completo · A4 Paisagem Contínuo' : 'Relatório Multidimensional'}
           </span>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
           <button
+            type="button"
             onClick={handleCopySummary}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 shadow-2xs transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 shadow-2xs transition-colors cursor-pointer whitespace-nowrap shrink-0"
           >
             {copied ? (
               <>
@@ -378,23 +519,69 @@ Perfil Atual: D: ${current.D}% | I: ${current.I}% | S: ${current.S}% | C: ${curr
             )}
           </button>
           <button
+            type="button"
             onClick={() => setShowIntegratedModal(true)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg bg-[#F26522]/10 hover:bg-[#F26522]/20 text-[#F26522] border border-[#F26522]/30 shadow-2xs transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg bg-[#F26522]/10 hover:bg-[#F26522]/20 text-[#F26522] border border-[#F26522]/30 shadow-2xs transition-colors cursor-pointer whitespace-nowrap shrink-0"
             title="Gerar Relatório Integrado Oficial do Assessment COMET"
           >
             <Sparkles className="w-3.5 h-3.5 text-[#F26522]" />
             <span>Relatório Integrado COMET</span>
           </button>
           <button
+            type="button"
+            onClick={handleToggleCompleteMode}
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg border shadow-2xs transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+              isCompleteMode
+                ? 'bg-indigo-600 hover:bg-indigo-700 text-white border-indigo-600'
+                : 'bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border-indigo-200 dark:bg-indigo-950/60 dark:hover:bg-indigo-900/70 dark:text-indigo-300 dark:border-indigo-800'
+            }`}
+            title="Reunir todos os relatórios do DISC em documento único com capa, sumário dinâmico e folha final"
+          >
+            {isCompleteMode ? (
+              <>
+                <ArrowLeft className="w-3.5 h-3.5" />
+                <span>Voltar às Abas</span>
+              </>
+            ) : (
+              <>
+                <FileStack className="w-3.5 h-3.5" />
+                <span>Relatório Completo</span>
+              </>
+            )}
+          </button>
+          {isCompleteMode && (
+              <button
+                type="button"
+                onClick={handleDownloadCompleteSinglePdf}
+                disabled={isExportingSinglePdf}
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-black rounded-lg bg-gradient-to-r from-[#F26522] to-amber-600 hover:opacity-90 text-white shadow-sm transition-all cursor-pointer whitespace-nowrap shrink-0 disabled:opacity-60 disabled:cursor-wait"
+                title="Salvar o relatório completo em PDF contínuo A4 Paisagem sem quebras de página"
+              >
+                {isExportingSinglePdf ? (
+                  <>
+                    <div className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin shrink-0" />
+                    <span className="tabular-nums">{singlePdfProgress || 'Gerando PDF...'}</span>
+                  </>
+                ) : (
+                  <>
+                    <Download className="w-3.5 h-3.5" />
+                    <span>Baixar PDF (A4 Paisagem)</span>
+                  </>
+                )}
+              </button>
+          )}
+          <button
+            type="button"
             onClick={handlePrint}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 shadow-2xs transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 shadow-2xs transition-colors cursor-pointer whitespace-nowrap shrink-0"
           >
             <Printer className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
             <span>Imprimir / PDF</span>
           </button>
           <button
+            type="button"
             onClick={onRetake}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-900 dark:bg-slate-800 hover:bg-slate-800 dark:hover:bg-slate-700 text-white shadow-2xs transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-900 dark:bg-slate-800 hover:bg-slate-800 dark:hover:bg-slate-700 text-white shadow-2xs transition-colors cursor-pointer whitespace-nowrap shrink-0"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             <span>Refazer</span>
@@ -402,15 +589,44 @@ Perfil Atual: D: ${current.D}% | I: ${current.I}% | S: ${current.S}% | C: ${curr
         </div>
       </div>
 
-      {/* Main Report Container */}
-      <div className="bg-white dark:bg-slate-900 rounded-3xl shadow-xl border border-slate-200/80 dark:border-slate-800 print:shadow-none print:border-none">
-        
-        {/* CABEÇALHO COM O PERFIL ATUAL */}
+      {/* Main Report Container (Abas normais) OU Fluxo Contínuo do Relatório Completo */}
+      <div
+        ref={isCompleteMode ? completeContainerRef : undefined}
+        className={
+          isCompleteMode
+            ? REPORT_LAYOUT_STANDARD.containers.completeFlowClass
+            : REPORT_LAYOUT_STANDARD.containers.tabbedShellClass
+        }
+      >
+        {isCompleteMode && (
+          <>
+            <IntegratedReportCover
+              participantName={name || 'Participante'}
+              generationDate={generationDate}
+              subtitle="Relatório Completo · Avaliação Comportamental DISC"
+              tagLabel="RELATÓRIO COMPLETO INDIVIDUAL"
+              blockClassName="complete-report-block"
+              orientation="landscape"
+            />
+            <CompleteReportSummary
+              instrumentLabel="AVALIAÇÃO COMPORTAMENTAL DISC · INSTITUTO COMET"
+              participantName={name || 'Participante'}
+              generationDate={generationDate}
+              sections={completeSectionsMeta}
+              coverAnchorId="report-cover"
+              backCoverAnchorId="report-back-cover"
+              blockClassName="complete-report-block"
+              orientation="landscape"
+            />
+          </>
+        )}
+
+        {/* CABEÇALHO EXECUTIVO COM O PERFIL ATUAL */}
         <div
           style={{
             background: `linear-gradient(135deg, #0f172a 0%, #1e1b4b 55%, ${hex} 100%)`,
           }}
-          className="p-5 md:p-7 text-white relative overflow-hidden"
+          className={`${isCompleteMode ? 'complete-report-block rounded-2xl sm:rounded-3xl border border-slate-800 shadow-lg' : ''} p-4 sm:p-6 md:p-8 text-white relative overflow-hidden`}
         >
           <div
             className="absolute -right-20 -top-20 w-80 h-80 rounded-full blur-3xl pointer-events-none opacity-30"
@@ -495,40 +711,58 @@ Perfil Atual: D: ${current.D}% | I: ${current.I}% | S: ${current.S}% | C: ${curr
           </div>
         </div>
 
-        {/* ── 8 ABAS PRINCIPAIS (STICKY - 56px) ── */}
-        <div className="print:hidden border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md sticky top-[56px] z-40 shadow-sm overflow-x-auto">
-          <div className="flex sm:grid sm:grid-cols-8 gap-0.5 px-2 md:px-4 max-w-7xl mx-auto min-w-max sm:min-w-0">
-            {tabs.map((tab) => {
-              const active = activeTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  onClick={() => handleTabChange(tab.id)}
-                  className={`flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 py-3 px-2 sm:px-2 text-[11px] sm:text-xs font-bold border-b-2 transition-all cursor-pointer whitespace-nowrap ${
-                    active
-                      ? 'border-indigo-600 text-indigo-700 dark:text-indigo-400 bg-indigo-50/40 dark:bg-indigo-950/40'
-                      : 'border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800'
-                  }`}
-                  title={tab.label}
-                >
-                  <span className={active ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-400'}>
-                    {tab.icon}
-                  </span>
-                  <span>{tab.label}</span>
-                </button>
-              );
-            })}
+        {/* ── 8 ABAS PRINCIPAIS (STICKY - 56px, ocultas no modo Relatório Completo e impressão) ── */}
+        {!isCompleteMode && (
+          <div className="print:hidden border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md sticky top-[56px] z-50 shadow-sm overflow-x-auto">
+            <div className="flex sm:grid sm:grid-cols-8 gap-0.5 px-2 md:px-4 w-full mx-auto min-w-max sm:min-w-0">
+              {tabs.map((tab) => {
+                const active = activeTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    onClick={() => handleTabChange(tab.id)}
+                    className={`flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 py-3 px-2 sm:px-2 text-[11px] sm:text-xs font-bold border-b-2 transition-all cursor-pointer whitespace-nowrap ${
+                      active
+                        ? 'border-indigo-600 text-indigo-700 dark:text-indigo-400 bg-indigo-50/40 dark:bg-indigo-950/40'
+                        : 'border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800'
+                    }`}
+                    title={tab.label}
+                  >
+                    <span className={active ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-400'}>
+                      {tab.icon}
+                    </span>
+                    <span>{tab.label}</span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
-        </div>
+        )}
 
         {/* ── CONTEÚDO DAS 8 ABAS COM SUBDIVISÕES ── */}
-        <div className="bg-[#F8FAFC] dark:bg-slate-950 p-5 md:p-8 space-y-8">
+        <div className={isCompleteMode ? 'space-y-6 sm:space-y-8' : 'bg-[#F8FAFC] dark:bg-slate-950 p-5 md:p-8 space-y-8'}>
 
           {/* ============================================================== */}
-          {/* PERFIL                                                         */}
+          {/* 01. PERFIL                                                     */}
           {/* ============================================================== */}
-          {(activeTab === 'perfil' || window.matchMedia?.('print').matches) && (
-            <div className="space-y-8">
+          {isSectionVisible('perfil') && (
+            <div
+              className={
+                isCompleteMode
+                  ? 'complete-report-block bg-[#F8FAFC] dark:bg-slate-950 rounded-none sm:rounded-3xl p-4 sm:p-7 border border-slate-200 dark:border-slate-800 shadow-sm space-y-8'
+                  : 'space-y-8'
+              }
+            >
+              {isCompleteMode && (
+                <CompleteReportSectionHeader
+                  id="complete-section-perfil"
+                  orderNumber={1}
+                  title="Perfil"
+                  subtitle="Visão integrada, fatores DISC, quadrantes, autoimagem e valores"
+                  icon={<User className="w-4 h-4" />}
+                  accentColor="#4f46e5"
+                />
+              )}
               {/* Cabeçalho da Aba */}
               <div className="border-b border-slate-200 dark:border-slate-800 pb-3">
                 <h2 className="text-lg font-black uppercase tracking-wider text-slate-900 dark:text-white flex items-center gap-2">
@@ -541,38 +775,110 @@ Perfil Atual: D: ${current.D}% | I: ${current.I}% | S: ${current.S}% | C: ${curr
               </div>
 
               {/* Síntese do Perfil */}
-              <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 shadow-xs border border-slate-200 dark:border-slate-800 space-y-3">
-                <div className="text-xs font-black uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
-                  Síntese do Perfil
-                </div>
-                <h3 className="text-base font-bold text-slate-900 dark:text-white">{participantProfileDetails.title}</h3>
-                <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
-                  {prof.summary}
-                </p>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
-                  <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-700/80">
-                    <span className="text-[11px] font-bold text-slate-800 dark:text-slate-200 block mb-1">Contextos de Melhor Desempenho:</span>
-                    <p className="text-xs text-slate-600 dark:text-slate-300">Ambientes dinâmicos com autonomia para tomada de decisão e clareza de metas orientadas a entregas.</p>
+              <div className="bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-6 shadow-xs border border-slate-200 dark:border-slate-800 space-y-5">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-3">
+                  <div>
+                    <div className="text-xs font-black uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+                      Síntese do Perfil
+                    </div>
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                      Roda comportamental DISC e leitura integrada do seu estilo predominante
+                    </p>
                   </div>
-                  <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-700/80">
-                    <span className="text-[11px] font-bold text-slate-800 dark:text-slate-200 block mb-1">Fatores de Influência:</span>
-                    <p className="text-xs text-slate-600 dark:text-slate-300">Foco em eficiência, pragmatismo analítico e rigor na execução sem perder a velocidade de resposta.</p>
-                  </div>
-                </div>
-              </div>
 
-              {/* Nota Fixa sobre o Perfil e Flutuação (Seção 5.2) */}
-              <div className="p-4 md:p-5 rounded-2xl bg-indigo-50/60 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-900/60 flex items-start gap-3.5">
-                <span className="p-1.5 rounded-lg bg-indigo-100 dark:bg-indigo-900/50 text-indigo-600 dark:text-indigo-400 shrink-0 mt-0.5">
-                  <Sparkles className="w-4 h-4" />
-                </span>
-                <div className="space-y-1">
-                  <span className="text-xs font-bold uppercase tracking-wider text-indigo-900 dark:text-indigo-300 block">
-                    Compreendendo o seu Padrão de Comportamento
-                  </span>
-                  <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
-                    {NOTA_FIXA_PERFIL}
-                  </p>
+                  {/* Seletor Atual / Natural / Adaptado */}
+                  <div className="inline-flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl text-xs font-semibold self-start sm:self-auto shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => setSynthesisWheelMode('current')}
+                      className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer whitespace-nowrap ${
+                        synthesisWheelMode === 'current'
+                          ? 'bg-white dark:bg-slate-900 text-emerald-600 dark:text-emerald-400 font-bold shadow-xs'
+                          : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
+                      }`}
+                    >
+                      Atual
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setSynthesisWheelMode('natural')}
+                      className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer whitespace-nowrap ${
+                        synthesisWheelMode === 'natural'
+                          ? 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 font-bold shadow-xs'
+                          : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
+                      }`}
+                    >
+                      Natural
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setSynthesisWheelMode('adapted')}
+                      className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer whitespace-nowrap ${
+                        synthesisWheelMode === 'adapted'
+                          ? 'bg-white dark:bg-slate-900 text-amber-600 dark:text-amber-400 font-bold shadow-xs'
+                          : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
+                      }`}
+                    >
+                      Adaptado
+                    </button>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
+                  {/* Esquerda: Roda Circular DISC */}
+                  <div className="lg:col-span-5 flex justify-center">
+                    <DiscCircularWheel
+                      scores={synthesisWheelScores}
+                      modeLabel={synthesisWheelLabel}
+                      large
+                    />
+                  </div>
+
+                  {/* Direita: Textos, Contextos e Nota de Padrão de Comportamento */}
+                  <div className="lg:col-span-7 space-y-4">
+                    <div className="space-y-2">
+                      <h3 className="text-lg font-bold text-slate-900 dark:text-white">
+                        {participantProfileDetails.title}
+                      </h3>
+                      <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+                        {prof.summary}
+                      </p>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                      <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-700/80">
+                        <span className="text-[11px] font-bold text-slate-800 dark:text-slate-200 block mb-1">
+                          Contextos de Melhor Desempenho:
+                        </span>
+                        <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                          Ambientes dinâmicos com autonomia para tomada de decisão e clareza de metas orientadas a entregas.
+                        </p>
+                      </div>
+                      <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-700/80">
+                        <span className="text-[11px] font-bold text-slate-800 dark:text-slate-200 block mb-1">
+                          Fatores de Influência:
+                        </span>
+                        <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                          Foco em eficiência, pragmatismo analítico e rigor na execução sem perder a velocidade de resposta.
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* Nota Fixa sobre o Perfil e Flutuação (Seção 5.2) */}
+                    <div className="p-4 rounded-xl bg-indigo-50/60 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-900/60 flex items-start gap-3">
+                      <span className="p-1.5 rounded-lg bg-indigo-100 dark:bg-indigo-900/50 text-indigo-600 dark:text-indigo-400 shrink-0 mt-0.5">
+                        <Sparkles className="w-4 h-4" />
+                      </span>
+                      <div className="space-y-1">
+                        <span className="text-xs font-bold uppercase tracking-wider text-indigo-900 dark:text-indigo-300 block">
+                          Compreendendo o seu Padrão de Comportamento
+                        </span>
+                        <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+                          {NOTA_FIXA_PERFIL}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
 
@@ -689,75 +995,32 @@ Perfil Atual: D: ${current.D}% | I: ${current.I}% | S: ${current.S}% | C: ${curr
                 current={current}
               />
 
-              {/* Perfil Cromático */}
-              <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 shadow-xs border border-slate-200 dark:border-slate-800 space-y-5">
-                <div className="text-xs font-black uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
-                  Perfil Cromático (Cromáticas DISC)
-                </div>
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-                  <div className="lg:col-span-6 flex justify-center">
-                    <CromaticasChart
-                      personName={name || 'Participante'}
-                      scores={current}
-                      natural={natural}
-                      adapted={adapted}
-                      current={current}
-                      showCardWrapper={false}
-                    />
-                  </div>
-                  <div className="lg:col-span-6 space-y-4">
-                    {/* 1. Interpretação Original do Resultado (Preservada Integralmente) */}
-                    <div className="space-y-2">
-                      <h4 className="text-sm font-bold text-slate-900 dark:text-white">{chromaticInfo.tagline}</h4>
-                      <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">{chromaticInfo.synthesis}</p>
-                      <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 text-xs text-slate-600 dark:text-slate-300 border border-slate-100 dark:border-slate-700/60">
-                        <strong>Equilíbrio dos Eixos:</strong> {chromaticInfo.axesExplanation}
-                      </div>
-                    </div>
-
-                    {/* 2. Seção Definições (Card explicativo dos 4 pontos) */}
-                    <div className="p-3.5 rounded-xl bg-slate-50/80 dark:bg-slate-800/40 border border-slate-200/70 dark:border-slate-700/60 space-y-2">
-                      <div className="text-[11px] font-black uppercase tracking-wider text-slate-700 dark:text-slate-300 border-b border-slate-200/60 dark:border-slate-700/60 pb-1">
-                        Definições
-                      </div>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-                        {CHROMATIC_DEFINITIONS.map((def) => (
-                          <div key={def.title} className="space-y-0.5">
-                            <span className="font-bold text-slate-800 dark:text-slate-200">{def.title}</span>
-                            <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-snug">{def.description}</p>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* 3. Seção Resultado Cromático (Abaixo do gráfico como antes) */}
-                <div className="p-4 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200/80 dark:border-indigo-800/60 space-y-2">
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-indigo-200/50 dark:border-indigo-800/50 pb-2">
-                    <span className="text-xs font-black uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
-                      Resultado Cromático
-                    </span>
-                    <span className="text-xs font-black px-3 py-1 rounded-full bg-indigo-600 text-white shadow-xs">
-                      {chromaticAxisResult.combinationName}
-                    </span>
-                  </div>
-                  <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
-                    {chromaticAxisResult.interpretation}
-                  </p>
-                </div>
-              </div>
-
               {/* Seção Valores & Motivadores Prioritários */}
               <ReportValuesSection scores={current || scores} />
             </div>
           )}
 
           {/* ============================================================== */}
-          {/* TALENTOS                                                       */}
+          {/* 02. TALENTOS                                                   */}
           {/* ============================================================== */}
-          {(activeTab === 'potenciais' || window.matchMedia?.('print').matches) && (
-            <div className="space-y-8">
+          {isSectionVisible('potenciais') && (
+            <div
+              className={
+                isCompleteMode
+                  ? 'complete-report-block bg-[#F8FAFC] dark:bg-slate-950 rounded-none sm:rounded-3xl p-4 sm:p-7 border border-slate-200 dark:border-slate-800 shadow-sm space-y-8'
+                  : 'space-y-8'
+              }
+            >
+              {isCompleteMode && (
+                <CompleteReportSectionHeader
+                  id="complete-section-potenciais"
+                  orderNumber={2}
+                  title="Talentos"
+                  subtitle="Pontos fortes, competências-chave, 20 réguas e superpoderes"
+                  icon={<Zap className="w-4 h-4" />}
+                  accentColor="#d97706"
+                />
+              )}
               <div className="border-b border-slate-200 dark:border-slate-800 pb-3">
                 <h2 className="text-lg font-black uppercase tracking-wider text-slate-900 dark:text-white flex items-center gap-2">
                   <Zap className="w-5 h-5 text-amber-500" />
@@ -898,10 +1161,26 @@ Perfil Atual: D: ${current.D}% | I: ${current.I}% | S: ${current.S}% | C: ${curr
           )}
 
           {/* ============================================================== */}
-          {/* DESAFIOS                                                       */}
+          {/* 03. DESAFIOS                                                   */}
           {/* ============================================================== */}
-          {(activeTab === 'sabotadores' || window.matchMedia?.('print').matches) && (
-            <div className="space-y-8">
+          {isSectionVisible('sabotadores') && (
+            <div
+              className={
+                isCompleteMode
+                  ? 'complete-report-block bg-[#F8FAFC] dark:bg-slate-950 rounded-none sm:rounded-3xl p-4 sm:p-7 border border-slate-200 dark:border-slate-800 shadow-sm space-y-8'
+                  : 'space-y-8'
+              }
+            >
+              {isCompleteMode && (
+                <CompleteReportSectionHeader
+                  id="complete-section-sabotadores"
+                  orderNumber={3}
+                  title="Desafios"
+                  subtitle="Padrões limitantes, pontos cegos e 28 pontos fracos integrados"
+                  icon={<ShieldAlert className="w-4 h-4" />}
+                  accentColor="#e11d48"
+                />
+              )}
               <div className="border-b border-slate-200 dark:border-slate-800 pb-3">
                 <h2 className="text-lg font-black uppercase tracking-wider text-slate-900 dark:text-white flex items-center gap-2">
                   <ShieldAlert className="w-5 h-5 text-rose-600" />
@@ -989,10 +1268,26 @@ Perfil Atual: D: ${current.D}% | I: ${current.I}% | S: ${current.S}% | C: ${curr
           )}
 
           {/* ============================================================== */}
-          {/* RELAÇÕES                                                       */}
+          {/* 04. RELAÇÕES                                                   */}
           {/* ============================================================== */}
-          {(activeTab === 'relacionamentos' || window.matchMedia?.('print').matches) && (
-            <div className="space-y-8">
+          {isSectionVisible('relacionamentos') && (
+            <div
+              className={
+                isCompleteMode
+                  ? 'complete-report-block bg-[#F8FAFC] dark:bg-slate-950 rounded-none sm:rounded-3xl p-4 sm:p-7 border border-slate-200 dark:border-slate-800 shadow-sm space-y-8'
+                  : 'space-y-8'
+              }
+            >
+              {isCompleteMode && (
+                <CompleteReportSectionHeader
+                  id="complete-section-relacionamentos"
+                  orderNumber={4}
+                  title="Relações"
+                  subtitle="Comunicação interpessoal, feedback e camadas de adaptação"
+                  icon={<Users className="w-4 h-4" />}
+                  accentColor="#0284c7"
+                />
+              )}
               <div className="border-b border-slate-200 dark:border-slate-800 pb-3">
                 <h2 className="text-lg font-black uppercase tracking-wider text-slate-900 dark:text-white flex items-center gap-2">
                   <Users className="w-5 h-5 text-indigo-600" />
@@ -1048,10 +1343,26 @@ Perfil Atual: D: ${current.D}% | I: ${current.I}% | S: ${current.S}% | C: ${curr
           )}
 
           {/* ============================================================== */}
-          {/* LIDERANÇA — FORÇA E LIDERANÇA (MCKINSEY) + DIRETRIZES DISC     */}
+          {/* 05. LIDERANÇA — FORÇA E LIDERANÇA (MCKINSEY) + DIRETRIZES DISC */}
           {/* ============================================================== */}
-          {(activeTab === 'lideranca' || window.matchMedia?.('print').matches) && (
-            <div className="space-y-12">
+          {isSectionVisible('lideranca') && (
+            <div
+              className={
+                isCompleteMode
+                  ? 'complete-report-block bg-[#F8FAFC] dark:bg-slate-950 rounded-none sm:rounded-3xl p-4 sm:p-7 border border-slate-200 dark:border-slate-800 shadow-sm space-y-12'
+                  : 'space-y-12'
+              }
+            >
+              {isCompleteMode && (
+                <CompleteReportSectionHeader
+                  id="complete-section-lideranca"
+                  orderNumber={5}
+                  title="Liderança"
+                  subtitle="Força e liderança, como lidera e guia prático para gestores"
+                  icon={<Compass className="w-4 h-4" />}
+                  accentColor="#7c3aed"
+                />
+              )}
               {/* 1. Módulo Força e Liderança (Diagnóstico, DNA Hélice Dupla & 12 Talentos Detalhados) */}
               <StrengthsLeadershipReport strengthsResult={effectiveStrengthsResult} personName={name} />
 
@@ -1206,10 +1517,26 @@ Perfil Atual: D: ${current.D}% | I: ${current.I}% | S: ${current.S}% | C: ${curr
           )}
 
           {/* ============================================================== */}
-          {/* ADAPTAÇÃO                                                      */}
+          {/* 06. ADAPTAÇÃO                                                  */}
           {/* ============================================================== */}
-          {(activeTab === 'estresse' || window.matchMedia?.('print').matches) && (
-            <div className="space-y-8">
+          {isSectionVisible('estresse') && (
+            <div
+              className={
+                isCompleteMode
+                  ? 'complete-report-block bg-[#F8FAFC] dark:bg-slate-950 rounded-none sm:rounded-3xl p-4 sm:p-7 border border-slate-200 dark:border-slate-800 shadow-sm space-y-8'
+                  : 'space-y-8'
+              }
+            >
+              {isCompleteMode && (
+                <CompleteReportSectionHeader
+                  id="complete-section-estresse"
+                  orderNumber={6}
+                  title="Adaptação"
+                  subtitle="Respostas sob pressão, 12 traços psicométricos e modulação ao cargo"
+                  icon={<Flame className="w-4 h-4" />}
+                  accentColor="#dc2626"
+                />
+              )}
               <div className="border-b border-slate-200 dark:border-slate-800 pb-3">
                 <h2 className="text-lg font-black uppercase tracking-wider text-slate-900 dark:text-white flex items-center gap-2">
                   <Flame className="w-5 h-5 text-rose-600" />
@@ -1283,50 +1610,100 @@ Perfil Atual: D: ${current.D}% | I: ${current.I}% | S: ${current.S}% | C: ${curr
           )}
 
           {/* ============================================================== */}
-          {/* CARREIRA                                                       */}
+          {/* 07. CARREIRA                                                   */}
           {/* ============================================================== */}
-          {(activeTab === 'carreira' || window.matchMedia?.('print').matches) && (
-            <CarreiraTab
-              participantName={name}
-              participantRole={participantProfileDetails.title}
-              participantProfileCode={participantProfileCode}
-              participantProfileTitle={participantProfileDetails.title}
-              arquetipo={participantProfileDetails.subtitle}
-              natural={natural}
-              current={current}
-            />
-          )}
-
-          {/* ============================================================== */}
-          {/* PDI                                                            */}
-          {/* ============================================================== */}
-          {(activeTab === 'pdi' || window.matchMedia?.('print').matches) && (
-            <DesenvolvimentoTab
-              participantName={name}
-              participantRole={participantProfileDetails.title}
-              participantProfileCode={participantProfileCode}
-              participantProfileTitle={participantProfileDetails.title}
-              arquetipo={participantProfileDetails.subtitle}
-              natural={natural}
-              current={current}
-            />
-          )}
-
-          {/* Footer watermark & restart button */}
-          <div className="text-center pt-5 border-t border-slate-200 dark:border-slate-800">
-            <div className="text-[11px] text-slate-400 mb-3">
-              Sistema Integrado COMET · Relatório Multidimensional · Confidencial
-            </div>
-            <button
-              onClick={onRetake}
-              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl border border-slate-900 dark:border-slate-100 text-slate-900 dark:text-slate-100 hover:bg-slate-900 hover:text-white dark:hover:bg-slate-100 dark:hover:text-slate-900 transition-all text-xs font-bold uppercase tracking-wider cursor-pointer"
+          {isSectionVisible('carreira') && (
+            <div
+              className={
+                isCompleteMode
+                  ? 'complete-report-block bg-[#F8FAFC] dark:bg-slate-950 rounded-none sm:rounded-3xl p-4 sm:p-7 border border-slate-200 dark:border-slate-800 shadow-sm space-y-8'
+                  : ''
+              }
             >
-              <RotateCcw className="w-3.5 h-3.5" />
-              Refazer Avaliação
-            </button>
-          </div>
+              {isCompleteMode && (
+                <CompleteReportSectionHeader
+                  id="complete-section-carreira"
+                  orderNumber={7}
+                  title="Carreira"
+                  subtitle="Áreas profissionais sugeridas e aderência comportamental à função"
+                  icon={<Briefcase className="w-4 h-4" />}
+                  accentColor="#0d9488"
+                />
+              )}
+              <CarreiraTab
+                participantName={name}
+                participantRole={participantProfileDetails.title}
+                participantProfileCode={participantProfileCode}
+                participantProfileTitle={participantProfileDetails.title}
+                arquetipo={participantProfileDetails.subtitle}
+                natural={natural}
+                current={current}
+              />
+            </div>
+          )}
+
+          {/* ============================================================== */}
+          {/* 08. DESENVOLVIMENTO (PDI)                                      */}
+          {/* ============================================================== */}
+          {isSectionVisible('pdi') && (
+            <div
+              className={
+                isCompleteMode
+                  ? 'complete-report-block bg-[#F8FAFC] dark:bg-slate-950 rounded-none sm:rounded-3xl p-4 sm:p-7 border border-slate-200 dark:border-slate-800 shadow-sm space-y-8'
+                  : ''
+              }
+            >
+              {isCompleteMode && (
+                <CompleteReportSectionHeader
+                  id="complete-section-pdi"
+                  orderNumber={8}
+                  title="Desenvolvimento"
+                  subtitle="Plano de Desenvolvimento Individual (PDI) e evolução prática"
+                  icon={<Target className="w-4 h-4" />}
+                  accentColor="#059669"
+                />
+              )}
+              <DesenvolvimentoTab
+                participantName={name}
+                participantRole={participantProfileDetails.title}
+                participantProfileCode={participantProfileCode}
+                participantProfileTitle={participantProfileDetails.title}
+                arquetipo={participantProfileDetails.subtitle}
+                natural={natural}
+                current={current}
+                reportMode={isCompleteMode}
+                onPdiRequested={() => setPdiRequested(true)}
+              />
+            </div>
+          )}
+
+          {!isCompleteMode && (
+            /* Footer watermark & restart button (modo abas) */
+            <div className="text-center pt-5 border-t border-slate-200 dark:border-slate-800">
+              <div className="text-[11px] text-slate-400 mb-3">
+                Sistema Integrado COMET · Relatório Multidimensional · Confidencial
+              </div>
+              <button
+                onClick={onRetake}
+                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl border border-slate-900 dark:border-slate-100 text-slate-900 dark:text-slate-100 hover:bg-slate-900 hover:text-white dark:hover:bg-slate-100 dark:hover:text-slate-900 transition-all text-xs font-bold uppercase tracking-wider cursor-pointer"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                Refazer Avaliação
+              </button>
+            </div>
+          )}
 
         </div>
+
+        {isCompleteMode && (
+          <IntegratedReportBackCover
+            blockClassName="complete-report-block"
+            summaryTargetId="complete-report-summary"
+            footerLabel="Relatório Completo DISC · COMET"
+            hidePageNumber={true}
+            orientation="landscape"
+          />
+        )}
       </div>
 
       {/* ── MODAL RELATÓRIO INTEGRADO INTELIGENTE DO ASSESSMENT COMET ── */}

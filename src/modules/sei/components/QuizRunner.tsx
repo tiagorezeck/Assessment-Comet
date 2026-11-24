@@ -82,20 +82,25 @@ export default function QuizRunner<T extends VarkModality | KolbDimension>({
     saveQuizProgress(modelKey, currentIndex, answers);
   }, [answers, currentIndex, modelKey]);
 
-  // Handle keyboard shortcuts (1, 2, 3, 4, Enter, ArrowLeft, ArrowRight)
+  // Handle keyboard shortcuts (A-D, Enter, ArrowLeft, ArrowRight)
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      // Numbers 1-4
-      if (['1', '2', '3', '4'].includes(e.key)) {
-        const optIndex = parseInt(e.key) - 1;
+      const tag = (e.target as HTMLElement)?.tagName;
+      if (tag && ['INPUT', 'TEXTAREA', 'SELECT'].includes(tag)) return;
+
+      const optIndex = ['A', 'B', 'C', 'D'].indexOf(e.key.toUpperCase());
+      if (optIndex !== -1) {
         if (shuffledOptions[optIndex]) {
+          e.preventDefault();
           handleSelectOption(shuffledOptions[optIndex].tag);
         }
       } else if (e.key === 'ArrowRight' || e.key === 'Enter') {
         if (currentAnswer !== null) {
+          e.preventDefault();
           handleNext();
         }
       } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
         handleBack();
       }
     };

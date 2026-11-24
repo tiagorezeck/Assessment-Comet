@@ -48,7 +48,7 @@ export const ReportView: React.FC<ReportViewProps> = ({ report, onNewAssessment,
   const isDark = theme === 'dark';
 
   return (
-    <div className="max-w-5xl mx-auto px-4 py-8 text-slate-900 dark:text-slate-100 transition-colors">
+    <div className="w-full max-w-[210mm] mx-auto px-4 py-8 text-slate-900 dark:text-slate-100 transition-colors print:px-0 print:py-0">
       {/* Barra de Ações Superior (Oculta na Impressão) */}
       <div className="no-print mb-8 p-4 rounded-2xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 shadow-sm dark:shadow-none flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-2">

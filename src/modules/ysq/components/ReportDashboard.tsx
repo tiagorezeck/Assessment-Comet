@@ -114,7 +114,7 @@ export const ReportDashboard: React.FC<ReportDashboardProps> = ({
   };
 
   return (
-    <div className="max-w-5xl mx-auto py-8 px-4 sm:px-6 space-y-8 print:py-0 print:px-0">
+    <div className="w-full max-w-[210mm] mx-auto py-8 px-4 sm:px-6 space-y-8 print:py-0 print:px-0">
       {/* Action / Toolbar (Hidden in Print) */}
       <div className="no-print bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">

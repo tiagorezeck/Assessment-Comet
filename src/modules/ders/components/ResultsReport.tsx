@@ -85,7 +85,7 @@ export const ResultsReport: React.FC<ResultsReportProps> = ({
   };
 
   return (
-    <div className="max-w-5xl mx-auto py-8 px-4 sm:px-6 space-y-8">
+    <div className="w-full max-w-[210mm] mx-auto py-8 px-4 sm:px-6 space-y-8 print:px-0 print:py-0">
       {/* Top Banner & Quick Actions */}
       <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-sm space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-6">

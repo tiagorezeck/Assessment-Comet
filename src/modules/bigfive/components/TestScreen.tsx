@@ -15,6 +15,7 @@ interface TestScreenProps {
   onIndexChange: (idx: number) => void;
   onAnswer: (questionId: string, score: number) => void;
   onComplete: () => void;
+  disabled?: boolean;
 }
 
 export const TestScreen: React.FC<TestScreenProps> = ({
@@ -24,6 +25,7 @@ export const TestScreen: React.FC<TestScreenProps> = ({
   onIndexChange,
   onAnswer,
   onComplete,
+  disabled = false,
 }) => {
   const [validationAlert, setValidationAlert] = useState<string | null>(null);
   const advanceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -73,20 +75,25 @@ export const TestScreen: React.FC<TestScreenProps> = ({
   };
 
   useEffect(() => {
+    if (disabled) return;
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (['INPUT', 'TEXTAREA'].includes((e.target as HTMLElement)?.tagName)) return;
+      const tag = (e.target as HTMLElement)?.tagName;
+      if (tag && ['INPUT', 'TEXTAREA', 'SELECT'].includes(tag)) return;
       if (['1', '2', '3', '4', '5'].includes(e.key)) {
+        e.preventDefault();
         selectAndAdvance(parseInt(e.key, 10));
-      } else if (e.key === 'ArrowRight' && safeIdx < totalQuestions - 1) {
-        goTo(safeIdx + 1);
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        handleNext();
       } else if (e.key === 'ArrowLeft' && safeIdx > 0) {
+        e.preventDefault();
         goTo(safeIdx - 1);
       }
     };
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [safeIdx, question.id, totalQuestions]);
+  }, [disabled, safeIdx, question.id, totalQuestions, answers]);
 
   return (
     <div className="flex-1 flex flex-col justify-between gap-6">
@@ -112,12 +119,17 @@ export const TestScreen: React.FC<TestScreenProps> = ({
           <span className="text-xs font-bold text-slate-500 dark:text-slate-400 font-mono tracking-wider uppercase">
             Questão {question.num} de {totalQuestions}
           </span>
-          {selectedValue !== undefined && (
-            <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-2.5 py-0.5 rounded-md border border-emerald-200/70 dark:border-emerald-800">
-              <CheckCircle2 className="w-3.5 h-3.5" />
-              Respondida
+          <div className="flex items-center gap-3">
+            <span className="hidden sm:inline font-mono text-[11px] text-slate-400">
+              Atalhos: [1–5] · [← / →]
             </span>
-          )}
+            {selectedValue !== undefined && (
+              <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-2.5 py-0.5 rounded-md border border-emerald-200/70 dark:border-emerald-800">
+                <CheckCircle2 className="w-3.5 h-3.5" />
+                Respondida
+              </span>
+            )}
+          </div>
         </div>
 
         <h2 className="text-lg sm:text-2xl lg:text-3xl font-extrabold text-slate-900 dark:text-white leading-snug">

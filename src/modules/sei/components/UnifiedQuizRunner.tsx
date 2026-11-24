@@ -5,7 +5,7 @@
  * LearnerType Brasil - Questionário Unificado SEI 360° (75 Questões em 3 Blocos)
  */
 
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { useLocale } from '../context/LocaleContext';
 import {
   varkQuestions,
@@ -54,16 +54,32 @@ import {
   ChevronRight,
 } from 'lucide-react';
 
+export interface SeiBlockTimings {
+  varkSeconds: number;
+  kolbSeconds: number;
+  gardnerSeconds: number;
+  totalSeconds: number;
+}
+
 interface UnifiedQuizRunnerProps {
   userId?: string;
   participantName?: string;
-  onComplete: () => void;
+  onComplete: (timings?: SeiBlockTimings) => void;
   onExit: () => void;
 }
 
 interface SeiSavedBlocks {
   varkAnswers: VarkModality[];
+  varkElapsedSeconds?: number;
   kolbAnswers: KolbDimension[];
+  kolbElapsedSeconds?: number;
+}
+
+function formatDurationMMSS(seconds: number): string {
+  const s = Math.max(0, Math.round(seconds));
+  const mins = Math.floor(s / 60);
+  const secs = s % 60;
+  return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
 }
 
 export default function UnifiedQuizRunner({
@@ -74,6 +90,9 @@ export default function UnifiedQuizRunner({
 }: UnifiedQuizRunnerProps) {
   const { locale, t } = useLocale();
   const seiConfig = getAssessmentConfig('sei');
+  const varkConfig = getAssessmentConfig('sei-vark');
+  const kolbConfig = getAssessmentConfig('sei-kolb');
+  const gardnerConfig = getAssessmentConfig('sei-gardner');
   const totalQuestions = 75; // 20 VARK + 20 KOLB + 35 GARDNER
 
   const initialBlocks = useMemo(
@@ -107,6 +126,12 @@ export default function UnifiedQuizRunner({
   const [gardnerAnswers, setGardnerAnswers] = useState<(number | string | null)[]>(() =>
     new Array(35).fill(null)
   );
+  const [varkElapsedSeconds, setVarkElapsedSeconds] = useState<number>(
+    () => initialBlocks.varkElapsedSeconds || 0
+  );
+  const [kolbElapsedSeconds, setKolbElapsedSeconds] = useState<number>(
+    () => initialBlocks.kolbElapsedSeconds || 0
+  );
   const [activeBreakModal, setActiveBreakModal] = useState<'block1' | 'block2' | null>(null);
   const [visitedIndices, setVisitedIndices] = useState<Set<number>>(
     () => new Set([initialBlockStartIndex])
@@ -120,12 +145,16 @@ export default function UnifiedQuizRunner({
     return out;
   }, [hasSavedVark, hasSavedKolb, currentIndex]);
 
-  const remainingRatio = hasSavedKolb ? 35 / 75 : hasSavedVark ? 55 / 75 : 1;
-  const sessionMaxSeconds = Math.max(120, Math.round(seiConfig.maxSeconds * remainingRatio));
-  const sessionMinSeconds = Math.max(30, Math.round(seiConfig.minElapsedSeconds * remainingRatio));
-
   const currentBlockIndex = currentIndex < 20 ? 1 : currentIndex < 40 ? 2 : 3;
   const lockedBeforeIndex = currentBlockIndex === 1 ? 0 : currentBlockIndex === 2 ? 20 : 40;
+  const activeBlockConfig =
+    currentBlockIndex === 1 ? varkConfig : currentBlockIndex === 2 ? kolbConfig : gardnerConfig;
+
+  const introConfig = useMemo(() => {
+    if (hasSavedKolb) return gardnerConfig;
+    if (hasSavedVark) return kolbConfig;
+    return seiConfig;
+  }, [hasSavedKolb, hasSavedVark, gardnerConfig, kolbConfig, seiConfig]);
 
   const resetCurrentUnfinishedBlock = () => {
     setValidationNotice(null);
@@ -154,11 +183,24 @@ export default function UnifiedQuizRunner({
     validateCompletionTime,
     resetTimer,
   } = useAssessmentTimer({
-    maxSeconds: sessionMaxSeconds,
-    minElapsedSeconds: sessionMinSeconds,
+    maxSeconds: activeBlockConfig.maxSeconds,
+    minElapsedSeconds: activeBlockConfig.minElapsedSeconds,
     active: introDone && !statusModal && !activeBreakModal,
     onExpire: handleTimeout,
   });
+
+  const advanceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const clearAdvanceTimer = () => {
+    if (advanceTimerRef.current) {
+      clearTimeout(advanceTimerRef.current);
+      advanceTimerRef.current = null;
+    }
+  };
+
+  useEffect(() => {
+    return () => clearAdvanceTimer();
+  }, []);
 
   // Clear legacy partial localStorage so unfinished blocks never leak
   useEffect(() => {
@@ -227,6 +269,7 @@ export default function UnifiedQuizRunner({
   const handleJumpToQuestion = (targetIdx0: number) => {
     const blockEnd = currentBlockIndex === 1 ? 19 : currentBlockIndex === 2 ? 39 : 74;
     if (targetIdx0 < lockedBeforeIndex || targetIdx0 > blockEnd) return;
+    clearAdvanceTimer();
     setValidationNotice(null);
     setVisitedIndices((prev) => markVisitedRange(prev, currentIndex, targetIdx0));
     setCurrentIndex(targetIdx0);
@@ -237,6 +280,14 @@ export default function UnifiedQuizRunner({
     const next = [...varkAnswers];
     next[currentIndex] = tag;
     setVarkAnswers(next);
+    clearAdvanceTimer();
+    if (currentIndex < 19) {
+      const targetNext = currentIndex + 1;
+      advanceTimerRef.current = setTimeout(() => {
+        setVisitedIndices((prev) => markVisitedRange(prev, currentIndex, targetNext));
+        setCurrentIndex(targetNext);
+      }, 180);
+    }
   };
 
   const handleSelectKolb = (tag: KolbDimension) => {
@@ -244,6 +295,14 @@ export default function UnifiedQuizRunner({
     const next = [...kolbAnswers];
     next[currentIndex - 20] = tag;
     setKolbAnswers(next);
+    clearAdvanceTimer();
+    if (currentIndex < 39) {
+      const targetNext = currentIndex + 1;
+      advanceTimerRef.current = setTimeout(() => {
+        setVisitedIndices((prev) => markVisitedRange(prev, currentIndex, targetNext));
+        setCurrentIndex(targetNext);
+      }, 180);
+    }
   };
 
   const handleSelectGardner = (val: number | string) => {
@@ -251,6 +310,14 @@ export default function UnifiedQuizRunner({
     const next = [...gardnerAnswers];
     next[currentIndex - 40] = val;
     setGardnerAnswers(next);
+    clearAdvanceTimer();
+    if (currentIndex < totalQuestions - 1) {
+      const targetNext = currentIndex + 1;
+      advanceTimerRef.current = setTimeout(() => {
+        setVisitedIndices((prev) => markVisitedRange(prev, currentIndex, targetNext));
+        setCurrentIndex(targetNext);
+      }, 180);
+    }
   };
 
   const handleNext = () => {
@@ -265,11 +332,34 @@ export default function UnifiedQuizRunner({
         setCurrentIndex(missingIdx);
         return;
       }
+
+      const varkTimeCheck = validateCompletionTime(varkConfig.minElapsedSeconds);
+      if (!varkTimeCheck.valid) {
+        setTooFastInfo({
+          elapsed: varkTimeCheck.elapsedSeconds,
+          minReq: varkTimeCheck.minRequiredSeconds,
+        });
+        setStatusModal('too_fast');
+        return;
+      }
+
+      const vScores = calculateVarkScores(varkAnswers);
+      const vResKey = determineVarkResult(vScores);
+      const vProfile = getVarkResultProfile(vResKey);
+      saveResult('vark', vResKey, localize(vProfile.title, locale), vScores, varkTimeCheck.elapsedSeconds);
+
+      setVarkElapsedSeconds(varkTimeCheck.elapsedSeconds);
       saveCompletedBlock<SeiSavedBlocks, 'varkAnswers'>(
         userId,
         'sei',
         'varkAnswers',
         varkAnswers as VarkModality[]
+      );
+      saveCompletedBlock<SeiSavedBlocks, 'varkElapsedSeconds'>(
+        userId,
+        'sei',
+        'varkElapsedSeconds',
+        varkTimeCheck.elapsedSeconds
       );
       setActiveBreakModal('block1');
       return;
@@ -284,11 +374,34 @@ export default function UnifiedQuizRunner({
         setCurrentIndex(20 + missingIdx);
         return;
       }
+
+      const kolbTimeCheck = validateCompletionTime(kolbConfig.minElapsedSeconds);
+      if (!kolbTimeCheck.valid) {
+        setTooFastInfo({
+          elapsed: kolbTimeCheck.elapsedSeconds,
+          minReq: kolbTimeCheck.minRequiredSeconds,
+        });
+        setStatusModal('too_fast');
+        return;
+      }
+
+      const kScores = calculateKolbScores(kolbAnswers);
+      const kResKey = determineKolbResult(kScores);
+      const kProfile = getKolbResultProfile(kResKey);
+      saveResult('kolb', kResKey, localize(kProfile.title, locale), kScores, kolbTimeCheck.elapsedSeconds);
+
+      setKolbElapsedSeconds(kolbTimeCheck.elapsedSeconds);
       saveCompletedBlock<SeiSavedBlocks, 'kolbAnswers'>(
         userId,
         'sei',
         'kolbAnswers',
         kolbAnswers as KolbDimension[]
+      );
+      saveCompletedBlock<SeiSavedBlocks, 'kolbElapsedSeconds'>(
+        userId,
+        'sei',
+        'kolbElapsedSeconds',
+        kolbTimeCheck.elapsedSeconds
       );
       setActiveBreakModal('block2');
       return;
@@ -312,7 +425,7 @@ export default function UnifiedQuizRunner({
   };
 
   const finishUnifiedQuiz = () => {
-    const timeCheck = validateCompletionTime(sessionMinSeconds);
+    const timeCheck = validateCompletionTime(gardnerConfig.minElapsedSeconds);
     if (!timeCheck.valid) {
       setTooFastInfo({
         elapsed: timeCheck.elapsedSeconds,
@@ -322,27 +435,37 @@ export default function UnifiedQuizRunner({
       return;
     }
 
+    const gardnerElapsed = timeCheck.elapsedSeconds;
+
     const vScores = calculateVarkScores(varkAnswers);
     const vResKey = determineVarkResult(vScores);
     const vProfile = getVarkResultProfile(vResKey);
-    saveResult('vark', vResKey, localize(vProfile.title, locale), vScores);
+    saveResult('vark', vResKey, localize(vProfile.title, locale), vScores, varkElapsedSeconds);
 
     const kScores = calculateKolbScores(kolbAnswers);
     const kResKey = determineKolbResult(kScores);
     const kProfile = getKolbResultProfile(kResKey);
-    saveResult('kolb', kResKey, localize(kProfile.title, locale), kScores);
+    saveResult('kolb', kResKey, localize(kProfile.title, locale), kScores, kolbElapsedSeconds);
 
     const gScores = calculateGardnerScores(gardnerAnswers, gardnerQuestions);
     const gTypes = determineGardnerResult(gScores);
     const gProfile = getGardnerResultProfile(gTypes[0]);
-    saveResult('gardner', gTypes.join(','), localize(gProfile.title, locale), gScores);
+    saveResult('gardner', gTypes.join(','), localize(gProfile.title, locale), gScores, gardnerElapsed);
+
+    const timings: SeiBlockTimings = {
+      varkSeconds: varkElapsedSeconds,
+      kolbSeconds: kolbElapsedSeconds,
+      gardnerSeconds: gardnerElapsed,
+      totalSeconds: varkElapsedSeconds + kolbElapsedSeconds + gardnerElapsed,
+    };
 
     clearQuizProgress('unified_sei');
     clearCompletedBlocks(userId, 'sei');
-    onComplete();
+    onComplete(timings);
   };
 
   const handleBack = () => {
+    clearAdvanceTimer();
     setValidationNotice(null);
     const blockStart = currentBlockIndex === 1 ? 0 : currentBlockIndex === 2 ? 20 : 40;
     if (currentIndex > blockStart) {
@@ -351,21 +474,72 @@ export default function UnifiedQuizRunner({
     }
   };
 
+  useEffect(() => {
+    if (!introDone || statusModal || activeBreakModal) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement)?.tagName;
+      if (tag && ['INPUT', 'TEXTAREA', 'SELECT'].includes(tag)) return;
+
+      const upper = e.key.toUpperCase();
+      const letterIdx = ['A', 'B', 'C', 'D'].indexOf(upper);
+
+      if (currentBlockIndex === 1 || currentBlockIndex === 2) {
+        if (letterIdx !== -1 && shuffledOptions[letterIdx]) {
+          e.preventDefault();
+          const chosen = shuffledOptions[letterIdx];
+          if (currentBlockIndex === 1) handleSelectVark(chosen.tag as VarkModality);
+          else handleSelectKolb(chosen.tag as KolbDimension);
+          return;
+        }
+      } else if (currentBlockIndex === 3 && currentGardnerQ) {
+        if ('options' in currentGardnerQ && Array.isArray(currentGardnerQ.options)) {
+          if (letterIdx !== -1 && currentGardnerQ.options[letterIdx]) {
+            e.preventDefault();
+            handleSelectGardner(currentGardnerQ.options[letterIdx].id);
+            return;
+          }
+        } else if (['1', '2', '3', '4', '5'].includes(e.key)) {
+          e.preventDefault();
+          handleSelectGardner(Number(e.key));
+          return;
+        }
+      }
+
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        handleNext();
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        handleBack();
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [introDone, statusModal, activeBreakModal, currentIndex, currentBlockIndex, shuffledOptions, currentGardnerQ, varkAnswers, kolbAnswers, gardnerAnswers]);
+
   const handleRestartAfterInvalid = () => {
     setStatusModal(null);
     resetCurrentUnfinishedBlock();
     setIntroDone(true);
-    resetTimer(sessionMaxSeconds);
+    resetTimer(activeBlockConfig.maxSeconds);
   };
+
+  const answeredInBlock =
+    currentBlockIndex === 1
+      ? varkAnswers.filter((a) => a !== null).length
+      : currentBlockIndex === 2
+      ? kolbAnswers.filter((a) => a !== null).length
+      : gardnerAnswers.filter((a) => a !== null).length;
 
   return (
     <div className="min-h-dvh flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors">
       <AssessmentHeader
-        testTitle={seiConfig.shortTitle}
-        subtitle={seiConfig.subtitle}
-        currentStep={introDone ? currentIndex : 0}
-        totalSteps={totalQuestions}
-        maxSeconds={sessionMaxSeconds}
+        testTitle={introDone ? activeBlockConfig.shortTitle : seiConfig.shortTitle}
+        subtitle={introDone ? activeBlockConfig.subtitle : seiConfig.subtitle}
+        currentStep={introDone ? answeredInBlock : 0}
+        totalSteps={introDone ? blockTotalCount : totalQuestions}
+        maxSeconds={activeBlockConfig.maxSeconds}
         secondsLeft={secondsLeft}
         timerActive={introDone && !statusModal && !activeBreakModal}
         accentColor={seiConfig.accentColor}
@@ -381,12 +555,12 @@ export default function UnifiedQuizRunner({
 
       {!introDone ? (
         <AssessmentIntroCard
-          config={seiConfig}
+          config={introConfig}
           participantName={participantName}
           completedBlockLabels={savedBlockLabels}
           onStart={() => {
             setIntroDone(true);
-            resetTimer(sessionMaxSeconds);
+            resetTimer(activeBlockConfig.maxSeconds);
           }}
           onCancel={onExit}
         />
@@ -405,7 +579,10 @@ export default function UnifiedQuizRunner({
                 }`}
               >
                 <div className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider opacity-80">
-                  Bloco 1 · 20 Qs
+                  Bloco 1 · 20 Qs · 4 min
+                  {currentIndex >= 20 && varkElapsedSeconds > 0
+                    ? ` (${formatDurationMMSS(varkElapsedSeconds)})`
+                    : ''}
                 </div>
                 <div className="text-[11px] sm:text-xs font-black flex items-center justify-center gap-1 truncate">
                   <span className="truncate">Sensorial (VARK)</span>
@@ -423,7 +600,10 @@ export default function UnifiedQuizRunner({
                 }`}
               >
                 <div className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider opacity-80">
-                  Bloco 2 · 20 Qs
+                  Bloco 2 · 20 Qs · 4 min
+                  {currentIndex >= 40 && kolbElapsedSeconds > 0
+                    ? ` (${formatDurationMMSS(kolbElapsedSeconds)})`
+                    : ''}
                 </div>
                 <div className="text-[11px] sm:text-xs font-black flex items-center justify-center gap-1 truncate">
                   <span className="truncate">Experiencial (Kolb)</span>
@@ -439,7 +619,7 @@ export default function UnifiedQuizRunner({
                 }`}
               >
                 <div className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider opacity-80">
-                  Bloco 3 · 35 Qs
+                  Bloco 3 · 35 Qs · 7 min
                 </div>
                 <div className="text-[11px] sm:text-xs font-black flex items-center justify-center gap-1 truncate">
                   <span className="truncate">Inteligências (Gardner)</span>
@@ -513,6 +693,14 @@ export default function UnifiedQuizRunner({
             {/* BLOCK 1 & 2 RENDERING */}
             {(currentBlockIndex === 1 || currentBlockIndex === 2) && (
               <>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-pink-600 dark:text-pink-400">
+                    Escolha 1 alternativa
+                  </span>
+                  <span className="hidden sm:inline font-mono text-[11px] text-slate-400">
+                    Atalhos: [A–D] · [← / →]
+                  </span>
+                </div>
                 <h2 className="text-lg sm:text-xl lg:text-2xl font-black text-slate-900 dark:text-white tracking-tight leading-snug">
                   {localize((currentVarkQ || currentKolbQ)!.prompt, locale)}
                 </h2>
@@ -545,7 +733,7 @@ export default function UnifiedQuizRunner({
                                 : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200'
                             }`}
                           >
-                            {isSelected ? <CheckCircle2 className="w-4 h-4" /> : letter}
+                            {letter}
                           </div>
 
                           <span
@@ -574,9 +762,14 @@ export default function UnifiedQuizRunner({
               <>
                 {'options' in currentGardnerQ && Array.isArray(currentGardnerQ.options) ? (
                   <>
-                    <div className="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400 flex items-center gap-1.5">
-                      <HelpCircle className="w-3.5 h-3.5" />
-                      <span>Análise Situacional · Escolha 1 opção</span>
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
+                      <span className="flex items-center gap-1.5">
+                        <HelpCircle className="w-3.5 h-3.5" />
+                        <span>Análise Situacional · Escolha 1 opção</span>
+                      </span>
+                      <span className="hidden sm:inline font-mono text-[11px] font-normal normal-case tracking-normal text-slate-400">
+                        Atalhos: [A–D] · [← / →]
+                      </span>
                     </div>
 
                     <h2 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white tracking-tight leading-snug">
@@ -625,6 +818,14 @@ export default function UnifiedQuizRunner({
                   </>
                 ) : (
                   <>
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+                      <span className="font-bold uppercase tracking-wider text-purple-600 dark:text-purple-400">
+                        Escala de 1 a 5
+                      </span>
+                      <span className="hidden sm:inline font-mono text-[11px] text-slate-400">
+                        Atalhos: [1–5] · [← / →]
+                      </span>
+                    </div>
                     <h2 className="text-lg sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight leading-snug">
                       "{localize(currentGardnerQ.prompt, locale)}"
                     </h2>
@@ -679,80 +880,108 @@ export default function UnifiedQuizRunner({
       {/* BLOCK 1 & 2 COMPLETION MODALS */}
       {activeBreakModal === 'block1' && (
         <div className="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-900 rounded-3xl max-w-lg w-full p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-2xl text-center space-y-6">
+          <div className="bg-white dark:bg-slate-900 rounded-3xl max-w-lg w-full p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-2xl text-center space-y-5">
             <div className="w-16 h-16 rounded-2xl bg-blue-100 dark:bg-blue-950 text-blue-600 dark:text-blue-400 flex items-center justify-center mx-auto">
               <Award className="w-8 h-8" />
             </div>
             <div>
               <span className="text-xs font-black text-emerald-600 dark:text-emerald-400 uppercase tracking-wider block mb-1">
-                Bloco 1 Salvo (20 / 20)
+                Bloco 1 Salvo (20 / 20) · Tempo: {formatDurationMMSS(varkElapsedSeconds)}
               </span>
               <h3 className="text-2xl font-black text-slate-900 dark:text-white tracking-tight">
                 Pilar S — Canais Sensoriais Finalizado!
               </h3>
               <p className="text-sm text-slate-600 dark:text-slate-300 mt-2 leading-relaxed">
-                Seu Bloco 1 foi concluído e salvo automaticamente. Prossiga para o Bloco 2 (Ciclo Experiencial de Kolb).
+                Seu Bloco 1 foi salvo automaticamente. Você pode prosseguir para o Bloco 2 agora ou pausar e continuar depois sem perder este resultado.
               </p>
             </div>
             <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 flex items-center gap-3 text-left">
               <Coffee className="w-5 h-5 text-indigo-600 dark:text-indigo-400 shrink-0" />
               <div className="text-xs text-slate-600 dark:text-slate-300">
                 <span className="font-bold text-slate-900 dark:text-white block">
-                  Próxima Etapa: Pilar E — Experiencial
+                  Próxima Etapa: Pilar E — Experiencial (Timer individual: 4 min)
                 </span>
                 <span>20 questões situacionais sobre o ciclo de aprendizagem de Kolb.</span>
               </div>
             </div>
-            <button
-              type="button"
-              onClick={() => {
-                setActiveBreakModal(null);
-                setCurrentIndex(20);
-              }}
-              className="w-full py-4 rounded-2xl font-black text-sm text-white bg-indigo-600 hover:bg-indigo-500 shadow-lg cursor-pointer transition-colors"
-            >
-              Iniciar Bloco 2: Pilar Experiencial (20 Qs)
-            </button>
+            <div className="space-y-2.5">
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveBreakModal(null);
+                  setVisitedIndices((prev) => new Set([...prev, 20]));
+                  setCurrentIndex(20);
+                  resetTimer(kolbConfig.maxSeconds);
+                }}
+                className="w-full py-3.5 rounded-2xl font-black text-sm text-white bg-indigo-600 hover:bg-indigo-500 shadow-lg cursor-pointer transition-colors"
+              >
+                Iniciar Bloco 2: Pilar Experiencial (20 Qs)
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveBreakModal(null);
+                  onExit();
+                }}
+                className="w-full py-2.5 rounded-xl font-bold text-xs text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 cursor-pointer transition-colors"
+              >
+                Salvar Progresso e Sair por Agora
+              </button>
+            </div>
           </div>
         </div>
       )}
 
       {activeBreakModal === 'block2' && (
         <div className="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-900 rounded-3xl max-w-lg w-full p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-2xl text-center space-y-6">
+          <div className="bg-white dark:bg-slate-900 rounded-3xl max-w-lg w-full p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-2xl text-center space-y-5">
             <div className="w-16 h-16 rounded-2xl bg-purple-100 dark:bg-purple-950 text-purple-600 dark:text-purple-400 flex items-center justify-center mx-auto">
               <Brain className="w-8 h-8" />
             </div>
             <div>
               <span className="text-xs font-black text-emerald-600 dark:text-emerald-400 uppercase tracking-wider block mb-1">
-                Bloco 2 Salvo (40 / 75 Questões)
+                Bloco 2 Salvo (40 / 75) · Tempo do Bloco: {formatDurationMMSS(kolbElapsedSeconds)}
               </span>
               <h3 className="text-2xl font-black text-slate-900 dark:text-white tracking-tight">
                 Pilar E — Ciclo Experiencial Finalizado!
               </h3>
               <p className="text-sm text-slate-600 dark:text-slate-300 mt-2 leading-relaxed">
-                Seu Bloco 2 foi concluído e salvo automaticamente. Falta apenas o Bloco 3 (Inteligências Múltiplas).
+                Os Blocos 1 e 2 já estão salvos ({formatDurationMMSS(varkElapsedSeconds + kolbElapsedSeconds)} acumulados). Inicie o Bloco 3 ou retome depois.
               </p>
             </div>
             <div className="p-4 rounded-2xl bg-purple-50 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-800/50 flex items-center gap-3 text-left">
               <Sparkles className="w-5 h-5 text-purple-600 dark:text-purple-400 shrink-0" />
               <div className="text-xs text-slate-700 dark:text-slate-300">
                 <span className="font-bold text-slate-900 dark:text-white block">
-                  Etapa Final: Pilar I — Inteligências Múltiplas
+                  Etapa Final: Pilar I — Inteligências Múltiplas (Timer individual: 7 min)
                 </span>
                 <span>35 itens avaliando as 7 competências cognitivas.</span>
               </div>
             </div>
-            <button
-              type="button"
-              onClick={() => {
-                setActiveBreakModal(null);
-                setCurrentIndex(40);
-              }}
-              className="w-full py-4 rounded-2xl font-black text-sm text-white bg-pink-600 hover:bg-pink-500 shadow-lg cursor-pointer transition-colors"
-            >
-              Iniciar Bloco 3: Inteligências Múltiplas (35 Qs)
-            </button>
+            <div className="space-y-2.5">
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveBreakModal(null);
+                  setVisitedIndices((prev) => new Set([...prev, 40]));
+                  setCurrentIndex(40);
+                  resetTimer(gardnerConfig.maxSeconds);
+                }}
+                className="w-full py-3.5 rounded-2xl font-black text-sm text-white bg-pink-600 hover:bg-pink-500 shadow-lg cursor-pointer transition-colors"
+              >
+                Iniciar Bloco 3: Inteligências Múltiplas (35 Qs)
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveBreakModal(null);
+                  onExit();
+                }}
+                className="w-full py-2.5 rounded-xl font-bold text-xs text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 cursor-pointer transition-colors"
+              >
+                Salvar Progresso e Sair por Agora
+              </button>
+            </div>
           </div>
         </div>
       )}

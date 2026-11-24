@@ -6,6 +6,10 @@ interface IntegratedReportCoverProps {
   generationDate: string;
   companyName?: string;
   department?: string;
+  subtitle?: string;
+  tagLabel?: string;
+  blockClassName?: string;
+  orientation?: 'portrait' | 'landscape';
 }
 
 export const IntegratedReportCover: React.FC<IntegratedReportCoverProps> = ({
@@ -13,13 +17,23 @@ export const IntegratedReportCover: React.FC<IntegratedReportCoverProps> = ({
   generationDate,
   companyName,
   department,
+  subtitle = 'Relatório Integrado de Desenvolvimento Humano',
+  tagLabel = 'METODOLOGIA MULTIDIMENSIONAL INTEGRADA',
+  blockClassName = 'report-section-block',
+  orientation = 'portrait',
 }) => {
+  const isLandscape = orientation === 'landscape';
+
   return (
     <div
       id="report-cover"
       data-page-number="1"
       style={{ fontFamily: SANS }}
-      className="report-section-block w-[210mm] max-w-[210mm] min-h-[297mm] h-[297mm] mx-auto relative flex flex-col justify-between p-8 sm:p-12 md:p-14 bg-gradient-to-b from-slate-950 via-[#0A1128] to-slate-950 text-white rounded-none sm:rounded-3xl border border-slate-800 shadow-xl overflow-hidden mb-8 box-border"
+      className={`${blockClassName} ${
+        isLandscape
+          ? 'w-full max-w-full min-h-[480px] sm:min-h-[560px] lg:min-h-[660px] p-5 sm:p-8 md:p-10 rounded-2xl sm:rounded-3xl'
+          : 'w-full max-w-[210mm] min-h-[260mm] sm:min-h-[297mm] p-6 sm:p-12 md:p-14 rounded-none sm:rounded-3xl'
+      } mx-auto relative flex flex-col justify-between bg-gradient-to-b from-slate-950 via-[#0A1128] to-slate-950 text-white border border-slate-800 shadow-xl overflow-hidden mb-6 sm:mb-8 box-border`}
     >
       {/* Elementos Gráficos Geométricos da Identidade Visual */}
       <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-gradient-to-bl from-[#F26522]/20 via-indigo-600/10 to-transparent rounded-full blur-3xl pointer-events-none" />
@@ -28,15 +42,19 @@ export const IntegratedReportCover: React.FC<IntegratedReportCoverProps> = ({
       {/* ── TOPO DA CAPA: IDENTIDADE INSTITUCIONAL ── */}
       <div className="relative z-10 flex flex-col items-center sm:items-start mb-4">
         <div className="inline-flex items-center gap-3 px-4 py-2 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-md">
-          <div className="w-2.5 h-2.5 rounded-full bg-[#F26522] animate-pulse" />
+          <div className="w-2.5 h-2.5 rounded-full bg-[#F26522]" />
           <span className="text-[11px] font-black uppercase tracking-[0.25em] text-slate-200">
-            METODOLOGIA MULTIDIMENSIONAL INTEGRADA
+            {tagLabel}
           </span>
         </div>
       </div>
 
       {/* ── CENTRO DA CAPA: LOGO OFICIAL & TÍTULOS ── */}
-      <div className="relative z-10 my-auto py-6 flex flex-col items-center text-center space-y-8">
+      <div
+        className={`relative z-10 my-auto flex flex-col items-center text-center ${
+          isLandscape ? 'py-3 space-y-5' : 'py-6 space-y-8'
+        }`}
+      >
         
         {/* LOGO OFICIAL DO COMET */}
         <div className="p-4 sm:p-6 rounded-3xl bg-white/5 border border-white/10 backdrop-blur-md shadow-2xl flex items-center justify-center max-w-md w-full">
@@ -60,13 +78,13 @@ export const IntegratedReportCover: React.FC<IntegratedReportCoverProps> = ({
           </h1>
           <div className="h-1 w-24 bg-gradient-to-r from-[#F26522] via-indigo-500 to-[#06B6D4] mx-auto rounded-full my-4" />
           <p className="text-base sm:text-xl font-medium text-slate-300 max-w-xl mx-auto leading-relaxed">
-            Relatório Integrado de Desenvolvimento Humano
+            {subtitle}
           </p>
         </div>
 
         {/* Identificação do Participante */}
-        <div className="pt-4 w-full max-w-lg">
-          <div className="p-6 rounded-2xl bg-gradient-to-b from-white/10 to-white/5 border border-white/15 backdrop-blur-md shadow-lg space-y-2">
+        <div className="pt-2 w-full max-w-lg">
+          <div className="p-5 sm:p-6 rounded-2xl bg-gradient-to-b from-white/10 to-white/5 border border-white/15 backdrop-blur-md shadow-lg space-y-2">
             <span className="text-[10px] font-black uppercase tracking-[0.2em] text-[#F26522]">
               Pessoa Avaliada
             </span>

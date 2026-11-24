@@ -9,6 +9,7 @@ interface QuizScreenProps {
   onAnswer: (index: number, val: number) => void;
   onComplete: () => void;
   onExit: () => void;
+  disabled?: boolean;
 }
 
 export const QuizScreen: React.FC<QuizScreenProps> = ({
@@ -17,6 +18,7 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
   onIndexChange,
   onAnswer,
   onComplete,
+  disabled = false,
 }) => {
   const [internalIdx, setInternalIdx] = useState<number>(0);
   const [validationNotice, setValidationNotice] = useState<string | null>(null);
@@ -97,8 +99,10 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
   }, [currentIdx, setCurrentIdx]);
 
   useEffect(() => {
+    if (disabled) return;
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+      const tag = (e.target as HTMLElement)?.tagName;
+      if (tag && ['INPUT', 'TEXTAREA', 'SELECT'].includes(tag)) return;
 
       if (['1', '2', '3', '4', '5'].includes(e.key)) {
         e.preventDefault();
@@ -115,7 +119,7 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [handleSelect, handleNext, handleBack]);
+  }, [disabled, handleSelect, handleNext, handleBack]);
 
   return (
     <div className="flex-1 flex flex-col justify-between gap-3 sm:gap-4 select-none relative">
@@ -132,7 +136,9 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
           <span className="font-semibold text-amber-700 dark:text-amber-300">
             {currentQ.saboteurName} · Item {currentQ.questionIndex + 1}/5
           </span>
-          <span className="hidden sm:inline font-mono">Teclas 1 a 5</span>
+          <span className="hidden sm:inline font-mono text-[11px] text-slate-400">
+            Atalhos: [1–5] · [← / →]
+          </span>
         </div>
 
         {/* Question Statement */}

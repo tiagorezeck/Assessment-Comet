@@ -58,12 +58,12 @@ export const DiscExecutiveHeaderBanner: React.FC<DiscExecutiveHeaderBannerProps>
         
         {/* Lado Esquerdo: Identificação & Dados */}
         <div className="space-y-2 flex-1 min-w-0">
-          {/* Logo COMET com botão discreto de retorno ao sumário */}
+          {/* Logo COMET e Botão de Retorno */}
           <div className="flex items-center justify-between">
             <img
               src="/logo.png"
               alt="Assessment COMET"
-              className="h-8 w-auto object-contain"
+              className="h-12 w-auto object-contain"
             />
             <button
               type="button"
@@ -80,7 +80,7 @@ export const DiscExecutiveHeaderBanner: React.FC<DiscExecutiveHeaderBannerProps>
             </button>
           </div>
 
-          {/* Badge: Relatório Executivo */}
+          {/* Badge: Relatório Executivo abaixo da logo */}
           <div>
             <span className="px-2.5 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-white/10 text-cyan-300 border border-white/15">
               RELATÓRIO EXECUTIVO MULTIDIMENSIONAL

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { DiscStyle, ForcedAnswer, ProfileBreakdown, QuestionSet, Scores } from './types/disc';
-import { AuthUser, CompletedTestRecord, UserRole } from './types/auth';
+import { AuthUser, CompletedTestRecord, PendingInviteContext, UserRole } from './types/auth';
 import { FONT, NAVY, SANS, T } from './data/discData';
 import { computeFullBreakdown, computeScores, drawQuestions, getBlend, getPrimary } from './utils/scoring';
 import { Timer } from './components/Timer';
@@ -20,6 +20,7 @@ import {
   markVisitedRange,
 } from './components/assessment';
 import { Report } from './components/Report';
+import { REPORT_LAYOUT_STANDARD } from './config/reportLayoutConfig';
 import { LoginView } from './modules/auth/LoginView';
 import { AdminDashboard } from './modules/admin/AdminDashboard';
 import { CompanyDashboard } from './modules/company/CompanyDashboard';
@@ -43,6 +44,7 @@ import { PERMAModule } from './modules/perma';
 import { TCIModule } from './modules/tci';
 import { KTSModule } from './modules/kts';
 import { ReacaoModule } from './modules/reacao';
+import { EneagramaModule, deriveFallbackEnneagramFromScores } from './modules/eneagrama';
 import {
   STRENGTHS_ASSESSMENT_BLOCKS,
   computeStrengthsResult,
@@ -60,6 +62,12 @@ import {
   saveCompletedTest,
   setStoredCurrentUser,
 } from './modules/auth/authStore';
+import {
+  getCompanyTestBalance,
+  getInviteLinkByToken,
+  normalizeTestId,
+  redeemInviteOnRegistration,
+} from './modules/auth/licensingStore';
 import {
   ArrowRight,
   ShieldCheck,
@@ -135,8 +143,10 @@ export default function App() {
     }
   };
 
-  // Invited Company from URL (?empresa=empresa_nexus)
+  // Invited Company & Pending Invite Context from URL (?empresa=...&teste=...&convite=...)
   const [invitedCompanyId, setInvitedCompanyId] = useState<string | null>(null);
+  const [pendingInvite, setPendingInvite] = useState<PendingInviteContext | null>(null);
+  const [justUnlockedTestIds, setJustUnlockedTestIds] = useState<string[]>([]);
 
   // App Views: 'dashboard' | 'assessment' | 'report'
   const [view, setView] = useState<'dashboard' | 'assessment' | 'report'>('dashboard');
@@ -236,6 +246,14 @@ export default function App() {
     onExpire: handleDiscTimeout,
   });
 
+  const discKeyHandlerRef = React.useRef<(e: KeyboardEvent) => void>(() => {});
+  useEffect(() => {
+    if (view !== 'assessment' || !discIntroDone || discStatusModal || !questions) return;
+    const listener = (e: KeyboardEvent) => discKeyHandlerRef.current(e);
+    window.addEventListener('keydown', listener);
+    return () => window.removeEventListener('keydown', listener);
+  }, [view, discIntroDone, discStatusModal, questions]);
+
   const [activeTemperamentRecord, setActiveTemperamentRecord] = useState<CompletedTestRecord | null>(null);
   const [activeScarfRecord, setActiveScarfRecord] = useState<CompletedTestRecord | null>(null);
   const [activeTKIRecord, setActiveTKIRecord] = useState<CompletedTestRecord | null>(null);
@@ -255,17 +273,85 @@ export default function App() {
   const [activeTCIRecord, setActiveTCIRecord] = useState<CompletedTestRecord | null>(null);
   const [activeKTSRecord, setActiveKTSRecord] = useState<CompletedTestRecord | null>(null);
   const [activeReacaoRecord, setActiveReacaoRecord] = useState<CompletedTestRecord | null>(null);
+  const [activeEneagramaRecord, setActiveEneagramaRecord] = useState<CompletedTestRecord | null>(null);
 
-  // Detect URL parameter on load
-  useEffect(() => {
+  const resolveInviteFromSearch = (searchStr: string): PendingInviteContext | null => {
     try {
-      const params = new URLSearchParams(window.location.search);
+      const params = new URLSearchParams(searchStr);
+      const tokenParam = params.get('convite');
       const empresaParam = params.get('empresa');
-      if (empresaParam) {
-        setInvitedCompanyId(empresaParam);
+      const testeParam = params.get('teste');
+
+      if (!tokenParam && !empresaParam) return null;
+
+      const allCompanies = getStoredCompanies();
+      const link = tokenParam ? getInviteLinkByToken(tokenParam) : undefined;
+
+      if (link) {
+        const comp = link.companyId
+          ? allCompanies.find((c) => c.id === link.companyId || c.accessCode === link.companyId)
+          : undefined;
+        const testIds = link.testIds.length > 0
+          ? link.testIds.map(normalizeTestId)
+          : [normalizeTestId(testeParam || 'disc')];
+        const expiredOrInactive = !link.active || (link.maxUses !== null && link.usedCount >= link.maxUses);
+        const quotaExhausted =
+          link.type === 'company' && link.companyId
+            ? testIds.some((tid) => getCompanyTestBalance(link.companyId!, tid).remaining <= 0)
+            : false;
+
+        return {
+          token: link.token,
+          type: link.type,
+          testIds,
+          companyId: link.companyId,
+          companyName: link.companyName || comp?.name,
+          label: link.label,
+          expiredOrInactive,
+          quotaExhausted,
+        };
       }
+
+      if (empresaParam) {
+        const comp = allCompanies.find((c) => c.id === empresaParam || c.accessCode === empresaParam);
+        const testId = normalizeTestId(testeParam || 'disc');
+        const resolvedCompId = comp?.id || empresaParam;
+        const balance = getCompanyTestBalance(resolvedCompId, testId);
+
+        return {
+          token: tokenParam || undefined,
+          type: 'company',
+          testIds: [testId],
+          companyId: resolvedCompId,
+          companyName: comp?.name || empresaParam,
+          quotaExhausted: balance.remaining <= 0,
+        };
+      }
+
+      if (tokenParam) {
+        return {
+          token: tokenParam,
+          type: 'admin_free',
+          testIds: [normalizeTestId(testeParam || 'disc')],
+          expiredOrInactive: true,
+        };
+      }
+
+      return null;
     } catch {
-      // ignore
+      return null;
+    }
+  };
+
+  // Detect URL invite parameters on load
+  useEffect(() => {
+    const resolved = resolveInviteFromSearch(window.location.search);
+    if (resolved) {
+      if (resolved.companyId) {
+        setInvitedCompanyId(resolved.companyId);
+      }
+      setPendingInvite(resolved);
+      setShowLoginModal(true);
     }
   }, []);
 
@@ -306,6 +392,7 @@ export default function App() {
     activeTCIRecord,
     activeKTSRecord,
     activeReacaoRecord,
+    activeEneagramaRecord,
   ]);
 
   const toggleFullscreen = async () => {
@@ -333,6 +420,35 @@ export default function App() {
     : null;
 
   const handleLogin = (user: AuthUser) => {
+    if (pendingInvite) {
+      const result = redeemInviteOnRegistration({
+        user,
+        token: pendingInvite.token,
+        testIds: pendingInvite.testIds,
+        companyId: pendingInvite.companyId,
+      });
+
+      if (!result.ok) {
+        setPendingInvite({
+          ...pendingInvite,
+          expiredOrInactive: result.reason?.includes('desativado') || result.reason?.includes('limite') || pendingInvite.expiredOrInactive,
+          quotaExhausted: result.reason?.includes('saldo') || pendingInvite.quotaExhausted,
+        });
+        return;
+      }
+
+      setJustUnlockedTestIds(result.unlockedTestIds);
+      setPendingInvite(null);
+      if (pendingInvite.companyId) {
+        setInvitedCompanyId(pendingInvite.companyId);
+      }
+      try {
+        window.history.replaceState({}, '', window.location.pathname);
+      } catch {
+        // ignore
+      }
+    }
+
     setCurrentUser(user);
     setStoredCurrentUser(user);
     setShowLoginModal(false);
@@ -340,10 +456,29 @@ export default function App() {
     scrollPageToTop();
   };
 
+  const handleSimulateInviteUrl = (inviteUrl: string) => {
+    try {
+      const parsed = new URL(inviteUrl, window.location.origin);
+      const resolved = resolveInviteFromSearch(parsed.search);
+      if (resolved) {
+        if (resolved.companyId) {
+          setInvitedCompanyId(resolved.companyId);
+        }
+        setPendingInvite(resolved);
+        setShowLoginModal(true);
+        scrollPageToTop();
+      }
+    } catch {
+      // ignore
+    }
+  };
+
   const handleSwitchRole = (role: UserRole) => {
     const demo = DEMO_USERS[role];
     setCurrentUser(demo);
     setStoredCurrentUser(demo);
+    setPendingInvite(null);
+    setJustUnlockedTestIds([]);
     setView('dashboard');
     scrollPageToTop();
   };
@@ -780,6 +915,86 @@ export default function App() {
     });
   };
 
+  discKeyHandlerRef.current = (e: KeyboardEvent) => {
+    if (!questions || view !== 'assessment' || !discIntroDone || discStatusModal) return;
+    const tag = (e.target as HTMLElement)?.tagName;
+    if (tag && ['INPUT', 'TEXTAREA', 'SELECT'].includes(tag)) return;
+
+    if (phase === 'forced') {
+      const upper = e.key.toUpperCase();
+      const letterIdx = ['A', 'B', 'C', 'D'].indexOf(upper);
+      if (letterIdx !== -1) {
+        const w = questions.forced[forcedIdx]?.words[letterIdx];
+        if (!w) return;
+        e.preventDefault();
+        const isMost = tempMost === w.s || tempMi === letterIdx;
+        const isLeast = tempLeast === w.s || tempLi === letterIdx;
+
+        if (e.shiftKey) {
+          if (isLeast) {
+            setTempLeast(null);
+            setTempLi(null);
+          } else {
+            if (isMost) {
+              setTempMost(null);
+              setTempMi(null);
+            }
+            setTempLeast(w.s);
+            setTempLi(letterIdx);
+          }
+        } else if (isMost) {
+          setTempMost(null);
+          setTempMi(null);
+        } else if (isLeast) {
+          setTempLeast(null);
+          setTempLi(null);
+        } else if (!tempMost) {
+          setTempMost(w.s);
+          setTempMi(letterIdx);
+        } else {
+          setTempLeast(w.s);
+          setTempLi(letterIdx);
+        }
+        return;
+      }
+      if (e.key === 'ArrowRight' || (e.key === 'Enter' && tempMost && tempLeast && tempMost !== tempLeast)) {
+        e.preventDefault();
+        submitForced();
+      } else if (e.key === 'ArrowLeft' && forcedIdx > 0) {
+        e.preventDefault();
+        prevForced();
+      }
+      return;
+    }
+
+    if (phase === 'strengths') {
+      if (['1', '2', '3', '4', '5'].includes(e.key)) {
+        e.preventDefault();
+        handleSelectStrengthsRating(Number(e.key));
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        submitStrengths();
+      } else if (e.key === 'ArrowLeft' && strengthsItemIdx > 0) {
+        e.preventDefault();
+        prevStrengths();
+      }
+      return;
+    }
+
+    if (phase === 'agree') {
+      if (['1', '2', '3', '4', '5'].includes(e.key)) {
+        e.preventDefault();
+        handleSelectAgree(Number(e.key));
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        submitAgree();
+      } else if (e.key === 'ArrowLeft' && agreeIdx > 0) {
+        e.preventDefault();
+        prevAgree();
+      }
+    }
+  };
+
   const handleViewHistoricalReport = (record: CompletedTestRecord) => {
     if (record.testType === 'temperamento') {
       setActiveTemperamentRecord(record);
@@ -857,6 +1072,10 @@ export default function App() {
       setActiveReacaoRecord(record);
       return;
     }
+    if (record.testType === 'eneagrama' || record.testType === 'enneagram' || record.id.includes('eneagram')) {
+      setActiveEneagramaRecord(record);
+      return;
+    }
     setActiveReportScores(record.scores);
     setActiveReportBreakdown(record.breakdown);
     setActiveReportName(record.participantName);
@@ -874,6 +1093,7 @@ export default function App() {
             fleumatico: activeTemperamentRecord.scores.S ?? 0,
             melancolico: activeTemperamentRecord.scores.C ?? 0,
           }}
+          typixResult={activeTemperamentRecord.typixDiscoveryResult || null}
           clienteNome={activeTemperamentRecord.participantName}
           dataRealizacao={new Date(activeTemperamentRecord.completedAt).toLocaleDateString('pt-BR')}
           onBackToComet={() => setActiveTemperamentRecord(null)}
@@ -1131,14 +1351,41 @@ export default function App() {
     );
   }
 
-  // If user requested login screen
-  if (showLoginModal) {
+  if (activeEneagramaRecord) {
+    return (
+      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 transition-colors">
+        <EneagramaModule
+          currentUser={currentUser || DEMO_USERS.pessoal}
+          initialViewMode="result"
+          initialResult={
+            activeEneagramaRecord.eneagramaResult ||
+            deriveFallbackEnneagramFromScores(activeEneagramaRecord.scores)
+          }
+          onClose={() => setActiveEneagramaRecord(null)}
+        />
+      </div>
+    );
+  }
+
+  // If user requested login screen or arrived via an invite link requiring individual registration
+  if (showLoginModal || pendingInvite) {
     return (
       <LoginView
         onLogin={handleLogin}
-        onCancel={() => setShowLoginModal(false)}
-        initialRole={currentUser?.role || 'pessoal'}
-        invitedCompanyName={invitedCompany?.name}
+        onCancel={() => {
+          setShowLoginModal(false);
+          setPendingInvite(null);
+          try {
+            if (window.location.search) {
+              window.history.replaceState({}, '', window.location.pathname);
+            }
+          } catch {
+            // ignore
+          }
+        }}
+        initialRole={pendingInvite ? 'pessoal' : currentUser?.role || 'pessoal'}
+        invitedCompanyName={pendingInvite?.companyName || invitedCompany?.name}
+        pendingInvite={pendingInvite}
       />
     );
   }
@@ -1258,7 +1505,7 @@ export default function App() {
       <main className="flex-1">
         {/* VIEW 1: REPORT VIEW */}
         {view === 'report' && activeReportScores && (
-          <div className="max-w-5xl mx-auto px-4 pb-12">
+          <div className={REPORT_LAYOUT_STANDARD.containers.viewportOuterClass}>
             <div className="mb-4 print:hidden">
               <button
                 onClick={() => setView('dashboard')}
@@ -1286,6 +1533,7 @@ export default function App() {
                 currentUser={currentUser}
                 onViewReport={handleViewHistoricalReport}
                 onStartTest={() => startAssessment()}
+                onTestInviteUrl={handleSimulateInviteUrl}
               />
             )}
 
@@ -1294,6 +1542,7 @@ export default function App() {
                 currentUser={currentUser}
                 onViewReport={handleViewHistoricalReport}
                 onStartTestAsEmployee={() => startAssessment(currentUser.companyId)}
+                onTestInviteUrl={handleSimulateInviteUrl}
               />
             )}
 
@@ -1304,6 +1553,8 @@ export default function App() {
                 onViewReport={handleViewHistoricalReport}
                 invitedCompanyName={invitedCompany?.name}
                 onLogout={handleLogout}
+                justUnlockedTestIds={justUnlockedTestIds}
+                onDismissUnlockedBanner={() => setJustUnlockedTestIds([])}
               />
             )}
           </>
@@ -1498,9 +1749,14 @@ export default function App() {
                         <h2 className="text-lg sm:text-2xl lg:text-3xl font-black text-slate-900 dark:text-white leading-tight mb-1">
                           Qual palavra é <span className="text-emerald-600 dark:text-emerald-400">MAIS</span> parecida com você — e qual é a <span className="text-rose-600 dark:text-rose-400">MENOS</span>?
                         </h2>
-                        <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
-                          Selecione exatamente 1 <strong>Mais</strong> e 1 <strong>Menos</strong>. Cada palavra só pode ser selecionada uma vez.
-                        </p>
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+                            Selecione exatamente 1 <strong>Mais</strong> e 1 <strong>Menos</strong>. Cada palavra só pode ser selecionada uma vez.
+                          </p>
+                          <span className="hidden sm:inline font-mono text-[11px] text-slate-400">
+                            Atalhos: [A–D] (1º=Mais · 2º=Menos) · [← / →]
+                          </span>
+                        </div>
                       </div>
 
                       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3.5">
@@ -1602,8 +1858,11 @@ export default function App() {
                     return (
                       <div className="space-y-4 sm:space-y-5">
                         <div className="space-y-1.5 sm:space-y-2">
-                          <div className="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
-                            {currentItem.blockTitle} · Afirmação {strengthsItemIdx + 1} de {strengthsItems.length}
+                          <div className="flex items-center justify-between gap-2 text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+                            <span>{currentItem.blockTitle} · Afirmação {strengthsItemIdx + 1} de {strengthsItems.length}</span>
+                            <span className="hidden sm:inline font-mono text-[11px] font-normal normal-case tracking-normal text-slate-400">
+                              Atalhos: [1–5] · [← / →]
+                            </span>
                           </div>
                           <h2 className="text-lg sm:text-2xl lg:text-3xl font-black text-slate-900 dark:text-white leading-snug">
                             "{currentItem.stmt.text}"
@@ -1652,9 +1911,14 @@ export default function App() {
                         <h2 className="text-lg sm:text-2xl lg:text-3xl font-black text-slate-900 dark:text-white leading-tight mb-1.5">
                           "{questions.agree[agreeIdx].stmt}"
                         </h2>
-                        <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
-                          O quanto esta afirmação descreve você com precisão? Selecione na escala de 1 a 5.
-                        </p>
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+                            O quanto esta afirmação descreve você com precisão? Selecione na escala de 1 a 5.
+                          </p>
+                          <span className="hidden sm:inline font-mono text-[11px] text-slate-400">
+                            Atalhos: [1–5] · [← / →]
+                          </span>
+                        </div>
                       </div>
 
                       <div className="grid grid-cols-1 sm:grid-cols-5 gap-2 sm:gap-3">

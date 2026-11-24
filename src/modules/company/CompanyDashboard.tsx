@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { AuthUser, CompletedTestRecord } from '../../types/auth';
 import {
   deleteCompletedTest,
-  generateCompanyInviteLink,
   getStoredCompanies,
   getStoredTests,
   saveCompletedTest,
@@ -13,39 +12,31 @@ import { TeamMatrixView } from '../../components/team/TeamMatrixView';
 import { CollaboratorsListCard } from '../../components/team/CollaboratorsListCard';
 import { LeadershipDiagnosis } from '../../components/team/LeadershipDiagnosis';
 import {
-  Building2,
-  Copy,
-  CheckCheck,
-  Search,
-  ExternalLink,
   Users,
-  FileText,
-  Layers,
   Sparkles,
   GitFork,
   Link2,
-  Send,
   Crown,
 } from 'lucide-react';
 import { InterrelationsTab } from '../interrelations/InterrelationsTab';
 import { IntegratedReportModal } from '../../components/integrated-report/IntegratedReportModal';
+import { CompanyTestsLinksPanel } from './CompanyTestsLinksPanel';
 import { scrollPageToTop } from '../../utils/scrollTop';
 
 interface CompanyDashboardProps {
   currentUser: AuthUser;
   onViewReport: (record: CompletedTestRecord) => void;
   onStartTestAsEmployee: () => void;
+  onTestInviteUrl?: (url: string) => void;
 }
 
 export const CompanyDashboard: React.FC<CompanyDashboardProps> = ({
   currentUser,
   onViewReport,
   onStartTestAsEmployee,
+  onTestInviteUrl,
 }) => {
   const [activeTab, setActiveTab] = useState<'matrix' | 'collaborators' | 'table' | 'interrelations' | 'leaders' | 'link'>('matrix');
-  const [copied, setCopied] = useState(false);
-  const [searchTerm, setSearchTerm] = useState('');
-  const [selectedStyleFilter, setSelectedStyleFilter] = useState<string>('all');
   const [tests, setTests] = useState<CompletedTestRecord[]>(getStoredTests());
   const [selectedIntegratedReportUser, setSelectedIntegratedReportUser] = useState<AuthUser | null>(null);
 
@@ -55,18 +46,6 @@ export const CompanyDashboard: React.FC<CompanyDashboardProps> = ({
   const company = companies.find((c) => c.id === currentUser.companyId) || companies[0];
 
   const companyTests = tests.filter((t) => t.companyId === company.id);
-
-  const inviteLink = generateCompanyInviteLink(company.id, 'disc');
-
-  const handleCopyLink = async () => {
-    try {
-      await navigator.clipboard.writeText(inviteLink);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2500);
-    } catch {
-      // fallback
-    }
-  };
 
   const handleAddMember = (newMember: CompletedTestRecord) => {
     const withCompany: CompletedTestRecord = {
@@ -83,14 +62,6 @@ export const CompanyDashboard: React.FC<CompanyDashboardProps> = ({
     setTests(updated);
   };
 
-  const filteredTests = companyTests.filter((t) => {
-    const matchesSearch =
-      t.participantName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      (t.department && t.department.toLowerCase().includes(searchTerm.toLowerCase()));
-    const matchesStyle = selectedStyleFilter === 'all' || t.primaryStyle === selectedStyleFilter;
-    return matchesSearch && matchesStyle;
-  });
-
   // Style counts
   const styleCounts: Record<DiscStyle, number> = { D: 0, I: 0, S: 0, C: 0 };
   companyTests.forEach((t) => {
@@ -100,9 +71,7 @@ export const CompanyDashboard: React.FC<CompanyDashboardProps> = ({
   return (
     <div
       style={{ fontFamily: SANS }}
-      className={`mx-auto py-8 px-4 sm:px-6 lg:px-8 space-y-8 transition-all duration-300 ${
-        activeTab === 'interrelations' ? 'max-w-[1500px]' : 'max-w-6xl'
-      }`}
+      className="w-full min-h-[calc(100dvh-56px)] py-4 sm:py-6 px-3 sm:px-6 lg:px-8 space-y-6 transition-all duration-300"
     >
       {/* Header Empresa */}
       <div className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200/80 dark:border-slate-800 flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
@@ -156,14 +125,7 @@ export const CompanyDashboard: React.FC<CompanyDashboardProps> = ({
             }`}
           >
             <Link2 className="w-4 h-4" />
-            <span>Link de Coleta</span>
-          </button>
-          <button
-            onClick={onStartTestAsEmployee}
-            className="px-4 py-2.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors cursor-pointer flex items-center gap-2 border border-slate-200 dark:border-slate-700"
-          >
-            <FileText className="w-4 h-4 text-slate-600 dark:text-slate-300" />
-            <span>Simular Teste</span>
+            <span>Testes &amp; Links</span>
           </button>
         </div>
       </div>
@@ -228,12 +190,12 @@ export const CompanyDashboard: React.FC<CompanyDashboardProps> = ({
           onClick={() => setActiveTab('link')}
           className={`pb-3 text-xs sm:text-sm font-bold border-b-2 transition-all cursor-pointer flex items-center gap-2 whitespace-nowrap ${
             activeTab === 'link'
-              ? 'border-indigo-900 text-indigo-950 dark:border-indigo-400 dark:text-indigo-300'
+              ? 'border-emerald-600 text-emerald-700 dark:border-emerald-400 dark:text-emerald-300'
               : 'border-transparent text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
           }`}
         >
           <Link2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-          <span>Link</span>
+          <span>Testes &amp; Links</span>
         </button>
       </div>
 
@@ -251,8 +213,8 @@ export const CompanyDashboard: React.FC<CompanyDashboardProps> = ({
       {/* ── ABA 2: COLABORADORES (QUADRO DE LÍDERES & EQUIPE - IMAGEM 1) ── */}
       {(activeTab === 'collaborators' || activeTab === 'table') && (
         <div className="space-y-6">
-          {/* Estatísticas e Distribuição DISC do Time — 5 cards em linha única */}
-          <div className="grid grid-cols-5 gap-3 sm:gap-4">
+          {/* Estatísticas e Distribuição DISC do Time — responsivo mobile até notebook full width */}
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
             <div className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 rounded-2xl p-4 sm:p-5 shadow-2xs border border-slate-200/80 dark:border-slate-800 flex flex-col justify-between">
               <div>
                 <div className="flex items-center justify-between text-slate-400 dark:text-slate-500 mb-2">
@@ -334,109 +296,12 @@ export const CompanyDashboard: React.FC<CompanyDashboardProps> = ({
         </div>
       )}
 
-      {/* ── ABA 4: LINK EXCLUSIVO DE COLETA DE TESTES ── */}
+      {/* ── ABA 5: TESTES, PLANOS & GERAÇÃO DE LINKS PARA COLABORADORES ── */}
       {activeTab === 'link' && (
-        <div className="space-y-6">
-          {/* Caixa de Geração e Envio de Link para Empregados */}
-          <div className="bg-linear-to-r from-slate-900 via-indigo-950 to-slate-900 rounded-3xl p-6 sm:p-8 text-white shadow-lg border border-slate-800">
-            <div className="max-w-3xl">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold mb-3 border border-emerald-500/30">
-                Link Exclusivo de Coleta de Testes
-              </span>
-              <h2 style={{ fontFamily: FONT }} className="text-xl sm:text-2xl font-bold mb-2">
-                Envie este link para os colaboradores da {company.name}
-              </h2>
-              <p className="text-xs sm:text-sm text-slate-300 mb-5 leading-relaxed">
-                Ao abrir este link, o colaborador responderá à avaliação DISC vinculada diretamente à sua empresa.
-                O resultado aparecerá automaticamente na Matriz de Equipe e no Quadro em tempo real.
-              </p>
-
-              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
-                <div className="flex-1 bg-black/40 border border-white/20 rounded-xl px-4 py-3 text-xs text-slate-200 font-mono truncate selection:bg-indigo-500">
-                  {inviteLink}
-                </div>
-                <button
-                  onClick={handleCopyLink}
-                  className="px-6 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs tracking-wide transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer shrink-0"
-                >
-                  {copied ? (
-                    <>
-                      <CheckCheck className="w-4 h-4 text-slate-950" />
-                      <span>Link Copiado com Sucesso!</span>
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="w-4 h-4" />
-                      <span>Copiar Link do Colaborador</span>
-                    </>
-                  )}
-                </button>
-              </div>
-
-              {/* Ações Rápidas */}
-              <div className="mt-4 flex flex-wrap items-center gap-3">
-                <a
-                  href={`https://api.whatsapp.com/send?text=${encodeURIComponent(
-                    `Olá! Segue o link para preenchimento da Avaliação DISC da ${company.name}: ${inviteLink}`
-                  )}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="px-4 py-2.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/30 text-xs font-bold flex items-center gap-2 transition-all"
-                >
-                  <Send className="w-4 h-4" />
-                  <span>Compartilhar via WhatsApp</span>
-                </a>
-
-                <button
-                  onClick={onStartTestAsEmployee}
-                  className="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200 border border-white/20 text-xs font-bold flex items-center gap-2 transition-all cursor-pointer"
-                >
-                  <FileText className="w-4 h-4 text-slate-300" />
-                  <span>Simular Teste por este Link</span>
-                </button>
-              </div>
-            </div>
-          </div>
-
-          {/* Orientações Práticas de Aplicação */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            <div className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 rounded-2xl p-6 shadow-xs border border-slate-200/80 dark:border-slate-800">
-              <div className="w-9 h-9 rounded-xl bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-bold text-sm mb-3">
-                1
-              </div>
-              <h4 className="font-bold text-sm text-slate-900 dark:text-white mb-1.5">
-                Envio Descomplicado
-              </h4>
-              <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                Envie o link por WhatsApp, e-mail ou Slack. O colaborador acessa sem necessidade de criar contas ou senhas.
-              </p>
-            </div>
-
-            <div className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 rounded-2xl p-6 shadow-xs border border-slate-200/80 dark:border-slate-800">
-              <div className="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-bold text-sm mb-3">
-                2
-              </div>
-              <h4 className="font-bold text-sm text-slate-900 dark:text-white mb-1.5">
-                Duração: 10 a 15 Minutos
-              </h4>
-              <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                Oriente os colaboradores a responderem de forma espontânea, em momento tranquilo e sem interrupções.
-              </p>
-            </div>
-
-            <div className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 rounded-2xl p-6 shadow-xs border border-slate-200/80 dark:border-slate-800">
-              <div className="w-9 h-9 rounded-xl bg-amber-50 dark:bg-amber-950 text-amber-600 dark:text-amber-400 flex items-center justify-center font-bold text-sm mb-3">
-                3
-              </div>
-              <h4 className="font-bold text-sm text-slate-900 dark:text-white mb-1.5">
-                Atualização Instantânea
-              </h4>
-              <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                Assim que finalizada, a devolutiva entra na Matriz de Equipe, Gráficos de Radar e Inter-relações.
-              </p>
-            </div>
-          </div>
-        </div>
+        <CompanyTestsLinksPanel
+          company={company}
+          onTestInviteUrl={onTestInviteUrl}
+        />
       )}
 
       {/* ── MODAL RELATÓRIO INTEGRADO INTELIGENTE DO ASSESSMENT COMET ── */}

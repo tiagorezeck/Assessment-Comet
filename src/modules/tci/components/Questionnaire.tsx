@@ -134,13 +134,17 @@ export const Questionnaire: React.FC<QuestionnaireProps> = ({
   useEffect(() => {
     if (disabled) return;
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (['INPUT', 'TEXTAREA'].includes((e.target as HTMLElement)?.tagName)) return;
+      const tag = (e.target as HTMLElement)?.tagName;
+      if (tag && ['INPUT', 'TEXTAREA', 'SELECT'].includes(tag)) return;
       if (['1', '2', '3', '4', '5'].includes(e.key)) {
+        e.preventDefault();
         handleSelectOption(Number(e.key));
       } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
         if (currentIndex < totalQuestions - 1) navigateToIndex(currentIndex + 1);
         else handleFinish();
       } else if (e.key === 'ArrowLeft' && currentIndex > 0) {
+        e.preventDefault();
         navigateToIndex(currentIndex - 1);
       }
     };
@@ -219,6 +223,11 @@ export const Questionnaire: React.FC<QuestionnaireProps> = ({
           <span>{validationError}</span>
         </div>
       )}
+
+      <div className="hidden sm:flex items-center justify-between text-[11px] font-mono text-slate-400">
+        <span>Escala Likert de 1 a 5</span>
+        <span>Atalhos: [1–5] · [← / →]</span>
+      </div>
 
       {/* Question Text */}
       <h3 className="text-lg sm:text-xl lg:text-2xl font-bold text-slate-900 dark:text-white leading-snug">

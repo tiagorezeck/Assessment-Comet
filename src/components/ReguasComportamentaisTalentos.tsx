@@ -323,7 +323,7 @@ export const ReguasComportamentaisTalentos: React.FC<ReguasComportamentaisTalent
   endIndex,
   hideHeader = false,
 }) => {
-  const sortedReguas = [...REGUAS_COMPORTAMENTAIS].sort((a, b) => a.name.localeCompare(b.name));
+  const sortedReguas = [...REGUAS_COMPORTAMENTAIS].sort((a, b) => a.id - b.id);
   const displayedReguas =
     startIndex !== undefined || endIndex !== undefined
       ? sortedReguas.slice(startIndex ?? 0, endIndex ?? sortedReguas.length)
@@ -342,7 +342,7 @@ export const ReguasComportamentaisTalentos: React.FC<ReguasComportamentaisTalent
                 20 Réguas Comportamentais — Mapeamento de Tendências
               </h3>
               <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">
-                Análise bipolar derivada da combinação e intensidade dos fatores comportamentais atuais (Parte 1: 1 a 10).
+                Análise bipolar derivada da combinação e intensidade dos fatores comportamentais atuais (1 a 20).
               </p>
             </div>
           </div>
@@ -359,85 +359,80 @@ export const ReguasComportamentaisTalentos: React.FC<ReguasComportamentaisTalent
         </div>
       )}
 
-      <div className="p-2 sm:p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs space-y-1.5">
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-2 sm:gap-3">
         {displayedReguas.map((regua) => {
           const { position, status, explanation } = calculateScalePosition(scores, regua);
 
           return (
             <div
               key={regua.id}
-              className="py-1.5 border-b border-slate-100 dark:border-slate-800/80 last:border-b-0"
+              className="p-2.5 sm:p-3 rounded-xl bg-slate-50/60 dark:bg-slate-800/40 border border-slate-200/80 dark:border-slate-700/70 flex flex-col justify-between gap-2 shadow-2xs"
             >
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-center">
-                {/* Left: ID, Name, Poles & Track */}
-                <div className="lg:col-span-7 space-y-1">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-1.5 min-w-0">
-                      <span className="inline-flex items-center px-1.5 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 text-[9px] font-black uppercase tracking-wider shrink-0">
-                        #{regua.id}
-                      </span>
-                      <h4 className="text-xs font-black text-slate-900 dark:text-white truncate">
-                        {regua.name}
-                      </h4>
-                    </div>
-                    <span className="text-[10px] font-mono font-black text-indigo-600 dark:text-indigo-400 shrink-0 ml-2">
-                      {position.toFixed(0)}%
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    <span className="inline-flex items-center px-1.5 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 text-[9px] font-black uppercase tracking-wider shrink-0">
+                      #{regua.id}
+                    </span>
+                    <h4 className="text-xs font-black text-slate-900 dark:text-white truncate">
+                      {regua.name}
+                    </h4>
+                  </div>
+                  <span className="text-[10px] font-mono font-black text-indigo-600 dark:text-indigo-400 shrink-0 ml-2">
+                    {position.toFixed(0)}%
+                  </span>
+                </div>
+
+                {/* Régua Visual Compacta e Precisa */}
+                <div className="space-y-0.5">
+                  <div className="flex justify-between items-center text-[9px] font-bold">
+                    <span className={`transition-colors truncate max-w-[45%] ${status === 'left' ? 'text-indigo-600 dark:text-indigo-400 font-black flex items-center gap-1' : 'text-slate-400 dark:text-slate-500'}`}>
+                      {status === 'left' && <span className="w-1 h-1 rounded-full bg-indigo-600 dark:bg-indigo-400 shrink-0" />}
+                      {regua.leftPole}
+                    </span>
+                    <span className={`transition-colors truncate max-w-[45%] text-right ${status === 'right' ? 'text-indigo-600 dark:text-indigo-400 font-black flex items-center gap-1 justify-end' : 'text-slate-400 dark:text-slate-500'}`}>
+                      {regua.rightPole}
+                      {status === 'right' && <span className="w-1 h-1 rounded-full bg-indigo-600 dark:bg-indigo-400 shrink-0" />}
                     </span>
                   </div>
 
-                  {/* Régua Visual Compacta e Precisa */}
-                  <div className="space-y-0.5">
-                    <div className="flex justify-between items-center text-[9px] font-bold">
-                      <span className={`transition-colors truncate max-w-[45%] ${status === 'left' ? 'text-indigo-600 dark:text-indigo-400 font-black flex items-center gap-1' : 'text-slate-400 dark:text-slate-500'}`}>
-                        {status === 'left' && <span className="w-1 h-1 rounded-full bg-indigo-600 dark:bg-indigo-400 shrink-0" />}
-                        {regua.leftPole}
-                      </span>
-                      <span className={`transition-colors truncate max-w-[45%] text-right ${status === 'right' ? 'text-indigo-600 dark:text-indigo-400 font-black flex items-center gap-1 justify-end' : 'text-slate-400 dark:text-slate-500'}`}>
-                        {regua.rightPole}
-                        {status === 'right' && <span className="w-1 h-1 rounded-full bg-indigo-600 dark:bg-indigo-400 shrink-0" />}
-                      </span>
-                    </div>
+                  {/* Trilho da régua com marca central */}
+                  <div className="relative h-2 w-full bg-slate-200 dark:bg-slate-700/70 rounded-full">
+                    {/* Zona central de equilíbrio */}
+                    <div className="absolute top-0 bottom-0 left-[42%] right-[42%] bg-indigo-500/20 dark:bg-indigo-400/25 rounded-xs" />
 
-                    {/* Trilho da régua com marca central */}
-                    <div className="relative h-2 w-full bg-slate-200 dark:bg-slate-700/70 rounded-full">
-                      {/* Zona central de equilíbrio */}
-                      <div className="absolute top-0 bottom-0 left-[42%] right-[42%] bg-indigo-500/20 dark:bg-indigo-400/25 rounded-xs" />
+                    {/* Marcadores discretos */}
+                    <div className="absolute top-[-2px] bottom-[-2px] left-[25%] w-[1px] bg-slate-300 dark:bg-slate-600" />
+                    <div className="absolute top-[-3px] bottom-[-3px] left-[50%] w-[1.5px] bg-slate-400 dark:bg-slate-500" />
+                    <div className="absolute top-[-2px] bottom-[-2px] left-[75%] w-[1px] bg-slate-300 dark:bg-slate-600" />
 
-                      {/* Marcadores discretos */}
-                      <div className="absolute top-[-2px] bottom-[-2px] left-[25%] w-[1px] bg-slate-300 dark:bg-slate-600" />
-                      <div className="absolute top-[-3px] bottom-[-3px] left-[50%] w-[1.5px] bg-slate-400 dark:bg-slate-500" />
-                      <div className="absolute top-[-2px] bottom-[-2px] left-[75%] w-[1px] bg-slate-300 dark:bg-slate-600" />
+                    {/* Preenchimento sutil */}
+                    <div
+                      className="absolute top-0 bottom-0 bg-indigo-500/40 dark:bg-indigo-400/40 rounded-full"
+                      style={{
+                        left: position >= 50 ? '50%' : `${position}%`,
+                        width: `${Math.abs(position - 50)}%`,
+                      }}
+                    />
 
-                      {/* Preenchimento sutil */}
-                      <div
-                        className="absolute top-0 bottom-0 bg-indigo-500/40 dark:bg-indigo-400/40 rounded-full"
-                        style={{
-                          left: position >= 50 ? '50%' : `${position}%`,
-                          width: `${Math.abs(position - 50)}%`,
-                        }}
-                      />
-
-                      {/* Indicador Flutuante Estilizado */}
-                      <div
-                        className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 z-10"
-                        style={{ left: `${position}%` }}
-                      >
-                        <div className="w-3.5 h-3.5 rounded-full bg-indigo-600 dark:bg-indigo-500 border-2 border-white dark:border-slate-900 shadow-sm flex items-center justify-center">
-                          <span className="w-1 h-1 rounded-full bg-white" />
-                        </div>
+                    {/* Indicador Flutuante Estilizado */}
+                    <div
+                      className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 z-10"
+                      style={{ left: `${position}%` }}
+                    >
+                      <div className="w-3.5 h-3.5 rounded-full bg-indigo-600 dark:bg-indigo-500 border-2 border-white dark:border-slate-900 shadow-sm flex items-center justify-center">
+                        <span className="w-1 h-1 rounded-full bg-white" />
                       </div>
                     </div>
                   </div>
                 </div>
+              </div>
 
-                {/* Right: Result & Explanation Card */}
-                <div className="lg:col-span-5">
-                  <div className="p-2 rounded-xl bg-indigo-50/50 dark:bg-indigo-950/25 border border-indigo-100/60 dark:border-indigo-900/40 border-l-2 border-l-indigo-500 space-y-0.5">
-                    <p className="text-[10px] leading-tight text-slate-700 dark:text-slate-300 line-clamp-2">
-                      {explanation}
-                    </p>
-                  </div>
-                </div>
+              {/* Result & Explanation Card */}
+              <div className="pt-1.5 border-t border-slate-200/60 dark:border-slate-700/60">
+                <p className="text-[10px] leading-tight text-slate-700 dark:text-slate-300 line-clamp-2">
+                  {explanation}
+                </p>
               </div>
             </div>
           );

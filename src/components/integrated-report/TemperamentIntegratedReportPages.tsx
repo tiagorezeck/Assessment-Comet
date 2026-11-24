@@ -9,6 +9,11 @@ import {
 import { TemperamentHeroArt } from '../../modules/temperamentos/original/TemperamentHeroArt';
 import { TemperamentRadarSection } from '../../modules/temperamentos/original/TemperamentRadarSection';
 import { TemperamentRadialChart } from '../temperamentos/TemperamentRadialChart';
+import { TypixChromaticReportTab } from '../temperamentos/TypixChromaticReportTab';
+import {
+  deriveFallbackTypixFromTemperaments,
+  TypixDiscoveryResult,
+} from '../../modules/temperamentos/typixDiscoveryData';
 import { calculateTraitScores } from '../../modules/temperamentos/temperamentAlgorithm';
 import {
   Zap,
@@ -40,6 +45,7 @@ interface TemperamentIntegratedReportPagesProps {
     fleumatico: number;
     melancolico: number;
   };
+  typixResult?: TypixDiscoveryResult | null;
 }
 
 export const TemperamentIntegratedReportPages: React.FC<TemperamentIntegratedReportPagesProps> = ({
@@ -50,6 +56,7 @@ export const TemperamentIntegratedReportPages: React.FC<TemperamentIntegratedRep
   secondary,
   blend,
   percentages,
+  typixResult = null,
 }) => {
   const pInfo = TEMPERAMENTS_BASE[primary] || TEMPERAMENTS_BASE.sanguineo;
   const sInfo = TEMPERAMENTS_BASE[secondary] || TEMPERAMENTS_BASE.colerico;
@@ -75,6 +82,17 @@ export const TemperamentIntegratedReportPages: React.FC<TemperamentIntegratedRep
   );
 
   const traitAnalysis = useMemo(() => calculateTraitScores(rawScores), [rawScores]);
+  const effectiveTypix = useMemo(
+    () =>
+      typixResult ||
+      deriveFallbackTypixFromTemperaments({
+        colerico,
+        sanguineo,
+        fleumatico,
+        melancolico,
+      }),
+    [typixResult, colerico, sanguineo, fleumatico, melancolico]
+  );
 
   return (
     <>
@@ -507,6 +525,40 @@ export const TemperamentIntegratedReportPages: React.FC<TemperamentIntegratedRep
             </div>
           </div>
         </div>
+      </A4PageWrapper>
+
+      {/* ══════════════════════════════════════════════════════════════════════ */}
+      {/* PÁGINA 5: RELATÓRIO CROMÁTICO — RODA DEGRADÊ & 4 TEMPERAMENTOS         */}
+      {/* ══════════════════════════════════════════════════════════════════════ */}
+      <A4PageWrapper
+        pageNumber={startPage + 4}
+        areaName="DIMENSÃO TEMPERAMENTO"
+        testName="RELATÓRIO CROMÁTICO — RODA DEGRADÊ & 4 TEMPERAMENTOS"
+        participantName={personName}
+      >
+        <TypixChromaticReportTab
+          result={effectiveTypix}
+          personName={personName}
+          compact
+          sectionMode="wheel-page"
+        />
+      </A4PageWrapper>
+
+      {/* ══════════════════════════════════════════════════════════════════════ */}
+      {/* PÁGINA 6: RELATÓRIO CROMÁTICO — MATRIZ 5×5 & PERFIL                    */}
+      {/* ══════════════════════════════════════════════════════════════════════ */}
+      <A4PageWrapper
+        pageNumber={startPage + 5}
+        areaName="DIMENSÃO TEMPERAMENTO"
+        testName="RELATÓRIO CROMÁTICO — MATRIZ 5×5 & PERFIL"
+        participantName={personName}
+      >
+        <TypixChromaticReportTab
+          result={effectiveTypix}
+          personName={personName}
+          compact
+          sectionMode="matrix-page"
+        />
       </A4PageWrapper>
     </>
   );

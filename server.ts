@@ -11,7 +11,16 @@ const __dirname = path.dirname(__filename);
 
 async function startServer() {
   const app = express();
-  const PORT = process.env.PORT ? parseInt(process.env.PORT, 10) : 3000;
+  const portArgIndex = process.argv.indexOf('--port');
+  const cliPort =
+    portArgIndex !== -1 && process.argv[portArgIndex + 1]
+      ? parseInt(process.argv[portArgIndex + 1], 10)
+      : NaN;
+  const PORT = !Number.isNaN(cliPort)
+    ? cliPort
+    : process.env.PORT
+    ? parseInt(process.env.PORT, 10)
+    : 3000;
 
   app.use(express.json());
 

@@ -129,7 +129,7 @@ export const ResultsScreen: React.FC<ResultsScreenProps> = ({
   const activeMeta = DOMAINS_META[activeDomain.domain];
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8 pb-24 space-y-12">
+    <div className="w-full max-w-[210mm] mx-auto px-4 sm:px-6 py-8 pb-24 space-y-12 print:px-0 print:py-0 print:pb-0">
       {/* Top Banner & Actions */}
       <section className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-xs transition-colors">
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 pb-6 border-b border-slate-100 dark:border-slate-800">

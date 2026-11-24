@@ -296,6 +296,7 @@ export const TriadeModule: React.FC<TriadeModuleProps> = ({
               onAnswersChange={setAnswers}
               currentIndex={currentIdx}
               onIndexChange={handleJumpQuestion}
+              disabled={Boolean(statusModal)}
               defaultValues={{
                 participantName,
                 participantRole: currentUser?.profissao || '',

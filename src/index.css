@@ -50,15 +50,20 @@
     background: #ffffff !important;
   }
 
-  /* Evita corte no meio de cards e gráficos ao salvar em PDF */
+  /* Evita corte apenas em blocos explícitos; relatórios contínuos fluem sem quebras forçadas */
   .card-avoid-break,
   .break-inside-avoid,
-  .print\:avoid-break,
-  section,
-  .rounded-2xl,
-  .rounded-3xl {
+  .print\:avoid-break {
     break-inside: avoid !important;
     page-break-inside: avoid !important;
+  }
+
+  .complete-report-flow,
+  .complete-report-flow * {
+    break-inside: auto !important;
+    page-break-inside: auto !important;
+    break-before: auto !important;
+    break-after: auto !important;
   }
 }
 

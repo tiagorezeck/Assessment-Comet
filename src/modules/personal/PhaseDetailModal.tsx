@@ -23,6 +23,7 @@ import {
 import { TrackPhase } from './PersonalDashboard';
 import { ChallengeMap } from './challenge-map/ChallengeMap';
 import { ChallengeEmblem } from './challenge-map/ChallengeEmblem';
+import { isTestUnlockedForUser } from '../auth/licensingStore';
 
 interface PhaseDetailModalProps {
   currentUser: AuthUser;
@@ -52,6 +53,8 @@ interface PhaseDetailModalProps {
   onStartTCITest?: () => void;
   onStartKTSTest?: () => void;
   onStartReacaoTest?: () => void;
+  onStartEneagramaTest?: () => void;
+  onRequestUnlockTest?: (testId: string) => void;
 }
 
 export const PhaseDetailModal: React.FC<PhaseDetailModalProps> = ({
@@ -82,6 +85,8 @@ export const PhaseDetailModal: React.FC<PhaseDetailModalProps> = ({
   onStartTCITest,
   onStartKTSTest,
   onStartReacaoTest,
+  onStartEneagramaTest,
+  onRequestUnlockTest,
 }) => {
   // Resolve a dimensão selecionada inicialmente
   const [selectedTrackId, setSelectedTrackId] = useState<string>(() => {
@@ -164,13 +169,25 @@ export const PhaseDetailModal: React.FC<PhaseDetailModalProps> = ({
       tagline: 'Tendências psicofísicas inatas, reatividade biológica e régua dos 4 elementos.',
       phaseNumber: 'Dimensão 05',
     },
+    bonus: {
+      name: 'Autoconhecimento',
+      color: '#D97706',
+      tagline: 'Autoconhecimento profundo, motivações centrais, asas e dinâmica evolutiva do Eneagrama.',
+      phaseNumber: 'Fase Bônus',
+    },
   };
 
   const currentDimMeta =
-    dimensionsMeta[selectedTrack.trackId] || dimensionsMeta['comportamento'];
+    dimensionsMeta[selectedTrackId === 'bonus' || selectedTrackId === 'eneagrama' ? 'bonus' : selectedTrack.trackId] ||
+    dimensionsMeta['comportamento'];
 
   // Manipulador para início de teste disparado pelo mapa
   const handleStartTestFromMap = (testId: string) => {
+    if (!isTestUnlockedForUser(currentUser, testId) && onRequestUnlockTest) {
+      onClose();
+      onRequestUnlockTest(testId);
+      return;
+    }
     onClose();
     if (testId === 'disc') {
       const discTrack = tracks.find((t) => t.id === 'disc') || selectedTrack;
@@ -301,6 +318,12 @@ export const PhaseDetailModal: React.FC<PhaseDetailModalProps> = ({
         const track = tracks.find((t) => t.id === 'temperamento' || t.trackId === 'temperamento') || selectedTrack;
         onStartPhase(track);
       }
+    } else if (testId === 'eneagrama' || testId === 'enneagram') {
+      if (onStartEneagramaTest) {
+        onStartEneagramaTest();
+      } else {
+        onStartPhase(selectedTrack);
+      }
     } else {
       const track = tracks.find((t) => t.id === testId) || selectedTrack;
       onStartPhase(track);
@@ -424,7 +447,7 @@ export const PhaseDetailModal: React.FC<PhaseDetailModalProps> = ({
               }`}
             >
               <Trophy className="w-3.5 h-3.5 text-amber-400" />
-              <span>Visão da Jornada ({completedTracksCount}/5)</span>
+              <span>Visão da Jornada ({completedTracksCount}/{totalTracks})</span>
             </button>
           </div>
         </div>
@@ -435,7 +458,11 @@ export const PhaseDetailModal: React.FC<PhaseDetailModalProps> = ({
             /* MAPA DE PROGRESSÃO DA DIMENSÃO ATIVA */
             <ChallengeMap
               currentUser={currentUser}
-              dimensionId={selectedTrack.trackId}
+              dimensionId={
+                selectedTrackId === 'bonus' || selectedTrackId === 'eneagrama'
+                  ? 'bonus'
+                  : selectedTrack.trackId
+              }
               dimensionName={currentDimMeta.name}
               dimensionColor={currentDimMeta.color}
               dimensionTagline={currentDimMeta.tagline}
@@ -444,6 +471,10 @@ export const PhaseDetailModal: React.FC<PhaseDetailModalProps> = ({
               onStartTest={handleStartTestFromMap}
               onViewReport={onViewReport}
               onOpenIntegratedReport={onOpenIntegratedReport}
+              onRequestUnlockTest={(testId) => {
+                onClose();
+                if (onRequestUnlockTest) onRequestUnlockTest(testId);
+              }}
             />
           ) : (
             /* VISÃO GERAL DAS 5 DIMENSÕES E CONQUISTAS GLOBAIS */
@@ -462,7 +493,7 @@ export const PhaseDetailModal: React.FC<PhaseDetailModalProps> = ({
                     style={{ fontFamily: FONT }}
                     className="text-lg sm:text-xl font-black text-slate-900 dark:text-white"
                   >
-                    Progresso nas 5 Dimensões Humanas
+                    Progresso nas {totalTracks} Dimensões Humanas
                   </h3>
                   <p className="text-xs text-slate-600 dark:text-slate-300 max-w-xl leading-relaxed">
                     Cada teste realizado amplia seu autoconhecimento e desbloqueia camadas no Relatório Integrado COMET. Escolha qualquer nível para conquistar.
@@ -472,7 +503,7 @@ export const PhaseDetailModal: React.FC<PhaseDetailModalProps> = ({
                 <div className="flex items-center gap-3 shrink-0 bg-white dark:bg-slate-950/70 p-3 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xs">
                   <div className="text-center">
                     <div className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">
-                      {completedTracksCount} / 5
+                      {completedTracksCount} / {totalTracks}
                     </div>
                     <div className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
                       Dimensões
@@ -523,7 +554,9 @@ export const PhaseDetailModal: React.FC<PhaseDetailModalProps> = ({
                             style={{ borderColor: `${meta.color}40`, color: meta.color }}
                             className="text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full border bg-white dark:bg-slate-900"
                           >
-                            Nível {String(idx + 1).padStart(2, '0')} · {meta.name}
+                            {track.trackId === 'bonus'
+                              ? `${track.phaseNumber} · ${meta.name}`
+                              : `Nível ${String(idx + 1).padStart(2, '0')} · ${meta.name}`}
                           </span>
 
                           {isCompleted ? (

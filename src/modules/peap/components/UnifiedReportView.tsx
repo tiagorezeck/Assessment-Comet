@@ -71,7 +71,7 @@ export const UnifiedReportView: React.FC<UnifiedReportViewProps> = ({
   const lowestDim = dims[dims.length - 1];
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-8">
+    <div className="w-full max-w-[210mm] mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-8 print:px-0 print:py-0">
       {/* Barra de Ações Superior do Relatório PEAP */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl bg-white dark:bg-slate-900 text-slate-900 dark:text-white border border-slate-200 dark:border-slate-800 shadow-xs dark:shadow-xl print:hidden transition-colors">
         <div className="flex items-center gap-3">

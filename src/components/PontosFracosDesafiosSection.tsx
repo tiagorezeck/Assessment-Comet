@@ -631,8 +631,8 @@ export const PontosFracosDesafiosSection: React.FC<PontosFracosDesafiosSectionPr
           </div>
         </div>
 
-        {/* Grid dos Cards de Pontos Fracos (Um abaixo do outro) */}
-        <div className="grid grid-cols-1 gap-4">
+        {/* Grid dos Cards de Pontos Fracos (Em duas colunas) */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {pontosFracosFiltrados.map((item, idx) => {
             const perfilCor = T[item.perfil]?.hex || '#ef4444';
             const orientacao = ORIENTACOES_PONTOS_FRACOS[item.caracteristica] || {

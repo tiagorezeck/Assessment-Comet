@@ -243,6 +243,7 @@ export const SabotadoresModule: React.FC<SabotadoresModuleProps> = ({
               onAnswer={handleAnswer}
               onComplete={handleCompleteQuiz}
               onExit={handleRequestExit}
+              disabled={Boolean(statusModal)}
             />
           </QuestionnaireShell>
         )}

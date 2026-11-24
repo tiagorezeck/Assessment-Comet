@@ -65,9 +65,9 @@ export const ASSESSMENT_CONFIGS: Record<string, AssessmentConfig> = {
     introMessage:
       'Você irá realizar o teste SCARF. Responda com sinceridade e atenção sobre como situações sociais e profissionais impactam seu nível de conforto ou tensão.',
     instructionBullets: [
-      '30 afirmações situacionais em escala de 1 (Discordo Totalmente) a 5 (Concordo Totalmente).',
+      '30 cenários situacionais com 5 alternativas (A a E) cada.',
       'Pense em como você realmente reage no trabalho e em interações cotidianas.',
-      'Evite respostas neutras automáticas; busque refletir sobre cada cenário.',
+      'Evite escolhas aleatórias; reflita sobre sua primeira reação espontânea em cada cenário.',
     ],
   }),
 
@@ -103,9 +103,9 @@ export const ASSESSMENT_CONFIGS: Record<string, AssessmentConfig> = {
     introMessage:
       'Você irá realizar o Diagnóstico SEI 360° em 3 blocos integrados (VARK, Kolb e Gardner). Responda com sinceridade e atenção para mapear como seu cérebro aprende e entrega resultados.',
     instructionBullets: [
-      'Bloco 1 (VARK - 20 questões): escolha a alternativa que reflete sua preferência sensorial.',
-      'Bloco 2 (Kolb - 20 cenários): indique sua postura predominante diante de aprendizados práticos.',
-      'Bloco 3 (Gardner - 35 itens): avalie suas habilidades naturais na escala de 1 a 5.',
+      'Bloco 1 (VARK - 20 questões, 4 min): escolha a alternativa que reflete sua preferência sensorial.',
+      'Bloco 2 (Kolb - 20 cenários, 4 min): indique sua postura predominante diante de aprendizados práticos.',
+      'Bloco 3 (Gardner - 35 itens, 7 min): avalie suas habilidades naturais; ao concluir cada bloco, ele é salvo automaticamente.',
     ],
   }),
 
@@ -394,8 +394,8 @@ export const ASSESSMENT_CONFIGS: Record<string, AssessmentConfig> = {
     introMessage:
       'Você irá realizar o PEAP — Mentalidade de Realização em 2 Blocos integrados (64 itens). Responda com sinceridade e atenção sobre suas expectativas, estilo explicativo e reservas psicológicas.',
     instructionBullets: [
-      'Bloco 1 (28 itens): P-Scale (Positividade) e ELOT (Otimismo & Pessimismo).',
-      'Bloco 2 (36 itens): ASQ (Estilo Explicativo) e PCQ-24 (Capital Psicológico HERO).',
+      'Bloco 1 (28 itens): P-Scale (Positividade) e ELOT (Otimismo & Pessimismo) na escala de 1 a 5.',
+      'Bloco 2 (36 itens): ASQ (imagine a causa principal mentalmente e avalie as 3 escalas de 1 a 7) e PCQ-24 (escala de 1 a 6).',
       'Ao finalizar o Bloco 1, ele ficará salvo automaticamente antes de iniciar o Bloco 2.',
     ],
   }),
@@ -419,18 +419,20 @@ export const ASSESSMENT_CONFIGS: Record<string, AssessmentConfig> = {
 
   temperamento: makeConfig({
     id: 'temperamento',
-    title: 'Matriz dos 4 Temperamentos Clássicos',
-    shortTitle: '4 Temperamentos',
+    title: '4 Temperamentos & Relatório Cromático',
+    shortTitle: 'Temperamentos & Cromático',
     areaLabel: 'Temperamento',
-    subtitle: 'Colérico (Fogo), Sanguíneo (Ar), Fleumático (Água) e Melancólico (Terra)',
+    subtitle: 'Etapa 1: 4 Temperamentos Clássicos (40) · Etapa 2: Typix Discovery Cromático (50)',
     accentColor: '#10B981',
-    estimatedMinutes: 8,
-    totalQuestions: 40,
+    estimatedMinutes: 16,
+    totalQuestions: 90,
+    isIntegrated: true,
+    blockCount: 2,
     introMessage:
-      'Você irá realizar o teste dos 4 Temperamentos Clássicos. Responda com sinceridade e atenção selecionando o traço que melhor descreve sua natureza espontânea desde cedo.',
+      'Você irá realizar a avaliação integrada de Temperamentos Clássicos e Relatório Cromático Typix Discovery em 2 etapas sequenciais (90 questões ao todo). Responda com sinceridade à sua tendência natural.',
     instructionBullets: [
-      '40 conjuntos de características inatas de ritmo, energia e reação emocional.',
-      'Escolha o que realmente faz parte da sua essência natural, não papéis aprendidos no trabalho.',
+      'Etapa 1 (40 questões): escolha a característica mais próxima da sua natureza espontânea (Sanguíneo, Colérico, Melancólico, Fleumático).',
+      'Etapa 2 (50 questões): selecione a conduta que melhor representa sua energia cromática (Vermelho Fogo, Amarelo Sol, Azul Frio, Verde Terra).',
     ],
   }),
 
@@ -461,9 +463,9 @@ export const ASSESSMENT_CONFIGS: Record<string, AssessmentConfig> = {
     estimatedMinutes: 15,
     totalQuestions: 70,
     introMessage:
-      'Você irá realizar o questionário oficial KTS-II de David Keirsey. Responda com sinceridade e atenção entre as opções A ou B (ou na escala gradual) conforme sua preferência natural.',
+      'Você irá realizar o questionário oficial KTS-II de David Keirsey na escala gradual de 1 a 5. Responda com sinceridade e atenção indicando o quanto você se identifica entre as opções A e B.',
     instructionBullets: [
-      '70 questões estruturadas nas 7 colunas oficiais da folha KTS-II.',
+      '70 questões na escala gradual de 1 (Totalmente A) a 5 (Totalmente B), estruturadas nas 7 colunas KTS-II.',
       'Escolha aquilo que reflete quem você é espontaneamente sem esforço.',
     ],
   }),
@@ -480,15 +482,33 @@ export const ASSESSMENT_CONFIGS: Record<string, AssessmentConfig> = {
     isIntegrated: true,
     blockCount: 2,
     introMessage:
-      'Você irá realizar o Inventário de Padrão de Reação à Frustração. Responda com sinceridade e atenção escolhendo a reação que melhor traduz sua resposta real em momentos difíceis.',
+      'Você irá realizar o Inventário de Padrão de Reação à Frustração. Responda com sinceridade e atenção escolhendo a reação predominante, a intensidade emocional obrigatória e a frequência.',
     instructionBullets: [
-      'Bloco 1 (31 situações cotidianas): escolha 1 das 4 reações predominantes (com intensidade opcional).',
+      'Bloco 1 (31 situações cotidianas): escolha 1 das 4 reações (A–D), registre a intensidade emocional (obrigatória) e a frequência (atalhos 1–5).',
       'Bloco 2 (6 reflexões formativas opcionais): explore a origem dos padrões observados.',
       'Ao concluir o Bloco 1, seu progresso é salvo antes da etapa reflexiva.',
+    ],
+  }),
+
+  eneagrama: makeConfig({
+    id: 'eneagrama',
+    title: 'Eneagrama das Personalidades',
+    shortTitle: 'Eneagrama',
+    areaLabel: 'Bônus',
+    subtitle: 'Mapeamento dos 9 Tipos Essenciais, Asas, Centros de Inteligência e Linhas de Crescimento',
+    accentColor: '#D97706',
+    estimatedMinutes: 12,
+    totalQuestions: 50,
+    introMessage:
+      'Você irá realizar o inventário do Eneagrama das Personalidades (Área Bônus). Responda com sinceridade avaliando o quanto cada afirmação descreve suas motivações centrais.',
+    instructionBullets: [
+      '50 afirmações avaliadas na escala de 0 (Discordo Totalmente) a 6 (Concordo Totalmente).',
+      'Identifica seu tipo dominante, asa adjacente, centro de inteligência e direções de crescimento e estresse.',
     ],
   }),
 };
 
 export function getAssessmentConfig(id: string): AssessmentConfig {
+  if (id === 'enneagram') return ASSESSMENT_CONFIGS.eneagrama;
   return ASSESSMENT_CONFIGS[id] || ASSESSMENT_CONFIGS.disc;
 }

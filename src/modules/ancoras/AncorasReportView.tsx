@@ -138,7 +138,7 @@ export const AncorasReportView: React.FC<AncorasReportViewProps> = ({
   };
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-200">
+    <div className="w-full max-w-[210mm] mx-auto space-y-6 animate-in fade-in duration-200">
       {/* Toast */}
       {toastMessage && (
         <div className="fixed bottom-6 right-6 z-50 flex items-center gap-2 px-5 py-3 rounded-xl bg-slate-900/95 text-white shadow-2xl border border-slate-700 backdrop-blur-md text-sm font-medium animate-in fade-in">

@@ -16,6 +16,7 @@ interface AssessmentFormProps {
   onAnswersChange?: (answers: Record<number, number>) => void;
   currentIndex?: number;
   onIndexChange?: (idx: number) => void;
+  disabled?: boolean;
   defaultValues?: {
     participantName?: string;
     participantRole?: string;
@@ -30,6 +31,7 @@ export const AssessmentForm: React.FC<AssessmentFormProps> = ({
   onAnswersChange,
   currentIndex: controlledIndex,
   onIndexChange,
+  disabled = false,
   defaultValues,
 }) => {
   const [internalIndex, setInternalIndex] = useState<number>(0);
@@ -111,6 +113,28 @@ export const AssessmentForm: React.FC<AssessmentFormProps> = ({
     }
   };
 
+  useEffect(() => {
+    if (disabled) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement)?.tagName;
+      if (tag && ['INPUT', 'TEXTAREA', 'SELECT'].includes(tag)) return;
+
+      if (['1', '2', '3', '4', '5'].includes(e.key)) {
+        e.preventDefault();
+        handleSelectAnswer(question.id, Number(e.key));
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        handleNext();
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        handlePrev();
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [disabled, safeIdx, question.id, answers]);
+
   return (
     <div className="flex-1 min-h-0 flex flex-col justify-between gap-3 sm:gap-4">
       {validationError && (
@@ -126,12 +150,17 @@ export const AssessmentForm: React.FC<AssessmentFormProps> = ({
           <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 font-mono">
             Afirmação {question.id} de {totalQuestions}
           </span>
-          {currentAnswer !== undefined && (
-            <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-2.5 py-0.5 rounded-md border border-emerald-200/70 dark:border-emerald-800">
-              <CheckCircle2 className="w-3.5 h-3.5" />
-              Respondida
+          <div className="flex items-center gap-3">
+            <span className="hidden sm:inline font-mono text-[11px] text-slate-400">
+              Atalhos: [1–5] · [← / →]
             </span>
-          )}
+            {currentAnswer !== undefined && (
+              <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-2.5 py-0.5 rounded-md border border-emerald-200/70 dark:border-emerald-800">
+                <CheckCircle2 className="w-3.5 h-3.5" />
+                Respondida
+              </span>
+            )}
+          </div>
         </div>
 
         <h2 className="text-lg sm:text-2xl lg:text-3xl font-extrabold text-slate-900 dark:text-slate-100 leading-snug">

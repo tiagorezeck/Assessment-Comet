@@ -385,6 +385,38 @@ export default function RiasecApp({
     }
   };
 
+  useEffect(() => {
+    if (reportOnly || screen !== 'quiz' || !introAccepted || statusModal) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement)?.tagName;
+      if (tag && ['INPUT', 'TEXTAREA', 'SELECT'].includes(tag)) return;
+
+      const upper = e.key.toUpperCase();
+      const idx = ['A', 'B', 'C', 'D', 'E', 'F'].indexOf(upper);
+      if (idx !== -1) {
+        const { blockNumber } = getStepInfo(currentStepIdx);
+        const blockData = DEFAULT_BLOCKS[blockNumber - 1];
+        const opt = blockData?.questions[idx];
+        if (opt) {
+          e.preventDefault();
+          handleSelectCurrentStepRank(opt.id);
+        }
+        return;
+      }
+
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        handleNextStep();
+      } else if (e.key === 'ArrowLeft' && currentStepIdx > 0) {
+        e.preventDefault();
+        handlePrevStep();
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [reportOnly, screen, introAccepted, statusModal, currentStepIdx, answers]);
+
   const handleExitQuiz = () => {
     if (autoAdvanceTimerRef.current) clearTimeout(autoAdvanceTimerRef.current);
     setAnswers({});
@@ -964,9 +996,14 @@ export default function RiasecApp({
                     <h2 className="text-lg sm:text-2xl font-extrabold text-slate-900 dark:text-white leading-tight">
                       {rankMeta.prompt}
                     </h2>
-                    <p className="text-xs text-slate-500 dark:text-slate-400">
-                      Clique diretamente na atividade abaixo para atribuir sua <strong className={rankMeta.color}>{rankMeta.badge}</strong>.
-                    </p>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <p className="text-xs text-slate-500 dark:text-slate-400">
+                        Clique diretamente na atividade abaixo para atribuir sua <strong className={rankMeta.color}>{rankMeta.badge}</strong>.
+                      </p>
+                      <span className="hidden sm:inline font-mono text-[11px] text-slate-400">
+                        Atalhos: [A–F] · [← / →]
+                      </span>
+                    </div>
                   </div>
 
                   {/* 6 Options in Responsive Compact Grid (Blind A-F Labels, Single Screen Fit) */}
@@ -1040,7 +1077,7 @@ export default function RiasecApp({
 
       {/* SCREEN 3: EXECUTIVE REPORT (RESULT VIEW) */}
       {screen === 'result' && computedResult && (
-        <div className="space-y-8 animate-in fade-in duration-300">
+        <div className="w-full max-w-[210mm] mx-auto space-y-8 animate-in fade-in duration-300">
           {/* Banner de Conclusão / Avanço na Jornada Integrada se ativo */}
           {integratedInfo && (
             <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-emerald-500/15 via-indigo-500/15 to-emerald-500/15 border-2 border-emerald-500/40 shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4 print:hidden">

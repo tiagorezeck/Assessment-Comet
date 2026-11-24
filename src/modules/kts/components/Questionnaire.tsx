@@ -21,18 +21,13 @@ interface QuestionnaireProps {
   accentColor?: string;
   resetKey?: number;
   disabled?: boolean;
-  onAnswerChoice: (questionId: number, choice: 'A' | 'B') => void;
   onAnswerLikert: (questionId: number, value: LikertValue) => void;
   onSubmit: () => void;
   onRequestReset: () => void;
 }
 
 const isQuestionAnswered = (r?: QuestionResponse): boolean =>
-  Boolean(
-    r &&
-      ((r.choice !== null && r.choice !== undefined) ||
-        (r.scaleValue !== null && r.scaleValue !== undefined))
-  );
+  Boolean(r && r.scaleValue !== null && r.scaleValue !== undefined);
 
 export const Questionnaire: React.FC<QuestionnaireProps> = ({
   participantName,
@@ -40,12 +35,10 @@ export const Questionnaire: React.FC<QuestionnaireProps> = ({
   accentColor = '#0D9488',
   resetKey = 0,
   disabled = false,
-  onAnswerChoice,
   onAnswerLikert,
   onSubmit,
   onRequestReset,
 }) => {
-  const [answeringMode, setAnsweringMode] = useState<'binary' | 'likert'>('binary');
   const [currentIndex, setCurrentIndex] = useState(0);
   const [visitedIndices, setVisitedIndices] = useState<Set<number>>(() => new Set([0]));
   const [validationWarning, setValidationWarning] = useState<string | null>(null);
@@ -88,18 +81,6 @@ export const Questionnaire: React.FC<QuestionnaireProps> = ({
     [responses]
   );
 
-  const handleSelectChoice = (questionId: number, choice: 'A' | 'B') => {
-    onAnswerChoice(questionId, choice);
-    setValidationWarning(null);
-    clearAdvanceTimer();
-    if (currentIndex < totalQuestions - 1) {
-      const target = currentIndex + 1;
-      advanceTimerRef.current = window.setTimeout(() => {
-        navigateToIndex(target);
-      }, 180);
-    }
-  };
-
   const handleSelectLikert = (questionId: number, value: LikertValue) => {
     onAnswerLikert(questionId, value);
     setValidationWarning(null);
@@ -129,35 +110,29 @@ export const Questionnaire: React.FC<QuestionnaireProps> = ({
   useEffect(() => {
     if (disabled) return;
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (['INPUT', 'TEXTAREA'].includes((e.target as HTMLElement)?.tagName)) return;
+      const tag = (e.target as HTMLElement)?.tagName;
+      if (tag && ['INPUT', 'TEXTAREA', 'SELECT'].includes(tag)) return;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
 
-      if (answeringMode === 'binary') {
-        if (['a', 'A', '1'].includes(e.key)) {
-          handleSelectChoice(currentQuestion.id, 'A');
-          return;
-        }
-        if (['b', 'B', '2'].includes(e.key)) {
-          handleSelectChoice(currentQuestion.id, 'B');
-          return;
-        }
-      } else {
-        if (['1', '2', '3', '4', '5'].includes(e.key)) {
-          handleSelectLikert(currentQuestion.id, Number(e.key) as LikertValue);
-          return;
-        }
+      if (['1', '2', '3', '4', '5'].includes(e.key)) {
+        e.preventDefault();
+        handleSelectLikert(currentQuestion.id, Number(e.key) as LikertValue);
+        return;
       }
 
       if (e.key === 'ArrowRight') {
+        e.preventDefault();
         if (currentIndex < totalQuestions - 1) navigateToIndex(currentIndex + 1);
         else handleAttemptSubmit();
       } else if (e.key === 'ArrowLeft' && currentIndex > 0) {
+        e.preventDefault();
         navigateToIndex(currentIndex - 1);
       }
     };
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [disabled, answeringMode, currentIndex, currentQuestion.id, responses]);
+  }, [disabled, currentIndex, currentQuestion.id, responses]);
 
   const questionStatuses = buildQuestionStatuses(
     totalQuestions,
@@ -210,7 +185,7 @@ export const Questionnaire: React.FC<QuestionnaireProps> = ({
   return (
     <QuestionnaireShell
       title="KTS-II — Temperamentos de Keirsey"
-      subtitle="INVENTÁRIO OFICIAL DOS 70 ITENS DE DAVID KEIRSEY"
+      subtitle="ESCALA GRADUAL (1 A 5) · 1 QUESTÃO POR TELA"
       currentIndex={currentIndex + 1}
       totalItems={totalQuestions}
       categoryTag={`Questão ${currentIndex + 1} de ${totalQuestions} · Coluna ${currentQuestion.column}`}
@@ -223,58 +198,38 @@ export const Questionnaire: React.FC<QuestionnaireProps> = ({
       }}
       footerNav={footerNav}
     >
-      {/* Answer Format Selector + Clear */}
-      <div className="pb-4 border-b border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
-        <div className="inline-flex rounded-xl p-0.5 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
-          <button
-            type="button"
-            onClick={() => setAnsweringMode('binary')}
-            className={`px-3 py-1.5 font-medium rounded-lg transition-all cursor-pointer ${
-              answeringMode === 'binary'
-                ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-2xs font-semibold'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-            }`}
-          >
-            Modo A/B
-          </button>
-          <button
-            type="button"
-            onClick={() => setAnsweringMode('likert')}
-            className={`px-3 py-1.5 font-medium rounded-lg transition-all cursor-pointer ${
-              answeringMode === 'likert'
-                ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-2xs font-semibold'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-            }`}
-          >
-            Escala Gradual (1-5)
-          </button>
-        </div>
+      <div className="pb-3 border-b border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+        <span className="text-xs font-semibold text-teal-700 dark:text-teal-400">
+          Escala Gradual (1–5) · Avalie seu grau de identificação entre A e B
+        </span>
 
-        {answeredCount > 0 && (
-          <button
-            type="button"
-            onClick={onRequestReset}
-            className="text-xs text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 flex items-center gap-1.5 transition-colors cursor-pointer font-medium"
-          >
-            <RotateCcw className="w-3.5 h-3.5" />
-            <span>Limpar respostas</span>
-          </button>
-        )}
+        <div className="flex items-center gap-3">
+          <span className="hidden sm:inline font-mono text-[11px] text-slate-400">
+            Atalhos: [1–5] · [← / →]
+          </span>
+          {answeredCount > 0 && (
+            <button
+              type="button"
+              onClick={onRequestReset}
+              className="text-xs text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 flex items-center gap-1.5 transition-colors cursor-pointer font-medium"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              <span>Limpar respostas</span>
+            </button>
+          )}
+        </div>
       </div>
 
       {validationWarning && (
-        <div className="p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-300 dark:border-amber-700/70 text-amber-800 dark:text-amber-200 text-xs sm:text-sm flex items-center gap-2.5 font-medium">
+        <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-300 dark:border-amber-700/70 text-amber-800 dark:text-amber-200 text-xs sm:text-sm flex items-center gap-2.5 font-medium">
           <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
           <span>{validationWarning}</span>
         </div>
       )}
 
-      {/* Single Question Card */}
       <QuestionCard
         question={currentQuestion}
         response={responses[currentQuestion.id]}
-        mode={answeringMode}
-        onAnswerChoice={handleSelectChoice}
         onAnswerLikert={handleSelectLikert}
       />
     </QuestionnaireShell>

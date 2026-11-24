@@ -48,9 +48,9 @@ export const TemperamentRadarSection: React.FC<TemperamentRadarSectionProps> = (
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
       {/* ── CARD ESQUERDO: GRÁFICO DE RADAR ── */}
-      <div className="p-5 sm:p-7 rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 backdrop-blur-xl flex flex-col justify-between shadow-md dark:shadow-xl">
+      <div className="p-4 sm:p-6 lg:p-7 rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 backdrop-blur-xl flex flex-col justify-between shadow-sm">
         <div>
-          <h3 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white font-serif tracking-tight">
+          <h3 className="text-base sm:text-xl font-black text-slate-900 dark:text-white font-serif tracking-tight">
             Gráfico de Radar dos 4 Temperamentos
           </h3>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
@@ -58,7 +58,7 @@ export const TemperamentRadarSection: React.FC<TemperamentRadarSectionProps> = (
           </p>
         </div>
 
-        <div className="w-full h-[260px] sm:h-[300px] flex items-center justify-center my-2">
+        <div className="w-full h-[250px] sm:h-[300px] lg:h-[340px] flex items-center justify-center my-2">
           <ResponsiveContainer width="100%" height="100%">
             <RadarChart cx="50%" cy="50%" outerRadius="75%" data={radarData}>
               <PolarGrid stroke="#94a3b8" strokeDasharray="3 3" opacity={0.4} />
@@ -87,9 +87,9 @@ export const TemperamentRadarSection: React.FC<TemperamentRadarSectionProps> = (
       </div>
 
       {/* ── CARD DIREITO: DISTRIBUIÇÃO DO SEU PERFIL ── */}
-      <div className="p-5 sm:p-7 rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 backdrop-blur-xl flex flex-col justify-between shadow-md dark:shadow-xl space-y-6">
+      <div className="p-4 sm:p-6 lg:p-7 rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 backdrop-blur-xl flex flex-col justify-between shadow-sm space-y-5">
         <div>
-          <h3 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white font-serif tracking-tight">
+          <h3 className="text-base sm:text-xl font-black text-slate-900 dark:text-white font-serif tracking-tight">
             Distribuição do seu Perfil
           </h3>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
@@ -106,7 +106,7 @@ export const TemperamentRadarSection: React.FC<TemperamentRadarSectionProps> = (
                 <span>💨</span>
                 <span>Sanguíneo (Ar)</span>
               </span>
-              <span className="font-mono text-amber-600 dark:text-amber-400 font-black">
+              <span className="font-mono tabular-nums text-amber-600 dark:text-amber-400 font-black">
                 {percentages.sanguineo}%
               </span>
             </div>
@@ -125,7 +125,7 @@ export const TemperamentRadarSection: React.FC<TemperamentRadarSectionProps> = (
                 <span>🔥</span>
                 <span>Colérico (Fogo)</span>
               </span>
-              <span className="font-mono text-red-600 dark:text-red-400 font-black">
+              <span className="font-mono tabular-nums text-red-600 dark:text-red-400 font-black">
                 {percentages.colerico}%
               </span>
             </div>
@@ -144,7 +144,7 @@ export const TemperamentRadarSection: React.FC<TemperamentRadarSectionProps> = (
                 <span>⛰️</span>
                 <span>Melancólico (Terra)</span>
               </span>
-              <span className="font-mono text-blue-600 dark:text-blue-400 font-black">
+              <span className="font-mono tabular-nums text-blue-600 dark:text-blue-400 font-black">
                 {percentages.melancolico}%
               </span>
             </div>
@@ -163,7 +163,7 @@ export const TemperamentRadarSection: React.FC<TemperamentRadarSectionProps> = (
                 <span>🌊</span>
                 <span>Fleumático (Água)</span>
               </span>
-              <span className="font-mono text-emerald-600 dark:text-emerald-400 font-black">
+              <span className="font-mono tabular-nums text-emerald-600 dark:text-emerald-400 font-black">
                 {percentages.fleumatico}%
               </span>
             </div>

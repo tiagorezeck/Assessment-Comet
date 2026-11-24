@@ -212,71 +212,74 @@ export const AutoimagemVsPercebidaCard: React.FC<AutoimagemCardProps> = ({
         </div>
       </div>
 
-      <div className={`grid grid-cols-1 lg:grid-cols-12 ${compact ? 'gap-3' : 'gap-6'} items-center`}>
-        {/* Coluna Esquerda: Gráfico Radar (Ampliado) */}
-        <div className="lg:col-span-7 flex justify-center py-1">
+      <div className={`grid grid-cols-1 lg:grid-cols-12 ${compact ? 'gap-4' : 'gap-6'} items-start`}>
+        {/* Coluna Esquerda: Gráfico Radar (Máximo Ampliado) */}
+        <div className="lg:col-span-7 flex justify-center items-center py-2">
           <RadarSvg
             scoresNat={scoresNatural}
             scoresAdp={scoresAdaptado}
             pctNat={pctNat}
             pctAdp={pctAdp}
-            size={effectiveRadarSize}
+            size={radarSize || (compact ? 240 : 380)}
           />
         </div>
 
-        {/* Coluna Direita: Barras Comparativas para os 4 traços (Compactadas) */}
-        <div className={`lg:col-span-5 ${compact ? 'space-y-1.5' : 'space-y-2.5'}`}>
-          {DISC_AXES.map((k) => {
-            const aPct = pctNat[k];
-            const bPct = pctAdp[k];
-            return (
-              <div key={k} className={`rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/60 ${compact ? 'p-1.5 px-2.5 space-y-0.5' : 'p-2.5 px-3 space-y-1'}`}>
-                <div className="flex items-center justify-between">
-                  <span className={`${compact ? 'text-[10px]' : 'text-xs'} font-bold text-slate-900 dark:text-slate-100 flex items-center gap-1.5`}>
-                    <span className="w-2 h-2 rounded-full" style={{ backgroundColor: profileColors[k] }} />
-                    {k} — {profileNames[k]}
-                  </span>
-                  <span className="text-[10px] font-semibold text-slate-600 dark:text-slate-400">
-                    Nat: <strong className="text-indigo-600 dark:text-indigo-400">{aPct}%</strong> | Adp: <strong className="text-amber-500 dark:text-amber-400">{bPct}%</strong>
-                  </span>
-                </div>
-                <div className="space-y-0.5">
-                  {/* Bar Natural */}
-                  <div className="flex items-center gap-2">
-                    <span className="text-[9px] font-medium text-slate-500 dark:text-slate-400 w-11">Natural</span>
-                    <div className={`flex-1 bg-slate-200 dark:bg-slate-700 ${compact ? 'h-1.5' : 'h-1.5'} rounded-full overflow-hidden p-0.5`}>
-                      <div
-                        className="bg-indigo-500 h-full rounded-full transition-all duration-500"
-                        style={{ width: `${Math.max(4, aPct)}%` }}
-                      />
-                    </div>
-                    <span className="text-[10px] font-bold text-slate-700 dark:text-slate-300 w-7 text-right">{aPct}%</span>
+        {/* Coluna Direita: Barras Comparativas + Card de Alinhamento abaixo */}
+        <div className={`lg:col-span-5 ${compact ? 'space-y-2' : 'space-y-3'}`}>
+          <div className={compact ? 'space-y-1.5' : 'space-y-2.5'}>
+            {DISC_AXES.map((k) => {
+              const aPct = pctNat[k];
+              const bPct = pctAdp[k];
+              return (
+                <div key={k} className={`rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/60 ${compact ? 'p-1.5 px-2.5 space-y-0.5' : 'p-2.5 px-3 space-y-1'}`}>
+                  <div className="flex items-center justify-between">
+                    <span className={`${compact ? 'text-[10px]' : 'text-xs'} font-bold text-slate-900 dark:text-slate-100 flex items-center gap-1.5`}>
+                      <span className="w-2 h-2 rounded-full" style={{ backgroundColor: profileColors[k] }} />
+                      {k} — {profileNames[k]}
+                    </span>
+                    <span className="text-[10px] font-semibold text-slate-600 dark:text-slate-400">
+                      Nat: <strong className="text-indigo-600 dark:text-indigo-400">{aPct}%</strong> | Adp: <strong className="text-amber-500 dark:text-amber-400">{bPct}%</strong>
+                    </span>
                   </div>
-                  {/* Bar Adaptado */}
-                  <div className="flex items-center gap-2">
-                    <span className="text-[9px] font-medium text-slate-500 dark:text-slate-400 w-11">Adaptado</span>
-                    <div className={`flex-1 bg-slate-200 dark:bg-slate-700 ${compact ? 'h-1.5' : 'h-1.5'} rounded-full overflow-hidden p-0.5`}>
-                      <div
-                        className="bg-amber-400 h-full rounded-full transition-all duration-500"
-                        style={{ width: `${Math.max(4, bPct)}%` }}
-                      />
+                  <div className="space-y-0.5">
+                    {/* Bar Natural */}
+                    <div className="flex items-center gap-2">
+                      <span className="text-[9px] font-medium text-slate-500 dark:text-slate-400 w-11">Natural</span>
+                      <div className={`flex-1 bg-slate-200 dark:bg-slate-700 ${compact ? 'h-1.5' : 'h-1.5'} rounded-full overflow-hidden p-0.5`}>
+                        <div
+                          className="bg-indigo-500 h-full rounded-full transition-all duration-500"
+                          style={{ width: `${Math.max(4, aPct)}%` }}
+                        />
+                      </div>
+                      <span className="text-[10px] font-bold text-slate-700 dark:text-slate-300 w-7 text-right">{aPct}%</span>
                     </div>
-                    <span className="text-[10px] font-bold text-slate-700 dark:text-slate-300 w-7 text-right">{bPct}%</span>
+                    {/* Bar Adaptado */}
+                    <div className="flex items-center gap-2">
+                      <span className="text-[9px] font-medium text-slate-500 dark:text-slate-400 w-11">Adaptado</span>
+                      <div className={`flex-1 bg-slate-200 dark:bg-slate-700 ${compact ? 'h-1.5' : 'h-1.5'} rounded-full overflow-hidden p-0.5`}>
+                        <div
+                          className="bg-amber-400 h-full rounded-full transition-all duration-500"
+                          style={{ width: `${Math.max(4, bPct)}%` }}
+                        />
+                      </div>
+                      <span className="text-[10px] font-bold text-slate-700 dark:text-slate-300 w-7 text-right">{bPct}%</span>
+                    </div>
                   </div>
                 </div>
-              </div>
-            );
-          })}
-        </div>
-      </div>
+              );
+            })}
+          </div>
 
-      <div className={`rounded-xl bg-indigo-50/60 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-900/50 ${compact ? 'p-2 space-y-0.5' : 'p-4 space-y-2'}`}>
-        <div className="text-[10px] font-bold text-indigo-900 dark:text-indigo-300 uppercase tracking-wide">
-          Análise de Alinhamento e Adaptação
+          {/* Card de Alinhamento Abaixo das Réguas do Lado Direito */}
+          <div className={`rounded-xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-100 dark:border-indigo-900/60 ${compact ? 'p-2 space-y-0.5' : 'p-3.5 space-y-1.5'}`}>
+            <div className="text-[10px] font-bold text-indigo-900 dark:text-indigo-300 uppercase tracking-wide">
+              Análise de Alinhamento e Adaptação
+            </div>
+            <p className={`${compact ? 'text-[10px] leading-tight' : 'text-xs leading-relaxed'} text-slate-700 dark:text-slate-300`}>
+              {comparativoText}
+            </p>
+          </div>
         </div>
-        <p className={`${compact ? 'text-[10px] leading-tight' : 'text-xs leading-relaxed'} text-slate-700 dark:text-slate-300`}>
-          {comparativoText}
-        </p>
       </div>
     </div>
   );

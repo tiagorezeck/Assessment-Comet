@@ -286,10 +286,15 @@ export const TKIModule: React.FC<TKIModuleProps> = ({
                 selectedOption={answersMap[currentQuestion.id]}
                 onSelectOption={handleSelectOption}
                 onPrevious={() => jumpToQuestion(currentQuestionIndex - 1)}
-                onNext={() => jumpToQuestion(currentQuestionIndex + 1)}
+                onNext={() =>
+                  currentQuestionIndex < QUESTIONS_30.length - 1
+                    ? jumpToQuestion(currentQuestionIndex + 1)
+                    : handleSubmitTest()
+                }
                 onSubmit={handleSubmitTest}
                 canSubmit={canSubmit}
                 hideNavigation
+                disabled={Boolean(statusModal)}
               />
             </QuestionnaireShell>
           </main>
@@ -327,7 +332,7 @@ export const TKIModule: React.FC<TKIModuleProps> = ({
             </button>
           }
         />
-        <div className="max-w-5xl mx-auto p-4 sm:p-6">
+        <div className="w-full max-w-[210mm] mx-auto p-4 sm:p-6 print:p-0">
           <TKIReport
             result={result}
             onReset={handleRestart}

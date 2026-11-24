@@ -67,7 +67,7 @@ export const ReportView: React.FC<ReportViewProps> = ({
   });
 
   return (
-    <div className="max-w-4xl mx-auto py-10 px-4 sm:px-6 space-y-12">
+    <div className="w-full max-w-[210mm] mx-auto py-8 px-4 sm:px-6 space-y-10 print:px-0 print:py-0">
       <div className="print:hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
         <div className="text-xs text-slate-500 dark:text-slate-400">
           Relatório gerado em <span className="font-semibold text-slate-800 dark:text-slate-200">{formattedDate}</span>

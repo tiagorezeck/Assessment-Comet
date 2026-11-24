@@ -61,12 +61,18 @@ export const QuestionnaireScreen: React.FC<QuestionnaireScreenProps> = ({
   useEffect(() => {
     if (disabled) return;
     const handleKeyDown = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement)?.tagName;
+      if (tag && ['INPUT', 'TEXTAREA', 'SELECT'].includes(tag)) return;
+
       if (['1', '2', '3', '4', '5'].includes(e.key)) {
+        e.preventDefault();
         handleSelectOption(parseInt(e.key, 10) as LikertValue);
       } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
         if (currentIndex < QUESTIONS.length - 1) onNext();
         else handleAttemptFinish();
       } else if (e.key === 'ArrowLeft' && currentIndex > 0) {
+        e.preventDefault();
         onPrev();
       }
     };
@@ -197,8 +203,8 @@ export const QuestionnaireScreen: React.FC<QuestionnaireScreenProps> = ({
         })}
       </div>
 
-      <p className="hidden sm:block text-[11px] text-slate-500 dark:text-slate-400 text-center font-mono">
-        Dica: Você também pode usar as teclas 1 a 5 ou as setas no teclado.
+      <p className="hidden sm:block text-[11px] text-slate-400 text-center font-mono">
+        Atalhos: [1–5] · [← / →]
       </p>
     </QuestionnaireShell>
   );

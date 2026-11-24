@@ -17,6 +17,8 @@ import {
   ArrowLeft,
   ShieldCheck,
   CheckCircle2,
+  Lock,
+  ShoppingBag,
 } from 'lucide-react';
 
 export interface ChallengeLevelItem {
@@ -41,17 +43,21 @@ export interface ChallengeLevelItem {
 
 interface LevelDetailModalProps {
   level: ChallengeLevelItem;
+  isLocked?: boolean;
   onClose: () => void;
   onViewReport: (record: CompletedTestRecord) => void;
   onRetakeTest: (level: ChallengeLevelItem) => void;
+  onUnlockTest?: (testId: string) => void;
   onOpenIntegratedReport?: () => void;
 }
 
 export const LevelDetailModal: React.FC<LevelDetailModalProps> = ({
   level,
+  isLocked = false,
   onClose,
   onViewReport,
   onRetakeTest,
+  onUnlockTest,
   onOpenIntegratedReport,
 }) => {
   const { record } = level;
@@ -83,6 +89,11 @@ export const LevelDetailModal: React.FC<LevelDetailModalProps> = ({
               <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-100 dark:bg-emerald-950/70 border border-emerald-300 dark:border-emerald-800/60 px-2 py-0.5 rounded-full">
                 <Check className="w-3 h-3 stroke-[3]" />
                 <span>Nível Conquistado</span>
+              </span>
+            ) : isLocked ? (
+              <span className="inline-flex items-center gap-1 text-[10px] font-bold text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-2 py-0.5 rounded-full">
+                <Lock className="w-3 h-3" />
+                <span>Requer Pacote / Compra</span>
               </span>
             ) : (
               <span className="inline-flex items-center gap-1 text-[10px] font-bold text-amber-700 dark:text-amber-400 bg-amber-100 dark:bg-amber-950/70 border border-amber-300 dark:border-amber-800/60 px-2 py-0.5 rounded-full">
@@ -205,6 +216,17 @@ export const LevelDetailModal: React.FC<LevelDetailModalProps> = ({
                       <span>Refazer Teste</span>
                     </button>
                   </>
+                ) : isLocked && onUnlockTest ? (
+                  <button
+                    onClick={() => {
+                      onClose();
+                      onUnlockTest(level.id);
+                    }}
+                    className="px-6 py-3 rounded-xl bg-[#F26522] hover:bg-[#d95517] text-white font-black text-xs transition-all cursor-pointer flex items-center gap-2 shadow-lg active:scale-95"
+                  >
+                    <ShoppingBag className="w-4 h-4" />
+                    <span>Adquirir Pacote / Liberar Teste</span>
+                  </button>
                 ) : (
                   <button
                     onClick={() => {

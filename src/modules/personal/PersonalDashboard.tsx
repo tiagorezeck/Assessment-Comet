@@ -32,12 +32,18 @@ import {
   Compass as CompassIcon,
   Sun,
   Moon,
+  ShoppingBag,
+  Gift,
+  Play,
 } from 'lucide-react';
 import { InstrumentModal } from './InstrumentModal';
 import { MyResultsModal } from './MyResultsModal';
 import { IntegratedReportModal } from './IntegratedReportModal';
 import { TestEmblem, EmblemState } from './TestEmblem';
 import { PhaseDetailModal } from './PhaseDetailModal';
+import { PersonalStoreModal } from './PersonalStoreModal';
+import { getTestDefinition } from '../tests/registry';
+import { isBonusAreaVisibleForUser, LICENSING_EVENT, normalizeTestId } from '../auth/licensingStore';
 import TemperamentModule from '../temperamentos/original/TemperamentModule';
 import { ScarfModule, ScarfResultComponent } from '../scarf';
 import { TKIModule } from '../tki';
@@ -57,6 +63,7 @@ import { PERMAModule } from '../perma';
 import { TCIModule } from '../tci';
 import { KTSModule } from '../kts';
 import { ReacaoModule } from '../reacao';
+import { EneagramaModule, deriveFallbackEnneagramFromScores } from '../eneagrama';
 
 interface PersonalDashboardProps {
   currentUser: AuthUser;
@@ -64,6 +71,8 @@ interface PersonalDashboardProps {
   onViewReport: (record: CompletedTestRecord) => void;
   invitedCompanyName?: string;
   onLogout?: () => void;
+  justUnlockedTestIds?: string[];
+  onDismissUnlockedBanner?: () => void;
 }
 
 export interface TrackPhase {
@@ -91,6 +100,8 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
   onViewReport,
   invitedCompanyName,
   onLogout,
+  justUnlockedTestIds = [],
+  onDismissUnlockedBanner,
 }) => {
   const [tests, setTests] = useState<CompletedTestRecord[]>(() => getStoredTests());
   const [activeInstrumentId, setActiveInstrumentId] = useState<string | null>(null);
@@ -98,6 +109,8 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
   const [showIntegratedModal, setShowIntegratedModal] = useState(false);
   const [showProfileModal, setShowProfileModal] = useState(false);
   const [showAchievementsModal, setShowAchievementsModal] = useState(false);
+  const [showStoreModal, setShowStoreModal] = useState(false);
+  const [storeHighlightTestId, setStoreHighlightTestId] = useState<string | null>(null);
   const [activeInfoModal, setActiveInfoModal] = useState<TrackPhase | null>(null);
   const [focusedTrackId, setFocusedTrackId] = useState<string>('disc');
   const [selectedPhaseForModal, setSelectedPhaseForModal] = useState<string | null>(null);
@@ -138,6 +151,20 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
   const [showKTSRunner, setShowKTSRunner] = useState(false);
   const [viewingReacaoRecord, setViewingReacaoRecord] = useState<CompletedTestRecord | null>(null);
   const [showReacaoRunner, setShowReacaoRunner] = useState(false);
+  const [viewingEneagramaRecord, setViewingEneagramaRecord] = useState<CompletedTestRecord | null>(null);
+  const [showEneagramaRunner, setShowEneagramaRunner] = useState(false);
+  const [licensingTick, setLicensingTick] = useState(0);
+
+  useEffect(() => {
+    const handler = () => setLicensingTick((t) => t + 1);
+    window.addEventListener(LICENSING_EVENT, handler);
+    return () => window.removeEventListener(LICENSING_EVENT, handler);
+  }, []);
+
+  const showBonusArea = React.useMemo(
+    () => isBonusAreaVisibleForUser(currentUser),
+    [currentUser, licensingTick]
+  );
 
   const hasOpenOverlay = Boolean(
     activeInstrumentId ||
@@ -183,7 +210,9 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
       viewingKTSRecord ||
       showKTSRunner ||
       viewingReacaoRecord ||
-      showReacaoRunner
+      showReacaoRunner ||
+      viewingEneagramaRecord ||
+      showEneagramaRunner
   );
 
   useEffect(() => {
@@ -203,7 +232,7 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
   // Mapeia o teste mais recente por tipo de instrumento
   const testsByType: Record<string, CompletedTestRecord> = {};
   myTests.forEach((t) => {
-    const type = t.testType || 'disc';
+    const type = t.testType === 'enneagram' ? 'eneagrama' : (t.testType || 'disc');
     if (!testsByType[type] || new Date(t.completedAt) > new Date(testsByType[type].completedAt)) {
       testsByType[type] = t;
     }
@@ -295,12 +324,34 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
       accentColor: '#10B981',
       accentBg: 'bg-emerald-500/10 text-emerald-500 border-emerald-500/30',
       accentGlow: 'rgba(16, 185, 129, 0.35)',
-      testName: 'Matriz Temperamental & Tipologias',
-      estimatedMinutes: 8,
-      testDesc: 'Mapeia a predisposição fisiológica e psicológica dos temperamentos clássicos.',
+      testName: 'Matriz Temperamental + Cromático Typix',
+      estimatedMinutes: 16,
+      testDesc: 'Mapeia os 4 Temperamentos Clássicos (40) integrado ao Relatório Cromático Typix Discovery (50).',
       methodologyInfo:
-        'Integra a tipologia clássica dos quatro temperamentos (colérico, sanguíneo, fleumático, melancólico) à matriz executiva de desempenho.',
+        'Integra a tipologia clássica dos quatro temperamentos (colérico, sanguíneo, fleumático, melancólico) ao mapeamento cromático Typix Discovery de expressão comportamental.',
     },
+    ...(showBonusArea
+      ? [
+          {
+            id: 'eneagrama',
+            trackId: 'bonus',
+            trackName: 'Autoconhecimento',
+            phaseNumber: 'Fase Bônus',
+            stepIndex: 6,
+            trackDesc: 'Estrutura motivacional profunda, eneatipos, asas e dinâmica de evolução.',
+            badgeLabel: 'Eneagrama',
+            icon: <Sparkles className="w-4 h-4" />,
+            accentColor: '#D97706',
+            accentBg: 'bg-amber-500/10 text-amber-500 border-amber-500/30',
+            accentGlow: 'rgba(217, 119, 6, 0.35)',
+            testName: 'Eneagrama das Personalidades',
+            estimatedMinutes: 12,
+            testDesc: 'Mapeia os 9 Tipos do Eneagrama, Asa dominante (XwY), Centros e setas dinâmicas.',
+            methodologyInfo:
+              'Fundamentado na tradição psicológica do Eneagrama das Personalidades, mapeando motivações centrais, medos inconscientes, asas adjacentes e dinâmicas de integração e estresse.',
+          },
+        ]
+      : []),
   ];
 
   // Métricas da Jornada
@@ -322,13 +373,19 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
       setShowMentalidadeRunner(true);
     } else if (track.id === 'ie') {
       setShowIERunner(true);
+    } else if (track.id === 'eneagrama') {
+      setShowEneagramaRunner(true);
     } else {
       setActiveInstrumentId(track.id);
     }
   };
 
   const handleOpenPhaseResult = (track: TrackPhase) => {
-    const record = testsByType[track.id] || testsByType['mapamental'] || testsByType['mentalidade'];
+    const record =
+      testsByType[track.id] ||
+      (track.id === 'mapamental' || track.id === 'mentalidade'
+        ? testsByType['mapamental'] || testsByType['mentalidade']
+        : undefined);
     if (record) {
       if (track.id === 'temperamento') {
         setViewingTemperamentoRecord(record);
@@ -338,10 +395,40 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
         setViewingMentalidadeRecord(record);
       } else if (track.id === 'ie') {
         setViewingIERecord(record);
+      } else if (track.id === 'eneagrama') {
+        setViewingEneagramaRecord(record);
       } else {
         onViewReport(record);
       }
     }
+  };
+
+  const handleLaunchTestById = (rawTestId: string) => {
+    const id = normalizeTestId(rawTestId);
+    setSelectedPhaseForModal(null);
+    setShowStoreModal(false);
+
+    if (id === 'disc') onStartDiscTest();
+    else if (id === 'scarf') setShowScarfRunner(true);
+    else if (id === 'tki') setShowTKIRunner(true);
+    else if (id === 'sei') setShowSEIRunner(true);
+    else if (id === 'bigfive') setShowBigFiveRunner(true);
+    else if (id === 'ysq') setShowYSQRunner(true);
+    else if (id === 'apego') setShowApegoRunner(true);
+    else if (id === 'triade') setShowTriadeRunner(true);
+    else if (id === 'mapamental') setShowMentalidadeRunner(true);
+    else if (id === 'mindset_top') setShowMindsetTopRunner(true);
+    else if (id === 'sabotadores') setShowSabotadoresRunner(true);
+    else if (id === 'ancoras') setShowAncorasRunner(true);
+    else if (id === 'ie') setShowIERunner(true);
+    else if (id === 'ders') setShowDERSRunner(true);
+    else if (id === 'peap') setShowPEAPRunner(true);
+    else if (id === 'perma') setShowPERMARunner(true);
+    else if (id === 'temperamento') setActiveInstrumentId('temperamento');
+    else if (id === 'tci') setShowTCIRunner(true);
+    else if (id === 'kts') setShowKTSRunner(true);
+    else if (id === 'reacao') setShowReacaoRunner(true);
+    else if (id === 'eneagrama') setShowEneagramaRunner(true);
   };
 
   const handleInstrumentCompleted = (_newRecord: CompletedTestRecord) => {
@@ -389,7 +476,7 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
       id: 'mindset_master',
       title: 'Mente Estratégica',
       desc: 'Mapeou modelos mentais e raciocínio analítico.',
-      unlocked: !!testsByType['mindset'],
+      unlocked: !!(testsByType['mindset_top'] || testsByType['mindset']),
       icon: <Brain className="w-4 h-4 text-cyan-500" />,
     },
     {
@@ -448,6 +535,17 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
       unlocked: !!testsByType['reacao'],
       icon: <Compass className="w-4 h-4 text-teal-500" />,
     },
+    ...(showBonusArea || !!testsByType['eneagrama']
+      ? [
+          {
+            id: 'eneagrama_master',
+            title: 'Eneagrama das Personalidades (Bônus)',
+            desc: 'Mapeou os 9 Tipos, Asa dominante e Centros de Inteligência na Área Bônus.',
+            unlocked: !!testsByType['eneagrama'],
+            icon: <Sparkles className="w-4 h-4 text-amber-500" />,
+          },
+        ]
+      : []),
     {
       id: 'integral_master',
       title: 'Avaliação Integral COMET',
@@ -462,7 +560,7 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
   return (
     <div
       style={{ fontFamily: SANS }}
-      className="w-full max-w-[1440px] mx-auto px-3 sm:px-5 lg:px-6 py-3 sm:py-5 flex flex-col gap-4 select-none"
+      className="w-full min-h-[calc(100dvh-56px)] px-3 sm:px-6 lg:px-8 py-4 sm:py-6 flex flex-col gap-4 select-none"
     >
       {/* ── 1. CABEÇALHO EXECUTIVO INSTITUTO COMET ── */}
       <header className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-3 border-b border-slate-200/80 dark:border-slate-800">
@@ -484,7 +582,7 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
             >
               <span>Painel do Participante</span>
               <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
-                {completedTracksCount === totalTracks ? 'Jornada Completa' : `Fase ${completedTracksCount + 1} de 5`}
+                {completedTracksCount === totalTracks ? 'Jornada Completa' : `Fase ${completedTracksCount + 1} de ${totalTracks}`}
               </span>
             </h1>
         </div>
@@ -497,6 +595,20 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
             <Building2 className="w-3.5 h-3.5 text-[#F26522]" />
             <span className="font-semibold truncate max-w-[170px]">{companyDisplay}</span>
           </div>
+
+          {/* Pacotes & Loja */}
+          <button
+            type="button"
+            onClick={() => {
+              setStoreHighlightTestId(null);
+              setShowStoreModal(true);
+            }}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#F26522]/10 hover:bg-[#F26522]/20 border border-[#F26522]/30 text-xs font-bold text-[#F26522] transition-all cursor-pointer shadow-2xs"
+            title="Adquirir pacotes ou liberar novos testes"
+          >
+            <ShoppingBag className="w-3.5 h-3.5" />
+            <span>Pacotes &amp; Loja</span>
+          </button>
 
           {/* Atalho Conquistas */}
           <button
@@ -564,6 +676,54 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
         </div>
       </header>
 
+      {/* Banner de testes recém-liberados por link/convite */}
+      {justUnlockedTestIds.length > 0 && (
+        <div className="rounded-2xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40 p-4 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+          <div className="flex items-start gap-3">
+            <div className="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
+              <Gift className="w-5 h-5" />
+            </div>
+            <div>
+              <div className="text-xs font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
+                Acesso Liberado Automaticamente
+              </div>
+              <p className="text-sm font-bold text-slate-900 dark:text-white mt-0.5">
+                {invitedCompanyName
+                  ? `Seu vínculo com ${invitedCompanyName} foi confirmado. Você já pode iniciar:`
+                  : 'Seu cadastro por convite foi confirmado! Teste(s) liberado(s) para execução:'}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 flex-wrap">
+            {justUnlockedTestIds.map((tid) => {
+              const def = getTestDefinition(tid);
+              return (
+                <button
+                  key={tid}
+                  type="button"
+                  onClick={() => handleLaunchTestById(tid)}
+                  className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center gap-1.5 cursor-pointer shadow-xs"
+                >
+                  <Play className="w-3.5 h-3.5" />
+                  <span>Iniciar {def?.shortName || tid.toUpperCase()}</span>
+                </button>
+              );
+            })}
+            {onDismissUnlockedBanner && (
+              <button
+                type="button"
+                onClick={onDismissUnlockedBanner}
+                className="p-2 rounded-xl text-slate-500 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
+                title="Fechar aviso"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
       {/* ── 2. PAINEL MESTRE DA JORNADA: MAPA VISUAL CONECTADO ── */}
       <section className="bg-white dark:bg-slate-950 text-slate-900 dark:text-white rounded-3xl p-4 sm:p-6 border border-slate-200/90 dark:border-slate-800/90 shadow-md dark:shadow-xl relative overflow-hidden transition-colors">
         
@@ -581,7 +741,7 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
               </span>
               <span className="text-slate-300 dark:text-slate-700">|</span>
               <span className="text-xs text-slate-500 dark:text-slate-400">
-                {completedTracksCount} de 5 dimensões mapeadas
+                {completedTracksCount} de {totalTracks} dimensões mapeadas
               </span>
             </div>
             <h2
@@ -596,8 +756,8 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
             </h2>
             <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-0.5 max-w-xl">
               {completedTracksCount === totalTracks
-                ? 'Todas as 5 dimensões foram avaliadas com sucesso. Seu Relatório Integrado COMET está totalmente consolidado.'
-                : 'Você pode realizar os 5 testes em qualquer ordem. Clique em qualquer fase para abrir seus testes, relatórios individuais ou o relatório integrado.'}
+                ? `Todas as ${totalTracks} dimensões foram avaliadas com sucesso. Seu Relatório Integrado COMET está totalmente consolidado.`
+                : `Você pode realizar os ${totalTracks} testes em qualquer ordem. Clique em qualquer fase para abrir seus testes, relatórios individuais ou o relatório integrado.`}
             </p>
           </div>
 
@@ -634,7 +794,11 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
         <div className="relative z-10 pt-6 pb-2">
           
           {/* Linha Condutora de Fundo (Conexão Contínua) */}
-          <div className="hidden md:block absolute top-[68px] left-[10%] right-[10%] h-1 bg-slate-200 dark:bg-slate-800 rounded-full z-0 overflow-hidden">
+          <div
+            className={`hidden md:block absolute top-[68px] ${
+              tracks.length === 6 ? 'left-[8%] right-[8%]' : 'left-[10%] right-[10%]'
+            } h-1 bg-slate-200 dark:bg-slate-800 rounded-full z-0 overflow-hidden`}
+          >
             {/* Linha Iluminada Proporcional ao Progresso */}
             <div
               className="h-full bg-gradient-to-r from-[#F26522] via-indigo-500 to-emerald-500 rounded-full transition-all duration-700"
@@ -644,8 +808,12 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
             />
           </div>
 
-          {/* Os 5 Marcos da Jornada (Clicáveis: Abrem a Central da Fase) */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-4 relative z-10">
+          {/* Os Marcos da Jornada (Clicáveis: Abrem a Central da Fase) */}
+          <div
+            className={`grid grid-cols-1 sm:grid-cols-2 ${
+              tracks.length === 6 ? 'md:grid-cols-6' : 'md:grid-cols-5'
+            } gap-4 relative z-10`}
+          >
             {tracks.map((track, idx) => {
               const isCompleted = !!testsByType[track.id];
               const record = testsByType[track.id];
@@ -749,7 +917,7 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
               />
             </div>
             <span className="text-xs font-black text-amber-600 dark:text-amber-400 shrink-0">
-              {progressPercent}% Completo ({completedTracksCount} de 5 fases)
+              {progressPercent}% Completo ({completedTracksCount} de {totalTracks} fases)
             </span>
           </div>
 
@@ -785,8 +953,12 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
           </span>
         </div>
 
-        {/* Grade Responsiva das 5 Fases */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5 items-stretch">
+        {/* Grade Responsiva das Fases (5 ou 6 colunas quando Fase Bônus habilitada) */}
+        <div
+          className={`grid grid-cols-1 sm:grid-cols-2 ${
+            tracks.length === 6 ? 'lg:grid-cols-6' : 'lg:grid-cols-5'
+          } gap-3.5 items-stretch`}
+        >
           {tracks.map((track) => {
             const isCompleted = !!testsByType[track.id];
             const record = testsByType[track.id];
@@ -1129,7 +1301,7 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
               </div>
               <div className="flex justify-between py-1.5 border-b border-slate-100 dark:border-slate-800 text-slate-600 dark:text-slate-300">
                 <span className="text-slate-400">Fases Concluídas:</span>
-                <span className="font-bold text-[#F26522]">{completedTracksCount} de 5</span>
+                <span className="font-bold text-[#F26522]">{completedTracksCount} de {totalTracks}</span>
               </div>
             </div>
 
@@ -1170,6 +1342,7 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
               melancolico: viewingTemperamentoRecord.scores.C ?? 0,
               fleumatico: viewingTemperamentoRecord.scores.S ?? 0,
             }}
+            initialTypixResult={viewingTemperamentoRecord.typixDiscoveryResult || null}
             initialViewMode="result"
             onClose={() => setViewingTemperamentoRecord(null)}
             onCompleted={() => {
@@ -1235,6 +1408,7 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
           tests={myTests}
           userName={currentUser.name}
           companyName={companyDisplay}
+          currentUser={currentUser}
           onClose={() => setShowIntegratedModal(false)}
           onOpenDiscReport={(rec) => {
             setShowIntegratedModal(false);
@@ -1442,6 +1616,9 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
             } else if (rec.testType === 'reacao' || rec.id.includes('rec_reacao_')) {
               setSelectedPhaseForModal(null);
               setViewingReacaoRecord(rec);
+            } else if (rec.testType === 'eneagrama' || rec.testType === 'enneagram' || rec.id.includes('eneagram')) {
+              setSelectedPhaseForModal(null);
+              setViewingEneagramaRecord(rec);
             } else {
               onViewReport(rec);
             }
@@ -1519,6 +1696,27 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
             setSelectedPhaseForModal(null);
             setShowReacaoRunner(true);
           }}
+          onStartEneagramaTest={() => {
+            setSelectedPhaseForModal(null);
+            setShowEneagramaRunner(true);
+          }}
+          onRequestUnlockTest={(testId) => {
+            setStoreHighlightTestId(testId);
+            setShowStoreModal(true);
+          }}
+        />
+      )}
+
+      {/* ── MODAL LOJA DE PACOTES & LIBERAÇÃO AUTOMÁTICA ── */}
+      {showStoreModal && (
+        <PersonalStoreModal
+          currentUser={currentUser}
+          highlightTestId={storeHighlightTestId}
+          onClose={() => {
+            setShowStoreModal(false);
+            setStoreHighlightTestId(null);
+          }}
+          onStartUnlockedTest={(testId) => handleLaunchTestById(testId)}
         />
       )}
 
@@ -1904,6 +2102,41 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
               setTests(getStoredTests());
             }}
             onRecordSaved={() => {
+              setTests(getStoredTests());
+            }}
+          />
+        </div>
+      )}
+
+      {/* ── MODAL TESTE ENEAGRAMA DAS PERSONALIDADES (ÁREA BÔNUS) ── */}
+      {showEneagramaRunner && (
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-50 dark:bg-slate-950 transition-colors">
+          <EneagramaModule
+            currentUser={currentUser}
+            initialViewMode="quiz"
+            onClose={() => {
+              setShowEneagramaRunner(false);
+              setTests(getStoredTests());
+            }}
+            onCompleted={() => {
+              setTests(getStoredTests());
+            }}
+          />
+        </div>
+      )}
+
+      {/* ── MODAL VISUALIZAÇÃO DO RELATÓRIO ENEAGRAMA (ÁREA BÔNUS) ── */}
+      {viewingEneagramaRecord && (
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-50 dark:bg-slate-950 transition-colors">
+          <EneagramaModule
+            currentUser={currentUser}
+            initialViewMode="result"
+            initialResult={
+              viewingEneagramaRecord.eneagramaResult ||
+              deriveFallbackEnneagramFromScores(viewingEneagramaRecord.scores)
+            }
+            onClose={() => {
+              setViewingEneagramaRecord(null);
               setTests(getStoredTests());
             }}
           />

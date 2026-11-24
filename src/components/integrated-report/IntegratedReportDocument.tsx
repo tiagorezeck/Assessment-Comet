@@ -6,6 +6,7 @@ import {
   getRegisteredAreas,
   getTestsForArea,
 } from '../../modules/tests/integratedTestRegistry';
+import { isBonusAreaVisibleForUser } from '../../modules/auth/licensingStore';
 import { IntegratedReportCover } from './IntegratedReportCover';
 import { IntegratedReportSummary, SummaryAreaGroup } from './IntegratedReportSummary';
 import { IntegratedReportBackCover } from './IntegratedReportBackCover';
@@ -56,10 +57,7 @@ export const IntegratedReportDocument: React.FC<IntegratedReportDocumentProps> =
           });
 
           // Incremento de paginação estimada para o próximo teste
-          // DISC é um relatório completo de múltiplas páginas (aprox. 8 páginas)
-          // Temperamento ocupa aprox. 4 páginas
-          // Outros testes ocupam aprox. 2 páginas
-          const testPageLength = test.pageCount || (test.id === 'disc' ? 25 : test.id === 'temperamento' ? 4 : 2);
+          const testPageLength = test.pageCount || (test.id === 'disc' ? 25 : test.id === 'temperamento' ? 6 : 2);
           currentPage += testPageLength;
         }
 
@@ -81,6 +79,11 @@ export const IntegratedReportDocument: React.FC<IntegratedReportDocumentProps> =
 
     return { areaGroups: groups, testStartPages: pageMap, completedTestsList: completedList, totalPages: total };
   }, [areas, allTests, user]);
+
+  const showBonusInReport = useMemo(
+    () => isBonusAreaVisibleForUser(user) || completedTestsList.some((c) => c.test.areaId === 'bonus'),
+    [user, completedTestsList]
+  );
 
   const handleNavigateToTest = (testId: string) => {
     const el = document.getElementById(`report-test-${testId}`);
@@ -129,6 +132,7 @@ export const IntegratedReportDocument: React.FC<IntegratedReportDocumentProps> =
           pageNumber={2}
           totalPages={totalPages}
           participantName={user.name}
+          showBonusInReport={showBonusInReport}
         />
       </div>
 

@@ -330,6 +330,7 @@ export const YSQModule: React.FC<YSQModuleProps> = ({
               onAnswerChange={handleAnswerChange}
               onFinishTest={handleFinishTest}
               onCancelTest={handleRequestExit}
+              disabled={Boolean(statusModal)}
             />
           </QuestionnaireShell>
         )}
