@@ -52,6 +52,7 @@ interface ComparisonViewProps {
   onSelectModel: (model: ModelType | 'unified') => void;
   timings?: SeiBlockTimings;
   initialResult?: any;
+  embeddedStandard?: boolean;
 }
 
 function formatTimeSummary(seconds?: number): string {
@@ -61,7 +62,12 @@ function formatTimeSummary(seconds?: number): string {
   return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
 }
 
-export default function ComparisonView({ onSelectModel, timings, initialResult }: ComparisonViewProps) {
+export default function ComparisonView({
+  onSelectModel,
+  timings,
+  initialResult,
+  embeddedStandard = false,
+}: ComparisonViewProps) {
   const { locale } = useLocale();
 
   // Active intersection node state for interactive SVG Triad
@@ -245,22 +251,30 @@ export default function ComparisonView({ onSelectModel, timings, initialResult }
   const activeNode = intersectionDetails[selectedIntersection];
 
   return (
-    <div className="w-full max-w-[210mm] mx-auto px-4 sm:px-6 py-8 sm:py-10 animate-in fade-in duration-300 space-y-10 print:px-0 print:py-0">
+    <div
+      className={
+        embeddedStandard
+          ? 'w-full space-y-8 animate-in fade-in duration-300'
+          : 'w-full max-w-[210mm] mx-auto px-4 sm:px-6 py-8 sm:py-10 animate-in fade-in duration-300 space-y-10 print:px-0 print:py-0'
+      }
+    >
       {/* SEI REPORT SUB-NAVIGATION TABS */}
-      <ReportTabs
-        currentModel="comparison"
-        onSwitchModel={(m) => onSelectModel(m)}
-        onViewComparison={() => {}}
-      />
+      {!embeddedStandard && (
+        <ReportTabs
+          currentModel="comparison"
+          onSwitchModel={(m) => onSelectModel(m)}
+          onViewComparison={() => {}}
+        />
+      )}
 
       {/* HEADER HERO */}
       <div className="text-center max-w-4xl mx-auto">
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-black bg-gradient-to-r from-indigo-500/10 via-purple-500/10 to-blue-500/10 border border-indigo-200 text-indigo-700 mb-4 shadow-2xs">
-          <Sparkles className="w-4 h-4 text-indigo-600" />
+        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-black bg-gradient-to-r from-indigo-500/10 via-purple-500/10 to-blue-500/10 border border-indigo-200 dark:border-indigo-800 text-indigo-700 dark:text-indigo-300 mb-4 shadow-2xs">
+          <Sparkles className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
           <span>{locale === 'pt' ? 'Matriz Neuro-Pedagógica SEI 360°' : 'SEI 360° Neuro-Pedagogical Matrix'}</span>
         </div>
 
-        <h1 className="text-3xl sm:text-5xl font-black text-slate-900 tracking-tight leading-tight mb-4">
+        <h1 className="text-3xl sm:text-5xl font-black text-slate-900 dark:text-white tracking-tight leading-tight mb-4">
           {locale === 'pt'
             ? 'Diagnóstico Integrado dos 3 Pilares Cognitivos'
             : 'Integrated Diagnostic of the 3 Cognitive Pillars'}
@@ -454,30 +468,30 @@ export default function ComparisonView({ onSelectModel, timings, initialResult }
       </div>
 
       {/* SECTION 2: PROFOUND SYNERGY REPORT (UNINDO AS MAIORES FORÇAS) */}
-      <div className="bg-white rounded-3xl border border-slate-200 shadow-xl p-6 sm:p-10 space-y-8">
+      <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xl p-6 sm:p-10 space-y-8">
         <div className="max-w-3xl">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 mb-2">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 mb-2">
             <Zap className="w-3.5 h-3.5" />
             <span>{locale === 'pt' ? 'Sinergia Triádica Customizada' : 'Customized Triadic Synergy'}</span>
           </div>
-          <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight mb-2">
+          <h2 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight mb-2">
             {locale === 'pt' ? 'Como Potencializar Seu Aprendizado Unindo Seus 3 Pilares' : 'Supercharging Learning by Combining All 3 Pillars'}
           </h2>
-          <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-            Análise neuro-pedagógica combinando seu canal sensorial **{localize(varkProfile.title, locale)}**, seu estilo experiencial **{localize(kolbProfile.title, locale)}** e sua maior inteligência **{gardnerNames[gardnerTopTypes[0]].pt}**.
+          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+            Análise neuro-pedagógica combinando seu canal sensorial <strong>{localize(varkProfile.title, locale)}</strong>, seu estilo experiencial <strong>{localize(kolbProfile.title, locale)}</strong> e sua maior inteligência <strong>{gardnerNames[gardnerTopTypes[0]].pt}</strong>.
           </p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {/* Card 1: Rotina de Estudo Ideal */}
-          <div className="p-6 rounded-2xl bg-indigo-50/60 border border-indigo-200 space-y-3">
+          <div className="p-6 rounded-2xl bg-indigo-50/60 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-900/60 space-y-3">
             <div className="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-sm">
               1
             </div>
-            <h3 className="font-bold text-slate-900 text-base">
+            <h3 className="font-bold text-slate-900 dark:text-white text-base">
               {locale === 'pt' ? 'Formatação e Entrada de Conteúdo' : 'Content Formatting'}
             </h3>
-            <p className="text-xs text-slate-700 leading-relaxed">
+            <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
               {locale === 'pt'
                 ? `Converta todo texto teórico para esquemas do seu canal (${varkKey}). Em seguida, utilize seu estilo (${kolbKey}) para construir um mapa de dúvidas e hipóteses antes de ler.`
                 : `Convert theoretical text into your sensory channel (${varkKey}).`}
@@ -485,14 +499,14 @@ export default function ComparisonView({ onSelectModel, timings, initialResult }
           </div>
 
           {/* Card 2: Processamento e Retenção */}
-          <div className="p-6 rounded-2xl bg-purple-50/60 border border-purple-200 space-y-3">
+          <div className="p-6 rounded-2xl bg-purple-50/60 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-900/60 space-y-3">
             <div className="w-9 h-9 rounded-xl bg-purple-600 text-white flex items-center justify-center font-bold text-sm">
               2
             </div>
-            <h3 className="font-bold text-slate-900 text-base">
+            <h3 className="font-bold text-slate-900 dark:text-white text-base">
               {locale === 'pt' ? 'Processamento Experiencial & Prática' : 'Experiential Processing'}
             </h3>
-            <p className="text-xs text-slate-700 leading-relaxed">
+            <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
               {locale === 'pt'
                 ? `Ao estudar matérias difíceis, não fique parado lendo. Use sua inteligência dominante (${
                     gardnerNames[gardnerTopTypes[0]].pt
@@ -502,14 +516,14 @@ export default function ComparisonView({ onSelectModel, timings, initialResult }
           </div>
 
           {/* Card 3: Consolidação e Memória */}
-          <div className="p-6 rounded-2xl bg-emerald-50/60 border border-emerald-200 space-y-3">
+          <div className="p-6 rounded-2xl bg-emerald-50/60 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900/60 space-y-3">
             <div className="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold text-sm">
               3
             </div>
-            <h3 className="font-bold text-slate-900 text-base">
+            <h3 className="font-bold text-slate-900 dark:text-white text-base">
               {locale === 'pt' ? 'Consolidação e Aplicação Prática' : 'Consolidation & Application'}
             </h3>
-            <p className="text-xs text-slate-700 leading-relaxed">
+            <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
               {locale === 'pt'
                 ? `Finalize cada sessão de estudos construindo um 'entregável' (um resumo em 1 página, uma simulação ou um mini-projeto) que prove seu domínio prático.`
                 : `Finish study sessions by building an artifact (1-page summary, project, or demo).`}
@@ -519,16 +533,16 @@ export default function ComparisonView({ onSelectModel, timings, initialResult }
       </div>
 
       {/* SECTION 3: STRATEGY "PONTE COGNITIVA" (FORÇA ALAVANCANDO FRAQUEZA) */}
-      <div className="bg-gradient-to-br from-amber-50/70 via-orange-50/30 to-white rounded-3xl border border-amber-200 p-6 sm:p-10 shadow-lg space-y-6">
+      <div className="bg-gradient-to-br from-amber-50/70 via-orange-50/30 to-white dark:from-amber-950/30 dark:via-slate-900 dark:to-slate-900 rounded-3xl border border-amber-200 dark:border-amber-900/60 p-6 sm:p-10 shadow-lg space-y-6">
         <div className="max-w-3xl">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300 mb-2">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-100 dark:bg-amber-950/60 text-amber-900 dark:text-amber-300 border border-amber-300 dark:border-amber-800 mb-2">
             <ShieldCheck className="w-3.5 h-3.5" />
             <span>{locale === 'pt' ? 'Estratégia Ponte Cognitiva' : 'Cognitive Bridge Strategy'}</span>
           </div>
-          <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight mb-2">
+          <h2 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight mb-2">
             {locale === 'pt' ? 'Como Usar uma Força Dominante para Desenvolver uma Fraqueza' : 'Using a Strength to Overcome a Weakness'}
           </h2>
-          <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
             {locale === 'pt'
               ? `Análise dos seus pontos de menor pontuação (Sua área de oportunidade em Inteligência: ${
                   gardnerNames[lowestGardnerEntry[0]].pt
@@ -538,24 +552,24 @@ export default function ComparisonView({ onSelectModel, timings, initialResult }
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="p-6 rounded-2xl bg-white border border-amber-200 shadow-xs space-y-3">
-            <h3 className="font-bold text-slate-900 text-base flex items-center gap-2">
-              <Target className="w-5 h-5 text-amber-600" />
+          <div className="p-6 rounded-2xl bg-white dark:bg-slate-950/60 border border-amber-200 dark:border-amber-900/50 shadow-xs space-y-3">
+            <h3 className="font-bold text-slate-900 dark:text-white text-base flex items-center gap-2">
+              <Target className="w-5 h-5 text-amber-600 dark:text-amber-400" />
               <span>{locale === 'pt' ? 'Protocolo 1: Tradução Cognitiva' : 'Protocol 1: Cognitive Translation'}</span>
             </h3>
-            <p className="text-xs text-slate-600 leading-relaxed">
+            <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
               {locale === 'pt'
                 ? `Se você precisa aprender um assunto que exige a inteligência ${gardnerNames[lowestGardnerEntry[0]].pt}, nunca estude no formato tradicional. Traduza o conteúdo para a linguagem da sua inteligência principal (${gardnerNames[gardnerTopTypes[0]].pt}).`
                 : `Translate content from weak domains into your primary intelligence format.`}
             </p>
           </div>
 
-          <div className="p-6 rounded-2xl bg-white border border-amber-200 shadow-xs space-y-3">
-            <h3 className="font-bold text-slate-900 text-base flex items-center gap-2">
-              <Brain className="w-5 h-5 text-amber-600" />
+          <div className="p-6 rounded-2xl bg-white dark:bg-slate-950/60 border border-amber-200 dark:border-amber-900/50 shadow-xs space-y-3">
+            <h3 className="font-bold text-slate-900 dark:text-white text-base flex items-center gap-2">
+              <Brain className="w-5 h-5 text-amber-600 dark:text-amber-400" />
               <span>{locale === 'pt' ? 'Protocolo 2: Ancoragem Sensorial' : 'Protocol 2: Sensory Anchoring'}</span>
             </h3>
-            <p className="text-xs text-slate-600 leading-relaxed">
+            <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
               {locale === 'pt'
                 ? `Utilize o seu canal sensorial mais forte (${varkKey}) como âncora de atenção ao lidar com tópicos onde você tem menor facilidade, evitando dispersão e desmotivação.`
                 : `Use your strongest sensory channel as an anchor when studying hard topics.`}
@@ -565,27 +579,27 @@ export default function ComparisonView({ onSelectModel, timings, initialResult }
       </div>
 
       {/* SECTION 4: MASTER 5-STEP ACTION PLAN */}
-      <div className="bg-white rounded-3xl border border-slate-200 shadow-xl p-6 sm:p-10 space-y-8">
+      <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xl p-6 sm:p-10 space-y-8">
         <div>
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 mb-2">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 mb-2">
             <BookOpen className="w-3.5 h-3.5" />
             <span>{locale === 'pt' ? 'Plano de Ação Mestre' : 'Master Action Plan'}</span>
           </div>
-          <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+          <h2 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
             {locale === 'pt' ? 'Rotina de Estudos Integrada em 5 Etapas' : '5-Step Integrated Study Routine'}
           </h2>
         </div>
 
         <div className="space-y-4">
-          <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200 flex items-start gap-4">
+          <div className="p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 flex items-start gap-4">
             <div className="w-8 h-8 rounded-xl bg-blue-600 text-white font-black text-xs flex items-center justify-center shrink-0">
               01
             </div>
             <div>
-              <h4 className="font-bold text-slate-900 text-sm mb-1">
+              <h4 className="font-bold text-slate-900 dark:text-white text-sm mb-1">
                 {locale === 'pt' ? 'Captação Sensorial Customizada (Filtro S)' : 'Custom Sensory Capture'}
               </h4>
-              <p className="text-xs text-slate-600 leading-relaxed">
+              <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
                 {locale === 'pt'
                   ? 'Inicie estudos preparando o terreno visual/auditivo/textual do seu canal primário. Monte resumos visuais de 1 página antes de ler capítulos longos.'
                   : 'Prepare study materials matching your sensory channel.'}
@@ -593,15 +607,15 @@ export default function ComparisonView({ onSelectModel, timings, initialResult }
             </div>
           </div>
 
-          <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200 flex items-start gap-4">
+          <div className="p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 flex items-start gap-4">
             <div className="w-8 h-8 rounded-xl bg-emerald-600 text-white font-black text-xs flex items-center justify-center shrink-0">
               02
             </div>
             <div>
-              <h4 className="font-bold text-slate-900 text-sm mb-1">
+              <h4 className="font-bold text-slate-900 dark:text-white text-sm mb-1">
                 {locale === 'pt' ? 'Ciclo Experiencial Ativo (Processamento E)' : 'Active Experiential Cycle'}
               </h4>
-              <p className="text-xs text-slate-600 leading-relaxed">
+              <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
                 {locale === 'pt'
                   ? 'Intercale 25 minutos de estudo teórico com 10 minutos de aplicação prática ou simulação de problemas.'
                   : 'Alternate 25 minutes of theory with 10 minutes of active problem solving.'}
@@ -609,15 +623,15 @@ export default function ComparisonView({ onSelectModel, timings, initialResult }
             </div>
           </div>
 
-          <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200 flex items-start gap-4">
+          <div className="p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 flex items-start gap-4">
             <div className="w-8 h-8 rounded-xl bg-purple-600 text-white font-black text-xs flex items-center justify-center shrink-0">
               03
             </div>
             <div>
-              <h4 className="font-bold text-slate-900 text-sm mb-1">
+              <h4 className="font-bold text-slate-900 dark:text-white text-sm mb-1">
                 {locale === 'pt' ? 'Aplicação Cognitiva de Alto Desempenho (Domínio I)' : 'High Performance Cognitive Application'}
               </h4>
-              <p className="text-xs text-slate-600 leading-relaxed">
+              <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
                 {locale === 'pt'
                   ? 'Utilize sua maior inteligência para ensinar o conteúdo em voz alta, desenhar diagramas 3D ou criar modelos lógicos de causa e efeito.'
                   : 'Leverage your top intelligence to teach or build mental models.'}
@@ -625,15 +639,15 @@ export default function ComparisonView({ onSelectModel, timings, initialResult }
             </div>
           </div>
 
-          <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200 flex items-start gap-4">
+          <div className="p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 flex items-start gap-4">
             <div className="w-8 h-8 rounded-xl bg-amber-600 text-white font-black text-xs flex items-center justify-center shrink-0">
               04
             </div>
             <div>
-              <h4 className="font-bold text-slate-900 text-sm mb-1">
+              <h4 className="font-bold text-slate-900 dark:text-white text-sm mb-1">
                 {locale === 'pt' ? 'Gestão de Pontos Cego e Prevenção de Fadiga' : 'Blind Spot Management'}
               </h4>
-              <p className="text-xs text-slate-600 leading-relaxed">
+              <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
                 {locale === 'pt'
                   ? 'Reconheça quando uma metodologia está gerando bloqueio e troque imediatamente o formato para o seu pilar secundário.'
                   : 'Switch format to secondary pillar if feeling blocked.'}
@@ -641,15 +655,15 @@ export default function ComparisonView({ onSelectModel, timings, initialResult }
             </div>
           </div>
 
-          <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200 flex items-start gap-4">
-            <div className="w-8 h-8 rounded-xl bg-slate-900 text-white font-black text-xs flex items-center justify-center shrink-0">
+          <div className="p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 flex items-start gap-4">
+            <div className="w-8 h-8 rounded-xl bg-slate-900 dark:bg-slate-700 text-white font-black text-xs flex items-center justify-center shrink-0">
               05
             </div>
             <div>
-              <h4 className="font-bold text-slate-900 text-sm mb-1">
+              <h4 className="font-bold text-slate-900 dark:text-white text-sm mb-1">
                 {locale === 'pt' ? 'Ambiente e Rotina Neuro-Compatível' : 'Neuro-Compatible Environment'}
               </h4>
-              <p className="text-xs text-slate-600 leading-relaxed">
+              <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
                 {locale === 'pt'
                   ? 'Organize seu espaço com estímulos alinhados: boa iluminação visual, silêncio/música ambiente adequada e espaço para se movimentar.'
                   : 'Design your workspace to match your cognitive profile.'}
@@ -662,86 +676,90 @@ export default function ComparisonView({ onSelectModel, timings, initialResult }
       {/* SECTION 5: DETAILED SIDE-BY-SIDE CARDS OF THE 3 PILLARS */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {/* PILAR S SUMMARY CARD */}
-        <div className="bg-white rounded-3xl border border-blue-200 p-6 shadow-md flex flex-col justify-between space-y-4">
+        <div className="bg-white dark:bg-slate-900 rounded-3xl border border-blue-200 dark:border-blue-900/60 p-6 shadow-md flex flex-col justify-between space-y-4">
           <div>
             <div className="flex items-center justify-between mb-3">
-              <span className="text-xs font-bold text-blue-700 bg-blue-50 px-2.5 py-1 rounded-full border border-blue-200">
+              <span className="text-xs font-bold text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-950/60 px-2.5 py-1 rounded-full border border-blue-200 dark:border-blue-800">
                 Pilar S · Sensorial
               </span>
-              <Eye className="w-5 h-5 text-blue-600" />
+              <Eye className="w-5 h-5 text-blue-600 dark:text-blue-400" />
             </div>
-            <h3 className="text-xl font-black text-slate-900 mb-2">{localize(varkProfile.title, locale)}</h3>
-            <p className="text-xs text-slate-600 leading-relaxed mb-4">{localize(varkProfile.summary, locale)}</p>
+            <h3 className="text-xl font-black text-slate-900 dark:text-white mb-2">{localize(varkProfile.title, locale)}</h3>
+            <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed mb-4">{localize(varkProfile.summary, locale)}</p>
 
-            <div className="space-y-2 pt-2 border-t border-slate-100">
-              <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block">Pontuações VARK</span>
-              <div className="grid grid-cols-2 gap-2 text-xs font-bold text-slate-700">
-                <div className="p-2 rounded-lg bg-slate-50 border border-slate-200">V: {varkScores.V} pts</div>
-                <div className="p-2 rounded-lg bg-slate-50 border border-slate-200">A: {varkScores.A} pts</div>
-                <div className="p-2 rounded-lg bg-slate-50 border border-slate-200">R: {varkScores.R} pts</div>
-                <div className="p-2 rounded-lg bg-slate-50 border border-slate-200">K: {varkScores.K} pts</div>
+            <div className="space-y-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+              <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">Pontuações VARK</span>
+              <div className="grid grid-cols-2 gap-2 text-xs font-bold text-slate-700 dark:text-slate-200">
+                <div className="p-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">V: {varkScores.V} pts</div>
+                <div className="p-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">A: {varkScores.A} pts</div>
+                <div className="p-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">R: {varkScores.R} pts</div>
+                <div className="p-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">K: {varkScores.K} pts</div>
               </div>
             </div>
           </div>
 
-          <button
-            onClick={() => onSelectModel('vark')}
-            className="w-full py-2.5 rounded-xl font-bold text-xs bg-blue-600 text-white hover:bg-blue-700 transition-colors flex items-center justify-center gap-1.5"
-          >
-            <span>{locale === 'pt' ? 'Refazer Pilar S' : 'Retake Pillar S'}</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </button>
+          {!embeddedStandard && (
+            <button
+              onClick={() => onSelectModel('vark')}
+              className="w-full py-2.5 rounded-xl font-bold text-xs bg-blue-600 text-white hover:bg-blue-700 transition-colors flex items-center justify-center gap-1.5"
+            >
+              <span>{locale === 'pt' ? 'Refazer Pilar S' : 'Retake Pillar S'}</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          )}
         </div>
 
         {/* PILAR E SUMMARY CARD */}
-        <div className="bg-white rounded-3xl border border-emerald-200 p-6 shadow-md flex flex-col justify-between space-y-4">
+        <div className="bg-white dark:bg-slate-900 rounded-3xl border border-emerald-200 dark:border-emerald-900/60 p-6 shadow-md flex flex-col justify-between space-y-4">
           <div>
             <div className="flex items-center justify-between mb-3">
-              <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">
+              <span className="text-xs font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 px-2.5 py-1 rounded-full border border-emerald-200 dark:border-emerald-800">
                 Pilar E · Experiencial
               </span>
-              <Compass className="w-5 h-5 text-emerald-600" />
+              <Compass className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
             </div>
-            <h3 className="text-xl font-black text-slate-900 mb-2">{localize(kolbProfile.title, locale)}</h3>
-            <p className="text-xs text-slate-600 leading-relaxed mb-4">{localize(kolbProfile.summary, locale)}</p>
+            <h3 className="text-xl font-black text-slate-900 dark:text-white mb-2">{localize(kolbProfile.title, locale)}</h3>
+            <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed mb-4">{localize(kolbProfile.summary, locale)}</p>
 
-            <div className="space-y-2 pt-2 border-t border-slate-100">
-              <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block">Dimensões de Kolb</span>
-              <div className="grid grid-cols-2 gap-2 text-xs font-bold text-slate-700">
-                <div className="p-2 rounded-lg bg-slate-50 border border-slate-200">CE: {kolbScores.CE}</div>
-                <div className="p-2 rounded-lg bg-slate-50 border border-slate-200">RO: {kolbScores.RO}</div>
-                <div className="p-2 rounded-lg bg-slate-50 border border-slate-200">AC: {kolbScores.AC}</div>
-                <div className="p-2 rounded-lg bg-slate-50 border border-slate-200">AE: {kolbScores.AE}</div>
+            <div className="space-y-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+              <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">Dimensões de Kolb</span>
+              <div className="grid grid-cols-2 gap-2 text-xs font-bold text-slate-700 dark:text-slate-200">
+                <div className="p-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">CE: {kolbScores.CE}</div>
+                <div className="p-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">RO: {kolbScores.RO}</div>
+                <div className="p-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">AC: {kolbScores.AC}</div>
+                <div className="p-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">AE: {kolbScores.AE}</div>
               </div>
             </div>
           </div>
 
-          <button
-            onClick={() => onSelectModel('kolb')}
-            className="w-full py-2.5 rounded-xl font-bold text-xs bg-emerald-600 text-white hover:bg-emerald-700 transition-colors flex items-center justify-center gap-1.5"
-          >
-            <span>{locale === 'pt' ? 'Refazer Pilar E' : 'Retake Pillar E'}</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </button>
+          {!embeddedStandard && (
+            <button
+              onClick={() => onSelectModel('kolb')}
+              className="w-full py-2.5 rounded-xl font-bold text-xs bg-emerald-600 text-white hover:bg-emerald-700 transition-colors flex items-center justify-center gap-1.5"
+            >
+              <span>{locale === 'pt' ? 'Refazer Pilar E' : 'Retake Pillar E'}</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          )}
         </div>
 
         {/* PILAR I SUMMARY CARD */}
-        <div className="bg-white rounded-3xl border border-purple-200 p-6 shadow-md flex flex-col justify-between space-y-4">
+        <div className="bg-white dark:bg-slate-900 rounded-3xl border border-purple-200 dark:border-purple-900/60 p-6 shadow-md flex flex-col justify-between space-y-4">
           <div>
             <div className="flex items-center justify-between mb-3">
-              <span className="text-xs font-bold text-purple-700 bg-purple-50 px-2.5 py-1 rounded-full border border-purple-200">
+              <span className="text-xs font-bold text-purple-700 dark:text-purple-300 bg-purple-50 dark:bg-purple-950/60 px-2.5 py-1 rounded-full border border-purple-200 dark:border-purple-800">
                 Pilar I · Inteligências
               </span>
-              <Sparkles className="w-5 h-5 text-purple-600" />
+              <Sparkles className="w-5 h-5 text-purple-600 dark:text-purple-400" />
             </div>
-            <h3 className="text-xl font-black text-slate-900 mb-2">{localize(gardnerPrimaryProfile.title, locale)}</h3>
-            <p className="text-xs text-slate-600 leading-relaxed mb-4">{localize(gardnerPrimaryProfile.summary, locale)}</p>
+            <h3 className="text-xl font-black text-slate-900 dark:text-white mb-2">{localize(gardnerPrimaryProfile.title, locale)}</h3>
+            <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed mb-4">{localize(gardnerPrimaryProfile.summary, locale)}</p>
 
-            <div className="space-y-2 pt-2 border-t border-slate-100">
-              <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block">Top Inteligências</span>
+            <div className="space-y-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+              <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">Top Inteligências</span>
               <div className="flex flex-wrap gap-1.5">
                 {gardnerTopTypes.map((t, idx) => (
-                  <span key={t} className="px-2.5 py-1 rounded-lg text-xs font-bold bg-purple-100 text-purple-900 border border-purple-200">
+                  <span key={t} className="px-2.5 py-1 rounded-lg text-xs font-bold bg-purple-100 dark:bg-purple-950/60 text-purple-900 dark:text-purple-200 border border-purple-200 dark:border-purple-800">
                     #{idx + 1} {gardnerNames[t].pt} ({gardnerScores[t].toFixed(1)})
                   </span>
                 ))}
@@ -749,13 +767,15 @@ export default function ComparisonView({ onSelectModel, timings, initialResult }
             </div>
           </div>
 
-          <button
-            onClick={() => onSelectModel('gardner')}
-            className="w-full py-2.5 rounded-xl font-bold text-xs bg-purple-600 text-white hover:bg-purple-700 transition-colors flex items-center justify-center gap-1.5"
-          >
-            <span>{locale === 'pt' ? 'Refazer Pilar I' : 'Retake Pillar I'}</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </button>
+          {!embeddedStandard && (
+            <button
+              onClick={() => onSelectModel('gardner')}
+              className="w-full py-2.5 rounded-xl font-bold text-xs bg-purple-600 text-white hover:bg-purple-700 transition-colors flex items-center justify-center gap-1.5"
+            >
+              <span>{locale === 'pt' ? 'Refazer Pilar I' : 'Retake Pillar I'}</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          )}
         </div>
       </div>
     </div>

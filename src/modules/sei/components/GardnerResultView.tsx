@@ -38,6 +38,7 @@ interface GardnerResultViewProps {
   onRetake: () => void;
   onSelectOtherModel: (model: 'vark' | 'kolb' | 'gardner') => void;
   onCompare: () => void;
+  embeddedStandard?: boolean;
 }
 
 interface SynergyInfo {
@@ -401,6 +402,7 @@ export default function GardnerResultView({
   onRetake,
   onSelectOtherModel,
   onCompare,
+  embeddedStandard = false,
 }: GardnerResultViewProps) {
   const { locale, t } = useLocale();
   const primaryType = resultTypes[0] || 'LOG';
@@ -479,20 +481,20 @@ export default function GardnerResultView({
     if (score >= 4.0) {
       return {
         label: locale === 'pt' ? 'Atuante (Força Dominante)' : 'Active (Dominant Strength)',
-        bg: 'bg-emerald-100 text-emerald-900 border-emerald-300 font-black',
+        bg: 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-900 dark:text-emerald-200 border-emerald-300 dark:border-emerald-800 font-black',
         levelText: locale === 'pt' ? 'Nota ≥ 4.0' : 'Score ≥ 4.0',
       };
     }
     if (score >= 3.0) {
       return {
         label: locale === 'pt' ? 'Potencial em Expansão' : 'Expanding Potential',
-        bg: 'bg-amber-100 text-amber-900 border-amber-300 font-bold',
+        bg: 'bg-amber-100 dark:bg-amber-950/60 text-amber-900 dark:text-amber-200 border-amber-300 dark:border-amber-800 font-bold',
         levelText: locale === 'pt' ? 'Nota 3.0 a 3.9' : 'Score 3.0 to 3.9',
       };
     }
     return {
       label: locale === 'pt' ? 'Área de Oportunidade' : 'Opportunity Area',
-      bg: 'bg-slate-100 text-slate-700 border-slate-300 font-semibold',
+      bg: 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700 font-semibold',
       levelText: locale === 'pt' ? 'Nota < 3.0' : 'Score < 3.0',
     };
   };
@@ -567,13 +569,20 @@ export default function GardnerResultView({
   };
 
   return (
-    <div className="w-full max-w-[210mm] mx-auto px-4 sm:px-6 py-8 sm:py-10 animate-in fade-in duration-300 print:px-0 print:py-0">
-      {/* 3-Model Report Switcher Tabs */}
-      <ReportTabs
-        currentModel="gardner"
-        onSwitchModel={(m) => onSelectOtherModel(m)}
-        onViewComparison={onCompare}
-      />
+    <div
+      className={
+        embeddedStandard
+          ? 'w-full space-y-6 animate-in fade-in duration-300'
+          : 'w-full max-w-[210mm] mx-auto px-4 sm:px-6 py-8 sm:py-10 animate-in fade-in duration-300 print:px-0 print:py-0'
+      }
+    >
+      {!embeddedStandard && (
+        <ReportTabs
+          currentModel="gardner"
+          onSwitchModel={(m) => onSelectOtherModel(m)}
+          onViewComparison={onCompare}
+        />
+      )}
 
       {/* Hero Result Banner */}
       <div className="bg-gradient-to-br from-purple-900 via-indigo-950 to-slate-900 text-white rounded-3xl p-6 sm:p-10 shadow-2xl mb-8 relative overflow-hidden border border-purple-800/40">
@@ -587,7 +596,6 @@ export default function GardnerResultView({
             {localize(primaryProfile.title, locale)}
           </h1>
 
-          {/* Strengths badges */}
           <div className="flex flex-wrap items-center gap-2 mb-5">
             <span className="text-xs font-bold uppercase tracking-wider text-purple-200">
               {locale === 'pt' ? 'Inteligências Atuantes (Nota ≥ 4.0):' : 'Active Intelligences (Score ≥ 4.0):'}
@@ -608,35 +616,37 @@ export default function GardnerResultView({
             {localize(primaryProfile.summary, locale)}
           </p>
 
-          <div className="mt-8 flex flex-wrap items-center gap-3">
-            <button
-              onClick={handleShare}
-              className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold bg-white text-purple-950 hover:bg-purple-50 shadow-md transition-all active:scale-95"
-            >
-              {copied ? <Check className="w-4 h-4 text-emerald-600" /> : <Share2 className="w-4 h-4" />}
-              <span>{copied ? t('results.shareTextCopied') : t('results.shareTitle')}</span>
-            </button>
+          {!embeddedStandard && (
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <button
+                onClick={handleShare}
+                className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold bg-white text-purple-950 hover:bg-purple-50 shadow-md transition-all active:scale-95"
+              >
+                {copied ? <Check className="w-4 h-4 text-emerald-600" /> : <Share2 className="w-4 h-4" />}
+                <span>{copied ? t('results.shareTextCopied') : t('results.shareTitle')}</span>
+              </button>
 
-            <button
-              onClick={handleCopySummary}
-              className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-white/10 hover:bg-white/20 text-white border border-white/20 backdrop-blur-md transition-colors"
-            >
-              <Copy className="w-3.5 h-3.5" />
-              <span>{t('results.downloadSummary')}</span>
-            </button>
-          </div>
+              <button
+                onClick={handleCopySummary}
+                className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-white/10 hover:bg-white/20 text-white border border-white/20 backdrop-blur-md transition-colors"
+              >
+                <Copy className="w-3.5 h-3.5" />
+                <span>{t('results.downloadSummary')}</span>
+              </button>
+            </div>
+          )}
         </div>
       </div>
 
       {/* 1. Mapeamento Geral e Níveis das 7 Inteligências */}
-      <div className="bg-white rounded-3xl border border-slate-200 shadow-xl p-6 sm:p-8 mb-8">
+      <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xl p-6 sm:p-8 mb-8">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
           <div>
-            <h2 className="text-xl font-black text-slate-900 flex items-center gap-2.5">
-              <Layers className="w-5 h-5 text-purple-600" />
+            <h2 className="text-xl font-black text-slate-900 dark:text-white flex items-center gap-2.5">
+              <Layers className="w-5 h-5 text-purple-600 dark:text-purple-400" />
               <span>{locale === 'pt' ? 'Mapeamento Geral e Níveis do Pilar I' : '7 Intelligences Mapping'}</span>
             </h2>
-            <p className="text-xs text-slate-500 font-medium mt-0.5">
+            <p className="text-xs text-slate-500 dark:text-slate-400 font-medium mt-0.5">
               {locale === 'pt'
                 ? 'Atuante (≥ 4.0) • Potencial em Expansão (3.0 a 3.9) • Área de Oportunidade (< 3.0)'
                 : 'Active (≥ 4.0) • Expanding Potential (3.0–3.9) • Opportunity Area (< 3.0)'}
@@ -648,28 +658,28 @@ export default function GardnerResultView({
         </div>
 
         <div className="space-y-4">
-          {sortedIntelligences.map((intKey, rank) => {
+          {sortedIntelligences.map((intKey) => {
             const scoreVal = scores[intKey] || 0;
             const pct = Math.round((scoreVal / 5) * 100);
             const info = intelligenceInfo[intKey];
             const badge = getLevelBadge(scoreVal);
 
             return (
-              <div key={intKey} className="p-4 rounded-2xl bg-slate-50/80 border border-slate-200 space-y-2">
+              <div key={intKey} className="p-4 rounded-2xl bg-slate-50/80 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-2">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs sm:text-sm font-bold">
                   <div className="flex items-center gap-2.5 flex-wrap">
                     <span className="text-lg">{info.icon}</span>
-                    <span className="text-slate-900 font-black text-base">{info.name}</span>
+                    <span className="text-slate-900 dark:text-white font-black text-base">{info.name}</span>
                     <span className={`text-[10px] uppercase tracking-wider px-2.5 py-0.5 rounded-full border shadow-2xs ${badge.bg}`}>
                       {badge.label}
                     </span>
                   </div>
-                  <div className="font-mono text-sm sm:text-base font-black text-slate-900 self-end sm:self-auto">
+                  <div className="font-mono text-sm sm:text-base font-black text-slate-900 dark:text-white self-end sm:self-auto">
                     {scoreVal.toFixed(1)} <span className="text-xs text-slate-400 font-normal">/ 5.0 pts</span>
                   </div>
                 </div>
 
-                <div className="w-full h-3 bg-slate-200/80 rounded-full overflow-hidden p-0.5 shadow-inner">
+                <div className="w-full h-3 bg-slate-200/80 dark:bg-slate-800 rounded-full overflow-hidden p-0.5 shadow-inner">
                   <div
                     className={`h-full rounded-full transition-all duration-700 ${info.barColor}`}
                     style={{ width: `${Math.max(pct, 6)}%` }}
@@ -681,19 +691,19 @@ export default function GardnerResultView({
         </div>
       </div>
 
-      {/* 2. CARD NOVO: INTER-RELAÇÕES ENTRE AS INTELIGÊNCIAS ATUANTES (NOTA ≥ 4.0) */}
-      <div className="bg-gradient-to-br from-purple-50/90 via-indigo-50/50 to-white rounded-3xl border border-purple-200 shadow-xl p-6 sm:p-8 mb-8 space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-purple-100">
+      {/* 2. CARD: INTER-RELAÇÕES ENTRE AS INTELIGÊNCIAS ATUANTES */}
+      <div className="bg-gradient-to-br from-purple-50/90 via-indigo-50/50 to-white dark:from-purple-950/30 dark:via-slate-900 dark:to-slate-900 rounded-3xl border border-purple-200 dark:border-purple-900/60 shadow-xl p-6 sm:p-8 mb-8 space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-purple-100 dark:border-purple-900/60">
           <div>
             <div className="flex items-center gap-2.5">
               <div className="p-2.5 rounded-xl bg-purple-600 text-white shadow-xs">
                 <Link2 className="w-5 h-5" />
               </div>
-              <h2 className="text-xl font-black text-slate-900">
+              <h2 className="text-xl font-black text-slate-900 dark:text-white">
                 {locale === 'pt' ? 'Inter-relações das Inteligências Atuantes' : 'Inter-relations of Active Intelligences'}
               </h2>
             </div>
-            <p className="text-xs sm:text-sm text-slate-600 mt-1 font-medium">
+            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1 font-medium">
               {locale === 'pt'
                 ? 'Análise das sinergias entre suas inteligências com pontuação igual ou superior a 4.0 (Atuantes)'
                 : 'Synergy analysis for intelligences scoring 4.0 or above (Active)'}
@@ -705,35 +715,33 @@ export default function GardnerResultView({
           </span>
         </div>
 
-        {/* Active badges list */}
-        <div className="flex flex-wrap items-center gap-2 p-4 rounded-2xl bg-white/80 border border-purple-150">
-          <span className="text-xs font-bold text-slate-600 uppercase tracking-wider">
+        <div className="flex flex-wrap items-center gap-2 p-4 rounded-2xl bg-white/80 dark:bg-slate-950/60 border border-purple-200 dark:border-purple-900/60">
+          <span className="text-xs font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider">
             {locale === 'pt' ? 'Núcleo Atuante:' : 'Active Core:'}
           </span>
           {effectiveActiveKeys.map((k) => (
             <span
               key={k}
-              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-purple-100/90 text-purple-900 text-xs font-black border border-purple-250"
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-purple-100/90 dark:bg-purple-950/70 text-purple-900 dark:text-purple-200 text-xs font-black border border-purple-200 dark:border-purple-800"
             >
               <span>{intelligenceInfo[k].icon}</span>
               <span>{intelligenceInfo[k].name}</span>
-              <span className="text-purple-700">({scores[k].toFixed(1)})</span>
+              <span className="text-purple-700 dark:text-purple-300">({scores[k].toFixed(1)})</span>
             </span>
           ))}
         </div>
 
-        {/* Synergies Cards */}
         <div className="space-y-4">
           {activePairSynergies.map((s, idx) => (
             <div
               key={idx}
-              className="p-5 rounded-2xl bg-white border border-purple-150 shadow-xs space-y-2 transition-all hover:border-purple-300"
+              className="p-5 rounded-2xl bg-white dark:bg-slate-950/60 border border-purple-200 dark:border-slate-800 shadow-xs space-y-2 transition-all hover:border-purple-300 dark:hover:border-purple-700"
             >
-              <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-purple-700">
-                <Sparkles className="w-4 h-4 text-purple-600" />
+              <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-purple-700 dark:text-purple-400">
+                <Sparkles className="w-4 h-4 text-purple-600 dark:text-purple-400" />
                 <span>Sinergia: {s.info.title}</span>
               </div>
-              <p className="text-xs sm:text-sm text-slate-800 leading-relaxed font-medium">
+              <p className="text-xs sm:text-sm text-slate-800 dark:text-slate-200 leading-relaxed font-medium">
                 {s.info.synergy}
               </p>
             </div>
@@ -741,14 +749,14 @@ export default function GardnerResultView({
         </div>
       </div>
 
-      {/* 3. CARD NOVO: FUNCIONALIDADE DAS 7 INTELIGÊNCIAS MÚLTIPLAS */}
-      <div className="bg-white rounded-3xl border border-slate-200 shadow-xl p-6 sm:p-8 mb-8 space-y-8">
-        <div className="pb-4 border-b border-slate-100">
-          <h2 className="text-2xl font-black text-slate-900 flex items-center gap-2.5">
-            <BookMarked className="w-6 h-6 text-purple-600" />
+      {/* 3. CARD: FUNCIONALIDADE DAS 7 INTELIGÊNCIAS MÚLTIPLAS */}
+      <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xl p-6 sm:p-8 mb-8 space-y-8">
+        <div className="pb-4 border-b border-slate-100 dark:border-slate-800">
+          <h2 className="text-2xl font-black text-slate-900 dark:text-white flex items-center gap-2.5">
+            <BookMarked className="w-6 h-6 text-purple-600 dark:text-purple-400" />
             <span>Funcionalidade das 7 Inteligências Múltiplas</span>
           </h2>
-          <p className="text-xs sm:text-sm text-slate-500 mt-1 font-medium">
+          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1 font-medium">
             Entenda o significado, o funcionamento cerebral e as aplicações práticas de cada uma das 7 inteligências
           </p>
         </div>
@@ -763,15 +771,15 @@ export default function GardnerResultView({
             return (
               <div
                 key={intKey}
-                className="p-6 rounded-3xl bg-slate-50/80 border border-slate-200/90 shadow-xs space-y-4"
+                className="p-6 rounded-3xl bg-slate-50/80 dark:bg-slate-800/50 border border-slate-200/90 dark:border-slate-700 shadow-xs space-y-4"
               >
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-700">
                   <div className="flex items-center gap-3">
-                    <span className="p-3 rounded-2xl bg-white border border-slate-200 text-2xl shadow-2xs">
+                    <span className="p-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-2xl shadow-2xs">
                       {info.icon}
                     </span>
                     <div>
-                      <h3 className="text-xl font-black text-slate-900">
+                      <h3 className="text-xl font-black text-slate-900 dark:text-white">
                         {info.name}
                       </h3>
                       <span className={`text-[10px] uppercase tracking-wider px-2.5 py-0.5 rounded-full border inline-block mt-0.5 ${badge.bg}`}>
@@ -780,56 +788,52 @@ export default function GardnerResultView({
                     </div>
                   </div>
 
-                  <div className="font-mono text-xs sm:text-sm font-bold px-3.5 py-1.5 rounded-full bg-white border border-slate-300 text-slate-800 shrink-0 self-start sm:self-auto shadow-2xs">
-                    Pontuação: <strong className="text-purple-700 text-base">{scoreVal.toFixed(1)}</strong> / 5.0
+                  <div className="font-mono text-xs sm:text-sm font-bold px-3.5 py-1.5 rounded-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 shrink-0 self-start sm:self-auto shadow-2xs">
+                    Pontuação: <strong className="text-purple-700 dark:text-purple-400 text-base">{scoreVal.toFixed(1)}</strong> / 5.0
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {/* O que é */}
-                  <div className="p-4 rounded-2xl bg-white border border-slate-200">
+                  <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
                     <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5 flex items-center gap-1.5">
-                      <Target className="w-3.5 h-3.5 text-purple-600" />
+                      <Target className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
                       <span>O que é esta inteligência</span>
                     </h4>
-                    <p className="text-xs sm:text-sm text-slate-700 leading-relaxed font-medium">
+                    <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed font-medium">
                       {locale === 'pt' ? detail.definition.pt : detail.definition.en}
                     </p>
                   </div>
 
-                  {/* Como Funciona no Cérebro */}
-                  <div className="p-4 rounded-2xl bg-white border border-slate-200">
+                  <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
                     <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5 flex items-center gap-1.5">
-                      <Brain className="w-3.5 h-3.5 text-indigo-600" />
+                      <Brain className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
                       <span>Como funciona o processamento</span>
                     </h4>
-                    <p className="text-xs sm:text-sm text-slate-700 leading-relaxed font-medium">
+                    <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed font-medium">
                       {locale === 'pt' ? detail.howItWorks.pt : detail.howItWorks.en}
                     </p>
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {/* Estilo de Pensamento */}
-                  <div className="p-4 rounded-2xl bg-white border border-slate-200">
-                    <h4 className="text-xs font-bold uppercase tracking-wider text-amber-700 mb-2 flex items-center gap-1.5">
+                  <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                    <h4 className="text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300 mb-2 flex items-center gap-1.5">
                       <Zap className="w-3.5 h-3.5 text-amber-500" />
                       <span>Estilo de Pensamento Típico</span>
                     </h4>
-                    <p className="text-xs sm:text-sm text-slate-700 leading-relaxed font-medium">
+                    <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed font-medium">
                       {locale === 'pt' ? detail.thinkingStyle.pt : detail.thinkingStyle.en}
                     </p>
                   </div>
 
-                  {/* Melhores Aplicações Práticas */}
-                  <div className="p-4 rounded-2xl bg-white border border-slate-200">
-                    <h4 className="text-xs font-bold uppercase tracking-wider text-emerald-700 mb-2 flex items-center gap-1.5">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                  <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                    <h4 className="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 mb-2 flex items-center gap-1.5">
+                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                       <span>Aplicações Práticas Recomendadas</span>
                     </h4>
                     <div className="flex flex-wrap gap-1.5">
                       {(locale === 'pt' ? detail.bestApplications.pt : detail.bestApplications.en).map((app, idx) => (
-                        <span key={idx} className="px-2.5 py-1 rounded-lg text-xs bg-emerald-50 text-emerald-900 font-semibold border border-emerald-200">
+                        <span key={idx} className="px-2.5 py-1 rounded-lg text-xs bg-emerald-50 dark:bg-emerald-950/50 text-emerald-900 dark:text-emerald-200 font-semibold border border-emerald-200 dark:border-emerald-800">
                           ✓ {app}
                         </span>
                       ))}
@@ -843,62 +847,59 @@ export default function GardnerResultView({
       </div>
 
       {/* 4. Primary Intelligence In-Depth Details */}
-      <div className="bg-white rounded-3xl border border-slate-200 shadow-xl p-6 sm:p-8 mb-8">
-        <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2 mb-6">
+      <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xl p-6 sm:p-8 mb-8">
+        <h2 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2 mb-6">
           <Star className="w-5 h-5 text-amber-500 fill-amber-500" />
           <span>{locale === 'pt' ? 'Sua Inteligência Mais Marcante em Detalhes' : 'Your Primary Intelligence in Detail'}</span>
         </h2>
 
-        {/* Traits */}
         <div className="space-y-3 mb-6">
-          <h3 className="text-xs font-black uppercase tracking-wider text-slate-500">
+          <h3 className="text-xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
             {t('results.traitsTitle')}
           </h3>
           {localize(primaryProfile.traits, locale).map((trait, idx) => (
             <div
               key={idx}
-              className="flex items-start gap-3.5 p-4 rounded-2xl bg-purple-50/40 border border-purple-100/70"
+              className="flex items-start gap-3.5 p-4 rounded-2xl bg-purple-50/40 dark:bg-purple-950/30 border border-purple-100/70 dark:border-purple-900/60"
             >
               <div className="w-6 h-6 rounded-full bg-purple-600 text-white flex items-center justify-center shrink-0 text-xs font-bold mt-0.5">
                 ✓
               </div>
-              <p className="text-sm sm:text-base text-slate-800 leading-relaxed font-medium">
+              <p className="text-sm sm:text-base text-slate-800 dark:text-slate-200 leading-relaxed font-medium">
                 {trait}
               </p>
             </div>
           ))}
         </div>
 
-        {/* Study tips */}
         <div className="space-y-3 mb-6">
-          <h3 className="text-xs font-black uppercase tracking-wider text-slate-500">
+          <h3 className="text-xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
             {t('results.tipsTitle')}
           </h3>
           {localize(primaryProfile.study_tips, locale).map((tip, idx) => (
             <div
               key={idx}
-              className="flex items-start gap-4 p-4 rounded-2xl bg-amber-50/50 border border-amber-200/60"
+              className="flex items-start gap-4 p-4 rounded-2xl bg-amber-50/50 dark:bg-amber-950/30 border border-amber-200/60 dark:border-amber-900/60"
             >
               <div className="w-6 h-6 rounded-lg bg-amber-500 text-white flex items-center justify-center shrink-0 text-xs font-black">
                 {idx + 1}
               </div>
-              <p className="text-sm sm:text-base text-slate-800 leading-relaxed font-medium">
+              <p className="text-sm sm:text-base text-slate-800 dark:text-slate-200 leading-relaxed font-medium">
                 {tip}
               </p>
             </div>
           ))}
         </div>
 
-        {/* Recommended Formats */}
         <div>
-          <h3 className="text-xs font-black uppercase tracking-wider text-slate-500 mb-3">
+          <h3 className="text-xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">
             {t('results.formatsTitle')}
           </h3>
           <div className="flex flex-wrap gap-2.5">
             {localize(primaryProfile.recommended_formats, locale).map((fmt, idx) => (
               <span
                 key={idx}
-                className="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-800 border border-slate-200/80 shadow-xs"
+                className="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700 shadow-xs"
               >
                 {fmt}
               </span>
@@ -910,25 +911,24 @@ export default function GardnerResultView({
       {/* Secondary & Tertiary Strengths Cards */}
       {secondaryProfile && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-          {/* Secondary Card */}
-          <div className="bg-white rounded-3xl border border-slate-200 shadow-md p-6">
+          <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-md p-6">
             <div className="flex items-center gap-2 mb-3">
-              <Zap className="w-4 h-4 text-indigo-600" />
-              <span className="text-xs font-bold uppercase tracking-wider text-indigo-600">
+              <Zap className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+              <span className="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
                 {locale === 'pt' ? 'Segunda Maior Força' : 'Second Strength'}
               </span>
             </div>
-            <h3 className="text-xl font-black text-slate-900 mb-2">
+            <h3 className="text-xl font-black text-slate-900 dark:text-white mb-2">
               {localize(secondaryProfile.title, locale)}
             </h3>
-            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed mb-4">
+            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
               {localize(secondaryProfile.summary, locale)}
             </p>
             <div className="flex flex-wrap gap-1.5">
               {localize(secondaryProfile.recommended_formats, locale).slice(0, 3).map((f, i) => (
                 <span
                   key={i}
-                  className="px-2.5 py-1 rounded-lg text-xs bg-indigo-50 text-indigo-800 font-medium"
+                  className="px-2.5 py-1 rounded-lg text-xs bg-indigo-50 dark:bg-indigo-950/60 text-indigo-800 dark:text-indigo-200 font-medium"
                 >
                   {f}
                 </span>
@@ -936,26 +936,25 @@ export default function GardnerResultView({
             </div>
           </div>
 
-          {/* Tertiary Card (if present) */}
           {tertiaryProfile && (
-            <div className="bg-white rounded-3xl border border-slate-200 shadow-md p-6">
+            <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-md p-6">
               <div className="flex items-center gap-2 mb-3">
-                <Zap className="w-4 h-4 text-purple-600" />
-                <span className="text-xs font-bold uppercase tracking-wider text-purple-600">
+                <Zap className="w-4 h-4 text-purple-600 dark:text-purple-400" />
+                <span className="text-xs font-bold uppercase tracking-wider text-purple-600 dark:text-purple-400">
                   {locale === 'pt' ? 'Terceira Maior Força' : 'Third Strength'}
                 </span>
               </div>
-              <h3 className="text-xl font-black text-slate-900 mb-2">
+              <h3 className="text-xl font-black text-slate-900 dark:text-white mb-2">
                 {localize(tertiaryProfile.title, locale)}
               </h3>
-              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed mb-4">
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
                 {localize(tertiaryProfile.summary, locale)}
               </p>
               <div className="flex flex-wrap gap-1.5">
                 {localize(tertiaryProfile.recommended_formats, locale).slice(0, 3).map((f, i) => (
                   <span
                     key={i}
-                    className="px-2.5 py-1 rounded-lg text-xs bg-purple-50 text-purple-800 font-medium"
+                    className="px-2.5 py-1 rounded-lg text-xs bg-purple-50 dark:bg-purple-950/60 text-purple-800 dark:text-purple-200 font-medium"
                   >
                     {f}
                   </span>
@@ -967,8 +966,8 @@ export default function GardnerResultView({
       )}
 
       {/* Disclaimer */}
-      <div className="p-4 rounded-2xl bg-slate-100 border border-slate-200/80 flex items-start gap-3 mb-10 text-xs text-slate-600">
-        <ShieldAlert className="w-4 h-4 text-slate-500 shrink-0 mt-0.5" />
+      <div className="p-4 rounded-2xl bg-slate-100 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700 flex items-start gap-3 mb-4 text-xs text-slate-600 dark:text-slate-300">
+        <ShieldAlert className="w-4 h-4 text-slate-500 dark:text-slate-400 shrink-0 mt-0.5" />
         <p>
           {locale === 'pt'
             ? 'Importante: A teoria de Gardner defende que a inteligência humana é maleável. Você não está limitado aos seus pontos fortes atuais; todas as 7 faculdades podem ser estimuladas e expandidas através de prática intencional.'
@@ -976,41 +975,42 @@ export default function GardnerResultView({
         </p>
       </div>
 
-      {/* Bottom Action Buttons */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 border-t border-slate-200">
-        <button
-          onClick={onRetake}
-          className="w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-3 rounded-xl border border-slate-300 font-bold text-sm text-slate-700 hover:bg-slate-50 transition-colors"
-        >
-          <RotateCcw className="w-4 h-4" />
-          <span>{t('results.tryAgain')}</span>
-        </button>
-
-        <div className="w-full sm:w-auto flex flex-col sm:flex-row gap-3">
+      {!embeddedStandard && (
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 border-t border-slate-200 dark:border-slate-800">
           <button
-            onClick={() => onSelectOtherModel('vark')}
-            className="flex items-center justify-center gap-2 px-5 py-3 rounded-xl font-bold text-sm bg-blue-50 text-blue-800 border border-blue-200 hover:bg-blue-100 transition-colors"
+            onClick={onRetake}
+            className="w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-3 rounded-xl border border-slate-300 dark:border-slate-700 font-bold text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
           >
-            <span>{locale === 'pt' ? 'Fazer Pilar S (VARK)' : 'Take VARK Quiz'}</span>
-            <ArrowRight className="w-4 h-4" />
+            <RotateCcw className="w-4 h-4" />
+            <span>{t('results.tryAgain')}</span>
           </button>
 
-          <button
-            onClick={() => onSelectOtherModel('kolb')}
-            className="flex items-center justify-center gap-2 px-5 py-3 rounded-xl font-bold text-sm bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 transition-colors"
-          >
-            <span>{locale === 'pt' ? 'Fazer Pilar E (Kolb)' : 'Take Kolb Quiz'}</span>
-            <ArrowRight className="w-4 h-4" />
-          </button>
+          <div className="w-full sm:w-auto flex flex-col sm:flex-row gap-3">
+            <button
+              onClick={() => onSelectOtherModel('vark')}
+              className="flex items-center justify-center gap-2 px-5 py-3 rounded-xl font-bold text-sm bg-blue-50 text-blue-800 border border-blue-200 hover:bg-blue-100 transition-colors"
+            >
+              <span>{locale === 'pt' ? 'Fazer Pilar S (VARK)' : 'Take VARK Quiz'}</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
 
-          <button
-            onClick={onCompare}
-            className="flex items-center justify-center gap-2 px-5 py-3 rounded-xl font-bold text-sm bg-slate-900 text-white hover:bg-slate-800 transition-colors"
-          >
-            <span>{t('results.compareModels')}</span>
-          </button>
+            <button
+              onClick={() => onSelectOtherModel('kolb')}
+              className="flex items-center justify-center gap-2 px-5 py-3 rounded-xl font-bold text-sm bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 transition-colors"
+            >
+              <span>{locale === 'pt' ? 'Fazer Pilar E (Kolb)' : 'Take Kolb Quiz'}</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
+
+            <button
+              onClick={onCompare}
+              className="flex items-center justify-center gap-2 px-5 py-3 rounded-xl font-bold text-sm bg-slate-900 text-white hover:bg-slate-800 transition-colors"
+            >
+              <span>{t('results.compareModels')}</span>
+            </button>
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }

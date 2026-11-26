@@ -3,15 +3,11 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState } from 'react';
+import React from 'react';
 import {
   Globe,
   BookOpen,
   CheckCircle2,
-  Printer,
-  RotateCcw,
-  Sparkles,
-  Award,
   Brain,
   ShieldCheck,
   Compass,
@@ -21,38 +17,37 @@ import {
   Briefcase,
   BarChart3,
 } from 'lucide-react';
-import { UnifiedCometReport, UnifiedReportTab } from '../types/unified';
+import { UnifiedCometReport } from '../types/unified';
 import { ReportView } from './ReportView';
 import { ReportPCQASQIntegratedView } from './ReportPCQASQIntegratedView';
 import { GroupedBarChartSVG } from './charts/GroupedBarChartSVG';
 import { GaugeDialSVG } from './charts/GaugeDialSVG';
 import { RadarChartSVG } from './charts/RadarChartSVG';
+import {
+  StandardReportShell,
+  StandardReportExecutiveHero,
+  StandardReportSection,
+} from '../../../components/report-standard';
 
 interface UnifiedReportViewProps {
   report: UnifiedCometReport;
   onNewAssessment: () => void;
   onOpenAudit: () => void;
+  onClose?: () => void;
 }
 
 export const UnifiedReportView: React.FC<UnifiedReportViewProps> = ({
   report,
   onNewAssessment,
   onOpenAudit,
+  onClose,
 }) => {
-  const [activeTab, setActiveTab] = useState<UnifiedReportTab>('global');
-
   const { participant, calculatedAt, module1Report, module2Report, unifiedAnalysis } = report;
-
-  const handlePrint = () => {
-    window.print();
-  };
 
   const formattedDate = new Date(calculatedAt).toLocaleDateString('pt-BR', {
     day: '2-digit',
     month: 'long',
     year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
   });
 
   const efficacy = module2Report.pcqReport.efficacy.meanScore;
@@ -70,131 +65,19 @@ export const UnifiedReportView: React.FC<UnifiedReportViewProps> = ({
   const highestDim = dims[0];
   const lowestDim = dims[dims.length - 1];
 
-  return (
-    <div className="w-full max-w-[210mm] mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-8 print:px-0 print:py-0">
-      {/* Barra de Ações Superior do Relatório PEAP */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl bg-white dark:bg-slate-900 text-slate-900 dark:text-white border border-slate-200 dark:border-slate-800 shadow-xs dark:shadow-xl print:hidden transition-colors">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-orange-600 flex items-center justify-center font-bold text-white shadow-md">
-            <Sparkles className="w-5 h-5" />
-          </div>
-          <div>
-            <div className="text-xs text-orange-600 dark:text-orange-400 font-extrabold uppercase tracking-wider">
-              PEAP — MENTALIDADE DE REALIZAÇÃO
-            </div>
-            <div className="text-sm font-bold text-slate-900 dark:text-white">
-              {participant.name} ({participant.organization || 'Avaliação Individual'})
-            </div>
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={onNewAssessment}
-            className="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold transition-all flex items-center gap-1.5 border border-slate-200 dark:border-slate-700 cursor-pointer"
-          >
-            <RotateCcw className="w-3.5 h-3.5" /> Refazer Teste
-          </button>
-          <button
-            type="button"
-            onClick={onOpenAudit}
-            className="px-3.5 py-2 rounded-xl bg-orange-50 dark:bg-orange-950/80 hover:bg-orange-100 dark:hover:bg-orange-900 text-orange-700 dark:text-orange-300 text-xs font-semibold transition-all flex items-center gap-1.5 border border-orange-200 dark:border-orange-800/60 cursor-pointer"
-          >
-            <FileCheck2 className="w-3.5 h-3.5" /> Auditoria Científica
-          </button>
-          <button
-            type="button"
-            onClick={handlePrint}
-            className="px-4 py-2 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold transition-all flex items-center gap-1.5 shadow-md cursor-pointer"
-          >
-            <Printer className="w-3.5 h-3.5" /> Imprimir / PDF
-          </button>
-        </div>
-      </div>
-
-      {/* Cartão de Identificação do Participante */}
-      <div className="bg-white dark:bg-slate-900 rounded-3xl shadow-xs dark:shadow-none border border-slate-200/80 dark:border-slate-800 p-6 md:p-8 transition-colors">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div className="space-y-1">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-bold bg-orange-50 text-orange-700 dark:bg-orange-950/60 dark:text-orange-300 border border-orange-200/60 dark:border-orange-800/40 mb-1">
-              <Award className="w-3.5 h-3.5" /> PEAP — Positividade, Expectativa, Atribuições e Psicológico
-            </div>
-            <h1 className="text-2xl md:text-3xl font-black text-slate-900 dark:text-white uppercase tracking-tight">
-              {participant.name}
-            </h1>
-            <div className="flex flex-wrap items-center gap-3 text-xs text-slate-600 dark:text-slate-400">
-              {participant.role && (
-                <span className="font-medium text-slate-800 dark:text-slate-200">{participant.role}</span>
-              )}
-              {participant.organization && <span>• {participant.organization}</span>}
-              <span>• Avaliado em {formattedDate}</span>
-            </div>
-          </div>
-
-          <div className="bg-gradient-to-br from-orange-600 to-orange-800 text-white p-4 sm:p-5 rounded-2xl shadow-lg flex items-center gap-4 min-w-[260px]">
-            <div className="w-14 h-14 rounded-xl bg-white/10 backdrop-blur-md flex items-center justify-center font-extrabold text-2xl border border-white/20 shrink-0">
-              {unifiedAnalysis.globalMindsetIndex}
-            </div>
-            <div>
-              <div className="text-[11px] font-semibold uppercase tracking-wider text-orange-100">
-                Escore Global de Mentalidade
-              </div>
-              <div className="text-sm font-bold text-white leading-tight">
-                {unifiedAnalysis.globalMindsetLabel}
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Navegadores Principais do PEAP */}
-      <div className="bg-slate-200/60 dark:bg-slate-900 p-1.5 rounded-2xl border border-slate-300/80 dark:border-slate-800 flex flex-col sm:flex-row gap-2 print:hidden transition-colors">
-        <button
-          type="button"
-          onClick={() => setActiveTab('global')}
-          className={`flex-1 py-3 px-4 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer ${
-            activeTab === 'global'
-              ? 'bg-white dark:bg-slate-800 text-orange-600 dark:text-orange-400 shadow-xs border border-slate-200 dark:border-slate-700'
-              : 'text-slate-700 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/50'
-          }`}
-        >
-          <Globe className="w-4 h-4 text-orange-500" />
-          Relatório Mestre PEAP Integrado (8 Partes)
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveTab('module1')}
-          className={`flex-1 py-3 px-4 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer ${
-            activeTab === 'module1'
-              ? 'bg-white dark:bg-slate-800 text-orange-600 dark:text-orange-400 shadow-xs border border-slate-200 dark:border-slate-700'
-              : 'text-slate-700 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/50'
-          }`}
-        >
-          <BookOpen className="w-4 h-4 text-orange-500" />
-          Etapa 1 &amp; 2: P-Scale + ELOT
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveTab('module2')}
-          className={`flex-1 py-3 px-4 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer ${
-            activeTab === 'module2'
-              ? 'bg-white dark:bg-slate-800 text-orange-600 dark:text-orange-400 shadow-xs border border-slate-200 dark:border-slate-700'
-              : 'text-slate-700 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/50'
-          }`}
-        >
-          <ShieldCheck className="w-4 h-4 text-orange-500" />
-          Etapa 3 &amp; 4: ASQ + PCQ-24
-        </button>
-      </div>
-
-      {/* ABA 1: RELATÓRIO MESTRE PEAP INTEGRADO (8 PARTES) */}
-      {activeTab === 'global' && (
-        <div className="space-y-10">
+  const sections: StandardReportSection[] = [
+    {
+      id: 'global',
+      orderLabel: '01',
+      label: 'Visão Integrada (8 Partes)',
+      title: 'Relatório Mestre PEAP Integrado (8 Partes)',
+      subtitle: 'Síntese multidimensional de P-Scale, ELOT, ASQ e PCQ-24 com plano executivo',
+      icon: <Globe className="w-4 h-4" />,
+      accentColor: '#F97316',
+      render: () => (
+        <div className="space-y-8">
           {/* PARTE 1 — VISÃO GERAL */}
-          <section className="bg-white dark:bg-slate-900 rounded-3xl shadow-xs dark:shadow-none border border-slate-200/80 dark:border-slate-800 p-6 md:p-8 space-y-6">
+          <section className="bg-white dark:bg-slate-900 rounded-3xl shadow-xs border border-slate-200/80 dark:border-slate-800 p-6 md:p-8 space-y-6">
             <div className="border-b border-slate-100 dark:border-slate-800 pb-4">
               <span className="text-[11px] font-bold text-orange-600 dark:text-orange-400 uppercase tracking-widest block">
                 PARTE 1 DE 8
@@ -240,7 +123,7 @@ export const UnifiedReportView: React.FC<UnifiedReportViewProps> = ({
           </section>
 
           {/* PARTE 2 — POSITIVIDADE (P-SCALE) */}
-          <section className="bg-white dark:bg-slate-900 rounded-3xl shadow-xs dark:shadow-none border border-slate-200/80 dark:border-slate-800 p-6 md:p-8 space-y-6">
+          <section className="bg-white dark:bg-slate-900 rounded-3xl shadow-xs border border-slate-200/80 dark:border-slate-800 p-6 md:p-8 space-y-6">
             <div className="border-b border-slate-100 dark:border-slate-800 pb-4">
               <span className="text-[11px] font-bold text-orange-600 dark:text-orange-400 uppercase tracking-widest block">
                 PARTE 2 DE 8
@@ -278,7 +161,7 @@ export const UnifiedReportView: React.FC<UnifiedReportViewProps> = ({
           </section>
 
           {/* PARTE 3 — EXPECTATIVAS (ELOT) */}
-          <section className="bg-white dark:bg-slate-900 rounded-3xl shadow-xs dark:shadow-none border border-slate-200/80 dark:border-slate-800 p-6 md:p-8 space-y-6">
+          <section className="bg-white dark:bg-slate-900 rounded-3xl shadow-xs border border-slate-200/80 dark:border-slate-800 p-6 md:p-8 space-y-6">
             <div className="border-b border-slate-100 dark:border-slate-800 pb-4">
               <span className="text-[11px] font-bold text-orange-600 dark:text-orange-400 uppercase tracking-widest block">
                 PARTE 3 DE 8
@@ -329,7 +212,7 @@ export const UnifiedReportView: React.FC<UnifiedReportViewProps> = ({
           </section>
 
           {/* PARTE 4 — INTERPRETAÇÃO DOS ACONTECIMENTOS (ASQ) */}
-          <section className="bg-white dark:bg-slate-900 rounded-3xl shadow-xs dark:shadow-none border border-slate-200/80 dark:border-slate-800 p-6 md:p-8 space-y-6">
+          <section className="bg-white dark:bg-slate-900 rounded-3xl shadow-xs border border-slate-200/80 dark:border-slate-800 p-6 md:p-8 space-y-6">
             <div className="border-b border-slate-100 dark:border-slate-800 pb-4">
               <span className="text-[11px] font-bold text-orange-600 dark:text-orange-400 uppercase tracking-widest block">
                 PARTE 4 DE 8
@@ -370,7 +253,7 @@ export const UnifiedReportView: React.FC<UnifiedReportViewProps> = ({
           </section>
 
           {/* PARTE 5 — RECURSOS PSICOLÓGICOS (PCQ-24) + PAINEL VISUAL */}
-          <section className="bg-white dark:bg-slate-900 rounded-3xl shadow-xs dark:shadow-none border border-slate-200/80 dark:border-slate-800 p-6 md:p-8 space-y-6">
+          <section className="bg-white dark:bg-slate-900 rounded-3xl shadow-xs border border-slate-200/80 dark:border-slate-800 p-6 md:p-8 space-y-6">
             <div className="border-b border-slate-100 dark:border-slate-800 pb-4">
               <span className="text-[11px] font-bold text-orange-600 dark:text-orange-400 uppercase tracking-widest block">
                 PARTE 5 DE 8
@@ -507,7 +390,7 @@ export const UnifiedReportView: React.FC<UnifiedReportViewProps> = ({
           </section>
 
           {/* PARTE 6 — ANÁLISE INTEGRADA */}
-          <section className="bg-white dark:bg-slate-900 rounded-3xl shadow-xs dark:shadow-none border border-slate-200/80 dark:border-slate-800 p-6 md:p-8 space-y-6">
+          <section className="bg-white dark:bg-slate-900 rounded-3xl shadow-xs border border-slate-200/80 dark:border-slate-800 p-6 md:p-8 space-y-6">
             <div className="border-b border-slate-100 dark:border-slate-800 pb-4">
               <span className="text-[11px] font-bold text-orange-600 dark:text-orange-400 uppercase tracking-widest block">
                 PARTE 6 DE 8
@@ -596,36 +479,48 @@ export const UnifiedReportView: React.FC<UnifiedReportViewProps> = ({
           </section>
 
           {/* PARTE 7 — APLICAÇÃO PROFISSIONAL */}
-          <section className="bg-slate-900 text-white rounded-3xl shadow-xl p-6 md:p-8 space-y-6">
-            <div className="border-b border-slate-800 pb-4">
-              <span className="text-[11px] font-bold text-orange-400 uppercase tracking-widest block">
+          <section className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white rounded-3xl shadow-xs border border-slate-200/80 dark:border-slate-800 p-6 md:p-8 space-y-6">
+            <div className="border-b border-slate-100 dark:border-slate-800 pb-4">
+              <span className="text-[11px] font-bold text-orange-600 dark:text-orange-400 uppercase tracking-widest block">
                 PARTE 7 DE 8
               </span>
-              <h2 className="text-xl font-black text-white mt-1 flex items-center gap-2">
-                <Briefcase className="w-5 h-5 text-orange-400" /> APLICAÇÃO NO CONTEXTO EMPRESARIAL
+              <h2 className="text-xl font-black text-slate-900 dark:text-white mt-1 flex items-center gap-2">
+                <Briefcase className="w-5 h-5 text-orange-500" /> APLICAÇÃO NO CONTEXTO EMPRESARIAL
               </h2>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-5 text-xs">
-              <div className="p-4 rounded-xl bg-slate-800/80 border border-slate-700 space-y-1">
-                <strong className="text-orange-400 block font-bold text-xs">Liderança &amp; Inspiração</strong>
-                <p className="text-slate-300 leading-relaxed">{module2Report.businessImpacts.leadership}</p>
+              <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 space-y-1">
+                <strong className="text-orange-600 dark:text-orange-400 block font-bold text-xs">
+                  Liderança &amp; Inspiração
+                </strong>
+                <p className="text-slate-700 dark:text-slate-300 leading-relaxed">
+                  {module2Report.businessImpacts.leadership}
+                </p>
               </div>
 
-              <div className="p-4 rounded-xl bg-slate-800/80 border border-slate-700 space-y-1">
-                <strong className="text-orange-400 block font-bold text-xs">Tomada de Decisão</strong>
-                <p className="text-slate-300 leading-relaxed">{module2Report.businessImpacts.decisionMaking}</p>
+              <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 space-y-1">
+                <strong className="text-orange-600 dark:text-orange-400 block font-bold text-xs">
+                  Tomada de Decisão
+                </strong>
+                <p className="text-slate-700 dark:text-slate-300 leading-relaxed">
+                  {module2Report.businessImpacts.decisionMaking}
+                </p>
               </div>
 
-              <div className="p-4 rounded-xl bg-slate-800/80 border border-slate-700 space-y-1">
-                <strong className="text-orange-400 block font-bold text-xs">Execução de Objetivos</strong>
-                <p className="text-slate-300 leading-relaxed">{module2Report.businessImpacts.execution}</p>
+              <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 space-y-1">
+                <strong className="text-orange-600 dark:text-orange-400 block font-bold text-xs">
+                  Execução de Objetivos
+                </strong>
+                <p className="text-slate-700 dark:text-slate-300 leading-relaxed">
+                  {module2Report.businessImpacts.execution}
+                </p>
               </div>
             </div>
           </section>
 
           {/* PARTE 8 — PLANO DE DESENVOLVIMENTO (PDI) */}
-          <section className="bg-white dark:bg-slate-900 rounded-3xl shadow-xs dark:shadow-none border border-slate-200/80 dark:border-slate-800 p-6 md:p-8 space-y-6">
+          <section className="bg-white dark:bg-slate-900 rounded-3xl shadow-xs border border-slate-200/80 dark:border-slate-800 p-6 md:p-8 space-y-6">
             <div className="border-b border-slate-100 dark:border-slate-800 pb-4">
               <span className="text-[11px] font-bold text-orange-600 dark:text-orange-400 uppercase tracking-widest block">
                 PARTE 8 DE 8
@@ -653,49 +548,118 @@ export const UnifiedReportView: React.FC<UnifiedReportViewProps> = ({
             </div>
           </section>
         </div>
-      )}
+      ),
+    },
+    {
+      id: 'module1',
+      orderLabel: '02',
+      label: 'P-Scale + ELOT',
+      title: 'Etapas 1 & 2 · P-Scale e ELOT',
+      subtitle: 'Positividade geral disposicional, otimismo e pessimismo defensivo',
+      icon: <BookOpen className="w-4 h-4" />,
+      accentColor: '#4F46E5',
+      render: (ctx) => (
+        <ReportView
+          report={module1Report}
+          onNewAssessment={onNewAssessment}
+          onOpenAudit={onOpenAudit}
+          embedded
+          forceComplete={ctx.isCompleteMode}
+        />
+      ),
+    },
+    {
+      id: 'module2',
+      orderLabel: '03',
+      label: 'ASQ + PCQ-24',
+      title: 'Etapas 3 & 4 · ASQ e Capital Psicológico (PCQ-24)',
+      subtitle: 'Estilo de atribuição explicativa, PsyCap 4D e cruzamentos executivos',
+      icon: <ShieldCheck className="w-4 h-4" />,
+      accentColor: '#10B981',
+      render: (ctx) => (
+        <ReportPCQASQIntegratedView
+          report={module2Report}
+          onNewAssessment={onNewAssessment}
+          onOpenAudit={onOpenAudit}
+          embedded
+          forceComplete={ctx.isCompleteMode}
+        />
+      ),
+    },
+  ];
 
-      {/* ABA 2: ETAPA 1 & 2 (P-SCALE + ELOT) */}
-      {activeTab === 'module1' && (
-        <div className="space-y-6">
-          <div className="bg-orange-50 dark:bg-orange-950/40 border border-orange-200 dark:border-orange-800 p-4 rounded-xl text-orange-900 dark:text-orange-200 text-xs font-semibold flex items-center justify-between print:hidden">
-            <div className="flex items-center gap-2">
-              <BookOpen className="w-4 h-4 text-orange-600 dark:text-orange-400" />
-              <span>
-                Visualizando relatórios da <strong>Etapa 1 (Positividade)</strong> e{' '}
-                <strong>Etapa 2 (Expectativas)</strong>.
-              </span>
+  return (
+    <StandardReportShell
+      testId="peap"
+      testName="Mentalidade de Realização (PEAP)"
+      instrumentLabel="PEAP · P-Scale, ELOT, ASQ & PCQ-24"
+      reportSubtitle="Relatório Psicométrico Integrado · 4 Etapas"
+      participantName={participant.name || 'Participante'}
+      generationDate={formattedDate}
+      accentHex="#F97316"
+      completeSubtitle="PEAP · Positividade, Expectativas, Atribuições e Capital Psicológico"
+      onRetake={onNewAssessment}
+      onClose={onClose}
+      sections={sections}
+      renderExecutiveSummary={(ctx) => (
+        <StandardReportExecutiveHero
+          accentHex="#F97316"
+          participantName={participant.name || 'Participante'}
+          badgeText="PEAP — Positividade, Expectativa, Atribuições e Psicológico"
+          profileCode={`Escore Global: ${unifiedAnalysis.globalMindsetIndex}`}
+          profileTitle={unifiedAnalysis.globalMindsetLabel}
+          scoreBadges={[
+            { label: 'P-Scale', value: `${module1Report.positivity.meanScore.toFixed(2)}/5`, colorHex: '#EA580C' },
+            { label: 'Autoeficácia', value: `${efficacy.toFixed(2)}/6`, colorHex: '#4F46E5' },
+            { label: 'Esperança', value: `${hope.toFixed(2)}/6`, colorHex: '#059669' },
+            { label: 'Resiliência', value: `${resilience.toFixed(2)}/6`, colorHex: '#D97706' },
+            { label: 'Otimismo', value: `${optimism.toFixed(2)}/6`, colorHex: '#7C3AED' },
+          ]}
+          leftExtra={
+            !ctx.isCompleteMode && (
+              <div className="pt-1 print:hidden">
+                <button
+                  type="button"
+                  onClick={onOpenAudit}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-orange-50 dark:bg-orange-950/60 hover:bg-orange-100 dark:hover:bg-orange-900/60 text-orange-700 dark:text-orange-300 border border-orange-200 dark:border-orange-800/50 text-[11px] font-bold cursor-pointer transition-colors"
+                >
+                  <FileCheck2 className="w-3.5 h-3.5" />
+                  <span>Auditoria Científica dos Instrumentos</span>
+                </button>
+              </div>
+            )
+          }
+          rightVisual={
+            <div className="bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-white/15 rounded-2xl p-4 w-full sm:w-72 space-y-2.5">
+              <div className="text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-300">
+                Índice Global &amp; Alavancas
+              </div>
+              <div className="flex items-baseline gap-2">
+                <span className="text-3xl font-black font-mono text-orange-600 dark:text-orange-400">
+                  {unifiedAnalysis.globalMindsetIndex}
+                </span>
+                <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                  pts · Índice COMET
+                </span>
+              </div>
+              <div className="pt-2 border-t border-slate-200 dark:border-white/10 space-y-1 text-xs">
+                <div className="flex justify-between gap-2">
+                  <span className="text-slate-500 dark:text-slate-400">Maior Alavanca:</span>
+                  <strong className="text-emerald-700 dark:text-emerald-400">{highestDim.title}</strong>
+                </div>
+                <div className="flex justify-between gap-2">
+                  <span className="text-slate-500 dark:text-slate-400">Foco de Evolução:</span>
+                  <strong className="text-amber-700 dark:text-amber-400">{lowestDim.title}</strong>
+                </div>
+              </div>
             </div>
-          </div>
-          <ReportView
-            report={module1Report}
-            onNewAssessment={onNewAssessment}
-            onOpenAudit={onOpenAudit}
-            embedded
-          />
-        </div>
+          }
+          summarySubtitle="SÍNTESE EXECUTIVA · VISÃO INTEGRADA PEAP"
+          summaryQuote={[participant.role, participant.organization, formattedDate].filter(Boolean).join(' · ')}
+          summaryText={unifiedAnalysis.globalProfileSummary}
+          isCompleteMode={ctx.isCompleteMode}
+        />
       )}
-
-      {/* ABA 3: ETAPA 3 & 4 (ASQ + PCQ-24) */}
-      {activeTab === 'module2' && (
-        <div className="space-y-6">
-          <div className="bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 p-4 rounded-xl text-emerald-900 dark:text-emerald-200 text-xs font-semibold flex items-center justify-between print:hidden">
-            <div className="flex items-center gap-2">
-              <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-              <span>
-                Visualizando relatórios da <strong>Etapa 3 (Atribuições)</strong> e{' '}
-                <strong>Etapa 4 (Recursos Psicológicos)</strong>.
-              </span>
-            </div>
-          </div>
-          <ReportPCQASQIntegratedView
-            report={module2Report}
-            onNewAssessment={onNewAssessment}
-            onOpenAudit={onOpenAudit}
-            embedded
-          />
-        </div>
-      )}
-    </div>
+    />
   );
 };

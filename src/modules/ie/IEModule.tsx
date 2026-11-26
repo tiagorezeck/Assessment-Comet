@@ -305,23 +305,27 @@ export const IEModule: React.FC<IEModuleProps> = ({
 
   return (
     <div className="min-h-dvh bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans transition-colors duration-200 flex flex-col">
-      <AssessmentHeader
-        testTitle={config.title}
-        subtitle={config.subtitle}
-        currentStep={answeredCount}
-        totalSteps={QUESTIONS.length}
-        maxSeconds={config.maxSeconds}
-        secondsLeft={secondsLeft}
-        timerActive={isTimerActive}
-        onExit={handleExitRequested}
-        isReportMode={currentStep === 'report'}
-        accentColor={config.accentColor}
-      />
+      {currentStep !== 'report' && (
+        <AssessmentHeader
+          testTitle={config.title}
+          subtitle={config.subtitle}
+          currentStep={answeredCount}
+          totalSteps={QUESTIONS.length}
+          maxSeconds={config.maxSeconds}
+          secondsLeft={secondsLeft}
+          timerActive={isTimerActive}
+          onExit={handleExitRequested}
+          isReportMode={false}
+          accentColor={config.accentColor}
+        />
+      )}
 
       <main
         className={
           currentStep === 'questionnaire'
             ? 'flex-1 min-h-0 flex flex-col print:pb-0'
+            : currentStep === 'report'
+            ? 'flex-1 print:pb-0'
             : 'flex-1 pb-16 print:pb-0'
         }
       >
@@ -391,6 +395,7 @@ export const IEModule: React.FC<IEModuleProps> = ({
                 onRetake={handleRestartFromScratch}
                 onReviewAnswers={() => setCurrentStep('review')}
                 onOpenValidationModal={() => {}}
+                onClose={handleExitRequested}
                 theme={theme}
               />
             )}

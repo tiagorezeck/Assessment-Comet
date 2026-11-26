@@ -31,6 +31,7 @@ interface ReportPCQASQIntegratedViewProps {
   onNewAssessment: () => void;
   onOpenAudit?: () => void;
   embedded?: boolean;
+  forceComplete?: boolean;
 }
 
 export const ReportPCQASQIntegratedView: React.FC<ReportPCQASQIntegratedViewProps> = ({
@@ -38,6 +39,7 @@ export const ReportPCQASQIntegratedView: React.FC<ReportPCQASQIntegratedViewProp
   onNewAssessment,
   onOpenAudit,
   embedded = false,
+  forceComplete = false,
 }) => {
   const [activeTab, setActiveTab] = useState<
     'overview' | 'charts' | 'pcq' | 'asq' | 'cross' | 'action_plan'
@@ -191,32 +193,34 @@ export const ReportPCQASQIntegratedView: React.FC<ReportPCQASQIntegratedViewProp
       </div>
 
       {/* Tabs de Navegação */}
-      <div className="flex items-center gap-1.5 overflow-x-auto p-1.5 rounded-2xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 print:hidden">
-        {[
-          { id: 'overview', label: '1. Visão Geral Sintética' },
-          { id: 'charts', label: '2. Gráficos & Painel Visual' },
-          { id: 'pcq', label: '3. Capital Psicológico (PCQ-24)' },
-          { id: 'asq', label: '4. Estilo Atribucional (ASQ)' },
-          { id: 'cross', label: '5. Cruzamentos & Liderança' },
-          { id: 'action_plan', label: '6. Plano de Ação Executivo' },
-        ].map((tab) => (
-          <button
-            key={tab.id}
-            type="button"
-            onClick={() => setActiveTab(tab.id as typeof activeTab)}
-            className={`px-4 py-2.5 text-xs font-bold rounded-xl whitespace-nowrap transition-all cursor-pointer ${
-              activeTab === tab.id
-                ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-            }`}
-          >
-            {tab.label}
-          </button>
-        ))}
-      </div>
+      {!forceComplete && (
+        <div className="flex items-center gap-1.5 overflow-x-auto p-1.5 rounded-2xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 print:hidden">
+          {[
+            { id: 'overview', label: '1. Visão Geral Sintética' },
+            { id: 'charts', label: '2. Gráficos & Painel Visual' },
+            { id: 'pcq', label: '3. Capital Psicológico (PCQ-24)' },
+            { id: 'asq', label: '4. Estilo Atribucional (ASQ)' },
+            { id: 'cross', label: '5. Cruzamentos & Liderança' },
+            { id: 'action_plan', label: '6. Plano de Ação Executivo' },
+          ].map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setActiveTab(tab.id as typeof activeTab)}
+              className={`px-4 py-2.5 text-xs font-bold rounded-xl whitespace-nowrap transition-all cursor-pointer ${
+                activeTab === tab.id
+                  ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+      )}
 
       {/* SEÇÃO 1: VISÃO GERAL SINTÉTICA */}
-      {(activeTab === 'overview' || activeTab === 'charts') && (
+      {(forceComplete || activeTab === 'overview' || activeTab === 'charts') && (
         <div className="space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-4 shadow-xs">
@@ -312,7 +316,7 @@ export const ReportPCQASQIntegratedView: React.FC<ReportPCQASQIntegratedViewProp
       )}
 
       {/* SEÇÃO 2: GRÁFICOS & PAINEL VISUAL */}
-      {(activeTab === 'overview' || activeTab === 'charts') && (
+      {(forceComplete || activeTab === 'overview' || activeTab === 'charts') && (
         <div className="space-y-6">
           <div className="flex items-center gap-2">
             <BarChart3 className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
@@ -437,7 +441,7 @@ export const ReportPCQASQIntegratedView: React.FC<ReportPCQASQIntegratedViewProp
       )}
 
       {/* SEÇÃO 3: CAPITAL PSICOLÓGICO (PCQ-24) DETALHADO */}
-      {(activeTab === 'overview' || activeTab === 'pcq') && (
+      {(forceComplete || activeTab === 'overview' || activeTab === 'pcq') && (
         <div className="space-y-6">
           <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
             <div className="flex items-center gap-2">
@@ -509,7 +513,7 @@ export const ReportPCQASQIntegratedView: React.FC<ReportPCQASQIntegratedViewProp
       )}
 
       {/* SEÇÃO 4: ESTILO ATRIBUCIONAL (ASQ) DETALHADO */}
-      {(activeTab === 'overview' || activeTab === 'asq') && (
+      {(forceComplete || activeTab === 'overview' || activeTab === 'asq') && (
         <div className="space-y-6">
           <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
             <div className="flex items-center gap-2">
@@ -605,7 +609,7 @@ export const ReportPCQASQIntegratedView: React.FC<ReportPCQASQIntegratedViewProp
       )}
 
       {/* SEÇÃO 5: CRUZAMENTOS & LIDERANÇA */}
-      {(activeTab === 'overview' || activeTab === 'cross') && (
+      {(forceComplete || activeTab === 'overview' || activeTab === 'cross') && (
         <div className="space-y-6">
           <div className="flex items-center gap-2 border-b border-slate-200 dark:border-slate-800 pb-3">
             <Layers className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
@@ -678,7 +682,7 @@ export const ReportPCQASQIntegratedView: React.FC<ReportPCQASQIntegratedViewProp
       )}
 
       {/* SEÇÃO 6: PLANO DE AÇÃO EXECUTIVO */}
-      {(activeTab === 'overview' || activeTab === 'action_plan') && (
+      {(forceComplete || activeTab === 'overview' || activeTab === 'action_plan') && (
         <div className="space-y-6">
           <div className="flex items-center gap-2 border-b border-slate-200 dark:border-slate-800 pb-3">
             <Lightbulb className="w-5 h-5 text-amber-500" />

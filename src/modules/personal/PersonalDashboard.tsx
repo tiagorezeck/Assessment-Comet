@@ -45,7 +45,7 @@ import { PersonalStoreModal } from './PersonalStoreModal';
 import { getTestDefinition } from '../tests/registry';
 import { isBonusAreaVisibleForUser, LICENSING_EVENT, normalizeTestId } from '../auth/licensingStore';
 import TemperamentModule from '../temperamentos/original/TemperamentModule';
-import { ScarfModule, ScarfResultComponent } from '../scarf';
+import { ScarfModule } from '../scarf';
 import { TKIModule } from '../tki';
 import { SEIModule } from '../sei';
 import { BigFiveModule } from '../bigfive';
@@ -229,13 +229,44 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
       t.participantName === currentUser.name
   );
 
-  // Mapeia o teste mais recente por tipo de instrumento
+  // Mapeia o teste mais recente por tipo de instrumento com suporte a aliases
   const testsByType: Record<string, CompletedTestRecord> = {};
   myTests.forEach((t) => {
-    const type = t.testType === 'enneagram' ? 'eneagrama' : (t.testType || 'disc');
-    if (!testsByType[type] || new Date(t.completedAt) > new Date(testsByType[type].completedAt)) {
-      testsByType[type] = t;
+    const primaryType = t.testType || 'disc';
+    const assignType = (k: string) => {
+      if (!testsByType[k] || new Date(t.completedAt) > new Date(testsByType[k].completedAt)) {
+        testsByType[k] = t;
+      }
+    };
+    assignType(primaryType);
+    if (primaryType === 'mindset' || primaryType === 'mindset_top' || t.id.includes('mindset')) {
+      assignType('mindset_top');
+      assignType('mindset');
     }
+    if (primaryType === 'mapamental' || primaryType === 'mentalidade' || t.id.includes('mapamental') || t.id.includes('mentalidade')) {
+      assignType('mapamental');
+      assignType('mentalidade');
+    }
+    if (primaryType === 'eneagrama' || primaryType === 'enneagram' || t.id.includes('eneagram')) {
+      assignType('eneagrama');
+    }
+    if (t.id.includes('bigfive')) assignType('bigfive');
+    if (t.id.includes('ysq')) assignType('ysq');
+    if (t.id.includes('triade')) assignType('triade');
+    if (t.id.includes('sabotadores')) assignType('sabotadores');
+    if (t.id.includes('ancoras')) assignType('ancoras');
+    if (t.id.includes('ie') || t.id.includes('rec_ie_')) assignType('ie');
+    if (t.id.includes('ders') || t.id.includes('rec_ders_')) assignType('ders');
+    if (t.id.includes('peap') || t.id.includes('rec_peap_')) assignType('peap');
+    if (t.id.includes('perma') || t.id.includes('rec_perma_')) assignType('perma');
+    if (t.id.includes('tci') || t.id.includes('rec_tci_')) assignType('tci');
+    if (t.id.includes('kts') || t.id.includes('rec_kts_')) assignType('kts');
+    if (t.id.includes('reacao') || t.id.includes('rec_reacao_')) assignType('reacao');
+    if (t.id.includes('scarf')) assignType('scarf');
+    if (t.id.includes('tki')) assignType('tki');
+    if (t.id.includes('sei')) assignType('sei');
+    if (t.id.includes('temperamento')) assignType('temperamento');
+    if (t.id.includes('apego')) assignType('apego');
   });
 
   // Configuração das 5 Trilhas da Jornada Integrada COMET
@@ -1368,8 +1399,10 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
       {/* ── MODAL VISUALIZAÇÃO DO RELATÓRIO SCARF (ÁREA COMPORTAMENTO) ── */}
       {viewingScarfRecord && (
         <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-50 dark:bg-slate-950 transition-colors">
-          <ScarfResultComponent
-            data={
+          <ScarfModule
+            currentUser={currentUser}
+            initialViewMode="result"
+            initialResult={
               viewingScarfRecord.scarfResult || {
                 id: viewingScarfRecord.id,
                 name: viewingScarfRecord.participantName,
@@ -1386,7 +1419,8 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
                 ranking: ['status', 'certeza', 'autonomia', 'relacionamento', 'justica'] as any,
               }
             }
-            onBackToComet={() => setViewingScarfRecord(null)}
+            onClose={() => setViewingScarfRecord(null)}
+            onCompleted={() => setTests(getStoredTests())}
           />
         </div>
       )}
@@ -1432,7 +1466,7 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
 
       {/* ── MODAL VISUALIZAÇÃO DO RELATÓRIO TKI (ÁREA COMPORTAMENTO) ── */}
       {viewingTKIRecord && (
-        <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-950 text-slate-100 transition-colors">
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors">
           <TKIModule
             currentUser={currentUser}
             initialViewMode="result"

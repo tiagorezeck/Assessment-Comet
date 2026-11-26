@@ -60,6 +60,10 @@ import {
   FileStack,
   Download,
   ArrowLeft,
+  Sun,
+  Moon,
+  Maximize2,
+  LogOut,
 } from 'lucide-react';
 import { getDefaultStrengthsResult, StrengthsLeadershipReport, StrengthsResult } from '../modules/strengths';
 import { IntegratedReportModal } from './integrated-report/IntegratedReportModal';
@@ -77,11 +81,12 @@ export interface ReportProps {
   name: string;
   onRetake: () => void;
   strengthsResult?: StrengthsResult;
+  onClose?: () => void;
 }
 
 type TabKey = 'perfil' | 'potenciais' | 'sabotadores' | 'relacionamentos' | 'lideranca' | 'estresse' | 'carreira' | 'pdi';
 
-export const Report: React.FC<ReportProps> = ({ scores, breakdown: propBreakdown, name, onRetake, strengthsResult }) => {
+export const Report: React.FC<ReportProps> = ({ scores, breakdown: propBreakdown, name, onRetake, strengthsResult, onClose }) => {
   const [activeTab, setActiveTab] = useState<TabKey>('perfil');
   const [isCompleteMode, setIsCompleteMode] = useState(false);
   const [pdiRequested, setPdiRequested] = useState(false);
@@ -490,114 +495,112 @@ Perfil Atual: D: ${current.D}% | I: ${current.I}% | S: ${current.S}% | C: ${curr
   return (
     <div ref={reportTopRef} className="w-full print:bg-white text-slate-900 dark:text-slate-100 scroll-mt-4">
       <style media="print">{REPORT_LAYOUT_STANDARD.printPageCss}</style>
-      {/* Top action toolbar (hidden on print) */}
-      <div className="print:hidden flex flex-wrap items-center justify-between gap-3 mb-4 px-1">
-        <div className="flex items-center gap-2">
-          <span className="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
-            Sistema Integrado COMET
-          </span>
-          <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">
-            {isCompleteMode ? 'Relatório Completo · A4 Paisagem Contínuo' : 'Relatório Multidimensional'}
-          </span>
+      {/* Top Test Menu Header Bar (como na imagem 1) */}
+      <div className="print:hidden bg-slate-900 border-b border-slate-800 text-white px-6 py-3.5 sticky top-0 z-50 shadow-xl flex flex-wrap items-center justify-between gap-3 mb-5 transition-colors w-full">
+        <div className="flex items-center gap-3 flex-wrap">
+          <img src="/logo.png" alt="Assessment COMET" className="h-8 w-auto object-contain" />
+          <div className="hidden sm:block h-5 w-px bg-slate-700" />
+          <div>
+            <h3 className="text-xs sm:text-sm font-black text-white tracking-wide">
+              Avaliação Comportamental DISC
+            </h3>
+            <span className="text-[10px] text-slate-400 font-medium">
+              {isCompleteMode ? 'Relatório Completo · A4 Paisagem Contínuo' : 'Relatório Psicométrico Individual'}
+            </span>
+          </div>
+
+          <div className="hidden md:flex items-center gap-2 ml-4 flex-wrap">
+            <button
+              type="button"
+              onClick={handleToggleCompleteMode}
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-bold rounded-xl border shadow-2xs transition-colors cursor-pointer ${
+                isCompleteMode ? 'bg-indigo-600 text-white border-indigo-500' : 'bg-slate-800 text-indigo-300 border-indigo-500/40'
+              }`}
+            >
+              <FileStack className="w-3.5 h-3.5" />
+              <span>{isCompleteMode ? 'Voltar às Abas' : 'Relatório Completo'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={handlePrint}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-lg border border-slate-700 bg-slate-800 hover:bg-slate-750 text-slate-200 shadow-2xs transition-colors cursor-pointer"
+            >
+              <Printer className="w-3.5 h-3.5 text-slate-400" />
+              <span>Imprimir / PDF</span>
+            </button>
+          </div>
         </div>
-        <div className="flex items-center gap-2 flex-wrap">
-          <button
-            type="button"
-            onClick={handleCopySummary}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 shadow-2xs transition-colors cursor-pointer whitespace-nowrap shrink-0"
-          >
-            {copied ? (
-              <>
-                <CheckCheck className="w-3.5 h-3.5 text-emerald-600" />
-                <span className="text-emerald-700 dark:text-emerald-400 font-semibold">Copiado!</span>
-              </>
-            ) : (
-              <>
-                <Copy className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
-                <span>Copiar Resumo</span>
-              </>
-            )}
-          </button>
-          <button
-            type="button"
-            onClick={() => setShowIntegratedModal(true)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg bg-[#F26522]/10 hover:bg-[#F26522]/20 text-[#F26522] border border-[#F26522]/30 shadow-2xs transition-colors cursor-pointer whitespace-nowrap shrink-0"
-            title="Gerar Relatório Integrado Oficial do Assessment COMET"
-          >
-            <Sparkles className="w-3.5 h-3.5 text-[#F26522]" />
-            <span>Relatório Integrado COMET</span>
-          </button>
-          <button
-            type="button"
-            onClick={handleToggleCompleteMode}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg border shadow-2xs transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-              isCompleteMode
-                ? 'bg-indigo-600 hover:bg-indigo-700 text-white border-indigo-600'
-                : 'bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border-indigo-200 dark:bg-indigo-950/60 dark:hover:bg-indigo-900/70 dark:text-indigo-300 dark:border-indigo-800'
-            }`}
-            title="Reunir todos os relatórios do DISC em documento único com capa, sumário dinâmico e folha final"
-          >
-            {isCompleteMode ? (
-              <>
-                <ArrowLeft className="w-3.5 h-3.5" />
-                <span>Voltar às Abas</span>
-              </>
-            ) : (
-              <>
-                <FileStack className="w-3.5 h-3.5" />
-                <span>Relatório Completo</span>
-              </>
-            )}
-          </button>
-          {isCompleteMode && (
-              <button
-                type="button"
-                onClick={handleDownloadCompleteSinglePdf}
-                disabled={isExportingSinglePdf}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-black rounded-lg bg-gradient-to-r from-[#F26522] to-amber-600 hover:opacity-90 text-white shadow-sm transition-all cursor-pointer whitespace-nowrap shrink-0 disabled:opacity-60 disabled:cursor-wait"
-                title="Salvar o relatório completo em PDF contínuo A4 Paisagem sem quebras de página"
-              >
-                {isExportingSinglePdf ? (
-                  <>
-                    <div className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin shrink-0" />
-                    <span className="tabular-nums">{singlePdfProgress || 'Gerando PDF...'}</span>
-                  </>
-                ) : (
-                  <>
-                    <Download className="w-3.5 h-3.5" />
-                    <span>Baixar PDF (A4 Paisagem)</span>
-                  </>
-                )}
-              </button>
-          )}
-          <button
-            type="button"
-            onClick={handlePrint}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 shadow-2xs transition-colors cursor-pointer whitespace-nowrap shrink-0"
-          >
-            <Printer className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
-            <span>Imprimir / PDF</span>
-          </button>
+
+        <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={onRetake}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-900 dark:bg-slate-800 hover:bg-slate-800 dark:hover:bg-slate-700 text-white shadow-2xs transition-colors cursor-pointer whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-bold rounded-xl bg-[#F26522] hover:bg-[#d95517] text-white shadow-md transition-colors cursor-pointer"
+            title="Refazer Avaliação"
           >
             <RotateCcw className="w-3.5 h-3.5" />
-            <span>Refazer</span>
+            <span className="hidden sm:inline">Refazer</span>
           </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              const isDark = document.documentElement.classList.contains('dark');
+              if (isDark) {
+                document.documentElement.classList.remove('dark');
+                localStorage.setItem('disc_theme', 'light');
+              } else {
+                document.documentElement.classList.add('dark');
+                localStorage.setItem('disc_theme', 'dark');
+              }
+              window.dispatchEvent(new Event('themechange'));
+            }}
+            className="p-2 rounded-xl bg-slate-800 hover:bg-slate-750 text-slate-300 border border-slate-700 transition-colors cursor-pointer"
+            title="Alternar Tema Claro / Escuro"
+          >
+            <Sun className="w-4 h-4 hidden dark:block text-amber-400" />
+            <Moon className="w-4 h-4 block dark:hidden text-indigo-300" />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen?.();
+              } else {
+                document.exitFullscreen?.();
+              }
+            }}
+            className="p-2 rounded-xl bg-slate-800 hover:bg-slate-750 text-slate-300 border border-slate-700 transition-colors cursor-pointer hidden sm:block"
+            title="Tela Cheia"
+          >
+            <Maximize2 className="w-4 h-4" />
+          </button>
+
+          {onClose && (
+            <button
+              type="button"
+              onClick={onClose}
+              className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-bold rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition-colors cursor-pointer"
+              title="Sair do Relatório"
+            >
+              <LogOut className="w-3.5 h-3.5 text-rose-400" />
+              <span className="hidden sm:inline">Sair</span>
+            </button>
+          )}
         </div>
       </div>
 
-      {/* Main Report Container (Abas normais) OU Fluxo Contínuo do Relatório Completo */}
-      <div
-        ref={isCompleteMode ? completeContainerRef : undefined}
-        className={
-          isCompleteMode
-            ? REPORT_LAYOUT_STANDARD.containers.completeFlowClass
-            : REPORT_LAYOUT_STANDARD.containers.tabbedShellClass
-        }
-      >
+      {/* Main Report Container Wrapper */}
+      <div className="w-full max-w-[1600px] mx-auto px-2.5 sm:px-6 lg:px-8 pb-12 print:px-0 print:pb-0 space-y-6">
+        <div
+          ref={isCompleteMode ? completeContainerRef : undefined}
+          className={
+            isCompleteMode
+              ? REPORT_LAYOUT_STANDARD.containers.completeFlowClass
+              : REPORT_LAYOUT_STANDARD.containers.tabbedShellClass
+          }
+        >
         {isCompleteMode && (
           <>
             <IntegratedReportCover
@@ -624,12 +627,14 @@ Perfil Atual: D: ${current.D}% | I: ${current.I}% | S: ${current.S}% | C: ${curr
         {/* CABEÇALHO EXECUTIVO COM O PERFIL ATUAL */}
         <div
           style={{
-            background: `linear-gradient(135deg, #0f172a 0%, #1e1b4b 55%, ${hex} 100%)`,
+            background: document.documentElement.classList.contains('dark')
+              ? `linear-gradient(135deg, #0f172a 0%, #1e1b4b 55%, ${hex} 100%)`
+              : undefined,
           }}
-          className={`${isCompleteMode ? 'complete-report-block rounded-2xl sm:rounded-3xl border border-slate-800 shadow-lg' : ''} p-4 sm:p-6 md:p-8 text-white relative overflow-hidden`}
+          className={`${isCompleteMode ? 'complete-report-block' : ''} rounded-2xl sm:rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white p-4 sm:p-6 md:p-8 relative overflow-hidden shadow-sm dark:shadow-lg transition-colors`}
         >
           <div
-            className="absolute -right-20 -top-20 w-80 h-80 rounded-full blur-3xl pointer-events-none opacity-30"
+            className="absolute -right-20 -top-20 w-80 h-80 rounded-full blur-3xl pointer-events-none opacity-0 dark:opacity-30"
             style={{ background: hex }}
           />
 
@@ -640,18 +645,18 @@ Perfil Atual: D: ${current.D}% | I: ${current.I}% | S: ${current.S}% | C: ${curr
                   <img
                     src="/logo.png"
                     alt="Assessment COMET"
-                    className="h-10 sm:h-12 w-auto object-contain"
+                    className="h-10 sm:h-12 w-auto object-contain dark:brightness-100"
                   />
-                  <div className="flex items-center gap-2 text-[11px] tracking-widest uppercase opacity-80 font-bold bg-white/10 px-3 py-1 rounded-full border border-white/15">
-                    <span className="text-emerald-300">Relatório Executivo Multidimensional</span>
+                  <div className="flex items-center gap-2 text-[11px] tracking-widest uppercase font-bold bg-slate-100 dark:bg-white/10 px-3 py-1 rounded-full border border-slate-200 dark:border-white/15 text-indigo-700 dark:text-emerald-300">
+                    <span>Relatório Executivo Multidimensional</span>
                   </div>
                 </div>
-                <h1 className="text-3xl md:text-4xl font-black tracking-tight mb-2 text-white">
+                <h1 className="text-3xl md:text-4xl font-black tracking-tight mb-2 text-slate-900 dark:text-white">
                   {name || 'Participante'}
                 </h1>
 
                 <div className="flex items-center gap-2.5 flex-wrap mt-1">
-                  <div className="bg-white/15 backdrop-blur-md rounded-xl px-3.5 py-1.5 text-sm font-bold border border-white/25 flex items-center gap-2 shadow-xs">
+                  <div className="bg-slate-100 dark:bg-white/15 backdrop-blur-md rounded-xl px-3.5 py-1.5 text-sm font-bold border border-slate-200 dark:border-white/25 flex items-center gap-2 shadow-xs">
                     <div className="flex items-center -space-x-1">
                       {codeLetters.map((k) => (
                         <span
@@ -663,11 +668,11 @@ Perfil Atual: D: ${current.D}% | I: ${current.I}% | S: ${current.S}% | C: ${curr
                         </span>
                       ))}
                     </div>
-                    <span className="font-extrabold tracking-wide text-white">
+                    <span className="font-extrabold tracking-wide text-slate-900 dark:text-white">
                       {participantProfileCode}
                     </span>
                     <span className="opacity-40 text-xs">•</span>
-                    <span className="font-semibold text-white text-xs sm:text-sm">
+                    <span className="font-semibold text-slate-700 dark:text-white text-xs sm:text-sm">
                       {participantProfileDetails.title}
                     </span>
                   </div>
@@ -695,16 +700,16 @@ Perfil Atual: D: ${current.D}% | I: ${current.I}% | S: ${current.S}% | C: ${curr
             </div>
 
             {/* RESUMO DO PERFIL */}
-            <div className="w-full bg-white/10 backdrop-blur-md rounded-2xl p-4 sm:p-5 border border-white/15 text-white shadow-xs space-y-2">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 border-b border-white/10 pb-2">
-                <span className="text-[11px] font-black uppercase tracking-wider text-cyan-300">
+            <div className="w-full bg-slate-50 dark:bg-white/10 backdrop-blur-md rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-white/15 text-slate-900 dark:text-white shadow-xs space-y-2">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 border-b border-slate-200 dark:border-white/10 pb-2">
+                <span className="text-[11px] font-black uppercase tracking-wider text-indigo-600 dark:text-cyan-300">
                   {participantProfileDetails.subtitle}
                 </span>
-                <span className="text-[11px] italic text-slate-200 shrink-0">
+                <span className="text-[11px] italic text-slate-600 dark:text-slate-200 shrink-0">
                   "{participantProfileDetails.quote}"
                 </span>
               </div>
-              <p className="text-xs sm:text-sm text-slate-100 leading-relaxed font-normal">
+              <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-100 leading-relaxed font-normal">
                 {prof.summary}
               </p>
             </div>
@@ -1733,6 +1738,7 @@ Perfil Atual: D: ${current.D}% | I: ${current.I}% | S: ${current.S}% | C: ${curr
           onClose={() => setShowIntegratedModal(false)}
         />
       )}
+      </div>
     </div>
   );
 };

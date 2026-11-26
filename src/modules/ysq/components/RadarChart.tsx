@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { SchemaScoreResult } from '../types/ysq';
+import { useReportTheme } from '../../../components/report-standard';
 
 interface RadarChartProps {
   schemas: SchemaScoreResult[];
@@ -8,18 +9,16 @@ interface RadarChartProps {
 
 export const RadarChart: React.FC<RadarChartProps> = ({ schemas, size = 520 }) => {
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
+  const { isDark } = useReportTheme();
 
   const center = size / 2;
   const radius = size * 0.38;
   const total = schemas.length;
   const angleStep = (Math.PI * 2) / total;
 
-  // Concentric levels 1 to 6
   const levels = [1, 2, 3, 4, 5, 6];
 
-  // Helper to calculate (x, y) for an index and value (1-6)
   const getCoordinates = (index: number, value: number) => {
-    // Map value 1..6 to distance 0..radius
     const normalizedDist = Math.max(0, (value - 1) / 5) * radius;
     const angle = index * angleStep - Math.PI / 2;
     return {
@@ -28,7 +27,6 @@ export const RadarChart: React.FC<RadarChartProps> = ({ schemas, size = 520 }) =
     };
   };
 
-  // Helper for polygon points
   const polygonPoints = schemas
     .map((s, idx) => {
       const { x, y } = getCoordinates(idx, s.averageScore);
@@ -36,7 +34,6 @@ export const RadarChart: React.FC<RadarChartProps> = ({ schemas, size = 520 }) =
     })
     .join(' ');
 
-  // Clinical threshold boundary (score = 4.0)
   const thresholdPoints = schemas
     .map((_, idx) => {
       const { x, y } = getCoordinates(idx, 4.0);
@@ -55,17 +52,16 @@ export const RadarChart: React.FC<RadarChartProps> = ({ schemas, size = 520 }) =
         <defs>
           <radialGradient id="radarGlow" cx="50%" cy="50%" r="50%">
             <stop offset="0%" stopColor="#6366f1" stopOpacity="0.4" />
-            <stop offset="70%" stopColor="#ec4899" stopOpacity="0.2" />
-            <stop offset="100%" stopColor="#f43f5e" stopOpacity="0.05" />
+            <stop offset="70%" stopColor="#ec4899" stopOpacity="0.22" />
+            <stop offset="100%" stopColor="#f43f5e" stopOpacity="0.06" />
           </radialGradient>
           <linearGradient id="polygonStroke" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#4f46e5" />
-            <stop offset="50%" stopColor="#9333ea" />
-            <stop offset="100%" stopColor="#e11d48" />
+            <stop offset="0%" stopColor="#6366f1" />
+            <stop offset="50%" stopColor="#a855f7" />
+            <stop offset="100%" stopColor="#ec4899" />
           </linearGradient>
         </defs>
 
-        {/* Concentric grid webs */}
         {levels.map((lvl) => {
           const webPoints = schemas
             .map((_, idx) => {
@@ -80,15 +76,21 @@ export const RadarChart: React.FC<RadarChartProps> = ({ schemas, size = 520 }) =
             <g key={lvl}>
               <polygon
                 points={webPoints}
-                fill={lvl % 2 === 0 ? 'rgba(241, 245, 249, 0.5)' : 'transparent'}
-                stroke={isThreshold ? '#fb7185' : '#e2e8f0'}
+                fill={
+                  lvl % 2 === 0
+                    ? isDark
+                      ? 'rgba(30, 41, 59, 0.45)'
+                      : 'rgba(241, 245, 249, 0.5)'
+                    : 'transparent'
+                }
+                stroke={isThreshold ? '#fb7185' : isDark ? '#334155' : '#e2e8f0'}
                 strokeWidth={isThreshold ? 1.5 : 1}
                 strokeDasharray={isThreshold ? '4 3' : undefined}
               />
               <text
                 x={center + 6}
                 y={center - ((lvl - 1) / 5) * radius + 4}
-                className="text-[10px] font-semibold fill-slate-400 select-none"
+                className="text-[10px] font-semibold fill-slate-400 dark:fill-slate-500 select-none"
               >
                 {lvl}
               </text>
@@ -96,7 +98,6 @@ export const RadarChart: React.FC<RadarChartProps> = ({ schemas, size = 520 }) =
           );
         })}
 
-        {/* Axes lines */}
         {schemas.map((s, idx) => {
           const { x, y } = getCoordinates(idx, 6);
           const isHovered = hoveredIndex === idx;
@@ -107,14 +108,13 @@ export const RadarChart: React.FC<RadarChartProps> = ({ schemas, size = 520 }) =
               y1={center}
               x2={x}
               y2={y}
-              stroke={isHovered ? '#6366f1' : '#cbd5e1'}
+              stroke={isHovered ? '#6366f1' : isDark ? '#334155' : '#cbd5e1'}
               strokeWidth={isHovered ? 2 : 1}
               className="transition-colors duration-200"
             />
           );
         })}
 
-        {/* Clinical threshold polygon (Score = 4.0) */}
         <polygon
           points={thresholdPoints}
           fill="none"
@@ -124,7 +124,6 @@ export const RadarChart: React.FC<RadarChartProps> = ({ schemas, size = 520 }) =
           opacity="0.6"
         />
 
-        {/* User score polygon */}
         <polygon
           points={polygonPoints}
           fill="url(#radarGlow)"
@@ -133,13 +132,11 @@ export const RadarChart: React.FC<RadarChartProps> = ({ schemas, size = 520 }) =
           className="transition-all duration-300 drop-shadow-md"
         />
 
-        {/* Schema points and interactive labels */}
         {schemas.map((s, idx) => {
           const { x, y } = getCoordinates(idx, s.averageScore);
           const isHovered = hoveredIndex === idx;
           const isActive = s.severity === 'high' || s.severity === 'very_high';
 
-          // Label coordinates placed slightly outside outer radius
           const labelDist = radius + 24;
           const angle = idx * angleStep - Math.PI / 2;
           const lx = center + labelDist * Math.cos(angle);
@@ -147,7 +144,6 @@ export const RadarChart: React.FC<RadarChartProps> = ({ schemas, size = 520 }) =
 
           return (
             <g key={s.schema.id} className="cursor-pointer">
-              {/* Point circle */}
               <circle
                 cx={x}
                 cy={y}
@@ -159,14 +155,13 @@ export const RadarChart: React.FC<RadarChartProps> = ({ schemas, size = 520 }) =
                     ? '#d97706'
                     : '#059669'
                 }
-                stroke="#ffffff"
+                stroke={isDark ? '#0f172a' : '#ffffff'}
                 strokeWidth="2"
                 className="transition-transform duration-200 drop-shadow"
                 onMouseEnter={() => setHoveredIndex(idx)}
                 onMouseLeave={() => setHoveredIndex(null)}
               />
 
-              {/* Schema Code Label */}
               <text
                 x={lx}
                 y={ly}
@@ -174,10 +169,10 @@ export const RadarChart: React.FC<RadarChartProps> = ({ schemas, size = 520 }) =
                 dominantBaseline="central"
                 className={`text-[11px] font-bold transition-all duration-150 ${
                   isHovered
-                    ? 'fill-indigo-600 font-extrabold text-[13px]'
+                    ? 'fill-indigo-600 dark:fill-indigo-400 font-extrabold text-[13px]'
                     : isActive
-                    ? 'fill-rose-700 font-bold'
-                    : 'fill-slate-600 font-medium'
+                    ? 'fill-rose-700 dark:fill-rose-400 font-bold'
+                    : 'fill-slate-600 dark:fill-slate-300 font-medium'
                 }`}
                 onMouseEnter={() => setHoveredIndex(idx)}
                 onMouseLeave={() => setHoveredIndex(null)}
@@ -189,8 +184,7 @@ export const RadarChart: React.FC<RadarChartProps> = ({ schemas, size = 520 }) =
         })}
       </svg>
 
-      {/* Threshold indicator legend */}
-      <div className="flex flex-wrap items-center justify-center gap-4 mt-2 text-xs text-slate-500">
+      <div className="flex flex-wrap items-center justify-center gap-4 mt-2 text-xs text-slate-500 dark:text-slate-400">
         <div className="flex items-center gap-1.5">
           <span className="w-3 h-3 rounded-full bg-rose-500 inline-block"></span>
           <span>Ativado (Média &ge; 4.0)</span>
@@ -209,9 +203,8 @@ export const RadarChart: React.FC<RadarChartProps> = ({ schemas, size = 520 }) =
         </div>
       </div>
 
-      {/* Tooltip detail when hovered */}
       {hoveredIndex !== null && (
-        <div className="mt-3 p-2.5 bg-slate-900 text-white rounded-lg shadow-xl text-center max-w-sm border border-slate-700 animate-fadeIn">
+        <div className="mt-3 p-2.5 bg-slate-900 dark:bg-slate-800 text-white rounded-lg shadow-xl text-center max-w-sm border border-slate-700">
           <p className="font-bold text-sm text-indigo-300">
             [{schemas[hoveredIndex].schema.code}] {schemas[hoveredIndex].schema.name}
           </p>

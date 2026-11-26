@@ -1,16 +1,29 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { AuthUser, CompletedTestRecord } from '../../types/auth';
 import { saveCompletedTest } from '../auth/authStore';
-import { LocaleProvider } from './context/LocaleContext';
+import { LocaleProvider, useLocale } from './context/LocaleContext';
 import UnifiedQuizRunner, { SeiBlockTimings } from './components/UnifiedQuizRunner';
 import ComparisonView from './components/ComparisonView';
 import VarkResultView from './components/VarkResultView';
 import KolbResultView from './components/KolbResultView';
 import GardnerResultView from './components/GardnerResultView';
 import { getSavedResults } from './lib/storage';
-import { VarkScores, KolbScores, GardnerScores } from './lib/scoring';
-import { ModelType } from './data/quizData';
-import { ArrowLeft, RotateCcw } from 'lucide-react';
+import {
+  VarkScores,
+  KolbScores,
+  GardnerScores,
+  getVarkResultProfile,
+  getKolbResultProfile,
+  getGardnerResultProfile,
+  localize,
+} from './lib/scoring';
+import { GardnerIntelligence, ModelType } from './data/quizData';
+import { Compass, Eye, Layers, Sparkles } from 'lucide-react';
+import {
+  StandardReportShell,
+  StandardReportSection,
+  StandardReportExecutiveHero,
+} from '../../components/report-standard';
 
 export interface SEIModuleProps {
   currentUser: AuthUser;
@@ -27,6 +40,7 @@ const SEIModuleContent: React.FC<SEIModuleProps> = ({
   initialViewMode = 'quiz',
   initialResult,
 }) => {
+  const { locale } = useLocale();
   const [viewMode, setViewMode] = useState<'quiz' | 'result'>(initialViewMode);
   const [activeModel, setActiveModel] = useState<ModelType | 'comparison'>('comparison');
   const [activeSeiResult, setActiveSeiResult] = useState<any>(initialResult);
@@ -35,14 +49,14 @@ const SEIModuleContent: React.FC<SEIModuleProps> = ({
   );
 
   const handleQuizComplete = (timings?: SeiBlockTimings) => {
-    // Collect saved results
     const saved = getSavedResults();
     const savedVark = saved.find((r) => r.model === 'vark');
     const savedKolb = saved.find((r) => r.model === 'kolb');
     const savedGardner = saved.find((r) => r.model === 'gardner');
 
-    const resolvedTimings: SeiBlockTimings | undefined = timings || (
-      savedVark?.durationSeconds !== undefined ||
+    const resolvedTimings: SeiBlockTimings | undefined =
+      timings ||
+      (savedVark?.durationSeconds !== undefined ||
       savedKolb?.durationSeconds !== undefined ||
       savedGardner?.durationSeconds !== undefined
         ? {
@@ -54,8 +68,7 @@ const SEIModuleContent: React.FC<SEIModuleProps> = ({
               (savedKolb?.durationSeconds || 0) +
               (savedGardner?.durationSeconds || 0),
           }
-        : undefined
-    );
+        : undefined);
     setSessionTimings(resolvedTimings);
 
     const record: CompletedTestRecord = {
@@ -82,7 +95,15 @@ const SEIModuleContent: React.FC<SEIModuleProps> = ({
         kolbKey: savedKolb?.resultKey || 'DIVERGER',
         kolbScores: (savedKolb?.scores as KolbScores) || { CE: 5, RO: 5, AC: 5, AE: 5 },
         gardnerKeys: savedGardner?.resultKey ? savedGardner.resultKey.split(',') : ['LOG', 'SPA'],
-        gardnerScores: (savedGardner?.scores as GardnerScores) || { LOG: 4, LIN: 3, SPA: 4, MUS: 3, KIN: 3, INTER: 4, INTRA: 4 },
+        gardnerScores: (savedGardner?.scores as GardnerScores) || {
+          LOG: 4,
+          LIN: 3,
+          SPA: 4,
+          MUS: 3,
+          KIN: 3,
+          INTER: 4,
+          INTRA: 4,
+        },
         ...(resolvedTimings ? { timings: resolvedTimings } : {}),
       },
     };
@@ -104,27 +125,121 @@ const SEIModuleContent: React.FC<SEIModuleProps> = ({
 
   const varkScores: VarkScores =
     (activeSeiResult?.varkScores as VarkScores) ||
-    (savedVark?.scores as VarkScores) ||
-    { V: 7, A: 3, R: 4, K: 6 };
+    (savedVark?.scores as VarkScores) || { V: 7, A: 3, R: 4, K: 6 };
   const varkKey = activeSeiResult?.varkKey || savedVark?.resultKey || 'BALANCED';
 
   const kolbScores: KolbScores =
     (activeSeiResult?.kolbScores as KolbScores) ||
-    (savedKolb?.scores as KolbScores) ||
-    { CE: 5, RO: 5, AC: 5, AE: 5 };
+    (savedKolb?.scores as KolbScores) || { CE: 5, RO: 5, AC: 5, AE: 5 };
   const kolbKey = activeSeiResult?.kolbKey || savedKolb?.resultKey || 'DIVERGER';
 
   const gardnerScores: GardnerScores =
     (activeSeiResult?.gardnerScores as GardnerScores) ||
     (savedGardner?.scores as GardnerScores) || {
-      LOG: 4.5, LIN: 3.5, SPA: 4.0, MUS: 3.0, KIN: 3.5, INTER: 4.0, INTRA: 4.2
+      LOG: 4.5,
+      LIN: 3.5,
+      SPA: 4.0,
+      MUS: 3.0,
+      KIN: 3.5,
+      INTER: 4.0,
+      INTRA: 4.2,
     };
-  const gardnerKeys: string[] =
+  const gardnerKeys: GardnerIntelligence[] =
     Array.isArray(activeSeiResult?.gardnerKeys) && activeSeiResult.gardnerKeys.length > 0
-      ? activeSeiResult.gardnerKeys
+      ? (activeSeiResult.gardnerKeys as GardnerIntelligence[])
       : savedGardner
-      ? savedGardner.resultKey.split(',')
-      : ['LOG', 'SPA'];
+      ? (savedGardner.resultKey.split(',') as GardnerIntelligence[])
+      : (['LOG', 'SPA'] as GardnerIntelligence[]);
+
+  const varkProfile = getVarkResultProfile(varkKey);
+  const kolbProfile = getKolbResultProfile(kolbKey);
+  const gardnerPrimaryProfile = getGardnerResultProfile(gardnerKeys[0] || 'LOG');
+
+  const sections: StandardReportSection[] = useMemo(
+    () => [
+      {
+        id: 'comparison',
+        orderLabel: '01',
+        label: 'Matriz 360°',
+        title: 'Matriz Neuro-Pedagógica SEI 360°',
+        subtitle: 'Confluência dos pilares Sensorial (VARK), Experiencial (Kolb) e Inteligências Múltiplas (Gardner).',
+        icon: <Layers className="w-4 h-4" />,
+        accentColor: '#EC4899',
+        render: () => (
+          <ComparisonView
+            embeddedStandard
+            timings={sessionTimings}
+            initialResult={activeSeiResult}
+            onSelectModel={(model) => {
+              if (model === 'unified') {
+                setViewMode('quiz');
+              } else {
+                setActiveModel(model);
+              }
+            }}
+          />
+        ),
+      },
+      {
+        id: 'vark',
+        orderLabel: '02',
+        label: 'Pilar S · VARK',
+        title: 'Pilar Sensorial — Modelo VARK',
+        subtitle: 'Mapeamento dos 4 canais sensoriais (Visual, Auditivo, Leitura/Escrita e Cinestésico).',
+        icon: <Eye className="w-4 h-4" />,
+        accentColor: '#3B82F6',
+        render: () => (
+          <VarkResultView
+            embeddedStandard
+            resultKey={varkKey}
+            scores={varkScores}
+            onRetake={() => setViewMode('quiz')}
+            onSelectOtherModel={(m) => setActiveModel(m)}
+            onCompare={() => setActiveModel('comparison')}
+          />
+        ),
+      },
+      {
+        id: 'kolb',
+        orderLabel: '03',
+        label: 'Pilar E · Kolb',
+        title: 'Pilar Experiencial — Ciclo de Kolb',
+        subtitle: 'Quadrante dominante de aprendizagem e processamento de experiências.',
+        icon: <Compass className="w-4 h-4" />,
+        accentColor: '#10B981',
+        render: () => (
+          <KolbResultView
+            embeddedStandard
+            resultKey={kolbKey}
+            scores={kolbScores}
+            onRetake={() => setViewMode('quiz')}
+            onSelectOtherModel={(m) => setActiveModel(m)}
+            onCompare={() => setActiveModel('comparison')}
+          />
+        ),
+      },
+      {
+        id: 'gardner',
+        orderLabel: '04',
+        label: 'Pilar I · Gardner',
+        title: 'Pilar das Inteligências Múltiplas',
+        subtitle: 'Mapeamento das 7 inteligências e inter-relações de alta sinergia.',
+        icon: <Sparkles className="w-4 h-4" />,
+        accentColor: '#8B5CF6',
+        render: () => (
+          <GardnerResultView
+            embeddedStandard
+            resultTypes={gardnerKeys}
+            scores={gardnerScores}
+            onRetake={() => setViewMode('quiz')}
+            onSelectOtherModel={(m) => setActiveModel(m)}
+            onCompare={() => setActiveModel('comparison')}
+          />
+        ),
+      },
+    ],
+    [sessionTimings, activeSeiResult, varkKey, varkScores, kolbKey, kolbScores, gardnerKeys, gardnerScores]
+  );
 
   if (viewMode === 'quiz') {
     return (
@@ -140,71 +255,77 @@ const SEIModuleContent: React.FC<SEIModuleProps> = ({
   }
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors p-4 sm:p-6">
-      <div className="max-w-6xl mx-auto space-y-4">
-        {/* Top Header */}
-        <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
-          <button
-            onClick={onClose}
-            className="text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 flex items-center gap-1.5 transition-colors cursor-pointer"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            <span>Voltar ao Painel COMET</span>
-          </button>
-          <button
-            onClick={() => setViewMode('quiz')}
-            className="text-xs font-bold text-slate-600 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 flex items-center gap-1 transition-colors cursor-pointer"
-          >
-            <RotateCcw className="w-3.5 h-3.5" />
-            <span>Refazer Diagnóstico SEI</span>
-          </button>
-        </div>
-
-        {/* Model Result View Switcher */}
-        {activeModel === 'comparison' && (
-          <ComparisonView
-            timings={sessionTimings}
-            initialResult={activeSeiResult}
-            onSelectModel={(model) => {
-              if (model === 'unified') {
-                setViewMode('quiz');
-              } else {
-                setActiveModel(model);
-              }
-            }}
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors">
+      <StandardReportShell
+        testId="sei"
+        testName="SEI 360° — Sensorial, Experiencial e Inteligências"
+        instrumentLabel="SEI 360°"
+        reportSubtitle="Diagnóstico Neuro-Pedagógico Integrado (VARK · Kolb · Gardner)"
+        participantName={currentUser.name || 'Participante'}
+        accentHex="#EC4899"
+        completeSubtitle="Matriz Integrada SEI 360° · Sensorial, Experiencial e Inteligências Múltiplas"
+        pdfFileNamePrefix="Relatorio_Completo_SEI"
+        footerLabel="Relatório Completo SEI 360° · Assessment COMET"
+        activeTabId={activeModel}
+        onTabChange={(tabId) => setActiveModel(tabId as ModelType | 'comparison')}
+        onRetake={() => setViewMode('quiz')}
+        onClose={onClose}
+        sections={sections}
+        renderExecutiveSummary={({ isCompleteMode }) => (
+          <StandardReportExecutiveHero
+            accentHex="#EC4899"
+            participantName={currentUser.name || 'Participante'}
+            badgeText="Relatório Executivo Multidimensional · SEI 360°"
+            profileCode={`S: ${varkKey} · E: ${kolbKey}`}
+            profileTitle={`${localize(varkProfile.title, locale)} | ${localize(kolbProfile.title, locale)}`}
+            profileLetters={[
+              { letter: 'S', colorHex: '#3B82F6' },
+              { letter: 'E', colorHex: '#10B981' },
+              { letter: 'I', colorHex: '#8B5CF6' },
+            ]}
+            scoreBadges={[
+              { label: 'Pilar S (VARK)', value: varkKey, colorHex: '#3B82F6' },
+              { label: 'Pilar E (Kolb)', value: kolbKey, colorHex: '#10B981' },
+              {
+                label: 'Pilar I (Top 1)',
+                value: `${gardnerKeys[0] || 'LOG'} (${(gardnerScores[gardnerKeys[0] || 'LOG'] || 0).toFixed(1)})`,
+                colorHex: '#8B5CF6',
+              },
+            ]}
+            rightVisual={
+              <div className="bg-slate-50 dark:bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-slate-200 dark:border-white/15 w-full sm:w-[300px] space-y-2.5 shadow-xs">
+                <div className="text-[11px] font-black uppercase tracking-wider text-slate-600 dark:text-slate-200">
+                  Tríade Cognitiva SEI 360°
+                </div>
+                <div className="space-y-1.5 text-xs">
+                  <div className="flex items-center justify-between p-2 rounded-xl bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-white/10">
+                    <span className="font-bold text-blue-700 dark:text-blue-300">S · Sensorial</span>
+                    <span className="font-extrabold text-slate-900 dark:text-white truncate max-w-[155px]">
+                      {localize(varkProfile.title, locale)}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between p-2 rounded-xl bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-white/10">
+                    <span className="font-bold text-emerald-700 dark:text-emerald-300">E · Experiencial</span>
+                    <span className="font-extrabold text-slate-900 dark:text-white truncate max-w-[155px]">
+                      {localize(kolbProfile.title, locale)}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between p-2 rounded-xl bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-white/10">
+                    <span className="font-bold text-purple-700 dark:text-purple-300">I · Inteligência</span>
+                    <span className="font-extrabold text-slate-900 dark:text-white truncate max-w-[155px]">
+                      {localize(gardnerPrimaryProfile.title, locale)}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            }
+            summarySubtitle="Síntese Neuro-Pedagógica Integrada"
+            summaryQuote={`VARK ${varkKey} · Kolb ${kolbKey} · Gardner ${gardnerKeys.slice(0, 2).join('+')}`}
+            summaryText={`${localize(varkProfile.summary, locale)} ${localize(kolbProfile.summary, locale)}`}
+            isCompleteMode={isCompleteMode}
           />
         )}
-
-        {activeModel === 'vark' && (
-          <VarkResultView
-            resultKey={varkKey}
-            scores={varkScores}
-            onRetake={() => setViewMode('quiz')}
-            onSelectOtherModel={(m) => setActiveModel(m)}
-            onCompare={() => setActiveModel('comparison')}
-          />
-        )}
-
-        {activeModel === 'kolb' && (
-          <KolbResultView
-            resultKey={kolbKey}
-            scores={kolbScores}
-            onRetake={() => setViewMode('quiz')}
-            onSelectOtherModel={(m) => setActiveModel(m)}
-            onCompare={() => setActiveModel('comparison')}
-          />
-        )}
-
-        {activeModel === 'gardner' && (
-          <GardnerResultView
-            resultTypes={gardnerKeys as any}
-            scores={gardnerScores}
-            onRetake={() => setViewMode('quiz')}
-            onSelectOtherModel={(m) => setActiveModel(m)}
-            onCompare={() => setActiveModel('comparison')}
-          />
-        )}
-      </div>
+      />
     </div>
   );
 };

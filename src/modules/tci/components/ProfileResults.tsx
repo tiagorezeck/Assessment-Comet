@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { TciResult } from '../types/tci';
 import { TCI_ARCHETYPES } from '../data/archetypes';
 import { buildTciPsychometricAnalysis, matchClosestArchetype } from '../utils/scoring';
@@ -8,22 +8,38 @@ import { ArchetypeLibrary } from './ArchetypeLibrary';
 import {
   Sparkles,
   Award,
-  RefreshCw,
   CheckCircle,
-  Printer,
   HeartHandshake,
   BookOpen,
   UserCheck,
 } from 'lucide-react';
+import {
+  StandardReportShell,
+  StandardReportExecutiveHero,
+  StandardReportSection,
+} from '../../../components/report-standard';
 
 interface ProfileResultsProps {
   profile: TciResult;
   onRetake: () => void;
+  onClose?: () => void;
 }
 
-export const ProfileResults: React.FC<ProfileResultsProps> = ({ profile, onRetake }) => {
-  const [subTab, setSubTab] = useState<'profile' | 'match' | 'library'>('profile');
+const TCI_DIMENSION_META = [
+  { key: 'NS' as const, label: 'Busca de Novidade', color: '#10B981' },
+  { key: 'HA' as const, label: 'Evitação de Danos', color: '#F59E0B' },
+  { key: 'RD' as const, label: 'Dep. de Recompensa', color: '#EC4899' },
+  { key: 'P' as const, label: 'Persistência', color: '#8B5CF6' },
+  { key: 'SD' as const, label: 'Autodireção', color: '#059669' },
+  { key: 'C' as const, label: 'Cooperatividade', color: '#0EA5E9' },
+  { key: 'ST' as const, label: 'Autotranscendência', color: '#6366F1' },
+];
 
+export const ProfileResults: React.FC<ProfileResultsProps> = ({
+  profile,
+  onRetake,
+  onClose,
+}) => {
   const matchedArchetype =
     TCI_ARCHETYPES.find((a) => a.name === profile.archetype) ||
     matchClosestArchetype(profile.scores);
@@ -31,100 +47,18 @@ export const ProfileResults: React.FC<ProfileResultsProps> = ({ profile, onRetak
   const analysis =
     profile.analysis || buildTciPsychometricAnalysis(profile.scores, matchedArchetype);
 
-  const handlePrint = () => {
-    window.print();
-  };
-
-  return (
-    <div className="w-full max-w-[210mm] mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6 pb-12 print:px-0 print:py-0 print:pb-0">
-      {/* Top Banner */}
-      <div className="bg-white dark:bg-slate-900 p-6 sm:p-8 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-        <div>
-          <div className="flex items-center gap-2 text-xs font-semibold text-emerald-700 dark:text-emerald-400 mb-1">
-            <span>Avaliação TCI Concluída</span>
-            <span aria-hidden="true">·</span>
-            <span>{profile.date}</span>
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white tracking-tight">
-            Olá, {profile.name}
-          </h1>
-          <p className="text-sm text-slate-600 dark:text-slate-300 mt-1">
-            Arquétipo predominante segundo o Modelo Psicobiológico de Cloninger:{' '}
-            <strong className="text-emerald-700 dark:text-emerald-400">
-              {matchedArchetype.name}
-            </strong>
-            .
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2.5 flex-wrap print:hidden">
-          <button
-            type="button"
-            onClick={handlePrint}
-            className="flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg transition-colors cursor-pointer"
-          >
-            <Printer className="w-3.5 h-3.5" />
-            <span>Imprimir / PDF</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={onRetake}
-            className="flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg transition-colors shadow-sm cursor-pointer"
-          >
-            <RefreshCw className="w-3.5 h-3.5" />
-            <span>Refazer Teste</span>
-          </button>
-        </div>
-      </div>
-
-      {/* Sub-Tabs Navigation */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-1 print:hidden">
-        <button
-          type="button"
-          onClick={() => setSubTab('profile')}
-          className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
-            subTab === 'profile'
-              ? 'bg-emerald-600 text-white shadow-sm'
-              : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800'
-          }`}
-        >
-          <UserCheck className="w-4 h-4" />
-          <span>Meu Perfil & Radar TCI</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setSubTab('match')}
-          className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
-            subTab === 'match'
-              ? 'bg-emerald-600 text-white shadow-sm'
-              : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800'
-          }`}
-        >
-          <HeartHandshake className="w-4 h-4" />
-          <span>Compatibilidade & Afinidade</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setSubTab('library')}
-          className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
-            subTab === 'library'
-              ? 'bg-emerald-600 text-white shadow-sm'
-              : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800'
-          }`}
-        >
-          <BookOpen className="w-4 h-4" />
-          <span>Biblioteca de Arquétipos</span>
-        </button>
-      </div>
-
-      {/* Tab 1: Meu Perfil & Radar */}
-      {subTab === 'profile' && (
+  const sections: StandardReportSection[] = [
+    {
+      id: 'profile',
+      orderLabel: '01',
+      label: 'Meu Perfil & Radar TCI',
+      title: 'Meu Perfil Psicobiológico & Radar TCI (7 Dimensões)',
+      subtitle: 'Gráfico de 7 fatores, forças do arquétipo e retrato comportamental personalizado',
+      icon: <UserCheck className="w-4 h-4" />,
+      accentColor: '#059669',
+      render: () => (
         <div className="space-y-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-            {/* Radar Chart Column */}
             <div className="lg:col-span-6 flex flex-col">
               <h2 className="text-lg font-bold text-slate-900 dark:text-white mb-4">
                 Gráfico de Radar TCI (7 Dimensões)
@@ -134,7 +68,6 @@ export const ProfileResults: React.FC<ProfileResultsProps> = ({ profile, onRetak
               </div>
             </div>
 
-            {/* Archetype Details Column */}
             <div className="lg:col-span-6 space-y-6">
               <div className="bg-white dark:bg-slate-900 p-6 sm:p-8 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm relative overflow-hidden">
                 <div
@@ -202,12 +135,11 @@ export const ProfileResults: React.FC<ProfileResultsProps> = ({ profile, onRetak
             </div>
           </div>
 
-          {/* Psychometric Synthesis Section */}
           <div className="bg-white dark:bg-slate-900 p-6 sm:p-8 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-6">
             <div className="pb-4 border-b border-slate-100 dark:border-slate-800">
               <div className="flex items-center gap-2 text-emerald-700 dark:text-emerald-400 text-xs font-semibold mb-1">
                 <Sparkles className="w-4 h-4" />
-                <span>Síntese Psicobiológica · Temperamento & Caráter (Cloninger)</span>
+                <span>Síntese Psicobiológica · Temperamento &amp; Caráter (Cloninger)</span>
               </div>
               <h2 className="text-xl font-bold text-slate-900 dark:text-white">
                 Retrato Comportamental Personalizado
@@ -261,7 +193,7 @@ export const ProfileResults: React.FC<ProfileResultsProps> = ({ profile, onRetak
 
             <div>
               <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">
-                Diretrizes para Carreira & Relacionamentos
+                Diretrizes para Carreira &amp; Relacionamentos
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {analysis.dicasCarreiraRelacionamentos.map((dica, i) => (
@@ -276,17 +208,95 @@ export const ProfileResults: React.FC<ProfileResultsProps> = ({ profile, onRetak
             </div>
 
             <div className="p-4 bg-slate-900 dark:bg-slate-800 text-white rounded-xl text-sm italic text-center font-medium">
-              "{analysis.reflexaoInspiradora}"
+              &ldquo;{analysis.reflexaoInspiradora}&rdquo;
             </div>
           </div>
         </div>
+      ),
+    },
+    {
+      id: 'match',
+      orderLabel: '02',
+      label: 'Compatibilidade & Afinidade',
+      title: 'Compatibilidade & Afinidade Interpessoal',
+      subtitle: 'Análise comparativa de temperamento e caráter entre arquétipos',
+      icon: <HeartHandshake className="w-4 h-4" />,
+      accentColor: '#0EA5E9',
+      render: () => <CompatibilityMatch userProfile={profile} />,
+    },
+    {
+      id: 'library',
+      orderLabel: '03',
+      label: 'Biblioteca de Arquétipos',
+      title: 'Biblioteca de Arquétipos TCI',
+      subtitle: 'Referência completa dos arquétipos do Inventário de Temperamento e Caráter',
+      icon: <BookOpen className="w-4 h-4" />,
+      accentColor: '#8B5CF6',
+      render: () => <ArchetypeLibrary />,
+    },
+  ];
+
+  return (
+    <StandardReportShell
+      testId="tci"
+      testName="Inventário TCI de Cloninger"
+      instrumentLabel="TCI · TEMPERAMENTO & CARÁTER (CLONINGER)"
+      reportSubtitle="Relatório Psicométrico Individual · 7 Dimensões Psicobiológicas"
+      participantName={profile.name || 'Participante'}
+      generationDate={profile.date}
+      accentHex="#059669"
+      completeSubtitle="Temperamento & Caráter TCI · 7 Dimensões Psicobiológicas"
+      onRetake={onRetake}
+      onClose={onClose}
+      sections={sections}
+      renderExecutiveSummary={(ctx) => (
+        <StandardReportExecutiveHero
+          accentHex="#059669"
+          participantName={profile.name || 'Participante'}
+          badgeText="Modelo Psicobiológico de Cloninger"
+          profileCode={matchedArchetype.subtitle}
+          profileTitle={matchedArchetype.name}
+          scoreBadges={TCI_DIMENSION_META.slice(0, 4).map((dim) => ({
+            label: dim.key,
+            value: `${profile.scores[dim.key]}%`,
+            colorHex: dim.color,
+          }))}
+          rightVisual={
+            <div className="bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-white/15 rounded-2xl p-4 w-full sm:w-72 space-y-2">
+              <div className="text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-300">
+                7 Dimensões Psicobiológicas
+              </div>
+              <div className="space-y-1.5">
+                {TCI_DIMENSION_META.map((dim) => {
+                  const val = Math.max(0, Math.min(100, profile.scores[dim.key]));
+                  return (
+                    <div key={dim.key} className="space-y-0.5">
+                      <div className="flex items-center justify-between text-[11px]">
+                        <span className="font-semibold text-slate-700 dark:text-slate-200 truncate pr-2">
+                          {dim.label} ({dim.key})
+                        </span>
+                        <span className="font-mono font-bold text-emerald-700 dark:text-emerald-300 shrink-0">
+                          {val}%
+                        </span>
+                      </div>
+                      <div className="h-1.5 w-full bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+                        <div
+                          className="h-full rounded-full"
+                          style={{ width: `${Math.max(4, val)}%`, backgroundColor: dim.color }}
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          }
+          summarySubtitle="SÍNTESE EXECUTIVA · ARQUÉTIPO PREDOMINANTE"
+          summaryQuote={`"${analysis.reflexaoInspiradora}"`}
+          summaryText={matchedArchetype.description}
+          isCompleteMode={ctx.isCompleteMode}
+        />
       )}
-
-      {/* Tab 2: Compatibilidade & Afinidade */}
-      {subTab === 'match' && <CompatibilityMatch userProfile={profile} />}
-
-      {/* Tab 3: Biblioteca de Arquétipos */}
-      {subTab === 'library' && <ArchetypeLibrary />}
-    </div>
+    />
   );
 };

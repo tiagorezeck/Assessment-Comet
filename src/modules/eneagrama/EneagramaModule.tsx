@@ -137,18 +137,20 @@ export const EneagramaModule: React.FC<EneagramaModuleProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col transition-colors">
-      <AssessmentHeader
-        testTitle={config.title}
-        subtitle={config.subtitle}
-        currentStep={answeredCount}
-        totalSteps={config.totalQuestions}
-        maxSeconds={config.maxSeconds}
-        secondsLeft={secondsLeft}
-        timerActive={isTimerActive}
-        onExit={handleExitRequested}
-        isReportMode={step === 'result'}
-        accentColor={config.accentColor}
-      />
+      {step !== 'result' && (
+        <AssessmentHeader
+          testTitle={config.title}
+          subtitle={config.subtitle}
+          currentStep={answeredCount}
+          totalSteps={config.totalQuestions}
+          maxSeconds={config.maxSeconds}
+          secondsLeft={secondsLeft}
+          timerActive={isTimerActive}
+          onExit={handleExitRequested}
+          isReportMode={false}
+          accentColor={config.accentColor}
+        />
+      )}
 
       <main className={step === 'quiz' ? 'flex-1 min-h-0 flex flex-col' : 'flex-1'}>
         {step === 'quiz' && !introAccepted && (

@@ -143,10 +143,17 @@ export const PEAPModule: React.FC<PEAPModuleProps> = ({
 
   return (
     <div className="min-h-dvh bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col font-sans transition-colors">
-      {/* Clean Header only outside active testing; UnifiedPresentationView renders unified AssessmentHeader */}
-      {viewMode !== 'testing' && <PEAPHeader onBackToComet={onClose} />}
+      {viewMode === 'processing' && <PEAPHeader onBackToComet={onClose} />}
 
-      <main className={viewMode === 'testing' ? 'flex-1 min-h-0 flex flex-col print:pb-0' : 'flex-1 pb-16 print:pb-0'}>
+      <main
+        className={
+          viewMode === 'testing'
+            ? 'flex-1 min-h-0 flex flex-col print:pb-0'
+            : viewMode === 'report'
+            ? 'flex-1 print:pb-0'
+            : 'flex-1 pb-16 print:pb-0'
+        }
+      >
         {viewMode === 'testing' && (
           <UnifiedPresentationView
             participant={participant}
@@ -164,6 +171,7 @@ export const PEAPModule: React.FC<PEAPModuleProps> = ({
             report={currentReport}
             onNewAssessment={() => setShowResetConfirm(true)}
             onOpenAudit={() => setShowAuditModal(true)}
+            onClose={onClose}
           />
         )}
 

@@ -12,6 +12,7 @@ interface ReportViewProps {
   onNewAssessment: () => void;
   onOpenAudit?: () => void;
   embedded?: boolean;
+  forceComplete?: boolean;
 }
 
 export const ReportView: React.FC<ReportViewProps> = ({
@@ -19,6 +20,7 @@ export const ReportView: React.FC<ReportViewProps> = ({
   onNewAssessment,
   onOpenAudit,
   embedded = false,
+  forceComplete = false,
 }) => {
   const [activeTab, setActiveTab] = useState<
     'all' | 'overview' | 'positivity' | 'optimism' | 'pessimism' | 'comet' | 'action_plan'
@@ -138,33 +140,35 @@ export const ReportView: React.FC<ReportViewProps> = ({
       </div>
 
       {/* Navegação Rápida entre Seções */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-2 print:hidden border-b border-slate-200 dark:border-slate-800">
-        {[
-          { id: 'all', label: 'Relatório Completo (6 Seções)' },
-          { id: 'overview', label: '1. Visão Geral' },
-          { id: 'positivity', label: '2. Positividade Geral' },
-          { id: 'optimism', label: '3. Otimismo' },
-          { id: 'pessimism', label: '4. Pessimismo' },
-          { id: 'comet', label: '5. Análise Integrada COMET' },
-          { id: 'action_plan', label: '6. Plano de Desenvolvimento' },
-        ].map((tab) => (
-          <button
-            key={tab.id}
-            type="button"
-            onClick={() => setActiveTab(tab.id as typeof activeTab)}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
-              activeTab === tab.id
-                ? 'bg-indigo-600 text-white shadow-xs'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
-            }`}
-          >
-            {tab.label}
-          </button>
-        ))}
-      </div>
+      {!forceComplete && (
+        <div className="flex items-center gap-2 overflow-x-auto pb-2 print:hidden border-b border-slate-200 dark:border-slate-800">
+          {[
+            { id: 'all', label: 'Relatório Completo (6 Seções)' },
+            { id: 'overview', label: '1. Visão Geral' },
+            { id: 'positivity', label: '2. Positividade Geral' },
+            { id: 'optimism', label: '3. Otimismo' },
+            { id: 'pessimism', label: '4. Pessimismo' },
+            { id: 'comet', label: '5. Análise Integrada COMET' },
+            { id: 'action_plan', label: '6. Plano de Desenvolvimento' },
+          ].map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setActiveTab(tab.id as typeof activeTab)}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                activeTab === tab.id
+                  ? 'bg-indigo-600 text-white shadow-xs'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+      )}
 
       {/* SEÇÃO 1 — VISÃO GERAL */}
-      {(activeTab === 'all' || activeTab === 'overview') && (
+      {(forceComplete || activeTab === 'all' || activeTab === 'overview') && (
         <section className="space-y-6">
           <div className="flex items-center gap-3 border-b border-slate-200 dark:border-slate-800 pb-3">
             <span className="text-xs font-bold font-mono text-indigo-600 dark:text-indigo-400 uppercase">
@@ -279,7 +283,7 @@ export const ReportView: React.FC<ReportViewProps> = ({
       )}
 
       {/* SEÇÃO 2 — POSITIVIDADE GERAL */}
-      {(activeTab === 'all' || activeTab === 'positivity') && (
+      {(forceComplete || activeTab === 'all' || activeTab === 'positivity') && (
         <section className="space-y-6">
           <div className="flex items-center gap-3 border-b border-slate-200 dark:border-slate-800 pb-3">
             <span className="text-xs font-bold font-mono text-indigo-600 dark:text-indigo-400 uppercase">
@@ -335,7 +339,7 @@ export const ReportView: React.FC<ReportViewProps> = ({
       )}
 
       {/* SEÇÃO 3 & 4 — OTIMISMO E PESSIMISMO */}
-      {(activeTab === 'all' || activeTab === 'optimism' || activeTab === 'pessimism') && (
+      {(forceComplete || activeTab === 'all' || activeTab === 'optimism' || activeTab === 'pessimism') && (
         <section className="space-y-6">
           <div className="flex items-center gap-3 border-b border-slate-200 dark:border-slate-800 pb-3">
             <span className="text-xs font-bold font-mono text-indigo-600 dark:text-indigo-400 uppercase">
@@ -385,7 +389,7 @@ export const ReportView: React.FC<ReportViewProps> = ({
       )}
 
       {/* SEÇÃO 5 — ANÁLISE INTEGRADA COMET */}
-      {(activeTab === 'all' || activeTab === 'comet') && (
+      {(forceComplete || activeTab === 'all' || activeTab === 'comet') && (
         <section className="space-y-6">
           <div className="flex items-center gap-3 border-b border-slate-200 dark:border-slate-800 pb-3">
             <span className="text-xs font-bold font-mono text-indigo-600 dark:text-indigo-400 uppercase">
@@ -426,7 +430,7 @@ export const ReportView: React.FC<ReportViewProps> = ({
       )}
 
       {/* SEÇÃO 6 — PLANO DE DESENVOLVIMENTO INDIVIDUAL */}
-      {(activeTab === 'all' || activeTab === 'action_plan') && (
+      {(forceComplete || activeTab === 'all' || activeTab === 'action_plan') && (
         <section className="space-y-6">
           <div className="flex items-center gap-3 border-b border-slate-200 dark:border-slate-800 pb-3">
             <span className="text-xs font-bold font-mono text-indigo-600 dark:text-indigo-400 uppercase">

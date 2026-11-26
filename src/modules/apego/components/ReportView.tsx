@@ -10,368 +10,259 @@ import { RadarChart } from './RadarChart';
 import { CartesianMatrix } from './CartesianMatrix';
 import { DimensionBars } from './DimensionBars';
 import {
-  Printer,
-  Copy,
-  Check,
-  RotateCcw,
-  ShieldCheck,
   AlertCircle,
-  HelpCircle,
   TrendingUp,
   HeartHandshake,
   Compass,
   FileText,
-  ChevronDown,
-  ChevronUp,
+  BarChart3,
 } from 'lucide-react';
+import {
+  StandardReportShell,
+  StandardReportSection,
+  StandardReportExecutiveHero,
+} from '../../../components/report-standard';
 
 interface ReportViewProps {
   diagnostic: DiagnosticResult;
   respostas: Record<number, number>;
+  participantName?: string;
   onEditAnswers: () => void;
   onRestartTest: () => void;
+  onClose?: () => void;
 }
 
 export const ReportView: React.FC<ReportViewProps> = ({
   diagnostic,
   respostas,
+  participantName = 'Participante',
   onEditAnswers,
   onRestartTest,
+  onClose,
 }) => {
-  const [copied, setCopied] = useState(false);
   const [filterDim, setFilterDim] = useState<DimensionId | 'ALL'>('ALL');
-  const [showItemDetails, setShowItemDetails] = useState(false);
-
   const { medias, estilo, coordenadas, totalRespondidas, percentualConclusao } = diagnostic;
-
-  const handlePrint = () => {
-    window.print();
-  };
-
-  const handleCopySummary = async () => {
-    const text = `
-INVENTÁRIO ESTENDIDO DE ORIGEM COMPORTAMENTAL E APEGO (36 ITENS)
------------------------------------------------------------------
-DIAGNÓSTICO: ${estilo.nome.toUpperCase()}
-Subtítulo: ${estilo.subtitulo}
-
-MÉTRICAS PSICOMÉTRICAS:
-• Confiança no Suporte: ${medias.DEPEND.toFixed(2)} / 5.00
-• Ansiedade de Abandono: ${medias.ANXIETY.toFixed(2)} / 5.00
-• Conforto com Intimidade: ${medias.CLOSE.toFixed(2)} / 5.00
-• Coordenadas Cartesianas: Evasão=${coordenadas.evasaoX.toFixed(2)} | Ansiedade=${coordenadas.ansiedadeY.toFixed(2)}
-
-RESUMO CLÍNICO:
-${estilo.resumoClinico}
-
-ORIGEM NA INFÂNCIA:
-${estilo.origemInfancia}
-
-DINÂMICA NO ADULTO:
-${estilo.dinamicaAdulto}
-`.trim();
-
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch (e) {
-      console.error(e);
-    }
-  };
 
   const filteredQuestions =
     filterDim === 'ALL'
       ? TESTE_AVANCADO_DATA
       : TESTE_AVANCADO_DATA.filter((q) => q.dimensao === filterDim);
 
-  return (
-    <div className="w-full max-w-[210mm] mx-auto px-4 sm:px-6 py-8 print:py-0 print:px-0">
-      {/* Top Banner / Actions Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 mb-8 border-b border-slate-200 dark:border-slate-800 no-print">
-        <div>
-          <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 mb-1">
-            <span>Avaliação Psicométrica</span>
-            <span>·</span>
-            <span>Inventário de 36 Itens</span>
-            <span>·</span>
-            <span>Emissão: {new Date().toLocaleDateString('pt-BR')}</span>
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-            Relatório de Origem e Estilo de Apego
-          </h1>
-        </div>
-
-        {/* Action Buttons */}
-        <div className="flex items-center gap-2.5 shrink-0">
-          <button
-            onClick={handleCopySummary}
-            className="flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-lg transition-colors shadow-xs cursor-pointer"
-          >
-            {copied ? <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
-            <span>{copied ? 'Copiado!' : 'Copiar Resumo'}</span>
-          </button>
-
-          <button
-            onClick={handlePrint}
-            className="flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-lg transition-colors shadow-xs cursor-pointer"
-          >
-            <Printer className="w-3.5 h-3.5" />
-            <span>Imprimir / PDF</span>
-          </button>
-
-          <button
-            onClick={onEditAnswers}
-            className="flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-800 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 rounded-lg transition-colors cursor-pointer"
-          >
-            <span>Editar Respostas</span>
-          </button>
-        </div>
-      </div>
-
-      {/* Warning if incomplete */}
-      {totalRespondidas < 36 && (
-        <div className="mb-6 p-4 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 rounded-xl flex items-center justify-between gap-3 text-xs text-amber-900 dark:text-amber-200 no-print">
-          <div className="flex items-center gap-2">
-            <AlertCircle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
-            <span>
-              Atenção: Você respondeu {totalRespondidas} de 36 questões ({percentualConclusao}%). Este relatório é uma prévia preliminar.
-            </span>
-          </div>
-          <button
-            onClick={onEditAnswers}
-            className="font-bold underline text-amber-950 dark:text-amber-300 hover:text-amber-800 dark:hover:text-amber-200 shrink-0 cursor-pointer"
-          >
-            Completar teste
-          </button>
-        </div>
-      )}
-
-      {/* Primary Diagnosis Hero Card */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 shadow-xs mb-8">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-6 border-b border-slate-100 dark:border-slate-800">
-          <div className="space-y-2">
-            <div className="flex items-center gap-2 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-              <span>Diagnóstico Clínico Principal</span>
-              <span>·</span>
-              <span className="font-mono">{estilo.cartesianZone}</span>
+  const sections: StandardReportSection[] = [
+    {
+      id: 'graficos',
+      orderLabel: '1',
+      label: 'Radar & Matriz 2D',
+      title: 'Gráfico de Radar e Matriz Cartesiana de Apego Adulto',
+      subtitle: 'Comparativo das 3 subescalas e posicionamento bidimensional (Evasão × Ansiedade)',
+      icon: <Compass className="w-4 h-4" />,
+      accentColor: '#3B82F6',
+      render: () => (
+        <div className="space-y-6">
+          {totalRespondidas < 36 && (
+            <div className="p-4 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 rounded-xl flex items-center justify-between gap-3 text-xs text-amber-900 dark:text-amber-200 no-print">
+              <div className="flex items-center gap-2">
+                <AlertCircle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
+                <span>
+                  Atenção: Você respondeu {totalRespondidas} de 36 questões ({percentualConclusao}%). Este relatório é uma prévia preliminar.
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={onEditAnswers}
+                className="font-bold underline text-amber-950 dark:text-amber-300 hover:text-amber-800 dark:hover:text-amber-200 shrink-0 cursor-pointer"
+              >
+                Completar teste
+              </button>
             </div>
-            <h2 className="text-2xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-              {estilo.nome}
-            </h2>
-            <p className="text-base font-medium text-indigo-700 dark:text-indigo-400">{estilo.subtitulo}</p>
-          </div>
+          )}
 
-          {/* Quick Metrics Strip */}
-          <div className="flex items-center gap-4 bg-slate-50 dark:bg-slate-800/60 p-4 rounded-xl border border-slate-200/70 dark:border-slate-700/60 shrink-0">
-            <div className="text-center px-2">
-              <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 block mb-0.5 uppercase tracking-wide">
-                Confiança
-              </span>
-              <span className="text-xl font-bold font-mono text-slate-900 dark:text-white tabular-nums">
-                {medias.DEPEND.toFixed(2)}
-              </span>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-xs flex flex-col justify-between">
+              <div>
+                <div className="flex items-center justify-between mb-1">
+                  <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                    1. Gráfico de Radar das 3 Subescalas
+                  </h3>
+                  <span className="text-xs text-slate-500 dark:text-slate-400 font-mono">1.0 a 5.0</span>
+                </div>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mb-4">
+                  Comparação da sua pontuação real contra a média segura de referência.
+                </p>
+              </div>
+
+              <div className="py-2 flex items-center justify-center">
+                <RadarChart scores={medias} showBenchmark={true} />
+              </div>
+
+              <div className="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400 flex items-center justify-between">
+                <span>Confiança · Ansiedade · Conforto com Intimidade</span>
+                <span className="font-mono">36 Itens</span>
+              </div>
             </div>
-            <div className="w-px h-8 bg-slate-200 dark:bg-slate-700" />
-            <div className="text-center px-2">
-              <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 block mb-0.5 uppercase tracking-wide">
-                Ansiedade
-              </span>
-              <span className="text-xl font-bold font-mono text-slate-900 dark:text-white tabular-nums">
-                {medias.ANXIETY.toFixed(2)}
-              </span>
-            </div>
-            <div className="w-px h-8 bg-slate-200 dark:bg-slate-700" />
-            <div className="text-center px-2">
-              <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 block mb-0.5 uppercase tracking-wide">
-                Intimidade
-              </span>
-              <span className="text-xl font-bold font-mono text-slate-900 dark:text-white tabular-nums">
-                {medias.CLOSE.toFixed(2)}
-              </span>
+
+            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-xs flex flex-col justify-between">
+              <div>
+                <div className="flex items-center justify-between mb-1">
+                  <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                    2. Matriz Cartesiana de Apego Adulto
+                  </h3>
+                  <span className="text-xs text-slate-500 dark:text-slate-400 font-mono">Bartholomew & Horowitz</span>
+                </div>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mb-4">
+                  Equilíbrio entre Evasão da Intimidade (eixo X) e Ansiedade de Abandono (eixo Y).
+                </p>
+              </div>
+
+              <div className="py-2 flex items-center justify-center">
+                <CartesianMatrix
+                  evasaoX={coordenadas.evasaoX}
+                  ansiedadeY={coordenadas.ansiedadeY}
+                  estiloAtivo={estilo.id}
+                />
+              </div>
+
+              <div className="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400 flex items-center justify-between">
+                <span>Estilo dominante</span>
+                <span className="font-semibold text-blue-600 dark:text-blue-400">{estilo.nome}</span>
+              </div>
             </div>
           </div>
         </div>
-
-        {/* Resumo do Algoritmo */}
-        <div className="mt-6 pt-2">
-          <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
-            Síntese do Algoritmo Psicométrico
-          </h3>
-          <p className="text-base sm:text-lg text-slate-800 dark:text-slate-200 leading-relaxed font-normal">
-            {estilo.resumoClinico}
-          </p>
-        </div>
-      </div>
-
-      {/* Interactive Charts Section (Radar & Cartesian Matrix) */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
-        {/* Chart 1: Multidimensional Radar */}
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-7 shadow-xs flex flex-col justify-between">
-          <div>
-            <div className="flex items-center justify-between mb-1">
-              <h3 className="text-base font-bold text-slate-900 dark:text-white">
-                1. Gráfico de Radar das 3 Subescalas
-              </h3>
-              <span className="text-xs text-slate-500 dark:text-slate-400 font-mono">1.0 a 5.0</span>
+      ),
+    },
+    {
+      id: 'dimensoes',
+      orderLabel: '2',
+      label: 'Dimensões',
+      title: 'Detalhamento das Dimensões Psicométricas',
+      subtitle: 'Médias aritméticas calculadas com correção de itens invertidos (escala de 1.00 a 5.00)',
+      icon: <BarChart3 className="w-4 h-4" />,
+      accentColor: '#3B82F6',
+      render: () => (
+        <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 sm:p-8 shadow-xs">
+          <div className="mb-5">
+            <h3 className="text-lg font-bold text-slate-900 dark:text-white">
+              Detalhamento das Dimensões Psicométricas
+            </h3>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              Médias aritméticas calculadas com correção de itens invertidos (escala de 1.00 a 5.00)
+            </p>
+          </div>
+          <DimensionBars medias={medias} />
+        </section>
+      ),
+    },
+    {
+      id: 'clinica',
+      orderLabel: '3',
+      label: 'Análise Clínica',
+      title: 'Análise Clínica Estrutural: Origem, Dinâmica e Mecanismos',
+      subtitle: 'Raízes relacionais na infância, manifestações adultas, gatilhos e defesas automáticas',
+      icon: <HeartHandshake className="w-4 h-4" />,
+      accentColor: '#3B82F6',
+      render: () => (
+        <div className="space-y-6">
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-7">
+            <div className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white mb-2">
+              <Compass className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+              <span>01. Origem na Primeira Infância & Relação com Cuidadores</span>
             </div>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mb-4">
-              Comparação da sua pontuação real (polígono roxo) contra a média segura de referência (linha pontilhada cinza).
+            <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+              {estilo.origemInfancia}
             </p>
           </div>
 
-          <div className="py-2 flex items-center justify-center">
-            <RadarChart scores={medias} showBenchmark={true} />
-          </div>
-
-          <div className="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400 flex items-center justify-between">
-            <span>Dimensões: Confiança no Suporte · Ansiedade de Abandono · Conforto com Intimidade</span>
-            <span className="font-mono">Total: 36 Itens</span>
-          </div>
-        </div>
-
-        {/* Chart 2: Bartholomew 2D Cartesian Attachment Model */}
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-7 shadow-xs flex flex-col justify-between">
-          <div>
-            <div className="flex items-center justify-between mb-1">
-              <h3 className="text-base font-bold text-slate-900 dark:text-white">
-                2. Matriz Cartesiana de Apego Adulto
-              </h3>
-              <span className="text-xs text-slate-500 dark:text-slate-400 font-mono">Modelo de Bartholomew e Horowitz</span>
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-7">
+            <div className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white mb-2">
+              <HeartHandshake className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+              <span>02. Manifestação nos Relacionamentos Adultos</span>
             </div>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mb-4">
-              Mapeamento do ponto de equilíbrio entre a Evasão da Intimidade (eixo X) e a Ansiedade de Abandono (eixo Y).
+            <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+              {estilo.dinamicaAdulto}
             </p>
           </div>
 
-          <div className="py-2 flex items-center justify-center">
-            <CartesianMatrix
-              evasaoX={coordenadas.evasaoX}
-              ansiedadeY={coordenadas.ansiedadeY}
-              estiloAtivo={estilo.id}
-            />
-          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6">
+              <h4 className="text-sm font-bold text-slate-900 dark:text-white mb-3 flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full bg-amber-500" />
+                <span>Gatilhos Emocionais Típicos</span>
+              </h4>
+              <ul className="space-y-2.5 text-xs text-slate-700 dark:text-slate-300">
+                {estilo.gatilhosEmocionais.map((item, idx) => (
+                  <li key={idx} className="flex items-start gap-2 leading-relaxed">
+                    <span className="text-amber-600 dark:text-amber-400 font-mono shrink-0">·</span>
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
 
-          <div className="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400 flex items-center justify-between">
-            <span>Ponto destacado: Seu estilo comportamental dominante</span>
-            <span className="font-semibold text-indigo-600 dark:text-indigo-400">
-              {estilo.nome}
-            </span>
+            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6">
+              <h4 className="text-sm font-bold text-slate-900 dark:text-white mb-3 flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full bg-slate-500" />
+                <span>Mecanismos de Defesa Automáticos</span>
+              </h4>
+              <ul className="space-y-2.5 text-xs text-slate-700 dark:text-slate-300">
+                {estilo.mecanismosDefesa.map((item, idx) => (
+                  <li key={idx} className="flex items-start gap-2 leading-relaxed">
+                    <span className="text-slate-500 dark:text-slate-400 font-mono shrink-0">·</span>
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
         </div>
-      </div>
-
-      {/* Subscale Progress Bars Grid */}
-      <div className="mb-10">
-        <div className="mb-4">
-          <h3 className="text-lg font-bold text-slate-900 dark:text-white">
-            Detalhamento das Dimensões Psicométricas
-          </h3>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
-            Médias aritméticas calculadas com correção de itens invertidos (escala de 1.00 a 5.00)
+      ),
+    },
+    {
+      id: 'crescimento',
+      orderLabel: '4',
+      label: 'Apego Seguro',
+      title: 'Estratégias Terapêuticas para o Apego Seguro Adquirido',
+      subtitle: 'Plano evolutivo de segurança relacional e regulação dos vínculos',
+      icon: <TrendingUp className="w-4 h-4" />,
+      accentColor: '#3B82F6',
+      render: () => (
+        <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 shadow-xs">
+          <div className="flex items-center gap-2 text-base font-bold text-slate-900 dark:text-white mb-2">
+            <TrendingUp className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
+            <span>Estratégias Terapêuticas para o Apego Seguro Adquirido</span>
+          </div>
+          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mb-5">
+            O estilo de apego é um modelo operacional interno plástico que pode ser reconfigurado com intervenções conscientes e novas experiências de segurança relacional.
           </p>
-        </div>
-
-        <DimensionBars medias={medias} />
-      </div>
-
-      {/* Deep Clinical Interpretation Cards */}
-      <div className="space-y-6 mb-12">
-        <h3 className="text-lg font-bold text-slate-900 dark:text-white">
-          Análise Clínica Estrutural
-        </h3>
-
-        {/* Section 1: Origem na Infância */}
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 sm:p-7">
-          <div className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white mb-2">
-            <Compass className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
-            <span>01. Origem na Primeira Infância & Relação com Cuidadores</span>
-          </div>
-          <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
-            {estilo.origemInfancia}
-          </p>
-        </div>
-
-        {/* Section 2: Dinâmica Adulta */}
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 sm:p-7">
-          <div className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white mb-2">
-            <HeartHandshake className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
-            <span>02. Manifestação nos Relacionamentos Adultos</span>
-          </div>
-          <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
-            {estilo.dinamicaAdulto}
-          </p>
-        </div>
-
-        {/* Section 3: Gatilhos e Mecanismos de Defesa (2 Cols) */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {/* Gatilhos */}
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6">
-            <h4 className="text-sm font-bold text-slate-900 dark:text-white mb-3 flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-amber-500" />
-              <span>Gatilhos Emocionais Típicos</span>
-            </h4>
-            <ul className="space-y-2.5 text-xs text-slate-700 dark:text-slate-300">
-              {estilo.gatilhosEmocionais.map((item, idx) => (
-                <li key={idx} className="flex items-start gap-2 leading-relaxed">
-                  <span className="text-amber-600 dark:text-amber-400 font-mono shrink-0">·</span>
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Mecanismos de Defesa */}
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6">
-            <h4 className="text-sm font-bold text-slate-900 dark:text-white mb-3 flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-slate-500" />
-              <span>Mecanismos de Defesa Automáticos</span>
-            </h4>
-            <ul className="space-y-2.5 text-xs text-slate-700 dark:text-slate-300">
-              {estilo.mecanismosDefesa.map((item, idx) => (
-                <li key={idx} className="flex items-start gap-2 leading-relaxed">
-                  <span className="text-slate-500 dark:text-slate-400 font-mono shrink-0">·</span>
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-
-        {/* Section 4: Caminhos para a Segurança Adquirida */}
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 sm:p-7">
-          <div className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white mb-3">
-            <TrendingUp className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-            <span>04. Estratégias Terapêuticas para o Apego Seguro Adquirido</span>
-          </div>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mb-4">
-            O estilo de apego não é uma sentença biológica imutável; é um modelo operacional interno plástico que pode ser reconfigurado com intervenções conscientes e novas experiências de segurança relacional.
-          </p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             {estilo.caminhosCrescimento.map((rec, i) => (
               <div
                 key={i}
-                className="p-3.5 bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-800 rounded-lg text-xs text-slate-700 dark:text-slate-300 leading-relaxed flex items-start gap-2.5"
+                className="p-4 bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-800 rounded-xl text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed flex items-start gap-3"
               >
-                <span className="w-5 h-5 rounded-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 flex items-center justify-center font-mono font-bold shrink-0 text-[10px]">
+                <span className="w-6 h-6 rounded-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 flex items-center justify-center font-mono font-bold shrink-0 text-xs">
                   {i + 1}
                 </span>
                 <span>{rec}</span>
               </div>
             ))}
           </div>
-        </div>
-      </div>
-
-      {/* Collapsible Item-by-Item Verification Table */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-xs mb-10 no-print">
-        <button
-          onClick={() => setShowItemDetails(!showItemDetails)}
-          className="w-full flex items-center justify-between text-left cursor-pointer"
-        >
-          <div className="flex items-center gap-3">
-            <FileText className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
-            <div>
+        </section>
+      ),
+    },
+    {
+      id: 'auditoria',
+      orderLabel: '5',
+      label: '36 Itens',
+      title: 'Detalhamento dos 36 Itens e Correção Algorítmica',
+      subtitle: 'Auditoria completa das respostas brutas, lógica de inversão e pontuação final',
+      icon: <FileText className="w-4 h-4" />,
+      accentColor: '#3B82F6',
+      render: (ctx) => {
+        const itemsToRender = ctx.isCompleteMode ? TESTE_AVANCADO_DATA : filteredQuestions;
+        return (
+          <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 sm:p-8 shadow-xs">
+            <div className="mb-4">
               <h3 className="text-base font-bold text-slate-900 dark:text-white">
                 Detalhamento dos 36 Itens e Correção Algorítmica
               </h3>
@@ -379,51 +270,45 @@ ${estilo.dinamicaAdulto}
                 Audite cada resposta bruta, a lógica de itens invertidos e a pontuação final de cada pergunta.
               </p>
             </div>
-          </div>
-          <div className="flex items-center gap-2 text-xs font-semibold text-indigo-600 dark:text-indigo-400">
-            <span>{showItemDetails ? 'Ocultar Tabela' : 'Visualizar Tabela'}</span>
-            {showItemDetails ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
-          </div>
-        </button>
 
-        {showItemDetails && (
-          <div className="mt-6 pt-6 border-t border-slate-100 dark:border-slate-800">
-            {/* Filter Tabs */}
-            <div className="flex flex-wrap items-center gap-2 mb-4">
-              <span className="text-xs text-slate-400 dark:text-slate-500 mr-2">Filtrar Dimensão:</span>
-              <button
-                onClick={() => setFilterDim('ALL')}
-                className={`px-3 py-1 text-xs font-medium rounded-lg transition-colors cursor-pointer ${
-                  filterDim === 'ALL'
-                    ? 'bg-indigo-600 text-white'
-                    : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
-                }`}
-              >
-                Todos os Itens (36)
-              </button>
-              {(['DEPEND', 'ANXIETY', 'CLOSE'] as DimensionId[]).map((dim) => {
-                const rotulos: Record<DimensionId, string> = {
-                  DEPEND: 'Confiança',
-                  ANXIETY: 'Ansiedade',
-                  CLOSE: 'Intimidade',
-                };
-                return (
-                  <button
-                    key={dim}
-                    onClick={() => setFilterDim(dim)}
-                    className={`px-3 py-1 text-xs font-medium rounded-lg transition-colors cursor-pointer ${
-                      filterDim === dim
-                        ? 'bg-indigo-600 text-white'
-                        : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
-                    }`}
-                  >
-                    {rotulos[dim]} (12)
-                  </button>
-                );
-              })}
-            </div>
+            {!ctx.isCompleteMode && (
+              <div className="flex flex-wrap items-center gap-2 mb-4 no-print">
+                <span className="text-xs text-slate-400 dark:text-slate-500 mr-2">Filtrar Dimensão:</span>
+                <button
+                  type="button"
+                  onClick={() => setFilterDim('ALL')}
+                  className={`px-3 py-1 text-xs font-medium rounded-lg transition-colors cursor-pointer ${
+                    filterDim === 'ALL'
+                      ? 'bg-blue-600 text-white'
+                      : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+                  }`}
+                >
+                  Todos os Itens (36)
+                </button>
+                {(['DEPEND', 'ANXIETY', 'CLOSE'] as DimensionId[]).map((dim) => {
+                  const rotulos: Record<DimensionId, string> = {
+                    DEPEND: 'Confiança',
+                    ANXIETY: 'Ansiedade',
+                    CLOSE: 'Intimidade',
+                  };
+                  return (
+                    <button
+                      key={dim}
+                      type="button"
+                      onClick={() => setFilterDim(dim)}
+                      className={`px-3 py-1 text-xs font-medium rounded-lg transition-colors cursor-pointer ${
+                        filterDim === dim
+                          ? 'bg-blue-600 text-white'
+                          : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+                      }`}
+                    >
+                      {rotulos[dim]} (12)
+                    </button>
+                  );
+                })}
+              </div>
+            )}
 
-            {/* Table */}
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
@@ -437,7 +322,7 @@ ${estilo.dinamicaAdulto}
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                  {filteredQuestions.map((item) => {
+                  {itemsToRender.map((item) => {
                     const raw = respostas[item.id] ?? 3;
                     const finalScore = item.inverter ? 6 - raw : raw;
 
@@ -446,7 +331,7 @@ ${estilo.dinamicaAdulto}
                         <td className="py-2.5 px-3 font-mono font-bold text-slate-500 dark:text-slate-400">
                           {item.id.toString().padStart(2, '0')}
                         </td>
-                        <td className="py-2.5 px-3 font-medium text-indigo-700 dark:text-indigo-400">
+                        <td className="py-2.5 px-3 font-medium text-blue-700 dark:text-blue-400">
                           {DIMENSOES_META[item.dimensao].title}
                         </td>
                         <td className="py-2.5 px-3 text-slate-800 dark:text-slate-200 max-w-md">
@@ -471,26 +356,51 @@ ${estilo.dinamicaAdulto}
                 </tbody>
               </table>
             </div>
-          </div>
-        )}
-      </div>
+          </section>
+        );
+      },
+    },
+  ];
 
-      {/* Bottom Footer Actions */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-6 border-t border-slate-200 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400 no-print">
-        <p>
-          Inventário de Apego e Origem Comportamental · Escala Psicométrica para fins educativos e reflexivos.
-        </p>
-
-        <div className="flex items-center gap-3">
-          <button
-            onClick={onRestartTest}
-            className="flex items-center gap-1.5 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
-          >
-            <RotateCcw className="w-3.5 h-3.5" />
-            <span>Refazer Teste do Zero</span>
-          </button>
-        </div>
-      </div>
-    </div>
+  return (
+    <StandardReportShell
+      testId="apego"
+      testName="Estilo de Apego Adulto"
+      instrumentLabel="Inventário Estendido de Origem Comportamental e Apego (36 Itens)"
+      reportSubtitle="Relatório Psicométrico Individual"
+      participantName={participantName}
+      accentHex="#3B82F6"
+      completeSubtitle="Relatório Completo · Estilo de Apego Adulto"
+      onRetake={onRestartTest}
+      onClose={onClose}
+      sections={sections}
+      renderExecutiveSummary={(ctx) => (
+        <StandardReportExecutiveHero
+          accentHex="#3B82F6"
+          participantName={participantName}
+          badgeText="Diagnóstico Clínico de Apego"
+          profileCode={estilo.cartesianZone}
+          profileTitle={estilo.nome}
+          scoreBadges={[
+            { label: 'Confiança', value: medias.DEPEND.toFixed(2), colorHex: '#2563EB' },
+            { label: 'Ansiedade', value: medias.ANXIETY.toFixed(2), colorHex: '#D97706' },
+            { label: 'Intimidade', value: medias.CLOSE.toFixed(2), colorHex: '#059669' },
+          ]}
+          summarySubtitle={estilo.subtitulo}
+          summaryQuote={`${totalRespondidas}/36 itens · Evasão ${coordenadas.evasaoX.toFixed(2)} | Ansiedade ${coordenadas.ansiedadeY.toFixed(2)}`}
+          summaryText={estilo.resumoClinico}
+          isCompleteMode={ctx.isCompleteMode}
+          rightVisual={
+            <div className="bg-slate-50/90 dark:bg-slate-950/70 rounded-2xl p-3 border border-slate-200 dark:border-white/15">
+              <CartesianMatrix
+                evasaoX={coordenadas.evasaoX}
+                ansiedadeY={coordenadas.ansiedadeY}
+                estiloAtivo={estilo.id}
+              />
+            </div>
+          }
+        />
+      )}
+    />
   );
 };

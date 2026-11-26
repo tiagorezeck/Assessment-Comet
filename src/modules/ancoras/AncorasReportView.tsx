@@ -1,50 +1,71 @@
 /**
  * @license
  * Âncoras de Carreira (Edgar Schein) - Relatório Individual
- * Assessment COMET
+ * Padronização Visual COMET (Modelo Oficial DISC)
  */
 
 import React, { useState } from 'react';
 import {
   AnchorLetter,
+  ANCHOR_TUTORIAL_DATA,
   CAREER_ANCHORS,
   QUESTIONS,
-  SCALE_DESCRIPTIONS,
   getSynergyAnalysis,
 } from './data';
 import {
-  Award,
+  AlertTriangle,
   BarChart3,
-  Layers,
-  Sparkles,
-  ListChecks,
-  Share2,
-  Copy,
-  Printer,
-  Check,
-  Cpu,
-  Briefcase,
-  Compass,
-  ShieldCheck,
-  Rocket,
-  HeartHandshake,
-  Target,
-  SunMedium,
-  RotateCcw,
-  Star,
   BookOpen,
+  Briefcase,
+  Check,
+  CheckCircle2,
+  ChevronDown,
+  ChevronRight,
+  Compass,
+  Cpu,
+  HeartHandshake,
+  Layers,
+  Lightbulb,
+  ListChecks,
+  Rocket,
+  RotateCcw,
+  ShieldCheck,
+  Sparkles,
+  SunMedium,
+  Target,
 } from 'lucide-react';
+import {
+  StandardReportShell,
+  StandardReportSection,
+  StandardReportExecutiveHero,
+} from '../../components/report-standard';
 
-interface AncorasReportViewProps {
+export interface AncorasReportViewProps {
   ratings: Record<number, number>;
   bonus: number[];
   theme?: 'light' | 'dark';
+  participantName?: string;
+  generationDate?: string;
   onStartNew?: () => void;
+  onClose?: () => void;
   onGoToIntegrated?: () => void;
+  heroExtra?: React.ReactNode;
+  summaryBanner?: React.ReactNode;
 }
 
 const ANCHOR_ORDER: AnchorLetter[] = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
 const BONUS_POINTS = 4;
+
+const ANCHOR_COLOR_MAP: Record<AnchorLetter, string> = {
+  A: '#6366F1',
+  B: '#8B5CF6',
+  C: '#06B6D4',
+  D: '#10B981',
+  E: '#F59E0B',
+  F: '#EC4899',
+  G: '#EF4444',
+  H: '#14B8A6',
+};
 
 function computeAverages(
   ratings: Record<number, number>,
@@ -97,13 +118,16 @@ function AnchorIcon({
 export const AncorasReportView: React.FC<AncorasReportViewProps> = ({
   ratings,
   bonus,
-  theme = 'dark',
+  participantName = 'Participante COMET',
+  generationDate,
   onStartNew,
+  onClose,
   onGoToIntegrated,
+  heroExtra,
+  summaryBanner,
 }) => {
-  type ResultTab = 'overview' | 'anchors' | 'synergy' | 'audit';
-  const [resultTab, setResultTab] = useState<ResultTab>('overview');
-  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [tutorialFilter, setTutorialFilter] = useState<'all' | 'top' | AnchorLetter>('all');
+  const [expandedTutorialLetters, setExpandedTutorialLetters] = useState<Record<string, boolean>>({});
 
   const averages = computeAverages(ratings, bonus);
   const sortedLetters = sortAnchorsByScore(averages);
@@ -112,241 +136,441 @@ export const AncorasReportView: React.FC<AncorasReportViewProps> = ({
   const hasSecondary = secondary && averages[secondary] !== averages[dominant];
   const synergy = getSynergyAnalysis(dominant, secondary);
 
-  const showToast = (msg: string) => {
-    setToastMessage(msg);
-    setTimeout(() => setToastMessage(null), 3000);
+  const toggleTutorialCard = (letter: AnchorLetter) => {
+    setExpandedTutorialLetters((prev) => ({
+      ...prev,
+      [letter]: !(prev[letter] ?? true),
+    }));
   };
 
-  const handleCopyFullReport = () => {
-    const text = `=== RELATÓRIO ÂNCORAS DE CARREIRA (EDGAR SCHEIN) ===\n\n` +
-      `Âncora Dominante: ${CAREER_ANCHORS[dominant].name} (${dominant}) - Média: ${averages[dominant].toFixed(1)}/10\n` +
-      (hasSecondary ? `Âncora Secundária: ${CAREER_ANCHORS[secondary].name} (${secondary}) - Média: ${averages[secondary].toFixed(1)}/10\n\n` : '\n') +
-      `RANKING GERAL:\n` +
-      sortedLetters.map((l, i) => `${i + 1}º [${l}] ${CAREER_ANCHORS[l].name}: ${averages[l].toFixed(1)} / 10`).join('\n');
-    navigator.clipboard.writeText(text);
-    showToast('Relatório copiado para a área de transferência!');
+  const toggleAllTutorialCards = (expand: boolean) => {
+    const next: Record<string, boolean> = {};
+    ANCHOR_ORDER.forEach((l) => {
+      next[l] = expand;
+    });
+    setExpandedTutorialLetters(next);
   };
 
-  const handleShare = () => {
-    const text = `Meu resultado no Teste Âncoras de Carreira COMET: ${CAREER_ANCHORS[dominant].name} (${dominant}) com média ${averages[dominant].toFixed(1)}/10!`;
-    if (navigator.share) {
-      navigator.share({ title: 'Resultado Âncoras de Carreira', text }).catch(() => {});
-    } else {
-      navigator.clipboard.writeText(text);
-      showToast('Resumo copiado para compartilhamento!');
-    }
-  };
+  const profileLetters = [
+    { letter: dominant, colorHex: ANCHOR_COLOR_MAP[dominant] },
+    ...(hasSecondary ? [{ letter: secondary, colorHex: ANCHOR_COLOR_MAP[secondary] }] : []),
+  ];
 
-  return (
-    <div className="w-full max-w-[210mm] mx-auto space-y-6 animate-in fade-in duration-200">
-      {/* Toast */}
-      {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-2 px-5 py-3 rounded-xl bg-slate-900/95 text-white shadow-2xl border border-slate-700 backdrop-blur-md text-sm font-medium animate-in fade-in">
-          <Check className="w-4 h-4 text-emerald-400" />
-          <span>{toastMessage}</span>
-        </div>
-      )}
+  const scoreBadges = sortedLetters.slice(0, 4).map((l) => ({
+    label: `${l} · ${CAREER_ANCHORS[l].name.split(' ')[0]}`,
+    value: `${averages[l].toFixed(1)}/10`,
+    colorHex: ANCHOR_COLOR_MAP[l],
+  }));
 
-      {/* HEADER CARD */}
-      <div className="rounded-3xl p-6 sm:p-8 border bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 shadow-sm relative overflow-hidden">
-        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 relative z-10">
-          <div className="space-y-3">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200 dark:border-indigo-800/40">
-              <Award className="w-3.5 h-3.5" />
-              <span>Assessment COMET • Instrumento Individual</span>
-            </div>
-
-            <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-              Relatório de Âncoras de Carreira
-            </h1>
-
-            <div className="flex flex-wrap items-center gap-3 pt-1">
-              <div className="flex items-center gap-2.5 px-4 py-2 rounded-2xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800/50">
-                <AnchorIcon letter={dominant} className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
-                <div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-500 block">
-                    Âncora Dominante
-                  </span>
-                  <span className="font-bold text-sm sm:text-base text-slate-900 dark:text-slate-100">
-                    {CAREER_ANCHORS[dominant].name} ({averages[dominant].toFixed(1)})
-                  </span>
+  const sections: StandardReportSection[] = [
+    {
+      id: 'overview',
+      orderLabel: '1',
+      label: 'Visão Geral',
+      title: 'Visão Geral & Hierarquia das 8 Âncoras',
+      subtitle: 'Pilar predominante, ranking de pontuações, guia descomplicado e tabela resumo',
+      icon: <BarChart3 className="w-4 h-4" />,
+      accentColor: '#6366F1',
+      render: (ctx) => {
+        const effectiveFilter = ctx.isCompleteMode ? 'all' : tutorialFilter;
+        return (
+          <div className="space-y-6">
+            {/* Dominant Highlight Box */}
+            <div className="p-6 sm:p-7 rounded-2xl border bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 shadow-sm">
+              <div className="flex items-start gap-4">
+                <div className="w-12 h-12 rounded-2xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+                  <AnchorIcon letter={dominant} className="w-6 h-6" />
                 </div>
-              </div>
-
-              {hasSecondary && (
-                <div className="flex items-center gap-2.5 px-4 py-2 rounded-2xl bg-purple-50 dark:bg-purple-950/40 border border-purple-200 dark:border-purple-800/50">
-                  <AnchorIcon letter={secondary} className="w-5 h-5 text-purple-600 dark:text-purple-400" />
-                  <div>
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-purple-500 block">
-                      Âncora Secundária
+                <div className="space-y-2">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+                      Pilar Predominante • Âncora {dominant}
                     </span>
-                    <span className="font-bold text-sm sm:text-base text-slate-900 dark:text-slate-100">
-                      {CAREER_ANCHORS[secondary].name} ({averages[secondary].toFixed(1)})
+                    <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
+                      Média {averages[dominant].toFixed(1)} / 10
                     </span>
                   </div>
+                  <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">
+                    {CAREER_ANCHORS[dominant].name}
+                  </h2>
+                  <p className="text-sm sm:text-base leading-relaxed text-slate-600 dark:text-slate-300">
+                    {CAREER_ANCHORS[dominant].description}
+                  </p>
                 </div>
-              )}
-            </div>
-          </div>
-
-          {/* ACTION TOOLBAR */}
-          <div className="flex flex-wrap gap-2.5 no-print w-full md:w-auto">
-            {onGoToIntegrated && (
-              <button
-                type="button"
-                onClick={onGoToIntegrated}
-                className="flex-1 md:flex-initial flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-indigo-600 hover:bg-indigo-500 text-white shadow-md shadow-indigo-600/20 transition-all cursor-pointer"
-              >
-                <BookOpen className="w-4 h-4" />
-                <span>Ver Dossiê Integrado</span>
-              </button>
-            )}
-
-            <button
-              type="button"
-              onClick={handleShare}
-              className="flex-1 md:flex-initial flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-xs sm:text-sm border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-all cursor-pointer"
-            >
-              <Share2 className="w-4 h-4 text-indigo-500" />
-              <span>Compartilhar</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={handleCopyFullReport}
-              className="flex-1 md:flex-initial flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-xs sm:text-sm border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-all cursor-pointer"
-            >
-              <Copy className="w-4 h-4 text-indigo-500" />
-              <span>Copiar</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => window.print()}
-              className="flex-1 md:flex-initial flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-xs sm:text-sm text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 transition-all cursor-pointer"
-            >
-              <Printer className="w-4 h-4" />
-              <span>PDF</span>
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* REPORT NAVIGATION TABS */}
-      <div className="flex items-center gap-2 border-b border-slate-200 dark:border-slate-800 overflow-x-auto no-print pb-px">
-        {[
-          { id: 'overview', label: 'Visão Geral & Ranking', icon: <BarChart3 className="w-4 h-4" /> },
-          { id: 'anchors', label: 'As 8 Âncoras Detalhadas', icon: <Layers className="w-4 h-4" /> },
-          { id: 'synergy', label: 'Análise de Sinergia', icon: <Sparkles className="w-4 h-4" /> },
-          { id: 'audit', label: 'Auditoria de Respostas (40)', icon: <ListChecks className="w-4 h-4" /> },
-        ].map((tab) => (
-          <button
-            key={tab.id}
-            onClick={() => setResultTab(tab.id as ResultTab)}
-            className={`flex items-center gap-2 px-4 py-3 rounded-t-xl font-semibold text-xs sm:text-sm whitespace-nowrap transition-all border-b-2 cursor-pointer ${
-              resultTab === tab.id
-                ? 'border-indigo-500 text-indigo-600 dark:text-indigo-400 bg-indigo-50/50 dark:bg-indigo-950/20'
-                : 'border-transparent text-slate-500 hover:text-slate-900 dark:hover:text-slate-100'
-            }`}
-          >
-            {tab.icon}
-            <span>{tab.label}</span>
-          </button>
-        ))}
-      </div>
-
-      {/* ================= TAB 1: VISÃO GERAL & RANKING ================= */}
-      {resultTab === 'overview' && (
-        <div className="space-y-6">
-          {/* Dominant Highlight Box */}
-          <div className="p-6 sm:p-7 rounded-2xl border bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800">
-            <div className="flex items-start gap-4">
-              <div className="w-12 h-12 rounded-2xl bg-indigo-500/10 text-indigo-500 flex items-center justify-center shrink-0">
-                <AnchorIcon letter={dominant} className="w-6 h-6" />
               </div>
-              <div className="space-y-2">
-                <div className="flex items-center gap-2">
-                  <span className="text-xs font-bold uppercase tracking-wider text-indigo-500">
-                    Pilar Predominante • Âncora {dominant}
-                  </span>
-                  <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-indigo-500/10 text-indigo-500">
-                    Média {averages[dominant].toFixed(1)} / 10
-                  </span>
-                </div>
-                <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">
-                  {CAREER_ANCHORS[dominant].name}
-                </h2>
-                <p className="text-sm sm:text-base leading-relaxed text-slate-600 dark:text-slate-300">
-                  {CAREER_ANCHORS[dominant].description}
+            </div>
+
+            {/* Visual Ranking Bars */}
+            <div className="p-6 sm:p-7 rounded-2xl border bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 shadow-sm space-y-5">
+              <div>
+                <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                  <BarChart3 className="w-4 h-4 text-indigo-500" />
+                  <span>Hierarquia das 8 Âncoras no seu Perfil</span>
+                </h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                  Ordenadas da maior média para a menor. Pontuações calculadas incluindo o bônus de +4 pontos distribuídos.
                 </p>
               </div>
+
+              <div className="space-y-3.5">
+                {sortedLetters.map((letter, idx) => {
+                  const anchor = CAREER_ANCHORS[letter];
+                  const score = averages[letter];
+                  const percentage = Math.min(100, Math.round((score / 10) * 100));
+                  const isDominant = letter === dominant;
+                  const isSecondary = letter === secondary && hasSecondary;
+
+                  return (
+                    <div key={letter} className="space-y-1.5">
+                      <div className="flex items-center justify-between text-xs sm:text-sm gap-2">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="font-mono text-xs w-5 font-bold text-slate-400">
+                            #{idx + 1}
+                          </span>
+                          <span className="w-6 h-6 rounded-md bg-slate-100 dark:bg-slate-800 flex items-center justify-center font-bold text-xs text-slate-700 dark:text-slate-300">
+                            {letter}
+                          </span>
+                          <span className="font-bold text-slate-800 dark:text-slate-200">
+                            {anchor.name}
+                          </span>
+                          {isDominant && (
+                            <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-indigo-600 text-white uppercase">
+                              Dominante
+                            </span>
+                          )}
+                          {isSecondary && (
+                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-600 dark:text-purple-300">
+                              Secundária
+                            </span>
+                          )}
+                        </div>
+                        <span className="font-mono font-bold text-indigo-600 dark:text-indigo-400 shrink-0">
+                          {score.toFixed(1)} / 10
+                        </span>
+                      </div>
+
+                      <div className="w-full h-2.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                        <div
+                          className={`h-full rounded-full transition-all duration-500 ${
+                            isDominant
+                              ? 'bg-gradient-to-r from-indigo-500 to-indigo-600'
+                              : isSecondary
+                              ? 'bg-gradient-to-r from-purple-500 to-indigo-500'
+                              : score >= 4.0
+                              ? 'bg-slate-400 dark:bg-slate-600'
+                              : 'bg-slate-300 dark:bg-slate-700'
+                          }`}
+                          style={{ width: `${Math.max(percentage, 5)}%` }}
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
             </div>
-          </div>
 
-          {/* Ranking Bar Chart */}
-          <div className="p-6 sm:p-7 rounded-2xl border bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 space-y-4">
-            <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <BarChart3 className="w-4 h-4 text-indigo-500" />
-              <span>Ranking Geral das 8 Âncoras</span>
-            </h3>
-            <div className="space-y-3">
-              {sortedLetters.map((letter, idx) => {
-                const anchor = CAREER_ANCHORS[letter];
-                const score = averages[letter];
-                const percentage = Math.min(100, Math.round((score / 10) * 100));
-                const isDominant = letter === dominant;
-                const isSecondary = letter === secondary;
+            {/* Mini Tutorial Descomplicado */}
+            <div className="p-6 sm:p-7 rounded-2xl border bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 shadow-sm space-y-6">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200 dark:border-slate-800">
+                <div className="space-y-1">
+                  <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200 dark:border-indigo-800/40">
+                    <BookOpen className="w-3.5 h-3.5" />
+                    <span>Mini Tutorial Descomplicado</span>
+                  </div>
+                  <h3 className="text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white">
+                    O Que É Cada Âncora, Pelo Que É Responsável e Como Adquiri-la
+                  </h3>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 max-w-2xl leading-relaxed">
+                    Guia direto para compreender o papel de cada âncora e como desenvolvê-la no dia a dia.
+                  </p>
+                </div>
 
-                return (
-                  <div key={letter} className="space-y-1.5">
-                    <div className="flex items-center justify-between text-xs sm:text-sm">
-                      <div className="flex items-center gap-2">
-                        <span className="font-mono text-xs w-5 font-bold text-slate-400">
-                          #{idx + 1}
-                        </span>
-                        <span className="font-bold text-slate-800 dark:text-slate-200">
-                          [{letter}] {anchor.name}
-                        </span>
-                        {isDominant && (
-                          <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-indigo-600 text-white uppercase">
-                            Dominante
-                          </span>
-                        )}
-                        {isSecondary && hasSecondary && (
-                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-600 dark:text-purple-300">
-                            Secundária
-                          </span>
+                {!ctx.isCompleteMode && (
+                  <div className="flex items-center gap-2 self-start sm:self-center print:hidden">
+                    <button
+                      type="button"
+                      onClick={() => toggleAllTutorialCards(true)}
+                      className="px-2.5 py-1 text-xs font-semibold rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer text-slate-600 dark:text-slate-300"
+                    >
+                      Expandir Tudo
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => toggleAllTutorialCards(false)}
+                      className="px-2.5 py-1 text-xs font-semibold rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer text-slate-600 dark:text-slate-300"
+                    >
+                      Recolher Tudo
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              {!ctx.isCompleteMode && (
+                <div className="flex flex-wrap items-center gap-1.5 text-xs print:hidden">
+                  <span className="text-[11px] font-medium text-slate-400 mr-1">Filtrar:</span>
+                  <button
+                    type="button"
+                    onClick={() => setTutorialFilter('all')}
+                    className={`px-3 py-1 rounded-lg font-semibold transition-all cursor-pointer ${
+                      tutorialFilter === 'all'
+                        ? 'bg-indigo-600 text-white shadow-sm'
+                        : 'border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300'
+                    }`}
+                  >
+                    Todas as 8
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setTutorialFilter('top')}
+                    className={`px-3 py-1 rounded-lg font-semibold transition-all cursor-pointer ${
+                      tutorialFilter === 'top'
+                        ? 'bg-indigo-600 text-white shadow-sm'
+                        : 'border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300'
+                    }`}
+                  >
+                    Suas Principais ({dominant}
+                    {hasSecondary ? ` e ${secondary}` : ''})
+                  </button>
+                  {sortedLetters.map((l) => (
+                    <button
+                      key={l}
+                      type="button"
+                      onClick={() => setTutorialFilter(l)}
+                      className={`px-2.5 py-1 rounded-lg font-semibold transition-all cursor-pointer ${
+                        tutorialFilter === l
+                          ? 'bg-indigo-600 text-white shadow-sm'
+                          : 'border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300'
+                      }`}
+                    >
+                      {l}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              <div className="space-y-4">
+                {sortedLetters
+                  .filter((letter) => {
+                    if (effectiveFilter === 'all') return true;
+                    if (effectiveFilter === 'top') return letter === dominant || letter === secondary;
+                    return letter === effectiveFilter;
+                  })
+                  .map((letter) => {
+                    const tutorial = ANCHOR_TUTORIAL_DATA[letter];
+                    const score = averages[letter];
+                    const isDominant = letter === dominant;
+                    const isSecondary = letter === secondary && hasSecondary;
+                    const isExpanded = ctx.isCompleteMode || (expandedTutorialLetters[letter] ?? true);
+
+                    return (
+                      <div
+                        key={letter}
+                        className={`rounded-2xl border transition-all duration-200 overflow-hidden ${
+                          isDominant
+                            ? 'border-indigo-500/50 bg-indigo-50/30 dark:bg-indigo-950/20 shadow-sm'
+                            : isSecondary
+                            ? 'border-purple-500/40 bg-purple-50/20 dark:bg-purple-950/15'
+                            : 'border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/30'
+                        }`}
+                      >
+                        <button
+                          type="button"
+                          onClick={() => toggleTutorialCard(letter)}
+                          className="w-full p-4 sm:p-5 flex items-center justify-between gap-4 text-left cursor-pointer hover:bg-slate-500/5 transition-colors"
+                        >
+                          <div className="flex items-center gap-3">
+                            <div
+                              className={`w-10 h-10 rounded-xl flex items-center justify-center font-bold text-sm shrink-0 shadow-sm ${
+                                isDominant
+                                  ? 'bg-indigo-600 text-white'
+                                  : isSecondary
+                                  ? 'bg-purple-600 text-white'
+                                  : 'bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200'
+                              }`}
+                            >
+                              <AnchorIcon letter={letter} className="w-5 h-5" />
+                            </div>
+                            <div>
+                              <div className="flex items-center gap-2 flex-wrap">
+                                <span className="font-bold text-base text-slate-900 dark:text-slate-100">
+                                  Âncora {letter} — {tutorial.title}
+                                </span>
+                                {isDominant && (
+                                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 border border-indigo-500/30">
+                                    ★ Sua Dominante
+                                  </span>
+                                )}
+                                {isSecondary && (
+                                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-500/15 text-purple-600 dark:text-purple-400 border border-purple-500/30">
+                                    Secundária
+                                  </span>
+                                )}
+                              </div>
+                              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                                {tutorial.badge} • Sua pontuação:{' '}
+                                <strong className="text-indigo-600 dark:text-indigo-400 font-mono">
+                                  {score.toFixed(1)} / 10
+                                </strong>
+                              </p>
+                            </div>
+                          </div>
+
+                          {!ctx.isCompleteMode && (
+                            <div className="flex items-center gap-2 shrink-0 text-slate-400 print:hidden">
+                              <span className="text-xs hidden sm:inline-block font-medium">
+                                {isExpanded ? 'Ocultar' : 'Ver tutorial'}
+                              </span>
+                              {isExpanded ? (
+                                <ChevronDown className="w-5 h-5" />
+                              ) : (
+                                <ChevronRight className="w-5 h-5" />
+                              )}
+                            </div>
+                          )}
+                        </button>
+
+                        {isExpanded && (
+                          <div className="px-4 sm:px-6 pb-6 pt-3 space-y-4 border-t border-slate-200 dark:border-slate-800 text-xs sm:text-sm">
+                            <div className="p-3.5 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200/50 dark:border-indigo-800/40">
+                              <div className="flex items-start gap-2.5">
+                                <Lightbulb className="w-4 h-4 text-indigo-500 shrink-0 mt-0.5" />
+                                <div>
+                                  <span className="font-bold text-xs uppercase tracking-wider text-indigo-600 dark:text-indigo-300 block mb-1">
+                                    Em palavras simples:
+                                  </span>
+                                  <p className="text-slate-700 dark:text-slate-200 leading-relaxed font-medium">
+                                    "{tutorial.simpleMeaning}"
+                                  </p>
+                                </div>
+                              </div>
+                            </div>
+
+                            <div className="space-y-1">
+                              <span className="font-bold text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                                <Target className="w-3.5 h-3.5 text-indigo-500" />
+                                Pelo que esta âncora é responsável?
+                              </span>
+                              <p className="text-slate-600 dark:text-slate-300 leading-relaxed pl-5">
+                                {tutorial.responsibility}
+                              </p>
+                            </div>
+
+                            <div className="space-y-2">
+                              <span className="font-bold text-xs uppercase tracking-wider text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
+                                <CheckCircle2 className="w-3.5 h-3.5" />
+                                O que fazer para desenvolver essa âncora:
+                              </span>
+                              <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 pl-2">
+                                {tutorial.howToAcquire.map((item, aIdx) => (
+                                  <li
+                                    key={aIdx}
+                                    className="p-2.5 rounded-xl bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 flex items-start gap-2 text-xs"
+                                  >
+                                    <span className="w-4 h-4 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-bold text-[10px] shrink-0 mt-0.5">
+                                      {aIdx + 1}
+                                    </span>
+                                    <span className="text-slate-700 dark:text-slate-300 leading-snug">
+                                      {item}
+                                    </span>
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2">
+                              <div className="p-3 rounded-xl bg-white dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800 space-y-1">
+                                <span className="font-bold text-xs text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
+                                  <Briefcase className="w-3.5 h-3.5 text-slate-500" />
+                                  Exemplo prático do dia a dia:
+                                </span>
+                                <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                                  {tutorial.realLifeExample}
+                                </p>
+                              </div>
+
+                              <div className="p-3 rounded-xl bg-rose-50/50 dark:bg-rose-950/20 border border-rose-200/50 dark:border-rose-900/30 space-y-1">
+                                <span className="font-bold text-xs text-rose-600 dark:text-rose-400 flex items-center gap-1.5">
+                                  <AlertTriangle className="w-3.5 h-3.5" />
+                                  Sinal de alerta (Se estiver no lugar errado):
+                                </span>
+                                <p className="text-xs text-rose-700/80 dark:text-rose-300/80 leading-relaxed">
+                                  {tutorial.warningSign}
+                                </p>
+                              </div>
+                            </div>
+                          </div>
                         )}
                       </div>
-                      <span className="font-mono font-bold text-indigo-600 dark:text-indigo-400">
-                        {score.toFixed(1)} / 10
-                      </span>
-                    </div>
+                    );
+                  })}
+              </div>
+            </div>
 
-                    <div className="w-full h-2.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-                      <div
-                        className={`h-full rounded-full transition-all duration-500 ${
-                          isDominant
-                            ? 'bg-gradient-to-r from-indigo-500 to-indigo-600'
-                            : isSecondary
-                            ? 'bg-gradient-to-r from-purple-500 to-purple-600'
-                            : 'bg-slate-300 dark:bg-slate-700'
-                        }`}
-                        style={{ width: `${percentage}%` }}
-                      />
-                    </div>
-                  </div>
-                );
-              })}
+            {/* Summary Comparison Table */}
+            <div className="p-6 rounded-2xl border bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+              <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                Tabela Resumo de Afinidade
+              </h3>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-sm">
+                  <thead>
+                    <tr className="border-b border-slate-200 dark:border-slate-800 text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                      <th className="pb-3 font-semibold">Posição</th>
+                      <th className="pb-3 font-semibold">Letra</th>
+                      <th className="pb-3 font-semibold">Nome da Âncora</th>
+                      <th className="pb-3 font-semibold">Classificação</th>
+                      <th className="pb-3 font-semibold text-right">Média Final</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                    {sortedLetters.map((letter, idx) => {
+                      const score = averages[letter];
+                      const anchor = CAREER_ANCHORS[letter];
+                      const level =
+                        idx === 0
+                          ? 'Primária (Forte)'
+                          : idx === 1
+                          ? 'Secundária (Ativa)'
+                          : score >= 3.5
+                          ? 'Moderada'
+                          : 'Baixa Afinidade';
+
+                      return (
+                        <tr
+                          key={letter}
+                          className="hover:bg-slate-50/50 dark:hover:bg-slate-800/30"
+                        >
+                          <td className="py-3 font-mono text-xs text-slate-400">#{idx + 1}</td>
+                          <td className="py-3 font-bold text-slate-900 dark:text-white">{letter}</td>
+                          <td className="py-3 font-medium text-slate-900 dark:text-slate-100">
+                            {anchor.name}
+                          </td>
+                          <td className="py-3 text-xs text-slate-500 dark:text-slate-400">{level}</td>
+                          <td className="py-3 text-right font-mono font-bold text-indigo-600 dark:text-indigo-400">
+                            {score.toFixed(1)}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
             </div>
           </div>
-        </div>
-      )}
-
-      {/* ================= TAB 2: AS 8 ÂNCORAS DETALHADAS ================= */}
-      {resultTab === 'anchors' && (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {ANCHOR_ORDER.map((letter) => {
+        );
+      },
+    },
+    {
+      id: 'anchors',
+      orderLabel: '2',
+      label: 'As 8 Âncoras',
+      title: 'Guia Completo das 8 Âncoras no seu Perfil',
+      subtitle: 'Motivadores, fatores de desmotivação, ambiente ideal e dicas práticas de carreira',
+      icon: <Layers className="w-4 h-4" />,
+      accentColor: '#8B5CF6',
+      render: () => (
+        <div className="space-y-4">
+          {sortedLetters.map((letter, idx) => {
             const anchor = CAREER_ANCHORS[letter];
             const score = averages[letter];
             const isDominant = letter === dominant;
@@ -354,125 +578,323 @@ export const AncorasReportView: React.FC<AncorasReportViewProps> = ({
             return (
               <div
                 key={letter}
-                className={`p-5 rounded-2xl border transition-all ${
+                className={`p-6 rounded-2xl border bg-white dark:bg-slate-900 transition-all duration-200 shadow-sm ${
                   isDominant
-                    ? 'border-indigo-500 ring-2 ring-indigo-500/20 bg-indigo-50/20 dark:bg-indigo-950/20'
-                    : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800'
+                    ? 'border-indigo-500/60 ring-1 ring-indigo-500/20'
+                    : 'border-slate-200 dark:border-slate-800'
                 }`}
               >
-                <div className="flex items-start justify-between gap-3 mb-3">
+                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-4">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-indigo-500/10 text-indigo-500 flex items-center justify-center font-bold">
-                      {letter}
+                    <div className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+                      <AnchorIcon letter={letter} className="w-5 h-5" />
                     </div>
                     <div>
-                      <h4 className="font-bold text-sm sm:text-base text-slate-900 dark:text-white">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="text-xs font-mono font-bold px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+                          #{idx + 1} • Âncora {letter}
+                        </span>
+                        <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                          {anchor.badge}
+                        </span>
+                      </div>
+                      <h3 className="text-lg font-bold text-slate-900 dark:text-slate-100 mt-0.5">
                         {anchor.name}
-                      </h4>
-                      <span className="text-xs text-slate-500">{anchor.badge}</span>
+                      </h3>
                     </div>
                   </div>
-                  <span className="font-mono font-bold text-sm text-indigo-600 dark:text-indigo-400">
-                    {score.toFixed(1)}/10
-                  </span>
+
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs text-slate-400">Média:</span>
+                    <span className="font-mono text-base font-bold text-indigo-600 dark:text-indigo-400">
+                      {score.toFixed(1)} / 10
+                    </span>
+                  </div>
                 </div>
 
-                <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed mb-3">
-                  {anchor.summary}
+                <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300 mb-5">
+                  {anchor.description}
                 </p>
 
-                <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 text-[11px] space-y-1">
-                  <div>
-                    <strong className="text-slate-700 dark:text-slate-200">Ambiente Ideal: </strong>
-                    <span className="text-slate-500 dark:text-slate-400">{anchor.idealEnvironment}</span>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4 border-t border-slate-200 dark:border-slate-800">
+                  <div className="space-y-2">
+                    <span className="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
+                      <Check className="w-3.5 h-3.5" /> O que te motiva
+                    </span>
+                    <ul className="text-xs space-y-1.5 text-slate-600 dark:text-slate-300 list-disc list-inside">
+                      {anchor.motivators.map((mot, mIdx) => (
+                        <li key={mIdx}>{mot}</li>
+                      ))}
+                    </ul>
                   </div>
-                  <div>
-                    <strong className="text-rose-600 dark:text-rose-400">Fator de Desmotivação: </strong>
-                    <span className="text-slate-500 dark:text-slate-400">{anchor.demotivators}</span>
+
+                  <div className="space-y-2">
+                    <span className="text-xs font-bold uppercase tracking-wider text-rose-500 flex items-center gap-1.5">
+                      <RotateCcw className="w-3.5 h-3.5" /> Fatores Desmotivadores
+                    </span>
+                    <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                      {anchor.demotivators}
+                    </p>
                   </div>
+
+                  <div className="space-y-2">
+                    <span className="text-xs font-bold uppercase tracking-wider text-indigo-500 flex items-center gap-1.5">
+                      <Briefcase className="w-3.5 h-3.5" /> Ambiente de Trabalho Ideal
+                    </span>
+                    <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                      {anchor.idealEnvironment}
+                    </p>
+                  </div>
+
+                  <div className="space-y-2">
+                    <span className="text-xs font-bold uppercase tracking-wider text-amber-500 flex items-center gap-1.5">
+                      <Sparkles className="w-3.5 h-3.5" /> Dica de Desenvolvimento
+                    </span>
+                    <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                      {anchor.careerTip}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="mt-4 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 text-xs">
+                  <span className="font-bold text-slate-700 dark:text-slate-300">
+                    💡 Pergunta recomendada para você fazer em entrevistas:
+                  </span>{' '}
+                  <span className="italic text-slate-600 dark:text-slate-400">
+                    "{anchor.interviewQuestion}"
+                  </span>
                 </div>
               </div>
             );
           })}
         </div>
-      )}
-
-      {/* ================= TAB 3: SINERGIA ================= */}
-      {resultTab === 'synergy' && (
-        <div className="space-y-6">
-          <div className="p-6 rounded-2xl border bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 space-y-4">
-            <h3 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <Sparkles className="w-5 h-5 text-indigo-500" />
-              <span>{synergy.profileTitle}</span>
-            </h3>
-            <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+      ),
+    },
+    {
+      id: 'synergy',
+      orderLabel: '3',
+      label: 'Sinergia & Carreira',
+      title: 'Análise de Sinergia & Decisões de Carreira',
+      subtitle: 'Combinação dominante/secundária, recomendações estratégicas e checklist de proposta',
+      icon: <Sparkles className="w-4 h-4" />,
+      accentColor: '#10B981',
+      render: () => (
+        <div className="p-6 sm:p-8 rounded-3xl border bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 shadow-sm space-y-6">
+          <div className="space-y-2">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800/40">
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>Perfil Integrado de Carreira</span>
+            </div>
+            <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+              {synergy.profileTitle}
+            </h2>
+            <p className="text-sm sm:text-base leading-relaxed text-slate-600 dark:text-slate-300">
               {synergy.summary}
             </p>
+          </div>
 
-            <div className="p-5 rounded-2xl bg-indigo-50/50 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-900/40 space-y-3">
-              <h4 className="font-bold text-sm text-indigo-900 dark:text-indigo-200">
-                Recomendações Práticas para suas Próximas Decisões:
-              </h4>
-              <ul className="space-y-2 text-xs sm:text-sm text-slate-700 dark:text-slate-300">
-                {synergy.recommendations.map((rec, i) => (
-                  <li key={i} className="flex items-start gap-2.5">
-                    <span className="w-5 h-5 rounded-full bg-indigo-500 text-white flex items-center justify-center text-[10px] font-bold shrink-0 mt-0.5">
-                      {i + 1}
-                    </span>
-                    <span>{rec}</span>
-                  </li>
-                ))}
-              </ul>
+          <div className="p-5 rounded-2xl bg-indigo-50/60 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-900/40 space-y-3">
+            <h3 className="font-bold text-sm text-indigo-900 dark:text-indigo-200">
+              Recomendações Práticas para suas Próximas Decisões:
+            </h3>
+            <ul className="space-y-2 text-xs sm:text-sm text-slate-700 dark:text-slate-300">
+              {synergy.recommendations.map((rec, i) => (
+                <li key={i} className="flex items-start gap-2.5">
+                  <span className="w-5 h-5 rounded-full bg-indigo-500 text-white flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">
+                    {i + 1}
+                  </span>
+                  <span>{rec}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Decision Checklist */}
+          <div className="space-y-4 pt-4 border-t border-slate-200 dark:border-slate-800">
+            <h3 className="text-base font-bold text-slate-900 dark:text-white">
+              Checklist: Como Avaliar uma Proposta de Emprego
+            </h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30 flex items-start gap-2.5">
+                <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
+                <span className="text-slate-700 dark:text-slate-300">
+                  <strong>Alinhamento com {CAREER_ANCHORS[dominant].name}:</strong> A vaga atende o seu motivador principal sem tentar distorcê-lo?
+                </span>
+              </div>
+
+              {hasSecondary && (
+                <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30 flex items-start gap-2.5">
+                  <CheckCircle2 className="w-4 h-4 text-purple-500 shrink-0 mt-0.5" />
+                  <span className="text-slate-700 dark:text-slate-300">
+                    <strong>Compatibilidade com {CAREER_ANCHORS[secondary].name}:</strong> O dia a dia dá espaço para suas necessidades secundárias?
+                  </span>
+                </div>
+              )}
+
+              <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30 flex items-start gap-2.5">
+                <CheckCircle2 className="w-4 h-4 text-indigo-500 shrink-0 mt-0.5" />
+                <span className="text-slate-700 dark:text-slate-300">
+                  <strong>Cultura da Empresa:</strong> As lideranças compreendem o valor da sua âncora ou exigem padrões opostos?
+                </span>
+              </div>
+
+              <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30 flex items-start gap-2.5">
+                <CheckCircle2 className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
+                <span className="text-slate-700 dark:text-slate-300">
+                  <strong>Crescimento a Longo Prazo:</strong> Existe um caminho de carreira que mantém você motivado nos próximos 3 a 5 anos?
+                </span>
+              </div>
             </div>
           </div>
         </div>
-      )}
+      ),
+    },
+    {
+      id: 'audit',
+      orderLabel: '4',
+      label: 'Auditoria (40)',
+      title: 'Auditoria de Respostas (40 Afirmações)',
+      subtitle: 'Comprovação da fórmula oficial: Média = (Soma das 5 notas + Bônus de 4 pts) ÷ 5',
+      icon: <ListChecks className="w-4 h-4" />,
+      accentColor: '#64748B',
+      render: () => (
+        <div className="space-y-5">
+          {sortedLetters.map((letter) => {
+            const anchor = CAREER_ANCHORS[letter];
+            const anchorQuestions = QUESTIONS.filter((q) => q.anchor === letter);
+            const anchorScore = averages[letter];
 
-      {/* ================= TAB 4: AUDITORIA DE RESPOSTAS ================= */}
-      {resultTab === 'audit' && (
-        <div className="p-6 rounded-2xl border bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 space-y-4">
-          <div className="flex items-center justify-between">
-            <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <ListChecks className="w-4 h-4 text-indigo-500" />
-              <span>Auditoria das 40 Afirmações Respondidas</span>
-            </h3>
-            <span className="text-xs text-slate-500">
-              Bônus aplicados (+4 pts): {bonus.join(', ') || 'Nenhum'}
-            </span>
-          </div>
-
-          <div className="divide-y divide-slate-100 dark:divide-slate-800 text-xs">
-            {QUESTIONS.map((q) => {
-              const val = ratings[q.number] || 0;
-              const hasBonus = bonus.includes(q.number);
-              return (
-                <div key={q.number} className="py-2.5 flex items-center justify-between gap-4">
-                  <div className="flex items-start gap-2.5">
-                    <span className="font-mono text-slate-400 font-bold w-6">{q.number}.</span>
-                    <div>
-                      <p className="text-slate-700 dark:text-slate-300">{q.text}</p>
-                      <span className="text-[10px] text-slate-400">
-                        Âncora {q.anchor} — {CAREER_ANCHORS[q.anchor].name}
-                      </span>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-1.5 shrink-0">
-                    {hasBonus && (
-                      <span className="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-600 dark:text-amber-300 font-black text-[10px]">
-                        ★ Bônus (+4)
-                      </span>
-                    )}
-                    <span className="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 font-bold flex items-center justify-center font-mono text-indigo-600 dark:text-indigo-400">
-                      {val}
+            return (
+              <div
+                key={letter}
+                className="p-5 rounded-2xl border bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 shadow-sm space-y-3"
+              >
+                <div className="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-slate-800">
+                  <div className="flex items-center gap-2">
+                    <span className="font-bold text-sm text-indigo-600 dark:text-indigo-400">
+                      Âncora {letter}
+                    </span>
+                    <span className="text-sm font-semibold text-slate-900 dark:text-white">
+                      {anchor.name}
                     </span>
                   </div>
+                  <span className="text-xs font-mono font-bold text-indigo-600 dark:text-indigo-400">
+                    Média: {anchorScore.toFixed(1)}
+                  </span>
                 </div>
-              );
-            })}
-          </div>
+
+                <div className="space-y-2">
+                  {anchorQuestions.map((q) => {
+                    const r = ratings[q.number] || 0;
+                    const isBonus = bonus.includes(q.number);
+
+                    return (
+                      <div
+                        key={q.number}
+                        className="text-xs flex items-start justify-between gap-3 p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/50"
+                      >
+                        <div className="flex-1">
+                          <span className="font-bold text-slate-400 mr-2">#{q.number}</span>
+                          <span className="text-slate-700 dark:text-slate-300">{q.text}</span>
+                        </div>
+
+                        <div className="flex items-center gap-2 shrink-0">
+                          <span className="font-bold px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-mono">
+                            Nota: {r}
+                          </span>
+                          {isBonus && (
+                            <span className="font-bold px-2 py-0.5 rounded bg-amber-500 text-white text-[10px]">
+                              +4 Bônus
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })}
         </div>
+      ),
+    },
+  ];
+
+  return (
+    <StandardReportShell
+      testId="ancoras"
+      testName="Âncoras de Carreira (P³)"
+      instrumentLabel="Âncoras de Carreira • Edgar Schein (MIT)"
+      reportSubtitle="Relatório Psicométrico Individual"
+      participantName={participantName || 'Participante COMET'}
+      generationDate={generationDate}
+      accentHex="#6366F1"
+      onRetake={onStartNew}
+      onClose={onClose}
+      sections={sections}
+      renderExecutiveSummary={(ctx) => (
+        <StandardReportExecutiveHero
+          accentHex="#6366F1"
+          participantName={participantName || 'Participante COMET'}
+          badgeText="ÁREA MENTALIDADE • P³ ÂNCORAS DE CARREIRA"
+          profileCode={`Âncora ${dominant}`}
+          profileTitle={CAREER_ANCHORS[dominant].name}
+          profileLetters={profileLetters}
+          scoreBadges={scoreBadges}
+          leftExtra={
+            <div className="space-y-3 pt-1">
+              {heroExtra}
+              {onGoToIntegrated && (
+                <button
+                  type="button"
+                  onClick={onGoToIntegrated}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition shadow-xs cursor-pointer print:hidden"
+                >
+                  <BookOpen className="w-3.5 h-3.5" />
+                  <span>Ver Dossiê Integrado P³</span>
+                </button>
+              )}
+            </div>
+          }
+          rightVisual={
+            <div className="w-full sm:w-80 p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-white/15 space-y-2.5">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-300">
+                Top 4 Âncoras (Escala 0–10)
+              </div>
+              <div className="space-y-2">
+                {sortedLetters.slice(0, 4).map((l) => {
+                  const pct = Math.min(100, Math.round((averages[l] / 10) * 100));
+                  return (
+                    <div key={l} className="space-y-1 text-xs">
+                      <div className="flex justify-between font-bold text-slate-800 dark:text-slate-100">
+                        <span className="truncate pr-2">
+                          [{l}] {CAREER_ANCHORS[l].name}
+                        </span>
+                        <span className="font-mono shrink-0">{averages[l].toFixed(1)}</span>
+                      </div>
+                      <div className="w-full h-1.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                        <div
+                          className="h-full rounded-full"
+                          style={{
+                            width: `${Math.max(pct, 6)}%`,
+                            backgroundColor: ANCHOR_COLOR_MAP[l],
+                          }}
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          }
+          summarySubtitle="PERFIL DE ÂNCORAS DE CARREIRA"
+          summaryQuote={synergy.profileTitle}
+          summaryText={CAREER_ANCHORS[dominant].description}
+          summaryBody={summaryBanner}
+          isCompleteMode={ctx.isCompleteMode}
+        />
       )}
-    </div>
+    />
   );
 };
 

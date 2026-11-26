@@ -11,7 +11,6 @@ import {
 import { Questionnaire } from './components/Questionnaire';
 import { IndividualReport } from './components/IndividualReport';
 import { HistoryView } from './components/HistoryView';
-import { RotateCcw, History } from 'lucide-react';
 import { calculateAssessmentScores } from './utils/perfilMentalScoring';
 import {
   saveAssessmentRecord,
@@ -65,18 +64,6 @@ export const MentalidadeModule: React.FC<MentalidadeModuleProps> = ({
   );
   const [currentIndex, setCurrentIndex] = useState<number>(0);
   const [visitedIndices, setVisitedIndices] = useState<Set<number>>(() => new Set([0]));
-
-  const [theme, setTheme] = useState<'light' | 'dark'>(() =>
-    document.documentElement.classList.contains('dark') ? 'dark' : 'light'
-  );
-
-  useEffect(() => {
-    const handleThemeChange = () => {
-      setTheme(document.documentElement.classList.contains('dark') ? 'dark' : 'light');
-    };
-    window.addEventListener('themechange', handleThemeChange);
-    return () => window.removeEventListener('themechange', handleThemeChange);
-  }, []);
 
   const [participant] = useState<ParticipantInfo>({
     name: participantName,
@@ -249,41 +236,21 @@ export const MentalidadeModule: React.FC<MentalidadeModuleProps> = ({
 
   return (
     <div className="min-h-dvh bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col font-sans transition-colors duration-200">
-      <AssessmentHeader
-        testTitle={config.title}
-        subtitle={config.subtitle}
-        currentStep={introAccepted ? totalAnswered : 0}
-        totalSteps={25}
-        maxSeconds={config.maxSeconds}
-        secondsLeft={secondsLeft}
-        timerActive={currentView === 'questionnaire' && introAccepted && !statusModal}
-        onExit={handleRequestExit}
-        isReportMode={currentView !== 'questionnaire'}
-        accentColor={config.accentColor}
-        showSubBanner={currentView === 'questionnaire' && introAccepted}
-        rightExtra={
-          currentView === 'report' ? (
-            <div className="hidden sm:flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setCurrentView('history')}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-slate-200 text-xs font-bold cursor-pointer"
-              >
-                <History className="w-3.5 h-3.5" />
-                <span>Histórico ({storedRecords.length})</span>
-              </button>
-              <button
-                type="button"
-                onClick={handleRestart}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-slate-200 text-xs font-bold cursor-pointer"
-              >
-                <RotateCcw className="w-3.5 h-3.5" />
-                <span>Refazer</span>
-              </button>
-            </div>
-          ) : undefined
-        }
-      />
+      {currentView !== 'report' && (
+        <AssessmentHeader
+          testTitle={config.title}
+          subtitle={config.subtitle}
+          currentStep={introAccepted ? totalAnswered : 0}
+          totalSteps={25}
+          maxSeconds={config.maxSeconds}
+          secondsLeft={secondsLeft}
+          timerActive={currentView === 'questionnaire' && introAccepted && !statusModal}
+          onExit={handleRequestExit}
+          isReportMode={currentView !== 'questionnaire'}
+          accentColor={config.accentColor}
+          showSubBanner={currentView === 'questionnaire' && introAccepted}
+        />
+      )}
 
       <main className="flex-1 min-h-0 flex flex-col">
         {currentView === 'questionnaire' && !introAccepted && (
@@ -324,13 +291,11 @@ export const MentalidadeModule: React.FC<MentalidadeModuleProps> = ({
         )}
 
         {currentView === 'report' && currentRecord && (
-          <div className="py-6">
-            <IndividualReport
-              record={currentRecord}
-              onResetTest={handleRestart}
-              theme={theme}
-            />
-          </div>
+          <IndividualReport
+            record={currentRecord}
+            onResetTest={handleRestart}
+            onClose={onClose}
+          />
         )}
 
         {currentView === 'history' && (

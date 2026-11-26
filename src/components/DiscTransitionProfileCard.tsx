@@ -1,4 +1,4 @@
-import React, { useId } from 'react';
+import React, { useState, useEffect, useId } from 'react';
 import { DiscStyle } from '../types/disc';
 import { T } from '../data/discData';
 
@@ -8,6 +8,21 @@ interface DiscTransitionProfileCardProps {
 
 export const DiscTransitionProfileCard: React.FC<DiscTransitionProfileCardProps> = ({ scores }) => {
   const clipId = useId();
+  const [isDark, setIsDark] = useState(false);
+
+  useEffect(() => {
+    const updateTheme = () => {
+      setIsDark(document.documentElement.classList.contains('dark'));
+    };
+    updateTheme();
+    window.addEventListener('themechange', updateTheme);
+    const observer = new MutationObserver(updateTheme);
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    return () => {
+      window.removeEventListener('themechange', updateTheme);
+      observer.disconnect();
+    };
+  }, []);
 
   // Dimensions
   const width = 230;
@@ -58,25 +73,37 @@ export const DiscTransitionProfileCard: React.FC<DiscTransitionProfileCardProps>
   const linePath = points.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x} ${p.y}`).join(' ');
 
   return (
-    <div className="bg-transparent text-white rounded-2xl p-3 sm:p-3.5 border border-white/20 flex flex-col sm:flex-row items-center gap-2 sm:gap-3 select-none">
-      {/* Caixa Esquerda: "É caracterizado por:" com borda vermelha e fundo translúcido */}
+    <div
+      className={`rounded-2xl p-3 sm:p-3.5 border flex flex-col sm:flex-row items-center gap-2 sm:gap-3 select-none transition-colors ${
+        isDark
+          ? 'bg-transparent text-white border-white/20'
+          : 'bg-white/95 text-slate-900 border-slate-200 shadow-sm'
+      }`}
+    >
+      {/* Caixa Esquerda: "É caracterizado por:" */}
       <div className="w-full sm:w-52 space-y-1.5 shrink-0">
-        <h4 className="text-xs font-black uppercase tracking-wider text-white">
+        <h4 className={`text-xs font-black uppercase tracking-wider ${isDark ? 'text-white' : 'text-slate-900'}`}>
           É caracterizado por:
         </h4>
 
-        <div className="border-2 border-red-400 rounded-xl p-3 bg-red-500/10 backdrop-blur-xs space-y-2">
+        <div
+          className={`rounded-xl p-3 space-y-2 ${
+            isDark
+              ? 'border-2 border-rose-400 bg-red-500/15 backdrop-blur-xs'
+              : 'border border-slate-200 bg-white shadow-2xs text-slate-900'
+          }`}
+        >
           {/* Alto nível */}
           <div>
-            <div className="text-xs font-bold text-white mb-1">
+            <div className={`text-xs font-bold mb-1 ${isDark ? 'text-white' : 'text-slate-900'}`}>
               Alto nível de:
             </div>
             {highTraits.length > 0 ? (
               <ul className="space-y-1">
                 {highTraits.map((k) => (
-                  <li key={k} className="flex items-center gap-1.5 text-xs text-white font-medium pl-1">
-                    <span className="text-white/60">–</span>
-                    <span>{T[k].label}</span>
+                  <li key={k} className={`flex items-center gap-1.5 text-xs font-medium pl-1 ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                    <span className={isDark ? 'text-white/60' : 'text-slate-500'}>–</span>
+                    <span className={isDark ? 'text-white' : 'text-slate-900 font-semibold'}>{T[k].label}</span>
                     <span
                       style={{ backgroundColor: colors[k] }}
                       className="w-4 h-4 rounded-full text-[10px] font-black flex items-center justify-center shrink-0 shadow-2xs"
@@ -87,21 +114,21 @@ export const DiscTransitionProfileCard: React.FC<DiscTransitionProfileCardProps>
                 ))}
               </ul>
             ) : (
-              <div className="text-[11px] text-white/60 pl-2">– Nenhum</div>
+              <div className={`text-[11px] pl-2 ${isDark ? 'text-white/60' : 'text-slate-500'}`}>– Nenhum</div>
             )}
           </div>
 
           {/* Baixo nível */}
-          <div className="pt-1.5 border-t border-red-400/30">
-            <div className="text-xs font-bold text-white mb-1">
+          <div className={`pt-1.5 border-t ${isDark ? 'border-rose-400/30' : 'border-slate-200'}`}>
+            <div className={`text-xs font-bold mb-1 ${isDark ? 'text-white' : 'text-slate-900'}`}>
               Baixo nível de:
             </div>
             {lowTraits.length > 0 ? (
               <ul className="space-y-1">
                 {lowTraits.map((k) => (
-                  <li key={k} className="flex items-center gap-1.5 text-xs text-white font-medium pl-1">
-                    <span className="text-white/60">–</span>
-                    <span>{T[k].label}</span>
+                  <li key={k} className={`flex items-center gap-1.5 text-xs font-medium pl-1 ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                    <span className={isDark ? 'text-white/60' : 'text-slate-500'}>–</span>
+                    <span className={isDark ? 'text-white' : 'text-slate-900 font-semibold'}>{T[k].label}</span>
                     <span
                       style={{ backgroundColor: colors[k] }}
                       className="w-4 h-4 rounded-full text-[10px] font-black flex items-center justify-center shrink-0 shadow-2xs"
@@ -112,7 +139,7 @@ export const DiscTransitionProfileCard: React.FC<DiscTransitionProfileCardProps>
                 ))}
               </ul>
             ) : (
-              <div className="text-[11px] text-white/60 pl-2">– Nenhum</div>
+              <div className={`text-[11px] pl-2 ${isDark ? 'text-white/60' : 'text-slate-500'}`}>– Nenhum</div>
             )}
           </div>
         </div>
@@ -124,12 +151,10 @@ export const DiscTransitionProfileCard: React.FC<DiscTransitionProfileCardProps>
           <defs>
             {keys.map((k) => (
               <React.Fragment key={k}>
-                {/* Gradiente para Alto Nível (Acima da Linha Média) */}
                 <linearGradient id={`grad-high-${k}-${clipId}`} x1="0" y1="0" x2="0" y2="1">
                   <stop offset="0%" stopColor={colors[k]} stopOpacity="0.85" />
                   <stop offset="100%" stopColor={colors[k]} stopOpacity="0.15" />
                 </linearGradient>
-                {/* Gradiente para Baixo Nível (Abaixo da Linha Média) */}
                 <linearGradient id={`grad-low-${k}-${clipId}`} x1="0" y1="0" x2="0" y2="1">
                   <stop offset="0%" stopColor={colors[k]} stopOpacity="0.15" />
                   <stop offset="100%" stopColor={colors[k]} stopOpacity="0.85" />
@@ -144,7 +169,7 @@ export const DiscTransitionProfileCard: React.FC<DiscTransitionProfileCardProps>
             y1={topY - 5}
             x2={18}
             y2={bottomY + 5}
-            stroke="rgba(255, 255, 255, 0.6)"
+            stroke={isDark ? 'rgba(255, 255, 255, 0.6)' : 'rgba(100, 116, 139, 0.4)'}
             strokeWidth={1.5}
           />
 
@@ -154,7 +179,7 @@ export const DiscTransitionProfileCard: React.FC<DiscTransitionProfileCardProps>
             y1={midY}
             x2={width - 10}
             y2={midY}
-            stroke="rgba(255, 255, 255, 0.6)"
+            stroke={isDark ? 'rgba(255, 255, 255, 0.6)' : 'rgba(100, 116, 139, 0.4)'}
             strokeWidth={1.5}
           />
 
@@ -182,7 +207,7 @@ export const DiscTransitionProfileCard: React.FC<DiscTransitionProfileCardProps>
           <path
             d={linePath}
             fill="none"
-            stroke="#FFFFFF"
+            stroke={isDark ? '#FFFFFF' : '#334155'}
             strokeWidth={2.5}
             strokeLinecap="round"
             strokeLinejoin="round"

@@ -6,7 +6,7 @@ import { TKIAssessmentResult, UserProfile } from './types/tki';
 import { calculateTKIAssessment } from './engine/tkiScoringEngine';
 import { TKIReport } from './components/TKIReport';
 import { TKIQuestionCard } from './components/TKIQuestionCard';
-import { AlertCircle, ArrowLeft, ArrowRight, CheckCircle2, RotateCcw } from 'lucide-react';
+import { AlertCircle, ArrowLeft, ArrowRight, CheckCircle2 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import {
   AssessmentBlockStatus,
@@ -316,34 +316,17 @@ export const TKIModule: React.FC<TKIModuleProps> = ({
   if (step === 'result' && result) {
     return (
       <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors">
-        <AssessmentHeader
-          testTitle={config.title}
-          isReportMode
-          onExit={onClose}
-          accentColor={config.accentColor}
-          rightExtra={
-            <button
-              type="button"
-              onClick={handleRestart}
-              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-slate-200 hover:text-white text-xs font-bold transition-all cursor-pointer"
-            >
-              <RotateCcw className="w-3.5 h-3.5" />
-              <span>Refazer</span>
-            </button>
-          }
+        <TKIReport
+          result={result}
+          onReset={handleRestart}
+          onClose={onClose}
+          onExportPDF={() => {
+            window.print();
+          }}
+          isExporting={false}
+          webhookStatus="idle"
+          onSyncCloud={() => {}}
         />
-        <div className="w-full max-w-[210mm] mx-auto p-4 sm:p-6 print:p-0">
-          <TKIReport
-            result={result}
-            onReset={handleRestart}
-            onExportPDF={() => {
-              window.print();
-            }}
-            isExporting={false}
-            webhookStatus="idle"
-            onSyncCloud={() => {}}
-          />
-        </div>
       </div>
     );
   }

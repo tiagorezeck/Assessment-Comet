@@ -20,11 +20,7 @@ import {
   Compass,
   Target,
   ArrowLeft,
-  Printer,
-  Sparkles,
-  CheckCircle2,
   AlertCircle,
-  Play,
 } from 'lucide-react';
 import { TestAnswers as RiasecAnswers } from './riasecData';
 
@@ -133,92 +129,76 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({
     },
   ];
 
-  return (
-    <div className="min-h-screen pb-16">
-      {/* BARRA SUPERIOR DE CONTROLE DA CENTRAL DE RELATÓRIOS */}
-      <header className="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 py-3 px-4 sm:px-6 no-print">
-        <div className="max-w-6xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-3">
-          {/* Título & Voltar */}
-          <div className="flex items-center gap-3">
+  const p3CentralSwitcher = (
+    <div className="flex flex-wrap items-center gap-2 pt-1 print:hidden">
+      <button
+        type="button"
+        onClick={onBackToAssessments}
+        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/80 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+      >
+        <ArrowLeft className="w-3.5 h-3.5" />
+        <span>Voltar aos Questionários</span>
+      </button>
+
+      <div className="inline-flex flex-wrap items-center gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/60">
+        {tabs.map((tab) => {
+          const isCur = activeTab === tab.id;
+          return (
             <button
+              key={tab.id}
               type="button"
-              onClick={onBackToAssessments}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-700 transition cursor-pointer"
+              onClick={() => {
+                setActiveTab(tab.id);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              className={`flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold whitespace-nowrap transition-colors cursor-pointer ${
+                isCur
+                  ? 'bg-indigo-600 text-white shadow-sm'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+              }`}
             >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Voltar aos Questionários</span>
+              {tab.icon}
+              <span>{tab.shortLabel}</span>
             </button>
-            <div className="h-4 w-px bg-slate-200 dark:bg-slate-800 hidden sm:block" />
-            <div>
-              <h1 className="text-sm sm:text-base font-black text-slate-900 dark:text-white tracking-tight">
-                Central de Relatórios
-              </h1>
-              <span className="text-[11px] text-slate-500 hidden sm:inline">
-                Assessment COMET • Escolhas e Direcionamento de Carreira
-              </span>
-            </div>
-          </div>
+          );
+        })}
+      </div>
+    </div>
+  );
 
-          {/* Abas dos Relatórios */}
-          <div className="flex items-center gap-1.5 p-1 rounded-2xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/60 overflow-x-auto text-xs">
-            {tabs.map((tab) => {
-              const isCur = activeTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => {
-                    setActiveTab(tab.id);
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
-                  }}
-                  className={`flex items-center gap-2 px-3.5 py-2 rounded-xl font-bold whitespace-nowrap transition-all cursor-pointer ${
-                    isCur
-                      ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/25'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/50 dark:hover:bg-slate-700/50'
-                  }`}
-                >
-                  {tab.icon}
-                  <span>{tab.label}</span>
-                  {tab.isRecommended && (
-                    <span
-                      className={`text-[9px] px-1.5 py-0.2 rounded-full uppercase tracking-wider font-black ${
-                        isCur ? 'bg-white/20 text-white' : 'bg-indigo-500/10 text-indigo-500'
-                      }`}
-                    >
-                      Dossiê
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      </header>
+  return (
+    <div className="min-h-screen">
+      {/* 1. RELATÓRIO INTEGRADO */}
+      {activeTab === 'integrated' && (
+        <IntegratedReportApp
+          theme={theme}
+          onBackToMain={onBackToAssessments}
+          ancorasRatings={ancorasRatings}
+          ancorasBonus={ancorasBonus}
+          cabinAnswers={cabinAnswers}
+          riasecAnswers={riasecAnswers}
+          heroExtra={p3CentralSwitcher}
+          onNavigateToModule={(mod) => {
+            if (mod === 'ancoras') setActiveTab('ancoras');
+            else if (mod === 'cabin') setActiveTab('cabin');
+            else if (mod === 'riasec') setActiveTab('riasec');
+          }}
+        />
+      )}
 
-      {/* CONTEÚDO PRINCIPAL DO RELATÓRIO SELECIONADO */}
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 pt-6">
-        {/* 1. RELATÓRIO INTEGRADO */}
-        {activeTab === 'integrated' && (
-          <IntegratedReportApp
-            theme={theme}
-            onBackToMain={onBackToAssessments}
-            ancorasRatings={ancorasRatings}
-            ancorasBonus={ancorasBonus}
-            cabinAnswers={cabinAnswers}
-            riasecAnswers={riasecAnswers}
-            onNavigateToModule={(mod) => {
-              if (mod === 'ancoras') setActiveTab('ancoras');
-              else if (mod === 'cabin') setActiveTab('cabin');
-              else if (mod === 'riasec') setActiveTab('riasec');
-            }}
-          />
-        )}
-
-        {/* 2. ÂNCORAS DE CARREIRA (INDIVIDUAL) */}
-        {activeTab === 'ancoras' && (
-          <div className="space-y-6">
-            {!ancorasDone && (
-              <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-between gap-4 text-xs no-print">
+      {/* 2. ÂNCORAS DE CARREIRA (INDIVIDUAL) */}
+      {activeTab === 'ancoras' && (
+        <AncorasReportView
+          ratings={ancorasRatings}
+          bonus={ancorasBonus}
+          theme={theme}
+          onClose={onBackToAssessments}
+          onStartNew={() => (onStartTest ? onStartTest('ancoras') : onBackToAssessments())}
+          onGoToIntegrated={() => setActiveTab('integrated')}
+          heroExtra={p3CentralSwitcher}
+          summaryBanner={
+            !ancorasDone ? (
+              <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-between gap-4 text-xs print:hidden">
                 <div className="flex items-center gap-2.5">
                   <AlertCircle className="w-5 h-5 text-amber-500 shrink-0" />
                   <div>
@@ -238,23 +218,17 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({
                   Responder Âncoras
                 </button>
               </div>
-            )}
+            ) : undefined
+          }
+        />
+      )}
 
-            <AncorasReportView
-              ratings={ancorasRatings}
-              bonus={ancorasBonus}
-              theme={theme}
-              onStartNew={() => (onStartTest ? onStartTest('ancoras') : onBackToAssessments())}
-              onGoToIntegrated={() => setActiveTab('integrated')}
-            />
-          </div>
-        )}
-
-        {/* 3. CABIN INTERESSES BÁSICOS (INDIVIDUAL) */}
-        {activeTab === 'cabin' && (
-          <div className="space-y-6">
-            {!cabinDone && (
-              <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-between gap-4 text-xs no-print">
+      {/* 3. CABIN INTERESSES BÁSICOS (INDIVIDUAL) */}
+      {activeTab === 'cabin' && (
+        <div>
+          {!cabinDone && (
+            <div className="max-w-[1600px] mx-auto px-4 sm:px-6 pt-4 print:hidden">
+              <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-between gap-4 text-xs">
                 <div className="flex items-center gap-2.5">
                   <AlertCircle className="w-5 h-5 text-amber-500 shrink-0" />
                   <div>
@@ -274,20 +248,23 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({
                   Responder CABIN
                 </button>
               </div>
-            )}
+            </div>
+          )}
 
-            <CabinApp
-              onBackToMain={onBackToAssessments}
-              initialStep="report"
-            />
-          </div>
-        )}
+          <CabinApp
+            onBackToMain={onBackToAssessments}
+            initialStep="report"
+            heroExtra={p3CentralSwitcher}
+          />
+        </div>
+      )}
 
-        {/* 4. RIASEC HOLLAND (INDIVIDUAL) */}
-        {activeTab === 'riasec' && (
-          <div className="space-y-6">
-            {!riasecDone && (
-              <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-between gap-4 text-xs no-print">
+      {/* 4. RIASEC HOLLAND (INDIVIDUAL) */}
+      {activeTab === 'riasec' && (
+        <div>
+          {!riasecDone && (
+            <div className="max-w-[1600px] mx-auto px-4 sm:px-6 pt-4 print:hidden">
+              <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-between gap-4 text-xs">
                 <div className="flex items-center gap-2.5">
                   <AlertCircle className="w-5 h-5 text-amber-500 shrink-0" />
                   <div>
@@ -307,16 +284,17 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({
                   Responder RIASEC
                 </button>
               </div>
-            )}
+            </div>
+          )}
 
-            <RiasecApp
-              theme={theme}
-              onBackToMain={onBackToAssessments}
-              initialScreen="result"
-            />
-          </div>
-        )}
-      </main>
+          <RiasecApp
+            theme={theme}
+            onBackToMain={onBackToAssessments}
+            initialScreen="result"
+            heroExtra={p3CentralSwitcher}
+          />
+        </div>
+      )}
     </div>
   );
 };

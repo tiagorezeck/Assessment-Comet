@@ -2,6 +2,7 @@ import React from 'react';
 import { TKIMode, TKIAssessmentResult } from '../types/tki';
 import { TKI_PROFILES } from '../data/tkiProfiles';
 import { Compass, Award } from 'lucide-react';
+import { useReportTheme } from '../../../components/report-standard';
 
 interface TKIRadarChartProps {
   result: TKIAssessmentResult;
@@ -9,13 +10,8 @@ interface TKIRadarChartProps {
 
 export const TKIRadarChart: React.FC<TKIRadarChartProps> = ({ result }) => {
   const { scores, dominantMode } = result;
+  const { isDark } = useReportTheme();
 
-  // 5 Modes in standard clockwise order:
-  // 1. Competing (Top, angle = -90 deg / -PI/2)
-  // 2. Collaborating (Top-Right, angle = -18 deg / -PI/10)
-  // 3. Compromising (Bottom-Right, angle = 54 deg / 3*PI/10)
-  // 4. Accommodating (Bottom-Left, angle = 126 deg / 7*PI/10)
-  // 5. Avoiding (Top-Left, angle = 198 deg / 11*PI/10)
   const modes: TKIMode[] = [
     'competing',
     'collaborating',
@@ -24,7 +20,6 @@ export const TKIRadarChart: React.FC<TKIRadarChartProps> = ({ result }) => {
     'avoiding',
   ];
 
-  // SVG dimensions with generous padding for outer text labels
   const width = 420;
   const height = 330;
   const centerX = width / 2;
@@ -32,7 +27,6 @@ export const TKIRadarChart: React.FC<TKIRadarChartProps> = ({ result }) => {
   const maxRadius = 96;
   const maxScore = 12;
 
-  // Angles in radians
   const angles = [
     -Math.PI / 2,
     -Math.PI / 10,
@@ -41,17 +35,13 @@ export const TKIRadarChart: React.FC<TKIRadarChartProps> = ({ result }) => {
     (11 * Math.PI) / 10,
   ];
 
-  const getCoordinates = (angle: number, radius: number) => {
-    return {
-      x: centerX + radius * Math.cos(angle),
-      y: centerY + radius * Math.sin(angle),
-    };
-  };
+  const getCoordinates = (angle: number, radius: number) => ({
+    x: centerX + radius * Math.cos(angle),
+    y: centerY + radius * Math.sin(angle),
+  });
 
-  // Concentric pentagons for score levels (3, 6, 9, 12)
   const gridLevels = [3, 6, 9, 12];
 
-  // User polygon coordinates
   const userPoints = modes
     .map((mode, idx) => {
       const score = Math.max(0, Math.min(12, scores[mode].rawScore));
@@ -61,7 +51,6 @@ export const TKIRadarChart: React.FC<TKIRadarChartProps> = ({ result }) => {
     })
     .join(' ');
 
-  // Outer label definitions with directional anchors to eliminate text collision
   const vertexLabels = [
     {
       mode: 'competing' as TKIMode,
@@ -113,55 +102,50 @@ export const TKIRadarChart: React.FC<TKIRadarChartProps> = ({ result }) => {
   ];
 
   return (
-    <div className="w-full h-full rounded-2xl glass-card p-5 sm:p-6 border border-slate-800 shadow-xl flex flex-col justify-between space-y-4">
-      {/* Header */}
+    <div className="w-full h-full rounded-3xl bg-white dark:bg-slate-900 p-5 sm:p-6 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between space-y-4">
       <div>
         <div className="flex items-center justify-between gap-2">
-          <h3 className="text-base font-bold text-white flex items-center gap-2">
-            <Compass className="w-4 h-4 text-purple-400 shrink-0" />
+          <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+            <Compass className="w-4 h-4 text-purple-600 dark:text-purple-400 shrink-0" />
             <span>Gráfico Radar Pentagonal TKI</span>
           </h3>
-          <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-purple-500/10 text-purple-300 border border-purple-500/20 font-medium">
+          <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-purple-50 dark:bg-purple-500/10 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-500/20 font-medium">
             Equilíbrio de Estilos
           </span>
         </div>
-        <p className="text-xs text-slate-400 mt-1">
+        <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
           Distribuição proporcional e amplitude dos 5 modos de enfrentamento
         </p>
       </div>
 
-      {/* Dominant Style Quick Status */}
-      <div className="flex items-center justify-between p-3 rounded-xl bg-slate-900/90 border border-slate-800/80 text-xs">
+      <div className="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700/80 text-xs">
         <div className="flex items-center gap-2">
-          <span className="w-2.5 h-2.5 rounded-full bg-purple-400 animate-pulse" />
-          <span className="text-slate-300">Perfil Multidimensional:</span>
-          <span className="font-bold text-white">5 Forças Mapeadas</span>
+          <span className="w-2.5 h-2.5 rounded-full bg-purple-500" />
+          <span className="text-slate-600 dark:text-slate-300">Perfil Multidimensional:</span>
+          <span className="font-bold text-slate-900 dark:text-white">5 Forças Mapeadas</span>
         </div>
-        <div className="flex items-center gap-1.5 text-[11px] text-slate-400">
-          <Award className="w-3.5 h-3.5 text-amber-400" />
+        <div className="flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400">
+          <Award className="w-3.5 h-3.5 text-amber-500" />
           <span>Maior Pontuação:</span>
-          <strong className="text-white font-mono">{scores[dominantMode].rawScore}/12 pts</strong>
+          <strong className="text-slate-900 dark:text-white font-mono tabular-nums">
+            {scores[dominantMode].rawScore}/12 pts
+          </strong>
         </div>
       </div>
 
-      {/* SVG Pentagonal Radar Container */}
-      <div className="relative w-full rounded-2xl bg-slate-950/90 border border-slate-800/80 p-2 overflow-hidden flex items-center justify-center">
+      <div className="relative w-full rounded-2xl bg-slate-50 dark:bg-slate-950/90 border border-slate-200 dark:border-slate-800/80 p-2 overflow-hidden flex items-center justify-center">
         <svg
           viewBox={`0 0 ${width} ${height}`}
           className="w-full max-w-[400px] h-auto overflow-visible select-none"
         >
           <defs>
             <linearGradient id="tkiRadarGradMain" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#6366F1" stopOpacity="0.6" />
-              <stop offset="50%" stopColor="#8B5CF6" stopOpacity="0.45" />
-              <stop offset="100%" stopColor="#EC4899" stopOpacity="0.35" />
+              <stop offset="0%" stopColor="#6366F1" stopOpacity="0.55" />
+              <stop offset="50%" stopColor="#8B5CF6" stopOpacity="0.4" />
+              <stop offset="100%" stopColor="#EC4899" stopOpacity="0.3" />
             </linearGradient>
-            <filter id="radarGlow" x="-20%" y="-20%" width="140%" height="140%">
-              <feDropShadow dx="0" dy="2" stdDeviation="4" floodColor="#8B5CF6" floodOpacity="0.35" />
-            </filter>
           </defs>
 
-          {/* Concentric Pentagonal Grids */}
           {gridLevels.map((lvl) => {
             const r = (lvl / maxScore) * maxRadius;
             const pts = angles
@@ -176,16 +160,23 @@ export const TKIRadarChart: React.FC<TKIRadarChartProps> = ({ result }) => {
                 <polygon
                   points={pts}
                   fill="none"
-                  stroke={lvl === 12 ? '#475569' : '#334155'}
+                  stroke={
+                    isDark
+                      ? lvl === 12
+                        ? '#475569'
+                        : '#334155'
+                      : lvl === 12
+                      ? '#94a3b8'
+                      : '#cbd5e1'
+                  }
                   strokeWidth={lvl === 12 ? '1.5' : '1'}
                   strokeDasharray={lvl === 12 ? 'none' : '3 3'}
-                  opacity={lvl === 12 ? 0.9 : 0.6}
+                  opacity={lvl === 12 ? 0.9 : 0.7}
                 />
-                {/* Level Scale Numbers */}
                 <text
                   x={centerX + 4}
                   y={centerY - r + 3}
-                  fill="#64748B"
+                  fill={isDark ? '#64748B' : '#475569'}
                   fontSize="9"
                   fontFamily="monospace"
                   fontWeight="bold"
@@ -196,7 +187,6 @@ export const TKIRadarChart: React.FC<TKIRadarChartProps> = ({ result }) => {
             );
           })}
 
-          {/* 5 Radial Axis Lines */}
           {angles.map((a, idx) => {
             const c = getCoordinates(a, maxRadius);
             return (
@@ -206,23 +196,20 @@ export const TKIRadarChart: React.FC<TKIRadarChartProps> = ({ result }) => {
                 y1={centerY}
                 x2={c.x}
                 y2={c.y}
-                stroke="#334155"
+                stroke={isDark ? '#334155' : '#cbd5e1'}
                 strokeWidth="1.2"
                 strokeDasharray="2 2"
               />
             );
           })}
 
-          {/* User Polygon Area with Gradient & Glow */}
           <polygon
             points={userPoints}
             fill="url(#tkiRadarGradMain)"
-            stroke="#818CF8"
+            stroke="#6366F1"
             strokeWidth="2.5"
-            filter="url(#radarGlow)"
           />
 
-          {/* Vertex Data Points */}
           {modes.map((mode, idx) => {
             const score = scores[mode].rawScore;
             const r = (score / maxScore) * maxRadius;
@@ -241,7 +228,6 @@ export const TKIRadarChart: React.FC<TKIRadarChartProps> = ({ result }) => {
                     stroke={profile.color.accent}
                     strokeWidth="1.5"
                     strokeDasharray="2 2"
-                    className="animate-spin origin-center"
                   />
                 )}
                 <circle
@@ -256,11 +242,8 @@ export const TKIRadarChart: React.FC<TKIRadarChartProps> = ({ result }) => {
             );
           })}
 
-          {/* Outer Vertex Labels with directional textAnchor */}
           {vertexLabels.map((lbl) => {
-            const profile = TKI_PROFILES[lbl.mode];
             const isDominant = dominantMode === lbl.mode;
-
             return (
               <g key={lbl.mode}>
                 <text
@@ -268,15 +251,30 @@ export const TKIRadarChart: React.FC<TKIRadarChartProps> = ({ result }) => {
                   y={lbl.coords.y}
                   textAnchor={lbl.anchor}
                   dominantBaseline="central"
-                  fill={isDominant ? '#FFFFFF' : '#CBD5E1'}
+                  fill={
+                    isDark
+                      ? isDominant
+                        ? '#FFFFFF'
+                        : '#CBD5E1'
+                      : isDominant
+                      ? '#0F172A'
+                      : '#334155'
+                  }
                   fontSize={isDominant ? '11' : '10'}
                   fontWeight={isDominant ? '800' : '600'}
-                  letterSpacing="0.01em"
                 >
                   {lbl.text}
                   <tspan
                     dx="4"
-                    fill={isDominant ? '#A5B4FC' : '#94A3B8'}
+                    fill={
+                      isDark
+                        ? isDominant
+                          ? '#A5B4FC'
+                          : '#94A3B8'
+                        : isDominant
+                        ? '#4F46E5'
+                        : '#475569'
+                    }
                     fontFamily="monospace"
                     fontWeight="bold"
                     fontSize="9.5"
@@ -290,7 +288,6 @@ export const TKIRadarChart: React.FC<TKIRadarChartProps> = ({ result }) => {
         </svg>
       </div>
 
-      {/* Clean Bottom Scorecard Grid */}
       <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 pt-1">
         {modes.map((mode) => {
           const profile = TKI_PROFILES[mode];
@@ -302,8 +299,8 @@ export const TKIRadarChart: React.FC<TKIRadarChartProps> = ({ result }) => {
               key={mode}
               className={`p-2 rounded-xl border text-center transition-all ${
                 isDominant
-                  ? 'bg-slate-900 border-indigo-500/50 shadow-md ring-1 ring-indigo-500/30'
-                  : 'bg-slate-900/50 border-slate-800/80 hover:border-slate-700'
+                  ? 'bg-indigo-50/70 dark:bg-slate-800 border-indigo-400 dark:border-indigo-500/50 shadow-sm ring-1 ring-indigo-500/20'
+                  : 'bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-800'
               }`}
             >
               <div className="flex items-center justify-center gap-1.5 mb-0.5">
@@ -311,14 +308,14 @@ export const TKIRadarChart: React.FC<TKIRadarChartProps> = ({ result }) => {
                   className="w-2 h-2 rounded-full shrink-0"
                   style={{ backgroundColor: profile.color.accent }}
                 />
-                <span className="font-bold text-[10px] text-slate-200 truncate">
+                <span className="font-bold text-[10px] text-slate-800 dark:text-slate-200 truncate">
                   {profile.portugueseName}
                 </span>
               </div>
-              <div className="text-xs font-black text-white font-mono">
-                {score.rawScore} <span className="text-[9px] text-slate-400 font-normal">/12</span>
+              <div className="text-xs font-black text-slate-900 dark:text-white font-mono tabular-nums">
+                {score.rawScore} <span className="text-[9px] text-slate-500 dark:text-slate-400 font-normal">/12</span>
               </div>
-              <div className="text-[9px] text-slate-400 mt-0.5 font-medium truncate">
+              <div className="text-[9px] text-slate-500 dark:text-slate-400 mt-0.5 font-medium truncate">
                 {score.percentileLabel.split(' ')[0]} ({score.percentage}%)
               </div>
             </div>

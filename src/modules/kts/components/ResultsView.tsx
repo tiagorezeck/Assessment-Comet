@@ -1,40 +1,33 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { DimensionScore, TestResult } from '../types/kts';
 import { TEMPERAMENTS } from '../data/temperaments';
 import { TemperamentsGuide } from './TemperamentsGuide';
 import {
-  Printer,
   Download,
-  Share2,
-  RotateCcw,
   CheckCircle2,
   Briefcase,
   Users,
   Compass,
   AlertTriangle,
-  Lightbulb,
   FileSpreadsheet,
   BookOpen,
   Layers,
 } from 'lucide-react';
+import {
+  StandardReportShell,
+  StandardReportExecutiveHero,
+  StandardReportSection,
+} from '../../../components/report-standard';
 
 interface ResultsViewProps {
   result: TestResult;
   onRetake: () => void;
+  onClose?: () => void;
 }
 
-export const ResultsView: React.FC<ResultsViewProps> = ({ result, onRetake }) => {
-  const [activeTab, setActiveTab] = useState<
-    'overview' | 'work' | 'careers' | 'grid' | 'guide' | 'about'
-  >('overview');
-  const [copiedNotification, setCopiedNotification] = useState(false);
-
+export const ResultsView: React.FC<ResultsViewProps> = ({ result, onRetake, onClose }) => {
   const temperament = TEMPERAMENTS[result.temperamentId];
   const roleInfo = temperament.roles.find((r) => r.code === result.typeCode) || temperament.roles[0];
-
-  const handlePrint = () => {
-    window.print();
-  };
 
   const handleDownloadJSON = () => {
     const dataStr =
@@ -45,22 +38,6 @@ export const ResultsView: React.FC<ResultsViewProps> = ({ result, onRetake }) =>
     document.body.appendChild(downloadAnchor);
     downloadAnchor.click();
     downloadAnchor.remove();
-  };
-
-  const handleShareSummary = () => {
-    const text = `Meu resultado no Questionário de Temperamento Keirsey (KTS-II):
-Tipo: ${result.typeCode} - ${result.roleName}
-Temperamento: ${result.temperamentName} (${result.subtitle})
-Extroversão/Introversão: ${result.scores.EI.percentA}% E vs ${result.scores.EI.percentB}% I
-Sensação/Intuição: ${result.scores.SN.percentA}% S vs ${result.scores.SN.percentB}% N
-Pensamento/Sentimento: ${result.scores.TF.percentA}% T vs ${result.scores.TF.percentB}% F
-Julgamento/Percepção: ${result.scores.JP.percentA}% J vs ${result.scores.JP.percentB}% P`;
-
-    if (navigator.clipboard) {
-      navigator.clipboard.writeText(text);
-      setCopiedNotification(true);
-      setTimeout(() => setCopiedNotification(false), 2500);
-    }
   };
 
   const renderDimensionBar = (score: DimensionScore, title: string) => {
@@ -79,14 +56,18 @@ Julgamento/Percepção: ${result.scores.JP.percentA}% J vs ${result.scores.JP.pe
           <div className="flex items-center justify-between text-xs text-slate-600 dark:text-slate-300 font-mono">
             <span
               className={
-                isADominant ? 'font-bold text-emerald-700 dark:text-emerald-400' : 'text-slate-500 dark:text-slate-400'
+                isADominant
+                  ? 'font-bold text-emerald-700 dark:text-emerald-400'
+                  : 'text-slate-500 dark:text-slate-400'
               }
             >
               {score.letterA}: {score.scoreA} pts ({score.percentA}%)
             </span>
             <span
               className={
-                !isADominant ? 'font-bold text-emerald-700 dark:text-emerald-400' : 'text-slate-500 dark:text-slate-400'
+                !isADominant
+                  ? 'font-bold text-emerald-700 dark:text-emerald-400'
+                  : 'text-slate-500 dark:text-slate-400'
               }
             >
               {score.letterB}: {score.scoreB} pts ({score.percentB}%)
@@ -121,202 +102,42 @@ Julgamento/Percepção: ${result.scores.JP.percentA}% J vs ${result.scores.JP.pe
     );
   };
 
-  return (
-    <div className="w-full max-w-[210mm] mx-auto px-4 sm:px-6 py-8 space-y-8 print:px-0 print:py-0">
-      {/* Top Action Bar (No-print) */}
-      <div className="print:hidden flex flex-wrap items-center justify-between gap-4 p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xs">
-        <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
-          <span>Relatório Oficial Gerado</span>
-          <span aria-hidden="true">·</span>
-          <span>{new Date(result.createdAt).toLocaleDateString('pt-BR')}</span>
-          {result.profile.name && (
-            <>
-              <span aria-hidden="true">·</span>
-              <span className="font-semibold text-slate-700 dark:text-slate-200">
-                {result.profile.name}
+  const dichotomyList = [
+    { key: 'EI', label: 'Extroversão / Introversão', score: result.scores.EI },
+    { key: 'SN', label: 'Sensação / Intuição', score: result.scores.SN },
+    { key: 'TF', label: 'Pensamento / Sentimento', score: result.scores.TF },
+    { key: 'JP', label: 'Julgamento / Percepção', score: result.scores.JP },
+  ];
+
+  const sections: StandardReportSection[] = [
+    {
+      id: 'overview',
+      orderLabel: '01',
+      label: 'Visão Geral & Forças',
+      title: 'Composição das 4 Dimensões & Forças do Temperamento',
+      subtitle: 'Apuração das 70 questões, essência comportamental e pontos de desenvolvimento',
+      icon: <Compass className="w-4 h-4" />,
+      accentColor: '#0D9488',
+      render: () => (
+        <div className="space-y-6">
+          <section className="space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="text-lg font-bold text-slate-900 dark:text-white">
+                Composição das 4 Dimensões de Personalidade
+              </h3>
+              <span className="text-xs text-slate-500 dark:text-slate-400">
+                Apuração das 70 Questões
               </span>
-            </>
-          )}
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={handlePrint}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg transition-colors cursor-pointer"
-          >
-            <Printer className="w-3.5 h-3.5" />
-            <span>Imprimir / PDF</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={handleDownloadJSON}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg transition-colors cursor-pointer"
-          >
-            <Download className="w-3.5 h-3.5" />
-            <span>Baixar JSON</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={handleShareSummary}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg transition-colors cursor-pointer"
-          >
-            <Share2 className="w-3.5 h-3.5" />
-            <span>{copiedNotification ? 'Copiado!' : 'Copiar Resumo'}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={onRetake}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-rose-700 dark:text-rose-400 hover:text-rose-900 dark:hover:text-rose-300 bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 dark:hover:bg-rose-900/50 rounded-lg transition-colors cursor-pointer border border-rose-200 dark:border-rose-900/50"
-          >
-            <RotateCcw className="w-3.5 h-3.5" />
-            <span>Refazer Teste</span>
-          </button>
-        </div>
-      </div>
-
-      {/* Hero Header of Results */}
-      <section className="bg-gradient-to-br from-slate-900 via-emerald-950 to-slate-900 text-white rounded-2xl p-6 sm:p-10 shadow-sm space-y-6 border border-slate-800">
-        <div className="space-y-2">
-          <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-emerald-300 uppercase tracking-wider">
-            <span>Keirsey Temperament Sorter II</span>
-            <span aria-hidden="true" className="text-slate-500">
-              ·
-            </span>
-            <span>
-              Temperamento {result.temperamentName} ({result.temperamentId})
-            </span>
-          </div>
-
-          <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-4">
-            <div>
-              <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white font-mono">
-                {result.typeCode}
-              </h1>
-              <h2 className="text-xl sm:text-2xl font-bold text-slate-200 mt-1">
-                {result.roleName}
-              </h2>
             </div>
 
-            <div className="text-left sm:text-right">
-              <span className="text-xs text-slate-400 block">Classificação de Keirsey</span>
-              <span className="text-sm font-semibold text-emerald-300 block">{result.subtitle}</span>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {renderDimensionBar(result.scores.EI, '1. Energia Social (Extroversão vs Introversão)')}
+              {renderDimensionBar(result.scores.SN, '2. Coleta de Informação (Sensação vs Intuição)')}
+              {renderDimensionBar(result.scores.TF, '3. Julgamento & Decisão (Pensamento vs Sentimento)')}
+              {renderDimensionBar(result.scores.JP, '4. Orientação de Vida (Julgamento vs Percepção)')}
             </div>
-          </div>
-        </div>
+          </section>
 
-        <p className="text-sm sm:text-base text-slate-200 leading-relaxed border-t border-white/10 pt-4">
-          {roleInfo.summary}
-        </p>
-
-        {/* Core Motto */}
-        <div className="bg-white/5 rounded-xl p-4 border border-white/10 flex items-start gap-3">
-          <Lightbulb className="w-5 h-5 text-amber-300 shrink-0 mt-0.5" />
-          <div>
-            <span className="text-xs font-bold text-slate-400 uppercase tracking-wider block">
-              Lema Existencial do Temperamento:
-            </span>
-            <p className="text-sm font-medium text-white italic">"{temperament.motto}"</p>
-          </div>
-        </div>
-      </section>
-
-      {/* The 4 Dichotomies / Dimension Breakdown */}
-      <section className="space-y-4">
-        <div className="flex items-center justify-between">
-          <h3 className="text-lg font-bold text-slate-900 dark:text-white">
-            Composição das 4 Dimensões de Personalidade
-          </h3>
-          <span className="text-xs text-slate-500 dark:text-slate-400">Apuração das 70 Questões</span>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {renderDimensionBar(result.scores.EI, '1. Energia Social (Extroversão vs Introversão)')}
-          {renderDimensionBar(result.scores.SN, '2. Coleta de Informação (Sensação vs Intuição)')}
-          {renderDimensionBar(result.scores.TF, '3. Julgamento & Decisão (Pensamento vs Sentimento)')}
-          {renderDimensionBar(result.scores.JP, '4. Orientação de Vida (Julgamento vs Percepção)')}
-        </div>
-      </section>
-
-      {/* Section Navigation Tabs */}
-      <div className="print:hidden flex items-center gap-1 border-b border-slate-200 dark:border-slate-800 text-xs sm:text-sm font-medium overflow-x-auto pb-px">
-        <button
-          type="button"
-          onClick={() => setActiveTab('overview')}
-          className={`px-4 py-2.5 transition-colors whitespace-nowrap cursor-pointer border-b-2 ${
-            activeTab === 'overview'
-              ? 'border-emerald-600 text-emerald-700 dark:text-emerald-400 font-bold'
-              : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-          }`}
-        >
-          Visão Geral &amp; Forças
-        </button>
-        <button
-          type="button"
-          onClick={() => setActiveTab('work')}
-          className={`px-4 py-2.5 transition-colors whitespace-nowrap cursor-pointer border-b-2 ${
-            activeTab === 'work'
-              ? 'border-emerald-600 text-emerald-700 dark:text-emerald-400 font-bold'
-              : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-          }`}
-        >
-          Trabalho &amp; Comunicação
-        </button>
-        <button
-          type="button"
-          onClick={() => setActiveTab('careers')}
-          className={`px-4 py-2.5 transition-colors whitespace-nowrap cursor-pointer border-b-2 ${
-            activeTab === 'careers'
-              ? 'border-emerald-600 text-emerald-700 dark:text-emerald-400 font-bold'
-              : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-          }`}
-        >
-          Carreiras Compatíveis
-        </button>
-        <button
-          type="button"
-          onClick={() => setActiveTab('grid')}
-          className={`px-4 py-2.5 transition-colors whitespace-nowrap cursor-pointer border-b-2 flex items-center gap-1.5 ${
-            activeTab === 'grid'
-              ? 'border-emerald-600 text-emerald-700 dark:text-emerald-400 font-bold'
-              : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-          }`}
-        >
-          <FileSpreadsheet className="w-4 h-4" />
-          <span>Grade Oficial de 7 Colunas</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => setActiveTab('guide')}
-          className={`px-4 py-2.5 transition-colors whitespace-nowrap cursor-pointer border-b-2 flex items-center gap-1.5 ${
-            activeTab === 'guide'
-              ? 'border-emerald-600 text-emerald-700 dark:text-emerald-400 font-bold'
-              : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-          }`}
-        >
-          <Compass className="w-4 h-4" />
-          <span>Guia 4 Temperamentos &amp; 16 Papéis</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => setActiveTab('about')}
-          className={`px-4 py-2.5 transition-colors whitespace-nowrap cursor-pointer border-b-2 flex items-center gap-1.5 ${
-            activeTab === 'about'
-              ? 'border-emerald-600 text-emerald-700 dark:text-emerald-400 font-bold'
-              : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-          }`}
-        >
-          <BookOpen className="w-4 h-4" />
-          <span>Metodologia KTS-II</span>
-        </button>
-      </div>
-
-      {/* Tab 1: Overview */}
-      {activeTab === 'overview' && (
-        <section className="space-y-6">
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 space-y-6">
             <h4 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
               <Compass className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
@@ -360,11 +181,18 @@ Julgamento/Percepção: ${result.scores.JP.percentA}% J vs ${result.scores.JP.pe
               </div>
             </div>
           </div>
-        </section>
-      )}
-
-      {/* Tab 2: Work & Communication */}
-      {activeTab === 'work' && (
+        </div>
+      ),
+    },
+    {
+      id: 'work',
+      orderLabel: '02',
+      label: 'Trabalho & Comunicação',
+      title: 'Estilo de Trabalho, Decisão e Comunicação',
+      subtitle: 'Produtividade, dinâmica em equipe e motivação central do papel cognitivo',
+      icon: <Users className="w-4 h-4" />,
+      accentColor: '#059669',
+      render: () => (
         <section className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-4">
             <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-2">
@@ -406,10 +234,17 @@ Julgamento/Percepção: ${result.scores.JP.percentA}% J vs ${result.scores.JP.pe
             </div>
           </div>
         </section>
-      )}
-
-      {/* Tab 3: Careers */}
-      {activeTab === 'careers' && (
+      ),
+    },
+    {
+      id: 'careers',
+      orderLabel: '03',
+      label: 'Carreiras Compatíveis',
+      title: 'Campos Profissionais e Carreiras Compatíveis',
+      subtitle: `Setores estratégicos alinhados ao perfil ${result.roleName} (${result.typeCode})`,
+      icon: <Briefcase className="w-4 h-4" />,
+      accentColor: '#2563EB',
+      render: () => (
         <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 space-y-5">
           <div className="space-y-1">
             <h4 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
@@ -438,21 +273,40 @@ Julgamento/Percepção: ${result.scores.JP.percentA}% J vs ${result.scores.JP.pe
             ))}
           </div>
         </section>
-      )}
-
-      {/* Tab 4: Official 7-Column Keirsey Answer Sheet */}
-      {activeTab === 'grid' && (
+      ),
+    },
+    {
+      id: 'grid',
+      orderLabel: '04',
+      label: 'Grade de 7 Colunas',
+      title: 'Grade Oficial de Apuração das 7 Colunas (KTS-II Worksheet)',
+      subtitle: 'Folha de contagem original com todas as 70 respostas mapeadas',
+      icon: <FileSpreadsheet className="w-4 h-4" />,
+      accentColor: '#0F766E',
+      render: (ctx) => (
         <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 space-y-6">
-          <div className="space-y-1">
-            <h4 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <FileSpreadsheet className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
-              <span>Grade Oficial de Apuração das 7 Colunas (KTS-II Worksheet)</span>
-            </h4>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              Representação fiel da folha de contagem desenhada pelo Dr. David Keirsey em{' '}
-              <em>Please Understand Me</em>. Cada uma das 70 questões está alocada em sua respectiva
-              coluna para apuração das 4 dimensões.
-            </p>
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="space-y-1">
+              <h4 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                <FileSpreadsheet className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
+                <span>Grade Oficial de Apuração das 7 Colunas (KTS-II Worksheet)</span>
+              </h4>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                Representação fiel da folha de contagem desenhada pelo Dr. David Keirsey em{' '}
+                <em>Please Understand Me</em>.
+              </p>
+            </div>
+
+            {!ctx.isCompleteMode && (
+              <button
+                type="button"
+                onClick={handleDownloadJSON}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg transition-colors cursor-pointer self-start sm:self-auto print:hidden"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>Baixar JSON</span>
+              </button>
+            )}
           </div>
 
           <div className="overflow-x-auto border border-slate-200 dark:border-slate-700 rounded-xl">
@@ -577,23 +431,37 @@ Julgamento/Percepção: ${result.scores.JP.percentA}% J vs ${result.scores.JP.pe
             vencedora em cada um dos 4 pares.
           </p>
         </section>
-      )}
-
-      {/* Tab 5: Encyclopedia */}
-      {activeTab === 'guide' && (
+      ),
+    },
+    {
+      id: 'guide',
+      orderLabel: '05',
+      label: 'Guia 16 Papéis',
+      title: 'Guia dos 4 Temperamentos & 16 Papéis Cognitivos',
+      subtitle: 'Enciclopédia comparativa do modelo de David Keirsey',
+      icon: <Compass className="w-4 h-4" />,
+      accentColor: '#10B981',
+      render: () => (
         <TemperamentsGuide
           initialTemperamentId={result.temperamentId}
           initialRoleCode={result.typeCode}
         />
-      )}
-
-      {/* Tab 6: Methodology */}
-      {activeTab === 'about' && (
+      ),
+    },
+    {
+      id: 'about',
+      orderLabel: '06',
+      label: 'Metodologia KTS-II',
+      title: 'Metodologia Científica & Cômputo das 70 Questões',
+      subtitle: 'Fundamentação histórica de David Keirsey e arquitetura das 7 colunas',
+      icon: <BookOpen className="w-4 h-4" />,
+      accentColor: '#6366F1',
+      render: () => (
         <section className="space-y-6">
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 space-y-4">
             <div className="flex items-center gap-2 text-slate-900 dark:text-white font-bold text-lg">
               <BookOpen className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
-              <h3>A Origem: Dr. David Keirsey e "Please Understand Me"</h3>
+              <h3>A Origem: Dr. David Keirsey e &ldquo;Please Understand Me&rdquo;</h3>
             </div>
             <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
               O <strong>Keirsey Temperament Sorter® (KTS-II)</strong> foi concebido pelo psicólogo
@@ -649,7 +517,80 @@ Julgamento/Percepção: ${result.scores.JP.percentA}% J vs ${result.scores.JP.pe
             </div>
           </div>
         </section>
+      ),
+    },
+  ];
+
+  const generationDate = new Date(result.createdAt).toLocaleDateString('pt-BR', {
+    day: '2-digit',
+    month: 'long',
+    year: 'numeric',
+  });
+
+  return (
+    <StandardReportShell
+      testId="kts"
+      testName="Temperamentos de Keirsey (KTS-II)"
+      instrumentLabel="KTS-II · TEMPERAMENTOS DE KEIRSEY"
+      reportSubtitle="Relatório Psicométrico Individual · 16 Papéis & 4 Temperamentos"
+      participantName={result.profile?.name || 'Participante'}
+      generationDate={generationDate}
+      accentHex="#0D9488"
+      completeSubtitle="Temperamentos de Keirsey KTS-II · 4 Dicotomias & 16 Papéis"
+      onRetake={onRetake}
+      onClose={onClose}
+      sections={sections}
+      renderExecutiveSummary={(ctx) => (
+        <StandardReportExecutiveHero
+          accentHex="#0D9488"
+          participantName={result.profile?.name || 'Participante'}
+          badgeText={`Temperamento ${result.temperamentName} (${result.temperamentId})`}
+          profileCode={result.typeCode}
+          profileTitle={`${result.roleName} · ${result.subtitle}`}
+          scoreBadges={dichotomyList.map((d) => ({
+            label: `${d.score.dominant} (${d.key})`,
+            value: `${
+              d.score.dominant === d.score.letterA ? d.score.percentA : d.score.percentB
+            }%`,
+            colorHex: '#0F766E',
+          }))}
+          rightVisual={
+            <div className="bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-white/15 rounded-2xl p-4 w-full sm:w-72 space-y-2.5">
+              <div className="text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-300">
+                4 Dicotomias de Keirsey
+              </div>
+              <div className="space-y-2">
+                {dichotomyList.map((d) => {
+                  const pct =
+                    d.score.dominant === d.score.letterA ? d.score.percentA : d.score.percentB;
+                  return (
+                    <div key={d.key} className="space-y-0.5">
+                      <div className="flex items-center justify-between text-[11px]">
+                        <span className="font-semibold text-slate-700 dark:text-slate-200 truncate pr-2">
+                          {d.label}
+                        </span>
+                        <span className="font-mono font-bold text-teal-700 dark:text-teal-300 shrink-0">
+                          {d.score.dominant} · {pct}%
+                        </span>
+                      </div>
+                      <div className="h-1.5 w-full bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+                        <div
+                          className="h-full bg-teal-600 rounded-full"
+                          style={{ width: `${Math.max(5, pct)}%` }}
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          }
+          summarySubtitle="SÍNTESE EXECUTIVA · PAPEL COGNITIVO KEIRSEY"
+          summaryQuote={`"${temperament.motto}"`}
+          summaryText={roleInfo.summary}
+          isCompleteMode={ctx.isCompleteMode}
+        />
       )}
-    </div>
+    />
   );
 };

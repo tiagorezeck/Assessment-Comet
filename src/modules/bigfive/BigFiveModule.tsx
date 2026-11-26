@@ -5,7 +5,6 @@ import { ResultsScreen } from './components/ResultsScreen';
 import { TestScreen } from './components/TestScreen';
 import { AboutModal } from './components/AboutModal';
 import { FacetsExplorerModal } from './components/FacetsExplorerModal';
-import { RotateCcw } from 'lucide-react';
 import {
   RAW_QUESTIONS,
   SHORT_QUESTIONS,
@@ -212,31 +211,21 @@ export const BigFiveModule: React.FC<BigFiveModuleProps> = ({
 
   return (
     <div className="min-h-dvh flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans transition-colors">
-      <AssessmentHeader
-        testTitle={config.title}
-        subtitle={config.subtitle}
-        currentStep={introAccepted ? answeredCount : 0}
-        totalSteps={activeQuestions.length}
-        maxSeconds={config.maxSeconds}
-        secondsLeft={secondsLeft}
-        timerActive={currentView === 'test' && introAccepted && !statusModal}
-        onExit={handleRequestExit}
-        isReportMode={currentView === 'results'}
-        accentColor={config.accentColor}
-        showSubBanner={currentView === 'test' && introAccepted}
-        rightExtra={
-          currentView === 'results' ? (
-            <button
-              type="button"
-              onClick={handleRestart}
-              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-slate-200 hover:text-white text-xs font-bold transition-all cursor-pointer"
-            >
-              <RotateCcw className="w-3.5 h-3.5" />
-              <span>Refazer</span>
-            </button>
-          ) : undefined
-        }
-      />
+      {currentView !== 'results' && (
+        <AssessmentHeader
+          testTitle={config.title}
+          subtitle={config.subtitle}
+          currentStep={introAccepted ? answeredCount : 0}
+          totalSteps={activeQuestions.length}
+          maxSeconds={config.maxSeconds}
+          secondsLeft={secondsLeft}
+          timerActive={currentView === 'test' && introAccepted && !statusModal}
+          onExit={handleRequestExit}
+          isReportMode={false}
+          accentColor={config.accentColor}
+          showSubBanner={currentView === 'test' && introAccepted}
+        />
+      )}
 
       <main className="flex-1 min-h-0 flex flex-col">
         {currentView === 'test' && !introAccepted && (
@@ -276,13 +265,13 @@ export const BigFiveModule: React.FC<BigFiveModuleProps> = ({
         )}
 
         {currentView === 'results' && results && (
-          <div className="py-6">
-            <ResultsScreen
-              results={results}
-              onRetake={handleRestart}
-              onOpenAbout={() => setIsAboutOpen(true)}
-            />
-          </div>
+          <ResultsScreen
+            results={results}
+            participantName={participantName}
+            onRetake={handleRestart}
+            onClose={onClose}
+            onOpenAbout={() => setIsAboutOpen(true)}
+          />
         )}
       </main>
 

@@ -1,7 +1,15 @@
 import React, { useState } from 'react';
 import { BookOpen } from 'lucide-react';
 
-export const ScientificDoc: React.FC = () => {
+interface ScientificDocProps {
+  embedded?: boolean;
+  showAllSections?: boolean;
+}
+
+export const ScientificDoc: React.FC<ScientificDocProps> = ({
+  embedded = false,
+  showAllSections = false,
+}) => {
   const [activeSection, setActiveSection] = useState<number>(1);
 
   const sections = [
@@ -14,7 +22,7 @@ export const ScientificDoc: React.FC = () => {
   ];
 
   return (
-    <div className="max-w-5xl mx-auto py-8 px-4 sm:px-6 space-y-8">
+    <div className={embedded ? 'space-y-6' : 'max-w-5xl mx-auto py-8 px-4 sm:px-6 space-y-8'}>
       <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
         <div className="flex items-center gap-2 text-xs text-teal-600 dark:text-teal-400 font-mono font-semibold">
           <BookOpen className="w-4 h-4" />
@@ -27,30 +35,32 @@ export const ScientificDoc: React.FC = () => {
 
         <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
           Difficulties in Emotion Regulation Scale (versão completa original de 36 itens). Gratz, K.
-          L., & Roemer, L. (2004), <em>Journal of Psychopathology and Behavioral Assessment</em>,
+          L., &amp; Roemer, L. (2004), <em>Journal of Psychopathology and Behavioral Assessment</em>,
           26(1), 41–54.
         </p>
 
-        <div className="flex overflow-x-auto gap-2 border-t border-slate-100 dark:border-slate-800 pt-4 scrollbar-none">
-          {sections.map((sec) => (
-            <button
-              type="button"
-              key={sec.id}
-              onClick={() => setActiveSection(sec.id)}
-              className={`px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
-                activeSection === sec.id
-                  ? 'bg-teal-500 text-slate-950 shadow-sm'
-                  : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-              }`}
-            >
-              {sec.title}
-            </button>
-          ))}
-        </div>
+        {!showAllSections && (
+          <div className="flex overflow-x-auto gap-2 border-t border-slate-100 dark:border-slate-800 pt-4 scrollbar-none">
+            {sections.map((sec) => (
+              <button
+                type="button"
+                key={sec.id}
+                onClick={() => setActiveSection(sec.id)}
+                className={`px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                  activeSection === sec.id
+                    ? 'bg-teal-500 text-slate-950 shadow-sm'
+                    : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                }`}
+              >
+                {sec.title}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-sm space-y-6 text-slate-800 dark:text-slate-200 text-sm leading-relaxed">
-        {activeSection === 1 && (
+        {(showAllSections || activeSection === 1) && (
           <div className="space-y-4">
             <h3 className="text-xl font-bold text-slate-900 dark:text-white border-b pb-2 border-slate-100 dark:border-slate-800">
               1. Conceito e teoria — o que está sendo efetivamente medido
@@ -131,7 +141,7 @@ export const ScientificDoc: React.FC = () => {
           </div>
         )}
 
-        {activeSection === 2 && (
+        {(showAllSections || activeSection === 2) && (
           <div className="space-y-4">
             <h3 className="text-xl font-bold text-slate-900 dark:text-white border-b pb-2 border-slate-100 dark:border-slate-800">
               2. Propriedades psicométricas
@@ -162,7 +172,7 @@ export const ScientificDoc: React.FC = () => {
           </div>
         )}
 
-        {activeSection === 3 && (
+        {(showAllSections || activeSection === 3) && (
           <div className="space-y-4">
             <h3 className="text-xl font-bold text-slate-900 dark:text-white border-b pb-2 border-slate-100 dark:border-slate-800">
               3. Os 36 itens, escala de resposta e regra de inversão
@@ -192,7 +202,7 @@ export const ScientificDoc: React.FC = () => {
           </div>
         )}
 
-        {activeSection === 4 && (
+        {(showAllSections || activeSection === 4) && (
           <div className="space-y-4">
             <h3 className="text-xl font-bold text-slate-900 dark:text-white border-b pb-2 border-slate-100 dark:border-slate-800">
               4. Lógica de pontuação e faixas por subescala
@@ -260,7 +270,7 @@ export const ScientificDoc: React.FC = () => {
           </div>
         )}
 
-        {activeSection === 5 && (
+        {(showAllSections || activeSection === 5) && (
           <div className="space-y-4">
             <h3 className="text-xl font-bold text-slate-900 dark:text-white border-b pb-2 border-slate-100 dark:border-slate-800">
               5. Interpretação dimensional e normativa
@@ -287,7 +297,7 @@ export const ScientificDoc: React.FC = () => {
           </div>
         )}
 
-        {activeSection === 6 && (
+        {(showAllSections || activeSection === 6) && (
           <div className="space-y-4">
             <h3 className="text-xl font-bold text-slate-900 dark:text-white border-b pb-2 border-slate-100 dark:border-slate-800">
               6. Contexto de recrutamento e conformidade jurídica

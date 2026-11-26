@@ -7,7 +7,6 @@ import { QUESTIONS } from './data/ysqData';
 import { TestRunner } from './components/TestRunner';
 import { ReportDashboard } from './components/ReportDashboard';
 import { HistoryModal } from './components/HistoryModal';
-import { Maximize2, Minimize2, History, RotateCcw } from 'lucide-react';
 import {
   AssessmentBlockStatus,
   AssessmentHeader,
@@ -79,7 +78,6 @@ export const YSQModule: React.FC<YSQModuleProps> = ({
   });
 
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
-  const [isAllExpanded, setIsAllExpanded] = useState(false);
   const [statusModal, setStatusModal] = useState<AssessmentBlockStatus>(null);
   const [timeFailInfo, setTimeFailInfo] = useState<{ elapsed: number; minRequired: number }>({
     elapsed: 0,
@@ -252,50 +250,21 @@ export const YSQModule: React.FC<YSQModuleProps> = ({
 
   return (
     <div className="min-h-dvh flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 font-sans transition-colors">
-      <AssessmentHeader
-        testTitle={config.title}
-        subtitle={config.subtitle}
-        currentStep={introAccepted ? answeredCount : 0}
-        totalSteps={90}
-        maxSeconds={config.maxSeconds}
-        secondsLeft={secondsLeft}
-        timerActive={step === 'test' && introAccepted && !statusModal}
-        onExit={handleRequestExit}
-        isReportMode={step === 'report'}
-        accentColor={config.accentColor}
-        showSubBanner={step === 'test' && introAccepted}
-        rightExtra={
-          step === 'report' ? (
-            <div className="hidden sm:flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setIsAllExpanded((p) => !p)}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-slate-200 text-xs font-bold cursor-pointer"
-                title={isAllExpanded ? 'Recolher seções' : 'Expandir seções'}
-              >
-                {isAllExpanded ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
-                <span>{isAllExpanded ? 'Recolher' : 'Expandir'}</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setIsHistoryOpen(true)}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-slate-200 text-xs font-bold cursor-pointer"
-              >
-                <History className="w-3.5 h-3.5" />
-                <span>Histórico ({savedReports.length})</span>
-              </button>
-              <button
-                type="button"
-                onClick={handleRestart}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-slate-200 text-xs font-bold cursor-pointer"
-              >
-                <RotateCcw className="w-3.5 h-3.5" />
-                <span>Refazer</span>
-              </button>
-            </div>
-          ) : undefined
-        }
-      />
+      {step !== 'report' && (
+        <AssessmentHeader
+          testTitle={config.title}
+          subtitle={config.subtitle}
+          currentStep={introAccepted ? answeredCount : 0}
+          totalSteps={90}
+          maxSeconds={config.maxSeconds}
+          secondsLeft={secondsLeft}
+          timerActive={step === 'test' && introAccepted && !statusModal}
+          onExit={handleRequestExit}
+          isReportMode={false}
+          accentColor={config.accentColor}
+          showSubBanner={step === 'test' && introAccepted}
+        />
+      )}
 
       <main className="flex-1 flex flex-col">
         {step === 'test' && !introAccepted && (
@@ -336,15 +305,13 @@ export const YSQModule: React.FC<YSQModuleProps> = ({
         )}
 
         {step === 'report' && report && (
-          <div className="py-6">
-            <ReportDashboard
-              report={report}
-              onNewTest={handleRestart}
-              onSaveToHistory={handleSaveToHistory}
-              isSavedInHistory={isSavedInHistory}
-              isAllExpanded={isAllExpanded}
-            />
-          </div>
+          <ReportDashboard
+            report={report}
+            onNewTest={handleRestart}
+            onClose={onClose}
+            onSaveToHistory={handleSaveToHistory}
+            isSavedInHistory={isSavedInHistory}
+          />
         )}
       </main>
 

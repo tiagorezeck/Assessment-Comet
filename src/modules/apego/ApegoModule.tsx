@@ -4,7 +4,6 @@ import { saveCompletedTest } from '../auth/authStore';
 import { AssessmentView } from './components/AssessmentView';
 import { ReportView } from './components/ReportView';
 import { TheoryView } from './components/TheoryView';
-import { RotateCcw } from 'lucide-react';
 import {
   calcularDiagnostico,
   TESTE_AVANCADO_DATA,
@@ -190,31 +189,21 @@ export const ApegoModule: React.FC<ApegoModuleProps> = ({
 
   return (
     <div className="min-h-dvh flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans transition-colors">
-      <AssessmentHeader
-        testTitle={config.title}
-        subtitle={config.subtitle}
-        currentStep={introAccepted ? totalAnswered : 0}
-        totalSteps={TESTE_AVANCADO_DATA.length}
-        maxSeconds={config.maxSeconds}
-        secondsLeft={secondsLeft}
-        timerActive={currentView === 'test' && introAccepted && !statusModal}
-        onExit={handleRequestExit}
-        isReportMode={currentView === 'report'}
-        accentColor={config.accentColor}
-        showSubBanner={currentView === 'test' && introAccepted}
-        rightExtra={
-          currentView === 'report' ? (
-            <button
-              type="button"
-              onClick={handleRestart}
-              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-slate-200 hover:text-white text-xs font-bold transition-all cursor-pointer"
-            >
-              <RotateCcw className="w-3.5 h-3.5" />
-              <span>Refazer</span>
-            </button>
-          ) : undefined
-        }
-      />
+      {currentView !== 'report' && (
+        <AssessmentHeader
+          testTitle={config.title}
+          subtitle={config.subtitle}
+          currentStep={introAccepted ? totalAnswered : 0}
+          totalSteps={TESTE_AVANCADO_DATA.length}
+          maxSeconds={config.maxSeconds}
+          secondsLeft={secondsLeft}
+          timerActive={currentView === 'test' && introAccepted && !statusModal}
+          onExit={handleRequestExit}
+          isReportMode={false}
+          accentColor={config.accentColor}
+          showSubBanner={currentView === 'test' && introAccepted}
+        />
+      )}
 
       <main className="flex-1 min-h-0 flex flex-col">
         {currentView === 'test' && !introAccepted && (
@@ -254,17 +243,17 @@ export const ApegoModule: React.FC<ApegoModuleProps> = ({
         )}
 
         {currentView === 'report' && (
-          <div className="py-6">
-            <ReportView
-              diagnostic={diagnostic}
-              respostas={respostas}
-              onEditAnswers={() => {
-                setCurrentView('test');
-                setIntroAccepted(true);
-              }}
-              onRestartTest={handleRestart}
-            />
-          </div>
+          <ReportView
+            diagnostic={diagnostic}
+            respostas={respostas}
+            participantName={participantName}
+            onEditAnswers={() => {
+              setCurrentView('test');
+              setIntroAccepted(true);
+            }}
+            onRestartTest={handleRestart}
+            onClose={onClose}
+          />
         )}
 
         {currentView === 'theory' && (

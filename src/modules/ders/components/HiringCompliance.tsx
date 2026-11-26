@@ -1,7 +1,11 @@
 import React, { useState } from 'react';
 import { ShieldAlert, AlertOctagon, Scale, FileText, UserX, Gavel, Lock } from 'lucide-react';
 
-export const HiringCompliance: React.FC = () => {
+interface HiringComplianceProps {
+  embedded?: boolean;
+}
+
+export const HiringCompliance: React.FC<HiringComplianceProps> = ({ embedded = false }) => {
   const [hasSecretCutoff, setHasSecretCutoff] = useState<boolean>(true);
   const [isPreOffer, setIsPreOffer] = useState<boolean>(true);
   const [isSecretToCandidate, setIsSecretToCandidate] = useState<boolean>(true);
@@ -19,15 +23,15 @@ export const HiringCompliance: React.FC = () => {
     if (riskPoints >= 70) {
       return {
         level: 'CRÍTICO — Alto Risco Jurídico e Trabalhista',
-        color: 'bg-rose-950/80 border-rose-800 text-rose-300',
-        badge: 'bg-rose-500 text-white',
+        color: 'bg-rose-50 dark:bg-rose-950/80 border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-300',
+        badge: 'bg-rose-600 text-white',
         summary:
           'Sua arquitetura de seleção atual viola múltiplas leis trabalhistas e de proteção de dados. Uma pontuação clínica usada secretamente como filtro de contratação é indefensável perante auditoria.',
       };
     } else if (riskPoints >= 35) {
       return {
         level: 'ALTO — Vulnerabilidade Legal Expressiva',
-        color: 'bg-amber-950/80 border-amber-800 text-amber-300',
+        color: 'bg-amber-50 dark:bg-amber-950/80 border-amber-200 dark:border-amber-800 text-amber-900 dark:text-amber-300',
         badge: 'bg-amber-500 text-slate-950',
         summary:
           'Existem lacunas graves de validade e transparência. Sem validação de cargo ou consentimento informado, a decisão de eliminação pode ser questionada.',
@@ -35,7 +39,7 @@ export const HiringCompliance: React.FC = () => {
     } else {
       return {
         level: 'BAIXO — Modelo Alinhado às Boas Práticas',
-        color: 'bg-emerald-950/80 border-emerald-800 text-emerald-300',
+        color: 'bg-emerald-50 dark:bg-emerald-950/80 border-emerald-200 dark:border-emerald-800 text-emerald-900 dark:text-emerald-300',
         badge: 'bg-emerald-500 text-slate-950',
         summary:
           'Seu processo mantém instrumentos clínicos fora da seleção e prioriza métodos defensáveis e transparentes.',
@@ -46,16 +50,16 @@ export const HiringCompliance: React.FC = () => {
   const riskStatus = getRiskStatus();
 
   return (
-    <div className="max-w-5xl mx-auto py-8 px-4 sm:px-6 space-y-10">
-      <div className="bg-slate-900 border border-slate-800 text-white rounded-2xl p-6 sm:p-8 space-y-4">
-        <div className="flex items-center gap-2 text-xs font-mono text-amber-400 font-semibold">
+    <div className={embedded ? 'space-y-8' : 'max-w-5xl mx-auto py-8 px-4 sm:px-6 space-y-10'}>
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white rounded-2xl p-6 sm:p-8 space-y-4 shadow-xs">
+        <div className="flex items-center gap-2 text-xs font-mono text-amber-600 dark:text-amber-400 font-semibold">
           <ShieldAlert className="w-4 h-4" />
           <span>Diretrizes Éticas e Jurídicas para RH / Recrutamento</span>
         </div>
         <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
           Por que NUNCA usar o DERS-36 como Filtro Oculto de Seleção
         </h2>
-        <p className="text-slate-300 text-sm sm:text-base leading-relaxed max-w-3xl">
+        <p className="text-slate-600 dark:text-slate-300 text-sm sm:text-base leading-relaxed max-w-3xl">
           Integrar cálculos psicométricos clínicos em uma lógica oculta de rejeição gera uma
           vulnerabilidade jurídica severa. O DERS-36 mede dificuldade autorregulatória — devendo
           ser aplicado exclusivamente para desenvolvimento e autoconhecimento.

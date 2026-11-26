@@ -70,17 +70,12 @@ export const ScarfModule: React.FC<ScarfModuleProps> = ({
 
   if (step === 'result' && result) {
     return (
-      <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-50 dark:bg-slate-950 transition-colors flex flex-col">
-        <AssessmentHeader
-          testTitle={config.title}
-          subtitle={config.subtitle}
-          onExit={onClose}
-          isReportMode
-          accentColor={config.accentColor}
+      <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-50 dark:bg-slate-950 transition-colors">
+        <ScarfResultComponent
+          data={result}
+          onBackToComet={onClose}
+          onRetake={() => setStep('quiz')}
         />
-        <div className="flex-1">
-          <ScarfResultComponent data={result} onBackToComet={onClose} />
-        </div>
       </div>
     );
   }

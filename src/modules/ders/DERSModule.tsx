@@ -8,7 +8,6 @@ import { ResultsReport } from './components/ResultsReport';
 import { SelfRegulationGuide } from './components/SelfRegulationGuide';
 import { ScientificDoc } from './components/ScientificDoc';
 import { HiringCompliance } from './components/HiringCompliance';
-import { Sparkles, Target, BookOpen, ShieldAlert } from 'lucide-react';
 import {
   AssessmentHeader,
   AssessmentIntroCard,
@@ -187,78 +186,31 @@ export const DERSModule: React.FC<DERSModuleProps> = ({
 
   const answeredCount = Object.keys(answers).filter((k) => answers[Number(k)] >= 1).length;
 
+  const hasStandardReportShell = isPostCompletionView && Boolean(currentResults);
+  const initialSection: 'overview' | 'guide' | 'science' | 'compliance' =
+    viewMode === 'guide'
+      ? 'guide'
+      : viewMode === 'science'
+      ? 'science'
+      : viewMode === 'compliance'
+      ? 'compliance'
+      : 'overview';
+
   return (
     <div className="min-h-dvh bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col font-sans transition-colors">
-      <AssessmentHeader
-        testTitle={config.title}
-        subtitle={config.subtitle}
-        currentStep={answeredCount}
-        totalSteps={config.totalQuestions}
-        maxSeconds={config.maxSeconds}
-        secondsLeft={secondsLeft}
-        timerActive={isTimerActive}
-        onExit={handleExitRequested}
-        isReportMode={isPostCompletionView}
-        accentColor={config.accentColor}
-      />
-
-      {/* Secondary Sub-navigation inside Report / Post-test views */}
-      {isPostCompletionView && (
-        <div className="border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 print:hidden">
-          <div className="max-w-5xl mx-auto px-4 sm:px-6 py-2.5 flex items-center gap-2 overflow-x-auto scrollbar-none">
-            <button
-              type="button"
-              onClick={() => setViewMode('report')}
-              className={`px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-colors flex items-center gap-1.5 cursor-pointer ${
-                viewMode === 'report'
-                  ? 'bg-teal-500 text-slate-950 shadow-sm'
-                  : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
-              }`}
-            >
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>Relatório &amp; Gráficos (DERS-36)</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setViewMode('guide')}
-              className={`px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-colors flex items-center gap-1.5 cursor-pointer ${
-                viewMode === 'guide'
-                  ? 'bg-teal-500 text-slate-950 shadow-sm'
-                  : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
-              }`}
-            >
-              <Target className="w-3.5 h-3.5" />
-              <span>Guia de Autorregulação</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setViewMode('science')}
-              className={`px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-colors flex items-center gap-1.5 cursor-pointer ${
-                viewMode === 'science'
-                  ? 'bg-teal-500 text-slate-950 shadow-sm'
-                  : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
-              }`}
-            >
-              <BookOpen className="w-3.5 h-3.5" />
-              <span>Metodologia Científica</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setViewMode('compliance')}
-              className={`px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-colors flex items-center gap-1.5 cursor-pointer ${
-                viewMode === 'compliance'
-                  ? 'bg-teal-500 text-slate-950 shadow-sm'
-                  : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
-              }`}
-            >
-              <ShieldAlert className="w-3.5 h-3.5" />
-              <span>Ética &amp; Compliance</span>
-            </button>
-          </div>
-        </div>
+      {!hasStandardReportShell && (
+        <AssessmentHeader
+          testTitle={config.title}
+          subtitle={config.subtitle}
+          currentStep={answeredCount}
+          totalSteps={config.totalQuestions}
+          maxSeconds={config.maxSeconds}
+          secondsLeft={secondsLeft}
+          timerActive={isTimerActive}
+          onExit={handleExitRequested}
+          isReportMode={isPostCompletionView}
+          accentColor={config.accentColor}
+        />
       )}
 
       {/* Main Content */}
@@ -266,6 +218,8 @@ export const DERSModule: React.FC<DERSModuleProps> = ({
         className={
           viewMode === 'questionnaire'
             ? 'flex-1 flex flex-col print:pb-0'
+            : hasStandardReportShell
+            ? 'flex-1 print:pb-0'
             : 'flex-1 pb-16 print:pb-0'
         }
       >
@@ -295,15 +249,13 @@ export const DERSModule: React.FC<DERSModuleProps> = ({
               />
             )}
 
-            {viewMode === 'report' && currentResults && (
+            {isPostCompletionView && currentResults && (
               <ResultsReport
                 results={currentResults}
+                initialSection={initialSection}
                 onSaveNotes={handleSaveNotes}
                 onNewTest={() => setShowResetConfirm(true)}
-                onOpenGuide={() => {
-                  setViewMode('guide');
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }}
+                onClose={handleExitRequested}
               />
             )}
 
@@ -325,9 +277,9 @@ export const DERSModule: React.FC<DERSModuleProps> = ({
               </div>
             )}
 
-            {viewMode === 'guide' && <SelfRegulationGuide results={currentResults} />}
-            {viewMode === 'science' && <ScientificDoc />}
-            {viewMode === 'compliance' && <HiringCompliance />}
+            {!currentResults && viewMode === 'guide' && <SelfRegulationGuide results={null} />}
+            {!currentResults && viewMode === 'science' && <ScientificDoc />}
+            {!currentResults && viewMode === 'compliance' && <HiringCompliance />}
           </>
         )}
       </main>

@@ -12,7 +12,6 @@ import {
   ReflectionAnswer,
   SituationResponse,
 } from './types/reacao';
-import { ReacaoHeader } from './components/ReacaoHeader';
 import { SituationStep } from './components/SituationStep';
 import { ReflectionStep } from './components/ReflectionStep';
 import { ReportView } from './components/ReportView';
@@ -457,13 +456,7 @@ export const ReacaoModule: React.FC<ReacaoModuleProps> = ({
 
   return (
     <div className="min-h-dvh bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col font-sans transition-colors">
-      {currentView === 'report' ? (
-        <ReacaoHeader
-          onBackToComet={onClose}
-          showProgress={false}
-          progressPercentage={100}
-        />
-      ) : (
+      {currentView !== 'report' && (
         <AssessmentHeader
           testTitle={reacaoConfig.title}
           subtitle={reacaoConfig.subtitle}
@@ -488,7 +481,13 @@ export const ReacaoModule: React.FC<ReacaoModuleProps> = ({
         onResume={() => setStatusModal(null)}
       />
 
-      <main className="flex-1 min-h-0 flex flex-col print:pb-0">
+      <main
+        className={
+          currentView === 'report'
+            ? 'flex-1 print:pb-0'
+            : 'flex-1 min-h-0 flex flex-col print:pb-0'
+        }
+      >
         {(currentView === 'test' || currentView === 'reflection') && !introAccepted && (
           <AssessmentIntroCard
             config={reacaoConfig}
@@ -584,6 +583,7 @@ export const ReacaoModule: React.FC<ReacaoModuleProps> = ({
             report={currentReport}
             onRetakeTest={() => setShowRetakeConfirm(true)}
             onUpdateActionPlanNotes={handleUpdateActionPlanNotes}
+            onClose={handleExitTest}
           />
         )}
 

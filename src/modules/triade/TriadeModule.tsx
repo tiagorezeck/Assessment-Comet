@@ -7,7 +7,6 @@ import { ReportView } from './components/ReportView';
 import { AuditPanel } from './components/AuditPanel';
 import { HistoryModal } from './components/HistoryModal';
 import { SD3ReportData } from './types/sd3';
-import { RotateCcw, History } from 'lucide-react';
 import {
   calculateCorrectedAnswers,
   calculateDimensionScores,
@@ -64,18 +63,6 @@ export const TriadeModule: React.FC<TriadeModuleProps> = ({
     elapsed: 0,
     minRequired: config.minElapsedSeconds,
   });
-
-  const [theme, setTheme] = useState<'light' | 'dark'>(() =>
-    document.documentElement.classList.contains('dark') ? 'dark' : 'light'
-  );
-
-  useEffect(() => {
-    const handleThemeChange = () => {
-      setTheme(document.documentElement.classList.contains('dark') ? 'dark' : 'light');
-    };
-    window.addEventListener('themechange', handleThemeChange);
-    return () => window.removeEventListener('themechange', handleThemeChange);
-  }, []);
 
   useEffect(() => {
     refreshHistory();
@@ -229,43 +216,23 @@ export const TriadeModule: React.FC<TriadeModuleProps> = ({
 
   return (
     <div className="min-h-dvh bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col transition-colors duration-200">
-      <AssessmentHeader
-        testTitle={config.title}
-        subtitle={config.subtitle}
-        currentStep={introAccepted ? totalAnswered : 0}
-        totalSteps={27}
-        maxSeconds={config.maxSeconds}
-        secondsLeft={secondsLeft}
-        timerActive={currentView === 'form' && introAccepted && !statusModal}
-        onExit={handleRequestExit}
-        isReportMode={currentView !== 'form'}
-        accentColor={config.accentColor}
-        showSubBanner={currentView === 'form' && introAccepted}
-        rightExtra={
-          currentView === 'report' ? (
-            <div className="hidden sm:flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setCurrentView('history')}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-slate-200 text-xs font-bold cursor-pointer"
-              >
-                <History className="w-3.5 h-3.5" />
-                <span>Histórico ({history.length})</span>
-              </button>
-              <button
-                type="button"
-                onClick={handleRestart}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-slate-200 text-xs font-bold cursor-pointer"
-              >
-                <RotateCcw className="w-3.5 h-3.5" />
-                <span>Refazer</span>
-              </button>
-            </div>
-          ) : undefined
-        }
-      />
+      {currentView !== 'report' && (
+        <AssessmentHeader
+          testTitle={config.title}
+          subtitle={config.subtitle}
+          currentStep={introAccepted ? totalAnswered : 0}
+          totalSteps={27}
+          maxSeconds={config.maxSeconds}
+          secondsLeft={secondsLeft}
+          timerActive={currentView === 'form' && introAccepted && !statusModal}
+          onExit={handleRequestExit}
+          isReportMode={currentView !== 'form'}
+          accentColor={config.accentColor}
+          showSubBanner={currentView === 'form' && introAccepted}
+        />
+      )}
 
-      <main className="flex-1 flex flex-col pb-4">
+      <main className="flex-1 flex flex-col">
         {currentView === 'form' && !introAccepted && (
           <AssessmentIntroCard
             config={config}
@@ -308,13 +275,11 @@ export const TriadeModule: React.FC<TriadeModuleProps> = ({
         )}
 
         {currentView === 'report' && currentReport && (
-          <div className="py-6">
-            <ReportView
-              report={currentReport}
-              onNewAssessment={handleRestart}
-              theme={theme}
-            />
-          </div>
+          <ReportView
+            report={currentReport}
+            onNewAssessment={handleRestart}
+            onClose={onClose}
+          />
         )}
 
         {currentView === 'audit' && (

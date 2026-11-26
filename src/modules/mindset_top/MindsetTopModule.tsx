@@ -6,8 +6,8 @@ import {
   CheckCircle2,
   Users,
   Target,
-  RotateCcw,
   AlertTriangle,
+  Compass,
 } from 'lucide-react';
 import { AuthUser, CompletedTestRecord } from '../../types/auth';
 import { saveCompletedTest } from '../auth/authStore';
@@ -29,6 +29,11 @@ import {
   markVisitedRange,
   useAssessmentTimer,
 } from '../../components/assessment';
+import {
+  StandardReportShell,
+  StandardReportExecutiveHero,
+  StandardReportSection,
+} from '../../components/report-standard';
 
 export interface MindsetTopModuleProps {
   currentUser?: AuthUser;
@@ -50,18 +55,6 @@ export const MindsetTopModule: React.FC<MindsetTopModuleProps> = ({
 
   const resolvedResult: AssessmentResult | null =
     initialResult?.result ? initialResult.result : initialResult?.dimensions ? initialResult : null;
-
-  const [isDark, setIsDark] = useState<boolean>(() =>
-    document.documentElement.classList.contains('dark')
-  );
-
-  useEffect(() => {
-    const handleThemeChange = () => {
-      setIsDark(document.documentElement.classList.contains('dark'));
-    };
-    window.addEventListener('themechange', handleThemeChange);
-    return () => window.removeEventListener('themechange', handleThemeChange);
-  }, []);
 
   const initialStep: 'assessment' | 'report' = resolvedResult
     ? 'report'
@@ -266,7 +259,7 @@ export const MindsetTopModule: React.FC<MindsetTopModuleProps> = ({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [view, introAccepted, statusModal, currentQuestionIndex, answers]);
 
-  const renderRadarChart = (dimensions: DimensionScore[]) => {
+  const renderRadarChart = (dimensions: DimensionScore[], darkMode: boolean) => {
     const width = 380;
     const height = 340;
     const centerX = width / 2;
@@ -318,7 +311,7 @@ export const MindsetTopModule: React.FC<MindsetTopModuleProps> = ({
                 key={idx}
                 points={levelPoints}
                 fill="none"
-                stroke={isDark ? '#1e3a2f' : '#cbd5e1'}
+                stroke={darkMode ? '#1e3a2f' : '#cbd5e1'}
                 strokeWidth="1.1"
               />
             );
@@ -335,7 +328,7 @@ export const MindsetTopModule: React.FC<MindsetTopModuleProps> = ({
                 y1={centerY}
                 x2={x}
                 y2={y}
-                stroke={isDark ? '#1e3a2f' : '#cbd5e1'}
+                stroke={darkMode ? '#1e3a2f' : '#cbd5e1'}
                 strokeWidth="1"
               />
             );
@@ -343,8 +336,8 @@ export const MindsetTopModule: React.FC<MindsetTopModuleProps> = ({
 
           <polygon
             points={polygonPointsString}
-            fill={isDark ? 'rgba(16, 185, 129, 0.25)' : 'rgba(16, 185, 129, 0.2)'}
-            stroke={isDark ? '#10b981' : '#059669'}
+            fill={darkMode ? 'rgba(16, 185, 129, 0.25)' : 'rgba(16, 185, 129, 0.2)'}
+            stroke={darkMode ? '#10b981' : '#059669'}
             strokeWidth="2.4"
           />
 
@@ -354,8 +347,8 @@ export const MindsetTopModule: React.FC<MindsetTopModuleProps> = ({
               cx={p.x}
               cy={p.y}
               r="4"
-              fill={isDark ? '#34d399' : '#059669'}
-              stroke={isDark ? '#0f172a' : '#ffffff'}
+              fill={darkMode ? '#34d399' : '#059669'}
+              stroke={darkMode ? '#0f172a' : '#ffffff'}
               strokeWidth="1.5"
             />
           ))}
@@ -379,7 +372,7 @@ export const MindsetTopModule: React.FC<MindsetTopModuleProps> = ({
                 key={i}
                 x={x}
                 y={y}
-                fill={isDark ? '#86efac' : '#065f46'}
+                fill={darkMode ? '#86efac' : '#065f46'}
                 fontSize="10.5"
                 fontWeight="600"
                 textAnchor={textAnchor}
@@ -410,31 +403,21 @@ export const MindsetTopModule: React.FC<MindsetTopModuleProps> = ({
 
   return (
     <div className="min-h-dvh transition-colors duration-200 flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100">
-      <AssessmentHeader
-        testTitle={config.title}
-        subtitle={config.subtitle}
-        currentStep={introAccepted ? answeredCount : 0}
-        totalSteps={INTEGRATED_QUESTIONS.length}
-        maxSeconds={config.maxSeconds}
-        secondsLeft={secondsLeft}
-        timerActive={view === 'assessment' && introAccepted && !statusModal}
-        onExit={handleRequestExit}
-        isReportMode={view === 'report'}
-        accentColor={config.accentColor}
-        showSubBanner={view === 'assessment' && introAccepted}
-        rightExtra={
-          view === 'report' ? (
-            <button
-              type="button"
-              onClick={handleRestart}
-              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-slate-200 hover:text-white text-xs font-bold transition-all cursor-pointer"
-            >
-              <RotateCcw className="w-3.5 h-3.5" />
-              <span>Refazer</span>
-            </button>
-          ) : undefined
-        }
-      />
+      {(view !== 'report' || !result) && (
+        <AssessmentHeader
+          testTitle={config.title}
+          subtitle={config.subtitle}
+          currentStep={introAccepted ? answeredCount : 0}
+          totalSteps={INTEGRATED_QUESTIONS.length}
+          maxSeconds={config.maxSeconds}
+          secondsLeft={secondsLeft}
+          timerActive={view === 'assessment' && introAccepted && !statusModal}
+          onExit={handleRequestExit}
+          isReportMode={view === 'report'}
+          accentColor={config.accentColor}
+          showSubBanner={view === 'assessment' && introAccepted}
+        />
+      )}
 
       <main className="flex-1 min-h-0 flex flex-col">
         {view === 'assessment' && !introAccepted && (
@@ -552,140 +535,199 @@ export const MindsetTopModule: React.FC<MindsetTopModuleProps> = ({
           </QuestionnaireShell>
         )}
 
-        {view === 'report' && result && (
-          <div className="w-full max-w-[210mm] mx-auto space-y-8 p-4 sm:p-6 print:p-0">
-            <div className="p-6 sm:p-8 rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xl flex flex-col md:flex-row items-center justify-between gap-8">
-              <div className="space-y-3 text-center md:text-left max-w-xl">
-                <span className="text-[10px] font-black uppercase tracking-widest px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-                  Índice de Crescimento COMET
-                </span>
-                <h1 className="text-2xl sm:text-3xl font-bold leading-tight text-slate-900 dark:text-white">
-                  {result.classification}
-                </h1>
-                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                  {result.classificationSubtitle}
-                </p>
-              </div>
+        {view === 'report' && result && (() => {
+          const sortedDims = [...result.dimensions].sort((a, b) => b.percentage - a.percentage);
+          const mindsetSections: StandardReportSection[] = [
+            {
+              id: 'radar',
+              orderLabel: '1',
+              label: 'Radar & Dimensões',
+              title: 'Radar das 10 Dimensões Canônicas de Mindset',
+              subtitle: 'Mapeamento quantitativo das 10 dimensões de mentalidade de crescimento',
+              icon: <Compass className="w-4 h-4" />,
+              accentColor: '#10B981',
+              render: (ctx) => (
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                  <div className="lg:col-span-5 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs flex flex-col items-center justify-center">
+                    <h3 className="text-sm font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 mb-4">
+                      Radar das 10 Dimensões Canônicas
+                    </h3>
+                    {renderRadarChart(result.dimensions, ctx.isDark)}
+                  </div>
 
-              <div className="flex flex-col items-center justify-center p-6 rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800/50 shrink-0 text-center min-w-[200px]">
-                <span className="text-4xl sm:text-5xl font-extrabold text-emerald-600 dark:text-emerald-400">
-                  {result.growthIndex}%
-                </span>
-                <span className="text-xs font-semibold text-emerald-800 dark:text-emerald-200 mt-1">
-                  Média: {result.overallAverage} / 5.0
-                </span>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-              <div className="lg:col-span-5 p-6 rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-lg flex flex-col items-center justify-center">
-                <h3 className="text-sm font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 mb-4">
-                  Radar das 10 Dimensões Canônicas
-                </h3>
-                {renderRadarChart(result.dimensions)}
-              </div>
-
-              <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {result.dimensions.map((dim) => (
-                  <div
-                    key={dim.dimensionKey}
-                    className="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex flex-col justify-between"
-                  >
-                    <div className="flex items-center justify-between mb-2">
-                      <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
-                        {dim.shortName}
-                      </span>
-                      <span className="text-xs font-black text-emerald-600 dark:text-emerald-400">
-                        {dim.percentage}%
-                      </span>
-                    </div>
-                    <div className="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                  <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {result.dimensions.map((dim) => (
                       <div
-                        className="h-full bg-emerald-500 rounded-full"
-                        style={{ width: `${dim.percentage}%` }}
-                      />
+                        key={dim.dimensionKey}
+                        className="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex flex-col justify-between gap-2 shadow-2xs"
+                      >
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-slate-800 dark:text-slate-100">
+                            {dim.shortName}
+                          </span>
+                          <span className="text-xs font-black text-emerald-600 dark:text-emerald-400 font-mono">
+                            {dim.percentage}% ({dim.average.toFixed(1)})
+                          </span>
+                        </div>
+                        <div className="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                          <div
+                            className="h-full bg-emerald-500 rounded-full"
+                            style={{ width: `${dim.percentage}%` }}
+                          />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ),
+            },
+            {
+              id: 'lideranca',
+              orderLabel: '2',
+              label: 'Dossiê Líderes',
+              title: 'Dossiê de Orientação para Líderes & Gestores',
+              subtitle: 'Diretrizes práticas para condução, motivação e alavancagem de performance',
+              icon: <Users className="w-4 h-4" />,
+              accentColor: '#059669',
+              render: () => (
+                <div className="p-6 sm:p-8 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs space-y-6">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
+                    <div className="p-4 rounded-2xl bg-slate-50 dark:bg-emerald-950/30 border border-slate-200 dark:border-emerald-900/40 space-y-1.5">
+                      <h4 className="font-bold text-emerald-700 dark:text-emerald-300">
+                        Operação Diária
+                      </h4>
+                      <p className="text-slate-700 dark:text-slate-300 leading-relaxed">
+                        {result.leaderGuide.dailyOperation}
+                      </p>
+                    </div>
+                    <div className="p-4 rounded-2xl bg-slate-50 dark:bg-emerald-950/30 border border-slate-200 dark:border-emerald-900/40 space-y-1.5">
+                      <h4 className="font-bold text-emerald-700 dark:text-emerald-300">
+                        Estratégia de Motivação
+                      </h4>
+                      <p className="text-slate-700 dark:text-slate-300 leading-relaxed">
+                        {result.leaderGuide.motivationStrategy}
+                      </p>
+                    </div>
+                    <div className="p-4 rounded-2xl bg-slate-50 dark:bg-emerald-950/30 border border-slate-200 dark:border-emerald-900/40 space-y-1.5">
+                      <h4 className="font-bold text-emerald-700 dark:text-emerald-300">
+                        Alavancagem de Força Principal
+                      </h4>
+                      <p className="text-slate-700 dark:text-slate-300 leading-relaxed">
+                        {result.leaderGuide.leverageStrengths}
+                      </p>
+                    </div>
+                    <div className="p-4 rounded-2xl bg-slate-50 dark:bg-emerald-950/30 border border-slate-200 dark:border-emerald-900/40 space-y-1.5">
+                      <h4 className="font-bold text-emerald-700 dark:text-emerald-300">
+                        Treinamento da Área de Atenção
+                      </h4>
+                      <p className="text-slate-700 dark:text-slate-300 leading-relaxed">
+                        {result.leaderGuide.trainWeaknesses}
+                      </p>
                     </div>
                   </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="p-6 sm:p-8 rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-lg space-y-6">
-              <div className="flex items-center gap-3">
-                <Users className="w-6 h-6 text-emerald-500" />
-                <h3 className="text-lg font-bold text-slate-900 dark:text-white">
-                  Dossiê de Orientação para Líderes & Gestores
-                </h3>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
-                <div className="p-4 rounded-2xl bg-slate-50 dark:bg-emerald-950/30 border border-slate-200 dark:border-emerald-900/40 space-y-1.5">
-                  <h4 className="font-bold text-emerald-700 dark:text-emerald-300">Operação Diária</h4>
-                  <p className="text-slate-700 dark:text-slate-300 leading-relaxed">
-                    {result.leaderGuide.dailyOperation}
-                  </p>
                 </div>
-                <div className="p-4 rounded-2xl bg-slate-50 dark:bg-emerald-950/30 border border-slate-200 dark:border-emerald-900/40 space-y-1.5">
-                  <h4 className="font-bold text-emerald-700 dark:text-emerald-300">
-                    Estratégia de Motivação
-                  </h4>
-                  <p className="text-slate-700 dark:text-slate-300 leading-relaxed">
-                    {result.leaderGuide.motivationStrategy}
-                  </p>
-                </div>
-                <div className="p-4 rounded-2xl bg-slate-50 dark:bg-emerald-950/30 border border-slate-200 dark:border-emerald-900/40 space-y-1.5">
-                  <h4 className="font-bold text-emerald-700 dark:text-emerald-300">
-                    Alavancagem de Força Principal
-                  </h4>
-                  <p className="text-slate-700 dark:text-slate-300 leading-relaxed">
-                    {result.leaderGuide.leverageStrengths}
-                  </p>
-                </div>
-                <div className="p-4 rounded-2xl bg-slate-50 dark:bg-emerald-950/30 border border-slate-200 dark:border-emerald-900/40 space-y-1.5">
-                  <h4 className="font-bold text-emerald-700 dark:text-emerald-300">
-                    Treinamento da Área de Atenção
-                  </h4>
-                  <p className="text-slate-700 dark:text-slate-300 leading-relaxed">
-                    {result.leaderGuide.trainWeaknesses}
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <div className="p-6 sm:p-8 rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-lg space-y-6">
-              <div className="flex items-center gap-3">
-                <Target className="w-6 h-6 text-emerald-500" />
-                <h3 className="text-lg font-bold text-slate-900 dark:text-white">
-                  Trilha Prática de Autoconhecimento & Micro-hábitos (PDI)
-                </h3>
-              </div>
-
-              <div className="space-y-4">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
-                  Micro-hábitos Semanais Recomendados
-                </h4>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
-                  {result.selfKnowledge.weeklyMicroHabits.map((h, i) => (
-                    <div
-                      key={i}
-                      className="p-4 rounded-2xl bg-slate-50 dark:bg-emerald-950/30 border border-slate-200 dark:border-emerald-900/40 space-y-2"
-                    >
-                      <span className="font-extrabold text-emerald-700 dark:text-emerald-300 text-sm">
-                        {h.habit}
-                      </span>
-                      <p className="text-emerald-600 dark:text-emerald-400 font-mono text-[11px]">
-                        {h.timeInvestment}
-                      </p>
-                      <p className="text-slate-700 dark:text-slate-300 leading-relaxed">
-                        {h.rationale}
-                      </p>
+              ),
+            },
+            {
+              id: 'pdi',
+              orderLabel: '3',
+              label: 'Micro-hábitos PDI',
+              title: 'Trilha Prática de Autoconhecimento & Micro-hábitos (PDI)',
+              subtitle: 'Hábitos semanais recomendados para consolidação de mentalidade de crescimento',
+              icon: <Target className="w-4 h-4" />,
+              accentColor: '#0D9488',
+              render: () => (
+                <div className="p-6 sm:p-8 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs space-y-6">
+                  <div className="space-y-4">
+                    <h4 className="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+                      Micro-hábitos Semanais Recomendados
+                    </h4>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+                      {result.selfKnowledge.weeklyMicroHabits.map((h, i) => (
+                        <div
+                          key={i}
+                          className="p-4 rounded-2xl bg-slate-50 dark:bg-emerald-950/30 border border-slate-200 dark:border-emerald-900/40 space-y-2"
+                        >
+                          <span className="font-extrabold text-emerald-700 dark:text-emerald-300 text-sm block">
+                            {h.habit}
+                          </span>
+                          <p className="text-emerald-600 dark:text-emerald-400 font-mono text-[11px]">
+                            {h.timeInvestment}
+                          </p>
+                          <p className="text-slate-700 dark:text-slate-300 leading-relaxed">
+                            {h.rationale}
+                          </p>
+                        </div>
+                      ))}
                     </div>
-                  ))}
+                  </div>
                 </div>
-              </div>
-            </div>
-          </div>
-        )}
+              ),
+            },
+          ];
+
+          return (
+            <StandardReportShell
+              testId="mindset_top"
+              testName="Mindset de Crescimento (10 Dimensões)"
+              instrumentLabel="Mindset de Crescimento Dweck & COMET"
+              reportSubtitle="Relatório Psicométrico Individual"
+              participantName={participantName}
+              accentHex="#10B981"
+              onRetake={handleRestart}
+              onClose={onClose}
+              sections={mindsetSections}
+              renderExecutiveSummary={(ctx) => (
+                <StandardReportExecutiveHero
+                  accentHex="#10B981"
+                  participantName={participantName}
+                  badgeText="Índice de Crescimento COMET"
+                  profileCode={`${result.growthIndex}%`}
+                  profileTitle={result.classification}
+                  scoreBadges={[
+                    {
+                      label: 'Índice de Crescimento',
+                      value: `${result.growthIndex}%`,
+                      colorHex: '#10B981',
+                    },
+                    {
+                      label: 'Média Geral',
+                      value: `${result.overallAverage} / 5.0`,
+                      colorHex: '#059669',
+                    },
+                    ...sortedDims.slice(0, 2).map((d) => ({
+                      label: d.shortName,
+                      value: `${d.percentage}%`,
+                      colorHex: '#0D9488',
+                    })),
+                  ]}
+                  rightVisual={
+                    <div className="w-full sm:w-64 p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700/70 space-y-2.5 text-center">
+                      <span className="text-[11px] font-black uppercase tracking-wider text-emerald-600 dark:text-emerald-400 block">
+                        Score Global de Mindset
+                      </span>
+                      <div className="text-4xl font-black text-emerald-600 dark:text-emerald-400 font-mono tabular-nums">
+                        {result.growthIndex}%
+                      </div>
+                      <div className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                        Média: {result.overallAverage} / 5.0
+                      </div>
+                      <div className="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+                        <div
+                          className="h-full bg-emerald-500 rounded-full"
+                          style={{ width: `${Math.min(100, result.growthIndex)}%` }}
+                        />
+                      </div>
+                    </div>
+                  }
+                  summarySubtitle="Diagnóstico de Mentalidade de Crescimento"
+                  summaryText={result.classificationSubtitle}
+                  isCompleteMode={ctx.isCompleteMode}
+                />
+              )}
+            />
+          );
+        })()}
       </main>
 
       <AssessmentStatusModal

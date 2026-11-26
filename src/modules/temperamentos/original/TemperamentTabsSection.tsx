@@ -64,6 +64,9 @@ interface TemperamentTabsSectionProps {
   stickyTopClass?: string;
   radarSection?: React.ReactNode;
   onTabChange?: (tab: TemperamentTabKey) => void;
+  controlledTab?: TemperamentTabKey;
+  hideTabBar?: boolean;
+  hideCompleteHeaders?: boolean;
 }
 
 export const TemperamentTabsSection: React.FC<TemperamentTabsSectionProps> = ({
@@ -74,11 +77,14 @@ export const TemperamentTabsSection: React.FC<TemperamentTabsSectionProps> = ({
   scores = { colerico: 40, sanguineo: 30, melancolico: 20, fleumatico: 10 },
   typixResult = null,
   isCompleteMode = false,
-  stickyTopClass = 'top-0',
   radarSection,
   onTabChange,
+  controlledTab,
+  hideTabBar = false,
+  hideCompleteHeaders = false,
 }) => {
   const [activeTab, setActiveTab] = useState<TemperamentTabKey>('visao_geral');
+  const resolvedTab = controlledTab ?? activeTab;
 
   const effectiveTypixResult = useMemo(
     () => typixResult || deriveFallbackTypixFromTemperaments(scores),
@@ -145,21 +151,33 @@ export const TemperamentTabsSection: React.FC<TemperamentTabsSectionProps> = ({
     }, 700);
   };
 
-  const isSectionVisible = (tabId: TemperamentTabKey) =>
-    isCompleteMode ||
-    activeTab === tabId ||
-    (tabId === 'painel' && activeTab === 'visao_geral') ||
-    (tabId === 'visao_geral' && activeTab === 'painel');
+  const isSectionVisible = (tabId: TemperamentTabKey) => {
+    if (controlledTab !== undefined) {
+      return (
+        controlledTab === tabId ||
+        (tabId === 'painel' && controlledTab === 'visao_geral') ||
+        (tabId === 'visao_geral' && controlledTab === 'painel')
+      );
+    }
+    return (
+      isCompleteMode ||
+      resolvedTab === tabId ||
+      (tabId === 'painel' && resolvedTab === 'visao_geral') ||
+      (tabId === 'visao_geral' && resolvedTab === 'painel')
+    );
+  };
 
   const handleSelectTab = (tabId: TemperamentTabKey) => {
     setActiveTab(tabId);
     onTabChange?.(tabId);
   };
 
+  const useStandaloneCompleteWrapper = isCompleteMode && !hideCompleteHeaders;
+
   return (
-    <div className={isCompleteMode ? 'space-y-6 sm:space-y-8' : ''}>
+    <div className={useStandaloneCompleteWrapper ? 'space-y-6 sm:space-y-8' : ''}>
       {/* ── BARRA DE NAVEGAÇÃO DAS ABAS (PADRÃO DISC STICKY FULL-WIDTH) ── */}
-      {!isCompleteMode && (
+      {!isCompleteMode && !hideTabBar && (
         <div
           className="print:hidden border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md sticky top-[56px] z-50 shadow-sm overflow-x-auto"
         >
@@ -178,7 +196,7 @@ export const TemperamentTabsSection: React.FC<TemperamentTabsSectionProps> = ({
               { id: 'relacionamentos' as const, label: 'Relações', icon: <Heart className="w-4 h-4 text-rose-500" /> },
               { id: 'mentor' as const, label: 'Mentor IA', icon: <MessageSquare className="w-4 h-4 text-purple-400" /> },
             ].map((tab) => {
-              const isActive = activeTab === tab.id || (tab.id === 'painel' && activeTab === 'visao_geral');
+              const isActive = resolvedTab === tab.id || (tab.id === 'painel' && resolvedTab === 'visao_geral');
               return (
                 <button
                   key={tab.id}
@@ -201,17 +219,17 @@ export const TemperamentTabsSection: React.FC<TemperamentTabsSectionProps> = ({
       )}
 
       {/* ── CONTEÚDO DAS SEÇÕES ── */}
-      <div className={isCompleteMode ? 'space-y-6 sm:space-y-8' : REPORT_LAYOUT_STANDARD.containers.tabbedBodyClass}>
+      <div className={hideTabBar ? 'space-y-6 sm:space-y-8' : isCompleteMode ? 'space-y-6 sm:space-y-8' : REPORT_LAYOUT_STANDARD.containers.tabbedBodyClass}>
         {/* ── 01. VISÃO GERAL & RADAR ── */}
         {isSectionVisible('visao_geral') && (
           <div
             className={
-              isCompleteMode
+              useStandaloneCompleteWrapper
                 ? REPORT_LAYOUT_STANDARD.containers.completeBlockClass
                 : 'space-y-6 sm:space-y-8 animate-in fade-in duration-200'
             }
           >
-            {isCompleteMode && (
+            {useStandaloneCompleteWrapper && (
               <CompleteReportSectionHeader
                 id="complete-temp-visao-geral"
                 orderNumber={1}
@@ -392,12 +410,12 @@ export const TemperamentTabsSection: React.FC<TemperamentTabsSectionProps> = ({
       {isSectionVisible('elementos') && (
         <div
           className={
-            isCompleteMode
+            useStandaloneCompleteWrapper
               ? REPORT_LAYOUT_STANDARD.containers.completeBlockClass
               : 'animate-in fade-in duration-200'
           }
         >
-          {isCompleteMode && (
+          {useStandaloneCompleteWrapper && (
             <CompleteReportSectionHeader
               id="complete-temp-elementos"
               orderNumber={2}
@@ -419,12 +437,12 @@ export const TemperamentTabsSection: React.FC<TemperamentTabsSectionProps> = ({
       {isSectionVisible('cromatico') && (
         <div
           className={
-            isCompleteMode
+            useStandaloneCompleteWrapper
               ? REPORT_LAYOUT_STANDARD.containers.completeBlockClass
               : 'animate-in fade-in duration-200'
           }
         >
-          {isCompleteMode && (
+          {useStandaloneCompleteWrapper && (
             <CompleteReportSectionHeader
               id="complete-temp-cromatico"
               orderNumber={2}
@@ -445,12 +463,12 @@ export const TemperamentTabsSection: React.FC<TemperamentTabsSectionProps> = ({
       {isSectionVisible('forcas') && (
         <div
           className={
-            isCompleteMode
+            useStandaloneCompleteWrapper
               ? REPORT_LAYOUT_STANDARD.containers.completeBlockClass
               : 'space-y-6 animate-in fade-in duration-200'
           }
         >
-          {isCompleteMode && (
+          {useStandaloneCompleteWrapper && (
             <CompleteReportSectionHeader
               id="complete-temp-forcas"
               orderNumber={3}
@@ -602,12 +620,12 @@ export const TemperamentTabsSection: React.FC<TemperamentTabsSectionProps> = ({
       {isSectionVisible('compatibilidade') && (
         <div
           className={
-            isCompleteMode
+            useStandaloneCompleteWrapper
               ? REPORT_LAYOUT_STANDARD.containers.completeBlockClass
               : 'space-y-6 animate-in fade-in duration-200'
           }
         >
-          {isCompleteMode && (
+          {useStandaloneCompleteWrapper && (
             <CompleteReportSectionHeader
               id="complete-temp-compatibilidade"
               orderNumber={4}
@@ -755,12 +773,12 @@ export const TemperamentTabsSection: React.FC<TemperamentTabsSectionProps> = ({
       {isSectionVisible('carreira') && (
         <div
           className={
-            isCompleteMode
+            useStandaloneCompleteWrapper
               ? REPORT_LAYOUT_STANDARD.containers.completeBlockClass
               : 'space-y-6 animate-in fade-in duration-200'
           }
         >
-          {isCompleteMode && (
+          {useStandaloneCompleteWrapper && (
             <CompleteReportSectionHeader
               id="complete-temp-carreira"
               orderNumber={5}
@@ -814,12 +832,12 @@ export const TemperamentTabsSection: React.FC<TemperamentTabsSectionProps> = ({
       {isSectionVisible('relacionamentos') && (
         <div
           className={
-            isCompleteMode
+            useStandaloneCompleteWrapper
               ? REPORT_LAYOUT_STANDARD.containers.completeBlockClass
               : 'space-y-6 animate-in fade-in duration-200'
           }
         >
-          {isCompleteMode && (
+          {useStandaloneCompleteWrapper && (
             <CompleteReportSectionHeader
               id="complete-temp-relacionamentos"
               orderNumber={6}
@@ -864,12 +882,12 @@ export const TemperamentTabsSection: React.FC<TemperamentTabsSectionProps> = ({
       {isSectionVisible('mentor') && (
         <div
           className={
-            isCompleteMode
+            useStandaloneCompleteWrapper
               ? REPORT_LAYOUT_STANDARD.containers.completeBlockClass
               : 'space-y-6 animate-in fade-in duration-200'
           }
         >
-          {isCompleteMode && (
+          {useStandaloneCompleteWrapper && (
             <CompleteReportSectionHeader
               id="complete-temp-mentor"
               orderNumber={7}

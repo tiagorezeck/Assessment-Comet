@@ -45,16 +45,23 @@ import {
   getAssessmentConfig,
   useAssessmentTimer,
 } from '../../components/assessment';
+import {
+  StandardReportShell,
+  StandardReportSection,
+  StandardReportExecutiveHero,
+} from '../../components/report-standard';
 
 const STORAGE_KEY = 'comet_cabin_v1';
 
 interface CabinAppProps {
   onBackToMain?: () => void;
+  onRetake?: () => void;
   onViewReports?: (tab?: 'cabin' | 'integrated') => void;
   initialStep?: 'intro' | 'instructions' | 'test' | 'review' | 'report';
   externalAnswers?: Record<number, number>;
   reportOnly?: boolean;
   participantName?: string;
+  heroExtra?: React.ReactNode;
   integratedInfo?: {
     currentStepNumber: number;
     totalSteps: number;
@@ -65,11 +72,13 @@ interface CabinAppProps {
 
 export const CabinApp: React.FC<CabinAppProps> = ({
   onBackToMain,
+  onRetake,
   onViewReports,
   initialStep,
   externalAnswers,
   reportOnly = false,
   participantName,
+  heroExtra,
   integratedInfo,
 }) => {
   const [step, setStep] = useState<'intro' | 'instructions' | 'test' | 'review' | 'processing' | 'report'>(
@@ -79,7 +88,6 @@ export const CabinApp: React.FC<CabinAppProps> = ({
   const [currentItemIdx, setCurrentItemIdx] = useState<number>(0);
   const [visitedIndices, setVisitedIndices] = useState<Set<number>>(() => new Set([0]));
   const [validationNotice, setValidationNotice] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<'setpoint' | 'scales' | 'clusters' | 'applied'>('setpoint');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedDimensionFilter, setSelectedDimensionFilter] = useState<string>('ALL');
   const [expandedScaleId, setExpandedScaleId] = useState<number | null>(null);
@@ -743,485 +751,394 @@ export const CabinApp: React.FC<CabinAppProps> = ({
   }
 
   // -------------------------------------------------------------
-  // VIEW: EXECUTIVE REPORT
+  // VIEW: EXECUTIVE REPORT (DISC StandardReportShell)
   // -------------------------------------------------------------
-  return (
-    <div className="w-full max-w-[210mm] mx-auto px-4 sm:px-6 py-8 print:px-0 print:py-0">
-      {/* Banner de Avanço na Jornada Integrada se ativo */}
-      {integratedInfo?.onProceedNext && (
-        <div className="mb-6 p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-teal-500/15 via-indigo-500/15 to-teal-500/15 border-2 border-teal-500/40 shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4 print:hidden">
-          <div>
-            <div className="flex items-center gap-2 mb-1.5">
-              <span className="px-2.5 py-0.5 rounded-full bg-teal-500 text-slate-950 font-black text-xs uppercase tracking-wide">
-                Etapa {integratedInfo.currentStepNumber} de {integratedInfo.totalSteps} Concluída!
-              </span>
-              <span className="text-xs font-bold text-teal-600 dark:text-teal-400">
-                Relatório CABIN Salvo com Sucesso
-              </span>
-            </div>
-            <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-200 font-medium">
-              Você pode analisar seu relatório completo abaixo ou avançar agora para a próxima etapa da jornada: <strong>{integratedInfo.nextModuleName}</strong>.
-            </p>
-          </div>
+  const sortedDimensions = [...SETPOINT_DIMENSIONS].sort(
+    (a, b) => (scores.dimensions[b.code] || 0) - (scores.dimensions[a.code] || 0)
+  );
+  const topDim = sortedDimensions[0] || SETPOINT_DIMENSIONS[0];
+  const topScale = sortedScales[0];
+
+  const resetModalNode = confirmResetOpen ? (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm no-print"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) setConfirmResetOpen(false);
+      }}
+    >
+      <div className="w-full max-w-md p-6 rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl space-y-4">
+        <div className="w-10 h-10 rounded-2xl bg-rose-500/10 text-rose-500 flex items-center justify-center font-bold">
+          <RotateCcw className="w-5 h-5" />
+        </div>
+        <div className="space-y-1">
+          <h3 className="text-lg font-bold text-slate-900 dark:text-white">
+            Reiniciar a avaliação CABIN?
+          </h3>
+          <p className="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
+            Todas as respostas atuais das 164 atividades serão limpas. Essa ação não poderá ser desfeita.
+          </p>
+        </div>
+        <div className="flex items-center justify-end gap-3 pt-2">
           <button
-            onClick={integratedInfo.onProceedNext}
-            className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 font-black text-xs sm:text-sm shadow-md transition-all cursor-pointer shrink-0 hover:scale-105 active:scale-95"
+            type="button"
+            onClick={() => setConfirmResetOpen(false)}
+            className="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all cursor-pointer"
           >
-            <span>Avançar para {integratedInfo.nextModuleName}</span>
-            <ArrowRight className="w-4 h-4" />
+            Cancelar
+          </button>
+          <button
+            type="button"
+            onClick={confirmResetTest}
+            className="px-5 py-2.5 rounded-xl text-sm font-bold text-white bg-rose-600 hover:bg-rose-500 transition-all shadow-md shadow-rose-600/20 cursor-pointer"
+          >
+            Sim, reiniciar
           </button>
         </div>
-      )}
-
-      {/* Top Header do Relatório */}
-      <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm mb-8 print:border-none print:shadow-none">
-        <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
-          <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-teal-500 to-indigo-600 text-white flex items-center justify-center shadow-md">
-              <Compass className="w-6 h-6" />
-            </div>
-            <div>
-              <div className="inline-flex items-center gap-1.5 text-xs font-bold text-teal-600 dark:text-teal-400 uppercase tracking-wider">
-                <span>Relatório CABIN {participantName ? `• ${participantName}` : '• Assessment COMET'}</span>
-              </div>
-              <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-slate-100">
-                Perfil de Interesses Básicos CABIN
-              </h1>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2 print:hidden">
-            {onViewReports && !reportOnly && (
-              <button
-                type="button"
-                onClick={() => onViewReports('integrated')}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition shadow-sm cursor-pointer"
-              >
-                <span>Ver Dossiê Integrado</span>
-              </button>
-            )}
-            <button
-              onClick={() => window.print()}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-semibold transition-colors cursor-pointer"
-            >
-              <Printer className="w-3.5 h-3.5" />
-              <span>Imprimir / PDF</span>
-            </button>
-            {!reportOnly && (
-              <button
-                onClick={handleResetTest}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer"
-              >
-                <RotateCcw className="w-3.5 h-3.5" />
-                <span>Novo Teste</span>
-              </button>
-            )}
-          </div>
-        </div>
-
-        {/* Métricas Centrais */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50">
-          <div>
-            <div className="text-xs text-slate-500 dark:text-slate-400 font-medium">Média Geral de Interesses</div>
-            <div className="text-2xl font-black text-slate-900 dark:text-slate-100 mt-0.5 font-mono">
-              {scores.overallMean.toFixed(2)}{' '}
-              <span className="text-xs text-slate-400 font-normal">/ 5.0</span>
-            </div>
-          </div>
-          <div>
-            <div className="text-xs text-slate-500 dark:text-slate-400 font-medium">Índice de Diferenciação</div>
-            <div className="text-2xl font-black text-teal-600 dark:text-teal-400 mt-0.5 font-mono">
-              {scores.differentiationIndex.toFixed(2)}
-            </div>
-          </div>
-          <div>
-            <div className="text-xs text-slate-500 dark:text-slate-400 font-medium">Interesses Predominantes</div>
-            <div className="text-2xl font-black text-indigo-600 dark:text-indigo-400 mt-0.5">
-              {scores.highestInterestIds.length}{' '}
-              <span className="text-xs text-slate-400 font-normal">escalas</span>
-            </div>
-          </div>
-          <div>
-            <div className="text-xs text-slate-500 dark:text-slate-400 font-medium">Completude do Teste</div>
-            <div className="text-2xl font-black text-emerald-600 dark:text-emerald-400 mt-0.5">
-              {completionPercentage}%
-            </div>
-          </div>
-        </div>
       </div>
+    </div>
+  ) : null;
 
-      {/* Navegação por Abas do Relatório */}
-      <div className="flex border-b border-slate-200 dark:border-slate-800 mb-8 print:hidden overflow-x-auto">
-        <button
-          onClick={() => setActiveTab('setpoint')}
-          className={`py-3 px-5 text-sm font-bold border-b-2 transition-colors whitespace-nowrap flex items-center gap-2 ${
-            activeTab === 'setpoint'
-              ? 'border-teal-500 text-teal-600 dark:text-teal-400'
-              : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
-          }`}
-        >
-          <Layers className="w-4 h-4" />
-          <span>Dimensões SETPOINT (8)</span>
-        </button>
-        <button
-          onClick={() => setActiveTab('scales')}
-          className={`py-3 px-5 text-sm font-bold border-b-2 transition-colors whitespace-nowrap flex items-center gap-2 ${
-            activeTab === 'scales'
-              ? 'border-teal-500 text-teal-600 dark:text-teal-400'
-              : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
-          }`}
-        >
-          <BarChart3 className="w-4 h-4" />
-          <span>Ranking das 41 Escalas</span>
-        </button>
-        <button
-          onClick={() => setActiveTab('clusters')}
-          className={`py-3 px-5 text-sm font-bold border-b-2 transition-colors whitespace-nowrap flex items-center gap-2 ${
-            activeTab === 'clusters'
-              ? 'border-teal-500 text-teal-600 dark:text-teal-400'
-              : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
-          }`}
-        >
-          <Sparkles className="w-4 h-4" />
-          <span>Predominância & Sinergias</span>
-        </button>
-        <button
-          onClick={() => setActiveTab('applied')}
-          className={`py-3 px-5 text-sm font-bold border-b-2 transition-colors whitespace-nowrap flex items-center gap-2 ${
-            activeTab === 'applied'
-              ? 'border-teal-500 text-teal-600 dark:text-teal-400'
-              : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
-          }`}
-        >
-          <Lightbulb className="w-4 h-4" />
-          <span>Aplicações Práticas de Carreira</span>
-        </button>
-      </div>
+  const sections: StandardReportSection[] = [
+    {
+      id: 'setpoint',
+      orderLabel: '1',
+      label: 'Dimensões SETPOINT',
+      title: 'Dimensões Superiores SETPOINT (8)',
+      subtitle: 'Mapeamento poligonal e distribuição nas 8 macrodimensões de interesses vocacionais',
+      icon: <Layers className="w-4 h-4" />,
+      accentColor: '#14B8A6',
+      render: () => (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          {/* Gráfico Radar SVG */}
+          <div className="lg:col-span-5 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 flex flex-col items-center shadow-sm">
+            <h3 className="text-base font-bold text-slate-900 dark:text-slate-100 mb-4 text-center">
+              Mapeamento Poligonal SETPOINT
+            </h3>
 
-      {/* ABA 1: DIMENSÕES SETPOINT */}
-      {(activeTab === 'setpoint' || typeof window === 'undefined') && (
-        <div className="space-y-8">
-          {/* Radar e Resumo */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-            {/* Gráfico Radar SVG */}
-            <div className="lg:col-span-5 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 flex flex-col items-center">
-              <h3 className="text-base font-bold text-slate-900 dark:text-slate-100 mb-4 text-center">
-                Mapeamento Poligonal SETPOINT
-              </h3>
+            <div className="relative w-72 h-72 sm:w-80 sm:h-80 flex items-center justify-center">
+              <svg viewBox="0 0 300 300" className="w-full h-full overflow-visible">
+                {[0.25, 0.5, 0.75, 1.0].map((level, i) => (
+                  <circle
+                    key={i}
+                    cx={radarPoints.center}
+                    cy={radarPoints.center}
+                    r={level * 100}
+                    fill="none"
+                    stroke="currentColor"
+                    strokeDasharray="3 3"
+                    className="text-slate-200 dark:text-slate-800"
+                  />
+                ))}
 
-              <div className="relative w-72 h-72 sm:w-80 sm:h-80 flex items-center justify-center">
-                <svg viewBox="0 0 300 300" className="w-full h-full overflow-visible">
-                  {/* Círculos concêntricos de escala (1 a 5) */}
-                  {[0.25, 0.5, 0.75, 1.0].map((level, i) => (
-                    <circle
+                {radarPoints.coords.map((_, i) => {
+                  const angle = ((Math.PI * 2) / SETPOINT_DIMENSIONS.length) * i - Math.PI / 2;
+                  const endX = radarPoints.center + 105 * Math.cos(angle);
+                  const endY = radarPoints.center + 105 * Math.sin(angle);
+                  return (
+                    <line
                       key={i}
-                      cx={radarPoints.center}
-                      cy={radarPoints.center}
-                      r={level * 100}
-                      fill="none"
+                      x1={radarPoints.center}
+                      y1={radarPoints.center}
+                      x2={endX}
+                      y2={endY}
                       stroke="currentColor"
-                      strokeDasharray="3 3"
                       className="text-slate-200 dark:text-slate-800"
                     />
-                  ))}
+                  );
+                })}
 
-                  {/* Eixos radiais */}
-                  {radarPoints.coords.map((c, i) => {
-                    const angle = (Math.PI * 2 / SETPOINT_DIMENSIONS.length) * i - Math.PI / 2;
-                    const endX = radarPoints.center + 105 * Math.cos(angle);
-                    const endY = radarPoints.center + 105 * Math.sin(angle);
-                    return (
-                      <line
-                        key={i}
-                        x1={radarPoints.center}
-                        y1={radarPoints.center}
-                        x2={endX}
-                        y2={endY}
-                        stroke="currentColor"
-                        className="text-slate-200 dark:text-slate-800"
-                      />
-                    );
-                  })}
+                <polygon
+                  points={radarPoints.polygonPoints}
+                  fill="rgba(20, 184, 166, 0.25)"
+                  stroke="#14b8a6"
+                  strokeWidth="2.5"
+                />
 
-                  {/* Polígono dos resultados */}
-                  <polygon
-                    points={radarPoints.polygonPoints}
-                    fill="rgba(20, 184, 166, 0.25)"
-                    stroke="#14b8a6"
-                    strokeWidth="2.5"
-                    className="transition-all duration-500"
+                {radarPoints.coords.map((c, i) => (
+                  <circle
+                    key={i}
+                    cx={c.x}
+                    cy={c.y}
+                    r="4"
+                    fill="#0f766e"
+                    stroke="#ffffff"
+                    strokeWidth="1.5"
                   />
-
-                  {/* Pontos nos vértices */}
-                  {radarPoints.coords.map((c, i) => (
-                    <circle
-                      key={i}
-                      cx={c.x}
-                      cy={c.y}
-                      r="4"
-                      fill="#0f766e"
-                      stroke="#ffffff"
-                      strokeWidth="1.5"
-                    />
-                  ))}
-
-                  {/* Rótulos dos vértices */}
-                  {radarPoints.coords.map((c, i) => {
-                    const angle = (Math.PI * 2 / SETPOINT_DIMENSIONS.length) * i - Math.PI / 2;
-                    const labelR = 125;
-                    const lx = radarPoints.center + labelR * Math.cos(angle);
-                    const ly = radarPoints.center + labelR * Math.sin(angle);
-                    return (
-                      <text
-                        key={i}
-                        x={lx}
-                        y={ly}
-                        textAnchor="middle"
-                        dominantBaseline="central"
-                        className="text-[11px] font-black fill-slate-800 dark:fill-slate-200"
-                      >
-                        {c.dim.letter}
-                      </text>
-                    );
-                  })}
-                </svg>
-              </div>
-
-              <div className="text-center text-xs text-slate-500 dark:text-slate-400 mt-2">
-                Escala de 1.0 (mínimo) a 5.0 (máximo). Cada vértice reflete a média das escalas da dimensão.
-              </div>
-            </div>
-
-            {/* Barras Horizontais das 8 Dimensões */}
-            <div className="lg:col-span-7 space-y-3">
-              {SETPOINT_DIMENSIONS.map((dim) => {
-                const score = scores.dimensions[dim.code] || 1;
-                const badge = getScoreBadge(score);
-                const percentage = ((score - 1) / 4) * 100;
-
-                return (
-                  <div
-                    key={dim.code}
-                    className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm"
-                  >
-                    <div className="flex items-center justify-between gap-3 mb-2">
-                      <div className="flex items-center gap-2.5">
-                        <span
-                          className="w-7 h-7 rounded-lg text-white font-black text-xs flex items-center justify-center shrink-0 shadow-sm"
-                          style={{ backgroundColor: dim.colorHex }}
-                        >
-                          {dim.letter}
-                        </span>
-                        <div>
-                          <h4 className="font-bold text-sm text-slate-900 dark:text-slate-100">{dim.namePt}</h4>
-                          <span className="text-xs text-slate-500 dark:text-slate-400">
-                            {dim.scaleIds.length} interesses básicos vinculados
-                          </span>
-                        </div>
-                      </div>
-
-                      <div className="text-right shrink-0">
-                        <span className="font-mono text-base font-black text-slate-900 dark:text-slate-100 mr-2">
-                          {score.toFixed(2)}
-                        </span>
-                        <span className={`px-2 py-0.5 rounded text-[11px] font-semibold border ${badge.color}`}>
-                          {badge.label}
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* Barra de progresso */}
-                    <div className="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden mb-2">
-                      <div
-                        className="h-full rounded-full transition-all duration-500"
-                        style={{
-                          width: `${Math.max(5, percentage)}%`,
-                          backgroundColor: dim.colorHex
-                        }}
-                      />
-                    </div>
-
-                    <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                      {dim.description}
-                    </p>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* ABA 2: RANKING DAS 41 ESCALAS */}
-      {(activeTab === 'scales' || typeof window === 'undefined') && (
-        <div className="space-y-6">
-          {/* Barra de Busca e Filtro */}
-          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 flex flex-wrap items-center justify-between gap-4">
-            <div className="relative flex-1 min-w-[240px]">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-              <input
-                type="text"
-                placeholder="Buscar por nome do interesse ou palavra-chave..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-teal-500"
-              />
-            </div>
-
-            <div className="flex items-center gap-2">
-              <Filter className="w-4 h-4 text-slate-400" />
-              <select
-                value={selectedDimensionFilter}
-                onChange={(e) => setSelectedDimensionFilter(e.target.value)}
-                className="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-800 dark:text-slate-200 focus:outline-none"
-              >
-                <option value="ALL">Todas as 8 Dimensões SETPOINT</option>
-                {SETPOINT_DIMENSIONS.map((dim) => (
-                  <option key={dim.code} value={dim.code}>
-                    {dim.letter} - {dim.namePt.split('(')[0]}
-                  </option>
                 ))}
-              </select>
+
+                {radarPoints.coords.map((c, i) => {
+                  const angle = ((Math.PI * 2) / SETPOINT_DIMENSIONS.length) * i - Math.PI / 2;
+                  const labelR = 125;
+                  const lx = radarPoints.center + labelR * Math.cos(angle);
+                  const ly = radarPoints.center + labelR * Math.sin(angle);
+                  return (
+                    <text
+                      key={i}
+                      x={lx}
+                      y={ly}
+                      textAnchor="middle"
+                      dominantBaseline="central"
+                      className="text-[11px] font-black fill-slate-800 dark:fill-slate-200"
+                    >
+                      {c.dim.letter}
+                    </text>
+                  );
+                })}
+              </svg>
+            </div>
+
+            <div className="text-center text-xs text-slate-500 dark:text-slate-400 mt-2">
+              Escala de 1.0 (mínimo) a 5.0 (máximo). Cada vértice reflete a média das escalas da dimensão.
             </div>
           </div>
 
-          {/* Lista de Escalas com Ranking */}
-          <div className="space-y-3">
-            {filteredScales.map((scale, index) => {
-              const score = scores.scales[scale.id] || 0;
+          {/* Barras Horizontais das 8 Dimensões */}
+          <div className="lg:col-span-7 space-y-3">
+            {SETPOINT_DIMENSIONS.map((dim) => {
+              const score = scores.dimensions[dim.code] || 1;
               const badge = getScoreBadge(score);
-              const isExpanded = expandedScaleId === scale.id;
-              const dim = SETPOINT_DIMENSIONS.find((d) => d.code === scale.dimension);
+              const percentage = ((score - 1) / 4) * 100;
 
               return (
                 <div
-                  key={scale.id}
-                  className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm transition-all"
+                  key={dim.code}
+                  className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm"
                 >
-                  <div
-                    onClick={() => setExpandedScaleId(isExpanded ? null : scale.id)}
-                    className="p-4 sm:p-5 flex items-center justify-between gap-4 cursor-pointer hover:bg-slate-50/50 dark:hover:bg-slate-800/40"
-                  >
-                    <div className="flex items-center gap-3.5 min-w-0">
-                      <div className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-mono font-bold text-sm flex items-center justify-center shrink-0">
-                        {index + 1}º
-                      </div>
-
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <h4 className="font-extrabold text-sm sm:text-base text-slate-900 dark:text-slate-100">
-                            {scale.namePt}
-                          </h4>
-                          <span className="text-xs text-slate-400 font-normal hidden sm:inline">
-                            ({scale.nameEn})
-                          </span>
-                          {dim && (
-                            <span
-                              className="px-2 py-0.5 rounded text-[10px] font-bold text-white shrink-0"
-                              style={{ backgroundColor: dim.colorHex }}
-                            >
-                              {dim.letter} • {dim.nameEn}
-                            </span>
-                          )}
-                        </div>
-                        <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-1 mt-0.5">
-                          {scale.description}
-                        </p>
+                  <div className="flex items-center justify-between gap-3 mb-2">
+                    <div className="flex items-center gap-2.5">
+                      <span
+                        className="w-7 h-7 rounded-lg text-white font-black text-xs flex items-center justify-center shrink-0 shadow-sm"
+                        style={{ backgroundColor: dim.colorHex }}
+                      >
+                        {dim.letter}
+                      </span>
+                      <div>
+                        <h4 className="font-bold text-sm text-slate-900 dark:text-slate-100">
+                          {dim.namePt}
+                        </h4>
+                        <span className="text-xs text-slate-500 dark:text-slate-400">
+                          {dim.scaleIds.length} interesses básicos vinculados
+                        </span>
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-3 shrink-0">
-                      <div className="text-right">
-                        <div className="font-mono text-lg font-black text-slate-900 dark:text-slate-100">
-                          {score.toFixed(2)}
-                        </div>
-                        <span className={`px-2 py-0.5 rounded text-[10px] font-semibold border ${badge.color}`}>
-                          {badge.label}
-                        </span>
-                      </div>
-
-                      <button className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1">
-                        {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
-                      </button>
+                    <div className="text-right shrink-0">
+                      <span className="font-mono text-base font-black text-slate-900 dark:text-slate-100 mr-2">
+                        {score.toFixed(2)}
+                      </span>
+                      <span className={`px-2 py-0.5 rounded text-[11px] font-semibold border ${badge.color}`}>
+                        {badge.label}
+                      </span>
                     </div>
                   </div>
 
-                  {/* Detalhes expandidos */}
-                  {isExpanded && (
-                    <div className="px-5 pb-5 pt-2 border-t border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/20 text-xs sm:text-sm space-y-4">
-                      <div>
-                        <div className="font-semibold text-slate-800 dark:text-slate-200 mb-1">
-                          Definição do Interesse:
-                        </div>
-                        <p className="text-slate-600 dark:text-slate-400 leading-relaxed">
-                          {scale.description}
-                        </p>
-                      </div>
+                  <div className="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden mb-2">
+                    <div
+                      className="h-full rounded-full transition-all duration-500"
+                      style={{
+                        width: `${Math.max(5, percentage)}%`,
+                        backgroundColor: dim.colorHex,
+                      }}
+                    />
+                  </div>
 
-                      {/* As 4 atividades avaliadas com as respostas dadas */}
-                      <div>
-                        <div className="font-semibold text-slate-800 dark:text-slate-200 mb-2">
-                          As 4 Atividades Avaliadas no Instrumento:
-                        </div>
-                        <div className="space-y-1.5">
-                          {scale.itemIds.map((itemId) => {
-                            const itemObj = CABIN_ITEMS.find((it) => it.id === itemId);
-                            const val = activeAnswers[itemId];
-                            return (
-                              <div
-                                key={itemId}
-                                className="flex items-center justify-between p-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200/60 dark:border-slate-700/60"
-                              >
-                                <span className="text-slate-700 dark:text-slate-300 text-xs">
-                                  {itemObj?.textPt}
-                                </span>
-                                <span className="font-mono font-bold text-xs px-2 py-1 rounded bg-teal-500/10 text-teal-600 dark:text-teal-400 shrink-0 ml-2">
-                                  Nota: {typeof val === 'number' ? val : 'N/A'}
-                                </span>
-                              </div>
-                            );
-                          })}
-                        </div>
-                      </div>
-
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
-                        <div className="p-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200/60 dark:border-slate-700/60">
-                          <div className="font-semibold text-slate-800 dark:text-slate-200 mb-1">
-                            Ambientes de Trabalho Típicos:
-                          </div>
-                          <ul className="list-disc list-inside text-slate-600 dark:text-slate-400 text-xs space-y-0.5">
-                            {scale.environments.map((env, i) => (
-                              <li key={i}>{env}</li>
-                            ))}
-                          </ul>
-                        </div>
-
-                        <div className="p-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200/60 dark:border-slate-700/60">
-                          <div className="font-semibold text-slate-800 dark:text-slate-200 mb-1">
-                            Aplicações e Contextos Reais:
-                          </div>
-                          <ul className="list-disc list-inside text-slate-600 dark:text-slate-400 text-xs space-y-0.5">
-                            {scale.sampleActivities.map((act, i) => (
-                              <li key={i}>{act}</li>
-                            ))}
-                          </ul>
-                        </div>
-                      </div>
-                    </div>
-                  )}
+                  <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                    {dim.description}
+                  </p>
                 </div>
               );
             })}
           </div>
         </div>
-      )}
+      ),
+    },
+    {
+      id: 'scales',
+      orderLabel: '2',
+      label: '41 Escalas',
+      title: 'Ranking Completo das 41 Escalas CABIN',
+      subtitle: 'Detalhamento de atividades avaliadas, ambientes típicos e aplicações reais',
+      icon: <BarChart3 className="w-4 h-4" />,
+      accentColor: '#0D9488',
+      render: (ctx) => {
+        const list = ctx.isCompleteMode ? sortedScales : filteredScales;
+        return (
+          <div className="space-y-6">
+            {!ctx.isCompleteMode && (
+              <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 flex flex-wrap items-center justify-between gap-4 print:hidden">
+                <div className="relative flex-1 min-w-[240px]">
+                  <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    placeholder="Buscar por nome do interesse ou palavra-chave..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className="w-full pl-10 pr-4 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-teal-500"
+                  />
+                </div>
 
-      {/* ABA 3: PREDOMINÂNCIA & SINERGIAS */}
-      {(activeTab === 'clusters' || typeof window === 'undefined') && (
+                <div className="flex items-center gap-2">
+                  <Filter className="w-4 h-4 text-slate-400" />
+                  <select
+                    value={selectedDimensionFilter}
+                    onChange={(e) => setSelectedDimensionFilter(e.target.value)}
+                    className="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-800 dark:text-slate-200 focus:outline-none"
+                  >
+                    <option value="ALL">Todas as 8 Dimensões SETPOINT</option>
+                    {SETPOINT_DIMENSIONS.map((dim) => (
+                      <option key={dim.code} value={dim.code}>
+                        {dim.letter} - {dim.namePt.split('(')[0]}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+            )}
+
+            <div className="space-y-3">
+              {list.map((scale, index) => {
+                const score = scores.scales[scale.id] || 0;
+                const badge = getScoreBadge(score);
+                const isExpanded = ctx.isCompleteMode || expandedScaleId === scale.id;
+                const dim = SETPOINT_DIMENSIONS.find((d) => d.code === scale.dimension);
+
+                return (
+                  <div
+                    key={scale.id}
+                    className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm transition-all"
+                  >
+                    <div
+                      onClick={() => !ctx.isCompleteMode && setExpandedScaleId(isExpanded ? null : scale.id)}
+                      className={`p-4 sm:p-5 flex items-center justify-between gap-4 ${
+                        ctx.isCompleteMode ? '' : 'cursor-pointer hover:bg-slate-50/50 dark:hover:bg-slate-800/40'
+                      }`}
+                    >
+                      <div className="flex items-center gap-3.5 min-w-0">
+                        <div className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-mono font-bold text-sm flex items-center justify-center shrink-0">
+                          {index + 1}º
+                        </div>
+
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <h4 className="font-extrabold text-sm sm:text-base text-slate-900 dark:text-slate-100">
+                              {scale.namePt}
+                            </h4>
+                            <span className="text-xs text-slate-400 font-normal hidden sm:inline">
+                              ({scale.nameEn})
+                            </span>
+                            {dim && (
+                              <span
+                                className="px-2 py-0.5 rounded text-[10px] font-bold text-white shrink-0"
+                                style={{ backgroundColor: dim.colorHex }}
+                              >
+                                {dim.letter} • {dim.nameEn}
+                              </span>
+                            )}
+                          </div>
+                          <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-1 mt-0.5">
+                            {scale.description}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-3 shrink-0">
+                        <div className="text-right">
+                          <div className="font-mono text-lg font-black text-slate-900 dark:text-slate-100">
+                            {score.toFixed(2)}
+                          </div>
+                          <span className={`px-2 py-0.5 rounded text-[10px] font-semibold border ${badge.color}`}>
+                            {badge.label}
+                          </span>
+                        </div>
+
+                        {!ctx.isCompleteMode && (
+                          <button type="button" className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1">
+                            {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+                          </button>
+                        )}
+                      </div>
+                    </div>
+
+                    {isExpanded && (
+                      <div className="px-5 pb-5 pt-2 border-t border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/20 text-xs sm:text-sm space-y-4">
+                        <div>
+                          <div className="font-semibold text-slate-800 dark:text-slate-200 mb-1">
+                            Definição do Interesse:
+                          </div>
+                          <p className="text-slate-600 dark:text-slate-400 leading-relaxed">
+                            {scale.description}
+                          </p>
+                        </div>
+
+                        <div>
+                          <div className="font-semibold text-slate-800 dark:text-slate-200 mb-2">
+                            As 4 Atividades Avaliadas no Instrumento:
+                          </div>
+                          <div className="space-y-1.5">
+                            {scale.itemIds.map((itemId) => {
+                              const itemObj = CABIN_ITEMS.find((it) => it.id === itemId);
+                              const val = activeAnswers[itemId];
+                              return (
+                                <div
+                                  key={itemId}
+                                  className="flex items-center justify-between p-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200/60 dark:border-slate-700/60"
+                                >
+                                  <span className="text-slate-700 dark:text-slate-300 text-xs">
+                                    {itemObj?.textPt}
+                                  </span>
+                                  <span className="font-mono font-bold text-xs px-2 py-1 rounded bg-teal-500/10 text-teal-600 dark:text-teal-400 shrink-0 ml-2">
+                                    Nota: {typeof val === 'number' ? val : 'N/A'}
+                                  </span>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+                          <div className="p-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200/60 dark:border-slate-700/60">
+                            <div className="font-semibold text-slate-800 dark:text-slate-200 mb-1">
+                              Ambientes de Trabalho Típicos:
+                            </div>
+                            <ul className="list-disc list-inside text-slate-600 dark:text-slate-400 text-xs space-y-0.5">
+                              {scale.environments.map((env, i) => (
+                                <li key={i}>{env}</li>
+                              ))}
+                            </ul>
+                          </div>
+
+                          <div className="p-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200/60 dark:border-slate-700/60">
+                            <div className="font-semibold text-slate-800 dark:text-slate-200 mb-1">
+                              Aplicações e Contextos Reais:
+                            </div>
+                            <ul className="list-disc list-inside text-slate-600 dark:text-slate-400 text-xs space-y-0.5">
+                              {scale.sampleActivities.map((act, i) => (
+                                <li key={i}>{act}</li>
+                              ))}
+                            </ul>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        );
+      },
+    },
+    {
+      id: 'clusters',
+      orderLabel: '3',
+      label: 'Sinergias',
+      title: 'Predominância, Clusters & Sinergias Vocacionais',
+      subtitle: 'Segmentação de interesses elevados, intermediários e combinações de alto potencial',
+      icon: <Sparkles className="w-4 h-4" />,
+      accentColor: '#6366F1',
+      render: (ctx) => (
         <div className="space-y-8">
-          {/* Segmentação em 3 Clusters */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {/* Cluster 1: Elevados */}
             <div className="p-6 rounded-3xl bg-emerald-500/5 border border-emerald-500/20">
               <div className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400 font-bold text-sm mb-2">
                 <Sparkles className="w-4 h-4" />
@@ -1254,43 +1171,43 @@ export const CabinApp: React.FC<CabinAppProps> = ({
               </div>
             </div>
 
-            {/* Cluster 2: Intermediários */}
             <div className="p-6 rounded-3xl bg-blue-500/5 border border-blue-500/20">
               <div className="flex items-center gap-2 text-blue-600 dark:text-blue-400 font-bold text-sm mb-2">
                 <Sliders className="w-4 h-4" />
                 <span>Interesses Intermediários</span>
               </div>
               <p className="text-xs text-slate-600 dark:text-slate-400 mb-4">
-                Pontuações entre 2.25 e 3.75. Representam competências de apoio e versatilidade em equipes multidisciplinares.
+                Pontuações entre 2.25 e 3.75. Representam competências de apoio e versatilidade.
               </p>
 
-              <div className="space-y-2 max-h-80 overflow-y-auto pr-1">
-                {scores.intermediateInterestIds.slice(0, 8).map((id) => {
-                  const sc = CABIN_SCALES.find((s) => s.id === id);
-                  const score = scores.scales[id] || 0;
-                  return (
-                    <div
-                      key={id}
-                      className="p-2.5 rounded-xl bg-white dark:bg-slate-800 border border-blue-500/20 flex items-center justify-between"
-                    >
-                      <span className="text-xs text-slate-800 dark:text-slate-200">{sc?.namePt}</span>
-                      <span className="font-mono text-xs font-semibold text-blue-600 dark:text-blue-400">
-                        {score.toFixed(2)}
-                      </span>
-                    </div>
-                  );
-                })}
+              <div className={`space-y-2 ${ctx.isCompleteMode ? '' : 'max-h-80 overflow-y-auto pr-1'}`}>
+                {(ctx.isCompleteMode ? scores.intermediateInterestIds : scores.intermediateInterestIds.slice(0, 8)).map(
+                  (id) => {
+                    const sc = CABIN_SCALES.find((s) => s.id === id);
+                    const score = scores.scales[id] || 0;
+                    return (
+                      <div
+                        key={id}
+                        className="p-2.5 rounded-xl bg-white dark:bg-slate-800 border border-blue-500/20 flex items-center justify-between"
+                      >
+                        <span className="text-xs text-slate-800 dark:text-slate-200">{sc?.namePt}</span>
+                        <span className="font-mono text-xs font-semibold text-blue-600 dark:text-blue-400">
+                          {score.toFixed(2)}
+                        </span>
+                      </div>
+                    );
+                  }
+                )}
               </div>
             </div>
 
-            {/* Cluster 3: Menos Presentes */}
             <div className="p-6 rounded-3xl bg-slate-500/5 border border-slate-500/20">
               <div className="flex items-center gap-2 text-slate-600 dark:text-slate-400 font-bold text-sm mb-2">
                 <Info className="w-4 h-4" />
                 <span>Menor Presença Vocacional</span>
               </div>
               <p className="text-xs text-slate-600 dark:text-slate-400 mb-4">
-                Pontuações abaixo de 2.25. Áreas que tendem a gerar desmotivação ou esgotamento se executadas continuamente.
+                Pontuações abaixo de 2.25. Áreas que tendem a gerar desmotivação ou esgotamento contínuo.
               </p>
 
               <div className="space-y-2">
@@ -1317,7 +1234,6 @@ export const CabinApp: React.FC<CabinAppProps> = ({
             </div>
           </div>
 
-          {/* Sinergias Vocacionais Relevantes */}
           <div className="p-6 sm:p-8 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
             <h3 className="text-lg font-bold text-slate-900 dark:text-slate-100 mb-2">
               Sinergias e Combinações de Alto Potencial
@@ -1332,8 +1248,7 @@ export const CabinApp: React.FC<CabinAppProps> = ({
                   Ponte Tecnologia + Negócios (Inovação Digital)
                 </div>
                 <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                  Quando escalas de TI/Engenharia se associam a Iniciativas de Negócios e Gestão, surge o perfil ideal para
-                  Product Management, fundação de startups tecnológicas e liderança de transformação digital corporativa.
+                  Quando escalas de TI/Engenharia se associam a Iniciativas de Negócios e Gestão, surge o perfil ideal para Product Management e liderança de transformação digital.
                 </p>
               </div>
 
@@ -1342,8 +1257,7 @@ export const CabinApp: React.FC<CabinAppProps> = ({
                   Ponte Saúde + Educação (Promoção Humana)
                 </div>
                 <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                  A união de Ciências Médicas e Cuidados com Ensino/Apoio Social capacita para docência em saúde, liderança comunitária,
-                  educação médica continuada e desenvolvimento de programas preventivos em escala populacional.
+                  A união de Ciências Médicas e Cuidados com Ensino/Apoio Social capacita para docência em saúde, liderança comunitária e programas preventivos.
                 </p>
               </div>
 
@@ -1352,8 +1266,7 @@ export const CabinApp: React.FC<CabinAppProps> = ({
                   Ponte Criação + Oratória (Comunicação e Mídia)
                 </div>
                 <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                  Conexão entre Escrita, Audiovisual e Comunicação Pública viabiliza carreiras de porta-voz institucional,
-                  produção de podcasts de autoridade, jornalismo investigativo e direção criativa em grandes campanhas.
+                  Conexão entre Escrita, Audiovisual e Comunicação Pública viabiliza carreiras de porta-voz institucional, jornalismo e direção criativa.
                 </p>
               </div>
 
@@ -1362,17 +1275,23 @@ export const CabinApp: React.FC<CabinAppProps> = ({
                   Ponte Organização + Direito (Governança & Compliance)
                 </div>
                 <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                  Finanças e Contabilidade associadas a Direito e Política formam a espinha dorsal de órgãos reguladores,
-                  estruturação societária de fusões & aquisições (M&A) e controladorias de auditoria internacional.
+                  Finanças e Contabilidade associadas a Direito e Política formam a espinha dorsal de órgãos reguladores, M&A e controladorias.
                 </p>
               </div>
             </div>
           </div>
         </div>
-      )}
-
-      {/* ABA 4: APLICAÇÕES PRÁTICAS */}
-      {(activeTab === 'applied' || typeof window === 'undefined') && (
+      ),
+    },
+    {
+      id: 'applied',
+      orderLabel: '4',
+      label: 'Aplicações',
+      title: 'Aplicações Práticas de Carreira & Referência Científica',
+      subtitle: 'Recomendações estratégicas e fundamentação psicométrica (Su et al., 2019)',
+      icon: <Lightbulb className="w-4 h-4" />,
+      accentColor: '#F59E0B',
+      render: () => (
         <div className="space-y-6">
           <div className="p-6 sm:p-8 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
             <h3 className="text-xl font-bold text-slate-900 dark:text-slate-100 mb-4">
@@ -1386,8 +1305,7 @@ export const CabinApp: React.FC<CabinAppProps> = ({
                   1. Otimize seus Projetos Diários para suas Escalas de Pico
                 </h4>
                 <p className="text-xs sm:text-sm leading-relaxed">
-                  As atividades com notas acima de 4.0 são propulsoras de alto engajamento. Busque voluntariar-se em sua empresa para projetos
-                  que demandem especificamente as competências de suas principais escalas (ex.: modelagem analítica, mentoria de pares ou estruturação de negócios).
+                  As atividades com notas acima de 4.0 são propulsoras de alto engajamento. Busque projetos que demandem especificamente as competências de suas principais escalas.
                 </p>
               </div>
 
@@ -1397,8 +1315,7 @@ export const CabinApp: React.FC<CabinAppProps> = ({
                   2. Estabeleça Blindagem contra Atividades de Baixo Interesse
                 </h4>
                 <p className="text-xs sm:text-sm leading-relaxed">
-                  Escalas com notas inferiores a 2.0 não devem se tornar sua responsabilidade central. Em sua evolução de carreira, priorize
-                  delegação, automação ou parcerias complementares com colegas cujos interesses sejam exatamente opostos aos seus.
+                  Escalas com notas inferiores a 2.0 não devem se tornar sua responsabilidade central. Priorize delegação, automação ou parcerias complementares.
                 </p>
               </div>
 
@@ -1408,80 +1325,137 @@ export const CabinApp: React.FC<CabinAppProps> = ({
                   3. Cruzamento com Âncoras de Carreira (Assessment COMET)
                 </h4>
                 <p className="text-xs sm:text-sm leading-relaxed">
-                  Enquanto o CABIN revela <strong>o que você tem paixão por fazer</strong> no dia a dia (tarefas, ambientes e atividades), o instrumento Âncoras de Carreira
-                  revela <strong>o que você valoriza no contrato de trabalho</strong> (autonomia, segurança, desafio ou liderança geral). A integração dessas duas lentes
-                  produz um direcionamento vocacional definitivo.
+                  Enquanto o CABIN revela <strong>o que você tem paixão por fazer</strong> no dia a dia, o instrumento Âncoras de Carreira revela <strong>o que você valoriza no contrato de trabalho</strong>.
                 </p>
               </div>
             </div>
           </div>
-        </div>
-      )}
 
-      {/* SEÇÃO F: DIREITOS AUTORAIS E CITAÇÃO OFICIAL */}
-      <div className="mt-12 p-6 sm:p-8 rounded-3xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 text-xs sm:text-sm">
-        <div className="flex items-start gap-3">
-          <ShieldAlert className="w-5 h-5 text-indigo-600 dark:text-indigo-400 shrink-0 mt-0.5" />
-          <div className="space-y-3">
-            <div>
-              <h4 className="font-bold text-slate-900 dark:text-slate-100 mb-1">
-                Referência Bibliográfica & Origem Científica:
-              </h4>
-              <p className="font-mono text-xs text-slate-700 dark:text-slate-300 leading-relaxed bg-white dark:bg-slate-800 p-3 rounded-xl border border-slate-200 dark:border-slate-700">
-                Su, R., Tay, L., Liao, H.-Y., Zhang, Q., & Rounds, J. (2019). Toward a dimensional model of vocational interests.
-                <em> Journal of Applied Psychology</em>, 104(5), 690–714. https://doi.org/10.1037/apl0000373
-              </p>
-            </div>
+          <div className="p-6 sm:p-8 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 text-xs sm:text-sm shadow-sm">
+            <div className="flex items-start gap-3">
+              <ShieldAlert className="w-5 h-5 text-indigo-600 dark:text-indigo-400 shrink-0 mt-0.5" />
+              <div className="space-y-3">
+                <div>
+                  <h4 className="font-bold text-slate-900 dark:text-slate-100 mb-1">
+                    Referência Bibliográfica & Origem Científica:
+                  </h4>
+                  <p className="font-mono text-xs text-slate-700 dark:text-slate-300 leading-relaxed bg-slate-50 dark:bg-slate-800 p-3 rounded-xl border border-slate-200 dark:border-slate-700">
+                    Su, R., Tay, L., Liao, H.-Y., Zhang, Q., & Rounds, J. (2019). Toward a dimensional model of vocational interests.
+                    <em> Journal of Applied Psychology</em>, 104(5), 690–714. https://doi.org/10.1037/apl0000373
+                  </p>
+                </div>
 
-            <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-900 dark:text-amber-200 text-xs leading-relaxed">
-              <strong>Aviso Obrigatório de Propriedade Intelectual:</strong> O instrumento CABIN (*Comprehensive Assessment of Basic Interests*)
-              foi formulado para avanço acadêmico e pesquisa empírica pelos autores originais. A disponibilização pública de artigos científicos não
-              constitui licença comercial irrestrita. Caso este módulo venha a ser disponibilizado em produtos comerciais ou soluções corporativas
-              pagas, é de responsabilidade da organização obter as devidas autorizações formais junto aos autores e detentores de direitos.
+                <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-900 dark:text-amber-200 text-xs leading-relaxed">
+                  <strong>Aviso Obrigatório de Propriedade Intelectual:</strong> O instrumento CABIN (Comprehensive Assessment of Basic Interests) foi formulado para avanço acadêmico e pesquisa empírica pelos autores originais.
+                </div>
+              </div>
             </div>
           </div>
         </div>
-      </div>
-      {/* Modal de confirmação de reinício do CABIN */}
-      {confirmResetOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm no-print"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setConfirmResetOpen(false);
-          }}
-        >
-          <div className="w-full max-w-md p-6 rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl space-y-4">
-            <div className="w-10 h-10 rounded-2xl bg-rose-500/10 text-rose-500 flex items-center justify-center font-bold">
-              <RotateCcw className="w-5 h-5" />
+      ),
+    },
+  ];
+
+  return (
+    <StandardReportShell
+      testId="cabin"
+      testName="CABIN Interesses Básicos"
+      instrumentLabel="CABIN • Modelo SETPOINT (Su et al., 2019)"
+      reportSubtitle="Relatório Psicométrico Individual"
+      participantName={participantName || 'Participante COMET'}
+      accentHex="#14B8A6"
+      onRetake={!reportOnly ? handleResetTest : onRetake}
+      onClose={onBackToMain}
+      sections={sections}
+      extraModals={resetModalNode}
+      renderExecutiveSummary={(ctx) => (
+        <StandardReportExecutiveHero
+          accentHex="#14B8A6"
+          participantName={participantName || 'Participante COMET'}
+          badgeText="ÁREA MENTALIDADE • P³ CABIN INTERESSES BÁSICOS"
+          profileCode={`SETPOINT ${topDim.letter}`}
+          profileTitle={topDim.namePt}
+          profileLetters={sortedDimensions.slice(0, 3).map((d) => ({
+            letter: d.letter,
+            colorHex: d.colorHex,
+          }))}
+          scoreBadges={[
+            { label: 'Média Geral', value: `${scores.overallMean.toFixed(2)}/5`, colorHex: '#0D9488' },
+            { label: 'Diferenciação', value: scores.differentiationIndex.toFixed(2), colorHex: '#6366F1' },
+            { label: 'Escalas Pico', value: `${scores.highestInterestIds.length}`, colorHex: '#10B981' },
+            { label: 'Completude', value: `${completionPercentage}%`, colorHex: '#4F46E5' },
+          ]}
+          leftExtra={
+            <div className="space-y-3 pt-1">
+              {heroExtra}
+              {onViewReports && !reportOnly && (
+                <button
+                  type="button"
+                  onClick={() => onViewReports('integrated')}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition shadow-xs cursor-pointer print:hidden"
+                >
+                  <span>Ver Dossiê Integrado P³</span>
+                </button>
+              )}
             </div>
-            <div className="space-y-1">
-              <h3 className="text-lg font-bold text-slate-900 dark:text-white">
-                Reiniciar a avaliação CABIN?
-              </h3>
-              <p className="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
-                Todas as respostas atuais das 164 atividades serão limpas. Essa ação não poderá ser desfeita.
-              </p>
+          }
+          rightVisual={
+            <div className="w-full sm:w-80 p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-white/15 space-y-2.5">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-300">
+                Top 4 Dimensões SETPOINT
+              </div>
+              <div className="space-y-2">
+                {sortedDimensions.slice(0, 4).map((d) => {
+                  const sc = scores.dimensions[d.code] || 1;
+                  const pct = ((sc - 1) / 4) * 100;
+                  return (
+                    <div key={d.code} className="space-y-1 text-xs">
+                      <div className="flex justify-between font-bold text-slate-800 dark:text-slate-100">
+                        <span className="truncate pr-2">
+                          [{d.letter}] {d.namePt.split('(')[0]}
+                        </span>
+                        <span className="font-mono shrink-0">{sc.toFixed(2)}/5</span>
+                      </div>
+                      <div className="w-full h-1.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                        <div
+                          className="h-full rounded-full"
+                          style={{ width: `${Math.max(pct, 6)}%`, backgroundColor: d.colorHex }}
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
             </div>
-            <div className="flex items-center justify-end gap-3 pt-2">
-              <button
-                type="button"
-                onClick={() => setConfirmResetOpen(false)}
-                className="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all cursor-pointer"
-              >
-                Cancelar
-              </button>
-              <button
-                type="button"
-                onClick={confirmResetTest}
-                className="px-5 py-2.5 rounded-xl text-sm font-bold text-white bg-rose-600 hover:bg-rose-500 transition-all shadow-md shadow-rose-600/20 cursor-pointer"
-              >
-                Sim, reiniciar
-              </button>
-            </div>
-          </div>
-        </div>
+          }
+          summarySubtitle="PERFIL DE INTERESSES BÁSICOS (41 ESCALAS)"
+          summaryQuote={topScale ? `Maior Interesse: ${topScale.namePt} (${(scores.scales[topScale.id] || 0).toFixed(2)}/5)` : undefined}
+          summaryText={topDim.description}
+          summaryBody={
+            integratedInfo?.onProceedNext ? (
+              <div className="mt-2 p-4 rounded-xl bg-gradient-to-r from-teal-500/15 via-indigo-500/15 to-teal-500/15 border border-teal-500/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3 print:hidden">
+                <div className="text-xs sm:text-sm text-slate-700 dark:text-slate-200">
+                  <span className="px-2 py-0.5 rounded-full bg-teal-500 text-slate-950 font-black text-[10px] uppercase mr-2">
+                    Etapa {integratedInfo.currentStepNumber}/{integratedInfo.totalSteps} Concluída
+                  </span>
+                  Avance agora para a próxima etapa da jornada:{' '}
+                  <strong>{integratedInfo.nextModuleName}</strong>.
+                </div>
+                <button
+                  type="button"
+                  onClick={integratedInfo.onProceedNext}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold text-xs cursor-pointer shrink-0"
+                >
+                  <span>Avançar para {integratedInfo.nextModuleName}</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            ) : undefined
+          }
+          isCompleteMode={ctx.isCompleteMode}
+        />
       )}
-    </div>
+    />
   );
 };
 export default CabinApp;

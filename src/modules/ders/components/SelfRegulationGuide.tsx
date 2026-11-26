@@ -4,9 +4,15 @@ import { Target, BookOpen, Sparkles, HeartPulse, Brain, Zap, Shield } from 'luci
 
 interface SelfRegulationGuideProps {
   results?: DERSResults | null;
+  embedded?: boolean;
+  showAllSections?: boolean;
 }
 
-export const SelfRegulationGuide: React.FC<SelfRegulationGuideProps> = ({ results }) => {
+export const SelfRegulationGuide: React.FC<SelfRegulationGuideProps> = ({
+  results,
+  embedded = false,
+  showAllSections = false,
+}) => {
   const [activeTab, setActiveTab] = useState<'focus' | 'techniques' | 'plan'>('focus');
 
   const focusAreas: EmotionalFocusArea[] = results?.focusAreas || [
@@ -52,9 +58,9 @@ export const SelfRegulationGuide: React.FC<SelfRegulationGuideProps> = ({ result
   ];
 
   return (
-    <div className="max-w-5xl mx-auto py-8 px-4 sm:px-6 space-y-8">
-      <div className="bg-slate-900 border border-slate-800 text-white rounded-2xl p-6 sm:p-8 space-y-4">
-        <div className="flex items-center gap-2 text-xs font-mono text-teal-400 font-semibold">
+    <div className={embedded ? 'space-y-6' : 'max-w-5xl mx-auto py-8 px-4 sm:px-6 space-y-8'}>
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white rounded-2xl p-6 sm:p-8 space-y-4 shadow-xs">
+        <div className="flex items-center gap-2 text-xs font-mono text-teal-600 dark:text-teal-400 font-semibold">
           <Target className="w-4 h-4" />
           <span>Guia Prático de Autoconhecimento & Autorregulação</span>
         </div>
@@ -63,55 +69,57 @@ export const SelfRegulationGuide: React.FC<SelfRegulationGuideProps> = ({ result
           Quais Pontos Emocionais Focar para a Autorregulação
         </h2>
 
-        <p className="text-slate-300 text-sm sm:text-base leading-relaxed max-w-3xl">
+        <p className="text-slate-600 dark:text-slate-300 text-sm sm:text-base leading-relaxed max-w-3xl">
           A regulação emocional não é sobre reprimir sentimentos, mas sobre desenvolver repertório
           para navegar a angústia sem ser dominado(a) por ela. Explore técnicas validadas de DBT,
           CBT e ACT.
         </p>
 
-        <div className="flex overflow-x-auto gap-2 border-t border-slate-800 pt-4 text-xs font-semibold scrollbar-none">
-          <button
-            type="button"
-            onClick={() => setActiveTab('focus')}
-            className={`px-4 py-2 rounded-xl transition-colors whitespace-nowrap flex items-center gap-2 cursor-pointer ${
-              activeTab === 'focus'
-                ? 'bg-teal-400 text-slate-950 font-bold'
-                : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
-            }`}
-          >
-            <Target className="w-4 h-4" />
-            <span>Pontos Prioritários do Seu Perfil</span>
-          </button>
+        {!showAllSections && (
+          <div className="flex overflow-x-auto gap-2 border-t border-slate-200 dark:border-slate-800 pt-4 text-xs font-semibold scrollbar-none">
+            <button
+              type="button"
+              onClick={() => setActiveTab('focus')}
+              className={`px-4 py-2 rounded-xl transition-colors whitespace-nowrap flex items-center gap-2 cursor-pointer ${
+                activeTab === 'focus'
+                  ? 'bg-teal-500 text-slate-950 font-bold'
+                  : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+              }`}
+            >
+              <Target className="w-4 h-4" />
+              <span>Pontos Prioritários do Seu Perfil</span>
+            </button>
 
-          <button
-            type="button"
-            onClick={() => setActiveTab('techniques')}
-            className={`px-4 py-2 rounded-xl transition-colors whitespace-nowrap flex items-center gap-2 cursor-pointer ${
-              activeTab === 'techniques'
-                ? 'bg-teal-400 text-slate-950 font-bold'
-                : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
-            }`}
-          >
-            <BookOpen className="w-4 h-4" />
-            <span>Biblioteca de Técnicas (DBT/CBT/ACT)</span>
-          </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('techniques')}
+              className={`px-4 py-2 rounded-xl transition-colors whitespace-nowrap flex items-center gap-2 cursor-pointer ${
+                activeTab === 'techniques'
+                  ? 'bg-teal-500 text-slate-950 font-bold'
+                  : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+              }`}
+            >
+              <BookOpen className="w-4 h-4" />
+              <span>Biblioteca de Técnicas (DBT/CBT/ACT)</span>
+            </button>
 
-          <button
-            type="button"
-            onClick={() => setActiveTab('plan')}
-            className={`px-4 py-2 rounded-xl transition-colors whitespace-nowrap flex items-center gap-2 cursor-pointer ${
-              activeTab === 'plan'
-                ? 'bg-teal-400 text-slate-950 font-bold'
-                : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
-            }`}
-          >
-            <Sparkles className="w-4 h-4" />
-            <span>Plano de Ação Semanal de Diário</span>
-          </button>
-        </div>
+            <button
+              type="button"
+              onClick={() => setActiveTab('plan')}
+              className={`px-4 py-2 rounded-xl transition-colors whitespace-nowrap flex items-center gap-2 cursor-pointer ${
+                activeTab === 'plan'
+                  ? 'bg-teal-500 text-slate-950 font-bold'
+                  : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+              }`}
+            >
+              <Sparkles className="w-4 h-4" />
+              <span>Plano de Ação Semanal de Diário</span>
+            </button>
+          </div>
+        )}
       </div>
 
-      {activeTab === 'focus' && (
+      {(showAllSections || activeTab === 'focus') && (
         <div className="space-y-6">
           <div className="flex items-center justify-between">
             <h3 className="text-xl font-bold text-slate-900 dark:text-white">
@@ -204,7 +212,7 @@ export const SelfRegulationGuide: React.FC<SelfRegulationGuideProps> = ({ result
         </div>
       )}
 
-      {activeTab === 'techniques' && (
+      {(showAllSections || activeTab === 'techniques') && (
         <div className="space-y-6">
           <h3 className="text-xl font-bold text-slate-900 dark:text-white">
             Biblioteca de Ferramentas Baseadas em Evidências
@@ -311,7 +319,7 @@ export const SelfRegulationGuide: React.FC<SelfRegulationGuideProps> = ({ result
         </div>
       )}
 
-      {activeTab === 'plan' && (
+      {(showAllSections || activeTab === 'plan') && (
         <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-sm space-y-6">
           <div>
             <h3 className="text-xl font-bold text-slate-900 dark:text-white">

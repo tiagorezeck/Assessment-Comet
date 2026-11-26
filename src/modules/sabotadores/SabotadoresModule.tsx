@@ -4,7 +4,6 @@ import { saveCompletedTest } from '../auth/authStore';
 import { QuizScreen } from './components/QuizScreen';
 import { ResultsScreen } from './components/ResultsScreen';
 import { SaboteursGuideModal } from './components/SaboteursGuideModal';
-import { BookOpen, RotateCcw } from 'lucide-react';
 import {
   AssessmentBlockStatus,
   AssessmentHeader,
@@ -174,41 +173,21 @@ export const SabotadoresModule: React.FC<SabotadoresModuleProps> = ({
 
   return (
     <div className="min-h-dvh flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans transition-colors">
-      <AssessmentHeader
-        testTitle={config.title}
-        subtitle={config.subtitle}
-        currentStep={introAccepted ? totalAnswered : 0}
-        totalSteps={45}
-        maxSeconds={config.maxSeconds}
-        secondsLeft={secondsLeft}
-        timerActive={currentScreen === 'quiz' && introAccepted && !statusModal}
-        onExit={handleRequestExit}
-        isReportMode={currentScreen === 'results'}
-        accentColor={config.accentColor}
-        showSubBanner={currentScreen === 'quiz' && introAccepted}
-        rightExtra={
-          currentScreen === 'results' ? (
-            <div className="hidden sm:flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => handleOpenGuide()}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-slate-200 text-xs font-bold cursor-pointer"
-              >
-                <BookOpen className="w-3.5 h-3.5" />
-                <span>Guia</span>
-              </button>
-              <button
-                type="button"
-                onClick={handleRestart}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-slate-200 text-xs font-bold cursor-pointer"
-              >
-                <RotateCcw className="w-3.5 h-3.5" />
-                <span>Refazer</span>
-              </button>
-            </div>
-          ) : undefined
-        }
-      />
+      {currentScreen !== 'results' && (
+        <AssessmentHeader
+          testTitle={config.title}
+          subtitle={config.subtitle}
+          currentStep={introAccepted ? totalAnswered : 0}
+          totalSteps={45}
+          maxSeconds={config.maxSeconds}
+          secondsLeft={secondsLeft}
+          timerActive={currentScreen === 'quiz' && introAccepted && !statusModal}
+          onExit={handleRequestExit}
+          isReportMode={false}
+          accentColor={config.accentColor}
+          showSubBanner={currentScreen === 'quiz' && introAccepted}
+        />
+      )}
 
       <main className={currentScreen === 'quiz' ? 'flex-1 min-h-0 flex flex-col w-full' : 'flex-1 w-full'}>
         {currentScreen === 'quiz' && !introAccepted && (
@@ -249,14 +228,14 @@ export const SabotadoresModule: React.FC<SabotadoresModuleProps> = ({
         )}
 
         {currentScreen === 'results' && (
-          <div className="py-6">
-            <ResultsScreen
-              answers={answers}
-              onRetake={handleRestart}
-              onOpenGuide={handleOpenGuide}
-              isSample={false}
-            />
-          </div>
+          <ResultsScreen
+            answers={answers}
+            participantName={participantName}
+            onRetake={handleRestart}
+            onClose={onClose}
+            onOpenGuide={handleOpenGuide}
+            isSample={false}
+          />
         )}
       </main>
 

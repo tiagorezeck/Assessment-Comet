@@ -303,36 +303,32 @@ export function getStoredTests(): CompletedTestRecord[] {
         (p) => p.id === ci.id || (p.participantId === 'user_pessoal_carlos' && p.testType === ci.testType)
       );
       if (idx >= 0) {
-        if (parsed[idx].id === ci.id && parsed[idx].completedAt === ci.completedAt) {
-          parsed[idx] = { ...ci };
-        } else {
-          parsed[idx] = {
-            ...ci,
-            ...parsed[idx],
-            breakdown: parsed[idx].breakdown || ci.breakdown,
-            strengthsResult: parsed[idx].strengthsResult || ci.strengthsResult,
-            bigfiveResult: parsed[idx].bigfiveResult || ci.bigfiveResult,
-            ysqResult: parsed[idx].ysqResult || ci.ysqResult,
-            apegoResult: parsed[idx].apegoResult || ci.apegoResult,
-            triadeResult: parsed[idx].triadeResult || ci.triadeResult,
-            mapaMentalResult: parsed[idx].mapaMentalResult || ci.mapaMentalResult,
-            mindsetTopResult: parsed[idx].mindsetTopResult || ci.mindsetTopResult,
-            sabotadoresResult: parsed[idx].sabotadoresResult || ci.sabotadoresResult,
-            ancorasResult: parsed[idx].ancorasResult || ci.ancorasResult,
-            ieResult: parsed[idx].ieResult || ci.ieResult,
-            dersResult: parsed[idx].dersResult || ci.dersResult,
-            peapResult: parsed[idx].peapResult || ci.peapResult,
-            permaResult: parsed[idx].permaResult || ci.permaResult,
-            tciResult: parsed[idx].tciResult || ci.tciResult,
-            ktsResult: parsed[idx].ktsResult || ci.ktsResult,
-            reacaoResult: parsed[idx].reacaoResult || ci.reacaoResult,
-            seiResult: parsed[idx].seiResult || ci.seiResult,
-            tkiResult: parsed[idx].tkiResult || ci.tkiResult,
-            eneagramaResult: parsed[idx].eneagramaResult || ci.eneagramaResult,
-            typixDiscoveryResult: parsed[idx].typixDiscoveryResult || ci.typixDiscoveryResult,
-            scarfResult: parsed[idx].scarfResult || ci.scarfResult,
-          };
-        }
+        parsed[idx] = {
+          ...ci,
+          ...parsed[idx],
+          breakdown: parsed[idx].breakdown || ci.breakdown,
+          strengthsResult: parsed[idx].strengthsResult || ci.strengthsResult,
+          bigfiveResult: parsed[idx].bigfiveResult || ci.bigfiveResult,
+          ysqResult: parsed[idx].ysqResult || ci.ysqResult,
+          apegoResult: parsed[idx].apegoResult || ci.apegoResult,
+          triadeResult: parsed[idx].triadeResult || ci.triadeResult,
+          mapaMentalResult: parsed[idx].mapaMentalResult || ci.mapaMentalResult,
+          mindsetTopResult: parsed[idx].mindsetTopResult || ci.mindsetTopResult,
+          sabotadoresResult: parsed[idx].sabotadoresResult || ci.sabotadoresResult,
+          ancorasResult: parsed[idx].ancorasResult || ci.ancorasResult,
+          ieResult: parsed[idx].ieResult || ci.ieResult,
+          dersResult: parsed[idx].dersResult || ci.dersResult,
+          peapResult: parsed[idx].peapResult || ci.peapResult,
+          permaResult: parsed[idx].permaResult || ci.permaResult,
+          tciResult: parsed[idx].tciResult || ci.tciResult,
+          ktsResult: parsed[idx].ktsResult || ci.ktsResult,
+          reacaoResult: parsed[idx].reacaoResult || ci.reacaoResult,
+          seiResult: parsed[idx].seiResult || ci.seiResult,
+          tkiResult: parsed[idx].tkiResult || ci.tkiResult,
+          eneagramaResult: parsed[idx].eneagramaResult || ci.eneagramaResult,
+          typixDiscoveryResult: parsed[idx].typixDiscoveryResult || ci.typixDiscoveryResult,
+          scarfResult: parsed[idx].scarfResult || ci.scarfResult,
+        };
       } else {
         parsed.unshift(ci);
       }

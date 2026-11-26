@@ -26,7 +26,7 @@ import { AdminDashboard } from './modules/admin/AdminDashboard';
 import { CompanyDashboard } from './modules/company/CompanyDashboard';
 import { PersonalDashboard } from './modules/personal/PersonalDashboard';
 import TemperamentResultComponent from './modules/temperamentos/original/TemperamentResultComponent';
-import { ScarfResultComponent } from './modules/scarf';
+import { ScarfModule } from './modules/scarf';
 import { TKIModule } from './modules/tki';
 import { SEIModule } from './modules/sei';
 import { BigFiveModule } from './modules/bigfive';
@@ -1122,9 +1122,11 @@ export default function App() {
 
     return (
       <div className="min-h-screen bg-slate-50 dark:bg-slate-950 transition-colors">
-        <ScarfResultComponent
-          data={scarfData}
-          onBackToComet={() => setActiveScarfRecord(null)}
+        <ScarfModule
+          currentUser={currentUser || DEMO_USERS.pessoal}
+          initialViewMode="result"
+          initialResult={scarfData}
+          onClose={() => setActiveScarfRecord(null)}
         />
       </div>
     );
@@ -1132,7 +1134,7 @@ export default function App() {
 
   if (activeTKIRecord) {
     return (
-      <div className="min-h-screen bg-slate-950 text-slate-100 transition-colors">
+      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors">
         <TKIModule
           currentUser={currentUser || DEMO_USERS.pessoal}
           initialViewMode="result"
@@ -1392,8 +1394,8 @@ export default function App() {
 
   return (
     <div style={{ fontFamily: SANS }} className="min-h-dvh bg-[#F7F8FC] dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col transition-colors">
-      {/* ── TOP MULTI-MODULE NAVBAR (HIDDEN DURING STANDARDIZED ASSESSMENT MODE) ── */}
-      {view !== 'assessment' && (
+      {/* ── TOP MULTI-MODULE NAVBAR (HIDDEN DURING ASSESSMENT & REPORT VIEWS) ── */}
+      {view !== 'assessment' && view !== 'report' && (
         <nav style={{ background: NAVY }} className="sticky top-0 z-50 px-4 md:px-8 h-[56px] min-h-[56px] text-white flex items-center justify-between shadow-lg print:hidden backdrop-blur-md">
         <div className="flex items-center gap-2.5 sm:gap-3">
           <div
@@ -1505,22 +1507,14 @@ export default function App() {
       <main className="flex-1">
         {/* VIEW 1: REPORT VIEW */}
         {view === 'report' && activeReportScores && (
-          <div className={REPORT_LAYOUT_STANDARD.containers.viewportOuterClass}>
-            <div className="mb-4 print:hidden">
-              <button
-                onClick={() => setView('dashboard')}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 bg-white hover:bg-slate-50 border border-slate-200 cursor-pointer shadow-2xs transition-colors"
-              >
-                <ArrowLeft className="w-3.5 h-3.5" />
-                <span>Voltar ao Painel do Módulo</span>
-              </button>
-            </div>
+          <div className="w-full print:bg-white">
             <Report
               scores={activeReportScores}
               breakdown={activeReportBreakdown}
               name={activeReportName}
               onRetake={() => startAssessment()}
               strengthsResult={activeReportStrengths}
+              onClose={() => setView('dashboard')}
             />
           </div>
         )}

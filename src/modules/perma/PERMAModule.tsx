@@ -216,22 +216,28 @@ export const PERMAModule: React.FC<PERMAModuleProps> = ({
 
   return (
     <div className="min-h-dvh bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col font-sans transition-colors">
-      <AssessmentHeader
-        testTitle={config.title}
-        subtitle={config.subtitle}
-        currentStep={answeredCount}
-        totalSteps={config.totalQuestions}
-        maxSeconds={config.maxSeconds}
-        secondsLeft={secondsLeft}
-        timerActive={isTimerActive}
-        onExit={handleExitRequested}
-        isReportMode={viewMode === 'report'}
-        accentColor={config.accentColor}
-      />
+      {viewMode !== 'report' && (
+        <AssessmentHeader
+          testTitle={config.title}
+          subtitle={config.subtitle}
+          currentStep={answeredCount}
+          totalSteps={config.totalQuestions}
+          maxSeconds={config.maxSeconds}
+          secondsLeft={secondsLeft}
+          timerActive={isTimerActive}
+          onExit={handleExitRequested}
+          isReportMode={false}
+          accentColor={config.accentColor}
+        />
+      )}
 
       <main
         className={
-          viewMode === 'quiz' ? 'flex-1 min-h-0 flex flex-col print:pb-0' : 'flex-1 pb-16 print:pb-0'
+          viewMode === 'quiz'
+            ? 'flex-1 min-h-0 flex flex-col print:pb-0'
+            : viewMode === 'report'
+            ? 'flex-1 print:pb-0'
+            : 'flex-1 pb-16 print:pb-0'
         }
       >
         {viewMode === 'quiz' && !introAccepted ? (
@@ -272,6 +278,7 @@ export const PERMAModule: React.FC<PERMAModuleProps> = ({
                 onOpenTipsForPillar={handleOpenTipsForPillar}
                 onOpenAbout={() => setIsAboutOpen(true)}
                 onOpenShareSummary={() => setIsShareSummaryOpen(true)}
+                onClose={handleExitRequested}
               />
             )}
 
