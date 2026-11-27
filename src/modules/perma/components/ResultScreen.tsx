@@ -44,6 +44,7 @@ interface ResultScreenProps {
   onOpenAbout?: () => void;
   onOpenShareSummary?: () => void;
   onClose?: () => void;
+  canViewAudit?: boolean;
 }
 
 const PILLAR_COLORS: Record<PillarKey, string> = {
@@ -63,6 +64,7 @@ export const ResultScreen: React.FC<ResultScreenProps> = ({
   onRetake,
   onOpenAbout,
   onClose,
+  canViewAudit = false,
 }) => {
   const scores = normalizeScoresRecord(rawScores);
   const verdictData = getVerdictForScores(scores);
@@ -206,7 +208,7 @@ export const ResultScreen: React.FC<ResultScreenProps> = ({
           ))}
         </div>
 
-        {relatedQuestions.length > 0 && answers && (
+        {canViewAudit && relatedQuestions.length > 0 && answers && (
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-xs">
             <h4 className="text-xs font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider mb-3">
               Respostas Individuais Registradas Nesta Dimensão

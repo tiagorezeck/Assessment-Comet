@@ -7,6 +7,7 @@ import ComparisonView from './components/ComparisonView';
 import VarkResultView from './components/VarkResultView';
 import KolbResultView from './components/KolbResultView';
 import GardnerResultView from './components/GardnerResultView';
+import ModelGuideView from './components/ModelGuideView';
 import { getSavedResults } from './lib/storage';
 import {
   VarkScores,
@@ -18,7 +19,7 @@ import {
   localize,
 } from './lib/scoring';
 import { GardnerIntelligence, ModelType } from './data/quizData';
-import { Compass, Eye, Layers, Sparkles } from 'lucide-react';
+import { BookOpen, Compass, Eye, Layers, Sparkles } from 'lucide-react';
 import {
   StandardReportShell,
   StandardReportSection,
@@ -42,7 +43,7 @@ const SEIModuleContent: React.FC<SEIModuleProps> = ({
 }) => {
   const { locale } = useLocale();
   const [viewMode, setViewMode] = useState<'quiz' | 'result'>(initialViewMode);
-  const [activeModel, setActiveModel] = useState<ModelType | 'comparison'>('comparison');
+  const [activeModel, setActiveModel] = useState<ModelType | 'comparison' | 'guide'>('comparison');
   const [activeSeiResult, setActiveSeiResult] = useState<any>(initialResult);
   const [sessionTimings, setSessionTimings] = useState<SeiBlockTimings | undefined>(
     initialResult?.timings
@@ -237,6 +238,16 @@ const SEIModuleContent: React.FC<SEIModuleProps> = ({
           />
         ),
       },
+      {
+        id: 'guide',
+        orderLabel: '05',
+        label: 'Guia dos Modelos',
+        title: 'Guia Metodológico dos 3 Pilares SEI',
+        subtitle: 'Fundamentação científica e origem dos modelos VARK (Fleming), Kolb e Inteligências Múltiplas (Gardner).',
+        icon: <BookOpen className="w-4 h-4" />,
+        accentColor: '#EC4899',
+        render: () => <ModelGuideView embedded />,
+      },
     ],
     [sessionTimings, activeSeiResult, varkKey, varkScores, kolbKey, kolbScores, gardnerKeys, gardnerScores]
   );
@@ -267,7 +278,7 @@ const SEIModuleContent: React.FC<SEIModuleProps> = ({
         pdfFileNamePrefix="Relatorio_Completo_SEI"
         footerLabel="Relatório Completo SEI 360° · Assessment COMET"
         activeTabId={activeModel}
-        onTabChange={(tabId) => setActiveModel(tabId as ModelType | 'comparison')}
+        onTabChange={(tabId) => setActiveModel(tabId as ModelType | 'comparison' | 'guide')}
         onRetake={() => setViewMode('quiz')}
         onClose={onClose}
         sections={sections}

@@ -34,12 +34,14 @@ interface ReportViewProps {
   onNewAssessment: () => void;
   onClose?: () => void;
   theme?: 'light' | 'dark';
+  canViewAudit?: boolean;
 }
 
 export const ReportView: React.FC<ReportViewProps> = ({
   report,
   onNewAssessment,
   onClose,
+  canViewAudit = false,
 }) => {
   const [activeDimensionDetail, setActiveDimensionDetail] = useState<DimensionKey>('machiavellianism');
 
@@ -655,64 +657,82 @@ export const ReportView: React.FC<ReportViewProps> = ({
         </section>
       ),
     },
-    {
-      id: 'auditoria',
-      orderLabel: '8',
-      label: 'Auditoria',
-      title: 'Auditoria das 27 Afirmações do SD3',
-      subtitle: 'Transparência integral de respostas brutas e valores corrigidos com inversão de escala',
-      icon: <TableProperties className="w-4 h-4" />,
-      accentColor: '#EA580C',
-      render: () => (
-        <section className="rounded-2xl bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-xs">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs border-collapse">
-              <thead>
-                <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400">
-                  <th className="py-2.5 px-3 font-semibold text-center">#</th>
-                  <th className="py-2.5 px-3 font-semibold">Afirmação (Tradução Oficial)</th>
-                  <th className="py-2.5 px-3 font-semibold">Dimensão</th>
-                  <th className="py-2.5 px-3 font-semibold text-center">Original</th>
-                  <th className="py-2.5 px-3 font-semibold text-center">Invertido?</th>
-                  <th className="py-2.5 px-3 font-semibold text-center">Corrigido</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-200 dark:divide-slate-800/60 text-slate-700 dark:text-slate-300 font-mono">
-                {SD3_QUESTIONS.map((q) => {
-                  const raw = report.answersRaw[q.id] ?? 3;
-                  const corrected = report.answersCorrected[q.id] ?? 3;
+    ...(canViewAudit
+      ? [
+          {
+            id: 'auditoria',
+            orderLabel: '8',
+            label: 'Auditoria',
+            title: 'Auditoria das 27 Afirmações do SD3',
+            subtitle:
+              'Transparência integral de respostas brutas e valores corrigidos com inversão de escala',
+            icon: <TableProperties className="w-4 h-4" />,
+            accentColor: '#EA580C',
+            render: () => (
+              <section className="rounded-2xl bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-xs">
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs border-collapse">
+                    <thead>
+                      <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400">
+                        <th className="py-2.5 px-3 font-semibold text-center">#</th>
+                        <th className="py-2.5 px-3 font-semibold">Afirmação (Tradução Oficial)</th>
+                        <th className="py-2.5 px-3 font-semibold">Dimensão</th>
+                        <th className="py-2.5 px-3 font-semibold text-center">Original</th>
+                        <th className="py-2.5 px-3 font-semibold text-center">Invertido?</th>
+                        <th className="py-2.5 px-3 font-semibold text-center">Corrigido</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-200 dark:divide-slate-800/60 text-slate-700 dark:text-slate-300 font-mono">
+                      {SD3_QUESTIONS.map((q) => {
+                        const raw = report.answersRaw[q.id] ?? 3;
+                        const corrected = report.answersCorrected[q.id] ?? 3;
 
-                  return (
-                    <tr key={q.id} className="hover:bg-slate-50 dark:hover:bg-slate-900/40 transition-colors">
-                      <td className="py-2 px-3 text-center text-slate-400 dark:text-slate-500">{q.id}</td>
-                      <td className="py-2 px-3 font-sans text-slate-800 dark:text-slate-200 max-w-md">{q.textPt}</td>
-                      <td className="py-2 px-3 font-sans text-slate-600 dark:text-slate-400 capitalize">
-                        {q.dimension === 'machiavellianism'
-                          ? 'Maquiavelismo'
-                          : q.dimension === 'narcissism'
-                          ? 'Narcisismo'
-                          : 'Psicopatia'}
-                      </td>
-                      <td className="py-2 px-3 text-center font-bold text-slate-900 dark:text-slate-200">{raw}</td>
-                      <td className="py-2 px-3 text-center">
-                        {q.isReversed ? (
-                          <span className="px-1.5 py-0.5 rounded text-[10px] bg-orange-100 dark:bg-orange-950 text-orange-700 dark:text-orange-400 border border-orange-200 dark:border-orange-800 font-sans">
-                            Sim (6 - {raw})
-                          </span>
-                        ) : (
-                          <span className="text-slate-400 dark:text-slate-600 font-sans">Não</span>
-                        )}
-                      </td>
-                      <td className="py-2 px-3 text-center font-bold text-orange-600 dark:text-orange-400">{corrected}</td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        </section>
-      ),
-    },
+                        return (
+                          <tr
+                            key={q.id}
+                            className="hover:bg-slate-50 dark:hover:bg-slate-900/40 transition-colors"
+                          >
+                            <td className="py-2 px-3 text-center text-slate-400 dark:text-slate-500">
+                              {q.id}
+                            </td>
+                            <td className="py-2 px-3 font-sans text-slate-800 dark:text-slate-200 max-w-md">
+                              {q.textPt}
+                            </td>
+                            <td className="py-2 px-3 font-sans text-slate-600 dark:text-slate-400 capitalize">
+                              {q.dimension === 'machiavellianism'
+                                ? 'Maquiavelismo'
+                                : q.dimension === 'narcissism'
+                                ? 'Narcisismo'
+                                : 'Psicopatia'}
+                            </td>
+                            <td className="py-2 px-3 text-center font-bold text-slate-900 dark:text-slate-200">
+                              {raw}
+                            </td>
+                            <td className="py-2 px-3 text-center">
+                              {q.isReversed ? (
+                                <span className="px-1.5 py-0.5 rounded text-[10px] bg-orange-100 dark:bg-orange-950 text-orange-700 dark:text-orange-400 border border-orange-200 dark:border-orange-800 font-sans">
+                                  Sim (6 - {raw})
+                                </span>
+                              ) : (
+                                <span className="text-slate-400 dark:text-slate-600 font-sans">
+                                  Não
+                                </span>
+                              )}
+                            </td>
+                            <td className="py-2 px-3 text-center font-bold text-orange-600 dark:text-orange-400">
+                              {corrected}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+            ),
+          } as StandardReportSection,
+        ]
+      : []),
   ];
 
   return (

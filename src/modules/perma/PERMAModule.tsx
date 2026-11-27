@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { AuthUser, CompletedTestRecord } from '../../types/auth';
+import { AuthUser, CompletedTestRecord, canViewReportAudit } from '../../types/auth';
 import { DiscStyle } from '../../types/disc';
 import { saveCompletedTest } from '../auth/authStore';
 import { PERMA_QUESTIONS } from './data/questions';
@@ -279,6 +279,7 @@ export const PERMAModule: React.FC<PERMAModuleProps> = ({
                 onOpenAbout={() => setIsAboutOpen(true)}
                 onOpenShareSummary={() => setIsShareSummaryOpen(true)}
                 onClose={handleExitRequested}
+                canViewAudit={canViewReportAudit(currentUser)}
               />
             )}
 

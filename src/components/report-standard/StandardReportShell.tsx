@@ -292,7 +292,7 @@ export const StandardReportShell: React.FC<StandardReportShellProps> = ({
                 className={
                   sections.length <= 8
                     ? 'flex sm:grid gap-0.5 px-2 md:px-4 w-full mx-auto min-w-max sm:min-w-0'
-                    : 'flex gap-1 px-2 md:px-4 w-full mx-auto min-w-max'
+                    : 'flex lg:justify-center gap-1 px-2 md:px-4 w-full mx-auto min-w-max'
                 }
               >
                 {sections.map((tab) => {

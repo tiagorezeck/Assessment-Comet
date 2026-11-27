@@ -29,6 +29,7 @@ interface ReportScreenProps {
   onOpenValidationModal?: () => void;
   onClose?: () => void;
   theme?: 'dark' | 'light';
+  canViewAudit?: boolean;
 }
 
 const DIM_BADGE_COLORS = ['#F43F5E', '#FB923C', '#F59E0B', '#10B981', '#0EA5E9'];
@@ -40,6 +41,7 @@ export const ReportScreen: React.FC<ReportScreenProps> = ({
   onReviewAnswers,
   onOpenValidationModal,
   onClose,
+  canViewAudit = false,
 }) => {
   const { participantName, participantRole, completedAt, scores, answers, pdiItems } = result;
 
@@ -349,11 +351,13 @@ export const ReportScreen: React.FC<ReportScreenProps> = ({
                     >
                       <div className="flex items-center justify-between gap-2 mb-1">
                         <span className="font-mono text-[10px] text-emerald-700 dark:text-emerald-400 font-semibold">
-                          Questão {st.questionId} · {st.dimensionName}
+                          {canViewAudit ? `Questão ${st.questionId} · ${st.dimensionName}` : st.dimensionName}
                         </span>
-                        <span className="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300">
-                          Nota {st.score}/5
-                        </span>
+                        {canViewAudit && (
+                          <span className="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300">
+                            Nota {st.score}/5
+                          </span>
+                        )}
                       </div>
                       <p className="text-slate-900 dark:text-slate-200 font-medium italic mb-1">
                         “{st.text}”
@@ -379,11 +383,13 @@ export const ReportScreen: React.FC<ReportScreenProps> = ({
                     >
                       <div className="flex items-center justify-between gap-2 mb-1">
                         <span className="font-mono text-[10px] text-amber-700 dark:text-amber-400 font-semibold">
-                          Questão {op.questionId} · {op.dimensionName}
+                          {canViewAudit ? `Questão ${op.questionId} · ${op.dimensionName}` : op.dimensionName}
                         </span>
-                        <span className="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300">
-                          Nota {op.score}/5
-                        </span>
+                        {canViewAudit && (
+                          <span className="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300">
+                            Nota {op.score}/5
+                          </span>
+                        )}
                       </div>
                       <p className="text-slate-900 dark:text-slate-200 font-medium italic mb-1">
                         “{op.text}”
@@ -435,7 +441,7 @@ export const ReportScreen: React.FC<ReportScreenProps> = ({
             <p>
               <strong>Cálculo e Classificação:</strong> Cada dimensão resulta da soma direta de 8 itens (8 a 40 pontos): <em>8–14 (Muito baixo)</em>, <em>15–20 (Baixo)</em>, <em>21–27 (Em desenvolvimento)</em>, <em>28–34 (Alto)</em> e <em>35–40 (Muito alto)</em>.
             </p>
-            {!ctx.isCompleteMode && (onReviewAnswers || onOpenValidationModal) && (
+            {!ctx.isCompleteMode && canViewAudit && (onReviewAnswers || onOpenValidationModal) && (
               <div className="pt-3 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3 text-xs">
                 <span className="text-slate-500 dark:text-slate-400">
                   Instituto COMET · COMET IE v1.0

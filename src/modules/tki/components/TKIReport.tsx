@@ -11,6 +11,8 @@ import {
   TKIConflictsSection,
   TKIInteractionsSection,
 } from './TKIDeepDive';
+import { ResearchPage } from './ResearchPage';
+import { RoadmapPage } from './RoadmapPage';
 import {
   Cloud,
   CheckCircle2,
@@ -21,6 +23,8 @@ import {
   Award,
   Brain,
   HeartHandshake,
+  BookOpen,
+  Briefcase,
 } from 'lucide-react';
 import {
   StandardReportShell,
@@ -36,6 +40,7 @@ interface TKIReportProps {
   webhookStatus?: 'idle' | 'loading' | 'success' | 'error';
   onSyncCloud?: (name: string, email: string, organization: string) => void;
   onClose?: () => void;
+  canViewAudit?: boolean;
 }
 
 export const TKIReport: React.FC<TKIReportProps> = ({
@@ -44,6 +49,7 @@ export const TKIReport: React.FC<TKIReportProps> = ({
   webhookStatus = 'idle',
   onSyncCloud,
   onClose,
+  canViewAudit = false,
 }) => {
   const { dominantMode, secondaryMode, scores, userProfile, answerRecords } = result;
   const dominant = TKI_PROFILES[dominantMode];
@@ -201,58 +207,87 @@ export const TKIReport: React.FC<TKIReportProps> = ({
       render: () => <TKIInteractionsSection result={result} />,
     },
     {
-      id: 'respostas',
+      id: 'research',
       orderLabel: '07',
-      label: '30 Respostas',
-      title: 'Detalhamento das 30 Respostas Escolhidas',
-      subtitle: 'Registro completo das opções selecionadas e estilo associado por questão',
-      icon: <FileText className="w-4 h-4" />,
-      accentColor: '#64748B',
-      render: () => (
-        <div className="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-8 shadow-sm space-y-5">
-          <div>
-            <h3 className="text-lg font-black text-slate-900 dark:text-white flex items-center gap-2">
-              <FileText className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
-              <span>Detalhamento das {answerRecords.length} Respostas Escolhidas</span>
-            </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-              Veja a opção selecionada em cada questão pareada e o estilo TKI correspondente
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-            {answerRecords.map((rec) => {
-              const profile = TKI_PROFILES[rec.mode];
-              return (
-                <div
-                  key={rec.questionId}
-                  className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 flex flex-col justify-between gap-2"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-bold text-indigo-700 dark:text-indigo-300">
-                      Questão {rec.questionId} (Opção {rec.selectedOption})
-                    </span>
-                    <span
-                      className="px-2 py-0.5 rounded-full text-[10px] font-semibold border"
-                      style={{
-                        backgroundColor: `${profile.color.accent}18`,
-                        borderColor: `${profile.color.accent}45`,
-                        color: profile.color.accent,
-                      }}
-                    >
-                      {profile.portugueseName} ({rec.code})
-                    </span>
-                  </div>
-                  <p className="text-slate-600 dark:text-slate-300 italic leading-relaxed text-[11px]">
-                    &quot;{rec.selectedText}&quot;
-                  </p>
-                </div>
-              );
-            })}
-          </div>
-        </div>
+      label: 'Base Científica',
+      title: 'Fundamentação Científica e Metodologia Thomas-Kilmann',
+      subtitle: 'Escolha forçada, neutralização de viés social e os 8 atributos situacionais',
+      icon: <BookOpen className="w-4 h-4" />,
+      accentColor: '#6366F1',
+      render: () => <ResearchPage embedded />,
+    },
+    {
+      id: 'roadmap',
+      orderLabel: '08',
+      label: 'Aplicações',
+      title: 'Aplicações Corporativas e Roteiro de Implementação',
+      subtitle: 'Liderança, negociação estratégica, matriz de conflitos em equipe e workshops',
+      icon: <Briefcase className="w-4 h-4" />,
+      accentColor: '#F59E0B',
+      render: (ctx) => (
+        <RoadmapPage
+          embedded
+          onNavigateToResearch={() => ctx.switchTab('research')}
+        />
       ),
     },
+    ...(canViewAudit
+      ? [
+          {
+            id: 'respostas',
+            orderLabel: '09',
+            label: '30 Respostas',
+            title: 'Detalhamento das 30 Respostas Escolhidas',
+            subtitle: 'Registro completo das opções selecionadas e estilo associado por questão',
+            icon: <FileText className="w-4 h-4" />,
+            accentColor: '#64748B',
+            render: () => (
+              <div className="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-8 shadow-sm space-y-5">
+                <div>
+                  <h3 className="text-lg font-black text-slate-900 dark:text-white flex items-center gap-2">
+                    <FileText className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
+                    <span>Detalhamento das {answerRecords.length} Respostas Escolhidas</span>
+                  </h3>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                    Veja a opção selecionada em cada questão pareada e o estilo TKI correspondente
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                  {answerRecords.map((rec) => {
+                    const profile = TKI_PROFILES[rec.mode];
+                    return (
+                      <div
+                        key={rec.questionId}
+                        className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 flex flex-col justify-between gap-2"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-bold text-indigo-700 dark:text-indigo-300">
+                            Questão {rec.questionId} (Opção {rec.selectedOption})
+                          </span>
+                          <span
+                            className="px-2 py-0.5 rounded-full text-[10px] font-semibold border"
+                            style={{
+                              backgroundColor: `${profile.color.accent}18`,
+                              borderColor: `${profile.color.accent}45`,
+                              color: profile.color.accent,
+                            }}
+                          >
+                            {profile.portugueseName} ({rec.code})
+                          </span>
+                        </div>
+                        <p className="text-slate-600 dark:text-slate-300 italic leading-relaxed text-[11px]">
+                          &quot;{rec.selectedText}&quot;
+                        </p>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            ),
+          } as StandardReportSection,
+        ]
+      : []),
   ];
 
   return (

@@ -428,7 +428,7 @@ export const ReportDashboard: React.FC<ReportDashboardProps> = ({
       orderLabel: '5',
       label: 'Tabela & Plano',
       title: 'Tabela Consolidada de Resultados e Diretrizes do Adulto Saudável',
-      subtitle: 'Auditoria métrica dos 18 esquemas e recomendações terapêuticas prioritárias',
+      subtitle: 'Tabela métrica consolidada dos 18 esquemas e recomendações terapêuticas prioritárias',
       icon: <Award className="w-4 h-4" />,
       accentColor: '#EC4899',
       render: () => (

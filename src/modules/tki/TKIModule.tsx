@@ -1,5 +1,5 @@
 import React, { useCallback, useMemo, useRef, useState } from 'react';
-import { AuthUser, CompletedTestRecord } from '../../types/auth';
+import { AuthUser, CompletedTestRecord, canViewReportAudit } from '../../types/auth';
 import { saveCompletedTest } from '../auth/authStore';
 import { QUESTIONS_30 } from './data/questions30';
 import { TKIAssessmentResult, UserProfile } from './types/tki';
@@ -326,6 +326,7 @@ export const TKIModule: React.FC<TKIModuleProps> = ({
           isExporting={false}
           webhookStatus="idle"
           onSyncCloud={() => {}}
+          canViewAudit={canViewReportAudit(currentUser)}
         />
       </div>
     );

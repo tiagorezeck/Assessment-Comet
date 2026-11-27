@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import { AuthUser, CompletedTestRecord } from '../../types/auth';
+import { AuthUser, CompletedTestRecord, canViewReportAudit } from '../../types/auth';
 import { saveCompletedTest } from '../auth/authStore';
 import { AssessmentView } from './components/AssessmentView';
 import { ReportView } from './components/ReportView';
@@ -253,6 +253,7 @@ export const ApegoModule: React.FC<ApegoModuleProps> = ({
             }}
             onRestartTest={handleRestart}
             onClose={onClose}
+            canViewAudit={canViewReportAudit(currentUser)}
           />
         )}
 

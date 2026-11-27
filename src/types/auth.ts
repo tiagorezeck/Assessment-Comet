@@ -2,6 +2,18 @@ import { DiscStyle, Scores } from './disc';
 
 export type UserRole = 'admin' | 'empresa' | 'pessoal';
 
+export function canViewReportAudit(
+  userOrRole?: { role?: UserRole } | UserRole | null
+): boolean {
+  const role =
+    typeof userOrRole === 'string'
+      ? userOrRole
+      : userOrRole && typeof userOrRole === 'object'
+      ? userOrRole.role
+      : undefined;
+  return role === 'admin' || role === 'empresa';
+}
+
 export interface AuthUser {
   id: string;
   name: string;

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { AuthUser, CompletedTestRecord } from '../../types/auth';
+import { AuthUser, CompletedTestRecord, canViewReportAudit } from '../../types/auth';
 import { saveCompletedTest } from '../auth/authStore';
 import { LikertValue, AssessmentResult, PDIItem } from './types/assessment';
 import { QUESTIONS } from './data/questions';
@@ -9,6 +9,7 @@ import { saveAssessmentState, savePDIReflections, resetAssessmentState } from '.
 import { QuestionnaireScreen } from './components/QuestionnaireScreen';
 import { ReviewScreen } from './components/ReviewScreen';
 import { ReportScreen } from './components/ReportScreen';
+import { ValidationModal } from './components/ValidationModal';
 import {
   AssessmentHeader,
   AssessmentIntroCard,
@@ -38,13 +39,15 @@ export const IEModule: React.FC<IEModuleProps> = ({
   onRecordSaved,
 }) => {
   const config = getAssessmentConfig('ie');
+  const canAudit = canViewReportAudit(currentUser);
+  const [isValidationOpen, setIsValidationOpen] = useState(false);
   const isViewingSavedResult =
     (initialViewMode === 'report' || initialViewMode === 'result') && Boolean(initialResult);
   const resolvedInitialResult: AssessmentResult | null = initialResult || null;
 
   const [introAccepted, setIntroAccepted] = useState<boolean>(isViewingSavedResult);
   const [currentStep, setCurrentStep] = useState<'questionnaire' | 'review' | 'report'>(
-    isViewingSavedResult ? 'report' : initialViewMode === 'review' ? 'review' : 'questionnaire'
+    isViewingSavedResult ? 'report' : canAudit && initialViewMode === 'review' ? 'review' : 'questionnaire'
   );
   const [participantName, setParticipantName] = useState<string>(
     resolvedInitialResult?.participantName || currentUser?.name || ''
@@ -371,7 +374,7 @@ export const IEModule: React.FC<IEModuleProps> = ({
               />
             )}
 
-            {currentStep === 'review' && (
+            {canAudit && currentStep === 'review' && (
               <ReviewScreen
                 answers={answers}
                 onSelectQuestion={(idx) => {
@@ -393,15 +396,23 @@ export const IEModule: React.FC<IEModuleProps> = ({
                 result={activeResult}
                 onUpdatePDIItem={handleUpdatePDIItem}
                 onRetake={handleRestartFromScratch}
-                onReviewAnswers={() => setCurrentStep('review')}
-                onOpenValidationModal={() => {}}
+                onReviewAnswers={canAudit ? () => setCurrentStep('review') : undefined}
+                onOpenValidationModal={canAudit ? () => setIsValidationOpen(true) : undefined}
                 onClose={handleExitRequested}
                 theme={theme}
+                canViewAudit={canAudit}
               />
             )}
           </>
         )}
       </main>
+
+      {canAudit && (
+        <ValidationModal
+          isOpen={isValidationOpen}
+          onClose={() => setIsValidationOpen(false)}
+        />
+      )}
 
       <AssessmentStatusModal
         status={statusModal}

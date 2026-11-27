@@ -9,6 +9,7 @@ import {
 import { RadarChart } from './RadarChart';
 import { CartesianMatrix } from './CartesianMatrix';
 import { DimensionBars } from './DimensionBars';
+import { TheoryView } from './TheoryView';
 import {
   AlertCircle,
   TrendingUp,
@@ -16,6 +17,7 @@ import {
   Compass,
   FileText,
   BarChart3,
+  BookOpen,
 } from 'lucide-react';
 import {
   StandardReportShell,
@@ -30,6 +32,7 @@ interface ReportViewProps {
   onEditAnswers: () => void;
   onRestartTest: () => void;
   onClose?: () => void;
+  canViewAudit?: boolean;
 }
 
 export const ReportView: React.FC<ReportViewProps> = ({
@@ -39,6 +42,7 @@ export const ReportView: React.FC<ReportViewProps> = ({
   onEditAnswers,
   onRestartTest,
   onClose,
+  canViewAudit = false,
 }) => {
   const [filterDim, setFilterDim] = useState<DimensionId | 'ALL'>('ALL');
   const { medias, estilo, coordenadas, totalRespondidas, percentualConclusao } = diagnostic;
@@ -251,14 +255,26 @@ export const ReportView: React.FC<ReportViewProps> = ({
       ),
     },
     {
-      id: 'auditoria',
+      id: 'teoria',
       orderLabel: '5',
-      label: '36 Itens',
-      title: 'Detalhamento dos 36 Itens e Correção Algorítmica',
-      subtitle: 'Auditoria completa das respostas brutas, lógica de inversão e pontuação final',
-      icon: <FileText className="w-4 h-4" />,
+      label: 'Base Teórica',
+      title: 'A Ciência por Trás do Inventário de Apego (36 Itens)',
+      subtitle: 'Fundamentação científica de Collins & Read, Bartholomew e Segurança Adquirida',
+      icon: <BookOpen className="w-4 h-4" />,
       accentColor: '#3B82F6',
-      render: (ctx) => {
+      render: () => <TheoryView />,
+    },
+    ...(canViewAudit
+      ? [
+          {
+            id: 'auditoria',
+            orderLabel: '6',
+            label: '36 Itens',
+            title: 'Detalhamento dos 36 Itens e Correção Algorítmica',
+            subtitle: 'Auditoria completa das respostas brutas, lógica de inversão e pontuação final',
+            icon: <FileText className="w-4 h-4" />,
+            accentColor: '#3B82F6',
+            render: (ctx) => {
         const itemsToRender = ctx.isCompleteMode ? TESTE_AVANCADO_DATA : filteredQuestions;
         return (
           <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 sm:p-8 shadow-xs">
@@ -359,7 +375,9 @@ export const ReportView: React.FC<ReportViewProps> = ({
           </section>
         );
       },
-    },
+    } as StandardReportSection,
+        ]
+      : []),
   ];
 
   return (

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { AuthUser, CompletedTestRecord } from '../../types/auth';
+import { AuthUser, CompletedTestRecord, canViewReportAudit } from '../../types/auth';
 import { DiscStyle } from '../../types/disc';
 import { saveCompletedTest } from '../auth/authStore';
 import { LikertValue, QuestionResponse, TestResult, UserProfile } from './types/kts';
@@ -275,6 +275,7 @@ export const KTSModule: React.FC<KTSModuleProps> = ({
                 result={currentResult}
                 onRetake={() => setConfirmModal('retake')}
                 onClose={handleExitRequested}
+                canViewAudit={canViewReportAudit(currentUser)}
               />
             )}
 

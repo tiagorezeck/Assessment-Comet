@@ -2,7 +2,7 @@ import React from 'react';
 import { BookOpen, ArrowRight } from 'lucide-react';
 
 interface TheoryViewProps {
-  onStartTest: () => void;
+  onStartTest?: () => void;
 }
 
 export const TheoryView: React.FC<TheoryViewProps> = ({ onStartTest }) => {
@@ -138,13 +138,15 @@ export const TheoryView: React.FC<TheoryViewProps> = ({ onStartTest }) => {
         <p className="text-xs sm:text-sm text-slate-300 leading-relaxed mb-4">
           A neurociência e a psicologia moderna comprovam que o estilo de apego não é uma condenação imutável. Adultos com históricos de apego inseguro (ansioso, evitativo ou desorganizado) podem desenvolver <strong>Apego Seguro Adquirido</strong> através de psicoterapia, reflexão autoconsciente e vínculos afetivos estáveis e reparadores.
         </p>
-        <button
-          onClick={onStartTest}
-          className="inline-flex items-center gap-2 px-5 py-2.5 bg-white text-slate-900 font-bold text-xs rounded-xl hover:bg-slate-100 transition-colors cursor-pointer shadow-sm active:scale-95"
-        >
-          <span>Ir para o Questionário</span>
-          <ArrowRight className="w-4 h-4" />
-        </button>
+        {onStartTest && (
+          <button
+            onClick={onStartTest}
+            className="inline-flex items-center gap-2 px-5 py-2.5 bg-white text-slate-900 font-bold text-xs rounded-xl hover:bg-slate-100 transition-colors cursor-pointer shadow-sm active:scale-95"
+          >
+            <span>Ir para o Questionário</span>
+            <ArrowRight className="w-4 h-4" />
+          </button>
+        )}
       </div>
     </div>
   );

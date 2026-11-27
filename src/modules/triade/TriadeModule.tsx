@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import { AuthUser, CompletedTestRecord } from '../../types/auth';
+import { AuthUser, CompletedTestRecord, canViewReportAudit } from '../../types/auth';
 import { saveCompletedTest } from '../auth/authStore';
 import { SD3_QUESTIONS } from './data/sd3Questions';
 import { AssessmentForm } from './components/AssessmentForm';
@@ -43,12 +43,19 @@ export const TriadeModule: React.FC<TriadeModuleProps> = ({
 }) => {
   const config = getAssessmentConfig('triade');
   const participantName = currentUser?.name || 'Participante';
+  const canAudit = canViewReportAudit(currentUser);
 
   const resolvedInitialReport: SD3ReportData | null =
     initialResult?.scores ? initialResult : initialResult?.report ? initialResult.report : null;
 
+  const resolvedInitialView: 'form' | 'report' | 'audit' | 'history' = resolvedInitialReport
+    ? 'report'
+    : !canAudit && initialViewMode === 'audit'
+    ? 'form'
+    : initialViewMode;
+
   const [currentView, setCurrentView] = useState<'form' | 'report' | 'audit' | 'history'>(
-    resolvedInitialReport ? 'report' : initialViewMode
+    resolvedInitialView
   );
   const [introAccepted, setIntroAccepted] = useState<boolean>(
     Boolean(resolvedInitialReport) || initialViewMode !== 'form'
@@ -279,10 +286,11 @@ export const TriadeModule: React.FC<TriadeModuleProps> = ({
             report={currentReport}
             onNewAssessment={handleRestart}
             onClose={onClose}
+            canViewAudit={canAudit}
           />
         )}
 
-        {currentView === 'audit' && (
+        {currentView === 'audit' && canAudit && (
           <AuditPanel
             onLoadReport={(report) => {
               saveReportToHistory(report);

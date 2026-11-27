@@ -360,14 +360,7 @@ export const TemperamentTabsSection: React.FC<TemperamentTabsSectionProps> = ({
             secondary={secondary}
           />
 
-          {/* 5. TEORIA DOS 4 ELEMENTOS (ÁGUA, TERRA, AR E FOGO) */}
-          <TemperamentElementsSection
-            percentages={globalPercentages}
-            primary={primary}
-            secondary={secondary}
-          />
-
-          {/* 6. CARD DE ESSÊNCIA DO TEMPERAMENTO PRIMÁRIO */}
+          {/* 5. CARD DE ESSÊNCIA DO TEMPERAMENTO PRIMÁRIO */}
           <div className="p-5 sm:p-7 rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 backdrop-blur-xl shadow-md dark:shadow-xl space-y-4">
             <h4 className="text-base sm:text-lg font-black text-slate-900 dark:text-white flex items-center gap-2 font-serif">
               <Zap className="w-4 h-4 text-amber-500" />

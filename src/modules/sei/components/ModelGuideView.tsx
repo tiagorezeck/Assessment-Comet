@@ -34,10 +34,11 @@ interface GuideData {
 
 interface ModelGuideViewProps {
   initialModel?: ModelType;
-  onStartQuiz: (model: ModelType) => void;
+  onStartQuiz?: (model: ModelType) => void;
+  embedded?: boolean;
 }
 
-export default function ModelGuideView({ initialModel = 'vark', onStartQuiz }: ModelGuideViewProps) {
+export default function ModelGuideView({ initialModel = 'vark', onStartQuiz, embedded = false }: ModelGuideViewProps) {
   const { locale } = useLocale();
   const [activeTab, setActiveTab] = useState<ModelType>(initialModel);
 
@@ -191,89 +192,94 @@ export default function ModelGuideView({ initialModel = 'vark', onStartQuiz }: M
   const guide = guidesMap[activeTab];
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 animate-in fade-in duration-300">
-      {/* Title */}
-      <div className="text-center max-w-2xl mx-auto mb-10">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-black bg-indigo-50 border border-indigo-200/70 text-indigo-700 mb-3">
-          <BookOpen className="w-3.5 h-3.5" />
-          <span>{locale === 'pt' ? 'Metodologia SEI' : 'SEI Methodology'}</span>
+    <div className={embedded ? 'w-full space-y-6 animate-in fade-in duration-300' : 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 animate-in fade-in duration-300'}>
+      {/* Title (standalone only) */}
+      {!embedded && (
+        <div className="text-center max-w-2xl mx-auto mb-10">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-black bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200/70 dark:border-indigo-800 text-indigo-700 dark:text-indigo-300 mb-3">
+            <BookOpen className="w-3.5 h-3.5" />
+            <span>{locale === 'pt' ? 'Metodologia SEI' : 'SEI Methodology'}</span>
+          </div>
+          <h1 className="text-3xl sm:text-4xl font-black text-slate-900 dark:text-white tracking-tight mb-3">
+            {locale === 'pt' ? 'Guia Metodológico dos 3 Pilares SEI' : 'Theoretical Pillar Guides'}
+          </h1>
+          <p className="text-sm text-slate-600 dark:text-slate-300">
+            {locale === 'pt'
+              ? 'Entenda a fundamentação pedagógica e a origem científica de cada pilar da Metodologia SEI: Sensorial, Experiencial e Inteligências.'
+              : 'Explore the origin, empirical background, and nuances of each SEI pillar.'}
+          </p>
         </div>
-        <h1 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight mb-3">
-          {locale === 'pt' ? 'Guia Metodológico dos 3 Pilares SEI' : 'Theoretical Pillar Guides'}
-        </h1>
-        <p className="text-sm text-slate-600">
-          {locale === 'pt'
-            ? 'Entenda a fundamentação pedagógica e a origem científica de cada pilar da Metodologia SEI: Sensorial, Experiencial e Inteligências.'
-            : 'Explore the origin, empirical background, and nuances of each SEI pillar.'}
-        </p>
-      </div>
+      )}
 
-      {/* Tabs */}
-      <div className="flex rounded-2xl bg-slate-100 p-1.5 mb-8">
+      {/* Pillar Switcher */}
+      <div className="flex flex-wrap sm:flex-nowrap rounded-2xl bg-slate-100 dark:bg-slate-800/80 p-1.5 gap-1.5">
         <button
+          type="button"
           onClick={() => setActiveTab('vark')}
-          className={`flex-1 py-3 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all ${
+          className={`flex-1 py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all cursor-pointer ${
             activeTab === 'vark'
-              ? 'bg-white text-blue-700 shadow-md ring-1 ring-slate-200'
-              : 'text-slate-600 hover:text-slate-900'
+              ? 'bg-white dark:bg-slate-900 text-blue-700 dark:text-blue-400 shadow-sm ring-1 ring-slate-200 dark:ring-slate-700'
+              : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
           }`}
         >
           <Eye className="w-4 h-4" />
-          <span>{locale === 'pt' ? 'Pilar S (Sensorial)' : 'Pillar S (Sensory)'}</span>
+          <span>{locale === 'pt' ? 'Pilar S (Sensorial · VARK)' : 'Pillar S (Sensory)'}</span>
         </button>
 
         <button
+          type="button"
           onClick={() => setActiveTab('kolb')}
-          className={`flex-1 py-3 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all ${
+          className={`flex-1 py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all cursor-pointer ${
             activeTab === 'kolb'
-              ? 'bg-white text-emerald-700 shadow-md ring-1 ring-slate-200'
-              : 'text-slate-600 hover:text-slate-900'
+              ? 'bg-white dark:bg-slate-900 text-emerald-700 dark:text-emerald-400 shadow-sm ring-1 ring-slate-200 dark:ring-slate-700'
+              : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
           }`}
         >
           <Compass className="w-4 h-4" />
-          <span>{locale === 'pt' ? 'Pilar E (Experiencial)' : 'Pillar E (Experiential)'}</span>
+          <span>{locale === 'pt' ? 'Pilar E (Experiencial · Kolb)' : 'Pillar E (Experiential)'}</span>
         </button>
 
         <button
+          type="button"
           onClick={() => setActiveTab('gardner')}
-          className={`flex-1 py-3 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all ${
+          className={`flex-1 py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all cursor-pointer ${
             activeTab === 'gardner'
-              ? 'bg-white text-purple-700 shadow-md ring-1 ring-slate-200'
-              : 'text-slate-600 hover:text-slate-900'
+              ? 'bg-white dark:bg-slate-900 text-purple-700 dark:text-purple-400 shadow-sm ring-1 ring-slate-200 dark:ring-slate-700'
+              : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
           }`}
         >
           <Sparkles className="w-4 h-4" />
-          <span>{locale === 'pt' ? 'Pilar I (Inteligências)' : 'Pillar I (Intelligences)'}</span>
+          <span>{locale === 'pt' ? 'Pilar I (Inteligências · Gardner)' : 'Pillar I (Intelligences)'}</span>
         </button>
       </div>
 
       {/* Guide Content Card */}
-      <div className="bg-white rounded-3xl border border-slate-200 shadow-xl p-6 sm:p-10 mb-8 space-y-8">
+      <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xs p-6 sm:p-8 space-y-6 transition-colors">
         <div>
-          <span className="text-xs font-bold text-slate-400 block mb-1">{guide.subtitle}</span>
-          <h2 className="text-2xl sm:text-3xl font-black text-slate-900 mb-4">{guide.title}</h2>
-          <p className="text-sm sm:text-base text-slate-700 leading-relaxed bg-slate-50 p-5 rounded-2xl border border-slate-200/80">
+          <span className="text-xs font-bold text-slate-500 dark:text-slate-400 block mb-1">{guide.subtitle}</span>
+          <h2 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white mb-4">{guide.title}</h2>
+          <p className="text-sm sm:text-base text-slate-700 dark:text-slate-200 leading-relaxed bg-slate-50 dark:bg-slate-950/70 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800">
             {guide.overview}
           </p>
         </div>
 
         {guide.sections.map((sec, idx) => (
           <div key={idx} className="space-y-4">
-            <h3 className="text-lg font-black text-slate-900 flex items-center gap-2">
-              <Lightbulb className="w-4 h-4 text-indigo-600" />
+            <h3 className="text-lg font-black text-slate-900 dark:text-white flex items-center gap-2">
+              <Lightbulb className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
               <span>{sec.heading}</span>
             </h3>
 
             {sec.content && (
-              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">{sec.content}</p>
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">{sec.content}</p>
             )}
 
             {sec.items && (
               <div className="grid grid-cols-1 gap-3.5">
                 {sec.items.map((item, i) => (
-                  <div key={i} className="p-4 rounded-2xl bg-white border border-slate-200 shadow-2xs">
-                    <h4 className="font-bold text-sm text-slate-900 mb-1">{item.term}</h4>
-                    <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">{item.desc}</p>
+                  <div key={i} className="p-4 rounded-2xl bg-slate-50/70 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 shadow-2xs">
+                    <h4 className="font-bold text-sm text-slate-900 dark:text-white mb-1">{item.term}</h4>
+                    <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">{item.desc}</p>
                   </div>
                 ))}
               </div>
@@ -282,18 +288,21 @@ export default function ModelGuideView({ initialModel = 'vark', onStartQuiz }: M
         ))}
 
         {/* Start Quiz CTA banner */}
-        <div className="pt-6 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="text-xs text-slate-500">
-            {locale === 'pt' ? 'Pronto para descobrir seu perfil?' : 'Ready to discover your profile?'}
+        {onStartQuiz && (
+          <div className="pt-6 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div className="text-xs text-slate-500 dark:text-slate-400">
+              {locale === 'pt' ? 'Pronto para descobrir seu perfil?' : 'Ready to discover your profile?'}
+            </div>
+            <button
+              type="button"
+              onClick={() => onStartQuiz(activeTab)}
+              className="w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-black text-sm text-white bg-indigo-600 hover:bg-indigo-700 shadow-md transition-all cursor-pointer"
+            >
+              <span>{locale === 'pt' ? `Fazer Teste de ${activeTab.toUpperCase()}` : `Start ${activeTab.toUpperCase()} Quiz`}</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
           </div>
-          <button
-            onClick={() => onStartQuiz(activeTab)}
-            className="w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-black text-sm text-white bg-indigo-600 hover:bg-indigo-700 shadow-md shadow-indigo-200 transition-all"
-          >
-            <span>{locale === 'pt' ? `Fazer Teste de ${activeTab.toUpperCase()}` : `Start ${activeTab.toUpperCase()} Quiz`}</span>
-            <ArrowRight className="w-4 h-4" />
-          </button>
-        </div>
+        )}
       </div>
     </div>
   );

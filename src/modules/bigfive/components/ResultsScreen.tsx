@@ -14,6 +14,8 @@ import {
   Lightbulb,
   Layers,
   TrendingUp,
+  BookOpen,
+  Compass,
 } from 'lucide-react';
 import { BigFiveResult, DomainKey } from '../types/bigfive';
 import { DOMAINS_META } from '../data/bigfiveData';
@@ -30,6 +32,7 @@ interface ResultsScreenProps {
   onRetake: () => void;
   onClose?: () => void;
   onOpenAbout: () => void;
+  onOpenFacetsExplorer?: () => void;
 }
 
 export const ResultsScreen: React.FC<ResultsScreenProps> = ({
@@ -37,6 +40,8 @@ export const ResultsScreen: React.FC<ResultsScreenProps> = ({
   participantName = 'Participante',
   onRetake,
   onClose,
+  onOpenAbout,
+  onOpenFacetsExplorer,
 }) => {
   const [activeDomainTab, setActiveDomainTab] = useState<DomainKey>('O');
   const [expandedFacets, setExpandedFacets] = useState<Record<string, boolean>>({});
@@ -212,18 +217,30 @@ export const ResultsScreen: React.FC<ResultsScreenProps> = ({
 
         return (
           <section className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-5 sm:p-8 shadow-xs space-y-6 transition-colors">
-            <div>
-              <span className="text-xs font-bold text-violet-600 dark:text-violet-400 uppercase tracking-wide">
-                Análise Aprofundada
-              </span>
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-1">
-                Exploração Detalhada das Facetas
-              </h2>
-              <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
-                {ctx.isCompleteMode
-                  ? 'Leitura integral dos 5 domínios OCEAN e todas as 30 sub-facetas avaliadas.'
-                  : 'Selecione uma dimensão abaixo para conferir a explicação científica completa e as 6 sub-facetas que compõem sua pontuação.'}
-              </p>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <span className="text-xs font-bold text-violet-600 dark:text-violet-400 uppercase tracking-wide">
+                  Análise Aprofundada
+                </span>
+                <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-1">
+                  Exploração Detalhada das Facetas
+                </h2>
+                <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
+                  {ctx.isCompleteMode
+                    ? 'Leitura integral dos 5 domínios OCEAN e todas as 30 sub-facetas avaliadas.'
+                    : 'Selecione uma dimensão abaixo para conferir a explicação científica completa e as 6 sub-facetas que compõem sua pontuação.'}
+                </p>
+              </div>
+              {!ctx.isCompleteMode && onOpenFacetsExplorer && (
+                <button
+                  type="button"
+                  onClick={onOpenFacetsExplorer}
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold bg-violet-50 dark:bg-violet-950/50 text-violet-700 dark:text-violet-300 border border-violet-200 dark:border-violet-800 hover:bg-violet-100 dark:hover:bg-violet-900/60 transition cursor-pointer shrink-0 print:hidden"
+                >
+                  <Compass className="w-4 h-4" />
+                  <span>Explorador das 30 Facetas</span>
+                </button>
+              )}
             </div>
 
             {!ctx.isCompleteMode && (
@@ -547,6 +564,74 @@ export const ResultsScreen: React.FC<ResultsScreenProps> = ({
                 </div>
               );
             })}
+          </div>
+        </section>
+      ),
+    },
+    {
+      id: 'metodologia',
+      orderLabel: '5',
+      label: 'Metodologia & Sobre',
+      title: 'Fundamentação Científica e Catálogo IPIP-NEO-120',
+      subtitle: 'Base psicométrica do Modelo dos Cinco Grandes Fatores e explorador de todas as 30 sub-facetas',
+      icon: <BookOpen className="w-4 h-4" />,
+      accentColor: '#8B5CF6',
+      render: (ctx) => (
+        <section className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-5 sm:p-8 shadow-xs space-y-6 transition-colors">
+          <div>
+            <span className="text-xs font-bold text-violet-600 dark:text-violet-400 uppercase tracking-wide">
+              Base Psicométrica & Normativa
+            </span>
+            <h3 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white mt-1">
+              O Modelo Big Five (OCEAN) e o Inventário IPIP-NEO-120
+            </h3>
+            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-2 leading-relaxed">
+              Desenvolvido a partir de décadas de pesquisa lexical e fatorial (Goldberg, Costa & McCrae, Johnson), o
+              IPIP-NEO-120 mensura cinco dimensões amplas de personalidade e seis sub-facetas independentes por fator,
+              oferecendo alta precisão estrutural para autoconhecimento, desenvolvimento de liderança e adequação de perfil.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="p-5 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800 space-y-3">
+              <div className="flex items-center gap-2 text-indigo-700 dark:text-indigo-300 font-bold text-sm">
+                <BookOpen className="w-4 h-4" />
+                <span>Sobre o Teste & Metodologia</span>
+              </div>
+              <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                Consulte a fundamentação científica completa dos 5 grandes domínios, os critérios de inversão de itens e as referências empíricas do IPIP-NEO.
+              </p>
+              {!ctx.isCompleteMode && (
+                <button
+                  type="button"
+                  onClick={onOpenAbout}
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white transition cursor-pointer print:hidden"
+                >
+                  <BookOpen className="w-3.5 h-3.5" />
+                  <span>Abrir Guia Científico do Big Five</span>
+                </button>
+              )}
+            </div>
+
+            <div className="p-5 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800 space-y-3">
+              <div className="flex items-center gap-2 text-violet-700 dark:text-violet-300 font-bold text-sm">
+                <Compass className="w-4 h-4" />
+                <span>Catálogo das 30 Sub-Facetas</span>
+              </div>
+              <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                Pesquise e compare definições detalhadas das 30 sub-facetas que compõem Abertura, Conscienciosidade, Extroversão, Amabilidade e Neuroticismo.
+              </p>
+              {!ctx.isCompleteMode && onOpenFacetsExplorer && (
+                <button
+                  type="button"
+                  onClick={onOpenFacetsExplorer}
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold bg-violet-600 hover:bg-violet-700 text-white transition cursor-pointer print:hidden"
+                >
+                  <Compass className="w-3.5 h-3.5" />
+                  <span>Explorar Todas as 30 Sub-Facetas</span>
+                </button>
+              )}
+            </div>
           </div>
         </section>
       ),

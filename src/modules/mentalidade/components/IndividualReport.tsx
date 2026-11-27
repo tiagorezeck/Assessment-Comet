@@ -19,6 +19,7 @@ import {
   Lightbulb,
   CheckCircle2,
   Brain,
+  ShieldCheck,
 } from 'lucide-react';
 import {
   StandardReportShell,
@@ -31,12 +32,16 @@ interface IndividualReportProps {
   onResetTest: () => void;
   onClose?: () => void;
   theme?: 'light' | 'dark';
+  canViewAudit?: boolean;
+  onOpenValidationModal?: () => void;
 }
 
 export const IndividualReport: React.FC<IndividualReportProps> = ({
   record,
   onResetTest,
   onClose,
+  canViewAudit = false,
+  onOpenValidationModal,
 }) => {
   const { participant, results, completedAt } = record;
   const { ranking, percentages, combinations, predominant, secondary, isTiedPredominance } = results;
@@ -150,7 +155,7 @@ export const IndividualReport: React.FC<IndividualReportProps> = ({
       subtitle: 'Preferência cognitiva, análise de problemas e tomada de decisões em cada quadrante',
       icon: <Layers className="w-4 h-4" />,
       accentColor: '#3B82F6',
-      render: () => (
+      render: (ctx) => (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           {ranking.map((item) => {
             const meta = DIMENSIONS_METADATA[item.dimension];
@@ -241,7 +246,7 @@ export const IndividualReport: React.FC<IndividualReportProps> = ({
       subtitle: 'Como você organiza ideias, equilibra polos e gerencia energia cognitiva',
       icon: <Award className="w-4 h-4" />,
       accentColor: '#F97316',
-      render: () => (
+      render: (ctx) => (
         <div className="space-y-6">
           {/* Predominante */}
           <div className="bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-8 shadow-xs">
@@ -495,7 +500,7 @@ export const IndividualReport: React.FC<IndividualReportProps> = ({
       subtitle: 'Oportunidades de alavancagem e diretrizes práticas para atuação em equipe',
       icon: <Briefcase className="w-4 h-4" />,
       accentColor: '#10B981',
-      render: () => (
+      render: (ctx) => (
         <div className="space-y-6">
           <div className="bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-8 shadow-xs space-y-4">
             <div className="flex items-center gap-3">
@@ -621,7 +626,7 @@ export const IndividualReport: React.FC<IndividualReportProps> = ({
       subtitle: 'Diretrizes práticas para fortalecer talentos naturais e expandir outros quadrantes',
       icon: <Target className="w-4 h-4" />,
       accentColor: '#06B6D4',
-      render: () => (
+      render: (ctx) => (
         <div className="bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-8 shadow-xs space-y-6">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
             <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800">
@@ -684,8 +689,20 @@ export const IndividualReport: React.FC<IndividualReportProps> = ({
             </div>
           </div>
 
-          <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950/40 border border-slate-200 dark:border-slate-800 text-[11px] text-slate-600 dark:text-slate-400">
-            <strong>Nota metodológica:</strong> Instrumento Perfil Mental (25 questões obrigatórias). Não deve ser utilizado isoladamente para definir cargos ou delimitar competências, mas como mapa de tendências cognitivas para desenvolvimento contínuo.
+          <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950/40 border border-slate-200 dark:border-slate-800 text-[11px] text-slate-600 dark:text-slate-400 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <span>
+              <strong>Nota metodológica:</strong> Instrumento Perfil Mental (25 questões obrigatórias). Não deve ser utilizado isoladamente para definir cargos ou delimitar competências, mas como mapa de tendências cognitivas para desenvolvimento contínuo.
+            </span>
+            {canViewAudit && onOpenValidationModal && !ctx.isCompleteMode && (
+              <button
+                type="button"
+                onClick={onOpenValidationModal}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-amber-300 dark:border-amber-700/70 bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 font-semibold text-xs hover:bg-amber-100 dark:hover:bg-amber-900/50 transition-colors shrink-0 cursor-pointer print:hidden"
+              >
+                <ShieldCheck className="w-3.5 h-3.5" />
+                <span>Auditar Cenários A–F</span>
+              </button>
+            )}
           </div>
         </div>
       ),

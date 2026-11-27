@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { AuthUser, CompletedTestRecord } from '../../types/auth';
+import { AuthUser, CompletedTestRecord, canViewReportAudit } from '../../types/auth';
 import { saveCompletedTest } from '../auth/authStore';
 import {
   AppView,
@@ -11,7 +11,8 @@ import {
 import { Questionnaire } from './components/Questionnaire';
 import { IndividualReport } from './components/IndividualReport';
 import { HistoryView } from './components/HistoryView';
-import { calculateAssessmentScores } from './utils/perfilMentalScoring';
+import { ValidationModal } from './components/ValidationModal';
+import { calculateAssessmentScores, generateScenarioAnswers } from './utils/perfilMentalScoring';
 import {
   saveAssessmentRecord,
   getStoredRecords,
@@ -48,6 +49,8 @@ export const MentalidadeModule: React.FC<MentalidadeModuleProps> = ({
 }) => {
   const config = getAssessmentConfig('mapamental');
   const participantName = currentUser?.name || 'Participante';
+  const canAudit = canViewReportAudit(currentUser);
+  const [isValidationOpen, setIsValidationOpen] = useState(false);
 
   const resolvedRecord: AssessmentRecord | null =
     initialResult?.results ? initialResult : initialResult?.record ? initialResult.record : null;
@@ -295,6 +298,8 @@ export const MentalidadeModule: React.FC<MentalidadeModuleProps> = ({
             record={currentRecord}
             onResetTest={handleRestart}
             onClose={onClose}
+            canViewAudit={canAudit}
+            onOpenValidationModal={canAudit ? () => setIsValidationOpen(true) : undefined}
           />
         )}
 
@@ -307,6 +312,31 @@ export const MentalidadeModule: React.FC<MentalidadeModuleProps> = ({
           />
         )}
       </main>
+
+      {canAudit && (
+        <ValidationModal
+          isOpen={isValidationOpen}
+          onClose={() => setIsValidationOpen(false)}
+          onApplyScenario={(scenario) => {
+            const simAnswers = generateScenarioAnswers(scenario);
+            const simResults = calculateAssessmentScores(simAnswers);
+            const simRecord: AssessmentRecord = {
+              id: `sim_scenario_${scenario}_${Date.now()}`,
+              participant: {
+                name: `Simulação Cenário ${scenario}`,
+                role: currentUser?.profissao || 'Validação Técnica',
+                company: currentUser?.companyName || 'Auditoria COMET',
+                date: new Date().toISOString(),
+              },
+              answers: simAnswers,
+              results: simResults,
+              completedAt: new Date().toISOString(),
+            };
+            setCurrentRecord(simRecord);
+            setIsValidationOpen(false);
+          }}
+        />
+      )}
 
       <AssessmentStatusModal
         status={statusModal}

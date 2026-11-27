@@ -271,6 +271,7 @@ export const BigFiveModule: React.FC<BigFiveModuleProps> = ({
             onRetake={handleRestart}
             onClose={onClose}
             onOpenAbout={() => setIsAboutOpen(true)}
+            onOpenFacetsExplorer={() => setIsFacetsOpen(true)}
           />
         )}
       </main>

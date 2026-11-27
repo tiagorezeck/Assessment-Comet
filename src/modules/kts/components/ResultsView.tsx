@@ -23,9 +23,15 @@ interface ResultsViewProps {
   result: TestResult;
   onRetake: () => void;
   onClose?: () => void;
+  canViewAudit?: boolean;
 }
 
-export const ResultsView: React.FC<ResultsViewProps> = ({ result, onRetake, onClose }) => {
+export const ResultsView: React.FC<ResultsViewProps> = ({
+  result,
+  onRetake,
+  onClose,
+  canViewAudit = false,
+}) => {
   const temperament = TEMPERAMENTS[result.temperamentId];
   const roleInfo = temperament.roles.find((r) => r.code === result.typeCode) || temperament.roles[0];
 
@@ -275,167 +281,171 @@ export const ResultsView: React.FC<ResultsViewProps> = ({ result, onRetake, onCl
         </section>
       ),
     },
-    {
-      id: 'grid',
-      orderLabel: '04',
-      label: 'Grade de 7 Colunas',
-      title: 'Grade Oficial de Apuração das 7 Colunas (KTS-II Worksheet)',
-      subtitle: 'Folha de contagem original com todas as 70 respostas mapeadas',
-      icon: <FileSpreadsheet className="w-4 h-4" />,
-      accentColor: '#0F766E',
-      render: (ctx) => (
-        <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="space-y-1">
-              <h4 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                <FileSpreadsheet className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
-                <span>Grade Oficial de Apuração das 7 Colunas (KTS-II Worksheet)</span>
-              </h4>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                Representação fiel da folha de contagem desenhada pelo Dr. David Keirsey em{' '}
-                <em>Please Understand Me</em>.
-              </p>
-            </div>
+    ...(canViewAudit
+      ? [
+          {
+            id: 'grid',
+            orderLabel: '04',
+            label: 'Grade de 7 Colunas',
+            title: 'Grade Oficial de Apuração das 7 Colunas (KTS-II Worksheet)',
+            subtitle: 'Folha de contagem original com todas as 70 respostas mapeadas',
+            icon: <FileSpreadsheet className="w-4 h-4" />,
+            accentColor: '#0F766E',
+            render: (ctx) => (
+              <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 space-y-6">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="space-y-1">
+                    <h4 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                      <FileSpreadsheet className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
+                      <span>Grade Oficial de Apuração das 7 Colunas (KTS-II Worksheet)</span>
+                    </h4>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                      Representação fiel da folha de contagem desenhada pelo Dr. David Keirsey em{' '}
+                      <em>Please Understand Me</em>.
+                    </p>
+                  </div>
 
-            {!ctx.isCompleteMode && (
-              <button
-                type="button"
-                onClick={handleDownloadJSON}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg transition-colors cursor-pointer self-start sm:self-auto print:hidden"
-              >
-                <Download className="w-3.5 h-3.5" />
-                <span>Baixar JSON</span>
-              </button>
-            )}
-          </div>
-
-          <div className="overflow-x-auto border border-slate-200 dark:border-slate-700 rounded-xl">
-            <table className="w-full text-center border-collapse text-xs">
-              <thead>
-                <tr className="bg-slate-900 text-white font-mono text-[11px]">
-                  <th className="p-2.5 border-r border-slate-700">Coluna 1</th>
-                  <th className="p-2.5 border-r border-slate-700">Coluna 2</th>
-                  <th className="p-2.5 border-r border-slate-700">Coluna 3</th>
-                  <th className="p-2.5 border-r border-slate-700">Coluna 4</th>
-                  <th className="p-2.5 border-r border-slate-700">Coluna 5</th>
-                  <th className="p-2.5 border-r border-slate-700">Coluna 6</th>
-                  <th className="p-2.5">Coluna 7</th>
-                </tr>
-                <tr className="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-[10px] uppercase tracking-wider">
-                  <th className="p-1.5 border-r border-slate-200 dark:border-slate-700">E / I</th>
-                  <th className="p-1.5 border-r border-slate-200 dark:border-slate-700">S / N</th>
-                  <th className="p-1.5 border-r border-slate-200 dark:border-slate-700">S / N</th>
-                  <th className="p-1.5 border-r border-slate-200 dark:border-slate-700">T / F</th>
-                  <th className="p-1.5 border-r border-slate-200 dark:border-slate-700">T / F</th>
-                  <th className="p-1.5 border-r border-slate-200 dark:border-slate-700">J / P</th>
-                  <th className="p-1.5">J / P</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800 font-mono">
-                {Array.from({ length: 10 }, (_, rowIdx) => (
-                  <tr
-                    key={rowIdx}
-                    className={
-                      rowIdx % 2 === 0
-                        ? 'bg-white dark:bg-slate-900'
-                        : 'bg-slate-50/50 dark:bg-slate-800/40'
-                    }
-                  >
-                    {result.columnTallies.map((colTally) => {
-                      const qId = colTally.questionIds[rowIdx];
-                      const resp = result.responses[qId];
-                      let choiceLetter = '-';
-                      if (resp) {
-                        if (resp.scaleValue !== null && resp.scaleValue !== undefined) {
-                          choiceLetter =
-                            resp.scaleValue === 1
-                              ? 'A++ (1)'
-                              : resp.scaleValue === 2
-                              ? 'A+ (2)'
-                              : resp.scaleValue === 3
-                              ? '50/50 (3)'
-                              : resp.scaleValue === 4
-                              ? 'B+ (4)'
-                              : 'B++ (5)';
-                        } else if (resp.choice) {
-                          choiceLetter = resp.choice.toLowerCase();
-                        }
-                      }
-                      return (
-                        <td
-                          key={colTally.column}
-                          className="p-2 border-r border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300"
-                        >
-                          <span className="text-[10px] text-slate-400 mr-1">#{qId}:</span>
-                          <strong
-                            className={
-                              choiceLetter === 'a'
-                                ? 'text-emerald-700 dark:text-emerald-400 font-bold'
-                                : 'text-slate-700 dark:text-slate-300'
-                            }
-                          >
-                            {choiceLetter}
-                          </strong>
-                        </td>
-                      );
-                    })}
-                  </tr>
-                ))}
-              </tbody>
-              <tfoot>
-                <tr className="bg-slate-100 dark:bg-slate-800 font-mono font-bold text-xs border-t-2 border-slate-300 dark:border-slate-700">
-                  {result.columnTallies.map((col) => (
-                    <td
-                      key={col.column}
-                      className="p-2.5 border-r border-slate-200 dark:border-slate-700"
+                  {!ctx.isCompleteMode && (
+                    <button
+                      type="button"
+                      onClick={handleDownloadJSON}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg transition-colors cursor-pointer self-start sm:self-auto print:hidden"
                     >
-                      <div className="text-[11px] text-slate-900 dark:text-white">a: {col.scoreA}</div>
-                      <div className="text-[11px] text-slate-600 dark:text-slate-400">b: {col.scoreB}</div>
-                    </td>
-                  ))}
-                </tr>
+                      <Download className="w-3.5 h-3.5" />
+                      <span>Baixar JSON</span>
+                    </button>
+                  )}
+                </div>
 
-                <tr className="bg-slate-200 dark:bg-slate-700/80 font-bold text-xs text-slate-900 dark:text-white border-t border-slate-300 dark:border-slate-600">
-                  <td className="p-3 border-r border-slate-300 dark:border-slate-600">
-                    <div className="text-sm">{result.scores.EI.dominant}</div>
-                    <div className="text-[10px] text-slate-600 dark:text-slate-300">
-                      E:{result.scores.EI.scoreA} | I:{result.scores.EI.scoreB}
-                    </div>
-                  </td>
-                  <td colSpan={2} className="p-3 border-r border-slate-300 dark:border-slate-600">
-                    <div className="text-sm">{result.scores.SN.dominant}</div>
-                    <div className="text-[10px] text-slate-600 dark:text-slate-300">
-                      S:{result.scores.SN.scoreA} | N:{result.scores.SN.scoreB}
-                    </div>
-                  </td>
-                  <td colSpan={2} className="p-3 border-r border-slate-300 dark:border-slate-600">
-                    <div className="text-sm">{result.scores.TF.dominant}</div>
-                    <div className="text-[10px] text-slate-600 dark:text-slate-300">
-                      T:{result.scores.TF.scoreA} | F:{result.scores.TF.scoreB}
-                    </div>
-                  </td>
-                  <td colSpan={2} className="p-3">
-                    <div className="text-sm">{result.scores.JP.dominant}</div>
-                    <div className="text-[10px] text-slate-600 dark:text-slate-300">
-                      J:{result.scores.JP.scoreA} | P:{result.scores.JP.scoreB}
-                    </div>
-                  </td>
-                </tr>
-              </tfoot>
-            </table>
-          </div>
+                <div className="overflow-x-auto border border-slate-200 dark:border-slate-700 rounded-xl">
+                  <table className="w-full text-center border-collapse text-xs">
+                    <thead>
+                      <tr className="bg-slate-900 text-white font-mono text-[11px]">
+                        <th className="p-2.5 border-r border-slate-700">Coluna 1</th>
+                        <th className="p-2.5 border-r border-slate-700">Coluna 2</th>
+                        <th className="p-2.5 border-r border-slate-700">Coluna 3</th>
+                        <th className="p-2.5 border-r border-slate-700">Coluna 4</th>
+                        <th className="p-2.5 border-r border-slate-700">Coluna 5</th>
+                        <th className="p-2.5 border-r border-slate-700">Coluna 6</th>
+                        <th className="p-2.5">Coluna 7</th>
+                      </tr>
+                      <tr className="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-[10px] uppercase tracking-wider">
+                        <th className="p-1.5 border-r border-slate-200 dark:border-slate-700">E / I</th>
+                        <th className="p-1.5 border-r border-slate-200 dark:border-slate-700">S / N</th>
+                        <th className="p-1.5 border-r border-slate-200 dark:border-slate-700">S / N</th>
+                        <th className="p-1.5 border-r border-slate-200 dark:border-slate-700">T / F</th>
+                        <th className="p-1.5 border-r border-slate-200 dark:border-slate-700">T / F</th>
+                        <th className="p-1.5 border-r border-slate-200 dark:border-slate-700">J / P</th>
+                        <th className="p-1.5">J / P</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100 dark:divide-slate-800 font-mono">
+                      {Array.from({ length: 10 }, (_, rowIdx) => (
+                        <tr
+                          key={rowIdx}
+                          className={
+                            rowIdx % 2 === 0
+                              ? 'bg-white dark:bg-slate-900'
+                              : 'bg-slate-50/50 dark:bg-slate-800/40'
+                          }
+                        >
+                          {result.columnTallies.map((colTally) => {
+                            const qId = colTally.questionIds[rowIdx];
+                            const resp = result.responses[qId];
+                            let choiceLetter = '-';
+                            if (resp) {
+                              if (resp.scaleValue !== null && resp.scaleValue !== undefined) {
+                                choiceLetter =
+                                  resp.scaleValue === 1
+                                    ? 'A++ (1)'
+                                    : resp.scaleValue === 2
+                                    ? 'A+ (2)'
+                                    : resp.scaleValue === 3
+                                    ? '50/50 (3)'
+                                    : resp.scaleValue === 4
+                                    ? 'B+ (4)'
+                                    : 'B++ (5)';
+                              } else if (resp.choice) {
+                                choiceLetter = resp.choice.toLowerCase();
+                              }
+                            }
+                            return (
+                              <td
+                                key={colTally.column}
+                                className="p-2 border-r border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300"
+                              >
+                                <span className="text-[10px] text-slate-400 mr-1">#{qId}:</span>
+                                <strong
+                                  className={
+                                    choiceLetter === 'a'
+                                      ? 'text-emerald-700 dark:text-emerald-400 font-bold'
+                                      : 'text-slate-700 dark:text-slate-300'
+                                  }
+                                >
+                                  {choiceLetter}
+                                </strong>
+                              </td>
+                            );
+                          })}
+                        </tr>
+                      ))}
+                    </tbody>
+                    <tfoot>
+                      <tr className="bg-slate-100 dark:bg-slate-800 font-mono font-bold text-xs border-t-2 border-slate-300 dark:border-slate-700">
+                        {result.columnTallies.map((col) => (
+                          <td
+                            key={col.column}
+                            className="p-2.5 border-r border-slate-200 dark:border-slate-700"
+                          >
+                            <div className="text-[11px] text-slate-900 dark:text-white">a: {col.scoreA}</div>
+                            <div className="text-[11px] text-slate-600 dark:text-slate-400">b: {col.scoreB}</div>
+                          </td>
+                        ))}
+                      </tr>
 
-          <p className="text-[11px] text-slate-500 dark:text-slate-400 italic">
-            * Nota explicativa: a Opção A soma pontos para as primeiras letras de cada dimensão (E, S,
-            T, J) e a Opção B para as segundas letras (I, N, F, P). O tipo final corresponde à letra
-            vencedora em cada um dos 4 pares.
-          </p>
-        </section>
-      ),
-    },
+                      <tr className="bg-slate-200 dark:bg-slate-700/80 font-bold text-xs text-slate-900 dark:text-white border-t border-slate-300 dark:border-slate-600">
+                        <td className="p-3 border-r border-slate-300 dark:border-slate-600">
+                          <div className="text-sm">{result.scores.EI.dominant}</div>
+                          <div className="text-[10px] text-slate-600 dark:text-slate-300">
+                            E:{result.scores.EI.scoreA} | I:{result.scores.EI.scoreB}
+                          </div>
+                        </td>
+                        <td colSpan={2} className="p-3 border-r border-slate-300 dark:border-slate-600">
+                          <div className="text-sm">{result.scores.SN.dominant}</div>
+                          <div className="text-[10px] text-slate-600 dark:text-slate-300">
+                            S:{result.scores.SN.scoreA} | N:{result.scores.SN.scoreB}
+                          </div>
+                        </td>
+                        <td colSpan={2} className="p-3 border-r border-slate-300 dark:border-slate-600">
+                          <div className="text-sm">{result.scores.TF.dominant}</div>
+                          <div className="text-[10px] text-slate-600 dark:text-slate-300">
+                            T:{result.scores.TF.scoreA} | F:{result.scores.TF.scoreB}
+                          </div>
+                        </td>
+                        <td colSpan={2} className="p-3">
+                          <div className="text-sm">{result.scores.JP.dominant}</div>
+                          <div className="text-[10px] text-slate-600 dark:text-slate-300">
+                            J:{result.scores.JP.scoreA} | P:{result.scores.JP.scoreB}
+                          </div>
+                        </td>
+                      </tr>
+                    </tfoot>
+                  </table>
+                </div>
+
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 italic">
+                  * Nota explicativa: a Opção A soma pontos para as primeiras letras de cada dimensão (E, S,
+                  T, J) e a Opção B para as segundas letras (I, N, F, P). O tipo final corresponde à letra
+                  vencedora em cada um dos 4 pares.
+                </p>
+              </section>
+            ),
+          } as StandardReportSection,
+        ]
+      : []),
     {
       id: 'guide',
-      orderLabel: '05',
+      orderLabel: canViewAudit ? '05' : '04',
       label: 'Guia 16 Papéis',
       title: 'Guia dos 4 Temperamentos & 16 Papéis Cognitivos',
       subtitle: 'Enciclopédia comparativa do modelo de David Keirsey',
@@ -450,7 +460,7 @@ export const ResultsView: React.FC<ResultsViewProps> = ({ result, onRetake, onCl
     },
     {
       id: 'about',
-      orderLabel: '06',
+      orderLabel: canViewAudit ? '06' : '05',
       label: 'Metodologia KTS-II',
       title: 'Metodologia Científica & Cômputo das 70 Questões',
       subtitle: 'Fundamentação histórica de David Keirsey e arquitetura das 7 colunas',
