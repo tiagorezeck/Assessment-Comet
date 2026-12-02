@@ -776,6 +776,7 @@ const ALL_SYSTEM_TEST_IDS = [
   'kts',
   'reacao',
   'eneagrama',
+  'origem_disc',
 ];
 
 // ── 5. ENTITLEMENTS DOS LEADS (LIBERAÇÃO AUTOMÁTICA NA COMPRA OU POR LINK) ──

@@ -55,6 +55,7 @@ interface PhaseDetailModalProps {
   onStartKTSTest?: () => void;
   onStartReacaoTest?: () => void;
   onStartEneagramaTest?: () => void;
+  onStartOrigemDiscTest?: () => void;
   onRequestUnlockTest?: (testId: string) => void;
   onStartBonusInstrument?: (entry: InstrumentCatalogEntry) => void;
   onViewBonusReport?: (record: CompletedTestRecord) => void;
@@ -89,6 +90,7 @@ export const PhaseDetailModal: React.FC<PhaseDetailModalProps> = ({
   onStartKTSTest,
   onStartReacaoTest,
   onStartEneagramaTest,
+  onStartOrigemDiscTest,
   onRequestUnlockTest,
   onStartBonusInstrument,
   onViewBonusReport,
@@ -326,6 +328,12 @@ export const PhaseDetailModal: React.FC<PhaseDetailModalProps> = ({
     } else if (testId === 'eneagrama' || testId === 'enneagram') {
       if (onStartEneagramaTest) {
         onStartEneagramaTest();
+      } else {
+        onStartPhase(selectedTrack);
+      }
+    } else if (testId === 'origem_disc' || testId === 'origem-disc') {
+      if (onStartOrigemDiscTest) {
+        onStartOrigemDiscTest();
       } else {
         onStartPhase(selectedTrack);
       }

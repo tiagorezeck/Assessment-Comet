@@ -181,7 +181,7 @@ export const IntegratedReportSummary: React.FC<IntegratedReportSummaryProps> = (
     const otherTests = ASSESSMENT_TESTS_REGISTRY.filter((t) => {
       if (t.id === 'disc') return false;
       if (t.areaId !== 'bonus') return true;
-      if (t.id === 'eneagrama') {
+      if (t.id === 'eneagrama' || t.id === 'origem_disc') {
         return showBonusInReport || Boolean(completedTestPages[t.id]?.isCompleted);
       }
       return Boolean(completedTestPages[t.id]?.isCompleted);

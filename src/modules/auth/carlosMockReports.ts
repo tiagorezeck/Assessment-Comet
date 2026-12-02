@@ -81,6 +81,14 @@ import { REFLECTION_QUESTIONS } from '../reacao/data/reflectionQuestions';
 import { calculateAssessmentReport as calculateReacaoReport } from '../reacao/engine/scoringEngine';
 import { ReflectionAnswer, SituationResponse } from '../reacao/types/reacao';
 import { ENNEAGRAM_QUESTIONS, scoreEnneagram } from '../eneagrama/eneagramaData';
+import {
+  BLOCK_A_QUESTIONS,
+  BLOCK_B_QUESTIONS,
+  BLOCK_C_QUESTIONS,
+} from '../origem_disc/data/questions';
+import { extractDiscSnapshot } from '../origem_disc/utils/discIntegration';
+import { processOrigemDisc } from '../origem_disc/utils/scoring';
+import type { CustomGuardian, OrigemDiscAnswers } from '../origem_disc/types';
 import { buildCarlosBonusTests } from '../bonus/data/bonusMockReports';
 
 const CARLOS_META = {
@@ -561,6 +569,98 @@ export function buildCarlosCompletedTests(): CompletedTestRecord[] {
   });
   const eneagramaResult = scoreEnneagram(enneagramAnswers);
 
+  // 22. ORIGEM DISC (32 questões em 4 blocos, integrado em modo somente leitura ao rec_9 do DISC)
+  const carlosDiscSeedRecord: CompletedTestRecord = {
+    id: 'rec_9',
+    testType: 'disc',
+    testTitle: 'Avaliação de Perfil DISC',
+    participantId: CARLOS_META.participantId,
+    participantName: CARLOS_META.participantName,
+    participantEmail: CARLOS_META.participantEmail,
+    completedAt: '2026-10-08T20:30:00Z',
+    scores: CARLOS_DISC_SCORES,
+    breakdown: discBreakdown,
+    primaryStyle: 'I',
+    blendKey: 'ID',
+    strengthsResult: discStrengths,
+  };
+  const origemDiscSnapshot = extractDiscSnapshot(carlosDiscSeedRecord);
+  const origemCustomGuardians: CustomGuardian[] = [
+    { id: 'cust_avo_helena', label: 'Dona Helena', relation: 'Avó materna' },
+  ];
+  const origemDiscAnswers: OrigemDiscAnswers = {
+    blockA: Object.fromEntries(
+      BLOCK_A_QUESTIONS.map((q, idx) => [
+        q.id,
+        {
+          byFactor: {
+            D: {
+              primary: idx < 3 ? 'ambos' : idx < 9 ? 'pai' : 'nenhum',
+              otherGuardianIds: [],
+            },
+            I: {
+              primary: idx < 4 ? 'ambos' : idx < 10 ? 'mae' : 'nenhum',
+              otherGuardianIds: idx % 3 === 0 ? ['cust_avo_helena'] : [],
+            },
+            S: {
+              primary:
+                idx === 11
+                  ? 'nao_lembro'
+                  : idx < 6
+                  ? 'mae'
+                  : idx < 8
+                  ? 'pai'
+                  : 'nenhum',
+              otherGuardianIds: idx < 5 ? ['cust_avo_helena'] : [],
+            },
+            C: {
+              primary: idx === 10 ? 'nao_lembro' : idx < 9 ? 'pai' : 'nenhum',
+              otherGuardianIds: [],
+            },
+          },
+        },
+      ])
+    ),
+    blockB: Object.fromEntries(
+      BLOCK_B_QUESTIONS.map((q, idx) => [
+        q.id,
+        idx === 7 ? 'nao_lembro' : idx < 4 ? 'I' : idx < 6 ? 'D' : 'S',
+      ])
+    ),
+    blockC: Object.fromEntries(
+      BLOCK_C_QUESTIONS.map((q, idx) => [
+        q.id,
+        idx < 4 ? 'I' : idx < 7 ? 'D' : 'C',
+      ])
+    ),
+    blockD: {
+      D01: {
+        selectedOptionIds: ['d01_comunicacao', 'd01_iniciativa', 'd01_autonomia'],
+        note: 'Observava minha mãe criar diálogo aberto com todos e meu pai tomar a frente para resolver problemas práticos.',
+      },
+      D02: {
+        selectedOptionIds: ['d02_rigidez_critica'],
+        note: 'Decidi conscientemente evitar cobrança rígida excessiva diante de imprevistos.',
+      },
+      D03: {
+        selectedOptionIds: ['d03_entusiasmo', 'd03_coragem'],
+        note: 'Incorporei a leveza nas relações e a disposição para assumir desafios.',
+      },
+      D04: {
+        selectedOptionIds: ['d04_expressividade', 'd04_autonomia_decisao'],
+        note: 'Construí um estilo próprio combinando diálogo aberto com autonomia prática.',
+      },
+    },
+  };
+  const origemDiscResult = processOrigemDisc({
+    participantId: CARLOS_META.participantId,
+    participantName: CARLOS_META.participantName,
+    participantEmail: CARLOS_META.participantEmail,
+    discSnapshot: origemDiscSnapshot,
+    customGuardians: origemCustomGuardians,
+    answers: origemDiscAnswers,
+  });
+
   return [
     {
       id: 'rec_9',
@@ -861,6 +961,19 @@ export function buildCarlosCompletedTests(): CompletedTestRecord[] {
       primaryStyle: 'I',
       blendKey: `Tipo ${eneagramaResult.wingCode}`,
       eneagramaResult,
+    },
+    {
+      id: 'rec_carlos_origem_disc',
+      testType: 'origem_disc',
+      testTitle: `ORIGEM DISC · Formação & Referências (DISC ${origemDiscSnapshot.blendKey})`,
+      participantId: CARLOS_META.participantId,
+      participantName: CARLOS_META.participantName,
+      participantEmail: CARLOS_META.participantEmail,
+      completedAt: '2026-10-13T14:00:00Z',
+      scores: CARLOS_DISC_SCORES,
+      primaryStyle: 'I',
+      blendKey: origemDiscSnapshot.blendKey,
+      origemDiscResult,
     },
     ...buildCarlosBonusTests(CARLOS_META),
   ];

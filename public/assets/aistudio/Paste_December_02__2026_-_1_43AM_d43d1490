@@ -1,0 +1,720 @@
+# CONSTRUÇÃO DO ORIGEM DISC
+## Assessment COMET — Influências Familiares e Formação Comportamental
+
+Desenvolva e integre ao Assessment COMET um novo instrumento chamado **ORIGEM DISC**, destinado a investigar possíveis relações entre as referências comportamentais familiares vivenciadas durante a infância e a adolescência e os padrões comportamentais apresentados pelo participante atualmente.
+
+O instrumento deverá seguir o padrão visual, estrutural e tecnológico já utilizado no Assessment COMET, especialmente o padrão do relatório DISC finalizado.
+
+**ATENÇÃO: antes de implementar, analise a estrutura atual do projeto, identifique os componentes existentes e preserve integralmente os demais testes, relatórios, algoritmos, configurações e funcionalidades. Não faça alterações fora do escopo deste novo instrumento.**
+
+---
+
+# 1. CONCEITO E OBJETIVO DO INSTRUMENTO
+
+O ORIGEM DISC busca investigar como as referências comportamentais presentes no ambiente familiar podem ter participado da formação dos padrões de comportamento do indivíduo.
+
+O instrumento deverá identificar possíveis evidências de:
+
+- **Espelhamento:** comportamentos que o participante pode ter incorporado ou reproduzido a partir das referências familiares.
+- **Contrariedade:** comportamentos que o participante pode ter desenvolvido em oposição a determinados padrões familiares.
+- **Adaptação:** estratégias comportamentais que podem ter sido desenvolvidas para lidar com o ambiente familiar.
+- **Influência combinada:** convergência de diferentes referências familiares na formação comportamental.
+- **Diferenciação individual:** comportamentos atuais que não apresentam correspondência clara com as referências familiares investigadas.
+
+O instrumento é exploratório e baseado em autorrelato retrospectivo. Não deve afirmar que os pais determinaram a personalidade ou o perfil DISC do participante.
+
+Não deve diagnosticar os responsáveis nem atribuir a eles perfis DISC completos.
+
+---
+
+# 2. INTEGRAÇÃO COM O DISC EXISTENTE
+
+O ORIGEM DISC deverá recuperar automaticamente os resultados do DISC que o participante já realizou no Assessment COMET.
+
+Recuperar, quando disponíveis:
+
+- Perfil Natural.
+- Perfil Adaptado.
+- Intensidade dos fatores D, I, S e C.
+- Gráficos e indicadores originais.
+- Identificação do participante.
+- Data de realização do DISC.
+
+**REGRAS OBRIGATÓRIAS:**
+
+1. Não reaplicar o DISC.
+2. Não criar um novo cálculo DISC.
+3. Não modificar respostas ou resultados anteriores.
+4. Não alterar o perfil Natural ou Adaptado.
+5. Não sobrescrever informações do teste original.
+6. Utilizar os resultados existentes apenas como referência para a análise comparativa.
+7. Caso o participante não tenha realizado o DISC, informar que ele precisa ser concluído antes de iniciar o ORIGEM DISC.
+
+O ORIGEM DISC deve possuir identificação e armazenamento próprios, mantendo relacionamento com o resultado DISC original.
+
+---
+
+# 3. ESTRUTURA DO QUESTIONÁRIO
+
+O questionário terá quatro blocos, totalizando 32 questões.
+
+## BLOCO A — REFERÊNCIAS COMPORTAMENTAIS FAMILIARES
+
+**12 situações com quatro alternativas comportamentais DISC.**
+
+O objetivo é identificar como pai, mãe e outros responsáveis costumavam agir durante a infância e adolescência do participante, até os 18 anos.
+
+Cada questão deverá apresentar uma situação cotidiana e quatro alternativas que representem os quatro fatores DISC.
+
+Exemplo:
+
+**Quando acontecia um problema ou uma situação inesperada em casa, como seus responsáveis costumavam reagir?**
+
+A. Assumia o controle, tomava a frente e procurava resolver rapidamente. (D)
+
+B. Conversava, expressava opiniões, envolvia as pessoas e procurava alternativas. (I)
+
+C. Procurava manter a calma, acolher as pessoas e preservar a harmonia. (S)
+
+D. Analisava os fatos, verificava detalhes e procurava uma solução correta. (C)
+
+Para cada alternativa, o participante deverá identificar quem apresentava aquele comportamento.
+
+Opções de identificação:
+
+- Pai.
+- Mãe.
+- Ambos.
+- Nenhum / Não identifico.
+- Não me lembro.
+
+Quando houver outros responsáveis, permitir cadastrá-los e incluí-los nas respostas, sem tornar essa identificação obrigatória.
+
+**REGRA FUNDAMENTAL:**
+
+Cada alternativa deverá ser respondida de maneira independente.
+
+Não utilizar o sistema MAIS e MENOS do DISC tradicional.
+
+Não obrigar o participante a distribuir os quatro fatores entre pai e mãe.
+
+É permitido, por exemplo, identificar o pai em D, a mãe em I, ambos em S e nenhum em C na mesma questão.
+
+A resposta "Ambos" significa que o comportamento foi reconhecido nos dois responsáveis. Não significa que os dois apresentavam o mesmo perfil comportamental completo.
+
+Criar 12 situações diferentes, envolvendo contextos como:
+
+1. Resolução de problemas.
+2. Tomada de decisões.
+3. Comunicação e expressão.
+4. Conflitos e desentendimentos.
+5. Organização da rotina.
+6. Regras e disciplina.
+7. Demonstração de afeto.
+8. Situações de pressão.
+9. Mudanças inesperadas.
+10. Responsabilidades familiares.
+11. Relações sociais.
+12. Erros, críticas e cobranças.
+
+As situações devem apresentar linguagem simples, objetiva e adequada a diferentes faixas etárias.
+
+As quatro alternativas de cada questão deverão representar corretamente os fatores DISC, sem deixar o fator evidente ao participante.
+
+Variar a ordem das alternativas e não repetir sempre a mesma sequência D, I, S e C.
+
+Não utilizar frases estereotipadas, ofensivas ou que induzam respostas.
+
+## BLOCO B — REAÇÕES NA INFÂNCIA E ADOLESCÊNCIA
+
+**8 questões.**
+
+Investigar como o próprio participante reagia às situações vivenciadas no ambiente familiar.
+
+O objetivo é identificar possíveis estratégias comportamentais desenvolvidas durante o período de formação.
+
+Explorar situações como:
+
+1. Como reagia diante de cobranças e regras.
+2. Como lidava com conflitos entre familiares.
+3. Como procurava chamar atenção ou ser reconhecido.
+4. Como reagia diante de críticas.
+5. Como lidava com situações de pressão.
+6. Como se comportava quando precisava tomar decisões.
+7. Como reagia diante de mudanças e imprevistos.
+8. Como procurava evitar ou resolver situações desconfortáveis.
+
+Cada questão deverá apresentar alternativas comportamentais coerentes com os quatro fatores DISC.
+
+O participante deverá selecionar a alternativa que melhor representa sua reação mais frequente naquele período.
+
+Disponibilizar também a opção "Não me lembro".
+
+Não presumir que a reação da criança represente necessariamente seu comportamento atual.
+
+## BLOCO C — COMPORTAMENTO ATUAL
+
+**8 questões.**
+
+Investigar como o participante costuma agir atualmente em situações equivalentes ou relacionadas às experiências familiares.
+
+Explorar:
+
+1. Tomada de decisões.
+2. Resolução de problemas.
+3. Comunicação e expressão de opiniões.
+4. Relacionamentos e convivência.
+5. Administração de conflitos.
+6. Reação diante de cobranças.
+7. Organização e planejamento.
+8. Comportamento diante de mudanças.
+
+Cada questão deverá apresentar quatro alternativas correspondentes aos fatores D, I, S e C.
+
+O objetivo é identificar padrões atuais e permitir a comparação com as referências familiares e as reações históricas.
+
+O resultado deverá ser confrontado com o DISC Natural e Adaptado já existente, sem substituir seus indicadores.
+
+## BLOCO D — PERCEPÇÃO CONSCIENTE DAS INFLUÊNCIAS
+
+**4 questões.**
+
+Investigar o quanto o participante reconhece conscientemente a influência das referências familiares em sua maneira atual de agir.
+
+As perguntas deverão explorar:
+
+1. Quais comportamentos reconhece ter aprendido observando seus responsáveis.
+2. Quais comportamentos decidiu conscientemente não repetir.
+3. Quais características familiares acredita ter incorporado à própria maneira de agir.
+4. Em quais aspectos percebe que desenvolveu uma maneira diferente de agir em relação às suas referências familiares.
+
+Permitir respostas objetivas e, quando necessário, um campo complementar de texto.
+
+Não utilizar essas respostas isoladamente para determinar os indicadores de espelhamento ou contrariedade. Elas devem funcionar como evidências complementares.
+
+---
+
+# 4. LÓGICA DE PROCESSAMENTO E ANÁLISE
+
+Desenvolva uma estrutura de processamento que considere separadamente as informações dos quatro blocos.
+
+Não misturar frequências de respostas diferentes como se fossem uma única escala.
+
+## 4.1 Referências familiares
+
+Calcular a frequência com que cada fator DISC foi identificado em cada responsável.
+
+Exibir separadamente:
+
+- Pai: D, I, S e C.
+- Mãe: D, I, S e C.
+- Outros responsáveis, quando cadastrados.
+- Comportamentos identificados em ambos.
+- Comportamentos não identificados.
+- Respostas sem lembrança.
+
+Calcular os percentuais considerando somente as respostas válidas para cada responsável e cada fator.
+
+Não considerar "Não me lembro" como ausência de comportamento.
+
+Não somar a resposta "Ambos" como se fosse um único comportamento de uma pessoa. Ela deve alimentar os indicadores individuais de pai e mãe, mantendo também o registro de que foi reconhecida nos dois.
+
+## 4.2 Reações históricas
+
+Calcular a distribuição das respostas do participante no Bloco B.
+
+Apresentar a frequência de D, I, S e C nas reações relatadas durante a infância e adolescência.
+
+## 4.3 Comportamento atual
+
+Calcular a distribuição das respostas do participante no Bloco C.
+
+Comparar com:
+
+- Reações históricas.
+- Referências familiares.
+- DISC Natural.
+- DISC Adaptado.
+
+Não substituir nem recalcular os fatores DISC originais.
+
+## 4.4 Indicador de espelhamento
+
+Identificar convergências entre:
+
+- Comportamentos reconhecidos nos responsáveis.
+- Reações históricas do participante.
+- Comportamento atual.
+- Percepção consciente das influências.
+
+Uma correspondência isolada não deve gerar classificação elevada.
+
+Exigir recorrência e coerência entre diferentes fontes de informação.
+
+## 4.5 Indicador de contrariedade
+
+Identificar possíveis diferenças entre comportamentos familiares observados e padrões atuais do participante.
+
+Entretanto, uma diferença entre fatores não é suficiente para concluir que houve contrariedade.
+
+Considerar especialmente:
+
+- Relatos de oposição consciente.
+- Comportamentos históricos de reação.
+- Padrões atuais diferentes.
+- Coerência entre as respostas.
+
+Diferenciar claramente uma simples diferença comportamental de uma possível oposição desenvolvida durante a formação.
+
+## 4.6 Indicador de adaptação
+
+Investigar estratégias desenvolvidas pelo participante para lidar com o ambiente familiar.
+
+Identificar possíveis padrões como:
+
+- Assumir responsabilidades.
+- Evitar conflitos.
+- Buscar reconhecimento.
+- Manter controle.
+- Adaptar a comunicação.
+- Priorizar segurança e estabilidade.
+- Desenvolver autonomia.
+- Evitar repetir determinadas experiências.
+
+Não atribuir automaticamente um fator DISC a essas estratégias sem correspondência sustentada pelas respostas.
+
+## 4.7 Critérios de classificação
+
+Criar indicadores independentes para:
+
+- Espelhamento.
+- Contrariedade.
+- Adaptação.
+
+Classificações possíveis:
+
+- Evidência elevada.
+- Evidência moderada.
+- Evidência limitada.
+- Evidência insuficiente.
+
+Não transformar os três indicadores em uma distribuição percentual de 100%.
+
+Eles representam dimensões diferentes e podem coexistir.
+
+**IMPORTANTE:** estabelecer critérios técnicos transparentes, documentados e coerentes para cada classificação. Não apresentar os percentuais como escalas psicométricas validadas. Os resultados devem ser apresentados como indicadores exploratórios internos do instrumento.
+
+Quando não houver quantidade ou qualidade suficiente de respostas, utilizar "Evidência insuficiente", sem forçar uma interpretação.
+
+---
+
+# 5. CONSTRUÇÃO DO RELATÓRIO
+
+Criar um relatório completo, visualmente rico, objetivo e personalizado.
+
+O relatório deverá seguir rigorosamente o padrão visual do relatório DISC já finalizado no Assessment COMET.
+
+Utilizar:
+
+- Menu superior no padrão DISC.
+- Botões de navegação integrados ao menu.
+- Modo claro e escuro.
+- Layout 16:9.
+- Gráficos limpos e profissionais.
+- Identidade visual COMET.
+- Cores dos fatores DISC consistentes com o teste original.
+- Tipografia e hierarquia visual equivalentes aos relatórios existentes.
+- Navegação entre seções.
+- Opção "Relatório Completo" para gerar um único PDF com todas as seções.
+
+Não criar um layout independente ou visualmente diferente do padrão DISC.
+
+## SEÇÃO 1 — APRESENTAÇÃO
+
+Título:
+
+**ORIGEM DISC — Suas referências, suas experiências e sua formação comportamental.**
+
+Apresentar:
+
+- Identificação do participante.
+- Data de realização.
+- Responsáveis investigados.
+- Período analisado.
+- Referência ao DISC original utilizado na análise.
+
+Texto introdutório:
+
+"Seu comportamento atual não surgiu de forma isolada. Ao longo da infância e da adolescência, você conviveu com pessoas, experiências e situações que participaram da construção da sua maneira de pensar, reagir e se relacionar.
+
+O ORIGEM DISC investiga possíveis conexões entre essas referências familiares e os comportamentos que você apresenta atualmente.
+
+O objetivo não é definir quem você é por causa da sua família, mas ajudar você a compreender quais referências podem ter sido incorporadas, quais comportamentos foram desenvolvidos de maneira diferente e como suas experiências participaram da construção da sua identidade comportamental."
+
+## SEÇÃO 2 — MAPA DAS REFERÊNCIAS FAMILIARES
+
+Criar um gráfico comparativo com os fatores D, I, S e C identificados no pai e na mãe.
+
+Apresentar:
+
+- Gráfico de barras comparativas.
+- Percentuais de cada fator.
+- Comportamentos compartilhados.
+- Diferenças entre as referências familiares.
+
+Criar textos explicativos que apresentem o que foi identificado, sem atribuir perfis DISC completos aos responsáveis.
+
+Exemplo de interpretação:
+
+"Nas respostas, o comportamento de iniciativa e tomada de decisão foi frequentemente reconhecido em seu pai, enquanto os comportamentos de comunicação e interação foram mais associados à sua mãe. Também foram identificadas características presentes em ambos, indicando referências comportamentais compartilhadas."
+
+Esse texto é apenas um exemplo. Gerar interpretações com base nos dados reais.
+
+## SEÇÃO 3 — O AMBIENTE FAMILIAR
+
+Apresentar uma análise individual das referências paterna e materna.
+
+Para cada responsável, apresentar:
+
+- Comportamentos mais identificados.
+- Comportamentos menos identificados.
+- Características compartilhadas.
+- Situações em que esses comportamentos apareceram.
+
+Não utilizar rótulos psicológicos nem classificar os responsáveis como personalidades D, I, S ou C.
+
+## SEÇÃO 4 — SUAS REAÇÕES NA INFÂNCIA E ADOLESCÊNCIA
+
+Apresentar gráfico com a distribuição das respostas do Bloco B.
+
+Explicar:
+
+- Como o participante relatou reagir.
+- Quais estratégias aparecem com maior frequência.
+- Quais comportamentos eram mais recorrentes.
+- Quais possíveis relações podem ser investigadas com o ambiente familiar.
+
+Criar textos curtos e compreensíveis.
+
+## SEÇÃO 5 — SEU COMPORTAMENTO ATUAL
+
+Apresentar gráfico com a distribuição das respostas do Bloco C.
+
+Recuperar também o gráfico original do DISC Natural e Adaptado.
+
+Apresentar uma comparação entre:
+
+- Reações históricas.
+- Comportamento atual relatado.
+- DISC Natural.
+- DISC Adaptado.
+
+Deixar claro que as respostas deste instrumento não substituem o resultado do DISC original.
+
+## SEÇÃO 6 — ESPELHAMENTO COMPORTAMENTAL
+
+Título:
+
+**O que você pode ter aprendido observando.**
+
+Texto conceitual:
+
+"O espelhamento comportamental acontece quando uma pessoa incorpora, consciente ou inconscientemente, maneiras de agir que observou em pessoas importantes durante seu desenvolvimento.
+
+Na infância e na adolescência, pais e responsáveis podem se tornar referências de comportamento, influenciando a forma como a pessoa se comunica, toma decisões, enfrenta desafios, estabelece relacionamentos e reage às situações do cotidiano.
+
+Ao longo do tempo, determinados comportamentos podem ser reproduzidos, adaptados e incorporados à própria maneira de agir, tornando-se padrões familiares que continuam presentes na vida adulta."
+
+Quando houver evidências:
+
+"Os resultados apresentam possíveis sinais de espelhamento comportamental entre as referências familiares investigadas e seu perfil atual.
+
+Isso significa que algumas características presentes na sua maneira de agir também foram frequentemente reconhecidas nos comportamentos de seus responsáveis.
+
+Essa semelhança pode representar a incorporação de referências aprendidas ao longo da convivência familiar. Não significa que você seja uma cópia dessas pessoas, mas que determinadas formas de pensar, reagir e se posicionar podem ter sido influenciadas pelos exemplos que fizeram parte da sua formação."
+
+Criar um gráfico que mostre as convergências identificadas, indicando quais fatores e referências apresentam correspondências.
+
+Frase de destaque:
+
+**"Você pode carregar comportamentos que aprendeu observando."**
+
+## SEÇÃO 7 — CONTRARIEDADE COMPORTAMENTAL
+
+Título:
+
+**O que você decidiu não repetir.**
+
+Texto conceitual:
+
+"A contrariedade comportamental pode surgir quando uma pessoa desenvolve maneiras de agir diferentes daquelas que observou durante sua formação.
+
+Em determinadas experiências, especialmente quando um comportamento familiar foi percebido como excessivo, desconfortável ou prejudicial, o indivíduo pode construir uma postura de oposição, buscando fazer diferente daquilo que vivenciou.
+
+Esse movimento pode aparecer na maneira de exercer autoridade, expressar sentimentos, lidar com conflitos, estabelecer limites, tomar decisões e se relacionar com outras pessoas.
+
+Ao longo do desenvolvimento, a pessoa pode construir sua identidade também a partir daquilo que decidiu não repetir."
+
+Quando houver evidências:
+
+"As respostas apresentam possíveis sinais de contrariedade comportamental entre determinados padrões observados no ambiente familiar e a maneira como você relata agir atualmente.
+
+Isso sugere que algumas características da sua personalidade comportamental podem ter sido desenvolvidas em oposição a experiências vividas durante a infância e a adolescência.
+
+Em vez de reproduzir determinados comportamentos, você pode ter construído estratégias diferentes para se posicionar e conduzir suas relações.
+
+Essa diferença não representa necessariamente rejeição às suas referências familiares. Pode indicar um processo de diferenciação, no qual você desenvolveu maneiras próprias de pensar, reagir e agir."
+
+Criar um gráfico com as diferenças identificadas, diferenciando mudanças comportamentais de evidências de oposição consciente.
+
+Frase de destaque:
+
+**"Você também pode ter construído sua identidade a partir daquilo que decidiu não repetir."**
+
+## SEÇÃO 8 — ADAPTAÇÃO COMPORTAMENTAL
+
+Apresentar as estratégias que o participante pode ter desenvolvido para lidar com o ambiente familiar.
+
+Mostrar:
+
+- Estratégias históricas.
+- Estratégias atuais.
+- Mudanças percebidas.
+- Possíveis padrões de adaptação.
+
+Criar explicações específicas de acordo com as respostas.
+
+Não interpretar toda adaptação como algo negativo. Algumas estratégias podem ter sido funcionais e continuar contribuindo positivamente para o indivíduo.
+
+## SEÇÃO 9 — ENTRE O QUE VOCÊ APRENDEU E O QUE ESCOLHEU SER
+
+Título:
+
+**Sua formação comportamental é uma combinação de referências, experiências e escolhas.**
+
+Texto:
+
+"Espelhamento e contrariedade podem coexistir.
+
+Sua formação comportamental não acontece por um único caminho. Você pode ter incorporado características positivas de suas referências familiares e, simultaneamente, desenvolvido comportamentos diferentes daqueles que observou em outras situações.
+
+Em alguns aspectos, você pode ter seguido exemplos. Em outros, pode ter construído uma maneira própria de agir justamente por não querer repetir determinadas experiências.
+
+O resultado é uma combinação de referências, experiências e escolhas que participa da construção da sua identidade comportamental."
+
+Criar uma visualização integrada que apresente:
+
+- Referências familiares.
+- Reações históricas.
+- Comportamento atual.
+- DISC Natural e Adaptado.
+- Espelhamento.
+- Contrariedade.
+- Adaptação.
+
+Não apresentar causalidade comprovada. Apresentar possíveis relações identificadas nas respostas.
+
+## SEÇÃO 10 — CONCLUSÃO E REFLEXÃO
+
+Gerar uma conclusão personalizada com três partes:
+
+**O que você observou:** principais referências comportamentais identificadas na família.
+
+**O que você desenvolveu:** principais estratégias e comportamentos relatados durante a infância e adolescência.
+
+**O que aparece hoje:** características atuais e possíveis relações com as referências e experiências investigadas.
+
+Finalizar com a mensagem:
+
+"Você não é apenas o resultado dos exemplos que recebeu. Também é resultado das experiências que viveu, das estratégias que desenvolveu e das escolhas que fez ao longo da sua história."
+
+Adicionar perguntas reflexivas personalizadas, com base nos resultados:
+
+- Quais comportamentos você reconhece em si mesmo que também estavam presentes em seus responsáveis?
+- Existe algum comportamento que você decidiu conscientemente não repetir?
+- Quais características familiares você deseja preservar?
+- Quais padrões deseja transformar?
+- O que hoje representa uma escolha sua, e não apenas uma referência aprendida?
+
+---
+
+# 6. TEXTOS DINÂMICOS E INTERPRETAÇÃO
+
+Todos os textos interpretativos devem ser gerados de acordo com as respostas reais.
+
+Não utilizar o mesmo texto para todos os participantes.
+
+Criar regras para:
+
+- Evidência elevada.
+- Evidência moderada.
+- Evidência limitada.
+- Evidência insuficiente.
+
+Textos curtos, objetivos, claros e acessíveis.
+
+Não utilizar linguagem excessivamente técnica.
+
+Não afirmar que determinada característica foi causada pelo pai ou pela mãe.
+
+Preferir expressões como:
+
+- "Os resultados sugerem..."
+- "Foram identificadas possíveis correspondências..."
+- "Suas respostas indicam..."
+- "Há sinais de..."
+- "Essa relação pode representar..."
+- "Não foram encontradas evidências suficientes..."
+
+Nunca utilizar afirmações absolutas sem sustentação.
+
+---
+
+# 7. GRÁFICOS OBRIGATÓRIOS
+
+O relatório deverá possuir gráficos que realmente ajudem o participante a compreender seus resultados.
+
+Criar:
+
+1. Gráfico comparativo de referências familiares: pai e mãe.
+2. Gráfico de comportamentos compartilhados.
+3. Gráfico das reações na infância e adolescência.
+4. Gráfico do comportamento atual.
+5. Gráfico DISC Natural x Adaptado, recuperado do teste original.
+6. Gráfico de convergências e possíveis espelhamentos.
+7. Gráfico de diferenças e possíveis contrariedades.
+8. Visualização das estratégias de adaptação.
+9. Mapa integrado de formação comportamental.
+
+Cada gráfico deverá ter:
+
+- Título.
+- Legenda.
+- Valores e percentuais.
+- Explicação objetiva.
+- Interpretação contextualizada.
+
+Não criar gráficos decorativos ou redundantes.
+
+Não inventar valores para preencher gráficos.
+
+Quando não houver dados suficientes, apresentar uma mensagem explicativa em vez de um gráfico vazio ou enganoso.
+
+---
+
+# 8. EXPERIÊNCIA DO USUÁRIO
+
+O questionário deverá ser simples, intuitivo e agradável.
+
+Criar:
+
+- Apresentação inicial do instrumento.
+- Explicação de como responder.
+- Indicador de progresso.
+- Navegação entre questões.
+- Possibilidade de voltar e corrigir respostas.
+- Salvamento seguro do progresso.
+- Confirmação antes de finalizar.
+- Tela de conclusão.
+- Acesso ao relatório.
+
+Não mostrar ao participante a classificação D, I, S ou C das alternativas durante o preenchimento.
+
+Não induzir respostas.
+
+Não apresentar interpretações antes da conclusão do questionário.
+
+---
+
+# 9. ARMAZENAMENTO E SEGURANÇA
+
+Criar armazenamento próprio para o ORIGEM DISC, seguindo a arquitetura já utilizada pelo Assessment COMET.
+
+Garantir:
+
+- Identificação do participante.
+- Identificação do teste.
+- Registro das respostas.
+- Registro das referências familiares.
+- Registro das datas.
+- Registro dos resultados processados.
+- Relacionamento com o DISC original.
+- Histórico de realização.
+- Possibilidade de consultar o relatório posteriormente.
+
+Não sobrescrever dados existentes.
+
+Não duplicar resultados do DISC sem necessidade.
+
+Preservar a integridade dos demais instrumentos.
+
+---
+
+# 10. REGRAS DE IMPLEMENTAÇÃO
+
+Antes de começar, analise a estrutura existente do Assessment COMET.
+
+Identifique:
+
+- Como os testes são cadastrados.
+- Como os questionários são apresentados.
+- Como os resultados são armazenados.
+- Como os relatórios são construídos.
+- Como o DISC recupera seus resultados.
+- Como funcionam os modos claro e escuro.
+- Como funciona a exportação de PDF.
+
+Depois, implemente o ORIGEM DISC utilizando os componentes e padrões existentes sempre que possível.
+
+**NÃO FAÇA:**
+
+- Não altere o DISC existente.
+- Não modifique outros testes.
+- Não altere configurações globais.
+- Não altere o padrão visual dos demais relatórios.
+- Não substitua algoritmos existentes.
+- Não apague dados.
+- Não crie informações fictícias para simular resultados.
+- Não faça refatorações gerais.
+- Não modifique textos, perguntas ou respostas de outros instrumentos.
+
+Se alguma integração não for possível sem alterar estruturas existentes, interrompa essa parte e informe exatamente qual é a limitação antes de fazer mudanças fora do escopo.
+
+---
+
+# 11. VALIDAÇÃO E ENTREGA
+
+Após construir, executar testes para verificar:
+
+1. Se as 32 questões estão presentes.
+2. Se as quatro alternativas DISC estão corretamente codificadas.
+3. Se pai, mãe, ambos e nenhum são registrados corretamente.
+4. Se outros responsáveis podem ser incluídos.
+5. Se respostas não lembradas são tratadas corretamente.
+6. Se os cálculos utilizam apenas respostas válidas.
+7. Se os indicadores não confundem espelhamento com contrariedade.
+8. Se o DISC original é recuperado corretamente.
+9. Se o DISC original permanece intacto.
+10. Se todos os gráficos exibem os dados corretos.
+11. Se os textos interpretativos são coerentes com as respostas.
+12. Se o relatório funciona nos modos claro e escuro.
+13. Se a exportação do Relatório Completo em PDF funciona.
+14. Se o layout permanece responsivo e compatível com o padrão DISC.
+15. Se os demais testes continuam funcionando normalmente.
+
+Ao finalizar, apresentar um resumo técnico contendo:
+
+- Funcionalidades construídas.
+- Estrutura das 32 questões.
+- Lógica de cálculo implementada.
+- Critérios de interpretação.
+- Integração com o DISC.
+- Estrutura do relatório.
+- Testes executados.
+- Eventuais limitações encontradas.
+
+**RESULTADO ESPERADO:**
+
+Um instrumento completo, funcional e integrado ao Assessment COMET, capaz de ajudar o participante a compreender como suas referências familiares, experiências de infância e adolescência e escolhas pessoais podem estar relacionadas à formação de seus padrões comportamentais atuais.
+
+O ORIGEM DISC deve entregar autoconhecimento com clareza, profundidade e responsabilidade interpretativa, mantendo a identidade visual e a qualidade dos relatórios do Instituto COMET.

@@ -506,9 +506,30 @@ export const ASSESSMENT_CONFIGS: Record<string, AssessmentConfig> = {
       'Identifica seu tipo dominante, asa adjacente, centro de inteligência e direções de crescimento e estresse.',
     ],
   }),
+
+  origem_disc: makeConfig({
+    id: 'origem_disc',
+    title: 'ORIGEM DISC — Influências Familiares & Formação',
+    shortTitle: 'ORIGEM DISC',
+    areaLabel: 'Bônus',
+    subtitle: 'Investigação exploratória das referências familiares até os 18 anos em diálogo com o seu DISC',
+    accentColor: '#6366F1',
+    estimatedMinutes: 15,
+    totalQuestions: 32,
+    isIntegrated: true,
+    blockCount: 4,
+    introMessage:
+      'Você irá realizar o ORIGEM DISC (Módulo Bônus). O instrumento analisa suas referências familiares até os 18 anos, reações na infância/adolescência e estilo atual, integrando automaticamente seu DISC concluído sem alterá-lo.',
+    instructionBullets: [
+      'Bloco A (12 situações): avalie cada alternativa de forma independente (Pai, Mãe, Ambos, Nenhum, Não me lembro e outros responsáveis).',
+      'Blocos B e C (16 questões): reações até os 18 anos (com opção Não me lembro) e comportamento atual.',
+      'Bloco D (4 questões): percepção consciente de aprendizados, diferenciação e escolhas pessoais.',
+    ],
+  }),
 };
 
 export function getAssessmentConfig(id: string): AssessmentConfig {
   if (id === 'enneagram') return ASSESSMENT_CONFIGS.eneagrama;
+  if (id === 'origem-disc') return ASSESSMENT_CONFIGS.origem_disc;
   return ASSESSMENT_CONFIGS[id] || ASSESSMENT_CONFIGS.disc;
 }

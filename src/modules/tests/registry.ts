@@ -348,6 +348,21 @@ export const AVAILABLE_TESTS: TestDefinition[] = [
     badgeColor: '#D97706',
     defaultPrice: 89,
   },
+  {
+    id: 'origem_disc',
+    name: 'ORIGEM DISC — Influências Familiares & Formação',
+    shortName: 'ORIGEM DISC',
+    category: 'Bônus',
+    dimensionId: 'bonus',
+    dimensionName: 'Bônus',
+    description:
+      'Investiga referências familiares até os 18 anos, espelhamento, contrariedade e adaptações em diálogo somente leitura com o seu DISC (32 questões).',
+    status: 'active',
+    questionCount: 32,
+    estimatedMinutes: 15,
+    badgeColor: '#6366F1',
+    defaultPrice: 89,
+  },
   ...getRunnableBonusCatalogEntries().map((item): TestDefinition => ({
     id: toCometBonusTestId(item.id),
     name: `${item.code} — ${item.title}`,

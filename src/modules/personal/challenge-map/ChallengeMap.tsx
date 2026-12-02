@@ -634,11 +634,11 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
             levelNumber: 1,
             accentColor: '#D97706',
             objective:
-              'Explorar estrutura tipológica junguiana, motivações centrais e preferências pessoais através dos instrumentos desta área.',
+              'Explorar estrutura tipológica junguiana, motivações centrais, preferências pessoais e formação comportamental através dos instrumentos desta área.',
             investigates:
-              'Eixos bipolares OEJTS 1.2 (E/I, S/N, T/F, J/P), os 9 eneatipos do Eneagrama (COMET) e referência tipológica MBTI.',
+              'Eixos bipolares OEJTS 1.2 (E/I, S/N, T/F, J/P), os 9 eneatipos do Eneagrama (COMET), as referências familiares do ORIGEM DISC e referência tipológica MBTI.',
             reveals:
-              'Tipo de quatro letras com clareza por eixo, mandala motivacional do Eneagrama e dossiês de referência.',
+              'Tipo de quatro letras, mandala motivacional do Eneagrama, mapa familiar × DISC do ORIGEM DISC e dossiês de referência.',
           },
           {
             category: '02_potencial',

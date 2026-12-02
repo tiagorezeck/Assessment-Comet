@@ -23,6 +23,15 @@ import {
   deriveFallbackEnneagramFromScores,
   EnneagramCentre,
 } from '../eneagrama';
+import {
+  DISC_FACTOR_META,
+  DISC_FACTORS,
+  EVIDENCE_LEVEL_META,
+} from '../origem_disc';
+import {
+  FamilyComparisonChart,
+  IntegratedFormationMapChart,
+} from '../origem_disc/components/OrigemDiscCharts';
 import { AtributosMarcantesCard } from '../../components/AtributosMarcantesCard';
 import { IndicadoresAdaptacaoCard } from '../../components/IndicadoresAdaptacaoCard';
 import { CamadasComportamentoAdaptacao } from '../../components/CamadasComportamentoAdaptacao';
@@ -2484,6 +2493,213 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
               </div>
               <p className="text-xs text-slate-700 dark:text-slate-200 leading-relaxed">{shapeMeta.description}</p>
               <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">{sepText}</p>
+            </div>
+          </A4PageWrapper>
+        </>
+      );
+    },
+  },
+
+  // ── BÔNUS: ORIGEM DISC — INFLUÊNCIAS FAMILIARES & FORMAÇÃO ──
+  {
+    id: 'origem_disc',
+    name: 'ORIGEM DISC — Influências Familiares & Formação',
+    shortName: 'ORIGEM DISC',
+    areaId: 'bonus',
+    areaName: 'Bônus',
+    order: 9.5,
+    badgeColor: '#6366F1',
+    estimatedMinutes: 15,
+    description:
+      'Investiga referências familiares até os 18 anos (Pai, Mãe e outros responsáveis), espelhamento, contrariedade e adaptações em diálogo com o seu DISC.',
+    status: 'active',
+    pageCount: 2,
+    checkStatus: (allTests, user) => {
+      const userTests = allTests.filter(
+        (t) =>
+          (t.testType === 'origem_disc' ||
+            t.id.includes('origem_disc') ||
+            Boolean(t.origemDiscResult)) &&
+          (t.participantId === user.id ||
+            (user.email && t.participantEmail === user.email) ||
+            t.participantName === user.name)
+      );
+      if (userTests.length === 0) return { status: 'not_started' };
+      const sorted = [...userTests].sort(
+        (a, b) => new Date(b.completedAt).getTime() - new Date(a.completedAt).getTime()
+      );
+      return { status: 'completed', record: sorted[0] };
+    },
+    renderSummary: (record) => {
+      const res = record.origemDiscResult;
+      if (!res) {
+        return (
+          <div className="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 text-xs text-slate-500">
+            ORIGEM DISC concluído em {new Date(record.completedAt).toLocaleDateString('pt-BR')}.
+          </div>
+        );
+      }
+      const primaryMeta = DISC_FACTOR_META[res.discSnapshot.primaryStyle];
+      return (
+        <div className="space-y-6">
+          <div className="p-6 rounded-2xl bg-gradient-to-r from-slate-900 via-indigo-950/80 to-slate-900 text-white border border-slate-800 shadow-sm space-y-3">
+            <div className="text-[10px] font-black uppercase tracking-widest text-indigo-400">
+              Área Bônus · ORIGEM DISC (Leitura Exploratória)
+            </div>
+            <h3 className="text-xl font-black">
+              DISC {res.discSnapshot.blendKey} ({primaryMeta.name}) · Formação Familiar
+            </h3>
+            <p className="text-xs text-slate-300 leading-relaxed">
+              {res.texts.sec9IntegratedSynthesis}
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1 text-xs">
+              <div className="px-3 py-2 rounded-xl bg-white/10 border border-white/15">
+                <div className="text-[10px] uppercase text-indigo-300 font-bold">Espelhamento</div>
+                <div className="font-black mt-0.5">
+                  {EVIDENCE_LEVEL_META[res.espelhamento.level].label}
+                </div>
+              </div>
+              <div className="px-3 py-2 rounded-xl bg-white/10 border border-white/15">
+                <div className="text-[10px] uppercase text-indigo-300 font-bold">Contrariedade</div>
+                <div className="font-black mt-0.5">
+                  {EVIDENCE_LEVEL_META[res.contrariedade.level].label}
+                </div>
+              </div>
+              <div className="px-3 py-2 rounded-xl bg-white/10 border border-white/15">
+                <div className="text-[10px] uppercase text-indigo-300 font-bold">Adaptação</div>
+                <div className="font-black mt-0.5">
+                  {EVIDENCE_LEVEL_META[res.adaptacao.level].label}
+                </div>
+              </div>
+            </div>
+          </div>
+          <FamilyComparisonChart result={res} />
+        </div>
+      );
+    },
+    renderDetails: (record) => {
+      const res = record.origemDiscResult;
+      if (!res) return null;
+      return (
+        <div className="space-y-6">
+          <IntegratedFormationMapChart result={res} />
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 space-y-1.5">
+              <div className="text-[10px] font-black uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+                O que foi observado
+              </div>
+              <p className="text-xs text-slate-700 dark:text-slate-200 leading-relaxed">
+                {res.texts.sec10WhatObserved}
+              </p>
+            </div>
+            <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 space-y-1.5">
+              <div className="text-[10px] font-black uppercase tracking-wider text-amber-600 dark:text-amber-400">
+                O que pode ter se desenvolvido
+              </div>
+              <p className="text-xs text-slate-700 dark:text-slate-200 leading-relaxed">
+                {res.texts.sec10WhatDeveloped}
+              </p>
+            </div>
+            <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 space-y-1.5">
+              <div className="text-[10px] font-black uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+                Como aparece hoje
+              </div>
+              <p className="text-xs text-slate-700 dark:text-slate-200 leading-relaxed">
+                {res.texts.sec10WhatAppearsToday}
+              </p>
+            </div>
+          </div>
+        </div>
+      );
+    },
+    renderPages: (record, _user, startPage) => {
+      const res = record.origemDiscResult;
+      if (!res) return null;
+      const pName = record.participantName;
+      return (
+        <>
+          <A4PageWrapper pageNumber={startPage} areaName="Bônus" testName="ORIGEM DISC — Formação Comportamental" participantName={pName}>
+            <div className="border-b border-slate-200 dark:border-slate-800 pb-3 flex items-center justify-between">
+              <div>
+                <div className="text-[10px] font-black uppercase tracking-widest text-indigo-600 dark:text-indigo-400">
+                  ÁREA BÔNUS · REFERÊNCIAS FAMILIARES &amp; DISC
+                </div>
+                <h3 className="text-lg font-black text-slate-900 dark:text-white">
+                  ORIGEM DISC — Síntese Exploratória (DISC {res.discSnapshot.blendKey})
+                </h3>
+              </div>
+              <span className="text-xs font-mono tabular-nums text-slate-400">Pág. {startPage}</span>
+            </div>
+
+            <div className="grid grid-cols-3 gap-3">
+              {[
+                { label: 'Espelhamento', item: res.espelhamento },
+                { label: 'Contrariedade', item: res.contrariedade },
+                { label: 'Adaptação', item: res.adaptacao },
+              ].map(({ label, item }) => (
+                <div key={label} className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40">
+                  <div className="text-[10px] font-black uppercase tracking-wider text-slate-500">{label}</div>
+                  <div className="text-xs font-black mt-0.5" style={{ color: EVIDENCE_LEVEL_META[item.level].color }}>
+                    {EVIDENCE_LEVEL_META[item.level].label}
+                  </div>
+                  <p className="text-[10px] text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">{item.summary}</p>
+                </div>
+              ))}
+            </div>
+
+            <div className="grid grid-cols-4 gap-2.5">
+              {DISC_FACTORS.map((f) => (
+                <div key={f} className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60">
+                  <div className="text-[10px] font-black" style={{ color: DISC_FACTOR_META[f].color }}>
+                    {f} · {DISC_FACTOR_META[f].name}
+                  </div>
+                  <div className="text-[11px] text-slate-600 dark:text-slate-300 mt-1 space-y-0.5 tabular-nums">
+                    <div>Pai: <strong>{res.paiSummary.factors[f].percentage}%</strong></div>
+                    <div>Mãe: <strong>{res.maeSummary.factors[f].percentage}%</strong></div>
+                    <div>Atual: <strong>{res.currentBehavior.percentages[f]}%</strong></div>
+                    <div>DISC Nat/Adp: <strong>{res.discSnapshot.natural[f]}/{res.discSnapshot.adapted[f]}</strong></div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="p-3.5 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800 text-xs text-slate-700 dark:text-slate-200 leading-relaxed">
+              {res.texts.sec9IntegratedSynthesis}
+            </div>
+          </A4PageWrapper>
+
+          <A4PageWrapper pageNumber={startPage + 1} areaName="Bônus" testName="ORIGEM DISC — Trajetória & Reflexão" participantName={pName}>
+            <div className="border-b border-slate-200 dark:border-slate-800 pb-3 flex items-center justify-between">
+              <div>
+                <div className="text-[10px] font-black uppercase tracking-widest text-indigo-600 dark:text-indigo-400">
+                  ÁREA BÔNUS · SÍNTESE FINAL NÃO-DETERMINÍSTICA
+                </div>
+                <h3 className="text-lg font-black text-slate-900 dark:text-white">
+                  O que se observou, o que se desenvolveu e o que aparece hoje
+                </h3>
+              </div>
+              <span className="text-xs font-mono tabular-nums text-slate-400">Pág. {startPage + 1}</span>
+            </div>
+
+            <div className="space-y-3">
+              <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40">
+                <div className="text-[10px] font-black uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">
+                  O que foi observado nas referências familiares
+                </div>
+                <p className="text-xs text-slate-700 dark:text-slate-200 leading-relaxed">{res.texts.sec10WhatObserved}</p>
+              </div>
+              <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40">
+                <div className="text-[10px] font-black uppercase tracking-wider text-amber-600 dark:text-amber-400 mb-1">
+                  O que pode ter sido desenvolvido ao longo do tempo
+                </div>
+                <p className="text-xs text-slate-700 dark:text-slate-200 leading-relaxed">{res.texts.sec10WhatDeveloped}</p>
+              </div>
+              <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40">
+                <div className="text-[10px] font-black uppercase tracking-wider text-emerald-600 dark:text-emerald-400 mb-1">
+                  O que aparece hoje no comportamento e no DISC
+                </div>
+                <p className="text-xs text-slate-700 dark:text-slate-200 leading-relaxed">{res.texts.sec10WhatAppearsToday}</p>
+              </div>
             </div>
           </A4PageWrapper>
         </>

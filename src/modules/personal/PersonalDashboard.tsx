@@ -64,6 +64,7 @@ import { TCIModule } from '../tci';
 import { KTSModule } from '../kts';
 import { ReacaoModule } from '../reacao';
 import { EneagramaModule, deriveFallbackEnneagramFromScores } from '../eneagrama';
+import { OrigemDiscModule } from '../origem_disc';
 import {
   BonusTestRunner,
   BonusReportView,
@@ -163,6 +164,8 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
   const [showReacaoRunner, setShowReacaoRunner] = useState(false);
   const [viewingEneagramaRecord, setViewingEneagramaRecord] = useState<CompletedTestRecord | null>(null);
   const [showEneagramaRunner, setShowEneagramaRunner] = useState(false);
+  const [viewingOrigemDiscRecord, setViewingOrigemDiscRecord] = useState<CompletedTestRecord | null>(null);
+  const [showOrigemDiscRunner, setShowOrigemDiscRunner] = useState(false);
   const [activeBonusInstrument, setActiveBonusInstrument] = useState<InstrumentCatalogEntry | null>(null);
   const [viewingBonusRecord, setViewingBonusRecord] = useState<CompletedTestRecord | null>(null);
   const [bonusGateEntry, setBonusGateEntry] = useState<InstrumentCatalogEntry | null>(null);
@@ -226,6 +229,8 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
       showReacaoRunner ||
       viewingEneagramaRecord ||
       showEneagramaRunner ||
+      viewingOrigemDiscRecord ||
+      showOrigemDiscRunner ||
       activeBonusInstrument ||
       viewingBonusRecord ||
       bonusGateEntry
@@ -265,6 +270,9 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
     }
     if (primaryType === 'eneagrama' || primaryType === 'enneagram' || t.id.includes('eneagram')) {
       assignType('eneagrama');
+    }
+    if (primaryType === 'origem_disc' || primaryType === 'origem-disc' || t.id.includes('origem_disc')) {
+      assignType('origem_disc');
     }
     if (t.id.includes('bigfive')) assignType('bigfive');
     if (t.id.includes('ysq')) assignType('ysq');
@@ -388,17 +396,17 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
             trackName: 'Área Bônus',
             phaseNumber: 'Fase Bônus',
             stepIndex: 6,
-            trackDesc: '7 áreas psicométricas complementares + Eneagrama das Personalidades.',
+            trackDesc: '7 áreas psicométricas complementares + Eneagrama e ORIGEM DISC.',
             badgeLabel: 'Biblioteca Bônus',
             icon: <Sparkles className="w-4 h-4" />,
             accentColor: '#D97706',
             accentBg: 'bg-amber-500/10 text-amber-500 border-amber-500/30',
             accentGlow: 'rgba(217, 119, 6, 0.35)',
-            testName: '7 Áreas Bônus & Eneagrama',
+            testName: '7 Áreas Bônus, Eneagrama & ORIGEM DISC',
             estimatedMinutes: 12,
-            testDesc: 'OEJTS, VIA 24 Forças, BIS/BAS, NFC, RSES, CSI-16, Eneagrama e 21 instrumentos profissionais.',
+            testDesc: 'OEJTS, VIA 24 Forças, BIS/BAS, Eneagrama, ORIGEM DISC e 21 instrumentos profissionais.',
             methodologyInfo:
-              'Integra 7 áreas complementares de autoconhecimento, força pessoal, motivação, cognição, bem-estar, relacionamentos e aplicação profissional ao Eneagrama COMET.',
+              'Integra 7 áreas complementares de autoconhecimento, força pessoal, motivação, cognição, bem-estar, relacionamentos e aplicação profissional ao Eneagrama e ao ORIGEM DISC COMET.',
           },
         ]
       : []),
@@ -479,6 +487,7 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
     else if (id === 'kts') setShowKTSRunner(true);
     else if (id === 'reacao') setShowReacaoRunner(true);
     else if (id === 'eneagrama') setShowEneagramaRunner(true);
+    else if (id === 'origem_disc' || id === 'origem-disc') setShowOrigemDiscRunner(true);
     else if (id.startsWith('bonus_')) {
       const entry = getBonusInstrumentByCometId(id);
       if (entry && entry.activeConfig) {
@@ -598,7 +607,7 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
       unlocked: !!testsByType['reacao'],
       icon: <Compass className="w-4 h-4 text-teal-500" />,
     },
-    ...(showBonusArea || !!testsByType['eneagrama']
+    ...(showBonusArea || !!testsByType['eneagrama'] || !!testsByType['origem_disc']
       ? [
           {
             id: 'eneagrama_master',
@@ -606,6 +615,13 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
             desc: 'Mapeou os 9 Tipos, Asa dominante e Centros de Inteligência na Área Bônus.',
             unlocked: !!testsByType['eneagrama'],
             icon: <Sparkles className="w-4 h-4 text-amber-500" />,
+          },
+          {
+            id: 'origem_disc_master',
+            title: 'ORIGEM DISC — Formação & Referências (Bônus)',
+            desc: 'Investigou referências familiares até os 18 anos em diálogo com o seu DISC.',
+            unlocked: !!testsByType['origem_disc'],
+            icon: <Sparkles className="w-4 h-4 text-indigo-500" />,
           },
         ]
       : []),
@@ -1685,6 +1701,9 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
             } else if (rec.testType === 'eneagrama' || rec.testType === 'enneagram' || rec.id.includes('eneagram')) {
               setSelectedPhaseForModal(null);
               setViewingEneagramaRecord(rec);
+            } else if (rec.testType === 'origem_disc' || rec.id.includes('origem_disc') || Boolean(rec.origemDiscResult)) {
+              setSelectedPhaseForModal(null);
+              setViewingOrigemDiscRecord(rec);
             } else if (rec.testType.startsWith('bonus_') || Boolean(rec.bonusResult)) {
               setSelectedPhaseForModal(null);
               setViewingBonusRecord(rec);
@@ -1768,6 +1787,10 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
           onStartEneagramaTest={() => {
             setSelectedPhaseForModal(null);
             setShowEneagramaRunner(true);
+          }}
+          onStartOrigemDiscTest={() => {
+            setSelectedPhaseForModal(null);
+            setShowOrigemDiscRunner(true);
           }}
           onRequestUnlockTest={(testId) => {
             setStoreHighlightTestId(testId);
@@ -2219,6 +2242,48 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
             }
             onClose={() => {
               setViewingEneagramaRecord(null);
+              setTests(getStoredTests());
+            }}
+          />
+        </div>
+      )}
+
+      {/* ── MODAL TESTE ORIGEM DISC (ÁREA BÔNUS AO LADO DO ENEAGRAMA) ── */}
+      {showOrigemDiscRunner && (
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-50 dark:bg-slate-950 transition-colors">
+          <OrigemDiscModule
+            currentUser={currentUser}
+            allTests={tests}
+            initialViewMode="quiz"
+            onStartDiscRequested={() => {
+              setShowOrigemDiscRunner(false);
+              onStartDiscTest();
+            }}
+            onClose={() => {
+              setShowOrigemDiscRunner(false);
+              setTests(getStoredTests());
+            }}
+            onCompleted={() => {
+              setTests(getStoredTests());
+            }}
+          />
+        </div>
+      )}
+
+      {/* ── MODAL VISUALIZAÇÃO DO RELATÓRIO ORIGEM DISC (ÁREA BÔNUS) ── */}
+      {viewingOrigemDiscRecord && viewingOrigemDiscRecord.origemDiscResult && (
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-50 dark:bg-slate-950 transition-colors">
+          <OrigemDiscModule
+            currentUser={currentUser}
+            allTests={tests}
+            initialViewMode="result"
+            initialResult={viewingOrigemDiscRecord.origemDiscResult}
+            onStartDiscRequested={() => {
+              setViewingOrigemDiscRecord(null);
+              onStartDiscTest();
+            }}
+            onClose={() => {
+              setViewingOrigemDiscRecord(null);
               setTests(getStoredTests());
             }}
           />

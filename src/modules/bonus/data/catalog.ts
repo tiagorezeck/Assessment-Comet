@@ -152,6 +152,56 @@ export const INSTRUMENT_CATALOG: InstrumentCatalogEntry[] = [
     },
   },
   {
+    id: 'inst:origem_disc:comet',
+    code: 'ORIGEM DISC',
+    title: 'ORIGEM DISC — Influências Familiares e Formação Comportamental',
+    shortDescription:
+      'Investiga como suas referências familiares até os 18 anos (Pai, Mãe e outros responsáveis), experiências da infância/adolescência e estilo atual dialogam com o seu perfil DISC (Natural, Adaptado e Atual).',
+    purpose:
+      'Compreender hipóteses exploratórias de espelhamento, contrariedade e adaptações comportamentais sem determinismo.',
+    targetAudience: 'Participantes COMET que já concluíram o teste DISC.',
+    library: 'self_knowledge',
+    category: '01_identidade',
+    categoryLabel: '01. Identidade e Individualidade',
+    status: 'approved',
+    statusLabel: 'Ativo no Assessment COMET (Módulo Bônus)',
+    statusReason:
+      'Módulo independente integrado nativamente em modo somente leitura ao resultado DISC concluído do participante.',
+    sourceRepository: 'Assessment COMET Principal (origem_disc)',
+    estimatedMinutes: 15,
+    cometNativeTestId: 'origem_disc',
+    cometNativeLabel: 'Abrir ORIGEM DISC no Assessment COMET',
+    chartType: 'catalog_preview',
+    chartTitle: 'Mapa de Formação Familiar & Diálogo com o DISC',
+    chartDescription:
+      'Relatório completo em 10 seções com 9 visualizações comparando referências familiares, histórico, comportamento atual e DISC.',
+    dossier: {
+      fullName: 'ORIGEM DISC — Influências Familiares e Formação Comportamental COMET',
+      originalAuthor: 'Metodologia Exploratória COMET (integração DISC Natural × Adaptado)',
+      bibliographicReference:
+        'Integração exploratória baseada no modelo comportamental DISC (Marston) e análise longitudinal de referências familiares.',
+      versionUsed: 'ORIGEM DISC v1.0 (32 questões em 4 blocos)',
+      questionCount: 32,
+      evaluatedDimensions: [
+        'Referências Familiares (Pai, Mãe, Ambos, Outros)',
+        'Espelhamento Comportamental',
+        'Contrariedade (Diferenciação × Oposição)',
+        'Estratégias de Adaptação',
+      ],
+      responseScale:
+        'Bloco A independente por alternativa; Blocos B e C escolha situacional; Bloco D múltipla escolha + observação.',
+      scoringMethod:
+        'Cálculo separado por bloco excluindo "Não me lembro" dos denominadores válidos e cruzando em leitura somente leitura com o DISC.',
+      reverseItemsHandling: 'Não aplicável (itens independentes não-ipsativos).',
+      interpretationCriteria:
+        'Classificação exploratória em Evidência elevada, moderada, limitada ou insuficiente, em linguagem probabilística.',
+      reliabilityAndValidity:
+        'Instrumento formativo e exploratório para autoconhecimento; não constitui diagnóstico clínico nem psicometria normativa isolada.',
+      brazilianAdaptationStatus: 'Desenvolvido originalmente em português brasileiro para o Assessment COMET.',
+      usageRightsStatus: 'Uso nativo integrado ao ecossistema COMET (módulo desacoplado).',
+    },
+  },
+  {
     id: 'inst:mbti:future',
     code: 'MBTI',
     title: 'Indicador Tipológico de Myers-Briggs (Referência Futura)',

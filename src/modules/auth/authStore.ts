@@ -326,6 +326,7 @@ export function getStoredTests(): CompletedTestRecord[] {
           seiResult: parsed[idx].seiResult || ci.seiResult,
           tkiResult: parsed[idx].tkiResult || ci.tkiResult,
           eneagramaResult: parsed[idx].eneagramaResult || ci.eneagramaResult,
+          origemDiscResult: parsed[idx].origemDiscResult || ci.origemDiscResult,
           typixDiscoveryResult: parsed[idx].typixDiscoveryResult || ci.typixDiscoveryResult,
           scarfResult: parsed[idx].scarfResult || ci.scarfResult,
           bonusResult: parsed[idx].bonusResult?.report?.methodologyReference

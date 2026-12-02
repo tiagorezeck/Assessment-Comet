@@ -45,6 +45,7 @@ import { TCIModule } from './modules/tci';
 import { KTSModule } from './modules/kts';
 import { ReacaoModule } from './modules/reacao';
 import { EneagramaModule, deriveFallbackEnneagramFromScores } from './modules/eneagrama';
+import { OrigemDiscModule } from './modules/origem_disc';
 import { BonusReportView } from './modules/bonus';
 import {
   STRENGTHS_ASSESSMENT_BLOCKS,
@@ -275,6 +276,7 @@ export default function App() {
   const [activeKTSRecord, setActiveKTSRecord] = useState<CompletedTestRecord | null>(null);
   const [activeReacaoRecord, setActiveReacaoRecord] = useState<CompletedTestRecord | null>(null);
   const [activeEneagramaRecord, setActiveEneagramaRecord] = useState<CompletedTestRecord | null>(null);
+  const [activeOrigemDiscRecord, setActiveOrigemDiscRecord] = useState<CompletedTestRecord | null>(null);
   const [activeBonusRecord, setActiveBonusRecord] = useState<CompletedTestRecord | null>(null);
 
   const resolveInviteFromSearch = (searchStr: string): PendingInviteContext | null => {
@@ -1079,6 +1081,10 @@ export default function App() {
       setActiveEneagramaRecord(record);
       return;
     }
+    if (record.testType === 'origem_disc' || record.id.includes('origem_disc') || Boolean(record.origemDiscResult)) {
+      setActiveOrigemDiscRecord(record);
+      return;
+    }
     if (record.testType.startsWith('bonus_') || Boolean(record.bonusResult)) {
       setActiveBonusRecord(record);
       return;
@@ -1371,6 +1377,19 @@ export default function App() {
             deriveFallbackEnneagramFromScores(activeEneagramaRecord.scores)
           }
           onClose={() => setActiveEneagramaRecord(null)}
+        />
+      </div>
+    );
+  }
+
+  if (activeOrigemDiscRecord && activeOrigemDiscRecord.origemDiscResult) {
+    return (
+      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 transition-colors">
+        <OrigemDiscModule
+          currentUser={currentUser || DEMO_USERS.pessoal}
+          initialViewMode="result"
+          initialResult={activeOrigemDiscRecord.origemDiscResult}
+          onClose={() => setActiveOrigemDiscRecord(null)}
         />
       </div>
     );
