@@ -27,6 +27,14 @@ import {
   CheckCircle2,
 } from 'lucide-react';
 import ReportTabs from './ReportTabs';
+import { StandardPrecisionRuler } from '../../../components/report-standard';
+
+const KOLB_HEX: Record<string, string> = {
+  EC: '#F59E0B',
+  OR: '#3B82F6',
+  CA: '#8B5CF6',
+  EA: '#10B981',
+};
 
 interface KolbResultViewProps {
   resultKey: string;
@@ -423,10 +431,11 @@ export default function KolbResultView({
                         <span className="text-xs text-slate-500 dark:text-slate-400 block font-medium">/ 12 pts</span>
                       </div>
                     </div>
-                    <div className="w-full bg-slate-200/80 dark:bg-slate-800 rounded-full h-2.5 overflow-hidden mt-1 shadow-inner">
-                      <div
-                        className={`h-full ${dim.color} transition-all duration-700 rounded-full`}
-                        style={{ width: `${pct}%` }}
+                    <div className="mt-1">
+                      <StandardPrecisionRuler
+                        value={pct}
+                        accentColor={KOLB_HEX[dim.code] || '#10B981'}
+                        ticks={[25, 50, 75]}
                       />
                     </div>
                   </div>

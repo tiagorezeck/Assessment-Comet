@@ -78,6 +78,20 @@ export const DOMAINS_META: Record<DomainKey, DomainMeta> = {
     summary: 'Mede a sensibilidade ao estresse e a propensão a vivenciar oscilações emocionais perante desafios da vida.',
     lowLabel: 'Calmo & Resiliente',
     highLabel: 'Sensível & Emotivo'
+  },
+  H: {
+    key: 'H',
+    name: 'Honestidade-Humildade',
+    englishName: 'Honesty-Humility',
+    subtitle: 'Sinceridade, justiça, desapego material e modéstia',
+    color: '#0d9488',
+    bgLight: 'bg-teal-50',
+    borderColor: 'border-teal-300',
+    textColor: 'text-teal-700',
+    icon: 'Scale',
+    summary: 'Mede a tendência genuína à sinceridade, retidão ética, ausência de ganância e postura modesta e igualitária nas relações.',
+    lowLabel: 'Pragmático & Orientado a Status',
+    highLabel: 'Íntegro & Genuinamente Humilde'
   }
 };
 
@@ -1041,6 +1055,134 @@ export const RAW_QUESTIONS: Question[] = [
     "domain": "C",
     "facet": 6,
     "num": 120
+  },
+  {
+    "id": "H1_01",
+    "text": "Digo o que realmente penso, mesmo quando minha opinião não é o que os outros querem ouvir",
+    "keyed": "plus",
+    "domain": "H",
+    "facet": 1,
+    "num": 121
+  },
+  {
+    "id": "H1_02",
+    "text": "Adapto as opiniões que expresso dependendo de com quem estou conversando",
+    "keyed": "minus",
+    "domain": "H",
+    "facet": 1,
+    "num": 122
+  },
+  {
+    "id": "H1_03",
+    "text": "Apresento-me aos outros exatamente como sou, sem exageros nem artifícios",
+    "keyed": "plus",
+    "domain": "H",
+    "facet": 1,
+    "num": 123
+  },
+  {
+    "id": "H1_04",
+    "text": "Às vezes digo às pessoas o que elas querem ouvir, em vez daquilo em que realmente acredito",
+    "keyed": "minus",
+    "domain": "H",
+    "facet": 1,
+    "num": 124
+  },
+  {
+    "id": "H2_01",
+    "text": "Eu não assumiria o crédito por algo que não fiz, mesmo que ninguém fosse descobrir",
+    "keyed": "plus",
+    "domain": "H",
+    "facet": 2,
+    "num": 125
+  },
+  {
+    "id": "H2_02",
+    "text": "Ocasionalmente flexibilizo as regras quando isso me beneficia e o risco de ser descoberto(a) é baixo",
+    "keyed": "minus",
+    "domain": "H",
+    "facet": 2,
+    "num": 126
+  },
+  {
+    "id": "H2_03",
+    "text": "Exijo de mim mesmo(a) os mesmos padrões que espero dos outros",
+    "keyed": "plus",
+    "domain": "H",
+    "facet": 2,
+    "num": 127
+  },
+  {
+    "id": "H2_04",
+    "text": "Se um caixa me desse troco a mais, eu provavelmente ficaria com o dinheiro",
+    "keyed": "minus",
+    "domain": "H",
+    "facet": 2,
+    "num": 128
+  },
+  {
+    "id": "H3_01",
+    "text": "Não dou muito valor a possuir coisas caras ou luxuosas",
+    "keyed": "plus",
+    "domain": "H",
+    "facet": 3,
+    "num": 129
+  },
+  {
+    "id": "H3_02",
+    "text": "Estaria disposto(a) a abrir mão dos meus princípios éticos se a recompensa financeira fosse grande o suficiente",
+    "keyed": "minus",
+    "domain": "H",
+    "facet": 3,
+    "num": 130
+  },
+  {
+    "id": "H3_03",
+    "text": "Ter muita riqueza não é algo em que eu pense com frequência",
+    "keyed": "plus",
+    "domain": "H",
+    "facet": 3,
+    "num": 131
+  },
+  {
+    "id": "H3_04",
+    "text": "Às vezes sinto inveja de pessoas que têm mais bens materiais do que eu",
+    "keyed": "minus",
+    "domain": "H",
+    "facet": 3,
+    "num": 132
+  },
+  {
+    "id": "H4_01",
+    "text": "Não me considero particularmente especial em comparação com as outras pessoas",
+    "keyed": "plus",
+    "domain": "H",
+    "facet": 4,
+    "num": 133
+  },
+  {
+    "id": "H4_02",
+    "text": "Mereço mais reconhecimento do que as pessoas normalmente me dão",
+    "keyed": "minus",
+    "domain": "H",
+    "facet": 4,
+    "num": 134
+  },
+  {
+    "id": "H4_03",
+    "text": "Sinto-me desconfortável quando as pessoas me enchem de elogios excessivos",
+    "keyed": "plus",
+    "domain": "H",
+    "facet": 4,
+    "num": 135
+  },
+  {
+    "id": "H4_04",
+    "text": "Pessoas que não me conhecem bem provavelmente ficariam impressionadas com minhas credenciais e realizações",
+    "keyed": "minus",
+    "domain": "H",
+    "facet": 4,
+    "num": 136
   }
 ];
 
@@ -1284,6 +1426,38 @@ export const SHORT_QUESTIONS: Question[] = [
     "domain": "N",
     "facet": 6,
     "num": 26
+  },
+  {
+    "id": "H1_01",
+    "text": "Digo o que realmente penso, mesmo quando minha opinião não é o que os outros querem ouvir",
+    "keyed": "plus",
+    "domain": "H",
+    "facet": 1,
+    "num": 121
+  },
+  {
+    "id": "H2_01",
+    "text": "Eu não assumiria o crédito por algo que não fiz, mesmo que ninguém fosse descobrir",
+    "keyed": "plus",
+    "domain": "H",
+    "facet": 2,
+    "num": 125
+  },
+  {
+    "id": "H3_01",
+    "text": "Não dou muito valor a possuir coisas caras ou luxuosas",
+    "keyed": "plus",
+    "domain": "H",
+    "facet": 3,
+    "num": 129
+  },
+  {
+    "id": "H4_01",
+    "text": "Não me considero particularmente especial em comparação com as outras pessoas",
+    "keyed": "plus",
+    "domain": "H",
+    "facet": 4,
+    "num": 133
   }
 ];
 
@@ -1547,6 +1721,48 @@ export const RAW_TEMPLATES = [
         "text": "Gosta de explorar e avaliar seus próprios valores sociais, políticos e religiosos. \nLiberalismo psicológico refere-se a uma abertura a desafiar autoridade, o convencional e \ntradicional. Demonstra aversão em relação às regras, se questiona com frequência sobre o que \né imposto e aprecia revoluções sociais. Não se importam com estabilidade e segurança, são \ninconformados e entram em conflito com a tradição. Já o contrário, os conservadores psicológicos, \npreferem a segurança e estabilidade. Se sentem bem com o tradicional e normalmente não saem \nda sua zona de conforto."
       }
     ]
+  },
+  {
+    "domain": "H",
+    "title": "Honestidade-Humildade",
+    "shortDescription": "Diz respeito à sinceridade interpessoal, integridade ética, desapego material e modéstia.",
+    "description": "Honestidade-Humildade é o sexto grande fator da personalidade (modelo Big Six / HEXACO). Avalia a disposição genuína de agir com transparência e retidão mesmo quando não há supervisão ou risco de punição.\n\nPessoas com pontuação elevada evitam manipular os outros para benefício próprio, recusam quebrar regras por conveniência, dão pouco peso a símbolos de luxo ou status e enxergam a si mesmas em pé de igualdade com os demais. Já pontuações mais baixas refletem uma postura mais pragmática, competitiva e orientada a ganhos pessoais, status social e reconhecimento material — o que pode impulsionar ambição comercial, mas demanda atenção redobrada em contextos que exigem compliance ético incondicional.",
+    "results": [
+      {
+        "score": "low",
+        "text": "Sua pontuação em \"Honestidade-Humildade\" é baixa, sugerindo uma orientação mais pragmática e focada em interesses próprios. Você pode se sentir mais confortável em flexibilizar regras ou adaptar o discurso quando o benefício é relevante e o risco é baixo, sendo fortemente motivado(a) por status, prestígio e conquistas materiais."
+      },
+      {
+        "score": "neutral",
+        "text": "Sua pontuação em \"Honestidade-Humildade\" é média. Você sustenta padrões éticos convencionais sem rigidez extrema, equilibrando princípios de honestidade e justiça com considerações práticas do dia a dia — mantendo uma postura realista entre cooperação ética e interesse próprio."
+      },
+      {
+        "score": "high",
+        "text": "Sua pontuação em \"Honestidade-Humildade\" é alta. Você evita manipular outras pessoas, recusa atalhos antiéticos mesmo sem fiscalização e sente pouca atração por ostentação ou excesso material. Sua tendência é apresentar-se de forma autêntica e justa, inspirando elevada confiança em posições de responsabilidade e liderança."
+      }
+    ],
+    "facets": [
+      {
+        "facet": 1,
+        "title": "Sinceridade",
+        "text": "Avalia a tendência a ser genuíno(a) e transparente nas interações interpessoais, em vez de recorrer a bajulação, dissimulação ou adaptação artificial do discurso para obter favores ou vantagens."
+      },
+      {
+        "facet": 2,
+        "title": "Justiça e Integridade",
+        "text": "Mede o compromisso pessoal em evitar fraudes, desvios, trapaças ou vantagens indevidas sobre outras pessoas ou instituições, mantendo os mesmos padrões éticos mesmo quando não há ninguém observando."
+      },
+      {
+        "facet": 3,
+        "title": "Desapego Material",
+        "text": "Reflete o grau de indiferença à posse de riqueza ostentatória, bens de luxo e símbolos de status social, em contraste com forte ambição material ou disposição para relativizar princípios por dinheiro."
+      },
+      {
+        "facet": 4,
+        "title": "Modéstia",
+        "text": "Avalia a disposição de ver a si mesmo(a) como uma pessoa comum, sem senso de superioridade ou direito a privilégios especiais, demonstrando sobriedade diante de elogios e conquistas."
+      }
+    ]
   }
 ];
 
@@ -1555,24 +1771,24 @@ export function calculateTestResults(
   mode: 'full' | 'short' = 'full'
 ): BigFiveResult {
   const questionPool = mode === 'full' ? RAW_QUESTIONS : SHORT_QUESTIONS;
-  
-  const accumulator: Record<DomainKey, {
+  const domainOrder: DomainKey[] = ['O', 'C', 'E', 'A', 'N', 'H'];
+
+  const accumulator: Partial<Record<DomainKey, {
     score: number;
     count: number;
     result: ScoreLevel;
     facet: Record<string, { score: number; count: number; result: ScoreLevel }>;
-  }> = {
-    O: { score: 0, count: 0, result: 'neutral', facet: {} },
-    C: { score: 0, count: 0, result: 'neutral', facet: {} },
-    E: { score: 0, count: 0, result: 'neutral', facet: {} },
-    A: { score: 0, count: 0, result: 'neutral', facet: {} },
-    N: { score: 0, count: 0, result: 'neutral', facet: {} },
-  };
+  }>> = {};
 
-  for (let f = 1; f <= 6; f++) {
-    for (const d of ['O', 'C', 'E', 'A', 'N'] as DomainKey[]) {
-      accumulator[d].facet[f.toString()] = { score: 0, count: 0, result: 'neutral' };
+  for (const d of domainOrder) {
+    const templateData = RAW_TEMPLATES.find((t) => t.domain === d);
+    const facetMap: Record<string, { score: number; count: number; result: ScoreLevel }> = {};
+    if (templateData) {
+      for (const f of templateData.facets) {
+        facetMap[f.facet.toString()] = { score: 0, count: 0, result: 'neutral' };
+      }
     }
+    accumulator[d] = { score: 0, count: 0, result: 'neutral', facet: facetMap };
   }
 
   let answeredCount = 0;
@@ -1584,15 +1800,16 @@ export function calculateTestResults(
       const effectiveScore = q.keyed === 'plus' ? rawVal : (6 - rawVal);
       const d = q.domain;
       const f = q.facet.toString();
+      const domainAcc = accumulator[d]!;
 
-      accumulator[d].score += effectiveScore;
-      accumulator[d].count += 1;
+      domainAcc.score += effectiveScore;
+      domainAcc.count += 1;
 
-      if (!accumulator[d].facet[f]) {
-        accumulator[d].facet[f] = { score: 0, count: 0, result: 'neutral' };
+      if (!domainAcc.facet[f]) {
+        domainAcc.facet[f] = { score: 0, count: 0, result: 'neutral' };
       }
-      accumulator[d].facet[f].score += effectiveScore;
-      accumulator[d].facet[f].count += 1;
+      domainAcc.facet[f].score += effectiveScore;
+      domainAcc.facet[f].count += 1;
     }
   }
 
@@ -1604,19 +1821,24 @@ export function calculateTestResults(
     return 'neutral';
   };
 
-  for (const d of ['O', 'C', 'E', 'A', 'N'] as DomainKey[]) {
-    accumulator[d].result = getLevel(accumulator[d].score, accumulator[d].count);
-    for (let f = 1; f <= 6; f++) {
-      const fKey = f.toString();
-      const facetData = accumulator[d].facet[fKey];
+  for (const d of domainOrder) {
+    const domainAcc = accumulator[d]!;
+    domainAcc.result = getLevel(domainAcc.score, domainAcc.count);
+    for (const fKey of Object.keys(domainAcc.facet)) {
+      const facetData = domainAcc.facet[fKey];
       facetData.result = getLevel(facetData.score, facetData.count);
     }
   }
 
-  const domainOrder: DomainKey[] = ['O', 'C', 'E', 'A', 'N'];
-  
-  const domainResults: DomainResult[] = domainOrder.map(domainKey => {
-    const domainData = accumulator[domainKey];
+  const activeDomains = domainOrder.filter((domainKey) => {
+    if (domainKey === 'H') {
+      return (accumulator.H?.count || 0) > 0;
+    }
+    return true;
+  });
+
+  const domainResults: DomainResult[] = activeDomains.map((domainKey) => {
+    const domainData = accumulator[domainKey]!;
     const templateData = RAW_TEMPLATES.find(t => t.domain === domainKey)!;
     
     const resultObj = templateData.results.find(r => r.score === domainData.result) || templateData.results[1];
@@ -1663,10 +1885,14 @@ export function calculateTestResults(
     };
   });
 
+  if (activeDomains.length < domainOrder.length) {
+    delete accumulator.H;
+  }
+
   return {
     timestamp: new Date().toISOString(),
     mode,
-    totalQuestions: questionPool.length,
+    totalQuestions: activeDomains.length === 6 ? questionPool.length : questionPool.filter((q) => q.domain !== 'H').length,
     answersCount: answeredCount,
     results: domainResults,
     scores: accumulator

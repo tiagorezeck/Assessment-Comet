@@ -14,7 +14,7 @@ interface HeaderProps {
 export const Header: React.FC<HeaderProps> = ({
   currentView,
   inProgressCount = 0,
-  totalQuestions = 120,
+  totalQuestions = 136,
   onNavigate,
   onOpenAbout,
   onOpenFacets,
@@ -40,14 +40,14 @@ export const Header: React.FC<HeaderProps> = ({
           <div>
             <div className="flex items-center gap-2">
               <span className="font-extrabold text-lg tracking-tight text-slate-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
-                Big Five <span className="text-indigo-600 dark:text-indigo-400">Brasil</span>
+                Big Six <span className="text-indigo-600 dark:text-indigo-400">Brasil</span>
               </span>
               <span className="text-[10px] font-semibold bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 px-1.5 py-0.5 rounded-full border border-emerald-200/60 dark:border-emerald-800 hidden sm:inline-block">
-                IPIP-NEO-120
+                OCEAN-H · 136
               </span>
             </div>
             <p className="text-[11px] text-slate-500 dark:text-slate-400 font-medium hidden sm:block">
-              Área Origem · Modelo dos Cinco Grandes Fatores
+              Área Origem · Modelo dos Seis Grandes Fatores
             </p>
           </div>
         </button>
@@ -72,7 +72,7 @@ export const Header: React.FC<HeaderProps> = ({
             className="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/70 dark:hover:bg-slate-800 transition"
           >
             <Layers className="w-4 h-4 text-indigo-500 dark:text-indigo-400" />
-            30 Facetas
+            34 Facetas
           </button>
 
           <button

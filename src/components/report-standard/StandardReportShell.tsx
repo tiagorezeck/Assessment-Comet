@@ -242,7 +242,7 @@ export const StandardReportShell: React.FC<StandardReportShellProps> = ({
       />
 
       {/* Main 16:9 / A4 Landscape Responsive Container */}
-      <div className="w-full max-w-[1600px] mx-auto px-2.5 sm:px-6 lg:px-8 pb-12 print:px-0 print:pb-0 space-y-6">
+      <div className="w-full max-w-[1760px] mx-auto px-2.5 sm:px-6 lg:px-8 pb-12 print:px-0 print:pb-0 space-y-6">
         <div
           ref={isCompleteMode ? completeContainerRef : undefined}
           className={
@@ -360,7 +360,7 @@ export const StandardReportShell: React.FC<StandardReportShellProps> = ({
             {!isCompleteMode && (
               <div className="text-center pt-5 border-t border-slate-200 dark:border-slate-800 print:hidden">
                 <div className="text-[11px] text-slate-400 mb-3">
-                  Sistema Integrado COMET · Relatório Multidimensional · Confidencial
+                  Sistema Integrado COMET · Avaliação Individual · Confidencial
                 </div>
                 {onRetake && (
                   <button

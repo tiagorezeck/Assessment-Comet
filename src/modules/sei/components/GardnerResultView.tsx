@@ -11,6 +11,17 @@ import {
   localize,
 } from '../lib/scoring';
 import { GardnerIntelligence } from '../data/quizData';
+import { StandardPrecisionRuler } from '../../../components/report-standard';
+
+const GARDNER_HEX: Record<string, string> = {
+  linguistic: '#6366F1',
+  logical: '#0EA5E9',
+  spatial: '#8B5CF6',
+  bodily: '#F59E0B',
+  musical: '#EC4899',
+  interpersonal: '#10B981',
+  intrapersonal: '#14B8A6',
+};
 import {
   Sparkles,
   Share2,
@@ -679,12 +690,17 @@ export default function GardnerResultView({
                   </div>
                 </div>
 
-                <div className="w-full h-3 bg-slate-200/80 dark:bg-slate-800 rounded-full overflow-hidden p-0.5 shadow-inner">
-                  <div
-                    className={`h-full rounded-full transition-all duration-700 ${info.barColor}`}
-                    style={{ width: `${Math.max(pct, 6)}%` }}
-                  />
-                </div>
+                <StandardPrecisionRuler
+                  value={pct}
+                  accentColor={GARDNER_HEX[intKey] || '#6366F1'}
+                  ticks={[25, 60, 80]}
+                  scaleLabels={[
+                    { label: '1.0', align: 'left' },
+                    { label: '3.0 (Expansão)', align: 'center' },
+                    { label: '4.0 (Atuante)', align: 'center' },
+                    { label: '5.0', align: 'right' },
+                  ]}
+                />
               </div>
             );
           })}

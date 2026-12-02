@@ -23,6 +23,7 @@ import {
 import {
   StandardReportShell,
   StandardReportExecutiveHero,
+  StandardPrecisionRuler,
   StandardReportSection,
 } from '../../../components/report-standard';
 
@@ -156,18 +157,17 @@ export const ResultsReport: React.FC<ResultsReportProps> = ({
                   <span className="text-slate-400 font-mono text-lg font-bold">/ 180</span>
                 </div>
 
-                <div className="w-full bg-slate-800 rounded-full h-2.5 overflow-hidden my-1">
-                  <div
-                    className="bg-teal-400 h-full rounded-full transition-all duration-500"
-                    style={{ width: `${results.normalizedPercentage36}%` }}
-                  />
-                </div>
-
-                <div className="flex justify-between w-full text-[10px] font-mono text-slate-400">
-                  <span>Mínimo: 36</span>
-                  <span>Posição: {results.normalizedPercentage36}%</span>
-                  <span>Máximo: 180</span>
-                </div>
+                <StandardPrecisionRuler
+                  value={results.normalizedPercentage36}
+                  accentColor="#14B8A6"
+                  ticks={[25, 50, 75]}
+                  scaleLabels={[
+                    { label: 'Mínimo: 36', align: 'left' },
+                    { label: `Posição: ${results.normalizedPercentage36}%`, align: 'center' },
+                    { label: 'Máximo: 180', align: 'right' },
+                  ]}
+                  size="sm"
+                />
               </div>
 
               <div className="md:col-span-7 space-y-3">
@@ -227,12 +227,11 @@ export const ResultsReport: React.FC<ResultsReportProps> = ({
                       </div>
                     </div>
 
-                    <div className="h-2.5 w-full bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
-                      <div
-                        className="h-full bg-teal-500 rounded-full transition-all duration-300"
-                        style={{ width: `${sub.percentage}%` }}
-                      />
-                    </div>
+                    <StandardPrecisionRuler
+                      value={sub.percentage}
+                      accentColor="#14B8A6"
+                      ticks={[25, 50, 75]}
+                    />
 
                     <p className="text-xs text-slate-600 dark:text-slate-400">{sub.description}</p>
 
@@ -476,27 +475,27 @@ export const ResultsReport: React.FC<ResultsReportProps> = ({
             })),
           ]}
           rightVisual={
-            <div className="bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-white/15 rounded-2xl p-4 w-full sm:w-72 space-y-2.5">
+            <div className="bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-white/15 rounded-2xl p-4 w-full space-y-2.5">
               <div className="text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-300">
                 Subescalas de Dificuldade (%)
               </div>
               <div className="space-y-1.5">
                 {subscaleList.map((sub) => (
                   <div key={sub.key} className="space-y-0.5">
-                    <div className="flex items-center justify-between text-[11px]">
-                      <span className="font-semibold text-slate-700 dark:text-slate-200 truncate pr-2">
+                    <div className="flex items-center justify-between gap-2 text-xs">
+                      <span className="font-semibold text-slate-700 dark:text-slate-200">
                         {sub.name}
                       </span>
-                      <span className="font-mono font-bold text-teal-700 dark:text-teal-300 shrink-0">
+                      <span className="font-mono tabular-nums font-bold text-teal-700 dark:text-teal-300 shrink-0">
                         {sub.percentage}%
                       </span>
                     </div>
-                    <div className="h-1.5 w-full bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
-                      <div
-                        className="h-full bg-teal-500 rounded-full"
-                        style={{ width: `${Math.max(5, sub.percentage)}%` }}
-                      />
-                    </div>
+                    <StandardPrecisionRuler
+                      value={sub.percentage}
+                      accentColor="#14B8A6"
+                      ticks={[25, 50, 75]}
+                      size="sm"
+                    />
                   </div>
                 ))}
               </div>

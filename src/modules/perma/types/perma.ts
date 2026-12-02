@@ -1,20 +1,29 @@
 export type PillarKey = 'pos' | 'eng' | 'rel' | 'mea' | 'acc';
 
-export type SubscaleKey = PillarKey | 'neg' | 'health' | 'loneliness' | 'happiness';
+export type SubscaleKey = PillarKey | 'neg' | 'health' | 'loneliness' | 'happiness' | 'who5';
 
 export type TipsCategoryKey = PillarKey | 'regulation';
 
 export interface Question {
-  id: string; // 'q1' through 'q23'
+  id: string; // 'q1'..'q23' and 'who5_1'..'who5_5'
   number: number;
   subscale: SubscaleKey;
   subscaleName: string;
-  scaleType: 'frequency' | 'extent' | 'health' | 'satisfaction' | 'happiness';
+  scaleType: 'frequency' | 'extent' | 'health' | 'satisfaction' | 'happiness' | 'who5';
   text: string;
   anchorMin: string;
   anchorMid: string;
   anchorMax: string;
+  optionLabels?: string[];
   explanation: string;
+}
+
+export interface PermaWho5Score {
+  rawSum: number; // 0-25
+  percentage: number; // 0-100 (rawSum * 4)
+  label: string;
+  tone: 'positive' | 'caution' | 'alert';
+  description: string;
 }
 
 export interface PermaScores {
@@ -29,11 +38,12 @@ export interface PermaScores {
   loneliness: number; // Loneliness (q11) - lower is better
   happiness: number; // Overall Happiness item (q23)
   lowestPillar: PillarKey;
+  who5?: PermaWho5Score; // Integrated WHO-5 Well-Being Index (items 24-28)
 }
 
 export interface PermaResult {
   id?: string;
-  version?: 'perma-profiler-23' | 'legacy';
+  version?: 'perma-profiler-who5-28' | 'perma-profiler-23' | 'legacy';
   participantName: string;
   participantEmail?: string;
   completedAt: string;

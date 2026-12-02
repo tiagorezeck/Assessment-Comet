@@ -2,7 +2,14 @@ import React, { useEffect, useState } from 'react';
 import { AuthUser, CompletedTestRecord } from '../../../types/auth';
 import { ChallengeEmblem } from './ChallengeEmblem';
 import { LevelDetailModal, ChallengeLevelItem } from './LevelDetailModal';
-import { isTestUnlockedForUser, LICENSING_EVENT } from '../../auth/licensingStore';
+import { isBonusAreaVisibleForUser, isTestUnlockedForUser, LICENSING_EVENT } from '../../auth/licensingStore';
+import {
+  CATEGORY_META,
+  INSTRUMENT_CATALOG,
+  toCometBonusTestId,
+  type CategoryId,
+} from '../../bonus';
+import type { InstrumentCatalogEntry } from '../../bonus/types/bonus';
 import { FONT } from '../../../data/discData';
 import {
   Trophy,
@@ -34,6 +41,8 @@ interface ChallengeMapProps {
   onViewReport: (record: CompletedTestRecord) => void;
   onOpenIntegratedReport?: () => void;
   onRequestUnlockTest?: (testId: string) => void;
+  onStartBonusInstrument?: (entry: InstrumentCatalogEntry) => void;
+  onViewBonusReport?: (record: CompletedTestRecord) => void;
 }
 
 export const ChallengeMap: React.FC<ChallengeMapProps> = ({
@@ -48,6 +57,8 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
   onViewReport,
   onOpenIntegratedReport,
   onRequestUnlockTest,
+  onStartBonusInstrument,
+  onViewBonusReport,
 }) => {
   const [selectedCompletedLevel, setSelectedCompletedLevel] = useState<ChallengeLevelItem | null>(null);
   const [, setLicenseTick] = useState(0);
@@ -172,25 +183,25 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
           {
             id: 'bigfive',
             levelNumber: 1,
-            testName: 'Big Five — Modelo dos Cinco Grandes Fatores (IPIP-NEO-120)',
-            shortName: 'Big Five',
+            testName: 'Big Six (OCEAN-H) — Personalidade Completa',
+            shortName: 'Big Six',
             dimensionId: 'origem',
             dimensionName: 'Origem',
             accentColor: '#8B5CF6',
-            estimatedMinutes: 12,
-            description: 'Mapeamento científico dos 5 Grandes Fatores de Personalidade (Abertura, Conscienciosidade, Extroversão, Amabilidade, Neuroticismo) e suas 30 facetas.',
-            objective: 'Compreender a estrutura profunda da sua personalidade, padrões comportamentais, estabilidade e propensão a riscos e cooperação.',
-            investigates: 'Abertura à Experiência (O), Conscienciosidade (C), Extroversão (E), Amabilidade (A) e Neuroticismo/Estabilidade Emocional (N).',
-            reveals: 'Perfil nos 5 grandes domínios com pontuações percentuais, análise gráfica em Radar e detalhamento interativo das 30 facetas.',
+            estimatedMinutes: 17,
+            description: 'Mapeamento científico dos 6 Grandes Fatores de Personalidade (Abertura, Conscienciosidade, Extroversão, Amabilidade, Neuroticismo e Honestidade-Humildade) e suas 34 facetas.',
+            objective: 'Compreender a estrutura profunda da sua personalidade, padrões comportamentais, estabilidade emocional, integridade ética e propensão a cooperação.',
+            investigates: 'Abertura à Experiência (O), Conscienciosidade (C), Extroversão (E), Amabilidade (A), Neuroticismo (N) e Honestidade-Humildade (H).',
+            reveals: 'Perfil nos 6 grandes domínios com pontuações percentuais, análise gráfica em Radar e detalhamento interativo das 34 facetas.',
             structure: [
-              { title: '120 Itens Validados (IPIP-NEO)', desc: 'Questionário científico calibrado para avaliação rigorosa.' },
-              { title: 'Análise de 5 Domínios & 30 Facetas', desc: 'Pontuação por domínio e subescalas específicas de conduta.' },
+              { title: '136 Itens Validados (OCEAN-H)', desc: 'Questionário científico calibrado (IPIP-NEO-120 + Honestidade-Humildade).' },
+              { title: 'Análise de 6 Domínios & 34 Facetas', desc: 'Pontuação por domínio e subescalas específicas de conduta e ética.' },
               { title: 'Gráfico Radar & Exploração de Facetas', desc: 'Visualização interativa das tendências centrais e estabilidade.' },
             ],
             record: testsByType['bigfive'],
             isCompleted: !!testsByType['bigfive'],
             isInProgress: false,
-            resultBadge: testsByType['bigfive'] ? 'Big Five Mapeado' : undefined,
+            resultBadge: testsByType['bigfive'] ? 'Big Six Mapeado' : undefined,
           },
           {
             id: 'ysq',
@@ -463,19 +474,19 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
             dimensionId: 'emocional',
             dimensionName: 'Emocional',
             accentColor: '#8B5CF6',
-            estimatedMinutes: 7,
+            estimatedMinutes: 8,
             description:
-              'Instrumento científico oficial PERMA-Profiler (Butler & Kern, 2016) baseado nos 5 pilares de Martin Seligman com indicadores complementares de saúde, emoções negativas, solidão e felicidade geral.',
+              'Instrumento científico oficial PERMA-Profiler (Butler & Kern, 2016) integrado ao Índice WHO-5 da OMS em 28 itens de bem-estar, florescimento, saúde e solidão.',
             objective:
-              'Quantificar o Índice Geral de Bem-Estar (16 itens) e os 5 pilares PERMA em escala contínua de 0 a 10, cruzando com desgaste emocional, solidão e vitalidade física.',
+              'Quantificar o Índice Geral de Bem-Estar (16 itens), os 5 pilares PERMA (0–10) e o Índice WHO-5 OMS (0–100%), cruzando com desgaste emocional, solidão e vitalidade física.',
             investigates:
-              '23 itens oficiais: 15 questões nos 5 pilares (P, E, R, M, A) + 3 de Emoções Negativas (N), 3 de Saúde Física (H), 1 de Solidão e 1 de Felicidade Geral.',
+              '28 itens oficiais: 15 questões nos 5 pilares (P, E, R, M, A), 8 indicadores complementares (N, H, Solidão, Felicidade) + 5 itens WHO-5 OMS.',
             reveals:
-              'Gráfico Radar vs. referência saudável (6,5), Leaderboard por subescala, Indicadores Complementares, Diagnóstico Cruzado com alertas e Relatório Sequencial em 8 dimensões.',
+              'Gráfico Radar vs. referência saudável (6,5), Leaderboard, Índice WHO-5 (0–100%), Diagnóstico Cruzado com alertas e Relatório Sequencial em 8 dimensões.',
             structure: [
               {
-                title: '23 Itens Oficiais (Escala 0 a 10)',
-                desc: 'Uma questão por tela com âncoras semânticas oficiais e mapa de progresso interativo.',
+                title: '28 Itens Oficiais (PERMA + WHO-5)',
+                desc: 'Escala 0–10 para os 23 itens PERMA e escala OMS 0–5 para os 5 itens WHO-5 em uma jornada unificada.',
               },
               {
                 title: 'Radar & Diagnóstico Cruzado',
@@ -608,38 +619,181 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
           },
         ];
 
-      case 'bonus':
-        return [
+      case 'bonus': {
+        const bonusSpecs: Array<{
+          category: CategoryId;
+          levelNumber: number;
+          accentColor: string;
+          crossNativeIds?: string[];
+          objective: string;
+          investigates: string;
+          reveals: string;
+        }> = [
           {
-            id: 'eneagrama',
+            category: '01_identidade',
             levelNumber: 1,
-            testName: 'Eneagrama das Personalidades (Bônus)',
-            shortName: 'Eneagrama',
-            dimensionId: 'bonus',
-            dimensionName: 'Autoconhecimento',
             accentColor: '#D97706',
-            estimatedMinutes: 12,
-            description:
-              'Mapeia os 9 Tipos do Eneagrama, Asa dominante (XwY), Centros de Inteligência e setas de Integração e Estresse em 50 questões.',
             objective:
-              'Identificar sua estrutura motivacional central, medos inconscientes e caminhos de crescimento integrativo.',
+              'Explorar estrutura tipológica junguiana, motivações centrais e preferências pessoais através dos instrumentos desta área.',
             investigates:
-              'Os 9 eneatipos, asas adjacentes, Centros Instintivo/Emocional/Mental e dinâmicas de estresse e evolução.',
+              'Eixos bipolares OEJTS 1.2 (E/I, S/N, T/F, J/P), os 9 eneatipos do Eneagrama (COMET) e referência tipológica MBTI.',
             reveals:
-              'Diagrama do Eneagrama interativo, ranking percentual dos 9 tipos, asa dominante e guia prático de evolução.',
-            structure: [
-              { title: '50 Questões em Escala Likert (0–6)', desc: 'Avaliação calibrada por intensidade para equilibrar itens entre os 9 tipos.' },
-              { title: 'Diagrama & Asa Dominante', desc: 'Mandala dos 9 pontos com setas de crescimento (integração) e tensão (estresse).' },
-              { title: 'Centros de Inteligência', desc: 'Análise comparativa dos centros Visceral, Coração e Mental com recomendações.' },
-            ],
-            record: testsByType['eneagrama'] || testsByType['enneagram'],
-            isCompleted: !!(testsByType['eneagrama'] || testsByType['enneagram']),
-            isInProgress: false,
-            resultBadge: (testsByType['eneagrama'] || testsByType['enneagram'])
-              ? (testsByType['eneagrama'] || testsByType['enneagram']).blendKey || 'Eneagrama'
-              : undefined,
+              'Tipo de quatro letras com clareza por eixo, mandala motivacional do Eneagrama e dossiês de referência.',
+          },
+          {
+            category: '02_potencial',
+            levelNumber: 2,
+            accentColor: '#F59E0B',
+            objective:
+              'Mapear forças de caráter, talentos pessoais e traços de sensibilidade sensorial e emocional.',
+            investigates:
+              '24 Forças de Caráter (IPIP-VIA-R), dossiê de talentos CliftonStrengths e escala de alta sensibilidade (HSPS).',
+            reveals:
+              'Ranking completo das forças assinatura, virtudes dominantes e caminhos práticos de aplicação.',
+          },
+          {
+            category: '03_motivacao',
+            levelNumber: 3,
+            accentColor: '#EA580C',
+            objective:
+              'Analisar sistemas neurocomportamentais de aproximação por recompensa, inibição por cautela e controle de impulsos.',
+            investigates:
+              'Sistema de Inibição (BIS) e Ativação Comportamental (BAS), além de dossiês de impulsividade (BIS-11) e sensibilidade (SPSRQ).',
+            reveals:
+              'Equilíbrio entre impulso, busca por recompensa, sensibilidade a alertas e manejo de decisão.',
+          },
+          {
+            category: '04_cognicao',
+            levelNumber: 4,
+            accentColor: '#06B6D4',
+            crossNativeIds: ['mindset_top'],
+            objective:
+              'Integrar preferência pelo esforço cognitivo com os instrumentos cognitivos já ativos no ecossistema COMET sem duplicações.',
+            investigates:
+              'Need for Cognition (NFC-18 em dossiê), Mapa Mental / HBDI e Dominâncias Cognitivas (Mindset) nativos.',
+            reveals:
+              'Conexão direta com seus testes cognitivos principais do COMET e referencial técnico completo.',
+          },
+          {
+            category: '05_autoimagem',
+            levelNumber: 5,
+            accentColor: '#8B5CF6',
+            objective:
+              'Avaliar autoestima global, satisfação com a vida e bem-estar subjetivo recente integrado ao PERMA-Profiler.',
+            investigates:
+              'Índice WHO-5 integrado ao PERMA do COMET, autoestima de Rosenberg (RSES) e satisfação com a vida (SWLS).',
+            reveals:
+              'Visão integrada de florescimento + bem-estar recente (WHO-5) e dossiês de autoimagem.',
+          },
+          {
+            category: '06_relacionamentos',
+            levelNumber: 6,
+            accentColor: '#EC4899',
+            crossNativeIds: ['apego', 'ie'],
+            objective:
+              'Examinar satisfação em relacionamentos próximos, conexão social percebida e vínculos interpessoais.',
+            investigates:
+              'CSI-16, UCLA Loneliness Scale e acesso direto aos instrumentos nativos de Apego Adulto e Inteligência Emocional.',
+            reveals:
+              'Panorama relacional consolidado sem redundância entre a biblioteca Bônus e o núcleo COMET.',
+          },
+          {
+            category: '07_profissional',
+            levelNumber: 7,
+            accentColor: '#0F766E',
+            objective:
+              'Disponibilizar biblioteca técnica de 21 instrumentos clínicos e funcionais mediante validação de registro profissional (CRP/CRM).',
+            investigates:
+              'Saúde mental e indicadores clínicos (10), trauma e condições específicas (7) e saúde/qualidade de vida (4).',
+            reveals:
+              'Triagens padronizadas com gráficos de severidade, alertas éticos de acompanhamento e dossiês psicométricos.',
           },
         ];
+
+        return bonusSpecs.map((spec) => {
+          const meta = CATEGORY_META[spec.category];
+          const entries = INSTRUMENT_CATALOG.filter((e) => e.category === spec.category);
+          const crossIds = spec.crossNativeIds || [];
+          const totalOptions = entries.length + crossIds.length;
+
+          let completedCount = 0;
+          let firstCompletedRecord: CompletedTestRecord | undefined;
+
+          for (const entry of entries) {
+            const key = entry.cometNativeTestId || toCometBonusTestId(entry.id);
+            const rec =
+              entry.cometNativeTestId === 'eneagrama'
+                ? testsByType['eneagrama'] || testsByType['enneagram']
+                : testsByType[key];
+            if (rec) {
+              completedCount += 1;
+              if (!firstCompletedRecord) firstCompletedRecord = rec;
+            }
+          }
+          for (const nativeId of crossIds) {
+            const rec = testsByType[nativeId];
+            if (rec) {
+              completedCount += 1;
+              if (!firstCompletedRecord) firstCompletedRecord = rec;
+            }
+          }
+
+          const timedEntries = entries.filter((e) => e.estimatedMinutes > 0);
+          const avgMinutes =
+            timedEntries.length > 0
+              ? Math.max(
+                  5,
+                  Math.round(
+                    timedEntries.reduce((sum, e) => sum + e.estimatedMinutes, 0) / timedEntries.length
+                  )
+                )
+              : 10;
+
+          const structure =
+            spec.category === '07_profissional'
+              ? [
+                  {
+                    title: 'Saúde mental e indicadores clínicos (10)',
+                    desc: 'PHQ-9, PHQ-8, PHQ-4, PHQ-15, GAD-7, DASS-21, CES-D, K10, K6 e GDS-15.',
+                  },
+                  {
+                    title: 'Trauma e condições específicas (7)',
+                    desc: 'PC-PTSD-5, PCL-5, ASRS-6, AQ-10, AUDIT, EAT-26 e SRS.',
+                  },
+                  {
+                    title: 'Saúde, qualidade de vida e desempenho (4)',
+                    desc: 'COPM, SF-12, SF-36 e STAI-Y1 mediante registro profissional.',
+                  },
+                ]
+              : entries.slice(0, 4).map((e) => ({
+                  title: `${e.code} — ${e.title}`,
+                  desc: e.shortDescription,
+                }));
+
+          return {
+            id: `bonus_${spec.category}`,
+            levelNumber: spec.levelNumber,
+            testName: meta.title,
+            shortName: meta.title,
+            dimensionId: 'bonus',
+            dimensionName: 'Bônus',
+            accentColor: spec.accentColor,
+            estimatedMinutes: avgMinutes,
+            description: meta.subtitle,
+            objective: spec.objective,
+            investigates: spec.investigates,
+            reveals: spec.reveals,
+            structure,
+            record: firstCompletedRecord,
+            isCompleted: completedCount > 0,
+            isInProgress: false,
+            resultBadge:
+              completedCount > 0 ? `${completedCount}/${totalOptions} feitos` : `${totalOptions} opções`,
+            bonusCategory: spec.category,
+            bonusOptionCount: totalOptions,
+          };
+        });
+      }
     }
   };
 
@@ -731,8 +885,8 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
           }}
         />
 
-        {/* Trilha Vetorial Conectando os Níveis (Quando há múltiplos testes) */}
-        {levels.length > 1 && (
+        {/* Trilha Vetorial Conectando os Níveis (Quando há múltiplos testes em linha única) */}
+        {levels.length > 1 && levels.length <= 4 && (
           <div className="hidden lg:block absolute inset-x-16 top-14 h-1 pointer-events-none z-0">
             {/* Linha base pontilhada da trilha */}
             <div className="w-full h-0.5 border-t-2 border-dashed border-slate-300 dark:border-slate-700/60" />
@@ -765,7 +919,11 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
           {levels.map((level, idx) => {
             const isCompleted = level.isCompleted;
             const isInProgress = level.isInProgress;
-            const isUnlocked = isCompleted || isTestUnlockedForUser(currentUser, level.id);
+            const isUnlocked =
+              isCompleted ||
+              (level.bonusCategory
+                ? isBonusAreaVisibleForUser(currentUser)
+                : isTestUnlockedForUser(currentUser, level.id));
 
             return (
               <div
@@ -813,8 +971,17 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
                       </span>
 
                       <span className="text-[10px] text-slate-500 dark:text-slate-400 flex items-center gap-1 shrink-0">
-                        <Clock className="w-3 h-3 text-slate-400 dark:text-slate-500" />
-                        <span>~{level.estimatedMinutes} min</span>
+                        {level.bonusCategory && level.bonusOptionCount ? (
+                          <>
+                            <Layers className="w-3 h-3 text-slate-400 dark:text-slate-500" />
+                            <span>{level.bonusOptionCount} opções</span>
+                          </>
+                        ) : (
+                          <>
+                            <Clock className="w-3 h-3 text-slate-400 dark:text-slate-500" />
+                            <span>~{level.estimatedMinutes} min</span>
+                          </>
+                        )}
                       </span>
                     </div>
 
@@ -847,7 +1014,7 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
                           }}
                           className="px-2 py-1 text-[11px] font-bold text-amber-600 dark:text-amber-400 hover:text-amber-700 dark:hover:text-amber-300 flex items-center gap-0.5 transition-colors cursor-pointer shrink-0"
                         >
-                          <span>Ver Resumo</span>
+                          <span>{level.bonusCategory ? 'Ver Opções' : 'Ver Resumo'}</span>
                           <ChevronRight className="w-3 h-3" />
                         </button>
                       </>
@@ -862,7 +1029,7 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
                           onClick={(e) => {
                             e.stopPropagation();
                             if (onRequestUnlockTest) {
-                              onRequestUnlockTest(level.id);
+                              onRequestUnlockTest(level.bonusCategory ? 'eneagrama' : level.id);
                             } else {
                               handleLevelClick(level);
                             }
@@ -888,7 +1055,7 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
                           style={{ backgroundColor: level.accentColor }}
                           className="px-2.5 py-1.5 rounded-xl font-black text-white text-[11px] flex items-center gap-1 shadow-xs hover:opacity-95 active:scale-95 cursor-pointer transition-all shrink-0"
                         >
-                          <span>Ver / Iniciar</span>
+                          <span>{level.bonusCategory ? 'Ver Opções' : 'Ver / Iniciar'}</span>
                           <ArrowRight className="w-3 h-3" />
                         </button>
                       </>
@@ -927,7 +1094,15 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
       {selectedCompletedLevel && (
         <LevelDetailModal
           level={selectedCompletedLevel}
-          isLocked={!isTestUnlockedForUser(currentUser, selectedCompletedLevel.id)}
+          isLocked={
+            selectedCompletedLevel.bonusCategory
+              ? !isBonusAreaVisibleForUser(currentUser)
+              : !isTestUnlockedForUser(currentUser, selectedCompletedLevel.id)
+          }
+          userId={currentUser.id}
+          userName={currentUser.name}
+          bonusUnlocked={isBonusAreaVisibleForUser(currentUser)}
+          testsByType={testsByType}
           onClose={() => setSelectedCompletedLevel(null)}
           onViewReport={onViewReport}
           onRetakeTest={(lvl) => {
@@ -941,6 +1116,12 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
             }
           }}
           onOpenIntegratedReport={onOpenIntegratedReport}
+          onStartBonusInstrument={onStartBonusInstrument}
+          onViewBonusReport={onViewBonusReport}
+          onStartNativeTest={(nativeId) => {
+            setSelectedCompletedLevel(null);
+            onStartTest(nativeId);
+          }}
         />
       )}
 

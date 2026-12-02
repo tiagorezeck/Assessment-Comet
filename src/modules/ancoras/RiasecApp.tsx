@@ -65,6 +65,7 @@ import {
   StandardReportShell,
   StandardReportSection,
   StandardReportExecutiveHero,
+  StandardPrecisionRuler,
 } from '../../components/report-standard';
 
 interface RiasecAppProps {
@@ -1608,34 +1609,33 @@ export default function RiasecApp({
                   </div>
                 }
                 rightVisual={
-                  <div className="w-full sm:w-80 p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-white/15 space-y-2.5">
+                  <div className="w-full p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-white/15 space-y-2.5">
                     <h3 className="text-[11px] uppercase font-bold tracking-wider text-slate-500 dark:text-slate-300">
                       Distribuição dos 72 Pontos
                     </h3>
                     <div className="space-y-2">
                       {computedResult.sortedScores.map((sc, rankIdx) => (
                         <div key={sc.type} className="flex items-center gap-2 text-xs">
-                          <span className="w-4 font-bold text-slate-500">{rankIdx + 1}º</span>
+                          <span className="w-5 font-bold text-slate-500 shrink-0 tabular-nums">{rankIdx + 1}º</span>
                           <span
                             className="w-5 h-5 rounded-md flex items-center justify-center font-bold text-[10px] text-white shrink-0"
                             style={{ backgroundColor: sc.color }}
                           >
                             {sc.type}
                           </span>
-                          <span className="w-24 font-medium truncate text-slate-800 dark:text-slate-100">
+                          <span className="min-w-[110px] font-medium text-slate-800 dark:text-slate-100">
                             {sc.label}
                           </span>
-                          <div className="flex-1 h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
-                            <div
-                              className="h-full rounded-full"
-                              style={{
-                                width: `${Math.max((sc.points / 36) * 100, 5)}%`,
-                                backgroundColor: sc.color,
-                              }}
+                          <div className="flex-1 min-w-[100px]">
+                            <StandardPrecisionRuler
+                              value={(sc.points / 36) * 100}
+                              accentColor={sc.color}
+                              ticks={[25, 50, 75]}
+                              size="sm"
                             />
                           </div>
-                          <span className="w-12 text-right font-mono font-semibold text-slate-700 dark:text-slate-200">
-                            {sc.percentage}%
+                          <span className="text-right font-mono tabular-nums font-semibold text-slate-700 dark:text-slate-200 shrink-0">
+                            {sc.points} pts ({sc.percentage}%)
                           </span>
                         </div>
                       ))}

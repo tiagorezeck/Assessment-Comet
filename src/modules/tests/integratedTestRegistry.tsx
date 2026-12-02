@@ -45,6 +45,9 @@ import { TemperamentIntegratedReportPages } from '../../components/integrated-re
 import { A4PageWrapper } from '../../components/integrated-report/A4PageWrapper';
 import { normalizeScoresRecord } from '../perma';
 import { getVerdictForScores } from '../perma/data/verdicts';
+import { getRunnableBonusCatalogEntries } from '../bonus/data/catalog';
+import { toCometBonusTestId } from '../bonus/types/bonus';
+import { BonusCharts } from '../bonus/components/BonusCharts';
 
 // Ícones
 import {
@@ -1194,17 +1197,17 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
     },
   },
 
-  // ── 3. ORIGEM: BIG FIVE (IPIP-NEO-120) ──
+  // ── 3. ORIGEM: BIG SIX (OCEAN-H) ──
   {
     id: 'bigfive',
-    name: 'Big Five — Modelo dos Cinco Grandes Fatores (IPIP-NEO-120)',
-    shortName: 'Big Five',
+    name: 'Big Six (OCEAN-H) — Personalidade Completa',
+    shortName: 'Big Six (OCEAN-H)',
     areaId: 'origem',
     areaName: 'Origem',
     order: 3,
     badgeColor: '#8B5CF6',
-    estimatedMinutes: 15,
-    description: 'Mapeamento científico dos 5 Grandes Fatores de Personalidade (Abertura, Conscienciosidade, Extroversão, Amabilidade, Neuroticismo) e suas 30 facetas.',
+    estimatedMinutes: 17,
+    description: 'Mapeamento científico dos 6 Grandes Fatores de Personalidade (Abertura, Conscienciosidade, Extroversão, Amabilidade, Neuroticismo e Honestidade-Humildade) e suas 34 facetas.',
     status: 'active',
     checkStatus: (allTests, user) => {
       const userTests = allTests.filter(
@@ -1228,37 +1231,50 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
     },
     renderSummary: (record, user) => {
       const bRes = record.bigfiveResult;
-      const resultsList = bRes?.results || [
-        { domain: 'O', name: 'Abertura à Experiência', percentage: record.scores?.D || 68, levelLabel: 'Médio-Alto', description: 'Curiosidade intelectual, imaginação e abertura ao novo.' },
-        { domain: 'C', name: 'Conscienciosidade', percentage: record.scores?.C || 82, levelLabel: 'Alto', description: 'Disciplina, organização, método e foco em resultados.' },
-        { domain: 'E', name: 'Extroversão', percentage: record.scores?.I || 74, levelLabel: 'Médio-Alto', description: 'Sociabilidade, entusiasmo, assertividade e comunicação.' },
-        { domain: 'A', name: 'Amabilidade', percentage: record.scores?.S || 80, levelLabel: 'Alto', description: 'Empatia, confiança interpessoal, espírito cooperativo e altruísmo.' },
-        { domain: 'N', name: 'Neuroticismo', percentage: 38, levelLabel: 'Baixo (Estável)', description: 'Equilíbrio emocional, resiliência sob pressão e estabilidade psíquica.' },
-      ];
+      const resultsList = bRes?.results?.length
+        ? bRes.results.map((r) => ({
+            domain: r.domain,
+            name: r.title,
+            percentage: r.percentage,
+            levelLabel: r.scoreText === 'high' ? 'Alto' : r.scoreText === 'low' ? 'Baixo' : 'Médio',
+            description: r.shortDescription || r.description,
+          }))
+        : [
+            { domain: 'O', name: 'Abertura à Experiência', percentage: record.scores?.D || 68, levelLabel: 'Médio-Alto', description: 'Curiosidade intelectual, imaginação e abertura ao novo.' },
+            { domain: 'C', name: 'Conscienciosidade', percentage: record.scores?.C || 82, levelLabel: 'Alto', description: 'Disciplina, organização, método e foco em resultados.' },
+            { domain: 'E', name: 'Extroversão', percentage: record.scores?.I || 74, levelLabel: 'Médio-Alto', description: 'Sociabilidade, entusiasmo, assertividade e comunicação.' },
+            { domain: 'A', name: 'Amabilidade', percentage: record.scores?.S || 80, levelLabel: 'Alto', description: 'Empatia, confiança interpessoal, espírito cooperativo e altruísmo.' },
+            { domain: 'N', name: 'Neuroticismo', percentage: 38, levelLabel: 'Baixo (Estável)', description: 'Equilíbrio emocional, resiliência sob pressão e estabilidade psíquica.' },
+          ];
+      const hasSix = resultsList.some((r) => r.domain === 'H');
 
       return (
         <div className="space-y-6">
           <div className="p-6 rounded-2xl bg-gradient-to-r from-slate-900 via-purple-950 to-slate-900 text-white border border-slate-800 shadow-sm flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
             <div>
               <div className="text-[10px] font-black uppercase tracking-widest text-purple-400">
-                Padrão-Ouro Científico · IPIP-NEO-120
+                {hasSix ? 'Padrão-Ouro Científico · OCEAN-H' : 'Padrão-Ouro Científico · IPIP-NEO-120'}
               </div>
               <h3 className="text-xl sm:text-2xl font-black mt-1">
-                Estrutura de Personalidade (Big Five)
+                {hasSix ? 'Estrutura de Personalidade (Big Six · OCEAN-H)' : 'Estrutura de Personalidade (Big Six · Registro 5 Fatores)'}
               </h3>
               <p className="text-xs text-slate-300 mt-1 max-w-xl leading-relaxed">
-                Mapeamento dimensional dos Cinco Grandes Fatores que definem padrões de conduta, tomadas de decisão e relações humanas.
+                {hasSix
+                  ? 'Mapeamento dimensional dos Seis Grandes Fatores que definem padrões de conduta, tomadas de decisão, integridade ética e relações humanas.'
+                  : 'Mapeamento dimensional dos fatores de personalidade do Big Six que definem padrões de conduta, tomadas de decisão e relações humanas.'}
               </p>
             </div>
             <div className="bg-white/10 backdrop-blur-md px-4 py-3 rounded-xl border border-white/15 text-center shrink-0">
               <span className="text-[10px] font-black uppercase tracking-widest text-purple-300 block">
                 Fatores Avaliados
               </span>
-              <span className="text-xl font-black text-purple-300">5 / 5 (30 Facetas)</span>
+              <span className="text-xl font-black text-purple-300">
+                {hasSix ? '6 / 6 (34 Facetas)' : '5 / 5 (30 Facetas)'}
+              </span>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          <div className={`grid grid-cols-1 sm:grid-cols-2 ${hasSix ? 'lg:grid-cols-3 xl:grid-cols-6' : 'lg:grid-cols-5'} gap-3`}>
             {resultsList.map((res: any) => {
               const domainColors: Record<string, { bg: string; text: string; bar: string }> = {
                 O: { bg: 'bg-sky-50 dark:bg-sky-950/50', text: 'text-sky-600 dark:text-sky-400', bar: 'bg-sky-500' },
@@ -1266,6 +1282,7 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
                 E: { bg: 'bg-amber-50 dark:bg-amber-950/50', text: 'text-amber-600 dark:text-amber-400', bar: 'bg-amber-500' },
                 A: { bg: 'bg-purple-50 dark:bg-purple-950/50', text: 'text-purple-600 dark:text-purple-400', bar: 'bg-purple-500' },
                 N: { bg: 'bg-rose-50 dark:bg-rose-950/50', text: 'text-rose-600 dark:text-rose-400', bar: 'bg-rose-500' },
+                H: { bg: 'bg-teal-50 dark:bg-teal-950/50', text: 'text-teal-600 dark:text-teal-400', bar: 'bg-teal-500' },
               };
               const col = domainColors[res.domain] || domainColors.C;
               return (
@@ -1306,6 +1323,7 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
       );
     },
     renderDetails: (record, user) => {
+      const hasSix = Boolean(record.bigfiveResult?.results?.some((r) => r.domain === 'H'));
       return (
         <div className="space-y-6 mt-6">
           <div className="border-b border-slate-200 dark:border-slate-800 pb-3">
@@ -1313,32 +1331,42 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
               Detalhamento Dimensional Profundo
             </span>
             <h3 className="text-xl font-black text-slate-900 dark:text-white">
-              Análise dos 5 Grandes Domínios e 30 Facetas Científicas (IPIP-NEO)
+              {hasSix
+                ? 'Análise dos 6 Grandes Domínios e 34 Facetas Científicas (Big Six · OCEAN-H)'
+                : 'Análise dos 5 Grandes Domínios e 30 Facetas Científicas (IPIP-NEO)'}
             </h3>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-3">
               <h4 className="text-sm font-black text-slate-900 dark:text-white">
-                Fundamentos Teóricos do Modelo Big Five
+                {hasSix ? 'Fundamentos Teóricos do Modelo Big Six (OCEAN-H)' : 'Fundamentos Teóricos do Modelo Big Six'}
               </h4>
               <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                O modelo IPIP-NEO mapeia as 5 dimensões universais invariantes da personalidade através de centenas de estudos transculturais. Diferente de tipologias puras, o Big Five opera em espectros contínuos, medindo traços primários com alto rigor estatístico e replicabilidade psicométrica.
+                {hasSix
+                  ? 'O modelo Big Six (OCEAN-H) integra as 5 dimensões clássicas do IPIP-NEO-120 ao fator Honestidade-Humildade, mapeando traços contínuos com alto rigor estatístico, transparência ética e replicabilidade psicométrica.'
+                  : 'O modelo Big Six (OCEAN-H) mapeia dimensões universais da personalidade através de estudos transculturais. Diferente de tipologias puras, opera em espectros contínuos, medindo traços primários com alto rigor estatístico e replicabilidade psicométrica.'}
               </p>
               <div className="p-3 rounded-xl bg-purple-50 dark:bg-purple-950/60 border border-purple-200 dark:border-purple-800 text-[11px] text-purple-900 dark:text-purple-200">
-                <strong>Dimensões Integradas:</strong> Abertura à Mudança, Disciplina de Execução, Conectividade Social, Cooperação Altruísta e Regulação do Estresse.
+                <strong>Dimensões Integradas:</strong>{' '}
+                {hasSix
+                  ? 'Abertura à Mudança, Disciplina de Execução, Conectividade Social, Cooperação Altruísta, Regulação do Estresse e Honestidade-Humildade.'
+                  : 'Abertura à Mudança, Disciplina de Execução, Conectividade Social, Cooperação Altruísta e Regulação do Estresse.'}
               </div>
             </div>
 
             <div className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-3">
               <h4 className="text-sm font-black text-slate-900 dark:text-white">
-                Aplicação Estratégica & Liderança
+                Aplicação Estratégica &amp; Liderança
               </h4>
               <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                No contexto organizacional, pontuações elevadas em Conscienciosidade predizem consistência e excelência em entregas; alta Abertura favorece inovação e pensamento lateral; Extroversão impulsiona liderança e engajamento; e baixa pontuação em Neuroticismo garante serenidade e estabilidade em cenários de alta pressão e incerteza.
+                No contexto organizacional, pontuações elevadas em Conscienciosidade predizem consistência e excelência em entregas; alta Abertura favorece inovação e pensamento lateral; Extroversão impulsiona liderança e engajamento; baixa pontuação em Neuroticismo garante serenidade sob pressão{hasSix ? '; e Honestidade-Humildade elevada fortalece confiança institucional, integridade e governança ética.' : '.'}
               </p>
               <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-[11px] text-slate-600 dark:text-slate-300">
-                <strong>Status da Avaliação:</strong> Mapeada com sucesso através dos 120 itens psicométricos calibrados da versão IPIP-NEO-120.
+                <strong>Status da Avaliação:</strong>{' '}
+                {hasSix
+                  ? 'Mapeada com sucesso através dos 136 itens psicométricos calibrados do modelo Big Six (OCEAN-H).'
+                  : 'Mapeada com sucesso através dos 120 itens psicométricos calibrados da versão IPIP-NEO-120.'}
               </div>
             </div>
           </div>
@@ -1353,7 +1381,7 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
           <A4PageWrapper
             pageNumber={startPage}
             areaName="DIMENSÃO ORIGEM"
-            testName="BIG FIVE · MODELO DOS 5 GRANDES FATORES"
+            testName="BIG SIX (OCEAN-H) · PERSONALIDADE COMPLETA"
             participantName={user.name || record.participantName}
           >
             <div className="space-y-4">
@@ -1363,7 +1391,7 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
           <A4PageWrapper
             pageNumber={startPage + 1}
             areaName="DIMENSÃO ORIGEM"
-            testName="BIG FIVE · DETALHAMENTO & FACETAS"
+            testName="BIG SIX (OCEAN-H) · DETALHAMENTO & FACETAS"
             participantName={user.name || record.participantName}
           >
             <div className="space-y-4">
@@ -1944,9 +1972,9 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
     areaName: 'Emocional',
     order: 8,
     badgeColor: '#8B5CF6',
-    estimatedMinutes: 5,
+    estimatedMinutes: 8,
     description:
-      'Medidor de bem-estar psicológico e florescimento humano baseado nos 5 pilares da Psicologia Positiva de Martin Seligman (P-E-R-M-A).',
+      'Medidor de bem-estar psicológico e florescimento humano baseado nos 5 pilares da Psicologia Positiva de Martin Seligman (P-E-R-M-A) integrado ao Índice WHO-5 da OMS.',
     status: 'active',
     checkStatus: (allTests, user) => {
       const userTests = allTests.filter(
@@ -2005,7 +2033,7 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
         ? normalizeScoresRecord(record.permaResult.scores)
         : null;
       const verdict = s ? getVerdictForScores(s) : null;
-      const pillars = s
+      const pillars: Array<{ key: string; name: string; score: number; displayScore?: string }> = s
         ? [
             { key: 'P', name: 'Emoções Positivas', score: s.pos },
             { key: 'E', name: 'Engajamento & Flow', score: s.eng },
@@ -2016,13 +2044,23 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
             { key: 'H', name: 'Saúde Física', score: s.health },
             { key: 'S', name: 'Solidão Percebida (menor é melhor)', score: s.loneliness },
             { key: 'F', name: 'Felicidade Geral (Item 23)', score: s.happiness },
+            ...(s.who5
+              ? [
+                  {
+                    key: 'WHO-5',
+                    name: `Índice OMS (${s.who5.label})`,
+                    score: s.who5.percentage,
+                    displayScore: `${s.who5.percentage}% (${s.who5.rawSum}/25)`,
+                  },
+                ]
+              : []),
           ]
         : [];
       return (
         <div className="space-y-6 mt-6">
           <div className="border-b border-slate-200 dark:border-slate-800 pb-3">
             <span className="text-[10px] font-black uppercase tracking-widest text-violet-600 dark:text-violet-400">
-              Detalhamento Completo PERMA-Profiler (23 Itens)
+              Detalhamento Completo PERMA-Profiler {s?.who5 ? '& WHO-5 OMS (28 Itens)' : '(23 Itens)'}
             </span>
             <h3 className="text-xl font-black text-slate-900 dark:text-white">
               Os 5 Pilares & Indicadores Complementares
@@ -2045,7 +2083,7 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
                       </span>
                     </div>
                     <span className="text-sm font-mono font-bold text-violet-600 dark:text-violet-400 shrink-0 tabular-nums">
-                      {Number(p.score).toFixed(1)}/10
+                      {p.displayScore || `${Number(p.score).toFixed(1)}/10`}
                     </span>
                   </div>
                 ))}
@@ -2452,6 +2490,117 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
       );
     },
   },
+  ...getRunnableBonusCatalogEntries().map((item, idx): AssessmentTestDefinition => {
+    const cometId = toCometBonusTestId(item.id);
+    const accentHex = item.library === 'professional' ? '#0F766E' : '#D97706';
+    return {
+      id: cometId,
+      name: `${item.code} — ${item.title}`,
+      shortName: item.code,
+      areaId: 'bonus',
+      areaName: 'Bônus',
+      order: 10 + idx,
+      badgeColor: accentHex,
+      estimatedMinutes: Math.max(2, item.estimatedMinutes || 3),
+      description: item.shortDescription,
+      status: 'active',
+      pageCount: 1,
+      checkStatus: (allTests, user) => {
+        const userTests = allTests.filter(
+          (t) =>
+            (t.testType === cometId || t.bonusResult?.instrumentId === item.id) &&
+            (t.participantId === user.id ||
+              (user.email && t.participantEmail === user.email) ||
+              t.participantName === user.name)
+        );
+        if (userTests.length === 0) return { status: 'not_started' };
+        const sorted = [...userTests].sort(
+          (a, b) => new Date(b.completedAt).getTime() - new Date(a.completedAt).getTime()
+        );
+        return { status: 'completed', record: sorted[0] };
+      },
+      renderSummary: (record) => {
+        const res = record.bonusResult;
+        return (
+          <div className="space-y-4">
+            <div className="p-5 rounded-2xl bg-slate-900 text-white border border-slate-800 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+              <div>
+                <div className="text-[10px] font-black uppercase tracking-widest text-amber-400">
+                  {item.categoryLabel} · Biblioteca Bônus COMET
+                </div>
+                <h3 className="text-lg sm:text-xl font-black mt-1">
+                  {res?.report.headlineResult || record.blendKey || `${item.code} Concluído`}
+                </h3>
+                <p className="text-xs text-slate-300 mt-1 max-w-xl leading-relaxed">
+                  {res?.report.finalSummary || item.shortDescription}
+                </p>
+              </div>
+              {res && (
+                <div className="bg-white/10 px-4 py-3 rounded-xl border border-white/15 text-center shrink-0">
+                  <span className="text-[10px] font-black uppercase tracking-widest text-amber-300 block">
+                    {res.report.primaryMetricLabel}
+                  </span>
+                  <span className="text-lg font-black text-white tabular-nums">
+                    {res.report.primaryMetricValue}
+                  </span>
+                </div>
+              )}
+            </div>
+          </div>
+        );
+      },
+      renderDetails: (record) => {
+        const res = record.bonusResult;
+        if (!res) {
+          return (
+            <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 text-xs text-slate-500">
+              Instrumento {item.code} concluído em {new Date(record.completedAt).toLocaleDateString('pt-BR')}.
+            </div>
+          );
+        }
+        return (
+          <div className="space-y-4">
+            <BonusCharts
+              chartType={res.chartType}
+              dimensions={res.dimensions}
+              overallScore={res.overallScore}
+              overallLabel={res.overallLabel}
+              oejtsType={res.oejtsType}
+              isCompact
+            />
+            {res.report.howToDevelop.length > 0 && (
+              <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 space-y-1.5">
+                <div className="text-[10px] font-black uppercase tracking-wider text-amber-600 dark:text-amber-400">
+                  Recomendações Práticas
+                </div>
+                {res.report.howToDevelop.slice(0, 3).map((rec, i) => (
+                  <p key={i} className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+                    • {rec}
+                  </p>
+                ))}
+              </div>
+            )}
+          </div>
+        );
+      },
+      renderPages: (record, user, startPage) => {
+        const self = ASSESSMENT_TESTS_REGISTRY.find((t) => t.id === cometId);
+        return (
+          <A4PageWrapper
+            pageNumber={startPage}
+            areaName={`BÔNUS · ${item.categoryLabel.toUpperCase()}`}
+            testName={`${item.code} — ${item.title}`}
+            participantName={user.name || record.participantName}
+          >
+            <div className="space-y-4">
+              {self?.renderSummary(record, user)}
+              {self?.renderDetails(record, user)}
+            </div>
+          </A4PageWrapper>
+        );
+      },
+    };
+  }),
 ];
 
 // ─────────────────────────────────────────────────────────────────────────────

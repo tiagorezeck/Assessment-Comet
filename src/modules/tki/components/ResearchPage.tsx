@@ -56,7 +56,7 @@ export const ResearchPage: React.FC<ResearchPageProps> = ({
         </h3>
         <div className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed space-y-3">
           <p>
-            O <strong>TKI (Thomas-Kilmann Conflict Mode Instrument)</strong> foi desenvolvido em 1974 pelos professores Dr. Kenneth W. Thomas e Dr. Ralph H. Kilmann. Diferente de instrumentos de personalidade estática (como MBTI ou o modelo Big Five, que consideram traços psicológicos relativamente invariantes), o TKI mede a <strong>frequência relativa de comportamentos observáveis</strong> em situações reais de conflito.
+            O <strong>TKI (Thomas-Kilmann Conflict Mode Instrument)</strong> foi desenvolvido em 1974 pelos professores Dr. Kenneth W. Thomas e Dr. Ralph H. Kilmann. Diferente de instrumentos de personalidade estática (como MBTI ou o modelo Big Six, que consideram traços psicológicos relativamente invariantes), o TKI mede a <strong>frequência relativa de comportamentos observáveis</strong> em situações reais de conflito.
           </p>
           <p>
             Na ótica do TKI, o conflito é definido de maneira neutra: <em>&quot;Qualquer situação em que as preocupações ou interesses de duas ou mais pessoas parecem incompatíveis&quot;</em>. Não há estilo inerentemente &quot;bom&quot; ou &quot;ruim&quot;; a eficácia da liderança reside na <strong>flexibilidade situacional</strong> — a capacidade de diagnosticar o contexto e acionar o modo mais apropriado para cada desafio.

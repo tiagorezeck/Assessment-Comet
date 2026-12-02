@@ -6,6 +6,7 @@
 import React, { useState } from 'react';
 import { Brain, Printer, RotateCcw, FileCheck2 } from 'lucide-react';
 import { AssessmentReport } from '../types/assessment';
+import { StandardPrecisionRuler } from '../../../components/report-standard';
 
 interface ReportViewProps {
   report: AssessmentReport;
@@ -201,16 +202,17 @@ export const ReportView: React.FC<ReportViewProps> = ({
                 </span>
                 <span className="text-xs text-slate-400 font-mono">/ 5.00 (Bruto: {positivity.rawScore}/40)</span>
               </div>
-              <div className="space-y-1">
-                <div className="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-950 overflow-hidden border border-slate-200 dark:border-slate-800">
-                  <div className="h-full bg-indigo-600" style={{ width: `${(positivity.meanScore / 5) * 100}%` }} />
-                </div>
-                <div className="flex justify-between text-[10px] text-slate-400 font-mono">
-                  <span>1.0 (Baixo)</span>
-                  <span>3.0</span>
-                  <span>5.0 (Alto)</span>
-                </div>
-              </div>
+              <StandardPrecisionRuler
+                value={(positivity.meanScore / 5) * 100}
+                accentColor="#4F46E5"
+                ticks={[25, 50, 75]}
+                scaleLabels={[
+                  { label: '1.0 (Baixo)', align: 'left' },
+                  { label: '3.0', align: 'center' },
+                  { label: '5.0 (Alto)', align: 'right' },
+                ]}
+                size="sm"
+              />
             </div>
 
             <div className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-4 hover:border-emerald-500 transition-colors shadow-xs">
@@ -234,16 +236,17 @@ export const ReportView: React.FC<ReportViewProps> = ({
                 </span>
                 <span className="text-xs text-slate-400 font-mono">/ 5.00 (Bruto: {optimism.rawScore}/30)</span>
               </div>
-              <div className="space-y-1">
-                <div className="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-950 overflow-hidden border border-slate-200 dark:border-slate-800">
-                  <div className="h-full bg-emerald-500" style={{ width: `${(optimism.meanScore / 5) * 100}%` }} />
-                </div>
-                <div className="flex justify-between text-[10px] text-slate-400 font-mono">
-                  <span>1.0 (Baixo)</span>
-                  <span>3.0</span>
-                  <span>5.0 (Elevado)</span>
-                </div>
-              </div>
+              <StandardPrecisionRuler
+                value={(optimism.meanScore / 5) * 100}
+                accentColor="#10B981"
+                ticks={[25, 50, 75]}
+                scaleLabels={[
+                  { label: '1.0 (Baixo)', align: 'left' },
+                  { label: '3.0', align: 'center' },
+                  { label: '5.0 (Elevado)', align: 'right' },
+                ]}
+                size="sm"
+              />
             </div>
 
             <div className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-4 hover:border-amber-500 transition-colors shadow-xs">
@@ -267,16 +270,17 @@ export const ReportView: React.FC<ReportViewProps> = ({
                 </span>
                 <span className="text-xs text-slate-400 font-mono">/ 5.00 (Bruto: {pessimism.rawScore}/45)</span>
               </div>
-              <div className="space-y-1">
-                <div className="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-950 overflow-hidden border border-slate-200 dark:border-slate-800">
-                  <div className="h-full bg-amber-500" style={{ width: `${(pessimism.meanScore / 5) * 100}%` }} />
-                </div>
-                <div className="flex justify-between text-[10px] text-slate-400 font-mono">
-                  <span>1.0 (Baixo)</span>
-                  <span>3.0</span>
-                  <span>5.0 (Elevado)</span>
-                </div>
-              </div>
+              <StandardPrecisionRuler
+                value={(pessimism.meanScore / 5) * 100}
+                accentColor="#F59E0B"
+                ticks={[25, 50, 75]}
+                scaleLabels={[
+                  { label: '1.0 (Baixo)', align: 'left' },
+                  { label: '3.0', align: 'center' },
+                  { label: '5.0 (Elevado)', align: 'right' },
+                ]}
+                size="sm"
+              />
             </div>
           </div>
         </section>

@@ -42,11 +42,11 @@ export const DiscExecutiveHeaderBanner: React.FC<DiscExecutiveHeaderBannerProps>
   const hS = Math.max(8, Math.min(maxH, (s / 100) * maxH));
   const hC = Math.max(8, Math.min(maxH, (c / 100) * maxH));
 
-  // Coordenadas dos pontos na linha SVG (4 barras com centros em: x = 14, 38, 62, 86)
-  const pD = { x: 14, y: maxH - hD + 6 };
-  const pI = { x: 38, y: maxH - hI + 6 };
-  const pS = { x: 62, y: maxH - hS + 6 };
-  const pC = { x: 86, y: maxH - hC + 6 };
+  // Coordenadas dos pontos na linha SVG (4 barras com centros em: x = 18, 46, 74, 102)
+  const pD = { x: 18, y: maxH - hD + 6 };
+  const pI = { x: 46, y: maxH - hI + 6 };
+  const pS = { x: 74, y: maxH - hS + 6 };
+  const pC = { x: 102, y: maxH - hC + 6 };
 
   return (
     <div
@@ -80,17 +80,10 @@ export const DiscExecutiveHeaderBanner: React.FC<DiscExecutiveHeaderBannerProps>
             </button>
           </div>
 
-          {/* Badge: Relatório Executivo abaixo da logo */}
-          <div>
-            <span className="px-2.5 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-indigo-50 dark:bg-white/10 text-indigo-700 dark:text-cyan-300 border border-indigo-200 dark:border-white/15">
-              RELATÓRIO EXECUTIVO MULTIDIMENSIONAL
-            </span>
-          </div>
-
-          {/* Nome da Pessoa Avaliada (Tamanho calibrado para caber sem quebras) */}
+          {/* Nome da Pessoa Avaliada */}
           <h2
             style={{ fontFamily: FONT }}
-            className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight uppercase truncate"
+            className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight uppercase break-words"
           >
             {personName}
           </h2>
@@ -133,11 +126,11 @@ export const DiscExecutiveHeaderBanner: React.FC<DiscExecutiveHeaderBannerProps>
           </div>
         </div>
 
-        {/* Lado Direito: É CARACTERIZADO POR & MINI-GRÁFICO (EXATO COMO IMAGEM 2) */}
-        <div className="p-3 rounded-2xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 backdrop-blur-md flex flex-col sm:flex-row items-center gap-4 shrink-0">
+        {/* Lado Direito: É CARACTERIZADO POR & MINI-GRÁFICO */}
+        <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 backdrop-blur-md flex flex-col sm:flex-row items-center gap-4 shrink-0">
           
           {/* Card: Alto Nível e Baixo Nível */}
-          <div className="space-y-1.5 min-w-[150px]">
+          <div className="space-y-1.5 min-w-[185px]">
             <span className="text-[9px] font-black uppercase tracking-wider text-slate-600 dark:text-slate-300 block">
               É CARACTERIZADO POR:
             </span>
@@ -149,14 +142,21 @@ export const DiscExecutiveHeaderBanner: React.FC<DiscExecutiveHeaderBannerProps>
                 <ul className="text-[11px] font-semibold text-slate-900 dark:text-white space-y-0.5 mt-0.5">
                   {highFactors.length > 0 ? (
                     highFactors.map((f) => (
-                      <li key={f.key} className="flex items-center gap-1">
-                        <span className="text-slate-400">—</span>
-                        <span>{f.label}</span>
-                        <span
-                          className="w-3.5 h-3.5 rounded-full text-[8px] font-bold text-white flex items-center justify-center shrink-0"
-                          style={{ backgroundColor: f.color }}
-                        >
-                          {f.key}
+                      <li key={f.key} className="flex items-center justify-between gap-2">
+                        <span className="flex items-center gap-1">
+                          <span className="text-slate-400">—</span>
+                          <span>{f.label}</span>
+                        </span>
+                        <span className="flex items-center gap-1 shrink-0">
+                          <span className="font-mono tabular-nums text-[10px] text-slate-600 dark:text-slate-300">
+                            {f.score}%
+                          </span>
+                          <span
+                            className="w-3.5 h-3.5 rounded-full text-[8px] font-bold text-white flex items-center justify-center shrink-0"
+                            style={{ backgroundColor: f.color }}
+                          >
+                            {f.key}
+                          </span>
                         </span>
                       </li>
                     ))
@@ -173,14 +173,21 @@ export const DiscExecutiveHeaderBanner: React.FC<DiscExecutiveHeaderBannerProps>
                 <ul className="text-[11px] font-semibold text-slate-700 dark:text-slate-300 space-y-0.5 mt-0.5">
                   {lowFactors.length > 0 ? (
                     lowFactors.map((f) => (
-                      <li key={f.key} className="flex items-center gap-1">
-                        <span className="text-slate-400">—</span>
-                        <span>{f.label}</span>
-                        <span
-                          className="w-3.5 h-3.5 rounded-full text-[8px] font-bold text-white flex items-center justify-center shrink-0"
-                          style={{ backgroundColor: f.color }}
-                        >
-                          {f.key}
+                      <li key={f.key} className="flex items-center justify-between gap-2">
+                        <span className="flex items-center gap-1">
+                          <span className="text-slate-400">—</span>
+                          <span>{f.label}</span>
+                        </span>
+                        <span className="flex items-center gap-1 shrink-0">
+                          <span className="font-mono tabular-nums text-[10px] text-slate-500 dark:text-slate-400">
+                            {f.score}%
+                          </span>
+                          <span
+                            className="w-3.5 h-3.5 rounded-full text-[8px] font-bold text-white flex items-center justify-center shrink-0"
+                            style={{ backgroundColor: f.color }}
+                          >
+                            {f.key}
+                          </span>
                         </span>
                       </li>
                     ))
@@ -194,25 +201,25 @@ export const DiscExecutiveHeaderBanner: React.FC<DiscExecutiveHeaderBannerProps>
 
           {/* Mini Gráfico de Linha e Barras DISC */}
           <div className="flex flex-col items-center">
-            <div className="relative w-[100px] h-[65px] flex items-end justify-between px-1 border-b border-slate-300 dark:border-slate-600 pb-1">
+            <div className="relative w-[120px] h-[65px] flex items-end justify-between px-2 border-b border-slate-300 dark:border-slate-600 pb-1">
               {/* Linha horizontal tracejada central */}
               <div className="absolute top-[32px] left-0 right-0 h-px border-b border-dashed border-slate-300 dark:border-slate-500/60" />
 
               {/* 4 Barras Verticais */}
               <div
-                className="w-3.5 rounded-t bg-rose-500/80 shadow-xs"
+                className="w-4 rounded-t bg-rose-500/80 shadow-xs"
                 style={{ height: `${hD}px` }}
               />
               <div
-                className="w-3.5 rounded-t bg-amber-500/80 shadow-xs"
+                className="w-4 rounded-t bg-amber-500/80 shadow-xs"
                 style={{ height: `${hI}px` }}
               />
               <div
-                className="w-3.5 rounded-t bg-emerald-500/80 shadow-xs"
+                className="w-4 rounded-t bg-emerald-500/80 shadow-xs"
                 style={{ height: `${hS}px` }}
               />
               <div
-                className="w-3.5 rounded-t bg-blue-500/80 shadow-xs"
+                className="w-4 rounded-t bg-blue-500/80 shadow-xs"
                 style={{ height: `${hC}px` }}
               />
 
@@ -235,7 +242,7 @@ export const DiscExecutiveHeaderBanner: React.FC<DiscExecutiveHeaderBannerProps>
             </div>
 
             {/* Letras DISC abaixo */}
-            <div className="w-[100px] flex items-center justify-between px-0.5 pt-1 text-[9px] font-black">
+            <div className="w-[120px] flex items-center justify-between px-1.5 pt-1 text-[9px] font-black">
               <span className="w-4 h-4 rounded-full bg-rose-500 text-white flex items-center justify-center">D</span>
               <span className="w-4 h-4 rounded-full bg-amber-500 text-slate-950 flex items-center justify-center">I</span>
               <span className="w-4 h-4 rounded-full bg-emerald-500 text-white flex items-center justify-center">S</span>

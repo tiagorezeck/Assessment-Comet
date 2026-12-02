@@ -164,7 +164,7 @@ export const PERMAModule: React.FC<PERMAModuleProps> = ({
     const scores = calculateOfficialPermaScores(answers);
     const result: PermaResult = {
       id: `perma_${Date.now()}`,
-      version: 'perma-profiler-23',
+      version: 'perma-profiler-who5-28',
       participantName: currentUser?.name || 'Participante',
       participantEmail: currentUser?.email || '',
       completedAt: new Date().toISOString(),
@@ -329,7 +329,7 @@ export const PERMAModule: React.FC<PERMAModuleProps> = ({
               Refazer Avaliação PERMA?
             </h3>
             <p className="mt-2 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-              Deseja responder novamente aos 23 itens do PERMA-Profiler Oficial (Butler & Kern, 2016)?
+              Deseja responder novamente aos 28 itens do PERMA-Profiler + WHO-5?
               Seu resultado anterior já foi salvo no histórico do COMET.
             </p>
             <div className="mt-6 flex items-center justify-end gap-3">

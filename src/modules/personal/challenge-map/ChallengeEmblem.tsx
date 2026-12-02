@@ -57,6 +57,9 @@ export const ChallengeEmblem: React.FC<ChallengeEmblemProps> = ({
 
   // Imagem central heráldica da Fase
   const getEmblemImage = () => {
+    if (testId.startsWith('bonus_')) {
+      return '/assets/aistudio/Emblema_Dourado_do_Autoconhecimento_9f5f9791.png';
+    }
     switch (testId) {
       case 'disc':
       case 'comportamento':

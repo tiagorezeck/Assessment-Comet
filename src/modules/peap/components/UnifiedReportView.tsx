@@ -630,7 +630,7 @@ export const UnifiedReportView: React.FC<UnifiedReportViewProps> = ({
             )
           }
           rightVisual={
-            <div className="bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-white/15 rounded-2xl p-4 w-full sm:w-72 space-y-2.5">
+            <div className="bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-white/15 rounded-2xl p-4 w-full space-y-2.5">
               <div className="text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-300">
                 Índice Global &amp; Alavancas
               </div>

@@ -44,6 +44,7 @@ import {
   StandardReportShell,
   StandardReportExecutiveHero,
   StandardReportSection,
+  StandardPrecisionRuler,
 } from '../../components/report-standard';
 
 interface ScarfResultComponentProps {
@@ -775,12 +776,11 @@ export const ScarfResultComponent: React.FC<ScarfResultComponentProps> = ({
                         )}
                       </div>
 
-                      <div className="w-full bg-slate-200 dark:bg-slate-700 rounded-full h-2 overflow-hidden">
-                        <div
-                          className="bg-gradient-to-r from-[#F26522] to-amber-500 h-2 rounded-full transition-all duration-300"
-                          style={{ width: `${pct}%` }}
-                        />
-                      </div>
+                      <StandardPrecisionRuler
+                        value={pct}
+                        accentColor={SCARF_DOMAINS[domain]?.color || '#F26522'}
+                        ticks={[25, 50, 75]}
+                      />
 
                       <p className="text-xs text-slate-600 dark:text-slate-300 italic pt-1">
                         &ldquo;{card.interpretacao}&rdquo;
@@ -1062,7 +1062,7 @@ export const ScarfResultComponent: React.FC<ScarfResultComponentProps> = ({
           summaryQuote={createdAt}
           summaryText={pairing.dynamics}
           rightVisual={
-            <div className="bg-slate-50 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-700/70 rounded-2xl p-4 w-full lg:w-[320px] space-y-2.5 shadow-xs">
+            <div className="bg-slate-50 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-700/70 rounded-2xl p-4 w-full space-y-2.5 shadow-xs">
               <div className="text-[11px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-300 flex items-center justify-between">
                 <span>Hierarquia Neural</span>
                 <span className="text-blue-600 dark:text-cyan-300 font-mono">Top 1 → Top 5</span>
@@ -1081,12 +1081,12 @@ export const ScarfResultComponent: React.FC<ScarfResultComponentProps> = ({
                           {pct}%
                         </span>
                       </div>
-                      <div className="w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
-                        <div
-                          className="h-full rounded-full"
-                          style={{ width: `${pct}%`, backgroundColor: meta.color }}
-                        />
-                      </div>
+                      <StandardPrecisionRuler
+                        value={pct}
+                        accentColor={meta.color}
+                        ticks={[25, 50, 75]}
+                        size="sm"
+                      />
                     </div>
                   );
                 })}

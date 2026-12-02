@@ -5,6 +5,7 @@
 
 import React from 'react';
 import { DimensionKey, DimensionScore } from '../types/sd3';
+import { StandardPrecisionRuler } from '../../../components/report-standard';
 
 interface HorizontalBarsProps {
   scores: Record<DimensionKey, DimensionScore>;
@@ -75,22 +76,19 @@ export const HorizontalBars: React.FC<HorizontalBarsProps> = ({ scores }) => {
               </div>
             </div>
 
-            {/* Barra de progresso com marcadores */}
-            <div className="relative mt-3">
-              <div className="h-3 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden p-0.5 border border-slate-200/60 dark:border-transparent">
-                <div
-                  className="h-full rounded-full bg-gradient-to-r from-amber-500 to-orange-500 transition-all duration-700 ease-out"
-                  style={{ width: `${Math.max(4, pct)}%` }}
-                />
-              </div>
-
-              {/* Linhas indicadoras de faixa (1.00 = 0%, 2.50 = 37.5%, 3.50 = 62.5%, 5.00 = 100%) */}
-              <div className="flex justify-between text-[10px] text-slate-400 dark:text-slate-500 font-mono mt-1.5 px-0.5">
-                <span>1,00 (Mín)</span>
-                <span>2,50 (Baixo/Mod)</span>
-                <span>3,50 (Mod/Elev)</span>
-                <span>5,00 (Máx)</span>
-              </div>
+            {/* Régua de precisão com faixas normativas */}
+            <div className="mt-3">
+              <StandardPrecisionRuler
+                value={pct}
+                accentColor="#F97316"
+                ticks={[37.5, 62.5]}
+                scaleLabels={[
+                  { label: '1,00 (Mín)', align: 'left' },
+                  { label: '2,50 (Baixo/Mod)', align: 'center' },
+                  { label: '3,50 (Mod/Elev)', align: 'center' },
+                  { label: '5,00 (Máx)', align: 'right' },
+                ]}
+              />
             </div>
           </div>
         );

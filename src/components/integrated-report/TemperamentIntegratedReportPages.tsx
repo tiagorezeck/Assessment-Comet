@@ -197,6 +197,7 @@ export const TemperamentIntegratedReportPages: React.FC<TemperamentIntegratedRep
             }}
             percentages={percentages}
             primary={primary}
+            secondary={secondary}
           />
         </div>
       </A4PageWrapper>

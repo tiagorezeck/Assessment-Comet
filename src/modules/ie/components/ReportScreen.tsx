@@ -19,6 +19,7 @@ import {
   StandardReportShell,
   StandardReportExecutiveHero,
   StandardReportSection,
+  StandardPrecisionRuler,
 } from '../../../components/report-standard';
 
 interface ReportScreenProps {
@@ -503,7 +504,7 @@ export const ReportScreen: React.FC<ReportScreenProps> = ({
             };
           })}
           rightVisual={
-            <div className="bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-white/15 rounded-2xl p-4 w-full sm:w-72 space-y-2.5">
+            <div className="bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-white/15 rounded-2xl p-4 w-full space-y-2.5">
               <div className="text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-300">
                 Síntese das 5 Dimensões (8–40 pts)
               </div>
@@ -513,23 +514,20 @@ export const ReportScreen: React.FC<ReportScreenProps> = ({
                   const pct = Math.round(((s.score - 8) / 32) * 100);
                   return (
                     <div key={dim.id} className="space-y-0.5">
-                      <div className="flex items-center justify-between text-[11px]">
-                        <span className="font-semibold text-slate-700 dark:text-slate-200 truncate pr-2">
+                      <div className="flex items-center justify-between gap-2 text-xs">
+                        <span className="font-semibold text-slate-700 dark:text-slate-200">
                           {dim.shortName}
                         </span>
-                        <span className="font-mono font-bold text-slate-900 dark:text-white shrink-0">
+                        <span className="font-mono tabular-nums font-bold text-slate-900 dark:text-white shrink-0">
                           {s.score}/40
                         </span>
                       </div>
-                      <div className="h-1.5 w-full bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
-                        <div
-                          className="h-full rounded-full"
-                          style={{
-                            width: `${Math.max(8, pct)}%`,
-                            backgroundColor: DIM_BADGE_COLORS[idx % DIM_BADGE_COLORS.length],
-                          }}
-                        />
-                      </div>
+                      <StandardPrecisionRuler
+                        value={pct}
+                        accentColor={DIM_BADGE_COLORS[idx % DIM_BADGE_COLORS.length]}
+                        ticks={[25, 50, 75]}
+                        size="sm"
+                      />
                     </div>
                   );
                 })}

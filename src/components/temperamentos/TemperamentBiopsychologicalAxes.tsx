@@ -1,6 +1,7 @@
 import React from 'react';
 import { TemperamentKey, TEMPERAMENTS_BASE } from '../../modules/temperamentos/original/temperamentProfilesData';
 import { Flame, Wind, Mountain, Waves, Compass, Activity } from 'lucide-react';
+import { StandardBipolarRuler } from '../report-standard';
 
 interface TemperamentBiopsychologicalAxesProps {
   scores: Record<TemperamentKey, number>;
@@ -309,19 +310,14 @@ export const TemperamentBiopsychologicalAxes: React.FC<TemperamentBiopsychologic
                   {quenteScore >= frioScore ? 'QUENTE (Ativo)' : 'FRIO (Reflexivo)'}
                 </span>
               </div>
-              <div className="h-2.5 w-full bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden flex">
-                <div
-                  className="h-full bg-red-500 transition-all duration-500"
-                  style={{ width: `${Math.round((quenteScore / totalTemp) * 100)}%` }}
-                  title="Quente"
-                />
-                <div
-                  className="h-full bg-blue-500 transition-all duration-500"
-                  style={{ width: `${Math.round((frioScore / totalTemp) * 100)}%` }}
-                  title="Frio"
-                />
-              </div>
-              <div className="flex justify-between text-[10px] text-slate-400 font-mono">
+              <StandardBipolarRuler
+                position={Math.round((frioScore / totalTemp) * 100)}
+                leftColor="#EF4444"
+                rightColor="#3B82F6"
+                accentColor={quenteScore >= frioScore ? '#EF4444' : '#3B82F6'}
+                size="sm"
+              />
+              <div className="flex justify-between text-[10px] text-slate-400 font-mono tabular-nums">
                 <span>Quente: {Math.round((quenteScore / totalTemp) * 100)}%</span>
                 <span>Frio: {Math.round((frioScore / totalTemp) * 100)}%</span>
               </div>
@@ -335,19 +331,14 @@ export const TemperamentBiopsychologicalAxes: React.FC<TemperamentBiopsychologic
                   {umidoScore >= secoScore ? 'ÚMIDO (Conectado)' : 'SECO (Focado)'}
                 </span>
               </div>
-              <div className="h-2.5 w-full bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden flex">
-                <div
-                  className="h-full bg-slate-500 transition-all duration-500"
-                  style={{ width: `${Math.round((secoScore / totalUmid) * 100)}%` }}
-                  title="Seco"
-                />
-                <div
-                  className="h-full bg-amber-500 transition-all duration-500"
-                  style={{ width: `${Math.round((umidoScore / totalUmid) * 100)}%` }}
-                  title="Úmido"
-                />
-              </div>
-              <div className="flex justify-between text-[10px] text-slate-400 font-mono">
+              <StandardBipolarRuler
+                position={Math.round((umidoScore / totalUmid) * 100)}
+                leftColor="#64748B"
+                rightColor="#F59E0B"
+                accentColor={umidoScore >= secoScore ? '#F59E0B' : '#64748B'}
+                size="sm"
+              />
+              <div className="flex justify-between text-[10px] text-slate-400 font-mono tabular-nums">
                 <span>Seco: {Math.round((secoScore / totalUmid) * 100)}%</span>
                 <span>Úmido: {Math.round((umidoScore / totalUmid) * 100)}%</span>
               </div>

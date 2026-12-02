@@ -139,7 +139,12 @@ export default function TemperamentResultComponent({
   const pInfo = TEMPERAMENTS_BASE[primary] || TEMPERAMENTS_BASE.sanguineo;
 
   const radarBlock = (
-    <TemperamentRadarSection scores={scores} percentages={percentages} primary={primary} />
+    <TemperamentRadarSection
+      scores={scores}
+      percentages={percentages}
+      primary={primary}
+      secondary={secondary}
+    />
   );
 
   const renderTabContent = (tabId: TemperamentTabKey, isCompleteMode: boolean, switchTab: (id: string) => void) => (

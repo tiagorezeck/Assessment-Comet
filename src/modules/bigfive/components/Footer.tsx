@@ -23,11 +23,11 @@ export const Footer: React.FC<FooterProps> = ({
                 <Brain className="w-4 h-4" />
               </div>
               <span className="font-extrabold text-base text-slate-900">
-                Big Five <span className="text-indigo-600">Brasil</span>
+                Big Six <span className="text-indigo-600">Brasil</span>
               </span>
             </div>
             <p className="text-xs text-slate-500 leading-relaxed max-w-sm">
-              Plataforma científica aberta para autoavaliação de personalidade baseada no Modelo dos Cinco Grandes Fatores (OCEAN) e no inventário IPIP-NEO de 120 itens. 100% em português brasileiro, gratuito e confidencial.
+              Plataforma científica aberta para autoavaliação de personalidade baseada no Modelo dos Seis Grandes Fatores (OCEAN-H) com 136 itens (IPIP-NEO-120 + Honestidade-Humildade). 100% em português brasileiro, gratuito e confidencial.
             </p>
             <div className="flex items-center gap-2 text-[11px] text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-lg border border-emerald-100 max-w-fit">
               <ShieldCheck className="w-3.5 h-3.5" />
@@ -54,7 +54,7 @@ export const Footer: React.FC<FooterProps> = ({
                   onClick={onOpenFacets}
                   className="hover:text-indigo-600 transition"
                 >
-                  Glossário das 30 Facetas
+                  Glossário das 34 Facetas
                 </button>
               </li>
               <li>
@@ -98,7 +98,7 @@ export const Footer: React.FC<FooterProps> = ({
               </li>
               <li>
                 <span className="text-slate-500">
-                  Dr. John A. Johnson (IPIP-NEO-120)
+                  IPIP-NEO-120 + Honestidade-Humildade (136)
                 </span>
               </li>
             </ul>
@@ -107,7 +107,7 @@ export const Footer: React.FC<FooterProps> = ({
 
         <div className="pt-8 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
           <p>
-            © {new Date().getFullYear()} Big Five Brasil • Licenciado sob MIT.
+            © {new Date().getFullYear()} Big Six Brasil • Licenciado sob MIT.
           </p>
           <div className="flex items-center gap-1 text-slate-500">
             <span>Traduzido e adaptado para o Português do Brasil com carinho 🇧🇷</span>

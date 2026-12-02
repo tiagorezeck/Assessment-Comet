@@ -22,6 +22,7 @@ import {
   StandardReportShell,
   StandardReportExecutiveHero,
   StandardReportSection,
+  StandardPrecisionRuler,
 } from '../../components/report-standard';
 
 interface EneagramaResultComponentProps {
@@ -118,12 +119,12 @@ export const EneagramaResultComponent: React.FC<EneagramaResultComponentProps> =
                             </span>
                           </div>
                         </div>
-                        <div className="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-                          <div
-                            className="h-full rounded-full transition-all duration-500"
-                            style={{ width: `${pct}%`, backgroundColor: meta.color }}
-                          />
-                        </div>
+                        <StandardPrecisionRuler
+                          value={pct}
+                          accentColor={meta.color}
+                          ticks={[25, 50, 75]}
+                          size="sm"
+                        />
                       </div>
                     );
                   })}
@@ -342,7 +343,7 @@ export const EneagramaResultComponent: React.FC<EneagramaResultComponentProps> =
             },
           ]}
           rightVisual={
-            <div className="bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-white/15 rounded-2xl p-4 w-full sm:w-72 space-y-2.5">
+            <div className="bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-white/15 rounded-2xl p-4 w-full space-y-2.5">
               <div className="text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-300">
                 Centros de Inteligência (%)
               </div>
@@ -353,20 +354,20 @@ export const EneagramaResultComponent: React.FC<EneagramaResultComponentProps> =
                   { label: 'Mental (5, 6, 7)', pct: result.centrePercentages.head, color: '#3B82F6' },
                 ].map((c) => (
                   <div key={c.label} className="space-y-0.5">
-                    <div className="flex items-center justify-between text-[11px]">
-                      <span className="font-semibold text-slate-700 dark:text-slate-200 truncate pr-2">
+                    <div className="flex items-center justify-between gap-2 text-xs">
+                      <span className="font-semibold text-slate-700 dark:text-slate-200">
                         {c.label}
                       </span>
-                      <span className="font-mono font-bold text-amber-700 dark:text-amber-300 shrink-0">
+                      <span className="font-mono tabular-nums font-bold text-amber-700 dark:text-amber-300 shrink-0">
                         {c.pct}%
                       </span>
                     </div>
-                    <div className="h-1.5 w-full bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
-                      <div
-                        className="h-full rounded-full"
-                        style={{ width: `${Math.max(5, c.pct)}%`, backgroundColor: c.color }}
-                      />
-                    </div>
+                    <StandardPrecisionRuler
+                      value={c.pct}
+                      accentColor={c.color}
+                      ticks={[25, 50, 75]}
+                      size="sm"
+                    />
                   </div>
                 ))}
               </div>

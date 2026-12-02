@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { TKIAssessmentResult, TKIMode } from '../types/tki';
 import { TKI_PROFILES } from '../data/tkiProfiles';
 import { TKIMatrix2DChart } from './TKIMatrix2DChart';
@@ -14,8 +14,6 @@ import {
 import { ResearchPage } from './ResearchPage';
 import { RoadmapPage } from './RoadmapPage';
 import {
-  Cloud,
-  CheckCircle2,
   FileText,
   Compass,
   Layers,
@@ -30,6 +28,7 @@ import {
   StandardReportShell,
   StandardReportExecutiveHero,
   StandardReportSection,
+  StandardPrecisionRuler,
 } from '../../../components/report-standard';
 
 interface TKIReportProps {
@@ -46,18 +45,12 @@ interface TKIReportProps {
 export const TKIReport: React.FC<TKIReportProps> = ({
   result,
   onReset,
-  webhookStatus = 'idle',
-  onSyncCloud,
   onClose,
   canViewAudit = false,
 }) => {
   const { dominantMode, secondaryMode, scores, userProfile, answerRecords } = result;
   const dominant = TKI_PROFILES[dominantMode];
   const secondary = TKI_PROFILES[secondaryMode];
-
-  const [syncName, setSyncName] = useState<string>(userProfile.fullName || '');
-  const [syncEmail, setSyncEmail] = useState<string>(userProfile.email || '');
-  const [syncOrg] = useState<string>(userProfile.organizationOrRole || '');
 
   const modeOrder: TKIMode[] = [
     'competing',
@@ -84,57 +77,6 @@ export const TKIReport: React.FC<TKIReportProps> = ({
       accentColor: '#8B5CF6',
       render: () => (
         <div className="space-y-6">
-          {userProfile.mode === 'local_anonymous' &&
-            webhookStatus === 'idle' &&
-            onSyncCloud && (
-              <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-500/30 flex flex-wrap items-center justify-between gap-4 text-xs shadow-sm print:hidden">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0">
-                    <Cloud className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <div className="font-bold text-slate-900 dark:text-slate-100 text-sm">
-                      Modo Local &amp; Privativo
-                    </div>
-                    <p className="text-slate-600 dark:text-slate-400">
-                      Seus dados estão gravados com segurança no navegador.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
-                  <input
-                    type="text"
-                    placeholder="Seu nome"
-                    value={syncName}
-                    onChange={(e) => setSyncName(e.target.value)}
-                    className="px-3 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs text-slate-900 dark:text-white placeholder-slate-400 outline-none w-full sm:w-32"
-                  />
-                  <input
-                    type="email"
-                    placeholder="Seu e-mail"
-                    value={syncEmail}
-                    onChange={(e) => setSyncEmail(e.target.value)}
-                    className="px-3 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs text-slate-900 dark:text-white placeholder-slate-400 outline-none w-full sm:w-40"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => onSyncCloud(syncName, syncEmail, syncOrg)}
-                    className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold transition-all cursor-pointer whitespace-nowrap"
-                  >
-                    Registrar Perfil
-                  </button>
-                </div>
-              </div>
-            )}
-
-          {webhookStatus === 'success' && (
-            <div className="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-500/30 text-xs text-emerald-800 dark:text-emerald-300 flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-              <span>Dados do participante registrados com sucesso!</span>
-            </div>
-          )}
-
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
             <TKIMatrix2DChart result={result} />
             <TKIRadarChart result={result} />
@@ -324,7 +266,7 @@ export const TKIReport: React.FC<TKIReportProps> = ({
           summaryQuote={completedDate}
           summaryText={`${dominant.tagline}. Assertividade: ${result.matrixCoords.assertiveness}% • Cooperatividade: ${result.matrixCoords.cooperativeness}%. ${dominant.overview}`}
           rightVisual={
-            <div className="bg-slate-50 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-700/70 rounded-2xl p-4 w-full lg:w-[320px] space-y-2.5 shadow-xs">
+            <div className="bg-slate-50 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-700/70 rounded-2xl p-4 w-full space-y-2.5 shadow-xs">
               <div className="text-[11px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-300 flex items-center justify-between">
                 <span>Eixos TKI</span>
                 <span className="text-purple-600 dark:text-purple-300 font-mono">0 → 12 pts</span>
@@ -344,12 +286,12 @@ export const TKIReport: React.FC<TKIReportProps> = ({
                           {val}/12 ({pct}%)
                         </span>
                       </div>
-                      <div className="w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
-                        <div
-                          className="h-full rounded-full"
-                          style={{ width: `${pct}%`, backgroundColor: p.color.accent }}
-                        />
-                      </div>
+                      <StandardPrecisionRuler
+                        value={pct}
+                        accentColor={p.color.accent}
+                        ticks={[25, 50, 75]}
+                        size="sm"
+                      />
                     </div>
                   );
                 })}

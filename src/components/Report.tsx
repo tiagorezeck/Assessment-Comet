@@ -592,7 +592,7 @@ Perfil Atual: D: ${current.D}% | I: ${current.I}% | S: ${current.S}% | C: ${curr
       </div>
 
       {/* Main Report Container Wrapper */}
-      <div className="w-full max-w-[1600px] mx-auto px-2.5 sm:px-6 lg:px-8 pb-12 print:px-0 print:pb-0 space-y-6">
+      <div className="w-full max-w-[1760px] mx-auto px-2.5 sm:px-6 lg:px-8 pb-12 print:px-0 print:pb-0 space-y-6">
         <div
           ref={isCompleteMode ? completeContainerRef : undefined}
           className={
@@ -631,25 +631,24 @@ Perfil Atual: D: ${current.D}% | I: ${current.I}% | S: ${current.S}% | C: ${curr
               ? `linear-gradient(135deg, #0f172a 0%, #1e1b4b 55%, ${hex} 100%)`
               : undefined,
           }}
-          className={`${isCompleteMode ? 'complete-report-block' : ''} rounded-2xl sm:rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white p-4 sm:p-6 md:p-8 relative overflow-hidden shadow-sm dark:shadow-lg transition-colors`}
+          className={`${isCompleteMode ? 'complete-report-block' : ''} rounded-2xl sm:rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white p-4 sm:p-6 md:p-8 relative shadow-sm dark:shadow-lg transition-colors`}
         >
-          <div
-            className="absolute -right-20 -top-20 w-80 h-80 rounded-full blur-3xl pointer-events-none opacity-0 dark:opacity-30"
-            style={{ background: hex }}
-          />
+          <div className="absolute inset-0 overflow-hidden rounded-2xl sm:rounded-3xl pointer-events-none">
+            <div
+              className="absolute -right-20 -top-20 w-80 h-80 rounded-full blur-3xl opacity-0 dark:opacity-30"
+              style={{ background: hex }}
+            />
+          </div>
 
-          <div className="relative z-10 space-y-4">
-            <div className="flex flex-col lg:flex-row justify-between items-center gap-6">
-              <div className="flex-1 min-w-0 space-y-3">
+          <div className="relative z-10 space-y-5">
+            <div className="flex flex-col lg:flex-row justify-between items-stretch lg:items-center gap-6 lg:gap-8">
+              <div className="flex-1 min-w-0 space-y-3 w-full">
                 <div className="flex items-center justify-between gap-4 flex-wrap">
                   <img
                     src="/logo.png"
                     alt="Assessment COMET"
                     className="h-10 sm:h-12 w-auto object-contain dark:brightness-100"
                   />
-                  <div className="flex items-center gap-2 text-[11px] tracking-widest uppercase font-bold bg-slate-100 dark:bg-white/10 px-3 py-1 rounded-full border border-slate-200 dark:border-white/15 text-indigo-700 dark:text-emerald-300">
-                    <span>Relatório Executivo Multidimensional</span>
-                  </div>
                 </div>
                 <h1 className="text-3xl md:text-4xl font-black tracking-tight mb-2 text-slate-900 dark:text-white">
                   {name || 'Participante'}
@@ -693,8 +692,8 @@ Perfil Atual: D: ${current.D}% | I: ${current.I}% | S: ${current.S}% | C: ${curr
                 </div>
               </div>
 
-              {/* Card e Gráfico de Transição DISC (Imagem 1) */}
-              <div className="shrink-0 flex justify-center w-full lg:w-auto">
+              {/* Card e Gráfico de Transição DISC */}
+              <div className="w-full lg:w-[48%] xl:w-[50%] min-w-0 flex justify-center lg:justify-end">
                 <DiscTransitionProfileCard scores={current} />
               </div>
             </div>
@@ -1686,7 +1685,7 @@ Perfil Atual: D: ${current.D}% | I: ${current.I}% | S: ${current.S}% | C: ${curr
             /* Footer watermark & restart button (modo abas) */
             <div className="text-center pt-5 border-t border-slate-200 dark:border-slate-800">
               <div className="text-[11px] text-slate-400 mb-3">
-                Sistema Integrado COMET · Relatório Multidimensional · Confidencial
+                Sistema Integrado COMET · Avaliação Individual · Confidencial
               </div>
               <button
                 onClick={onRetake}

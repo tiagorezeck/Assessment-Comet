@@ -178,9 +178,14 @@ export const IntegratedReportSummary: React.FC<IntegratedReportSummaryProps> = (
 
     // 03. OUTRAS DIMENSÕES E TESTES REGISTRADOS DINAMICAMENTE
     // Lê todos os testes do registro que não sejam o DISC (pois o DISC já tem seu bloco dedicado)
-    const otherTests = ASSESSMENT_TESTS_REGISTRY.filter(
-      (t) => t.id !== 'disc' && (t.areaId !== 'bonus' || showBonusInReport || Boolean(completedTestPages[t.id]?.isCompleted))
-    ).sort((a, b) => a.order - b.order);
+    const otherTests = ASSESSMENT_TESTS_REGISTRY.filter((t) => {
+      if (t.id === 'disc') return false;
+      if (t.areaId !== 'bonus') return true;
+      if (t.id === 'eneagrama') {
+        return showBonusInReport || Boolean(completedTestPages[t.id]?.isCompleted);
+      }
+      return Boolean(completedTestPages[t.id]?.isCompleted);
+    }).sort((a, b) => a.order - b.order);
 
     otherTests.forEach((testDef) => {
       const info = completedTestPages[testDef.id];

@@ -240,7 +240,7 @@ const INITIAL_LEAD_PACKAGES: LeadPackage[] = [
     id: 'comet_origin',
     name: 'COMET Origin',
     contentSummary: 'Todos os 4 testes de Origem',
-    description: 'Trilha completa de Origem: Big Five (IPIP-NEO-120), Esquemas YSQ-S3, Apego Adulto e Tríade Obscura.',
+    description: 'Trilha completa de Origem: Big Six (OCEAN-H), Esquemas YSQ-S3, Apego Adulto e Tríade Obscura.',
     testIds: ['bigfive', 'ysq', 'apego', 'triade'],
     price: 358,
     pricingMode: 'fixed',

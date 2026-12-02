@@ -1,4 +1,6 @@
 import { DimensionId, TestDefinition } from './types';
+import { getRunnableBonusCatalogEntries } from '../bonus/data/catalog';
+import { toCometBonusTestId } from '../bonus/types/bonus';
 
 export const DIMENSIONS_ORDER: Array<{ id: DimensionId; name: string; color: string }> = [
   { id: 'comportamento', name: 'Comportamento', color: '#F26522' },
@@ -85,16 +87,16 @@ export const AVAILABLE_TESTS: TestDefinition[] = [
   // ── DIMENSÃO 2: ORIGEM ──
   {
     id: 'bigfive',
-    name: 'Big Five — Modelo dos Cinco Grandes Fatores (IPIP-NEO-120)',
-    shortName: 'Big Five',
+    name: 'Big Six (OCEAN-H) — Personalidade Completa',
+    shortName: 'Big Six (OCEAN-H)',
     category: 'Origem',
     dimensionId: 'origem',
     dimensionName: 'Origem',
     description:
-      'Avalia Abertura, Conscienciosidade, Extroversão, Amabilidade e Neuroticismo com 30 facetas científicas.',
+      'Avalia Abertura, Conscienciosidade, Extroversão, Amabilidade, Neuroticismo e Honestidade-Humildade em 34 facetas.',
     status: 'active',
-    questionCount: 120,
-    estimatedMinutes: 15,
+    questionCount: 136,
+    estimatedMinutes: 17,
     badgeColor: '#8B5CF6',
     defaultPrice: 129,
   },
@@ -260,10 +262,10 @@ export const AVAILABLE_TESTS: TestDefinition[] = [
     dimensionId: 'emocional',
     dimensionName: 'Emocional',
     description:
-      'Os 5 pilares de Martin Seligman (P, E, R, M, A) mais indicadores de saúde física, emoções negativas e solidão.',
+      'Os 5 pilares de Martin Seligman (P, E, R, M, A), indicadores de saúde física, emoções negativas, solidão e índice WHO-5 da OMS.',
     status: 'active',
-    questionCount: 23,
-    estimatedMinutes: 7,
+    questionCount: 28,
+    estimatedMinutes: 8,
     badgeColor: '#8B5CF6',
     defaultPrice: 69,
   },
@@ -346,6 +348,20 @@ export const AVAILABLE_TESTS: TestDefinition[] = [
     badgeColor: '#D97706',
     defaultPrice: 89,
   },
+  ...getRunnableBonusCatalogEntries().map((item): TestDefinition => ({
+    id: toCometBonusTestId(item.id),
+    name: `${item.code} — ${item.title}`,
+    shortName: item.code,
+    category: 'Bônus',
+    dimensionId: 'bonus',
+    dimensionName: 'Bônus',
+    description: item.shortDescription,
+    status: 'active',
+    questionCount: item.activeConfig?.questions.length ?? item.dossier.questionCount,
+    estimatedMinutes: Math.max(2, item.estimatedMinutes || 3),
+    badgeColor: item.library === 'professional' ? '#0F766E' : '#D97706',
+    defaultPrice: 89,
+  })),
 ];
 
 export const CORE_TESTS = AVAILABLE_TESTS.filter((t) => t.dimensionId !== 'bonus');

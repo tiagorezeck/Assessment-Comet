@@ -13,6 +13,7 @@ import {
   getPredominanceBand,
   getTemperamentPairMatrix,
 } from '../../modules/temperamentos/temperamentMatrixData';
+import { StandardPrecisionRuler, StandardBipolarRuler } from '../report-standard';
 import {
   Sliders,
   Sparkles,
@@ -205,15 +206,16 @@ export const TemperamentInteractionRuler: React.FC<TemperamentInteractionRulerPr
               {pGlobal}% do Total Global
             </span>
           </div>
-          <div className="h-4 w-full bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden relative">
-            <div
-              className="h-full transition-all duration-500 rounded-full"
-              style={{
-                width: `${pGlobal}%`,
-                backgroundColor: pElem.color,
-              }}
-            />
-          </div>
+          <StandardPrecisionRuler
+            value={pGlobal}
+            accentColor={pElem.color}
+            ticks={[25, 50, 75]}
+            scaleLabels={[
+              { label: '0%', align: 'left' },
+              { label: '50% (Limiar de Predominância)', align: 'center' },
+              { label: '100%', align: 'right' },
+            ]}
+          />
         </div>
 
         {/* Bloco de Forças e Desafios com base no Radar */}
@@ -366,27 +368,16 @@ export const TemperamentInteractionRuler: React.FC<TemperamentInteractionRulerPr
           </div>
         </div>
 
-        {/* TRACK GRADIENTE E PIN DESLIZANTE POSICIONADO AUTOMÁTICO */}
+        {/* RÉGUA BIPOLAR DE PRECISÃO POSICIONADA AUTOMATICAMENTE */}
         <div className="space-y-2 pt-2">
-          <div className="relative w-full h-5 rounded-full overflow-hidden shadow-inner flex items-center">
-            {/* Fundo Gradiente dos dois elementos */}
-            <div
-              className="absolute inset-0"
-              style={{
-                background: `linear-gradient(to right, ${temp1Element.color}, ${temp2Element.color})`,
-              }}
-            />
-
-            {/* Marcador de Posição Automático (Ponteiro da Régua) */}
-            <div
-              className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 transition-all duration-700 ease-out z-10"
-              style={{ left: `${r1}%` }}
-            >
-              <div className="w-7 h-7 rounded-full bg-white dark:bg-slate-900 border-2 border-slate-900 dark:border-white shadow-2xl flex items-center justify-center font-mono text-[10px] font-black text-slate-900 dark:text-white animate-pulse">
-                •
-              </div>
-            </div>
-          </div>
+          <StandardBipolarRuler
+            position={r2}
+            leftColor={temp1Element.color}
+            rightColor={temp2Element.color}
+            accentColor={r1 >= r2 ? temp1Element.color : temp2Element.color}
+            gradientTrack
+            showCenterBalanceZone={false}
+          />
 
           {/* Linha de faixas e indicação de percentuais relativos */}
           <div className="flex justify-between items-center text-[11px] font-extrabold font-mono pt-1 text-slate-500 dark:text-slate-400">

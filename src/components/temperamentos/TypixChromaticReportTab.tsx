@@ -22,6 +22,7 @@ import {
   resolveUnifiedChromaticPosition,
 } from '../../modules/temperamentos/typixDiscoveryData';
 import { CromaticasChart } from '../CromaticasChart';
+import { StandardPrecisionRuler } from '../report-standard';
 
 interface TypixChromaticReportTabProps {
   result: TypixDiscoveryResult;
@@ -586,12 +587,12 @@ export const TypixChromaticReportTab: React.FC<TypixChromaticReportTabProps> = (
                       </span>
                     </div>
                   </div>
-                  <div className="w-full h-2.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-                    <div
-                      className="h-full rounded-full transition-all duration-300"
-                      style={{ width: `${pct}%`, backgroundColor: meta.hex }}
-                    />
-                  </div>
+                  <StandardPrecisionRuler
+                    value={pct}
+                    accentColor={meta.hex}
+                    ticks={[25, 50, 75]}
+                    size="sm"
+                  />
                 </div>
               );
             })}

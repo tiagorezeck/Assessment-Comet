@@ -4,6 +4,7 @@ import {
   TemperamentKey,
   TEMPERAMENTS_BASE,
 } from '../../modules/temperamentos/original/temperamentProfilesData';
+import { StandardPrecisionRuler, StandardBipolarRuler } from '../report-standard';
 
 interface TemperamentElementsSectionProps {
   percentages: Record<TemperamentKey, number>;
@@ -384,12 +385,12 @@ export const TemperamentElementsSection: React.FC<TemperamentElementsSectionProp
                     {el.pct}%
                   </span>
                 </div>
-                <div className="h-2.5 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-                  <div
-                    className="h-full rounded-full transition-all duration-500"
-                    style={{ width: `${el.pct}%`, backgroundColor: el.hex }}
-                  />
-                </div>
+                <StandardPrecisionRuler
+                  value={el.pct}
+                  accentColor={el.hex}
+                  ticks={[25, 50, 75]}
+                  size="sm"
+                />
               </div>
             ))}
           </div>
@@ -403,16 +404,13 @@ export const TemperamentElementsSection: React.FC<TemperamentElementsSectionProp
                 Consolidação (Água + Terra): {receptiveStructuralPct}%
               </span>
             </div>
-            <div className="w-full h-2.5 rounded-full overflow-hidden flex bg-slate-200 dark:bg-slate-800">
-              <div
-                className="h-full bg-gradient-to-r from-rose-500 to-amber-500"
-                style={{ width: `${activeExpansivePct}%` }}
-              />
-              <div
-                className="h-full bg-gradient-to-r from-emerald-500 to-blue-500"
-                style={{ width: `${receptiveStructuralPct}%` }}
-              />
-            </div>
+            <StandardBipolarRuler
+              position={receptiveStructuralPct}
+              leftColor="#EF4444"
+              rightColor="#10B981"
+              accentColor={activeExpansivePct >= receptiveStructuralPct ? '#EF4444' : '#10B981'}
+              size="sm"
+            />
             <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed pt-1">
               Seu elemento de menor expressão atual é{' '}
               <strong style={{ color: weakestEl.hex }}>

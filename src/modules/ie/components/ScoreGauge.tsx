@@ -1,6 +1,7 @@
 import React from 'react';
 import { DimensionScore } from '../types/assessment';
 import { getBandMetadata } from '../utils/scoring';
+import { StandardPrecisionRuler } from '../../../components/report-standard';
 
 interface ScoreGaugeProps {
   scoreItem: DimensionScore;
@@ -41,37 +42,29 @@ export const ScoreGauge: React.FC<ScoreGaugeProps> = ({ scoreItem, showDetails =
         </div>
       </div>
 
-      {/* Visual Ruler / Gauge Bar */}
-      <div className="relative pt-6 pb-2">
-        {/* Floating Indicator Marker */}
-        <div
-          className="absolute top-0 -translate-x-1/2 flex flex-col items-center transition-all duration-300 z-10"
-          style={{ left: `${normalizedPercent}%` }}
-        >
-          <span className="text-[11px] font-mono font-bold text-orange-600 dark:text-orange-400 bg-white dark:bg-neutral-900 border border-orange-500/50 dark:border-orange-500/40 px-1.5 py-0.5 rounded shadow-xs tabular-nums whitespace-nowrap">
-            {score} pts
-          </span>
-          <div className="w-0.5 h-2 bg-orange-500 mt-0.5"></div>
-        </div>
-
-        {/* 5-zone Track */}
-        <div className="h-3 w-full rounded-full overflow-hidden flex bg-neutral-100 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800">
-          <div className="w-[21.875%] h-full bg-rose-500/40 border-r border-neutral-300 dark:border-neutral-900" title="Muito baixo (8-14)" />
-          <div className="w-[18.75%] h-full bg-amber-500/40 border-r border-neutral-300 dark:border-neutral-900" title="Baixo (15-20)" />
-          <div className="w-[21.875%] h-full bg-sky-500/40 border-r border-neutral-300 dark:border-neutral-900" title="Em desenvolvimento (21-27)" />
-          <div className="w-[21.875%] h-full bg-emerald-500/40 border-r border-neutral-300 dark:border-neutral-900" title="Alto (28-34)" />
-          <div className="w-[18.75%] h-full bg-orange-500/40" title="Muito alto (35-40)" />
-        </div>
-
-        {/* Legend Scale Ticks */}
-        <div className="flex justify-between items-center text-[10px] text-neutral-500 dark:text-neutral-400 font-mono mt-1.5 px-0.5">
-          <span>8</span>
-          <span className="translate-x-1">14</span>
-          <span className="translate-x-0.5">20</span>
-          <span>27</span>
-          <span className="-translate-x-0.5">34</span>
-          <span>40</span>
-        </div>
+      {/* Régua de Precisão com 5 Faixas Normativas */}
+      <div className="pt-2 pb-1">
+        <StandardPrecisionRuler
+          value={normalizedPercent}
+          accentColor="#F97316"
+          hideProgressFill
+          ticks={[21.875, 40.625, 62.5, 84.375]}
+          zones={[
+            { from: 0, to: 21.875, bgColor: 'rgba(244, 63, 94, 0.25)', label: 'Muito baixo (8-14)' },
+            { from: 21.875, to: 40.625, bgColor: 'rgba(245, 158, 11, 0.25)', label: 'Baixo (15-20)' },
+            { from: 40.625, to: 62.5, bgColor: 'rgba(14, 165, 233, 0.25)', label: 'Em desenvolvimento (21-27)' },
+            { from: 62.5, to: 84.375, bgColor: 'rgba(16, 185, 129, 0.25)', label: 'Alto (28-34)' },
+            { from: 84.375, to: 100, bgColor: 'rgba(249, 115, 22, 0.28)', label: 'Muito alto (35-40)' },
+          ]}
+          scaleLabels={[
+            { label: '8', align: 'left' },
+            { label: '14', align: 'center' },
+            { label: '20', align: 'center' },
+            { label: '27', align: 'center' },
+            { label: '34', align: 'center' },
+            { label: '40', align: 'right' },
+          ]}
+        />
       </div>
 
       {showDetails && (

@@ -71,6 +71,7 @@ export interface CompletedTestRecord {
   reacaoResult?: any;
   typixDiscoveryResult?: import('../modules/temperamentos/typixDiscoveryData').TypixDiscoveryResult;
   eneagramaResult?: import('../modules/eneagrama/eneagramaData').EnneagramResult;
+  bonusResult?: import('../modules/bonus/types/bonus').BonusAssessmentResult;
   avatarUrl?: string;
 }
 

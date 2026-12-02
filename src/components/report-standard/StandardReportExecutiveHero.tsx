@@ -27,7 +27,6 @@ export interface StandardReportExecutiveHeroProps {
 export const StandardReportExecutiveHero: React.FC<StandardReportExecutiveHeroProps> = ({
   accentHex,
   participantName,
-  badgeText = 'Relatório Executivo Multidimensional',
   profileCode,
   profileTitle,
   profileLetters,
@@ -51,15 +50,17 @@ export const StandardReportExecutiveHero: React.FC<StandardReportExecutiveHeroPr
       }}
       className={`${
         isCompleteMode ? 'complete-report-block' : ''
-      } rounded-2xl sm:rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white p-4 sm:p-6 md:p-8 relative overflow-hidden shadow-sm dark:shadow-lg transition-colors`}
+      } rounded-2xl sm:rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white p-4 sm:p-6 md:p-8 relative shadow-sm dark:shadow-lg transition-colors`}
     >
-      <div
-        className="absolute -right-20 -top-20 w-80 h-80 rounded-full blur-3xl pointer-events-none opacity-0 dark:opacity-30"
-        style={{ background: accentHex }}
-      />
+      <div className="absolute inset-0 overflow-hidden rounded-2xl sm:rounded-3xl pointer-events-none">
+        <div
+          className="absolute -right-20 -top-20 w-80 h-80 rounded-full blur-3xl opacity-0 dark:opacity-30"
+          style={{ background: accentHex }}
+        />
+      </div>
 
-      <div className="relative z-10 space-y-4">
-        <div className="flex flex-col lg:flex-row justify-between items-center gap-6">
+      <div className="relative z-10 space-y-5">
+        <div className="flex flex-col lg:flex-row justify-between items-stretch lg:items-center gap-6 lg:gap-8">
           {/* Left Identity & Key Indicators */}
           <div className="flex-1 min-w-0 space-y-3 w-full">
             <div className="flex items-center justify-between gap-4 flex-wrap">
@@ -68,9 +69,6 @@ export const StandardReportExecutiveHero: React.FC<StandardReportExecutiveHeroPr
                 alt="Assessment COMET"
                 className="h-10 sm:h-12 w-auto object-contain"
               />
-              <div className="flex items-center gap-2 text-[11px] tracking-widest uppercase font-bold bg-slate-100 dark:bg-white/10 px-3 py-1 rounded-full border border-slate-200 dark:border-white/15 text-indigo-700 dark:text-emerald-300">
-                <span>{badgeText}</span>
-              </div>
             </div>
 
             <h1 className="text-2xl sm:text-3xl md:text-4xl font-black tracking-tight mb-2 text-slate-900 dark:text-white">
@@ -126,7 +124,7 @@ export const StandardReportExecutiveHero: React.FC<StandardReportExecutiveHeroPr
 
           {/* Right Chart / Profile Card */}
           {rightVisual && (
-            <div className="shrink-0 flex justify-center w-full lg:w-auto">
+            <div className="w-full lg:w-[46%] xl:w-[48%] lg:min-w-[380px] min-w-0 flex justify-center lg:justify-end">
               {rightVisual}
             </div>
           )}

@@ -81,6 +81,7 @@ import { REFLECTION_QUESTIONS } from '../reacao/data/reflectionQuestions';
 import { calculateAssessmentReport as calculateReacaoReport } from '../reacao/engine/scoringEngine';
 import { ReflectionAnswer, SituationResponse } from '../reacao/types/reacao';
 import { ENNEAGRAM_QUESTIONS, scoreEnneagram } from '../eneagrama/eneagramaData';
+import { buildCarlosBonusTests } from '../bonus/data/bonusMockReports';
 
 const CARLOS_META = {
   participantId: 'user_pessoal_carlos',
@@ -183,7 +184,7 @@ export function buildCarlosCompletedTests(): CompletedTestRecord[] {
   const gardnerScores = calculateGardnerScores(gardnerAnswers, gardnerQuestions);
   const gardnerKeys = determineGardnerResult(gardnerScores);
 
-  // 5. Big Five (120 itens)
+  // 5. Big Six (136 itens)
   const bigFiveAnswers: Record<string, number> = {};
   RAW_QUESTIONS.forEach((q, idx) => {
     let target = 3;
@@ -192,6 +193,7 @@ export function buildCarlosCompletedTests(): CompletedTestRecord[] {
     else if (q.domain === 'C') target = idx % 2 === 0 ? 4 : 4;
     else if (q.domain === 'A') target = idx % 3 === 0 ? 5 : 4;
     else if (q.domain === 'N') target = idx % 4 === 0 ? 3 : 2;
+    else if (q.domain === 'H') target = idx % 3 === 0 ? 4 : 5;
     bigFiveAnswers[q.id] = q.keyed === 'plus' ? target : 6 - target;
   });
   const bigfiveResult = calculateTestResults(bigFiveAnswers, 'full');
@@ -421,10 +423,11 @@ export function buildCarlosCompletedTests(): CompletedTestRecord[] {
     'peap_carlos_01'
   );
 
-  // 16. PERMA-Profiler (23 itens)
+  // 16. PERMA-Profiler + WHO-5 (28 itens)
   const permaAnswers: Record<string, number> = {};
   PERMA_QUESTIONS.forEach((q, idx) => {
-    if (q.subscale === 'neg') permaAnswers[q.id] = idx % 2 === 0 ? 2 : 3;
+    if (q.subscale === 'who5') permaAnswers[q.id] = 4;
+    else if (q.subscale === 'neg') permaAnswers[q.id] = idx % 2 === 0 ? 2 : 3;
     else if (q.subscale === 'loneliness') permaAnswers[q.id] = 2;
     else if (q.subscale === 'eng' || q.subscale === 'acc' || q.subscale === 'pos') {
       permaAnswers[q.id] = idx % 2 === 0 ? 9 : 8;
@@ -435,7 +438,7 @@ export function buildCarlosCompletedTests(): CompletedTestRecord[] {
   const permaScores = normalizeScoresRecord(calculateOfficialPermaScores(permaAnswers));
   const permaResult = {
     id: 'perma_carlos_01',
-    version: 'perma-profiler-23' as const,
+    version: 'perma-profiler-who5-28' as const,
     participantName: CARLOS_META.participantName,
     participantEmail: CARLOS_META.participantEmail,
     completedAt: '2026-10-14T11:45:00Z',
@@ -662,14 +665,14 @@ export function buildCarlosCompletedTests(): CompletedTestRecord[] {
     {
       id: 'rec_carlos_bigfive',
       testType: 'bigfive',
-      testTitle: 'Big Five — Personalidade',
+      testTitle: 'Big Six (OCEAN-H) — Personalidade Completa',
       participantId: CARLOS_META.participantId,
       participantName: CARLOS_META.participantName,
       participantEmail: CARLOS_META.participantEmail,
       completedAt: '2026-10-10T12:00:00Z',
       scores: CARLOS_DISC_SCORES,
       primaryStyle: 'I',
-      blendKey: 'BigFive O-E',
+      blendKey: 'Big Six (OCEAN-H)',
       bigfiveResult,
     },
     {
@@ -859,5 +862,6 @@ export function buildCarlosCompletedTests(): CompletedTestRecord[] {
       blendKey: `Tipo ${eneagramaResult.wingCode}`,
       eneagramaResult,
     },
+    ...buildCarlosBonusTests(CARLOS_META),
   ];
 }

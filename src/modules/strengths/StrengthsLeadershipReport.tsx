@@ -13,6 +13,7 @@ import {
 import { DOMAINS_META, TIERS_META } from './strengthsData';
 import { StrengthsResult } from './types';
 import { DnaHelixVisualizer } from './DnaHelixVisualizer';
+import { StandardPrecisionRuler } from '../../components/report-standard';
 
 export interface StrengthsLeadershipReportProps {
   strengthsResult: StrengthsResult;
@@ -370,15 +371,11 @@ export const StrengthsLeadershipReport: React.FC<StrengthsLeadershipReportProps>
                           PR {talent.score}
                         </strong>
                       </div>
-                      <div className="h-2.5 w-full bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden">
-                        <div
-                          className="h-full rounded-full transition-all duration-300"
-                          style={{
-                            width: `${Math.max(6, talent.score)}%`,
-                            backgroundColor: domainMeta.color,
-                          }}
-                        />
-                      </div>
+                      <StandardPrecisionRuler
+                        value={talent.score}
+                        accentColor={domainMeta.color}
+                        ticks={[25, 50, 75]}
+                      />
                       <div className="flex items-center justify-between text-[11px] text-slate-400">
                         <span>{talent.comparisonText}</span>
                         <span className="font-semibold">{tierMeta.summary}</span>

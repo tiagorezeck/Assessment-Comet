@@ -19,7 +19,25 @@ import {
   CheckCircle2,
   Lock,
   ShoppingBag,
+  Play,
+  FileText,
+  Search,
+  Unlock,
 } from 'lucide-react';
+import {
+  CATEGORY_META,
+  INSTRUMENT_CATALOG,
+  BonusDossierModal,
+  ProfessionalGateModal,
+  getProfessionalAccessState,
+  saveProfessionalAccessState,
+  clearProfessionalAccessState,
+  PROFESSIONAL_ACCESS_EVENT,
+  toCometBonusTestId,
+  type CategoryId,
+  type InstrumentCatalogEntry,
+  type ProfessionalAccessState,
+} from '../../bonus';
 
 export interface ChallengeLevelItem {
   id: string;
@@ -39,28 +57,247 @@ export interface ChallengeLevelItem {
   isCompleted: boolean;
   isInProgress: boolean;
   resultBadge?: string;
+  bonusCategory?: CategoryId;
+  bonusOptionCount?: number;
 }
 
 interface LevelDetailModalProps {
   level: ChallengeLevelItem;
   isLocked?: boolean;
+  userId?: string;
+  userName?: string;
+  bonusUnlocked?: boolean;
+  testsByType?: Record<string, CompletedTestRecord>;
   onClose: () => void;
   onViewReport: (record: CompletedTestRecord) => void;
   onRetakeTest: (level: ChallengeLevelItem) => void;
   onUnlockTest?: (testId: string) => void;
   onOpenIntegratedReport?: () => void;
+  onStartBonusInstrument?: (entry: InstrumentCatalogEntry) => void;
+  onViewBonusReport?: (record: CompletedTestRecord) => void;
+  onStartNativeTest?: (testId: string) => void;
 }
+
+const PROF_SUBGROUP_ORDER = [
+  'Saúde mental e indicadores clínicos',
+  'Trauma e condições específicas',
+  'Saúde, qualidade de vida e desempenho ocupacional',
+];
 
 export const LevelDetailModal: React.FC<LevelDetailModalProps> = ({
   level,
   isLocked = false,
+  userId,
+  userName,
+  bonusUnlocked = false,
+  testsByType = {},
   onClose,
   onViewReport,
   onRetakeTest,
   onUnlockTest,
   onOpenIntegratedReport,
+  onStartBonusInstrument,
+  onViewBonusReport,
+  onStartNativeTest,
 }) => {
   const { record } = level;
+  const [dossierEntry, setDossierEntry] = React.useState<InstrumentCatalogEntry | null>(null);
+  const [isGateOpen, setIsGateOpen] = React.useState(false);
+  const [pendingEntryAfterGate, setPendingEntryAfterGate] =
+    React.useState<InstrumentCatalogEntry | null>(null);
+  const [profSearch, setProfSearch] = React.useState('');
+  const [profAccess, setProfAccess] = React.useState<ProfessionalAccessState>(() =>
+    getProfessionalAccessState(userId)
+  );
+
+  React.useEffect(() => {
+    setProfAccess(getProfessionalAccessState(userId));
+    const sync = () => setProfAccess(getProfessionalAccessState(userId));
+    window.addEventListener(PROFESSIONAL_ACCESS_EVENT, sync);
+    return () => window.removeEventListener(PROFESSIONAL_ACCESS_EVENT, sync);
+  }, [userId]);
+
+  const bonusEntries = React.useMemo(() => {
+    if (!level.bonusCategory) return [];
+    const list = INSTRUMENT_CATALOG.filter((e) => e.category === level.bonusCategory);
+    const q = profSearch.trim().toLowerCase();
+    if (!q) return list;
+    return list.filter(
+      (e) =>
+        e.code.toLowerCase().includes(q) ||
+        e.title.toLowerCase().includes(q) ||
+        e.shortDescription.toLowerCase().includes(q)
+    );
+  }, [level.bonusCategory, profSearch]);
+
+  const handleBonusOptionStart = (entry: InstrumentCatalogEntry) => {
+    if (!bonusUnlocked) {
+      if (onUnlockTest) {
+        onClose();
+        onUnlockTest('eneagrama');
+      }
+      return;
+    }
+    if (entry.cometNativeTestId) {
+      onClose();
+      onStartNativeTest?.(entry.cometNativeTestId);
+      return;
+    }
+    if (!entry.activeConfig) {
+      setDossierEntry(entry);
+      return;
+    }
+    if (entry.library === 'professional' && !profAccess.unlocked) {
+      setPendingEntryAfterGate(entry);
+      setIsGateOpen(true);
+      return;
+    }
+    onClose();
+    onStartBonusInstrument?.(entry);
+  };
+
+  const handleBonusOptionReport = (entry: InstrumentCatalogEntry) => {
+    const key = entry.cometNativeTestId || toCometBonusTestId(entry.id);
+    const rec = testsByType[key];
+    if (!rec) return;
+    onClose();
+    if (entry.cometNativeTestId) {
+      onViewReport(rec);
+    } else {
+      onViewBonusReport?.(rec);
+    }
+  };
+
+  const renderBonusOptionCard = (entry: InstrumentCatalogEntry) => {
+    const isNative = Boolean(entry.cometNativeTestId);
+    const isRunnableBonus = Boolean(entry.activeConfig && !entry.cometNativeTestId);
+    const isProfLocked = entry.library === 'professional' && !profAccess.unlocked;
+    const key = entry.cometNativeTestId || toCometBonusTestId(entry.id);
+    const completedRec = testsByType[key];
+    const isDone = Boolean(completedRec);
+
+    return (
+      <div
+        key={entry.id}
+        className={`rounded-2xl border p-4 flex flex-col justify-between gap-3 transition-all ${
+          isDone
+            ? 'bg-emerald-50/40 dark:bg-emerald-950/20 border-emerald-200 dark:border-emerald-800/60'
+            : isNative
+            ? 'bg-indigo-50/40 dark:bg-indigo-950/20 border-indigo-200 dark:border-indigo-800/60'
+            : isRunnableBonus
+            ? 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800'
+            : 'bg-slate-50/70 dark:bg-slate-900/50 border-slate-200/80 dark:border-slate-800/80'
+        }`}
+      >
+        <div className="space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span
+              className={`px-2 py-0.5 rounded-md text-[10px] font-black tracking-wide ${
+                isNative
+                  ? 'bg-indigo-600 text-white'
+                  : isRunnableBonus
+                  ? 'bg-amber-600 text-white'
+                  : 'bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
+              }`}
+            >
+              {entry.code}
+            </span>
+            <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+              {entry.estimatedMinutes > 0 ? `~${entry.estimatedMinutes} min` : 'Integração COMET'}
+            </span>
+          </div>
+
+          <div>
+            <h5 className="text-xs sm:text-sm font-black text-slate-900 dark:text-white leading-snug">
+              {entry.title}
+            </h5>
+            <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed mt-1 line-clamp-2">
+              {entry.shortDescription}
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-1.5 text-[10px]">
+            <span
+              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded font-bold ${
+                isNative
+                  ? 'bg-indigo-500/15 text-indigo-700 dark:text-indigo-300'
+                  : isRunnableBonus
+                  ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                  : 'bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
+              }`}
+            >
+              {isDone && <CheckCircle2 className="w-3 h-3" />}
+              {isDone ? 'Concluído' : entry.statusLabel}
+            </span>
+          </div>
+        </div>
+
+        <div className="pt-2.5 border-t border-slate-200/70 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+          <button
+            type="button"
+            onClick={() => setDossierEntry(entry)}
+            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 cursor-pointer transition-colors"
+          >
+            <BookOpen className="w-3.5 h-3.5" />
+            <span>Dossiê</span>
+          </button>
+
+          <div className="flex items-center gap-1.5">
+            {isDone && (
+              <button
+                type="button"
+                onClick={() => handleBonusOptionReport(entry)}
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer transition-colors"
+              >
+                <FileText className="w-3.5 h-3.5" />
+                <span>Relatório</span>
+              </button>
+            )}
+
+            {isNative ? (
+              <button
+                type="button"
+                onClick={() => handleBonusOptionStart(entry)}
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-[11px] font-extrabold bg-indigo-600 hover:bg-indigo-700 text-white cursor-pointer transition-colors"
+              >
+                <ExternalLink className="w-3.5 h-3.5" />
+                <span>{isDone ? 'Refazer no COMET' : 'Abrir no COMET'}</span>
+              </button>
+            ) : isRunnableBonus ? (
+              <button
+                type="button"
+                onClick={() => handleBonusOptionStart(entry)}
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-[11px] font-extrabold bg-amber-600 hover:bg-amber-700 text-white cursor-pointer transition-colors"
+              >
+                {!bonusUnlocked || isProfLocked ? (
+                  <Lock className="w-3.5 h-3.5" />
+                ) : (
+                  <Play className="w-3.5 h-3.5 fill-current" />
+                )}
+                <span>
+                  {!bonusUnlocked
+                    ? 'Liberar Bônus'
+                    : isProfLocked
+                    ? 'Validar CRP/CRM'
+                    : isDone
+                    ? 'Refazer'
+                    : 'Iniciar'}
+                </span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setDossierEntry(entry)}
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-bold border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer transition-colors"
+              >
+                <span>Ver Status</span>
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  };
 
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center p-3 sm:p-5 bg-slate-950/75 dark:bg-slate-950/85 backdrop-blur-md animate-in fade-in duration-200">
@@ -191,7 +428,25 @@ export const LevelDetailModal: React.FC<LevelDetailModalProps> = ({
 
               {/* Botões de Ação */}
               <div className="pt-4 flex flex-wrap items-center justify-center sm:justify-start gap-3">
-                {record ? (
+                {level.bonusCategory ? (
+                  isLocked && onUnlockTest ? (
+                    <button
+                      onClick={() => {
+                        onClose();
+                        onUnlockTest('eneagrama');
+                      }}
+                      className="px-6 py-3 rounded-xl bg-[#F26522] hover:bg-[#d95517] text-white font-black text-xs transition-all cursor-pointer flex items-center gap-2 shadow-lg active:scale-95"
+                    >
+                      <ShoppingBag className="w-4 h-4" />
+                      <span>Adquirir Pacote / Liberar Área Bônus</span>
+                    </button>
+                  ) : (
+                    <span className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-300 text-xs font-bold">
+                      <Sparkles className="w-3.5 h-3.5" />
+                      <span>Selecione uma das opções de teste (fases) deste nível abaixo</span>
+                    </span>
+                  )
+                ) : record ? (
                   <>
                     <button
                       onClick={() => {
@@ -244,6 +499,155 @@ export const LevelDetailModal: React.FC<LevelDetailModalProps> = ({
 
             </div>
           </div>
+
+          {/* ── OPÇÕES DE TESTES (FASES) DENTRO DO NÍVEL BÔNUS ── */}
+          {level.bonusCategory && (
+            <div className="p-4 sm:p-5 rounded-2xl bg-slate-50/90 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800">
+                <div>
+                  <div className="text-[10px] font-black uppercase tracking-widest text-amber-600 dark:text-amber-400">
+                    Fases / Instrumentos Disponíveis Neste Nível
+                  </div>
+                  <h4 className="text-sm sm:text-base font-black text-slate-900 dark:text-white">
+                    {CATEGORY_META[level.bonusCategory]?.title} ({bonusEntries.length} instrumentos)
+                  </h4>
+                </div>
+
+                {level.bonusCategory === '07_profissional' && (
+                  <div className="flex flex-wrap items-center gap-2">
+                    {profAccess.unlocked ? (
+                      <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-teal-50 dark:bg-teal-950/40 border border-teal-200 dark:border-teal-800 text-xs text-teal-800 dark:text-teal-200">
+                        <Unlock className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400 shrink-0" />
+                        <span>
+                          <strong className="font-mono">{profAccess.registryType} {profAccess.registryNumber}</strong>
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            clearProfessionalAccessState(userId);
+                            setIsGateOpen(true);
+                          }}
+                          className="underline text-[11px] font-bold hover:text-rose-600 cursor-pointer"
+                        >
+                          Alterar
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setIsGateOpen(true)}
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-extrabold bg-amber-600 hover:bg-amber-700 text-white cursor-pointer transition-colors"
+                      >
+                        <Lock className="w-3.5 h-3.5" />
+                        <span>Validar CRP/CRM</span>
+                      </button>
+                    )}
+                  </div>
+                )}
+              </div>
+
+              {level.bonusCategory === '07_profissional' && (
+                <div className="relative max-w-md">
+                  <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    value={profSearch}
+                    onChange={(e) => setProfSearch(e.target.value)}
+                    placeholder="Buscar instrumento profissional (ex.: PHQ-9, GAD-7, DASS-21)..."
+                    className="w-full pl-9 pr-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-amber-500"
+                  />
+                </div>
+              )}
+
+              {level.bonusCategory === '04_cognicao' && (
+                <div className="p-3 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800/60 flex flex-wrap items-center justify-between gap-2 text-xs text-indigo-900 dark:text-indigo-200">
+                  <span>
+                    <strong>Sem duplicação:</strong> HBDI e Dominâncias Cognitivas já integram os 20 testes principais do COMET.
+                  </span>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onClose();
+                        onStartNativeTest?.('mapamental');
+                      }}
+                      className="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-[11px] cursor-pointer"
+                    >
+                      Perfil Mental (HBDI)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onClose();
+                        onStartNativeTest?.('mindset_top');
+                      }}
+                      className="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-[11px] cursor-pointer"
+                    >
+                      Mindset (10 Dimensões)
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {level.bonusCategory === '06_relacionamentos' && (
+                <div className="p-3 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800/60 flex flex-wrap items-center justify-between gap-2 text-xs text-indigo-900 dark:text-indigo-200">
+                  <span>
+                    <strong>Complementaridade COMET:</strong> Apego Adulto e Inteligência Emocional já estão ativos no núcleo principal.
+                  </span>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onClose();
+                        onStartNativeTest?.('apego');
+                      }}
+                      className="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-[11px] cursor-pointer"
+                    >
+                      Apego Adulto
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onClose();
+                        onStartNativeTest?.('ie');
+                      }}
+                      className="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-[11px] cursor-pointer"
+                    >
+                      Inteligência Emocional
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {level.bonusCategory === '07_profissional' ? (
+                <div className="space-y-5">
+                  {PROF_SUBGROUP_ORDER.map((subLabel) => {
+                    const subEntries = bonusEntries.filter((e) => e.subGroupLabel === subLabel);
+                    if (subEntries.length === 0) return null;
+                    return (
+                      <div key={subLabel} className="space-y-2.5">
+                        <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-1">
+                          <h5 className="text-xs font-extrabold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                            {subLabel}
+                          </h5>
+                          <span className="text-[11px] font-mono tabular-nums text-slate-400">
+                            {subEntries.length} instrumentos
+                          </span>
+                        </div>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                          {subEntries.map(renderBonusOptionCard)}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  {bonusEntries.map(renderBonusOptionCard)}
+                </div>
+              )}
+            </div>
+          )}
 
           {/* Grid de Detalhamento: O Que Investiga & O Que Revela */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -361,6 +765,45 @@ export const LevelDetailModal: React.FC<LevelDetailModalProps> = ({
         </div>
 
       </div>
+
+      <BonusDossierModal
+        entry={dossierEntry}
+        onClose={() => setDossierEntry(null)}
+        onStartInstrument={(entry) => handleBonusOptionStart(entry)}
+        onOpenNativeComet={(testId) => {
+          onClose();
+          onStartNativeTest?.(testId);
+        }}
+        hasCompleted={
+          dossierEntry
+            ? Boolean(
+                testsByType[dossierEntry.cometNativeTestId || toCometBonusTestId(dossierEntry.id)]
+              )
+            : false
+        }
+        onViewReport={(entry) => handleBonusOptionReport(entry)}
+      />
+
+      <ProfessionalGateModal
+        isOpen={isGateOpen}
+        initialState={profAccess}
+        defaultProfessionalName={userName}
+        onClose={() => {
+          setIsGateOpen(false);
+          setPendingEntryAfterGate(null);
+        }}
+        onConfirm={(next) => {
+          const saved = saveProfessionalAccessState(userId, next);
+          setProfAccess(saved);
+          setIsGateOpen(false);
+          if (pendingEntryAfterGate) {
+            const target = pendingEntryAfterGate;
+            setPendingEntryAfterGate(null);
+            onClose();
+            onStartBonusInstrument?.(target);
+          }
+        }}
+      />
     </div>
   );
 };

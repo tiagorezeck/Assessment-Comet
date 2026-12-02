@@ -8,9 +8,12 @@ interface RadarChartProps {
 }
 
 export const RadarChart: React.FC<RadarChartProps> = ({ results, size = 380 }) => {
-  // Fixed order for OCEAN presentation: O, C, E, A, N
-  const order: Array<'O' | 'C' | 'E' | 'A' | 'N'> = ['O', 'C', 'E', 'A', 'N'];
-  
+  const hasHonesty = results.some((r) => r.domain === 'H');
+  // Fixed order: O, C, E, A, N (legacy 5-factor) or O, C, E, A, N, H (Big Six)
+  const order: Array<'O' | 'C' | 'E' | 'A' | 'N' | 'H'> = hasHonesty
+    ? ['O', 'C', 'E', 'A', 'N', 'H']
+    : ['O', 'C', 'E', 'A', 'N'];
+
   const orderedResults = order.map(k => results.find(r => r.domain === k) || {
     domain: k,
     title: DOMAINS_META[k].name,
@@ -141,7 +144,7 @@ export const RadarChart: React.FC<RadarChartProps> = ({ results, size = 380 }) =
                 dominantBaseline="middle"
                 className="text-xs font-bold fill-slate-800 dark:fill-slate-200 transition-colors"
               >
-                {item.title.split(' ')[0]} ({item.percentage}%)
+                {item.title.split(/[\s-]/)[0]} ({item.percentage}%)
               </text>
             </g>
           );
@@ -150,7 +153,7 @@ export const RadarChart: React.FC<RadarChartProps> = ({ results, size = 380 }) =
       <div className="flex flex-wrap items-center justify-center gap-3 mt-4 text-xs text-slate-500">
         <span className="flex items-center gap-1.5 font-medium">
           <span className="w-2.5 h-2.5 rounded-full bg-indigo-500 inline-block"></span>
-          Seu Perfil Big Five
+          {hasHonesty ? 'Seu Perfil Big Six (OCEAN-H)' : 'Seu Perfil Big Six'}
         </span>
         <span className="text-slate-400">•</span>
         <span>Escala de 0% a 100% por Domínio</span>

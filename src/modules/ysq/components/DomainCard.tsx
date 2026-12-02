@@ -1,6 +1,7 @@
 import React from 'react';
 import { DomainScoreResult } from '../types/ysq';
 import { ShieldAlert, CheckCircle2, AlertTriangle } from 'lucide-react';
+import { StandardPrecisionRuler } from '../../../components/report-standard';
 
 interface DomainCardProps {
   domainResult: DomainScoreResult;
@@ -59,15 +60,12 @@ export const DomainCard: React.FC<DomainCardProps> = ({ domainResult }) => {
           <span>Nível de Ativação no Domínio</span>
           <span className="font-semibold text-slate-700 dark:text-slate-200 tabular-nums">{percentage}%</span>
         </div>
-        <div className="w-full h-2.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
-          <div
-            className="h-full rounded-full transition-all duration-500"
-            style={{
-              width: `${percentage}%`,
-              backgroundColor: domain.color,
-            }}
-          />
-        </div>
+        <StandardPrecisionRuler
+          value={percentage}
+          accentColor={domain.color}
+          ticks={[25, 50, 75]}
+          size="sm"
+        />
       </div>
 
       <div className="mt-3.5 pt-3 border-t border-slate-100 dark:border-slate-800 space-y-1.5 text-xs">

@@ -96,7 +96,7 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
     if (firstUnansweredIndex !== -1) {
       const missingCount = totalQuestions - answeredCount;
       setValidationError(
-        `Ainda ${missingCount === 1 ? 'falta 1 questão sem resposta' : `faltam ${missingCount} questões sem resposta`} na escala de 0 a 10. Direcionamos você para a questão ${firstUnansweredIndex + 1}.`
+        `Ainda ${missingCount === 1 ? 'falta 1 questão sem resposta' : `faltam ${missingCount} questões sem resposta`}. Direcionamos você para a questão ${firstUnansweredIndex + 1}.`
       );
       navigateToIndex(firstUnansweredIndex);
       return;
@@ -112,25 +112,33 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
       if (tag && ['INPUT', 'TEXTAREA', 'SELECT'].includes(tag)) return;
       if (e.ctrlKey || e.metaKey || e.altKey) return;
 
-      // Tecla ' (ou Backquote sem Shift) seleciona 0 imediatamente
-      if (e.key === "'" || (e.code === 'Backquote' && !e.shiftKey)) {
-        e.preventDefault();
-        handleSelectValue(currentQuestion.id, 0);
-        return;
-      }
+      if (currentQuestion.scaleType === 'who5') {
+        if (/^[0-5]$/.test(e.key)) {
+          e.preventDefault();
+          handleSelectValue(currentQuestion.id, Number(e.key));
+          return;
+        }
+      } else {
+        // Tecla ' (ou Backquote sem Shift) seleciona 0 imediatamente
+        if (e.key === "'" || (e.code === 'Backquote' && !e.shiftKey)) {
+          e.preventDefault();
+          handleSelectValue(currentQuestion.id, 0);
+          return;
+        }
 
-      // Teclas 1–9 selecionam 1–9 imediatamente
-      if (/^[1-9]$/.test(e.key)) {
-        e.preventDefault();
-        handleSelectValue(currentQuestion.id, Number(e.key));
-        return;
-      }
+        // Teclas 1–9 selecionam 1–9 imediatamente
+        if (/^[1-9]$/.test(e.key)) {
+          e.preventDefault();
+          handleSelectValue(currentQuestion.id, Number(e.key));
+          return;
+        }
 
-      // Tecla 0 seleciona 10 imediatamente
-      if (e.key === '0') {
-        e.preventDefault();
-        handleSelectValue(currentQuestion.id, 10);
-        return;
+        // Tecla 0 seleciona 10 imediatamente
+        if (e.key === '0') {
+          e.preventDefault();
+          handleSelectValue(currentQuestion.id, 10);
+          return;
+        }
       }
 
       if (e.key === 'ArrowRight') {
@@ -191,13 +199,19 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
     </div>
   );
 
+  const isWho5 = currentQuestion.scaleType === 'who5';
+
   return (
     <QuestionnaireShell
-      title="PERMA-Profiler Oficial (Butler & Kern, 2016)"
-      subtitle="23 ITENS EM ESCALA CONTÍNUA DE 0 A 10 · MODELO DE BEM-ESTAR DE MARTIN SELIGMAN"
+      title="PERMA-Profiler + Índice WHO-5"
+      subtitle="28 ITENS (23 PERMA MARTIN SELIGMAN + 5 BEM-ESTAR OMS-5)"
       currentIndex={currentIndex + 1}
       totalItems={totalQuestions}
-      categoryTag={`Questão ${currentQuestion.number} de ${totalQuestions} · Escala de 0 a 10`}
+      categoryTag={
+        isWho5
+          ? `Questão ${currentQuestion.number} de ${totalQuestions} · Índice WHO-5 (Escala 0 a 5 · Últimas 2 Semanas)`
+          : `Questão ${currentQuestion.number} de ${totalQuestions} · Escala PERMA de 0 a 10`
+      }
       participantName={participantName}
       accentColor={accentColor}
       questionStatuses={questionStatuses}
@@ -218,15 +232,19 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
       <div className="space-y-3 sm:space-y-4">
         <div className="flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
           <span className="font-medium tabular-nums">
-            Selecione um valor na escala contínua de 0 a 10
+            {isWho5
+              ? 'Selecione a frequência que melhor descreve as últimas 2 semanas (0 a 5)'
+              : 'Selecione um valor na escala contínua de 0 a 10'}
           </span>
           <div className="flex items-center gap-3">
             <span className="hidden sm:inline font-mono text-[11px] text-slate-400">
-              Atalhos: [&apos;] = 0 · [1–9] · [0] = 10 · [← / →]
+              {isWho5
+                ? 'Atalhos: [0–5] · [← / →]'
+                : "Atalhos: ['] = 0 · [1–9] · [0] = 10 · [← / →]"}
             </span>
             {selectedVal !== undefined && (
               <span className="text-emerald-600 dark:text-emerald-400 font-semibold tabular-nums">
-                Selecionado: {selectedVal}/10
+                Selecionado: {selectedVal}/{isWho5 ? '5' : '10'}
               </span>
             )}
           </div>
@@ -236,16 +254,15 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
           {currentQuestion.text}
         </h3>
 
-        {/* 0–10 Likert Selector */}
-        <div>
+        {isWho5 ? (
           <div
-            className="grid grid-cols-6 sm:grid-cols-11 gap-1.5 sm:gap-2"
+            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"
             role="radiogroup"
-            aria-label={`Escala de 0 a 10 para a questão ${currentQuestion.number}`}
+            aria-label={`Escala WHO-5 de 0 a 5 para a questão ${currentQuestion.number}`}
           >
-            {LIKERT_VALUES.map((val) => {
+            {[5, 4, 3, 2, 1, 0].map((val) => {
               const isSelected = selectedVal === val;
-              const keyLabel = val === 0 ? "'" : val === 10 ? '0' : null;
+              const label = currentQuestion.optionLabels?.[val] ?? String(val);
               return (
                 <button
                   key={val}
@@ -253,40 +270,79 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
                   role="radio"
                   aria-checked={isSelected}
                   onClick={() => handleSelectValue(currentQuestion.id, val)}
-                  className={`min-h-[42px] sm:min-h-[52px] rounded-xl font-bold text-sm sm:text-base tabular-nums transition-all duration-150 cursor-pointer border-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 flex flex-col items-center justify-center leading-none ${
+                  className={`p-3.5 rounded-xl font-bold text-left transition-all duration-150 cursor-pointer border-2 flex items-center gap-3 ${
                     isSelected
-                      ? 'bg-indigo-600 border-indigo-500 dark:border-indigo-400 text-white shadow-lg shadow-indigo-600/25 scale-[1.03]'
-                      : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100 hover:border-slate-300 hover:text-slate-900 dark:bg-slate-900/70 dark:border-slate-700/80 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:border-slate-500 dark:hover:text-white'
+                      ? 'bg-indigo-600 border-indigo-500 dark:border-indigo-400 text-white shadow-lg shadow-indigo-600/25'
+                      : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100 hover:border-slate-300 dark:bg-slate-900/70 dark:border-slate-700/80 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:border-slate-500'
                   }`}
                 >
-                  <span>{val}</span>
-                  {keyLabel && (
-                    <span
-                      className={`hidden sm:inline text-[9px] font-mono mt-0.5 ${
-                        isSelected ? 'text-indigo-100' : 'text-slate-400 dark:text-slate-500'
-                      }`}
-                    >
-                      [{keyLabel}]
-                    </span>
-                  )}
+                  <span
+                    className={`w-8 h-8 rounded-lg font-mono font-black text-sm tabular-nums flex items-center justify-center shrink-0 ${
+                      isSelected
+                        ? 'bg-white/20 text-white'
+                        : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700'
+                    }`}
+                  >
+                    {val}
+                  </span>
+                  <span className="text-xs sm:text-sm font-bold leading-snug">{label}</span>
                 </button>
               );
             })}
           </div>
+        ) : (
+          /* 0–10 Likert Selector */
+          <div>
+            <div
+              className="grid grid-cols-6 sm:grid-cols-11 gap-1.5 sm:gap-2"
+              role="radiogroup"
+              aria-label={`Escala de 0 a 10 para a questão ${currentQuestion.number}`}
+            >
+              {LIKERT_VALUES.map((val) => {
+                const isSelected = selectedVal === val;
+                const keyLabel = val === 0 ? "'" : val === 10 ? '0' : null;
+                return (
+                  <button
+                    key={val}
+                    type="button"
+                    role="radio"
+                    aria-checked={isSelected}
+                    onClick={() => handleSelectValue(currentQuestion.id, val)}
+                    className={`min-h-[42px] sm:min-h-[52px] rounded-xl font-bold text-sm sm:text-base tabular-nums transition-all duration-150 cursor-pointer border-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 flex flex-col items-center justify-center leading-none ${
+                      isSelected
+                        ? 'bg-indigo-600 border-indigo-500 dark:border-indigo-400 text-white shadow-lg shadow-indigo-600/25 scale-[1.03]'
+                        : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100 hover:border-slate-300 hover:text-slate-900 dark:bg-slate-900/70 dark:border-slate-700/80 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:border-slate-500 dark:hover:text-white'
+                    }`}
+                  >
+                    <span>{val}</span>
+                    {keyLabel && (
+                      <span
+                        className={`hidden sm:inline text-[9px] font-mono mt-0.5 ${
+                          isSelected ? 'text-indigo-100' : 'text-slate-400 dark:text-slate-500'
+                        }`}
+                      >
+                        [{keyLabel}]
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
 
-          {/* Semantic anchors */}
-          <div className="mt-2 flex items-center justify-between text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 px-0.5 gap-2">
-            <span className="text-left font-medium">
-              0 · {currentQuestion.anchorMin}
-            </span>
-            <span className="text-center hidden sm:inline text-slate-400 dark:text-slate-500">
-              5 · {currentQuestion.anchorMid}
-            </span>
-            <span className="text-right font-medium">
-              10 · {currentQuestion.anchorMax}
-            </span>
+            {/* Semantic anchors */}
+            <div className="mt-2 flex items-center justify-between text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 px-0.5 gap-2">
+              <span className="text-left font-medium">
+                0 · {currentQuestion.anchorMin}
+              </span>
+              <span className="text-center hidden sm:inline text-slate-400 dark:text-slate-500">
+                5 · {currentQuestion.anchorMid}
+              </span>
+              <span className="text-right font-medium">
+                10 · {currentQuestion.anchorMax}
+              </span>
+            </div>
           </div>
-        </div>
+        )}
 
         {/* Optional scientific context (keeps subscale hidden unless clicked) */}
         <div className="pt-2 border-t border-slate-200 dark:border-slate-800">

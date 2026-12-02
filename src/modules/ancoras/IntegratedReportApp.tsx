@@ -33,6 +33,7 @@ import {
   StandardReportShell,
   StandardReportSection,
   StandardReportExecutiveHero,
+  StandardPrecisionRuler,
 } from '../../components/report-standard';
 
 interface IntegratedReportAppProps {
@@ -325,15 +326,12 @@ export const IntegratedReportApp: React.FC<IntegratedReportAppProps> = ({
                           {score.points} pts ({score.percentage}%)
                         </span>
                       </div>
-                        <div className="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-                          <div
-                            className="h-full rounded-full transition-all duration-300"
-                            style={{
-                              width: `${Math.max(score.percentage, 4)}%`,
-                              backgroundColor: RIASEC_COLORS[score.type].primary,
-                            }}
-                          />
-                        </div>
+                        <StandardPrecisionRuler
+                          value={score.percentage}
+                          accentColor={RIASEC_COLORS[score.type].primary}
+                          ticks={[25, 50, 75]}
+                          size="sm"
+                        />
                       </div>
                     ))}
                   </div>
@@ -404,10 +402,12 @@ export const IntegratedReportApp: React.FC<IntegratedReportAppProps> = ({
                               {dim.description}
                             </p>
                           </div>
-                          <div className="w-full h-1.5 rounded-full bg-slate-200 dark:bg-slate-700 mt-2.5 overflow-hidden">
-                            <div
-                              className="h-full rounded-full bg-teal-500"
-                              style={{ width: `${(score / 5) * 100}%` }}
+                          <div className="mt-2.5">
+                            <StandardPrecisionRuler
+                              value={(score / 5) * 100}
+                              accentColor="#14B8A6"
+                              ticks={[25, 50, 75]}
+                              size="sm"
                             />
                           </div>
                         </div>
@@ -1122,27 +1122,27 @@ export const IntegratedReportApp: React.FC<IntegratedReportAppProps> = ({
             </div>
           }
           rightVisual={
-            <div className="w-full sm:w-80 p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-white/15 space-y-2.5 text-xs">
+            <div className="w-full p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-white/15 space-y-2.5 text-xs">
               <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-300 flex items-center gap-1.5">
                 <BarChart3 className="w-3.5 h-3.5 text-indigo-500" />
                 <span>Síntese dos 3 Instrumentos</span>
               </div>
               <div className="space-y-2">
-                <div className="p-2.5 rounded-xl bg-white dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700/60 flex justify-between">
-                  <span className="font-semibold text-slate-600 dark:text-slate-300">RIASEC</span>
+                <div className="p-2.5 rounded-xl bg-white dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700/60 flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-semibold text-slate-600 dark:text-slate-300 shrink-0">RIASEC</span>
                   <span className="font-mono font-bold text-indigo-600 dark:text-indigo-400">
                     {hollandCode}
                   </span>
                 </div>
-                <div className="p-2.5 rounded-xl bg-white dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700/60 flex justify-between gap-2">
-                  <span className="font-semibold text-slate-600 dark:text-slate-300">CABIN Top</span>
-                  <span className="font-bold text-teal-600 dark:text-teal-400 truncate">
+                <div className="p-2.5 rounded-xl bg-white dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700/60 flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-semibold text-slate-600 dark:text-slate-300 shrink-0">CABIN Top</span>
+                  <span className="font-bold text-teal-600 dark:text-teal-400 text-right">
                     {topCabinScales[0]?.scale.namePt || '—'}
                   </span>
                 </div>
-                <div className="p-2.5 rounded-xl bg-white dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700/60 flex justify-between gap-2">
-                  <span className="font-semibold text-slate-600 dark:text-slate-300">Âncora #1</span>
-                  <span className="font-bold text-amber-600 dark:text-amber-400 truncate">
+                <div className="p-2.5 rounded-xl bg-white dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700/60 flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-semibold text-slate-600 dark:text-slate-300 shrink-0">Âncora #1</span>
+                  <span className="font-bold text-amber-600 dark:text-amber-400 text-right">
                     {CAREER_ANCHORS[dominantAnchor].name}
                   </span>
                 </div>

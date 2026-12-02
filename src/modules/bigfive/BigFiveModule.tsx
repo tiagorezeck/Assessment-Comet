@@ -181,7 +181,7 @@ export const BigFiveModule: React.FC<BigFiveModuleProps> = ({
     const record: CompletedTestRecord = {
       id: recId,
       testType: 'bigfive',
-      testTitle: 'Big Five — Modelo dos Cinco Grandes Fatores (IPIP-NEO-120)',
+      testTitle: 'Big Six (OCEAN-H) — Personalidade Completa',
       participantId: currentUser?.id,
       participantName,
       participantEmail: currentUser?.email || '',
@@ -196,7 +196,7 @@ export const BigFiveModule: React.FC<BigFiveModuleProps> = ({
         C: cResult,
       },
       primaryStyle: 'D',
-      blendKey: 'Big Five',
+      blendKey: 'Big Six (OCEAN-H)',
       bigfiveResult: calculated,
     };
 
@@ -248,7 +248,7 @@ export const BigFiveModule: React.FC<BigFiveModuleProps> = ({
             totalItems={activeQuestions.length}
             questionStatuses={bigFiveStatuses}
             onJumpToQuestion={handleJumpQuestion}
-            categoryTag="IPIP-NEO-120 · Escala de Precisão"
+            categoryTag="OCEAN-H · 6 Grandes Fatores · Escala de Precisão"
             participantName={participantName}
             accentColor={config.accentColor}
           >

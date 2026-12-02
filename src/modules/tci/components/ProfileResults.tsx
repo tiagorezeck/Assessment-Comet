@@ -17,6 +17,7 @@ import {
   StandardReportShell,
   StandardReportExecutiveHero,
   StandardReportSection,
+  StandardPrecisionRuler,
 } from '../../../components/report-standard';
 
 interface ProfileResultsProps {
@@ -262,7 +263,7 @@ export const ProfileResults: React.FC<ProfileResultsProps> = ({
             colorHex: dim.color,
           }))}
           rightVisual={
-            <div className="bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-white/15 rounded-2xl p-4 w-full sm:w-72 space-y-2">
+            <div className="bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-white/15 rounded-2xl p-4 w-full space-y-2">
               <div className="text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-300">
                 7 Dimensões Psicobiológicas
               </div>
@@ -271,20 +272,20 @@ export const ProfileResults: React.FC<ProfileResultsProps> = ({
                   const val = Math.max(0, Math.min(100, profile.scores[dim.key]));
                   return (
                     <div key={dim.key} className="space-y-0.5">
-                      <div className="flex items-center justify-between text-[11px]">
-                        <span className="font-semibold text-slate-700 dark:text-slate-200 truncate pr-2">
+                      <div className="flex items-center justify-between gap-2 text-xs">
+                        <span className="font-semibold text-slate-700 dark:text-slate-200">
                           {dim.label} ({dim.key})
                         </span>
-                        <span className="font-mono font-bold text-emerald-700 dark:text-emerald-300 shrink-0">
+                        <span className="font-mono tabular-nums font-bold text-emerald-700 dark:text-emerald-300 shrink-0">
                           {val}%
                         </span>
                       </div>
-                      <div className="h-1.5 w-full bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
-                        <div
-                          className="h-full rounded-full"
-                          style={{ width: `${Math.max(4, val)}%`, backgroundColor: dim.color }}
-                        />
-                      </div>
+                      <StandardPrecisionRuler
+                        value={val}
+                        accentColor={dim.color}
+                        ticks={[25, 50, 75]}
+                        size="sm"
+                      />
                     </div>
                   );
                 })}

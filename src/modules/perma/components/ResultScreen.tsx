@@ -31,7 +31,16 @@ import {
   StandardReportShell,
   StandardReportExecutiveHero,
   StandardReportSection,
+  StandardPrecisionRuler,
 } from '../../../components/report-standard';
+
+const PILLAR_ACCENT_HEX: Record<PillarKey, string> = {
+  pos: '#10B981',
+  eng: '#F59E0B',
+  rel: '#3B82F6',
+  mea: '#8B5CF6',
+  acc: '#06B6D4',
+};
 
 interface ResultScreenProps {
   scores: Partial<PermaScores>;
@@ -456,12 +465,12 @@ export const ResultScreen: React.FC<ResultScreenProps> = ({
                         </div>
                       </div>
 
-                      <div className="w-full bg-slate-100 dark:bg-slate-950 h-2 rounded-full overflow-hidden border border-slate-200 dark:border-slate-800">
-                        <div
-                          className={`h-full ${meta.gradient} transition-all duration-500 rounded-full`}
-                          style={{ width: `${percentage}%` }}
-                        />
-                      </div>
+                      <StandardPrecisionRuler
+                        value={percentage}
+                        accentColor={PILLAR_ACCENT_HEX[key]}
+                        ticks={[25, 50, 75]}
+                        size="sm"
+                      />
                     </div>
                   );
                 })}
@@ -547,6 +556,64 @@ export const ResultScreen: React.FC<ResultScreenProps> = ({
                 </p>
               </div>
             </div>
+
+            {scores.who5 && (
+              <div className="mt-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-xs space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <div className="text-xs font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+                      Índice de Bem-Estar OMS-5 (WHO-5 Integrado · Itens 24–28)
+                    </div>
+                    <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white mt-0.5">
+                      Vitalidade e Bem-Estar Subjetivo nas Últimas 2 Semanas
+                    </h3>
+                  </div>
+                  <div className="flex items-center gap-2.5">
+                    <span className="text-2xl font-black font-mono tabular-nums text-slate-900 dark:text-white">
+                      {scores.who5.percentage}
+                      <span className="text-xs font-semibold text-slate-400">/100</span>
+                    </span>
+                    <span
+                      className={`px-2.5 py-0.5 rounded-md text-xs font-bold ${
+                        scores.who5.tone === 'positive'
+                          ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                          : scores.who5.tone === 'caution'
+                          ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
+                          : 'bg-rose-500/15 text-rose-700 dark:text-rose-300'
+                      }`}
+                    >
+                      {scores.who5.label}
+                    </span>
+                  </div>
+                </div>
+
+                <StandardPrecisionRuler
+                  value={scores.who5.percentage}
+                  accentColor={
+                    scores.who5.tone === 'positive'
+                      ? '#10B981'
+                      : scores.who5.tone === 'caution'
+                      ? '#F59E0B'
+                      : '#F43F5E'
+                  }
+                  ticks={[28, 50, 75]}
+                  scaleLabels={[
+                    { label: '0', align: 'left' },
+                    { label: '28 (Alerta)', align: 'center' },
+                    { label: '50 (Reduzido)', align: 'center' },
+                    { label: '100', align: 'right' },
+                  ]}
+                  size="sm"
+                />
+
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 dark:text-slate-300">
+                  <span>{scores.who5.description}</span>
+                  <span className="font-mono text-[11px] text-slate-400 tabular-nums">
+                    Soma bruta: {scores.who5.rawSum}/25 (×4) · Cortes: ≤28 alerta · ≤50 reduzido
+                  </span>
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Cross Verdict */}
@@ -746,11 +813,19 @@ export const ResultScreen: React.FC<ResultScreenProps> = ({
     <StandardReportShell
       testId="perma"
       testName="Bem-Estar & Florescimento (PERMA)"
-      instrumentLabel="PERMA-Profiler · Butler & Kern (2016)"
-      reportSubtitle="Relatório Psicométrico Individual · 23 Itens"
+      instrumentLabel={
+        scores.who5
+          ? 'PERMA-Profiler (Butler & Kern) + WHO-5 (OMS)'
+          : 'PERMA-Profiler · Butler & Kern (2016)'
+      }
+      reportSubtitle={
+        scores.who5
+          ? 'Relatório Psicométrico Individual · 28 Itens (PERMA + WHO-5)'
+          : 'Relatório Psicométrico Individual · 23 Itens'
+      }
       participantName={participantDisplay}
       accentHex="#8B5CF6"
-      completeSubtitle="PERMA-Profiler · Florescimento, 5 Pilares e Indicadores Complementares"
+      completeSubtitle="PERMA-Profiler · Florescimento, 5 Pilares e Índice WHO-5"
       onRetake={onRetake}
       onClose={onClose}
       sections={sections}
@@ -758,20 +833,35 @@ export const ResultScreen: React.FC<ResultScreenProps> = ({
         <StandardReportExecutiveHero
           accentHex="#8B5CF6"
           participantName={participantDisplay}
-          badgeText="Relatório Oficial PERMA-Profiler · Butler & Kern (2016)"
+          badgeText={
+            scores.who5
+              ? 'PERMA-Profiler (Butler & Kern) + Índice OMS-5 (WHO-5)'
+              : 'Relatório Oficial PERMA-Profiler · Butler & Kern (2016)'
+          }
           profileCode={`Bem-Estar Geral: ${scores.overall.toFixed(1)}/10`}
           profileTitle={`${overallClass.label} · ${verdictData.patternLabel}`}
           profileLetters={pillarCards.map(({ key }) => ({
             letter: PILLARS_INFO[key].letter,
             colorHex: PILLAR_COLORS[key],
           }))}
-          scoreBadges={pillarCards.map(({ key, score }) => ({
-            label: PILLARS_INFO[key].letter,
-            value: `${score.toFixed(1)}/10`,
-            colorHex: PILLAR_COLORS[key],
-          }))}
+          scoreBadges={[
+            ...pillarCards.map(({ key, score }) => ({
+              label: PILLARS_INFO[key].letter,
+              value: `${score.toFixed(1)}/10`,
+              colorHex: PILLAR_COLORS[key],
+            })),
+            ...(scores.who5
+              ? [
+                  {
+                    label: 'WHO-5',
+                    value: `${scores.who5.percentage}%`,
+                    colorHex: '#0F766E',
+                  },
+                ]
+              : []),
+          ]}
           rightVisual={
-            <div className="bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-white/15 rounded-2xl p-4 w-full sm:w-72 space-y-2.5">
+            <div className="bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-white/15 rounded-2xl p-4 w-full space-y-2.5">
               <div className="text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-300">
                 Índice Geral &amp; Complementares
               </div>
@@ -795,9 +885,11 @@ export const ResultScreen: React.FC<ResultScreenProps> = ({
                   </strong>
                 </div>
                 <div className="p-2 rounded-lg bg-white dark:bg-slate-950/60 border border-slate-200 dark:border-white/10">
-                  <span className="text-[10px] text-slate-500 dark:text-slate-400 block">Solidão</span>
+                  <span className="text-[10px] text-slate-500 dark:text-slate-400 block">
+                    {scores.who5 ? 'WHO-5' : 'Solidão'}
+                  </span>
                   <strong className="font-mono text-amber-600 dark:text-amber-400">
-                    {scores.loneliness.toFixed(1)}
+                    {scores.who5 ? `${scores.who5.percentage}%` : scores.loneliness.toFixed(1)}
                   </strong>
                 </div>
               </div>

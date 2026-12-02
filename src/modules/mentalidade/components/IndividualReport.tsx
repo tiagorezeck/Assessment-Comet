@@ -25,6 +25,7 @@ import {
   StandardReportShell,
   StandardReportExecutiveHero,
   StandardReportSection,
+  StandardPrecisionRuler,
 } from '../../../components/report-standard';
 
 interface IndividualReportProps {
@@ -738,7 +739,7 @@ export const IndividualReport: React.FC<IndividualReportProps> = ({
             colorHex: DIMENSIONS_METADATA[item.dimension].color,
           }))}
           rightVisual={
-            <div className="w-full sm:w-72 p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700/70 space-y-2.5">
+            <div className="w-full p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700/70 space-y-2.5">
               <div className="text-[11px] font-black uppercase tracking-wider text-cyan-600 dark:text-cyan-400">
                 Combinações Derivadas
               </div>
@@ -755,12 +756,12 @@ export const IndividualReport: React.FC<IndividualReportProps> = ({
                         {val.toFixed(1)}%
                       </span>
                     </div>
-                    <div className="h-1.5 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
-                      <div
-                        className="h-full rounded-full"
-                        style={{ width: `${Math.min(100, val)}%`, backgroundColor: meta.color }}
-                      />
-                    </div>
+                    <StandardPrecisionRuler
+                      value={val}
+                      accentColor={meta.color}
+                      ticks={[25, 50, 75]}
+                      size="sm"
+                    />
                   </div>
                 );
               })}

@@ -24,6 +24,7 @@ import { TrackPhase } from './PersonalDashboard';
 import { ChallengeMap } from './challenge-map/ChallengeMap';
 import { ChallengeEmblem } from './challenge-map/ChallengeEmblem';
 import { isTestUnlockedForUser } from '../auth/licensingStore';
+import { InstrumentCatalogEntry } from '../bonus/types/bonus';
 
 interface PhaseDetailModalProps {
   currentUser: AuthUser;
@@ -55,6 +56,8 @@ interface PhaseDetailModalProps {
   onStartReacaoTest?: () => void;
   onStartEneagramaTest?: () => void;
   onRequestUnlockTest?: (testId: string) => void;
+  onStartBonusInstrument?: (entry: InstrumentCatalogEntry) => void;
+  onViewBonusReport?: (record: CompletedTestRecord) => void;
 }
 
 export const PhaseDetailModal: React.FC<PhaseDetailModalProps> = ({
@@ -87,6 +90,8 @@ export const PhaseDetailModal: React.FC<PhaseDetailModalProps> = ({
   onStartReacaoTest,
   onStartEneagramaTest,
   onRequestUnlockTest,
+  onStartBonusInstrument,
+  onViewBonusReport,
 }) => {
   // Resolve a dimensão selecionada inicialmente
   const [selectedTrackId, setSelectedTrackId] = useState<string>(() => {
@@ -170,9 +175,9 @@ export const PhaseDetailModal: React.FC<PhaseDetailModalProps> = ({
       phaseNumber: 'Dimensão 05',
     },
     bonus: {
-      name: 'Autoconhecimento',
+      name: 'Área Bônus & Biblioteca',
       color: '#D97706',
-      tagline: 'Autoconhecimento profundo, motivações centrais, asas e dinâmica evolutiva do Eneagrama.',
+      tagline: '7 Áreas Psicométricas Complementares (Identidade, Potencial, Motivação, Cognição, Autoimagem, Relacionamentos e Aplicação Profissional) + Eneagrama.',
       phaseNumber: 'Fase Bônus',
     },
   };
@@ -474,6 +479,14 @@ export const PhaseDetailModal: React.FC<PhaseDetailModalProps> = ({
               onRequestUnlockTest={(testId) => {
                 onClose();
                 if (onRequestUnlockTest) onRequestUnlockTest(testId);
+              }}
+              onStartBonusInstrument={(entry) => {
+                onClose();
+                if (onStartBonusInstrument) onStartBonusInstrument(entry);
+              }}
+              onViewBonusReport={(rec) => {
+                onClose();
+                if (onViewBonusReport) onViewBonusReport(rec);
               }}
             />
           ) : (

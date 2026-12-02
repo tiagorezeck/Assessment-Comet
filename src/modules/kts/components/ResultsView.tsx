@@ -17,6 +17,8 @@ import {
   StandardReportShell,
   StandardReportExecutiveHero,
   StandardReportSection,
+  StandardPrecisionRuler,
+  StandardBipolarRuler,
 } from '../../../components/report-standard';
 
 interface ResultsViewProps {
@@ -80,20 +82,12 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
             </span>
           </div>
 
-          <div className="relative h-2.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden flex">
-            <div
-              className={`h-full transition-all duration-500 ${
-                isADominant ? 'bg-emerald-600' : 'bg-slate-300 dark:bg-slate-700'
-              }`}
-              style={{ width: `${score.percentA}%` }}
-            />
-            <div
-              className={`h-full transition-all duration-500 ${
-                !isADominant ? 'bg-emerald-600' : 'bg-slate-300 dark:bg-slate-700'
-              }`}
-              style={{ width: `${score.percentB}%` }}
-            />
-          </div>
+          <StandardBipolarRuler
+            position={score.percentB}
+            leftColor={isADominant ? '#059669' : '#94A3B8'}
+            rightColor={!isADominant ? '#059669' : '#94A3B8'}
+            accentColor="#059669"
+          />
         </div>
 
         <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
@@ -565,7 +559,7 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
             colorHex: '#0F766E',
           }))}
           rightVisual={
-            <div className="bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-white/15 rounded-2xl p-4 w-full sm:w-72 space-y-2.5">
+            <div className="bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-white/15 rounded-2xl p-4 w-full space-y-2.5">
               <div className="text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-300">
                 4 Dicotomias de Keirsey
               </div>
@@ -575,20 +569,20 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
                     d.score.dominant === d.score.letterA ? d.score.percentA : d.score.percentB;
                   return (
                     <div key={d.key} className="space-y-0.5">
-                      <div className="flex items-center justify-between text-[11px]">
-                        <span className="font-semibold text-slate-700 dark:text-slate-200 truncate pr-2">
+                      <div className="flex items-center justify-between gap-2 text-xs">
+                        <span className="font-semibold text-slate-700 dark:text-slate-200">
                           {d.label}
                         </span>
-                        <span className="font-mono font-bold text-teal-700 dark:text-teal-300 shrink-0">
+                        <span className="font-mono tabular-nums font-bold text-teal-700 dark:text-teal-300 shrink-0">
                           {d.score.dominant} · {pct}%
                         </span>
                       </div>
-                      <div className="h-1.5 w-full bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
-                        <div
-                          className="h-full bg-teal-600 rounded-full"
-                          style={{ width: `${Math.max(5, pct)}%` }}
-                        />
-                      </div>
+                      <StandardPrecisionRuler
+                        value={pct}
+                        accentColor="#0D9488"
+                        ticks={[25, 50, 75]}
+                        size="sm"
+                      />
                     </div>
                   );
                 })}

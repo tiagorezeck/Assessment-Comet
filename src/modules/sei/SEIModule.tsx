@@ -286,7 +286,6 @@ const SEIModuleContent: React.FC<SEIModuleProps> = ({
           <StandardReportExecutiveHero
             accentHex="#EC4899"
             participantName={currentUser.name || 'Participante'}
-            badgeText="Relatório Executivo Multidimensional · SEI 360°"
             profileCode={`S: ${varkKey} · E: ${kolbKey}`}
             profileTitle={`${localize(varkProfile.title, locale)} | ${localize(kolbProfile.title, locale)}`}
             profileLetters={[
@@ -304,26 +303,26 @@ const SEIModuleContent: React.FC<SEIModuleProps> = ({
               },
             ]}
             rightVisual={
-              <div className="bg-slate-50 dark:bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-slate-200 dark:border-white/15 w-full sm:w-[300px] space-y-2.5 shadow-xs">
+              <div className="bg-slate-50 dark:bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-slate-200 dark:border-white/15 w-full space-y-2.5 shadow-xs">
                 <div className="text-[11px] font-black uppercase tracking-wider text-slate-600 dark:text-slate-200">
                   Tríade Cognitiva SEI 360°
                 </div>
                 <div className="space-y-1.5 text-xs">
-                  <div className="flex items-center justify-between p-2 rounded-xl bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-white/10">
-                    <span className="font-bold text-blue-700 dark:text-blue-300">S · Sensorial</span>
-                    <span className="font-extrabold text-slate-900 dark:text-white truncate max-w-[155px]">
+                  <div className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-white/10">
+                    <span className="font-bold text-blue-700 dark:text-blue-300 shrink-0">S · Sensorial</span>
+                    <span className="font-extrabold text-slate-900 dark:text-white text-right">
                       {localize(varkProfile.title, locale)}
                     </span>
                   </div>
-                  <div className="flex items-center justify-between p-2 rounded-xl bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-white/10">
-                    <span className="font-bold text-emerald-700 dark:text-emerald-300">E · Experiencial</span>
-                    <span className="font-extrabold text-slate-900 dark:text-white truncate max-w-[155px]">
+                  <div className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-white/10">
+                    <span className="font-bold text-emerald-700 dark:text-emerald-300 shrink-0">E · Experiencial</span>
+                    <span className="font-extrabold text-slate-900 dark:text-white text-right">
                       {localize(kolbProfile.title, locale)}
                     </span>
                   </div>
-                  <div className="flex items-center justify-between p-2 rounded-xl bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-white/10">
-                    <span className="font-bold text-purple-700 dark:text-purple-300">I · Inteligência</span>
-                    <span className="font-extrabold text-slate-900 dark:text-white truncate max-w-[155px]">
+                  <div className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-white/10">
+                    <span className="font-bold text-purple-700 dark:text-purple-300 shrink-0">I · Inteligência</span>
+                    <span className="font-extrabold text-slate-900 dark:text-white text-right">
                       {localize(gardnerPrimaryProfile.title, locale)}
                     </span>
                   </div>

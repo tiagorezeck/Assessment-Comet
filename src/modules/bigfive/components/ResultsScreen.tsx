@@ -16,6 +16,7 @@ import {
   TrendingUp,
   BookOpen,
   Compass,
+  Scale,
 } from 'lucide-react';
 import { BigFiveResult, DomainKey } from '../types/bigfive';
 import { DOMAINS_META } from '../data/bigfiveData';
@@ -24,6 +25,7 @@ import {
   StandardReportShell,
   StandardReportSection,
   StandardReportExecutiveHero,
+  StandardPrecisionRuler,
 } from '../../../components/report-standard';
 
 interface ResultsScreenProps {
@@ -70,6 +72,8 @@ export const ResultsScreen: React.FC<ResultsScreenProps> = ({
         return <Heart className={className} />;
       case 'N':
         return <ShieldAlert className={className} />;
+      case 'H':
+        return <Scale className={className} />;
     }
   };
 
@@ -100,6 +104,8 @@ export const ResultsScreen: React.FC<ResultsScreenProps> = ({
     setExpandedFacets((prev) => ({ ...prev, [facetKey]: !prev[facetKey] }));
   };
 
+  const hasHonestyFactor = results.results.some((r) => r.domain === 'H');
+  const totalFacetsCount = results.results.reduce((acc, r) => acc + r.facets.length, 0) || (hasHonestyFactor ? 34 : 30);
   const sortedDomains = [...results.results].sort((a, b) => b.percentage - a.percentage);
   const topDomain = sortedDomains[0] || results.results[0];
   const secondDomain = sortedDomains[1] || topDomain;
@@ -114,8 +120,12 @@ export const ResultsScreen: React.FC<ResultsScreenProps> = ({
       id: 'visao',
       orderLabel: '1',
       label: 'Visão Geral',
-      title: 'Visão Geral — Gráfico Radar OCEAN e 5 Grandes Domínios',
-      subtitle: 'Distribuição dimensional completa de Abertura, Conscienciosidade, Extroversão, Amabilidade e Neuroticismo',
+      title: hasHonestyFactor
+        ? 'Visão Geral — Gráfico Radar OCEAN-H e 6 Grandes Domínios'
+        : 'Visão Geral — Gráfico Radar OCEAN e 5 Grandes Domínios',
+      subtitle: hasHonestyFactor
+        ? 'Distribuição dimensional completa de Abertura, Conscienciosidade, Extroversão, Amabilidade, Neuroticismo e Honestidade-Humildade'
+        : 'Distribuição dimensional completa de Abertura, Conscienciosidade, Extroversão, Amabilidade e Neuroticismo',
       icon: <BarChart3 className="w-4 h-4" />,
       accentColor: '#8B5CF6',
       render: (ctx) => (
@@ -123,14 +133,14 @@ export const ResultsScreen: React.FC<ResultsScreenProps> = ({
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-5 flex flex-col items-center justify-center p-4 bg-slate-50/80 dark:bg-slate-950/80 rounded-2xl border border-slate-100 dark:border-slate-800">
               <h3 className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">
-                Gráfico Radar OCEAN
+                {hasHonestyFactor ? 'Gráfico Radar OCEAN-H' : 'Gráfico Radar OCEAN'}
               </h3>
               <RadarChart results={results.results} size={340} />
             </div>
 
             <div className="lg:col-span-7 space-y-3">
               <h3 className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">
-                Pontuação nos 5 Grandes Domínios
+                {hasHonestyFactor ? 'Pontuação nos 6 Grandes Domínios' : 'Pontuação nos 5 Grandes Domínios'}
               </h3>
               {results.results.map((domain) => {
                 const meta = DOMAINS_META[domain.domain];
@@ -185,13 +195,12 @@ export const ResultsScreen: React.FC<ResultsScreenProps> = ({
                       </div>
                     </div>
 
-                    <div className="mt-2.5 w-full bg-slate-100 dark:bg-slate-800 h-1.5 rounded-full overflow-hidden">
-                      <div
-                        className="h-full rounded-full transition-all duration-500"
-                        style={{
-                          width: `${domain.percentage}%`,
-                          backgroundColor: meta.color,
-                        }}
+                    <div className="mt-2.5">
+                      <StandardPrecisionRuler
+                        value={domain.percentage}
+                        accentColor={meta.color}
+                        ticks={[25, 50, 75]}
+                        size="sm"
                       />
                     </div>
                   </div>
@@ -206,8 +215,8 @@ export const ResultsScreen: React.FC<ResultsScreenProps> = ({
       id: 'facetas',
       orderLabel: '2',
       label: 'Domínios & Facetas',
-      title: 'Exploração Detalhada dos Domínios e 30 Sub-Facetas',
-      subtitle: 'Interpretação psicométrica profunda de cada grande fator e suas 6 facetas específicas',
+      title: `Exploração Detalhada dos Domínios e ${totalFacetsCount} Sub-Facetas`,
+      subtitle: 'Interpretação psicométrica profunda de cada grande fator e suas sub-facetas específicas',
       icon: <Layers className="w-4 h-4" />,
       accentColor: '#8B5CF6',
       render: (ctx) => {
@@ -227,8 +236,8 @@ export const ResultsScreen: React.FC<ResultsScreenProps> = ({
                 </h2>
                 <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
                   {ctx.isCompleteMode
-                    ? 'Leitura integral dos 5 domínios OCEAN e todas as 30 sub-facetas avaliadas.'
-                    : 'Selecione uma dimensão abaixo para conferir a explicação científica completa e as 6 sub-facetas que compõem sua pontuação.'}
+                    ? `Leitura integral dos ${results.results.length} domínios e todas as ${totalFacetsCount} sub-facetas avaliadas.`
+                    : 'Selecione uma dimensão abaixo para conferir a explicação científica completa e as sub-facetas que compõem sua pontuação.'}
                 </p>
               </div>
               {!ctx.isCompleteMode && onOpenFacetsExplorer && (
@@ -238,7 +247,7 @@ export const ResultsScreen: React.FC<ResultsScreenProps> = ({
                   className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold bg-violet-50 dark:bg-violet-950/50 text-violet-700 dark:text-violet-300 border border-violet-200 dark:border-violet-800 hover:bg-violet-100 dark:hover:bg-violet-900/60 transition cursor-pointer shrink-0 print:hidden"
                 >
                   <Compass className="w-4 h-4" />
-                  <span>Explorador das 30 Facetas</span>
+                  <span>Explorador das {totalFacetsCount} Facetas</span>
                 </button>
               )}
             </div>
@@ -326,17 +335,11 @@ export const ResultsScreen: React.FC<ResultsScreenProps> = ({
                         <span>Neutro (41-60%)</span>
                         <span>{domainMeta.highLabel} (61-100%)</span>
                       </div>
-                      <div className="relative w-full bg-slate-200 dark:bg-slate-800 h-3 rounded-full overflow-hidden">
-                        <div className="absolute left-[40%] top-0 bottom-0 w-0.5 bg-white/70 dark:bg-slate-900/70 z-10" />
-                        <div className="absolute left-[60%] top-0 bottom-0 w-0.5 bg-white/70 dark:bg-slate-900/70 z-10" />
-                        <div
-                          className="h-full rounded-full transition-all duration-500"
-                          style={{
-                            width: `${domainItem.percentage}%`,
-                            backgroundColor: domainMeta.color,
-                          }}
-                        />
-                      </div>
+                      <StandardPrecisionRuler
+                        value={domainItem.percentage}
+                        accentColor={domainMeta.color}
+                        ticks={[40, 60]}
+                      />
                     </div>
 
                     <div className="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-2xs space-y-3">
@@ -357,7 +360,7 @@ export const ResultsScreen: React.FC<ResultsScreenProps> = ({
                       <div className="flex items-center justify-between flex-wrap gap-2">
                         <h4 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
                           <Layers className="w-4 h-4 text-violet-500 dark:text-violet-400" />
-                          <span>As 6 Sub-facetas de {domainItem.title}</span>
+                          <span>As {domainItem.facets.length} Sub-facetas de {domainItem.title}</span>
                         </h4>
                         {!ctx.isCompleteMode && (
                           <span className="text-xs text-slate-500 dark:text-slate-400 print:hidden">
@@ -415,15 +418,12 @@ export const ResultsScreen: React.FC<ResultsScreenProps> = ({
                                 )}
                               </div>
 
-                              <div className="w-full bg-slate-100 dark:bg-slate-800 h-2 rounded-full overflow-hidden">
-                                <div
-                                  className="h-full rounded-full transition-all duration-300"
-                                  style={{
-                                    width: `${facet.percentage}%`,
-                                    backgroundColor: domainMeta.color,
-                                  }}
-                                />
-                              </div>
+                              <StandardPrecisionRuler
+                                value={facet.percentage}
+                                accentColor={domainMeta.color}
+                                ticks={[40, 60]}
+                                size="sm"
+                              />
 
                               {isExpanded && (
                                 <div className="pt-2 text-xs text-slate-600 dark:text-slate-300 leading-relaxed border-t border-slate-100 dark:border-slate-800 whitespace-pre-line">
@@ -465,13 +465,13 @@ export const ResultsScreen: React.FC<ResultsScreenProps> = ({
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div className={`grid grid-cols-1 md:grid-cols-2 ${hasHonestyFactor ? 'lg:grid-cols-4' : 'lg:grid-cols-3'} gap-5`}>
             <div className="p-5 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-100 dark:border-slate-800 space-y-2.5">
               <div className="w-9 h-9 rounded-xl bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 flex items-center justify-center">
                 <Briefcase className="w-4 h-4" />
               </div>
               <h4 className="text-base font-bold text-slate-900 dark:text-white">
-                Trabalho & Carreira
+                Trabalho &amp; Carreira
               </h4>
               <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
                 Use sua pontuação em <strong>Conscienciosidade</strong> para calibrar métodos de
@@ -485,7 +485,7 @@ export const ResultsScreen: React.FC<ResultsScreenProps> = ({
                 <MessageSquare className="w-4 h-4" />
               </div>
               <h4 className="text-base font-bold text-slate-900 dark:text-white">
-                Comunicação & Relações
+                Comunicação &amp; Relações
               </h4>
               <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
                 Sua pontuação em <strong>Amabilidade</strong> e <strong>Extroversão</strong> indica
@@ -499,7 +499,7 @@ export const ResultsScreen: React.FC<ResultsScreenProps> = ({
                 <Lightbulb className="w-4 h-4" />
               </div>
               <h4 className="text-base font-bold text-slate-900 dark:text-white">
-                Bem-estar & Estresse
+                Bem-estar &amp; Estresse
               </h4>
               <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
                 O nível de <strong>Neuroticismo</strong> ajuda a antecipar gatilhos de sobrecarga
@@ -507,6 +507,22 @@ export const ResultsScreen: React.FC<ResultsScreenProps> = ({
                 descompressão.
               </p>
             </div>
+
+            {hasHonestyFactor && (
+              <div className="p-5 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-100 dark:border-slate-800 space-y-2.5">
+                <div className="w-9 h-9 rounded-xl bg-teal-100 dark:bg-teal-950 text-teal-700 dark:text-teal-300 flex items-center justify-center">
+                  <Scale className="w-4 h-4" />
+                </div>
+                <h4 className="text-base font-bold text-slate-900 dark:text-white">
+                  Ética, Integridade &amp; Valores
+                </h4>
+                <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                  Seu nível em <strong>Honestidade-Humildade</strong> orienta decisões diante de
+                  dilemas éticos, transparência na comunicação e relacionamento com poder, status e
+                  recursos organizacionais.
+                </p>
+              </div>
+            )}
           </div>
         </section>
       ),
@@ -516,7 +532,9 @@ export const ResultsScreen: React.FC<ResultsScreenProps> = ({
       orderLabel: '4',
       label: 'Normas Populacionais',
       title: 'Comparativo com a Distribuição Populacional',
-      subtitle: 'Posicionamento relativo em relação à curva normal de referência do IPIP-NEO-120',
+      subtitle: hasHonestyFactor
+        ? 'Posicionamento relativo em relação à curva normal de referência do Big Six (OCEAN-H)'
+        : 'Posicionamento relativo em relação à curva normal de referência do IPIP-NEO-120',
       icon: <TrendingUp className="w-4 h-4" />,
       accentColor: '#8B5CF6',
       render: () => (
@@ -525,7 +543,7 @@ export const ResultsScreen: React.FC<ResultsScreenProps> = ({
             Comparativo com a Distribuição Populacional
           </h3>
           <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mb-6 leading-relaxed">
-            Na população geral, os traços de personalidade Big Five seguem uma curva normal (curva
+            Na população geral, os traços de personalidade Big Six (OCEAN-H) seguem uma curva normal (curva
             de sino ou Gaussiana). A grande maioria das pessoas situa-se na faixa intermediária
             (40% a 60%), enquanto pontuações abaixo de 30% ou acima de 70% representam
             características mais raras e marcantes.
@@ -548,19 +566,13 @@ export const ResultsScreen: React.FC<ResultsScreenProps> = ({
                     </div>
                   </div>
 
-                  <div className="relative w-full bg-slate-100 dark:bg-slate-800 h-3 rounded-full overflow-hidden border border-slate-200/60 dark:border-slate-700">
-                    <div
-                      className="absolute left-1/2 top-0 bottom-0 w-0.5 bg-slate-400 dark:bg-slate-500 z-10"
-                      title="Média da População (50%)"
-                    />
-                    <div
-                      className="h-full rounded-full transition-all duration-500"
-                      style={{
-                        width: `${domain.percentage}%`,
-                        backgroundColor: meta.color,
-                      }}
-                    />
-                  </div>
+                  <StandardPrecisionRuler
+                    value={domain.percentage}
+                    accentColor={meta.color}
+                    ticks={[25, 50, 75]}
+                    benchmarkPercent={50}
+                    benchmarkTitle="Média da População (50%)"
+                  />
                 </div>
               );
             })}
@@ -572,23 +584,27 @@ export const ResultsScreen: React.FC<ResultsScreenProps> = ({
       id: 'metodologia',
       orderLabel: '5',
       label: 'Metodologia & Sobre',
-      title: 'Fundamentação Científica e Catálogo IPIP-NEO-120',
-      subtitle: 'Base psicométrica do Modelo dos Cinco Grandes Fatores e explorador de todas as 30 sub-facetas',
+      title: 'Fundamentação Científica e Catálogo Big Six (OCEAN-H)',
+      subtitle: hasHonestyFactor
+        ? 'Base psicométrica dos Seis Grandes Fatores e explorador de todas as 34 sub-facetas'
+        : 'Base psicométrica do Modelo Big Six (registro anterior com 30 sub-facetas)',
       icon: <BookOpen className="w-4 h-4" />,
       accentColor: '#8B5CF6',
       render: (ctx) => (
         <section className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-5 sm:p-8 shadow-xs space-y-6 transition-colors">
           <div>
             <span className="text-xs font-bold text-violet-600 dark:text-violet-400 uppercase tracking-wide">
-              Base Psicométrica & Normativa
+              Base Psicométrica &amp; Normativa
             </span>
             <h3 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white mt-1">
-              O Modelo Big Five (OCEAN) e o Inventário IPIP-NEO-120
+              {hasHonestyFactor
+                ? 'O Modelo Big Six (OCEAN-H) — IPIP-NEO-120 + Honestidade-Humildade'
+                : 'O Modelo Big Six (OCEAN-H) — Registro Histórico de 5 Fatores'}
             </h3>
             <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-2 leading-relaxed">
-              Desenvolvido a partir de décadas de pesquisa lexical e fatorial (Goldberg, Costa & McCrae, Johnson), o
-              IPIP-NEO-120 mensura cinco dimensões amplas de personalidade e seis sub-facetas independentes por fator,
-              oferecendo alta precisão estrutural para autoconhecimento, desenvolvimento de liderança e adequação de perfil.
+              {hasHonestyFactor
+                ? 'Evoluído a partir da pesquisa lexical e fatorial (Goldberg, Costa & McCrae, Johnson, Ashton & Lee), o Big Six (OCEAN-H) integra as 5 dimensões clássicas do IPIP-NEO-120 ao fator Honestidade-Humildade (16 itens em 4 sub-facetas), totalizando 136 itens e 34 facetas com alta precisão para autoconhecimento, ética corporativa e liderança.'
+                : 'Desenvolvido a partir de décadas de pesquisa lexical e fatorial (Goldberg, Costa & McCrae, Johnson), o IPIP-NEO-120 mensura cinco dimensões amplas de personalidade e seis sub-facetas independentes por fator, oferecendo alta precisão estrutural para autoconhecimento, desenvolvimento de liderança e adequação de perfil.'}
             </p>
           </div>
 
@@ -596,10 +612,10 @@ export const ResultsScreen: React.FC<ResultsScreenProps> = ({
             <div className="p-5 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800 space-y-3">
               <div className="flex items-center gap-2 text-indigo-700 dark:text-indigo-300 font-bold text-sm">
                 <BookOpen className="w-4 h-4" />
-                <span>Sobre o Teste & Metodologia</span>
+                <span>Sobre o Teste &amp; Metodologia</span>
               </div>
               <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                Consulte a fundamentação científica completa dos 5 grandes domínios, os critérios de inversão de itens e as referências empíricas do IPIP-NEO.
+                Consulte a fundamentação científica completa dos {results.results.length} grandes domínios, os critérios de inversão de itens e as referências empíricas do inventário.
               </p>
               {!ctx.isCompleteMode && (
                 <button
@@ -608,7 +624,7 @@ export const ResultsScreen: React.FC<ResultsScreenProps> = ({
                   className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white transition cursor-pointer print:hidden"
                 >
                   <BookOpen className="w-3.5 h-3.5" />
-                  <span>Abrir Guia Científico do Big Five</span>
+                  <span>Abrir Guia Científico do Big Six</span>
                 </button>
               )}
             </div>
@@ -616,10 +632,10 @@ export const ResultsScreen: React.FC<ResultsScreenProps> = ({
             <div className="p-5 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800 space-y-3">
               <div className="flex items-center gap-2 text-violet-700 dark:text-violet-300 font-bold text-sm">
                 <Compass className="w-4 h-4" />
-                <span>Catálogo das 30 Sub-Facetas</span>
+                <span>Catálogo das {totalFacetsCount} Sub-Facetas</span>
               </div>
               <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                Pesquise e compare definições detalhadas das 30 sub-facetas que compõem Abertura, Conscienciosidade, Extroversão, Amabilidade e Neuroticismo.
+                Pesquise e compare definições detalhadas das sub-facetas que compõem Abertura, Conscienciosidade, Extroversão, Amabilidade, Neuroticismo e Honestidade-Humildade.
               </p>
               {!ctx.isCompleteMode && onOpenFacetsExplorer && (
                 <button
@@ -628,7 +644,7 @@ export const ResultsScreen: React.FC<ResultsScreenProps> = ({
                   className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold bg-violet-600 hover:bg-violet-700 text-white transition cursor-pointer print:hidden"
                 >
                   <Compass className="w-3.5 h-3.5" />
-                  <span>Explorar Todas as 30 Sub-Facetas</span>
+                  <span>Explorar Todas as Sub-Facetas</span>
                 </button>
               )}
             </div>
@@ -641,13 +657,17 @@ export const ResultsScreen: React.FC<ResultsScreenProps> = ({
   return (
     <StandardReportShell
       testId="bigfive"
-      testName="Big Five (IPIP-NEO-120)"
-      instrumentLabel="Modelo dos Cinco Grandes Fatores · OCEAN"
+      testName="Big Six (OCEAN-H) — Personalidade Completa"
+      instrumentLabel={hasHonestyFactor ? 'Seis Grandes Fatores · OCEAN-H' : 'Big Six (OCEAN-H) · Registro 5 Fatores'}
       reportSubtitle="Relatório Psicométrico Individual"
       participantName={participantName}
       generationDate={formattedDate}
       accentHex="#8B5CF6"
-      completeSubtitle="Relatório Completo · Big Five (OCEAN · 30 Facetas)"
+      completeSubtitle={
+        hasHonestyFactor
+          ? 'Relatório Completo · Big Six (OCEAN-H · 34 Facetas)'
+          : 'Relatório Completo · Big Six (OCEAN-H · Registro 30 Facetas)'
+      }
       onRetake={onRetake}
       onClose={onClose}
       sections={sections}
@@ -655,7 +675,6 @@ export const ResultsScreen: React.FC<ResultsScreenProps> = ({
         <StandardReportExecutiveHero
           accentHex="#8B5CF6"
           participantName={participantName}
-          badgeText="Relatório Executivo Multidimensional"
           profileCode={`${topDomain.domain}${secondDomain.domain}`}
           profileTitle={`Perfil Dominante: ${topDomain.title}`}
           profileLetters={[
@@ -668,12 +687,16 @@ export const ResultsScreen: React.FC<ResultsScreenProps> = ({
             colorHex: DOMAINS_META[d.domain].color,
           }))}
           summarySubtitle={`Traço Predominante: ${topDomain.title} (${topDomain.percentage}%)`}
-          summaryQuote={`Avaliação ${results.mode === 'full' ? 'Completa (120 itens)' : 'Rápida (30 itens)'} · ${formattedDate}`}
+          summaryQuote={`Avaliação ${
+            results.mode === 'full'
+              ? `Completa (${results.totalQuestions || (hasHonestyFactor ? 136 : 120)} itens)`
+              : `Rápida (${results.totalQuestions || (hasHonestyFactor ? 34 : 30)} itens)`
+          } · ${formattedDate}`}
           summaryText={topDomain.shortDescription}
           isCompleteMode={ctx.isCompleteMode}
           rightVisual={
-            <div className="bg-slate-50/90 dark:bg-slate-950/70 rounded-2xl p-3 border border-slate-200 dark:border-white/15 flex flex-col items-center">
-              <RadarChart results={results.results} size={230} />
+            <div className="w-full bg-slate-50/90 dark:bg-slate-950/70 rounded-2xl p-4 sm:px-6 border border-slate-200 dark:border-white/15 flex flex-col items-center">
+              <RadarChart results={results.results} size={280} />
             </div>
           }
         />

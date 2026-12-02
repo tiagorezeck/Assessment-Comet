@@ -25,6 +25,7 @@ import { PsyCapASQIntegratedReport } from '../types/pcq_asq';
 import { RadarChartSVG } from './charts/RadarChartSVG';
 import { GroupedBarChartSVG } from './charts/GroupedBarChartSVG';
 import { GaugeDialSVG } from './charts/GaugeDialSVG';
+import { StandardPrecisionRuler } from '../../../components/report-standard';
 
 interface ReportPCQASQIntegratedViewProps {
   report: PsyCapASQIntegratedReport;
@@ -468,12 +469,11 @@ export const ReportPCQASQIntegratedView: React.FC<ReportPCQASQIntegratedViewProp
                   </span>
                 </div>
 
-                <div className="w-full bg-slate-100 dark:bg-slate-800 h-2.5 rounded-full overflow-hidden">
-                  <div
-                    className="bg-indigo-600 dark:bg-indigo-400 h-full rounded-full transition-all duration-500"
-                    style={{ width: `${(dim.score / 6) * 100}%` }}
-                  />
-                </div>
+                <StandardPrecisionRuler
+                  value={(dim.score / 6) * 100}
+                  accentColor="#4F46E5"
+                  ticks={[25, 50, 75]}
+                />
 
                 <div className="text-xs font-semibold text-slate-600 dark:text-slate-400">
                   Classificação: <span className="text-slate-900 dark:text-white">{dim.level}</span>

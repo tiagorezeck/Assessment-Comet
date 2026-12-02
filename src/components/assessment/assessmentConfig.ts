@@ -168,17 +168,17 @@ export const ASSESSMENT_CONFIGS: Record<string, AssessmentConfig> = {
 
   bigfive: makeConfig({
     id: 'bigfive',
-    title: 'Big Five (IPIP-NEO-120)',
-    shortTitle: 'Big Five',
+    title: 'Big Six (OCEAN-H) — Personalidade Completa',
+    shortTitle: 'Big Six (OCEAN-H)',
     areaLabel: 'Origem',
-    subtitle: 'Cinco Grandes Fatores de Personalidade e suas 30 Facetas Científicas',
+    subtitle: 'Seis Grandes Fatores de Personalidade e suas 34 Facetas Científicas',
     accentColor: '#8B5CF6',
-    estimatedMinutes: 15,
-    totalQuestions: 120,
+    estimatedMinutes: 17,
+    totalQuestions: 136,
     introMessage:
-      'Você irá realizar o inventário Big Five (IPIP-NEO-120). Responda com sinceridade e atenção sobre como você costuma ser na maior parte do tempo.',
+      'Você irá realizar o inventário Big Six (OCEAN-H), combinando os cinco grandes fatores do IPIP-NEO-120 com o fator Honestidade-Humildade. Responda com sinceridade e atenção sobre como você costuma ser na maior parte do tempo.',
     instructionBullets: [
-      '120 afirmações curtas na escala de 1 (Muito Impreciso) a 5 (Muito Preciso).',
+      '136 afirmações curtas na escala de 1 (Discordo totalmente) a 5 (Concordo totalmente).',
       'Descreva quem você é hoje em situações habituais, sem buscar respostas "perfeitas".',
       'Mantenha ritmo constante e reflexivo ao longo de todo o questionário.',
     ],
@@ -402,18 +402,18 @@ export const ASSESSMENT_CONFIGS: Record<string, AssessmentConfig> = {
 
   perma: makeConfig({
     id: 'perma',
-    title: 'PERMA — Bem-Estar & Florescimento',
-    shortTitle: 'PERMA',
+    title: 'PERMA — Bem-Estar & Florescimento (+ WHO-5)',
+    shortTitle: 'PERMA + WHO-5',
     areaLabel: 'Emocional',
-    subtitle: 'PERMA-Profiler Oficial (Butler & Kern, 2016) · Escala de 0 a 10',
+    subtitle: 'PERMA-Profiler Oficial (Butler & Kern, 2016) integrado ao Índice OMS-5 (WHO-5)',
     accentColor: '#8B5CF6',
-    estimatedMinutes: 7,
-    totalQuestions: 23,
+    estimatedMinutes: 8,
+    totalQuestions: 28,
     introMessage:
-      'Você irá realizar o PERMA-Profiler Oficial (Butler & Kern, 2016). Responda com sinceridade e atenção avaliando de 0 a 10 como você tem vivenciado os 5 pilares do florescimento e os indicadores complementares de bem-estar.',
+      'Você irá realizar o PERMA-Profiler Oficial integrado ao Índice de Bem-Estar OMS-5 (WHO-5). Responda com sinceridade avaliando os 5 pilares do florescimento e o seu bem-estar subjetivo nas últimas 2 semanas.',
     instructionBullets: [
-      '23 itens oficiais em escala contínua de 0 a 10 (15 itens PERMA + 8 indicadores complementares).',
-      'Avalia Emoções Positivas, Engajamento, Relacionamentos, Sentido, Realização, Emoções Negativas, Saúde Física, Solidão e Felicidade Geral.',
+      '23 itens PERMA em escala de 0 a 10 (Emoções Positivas, Engajamento, Relacionamentos, Sentido, Realização, Saúde, Solidão e Felicidade).',
+      '5 itens finais do Índice WHO-5 da OMS (escala de 0 a 5 referente às últimas 2 semanas), integrados ao relatório sem duplicação.',
     ],
   }),
 

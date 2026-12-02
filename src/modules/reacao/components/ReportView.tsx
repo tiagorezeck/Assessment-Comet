@@ -20,6 +20,7 @@ import {
   StandardReportShell,
   StandardReportExecutiveHero,
   StandardReportSection,
+  StandardPrecisionRuler,
 } from '../../../components/report-standard';
 
 interface ReportViewProps {
@@ -137,12 +138,11 @@ export const ReportView: React.FC<ReportViewProps> = ({
                     </div>
                   </div>
 
-                  <div className="w-full bg-slate-100 dark:bg-slate-800 rounded-full h-2.5 overflow-hidden">
-                    <div
-                      className="h-2.5 rounded-full bg-teal-600 dark:bg-teal-500 transition-all duration-500"
-                      style={{ width: `${Math.max(3, dim.normalizedScore)}%` }}
-                    />
-                  </div>
+                  <StandardPrecisionRuler
+                    value={dim.normalizedScore}
+                    accentColor="#0D9488"
+                    ticks={[25, 50, 75]}
+                  />
 
                   {isExpanded && meta && (
                     <div className="pt-3 border-t border-slate-100 dark:border-slate-800/80 text-xs space-y-3 text-slate-600 dark:text-slate-400">
@@ -606,27 +606,27 @@ export const ReportView: React.FC<ReportViewProps> = ({
             </div>
           }
           rightVisual={
-            <div className="bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-white/15 rounded-2xl p-4 w-full sm:w-72 space-y-2">
+            <div className="bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-white/15 rounded-2xl p-4 w-full space-y-2">
               <div className="text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-300">
                 Principais Dimensões (%)
               </div>
               <div className="space-y-1.5">
                 {report.sortedDimensions.slice(0, 5).map((dim) => (
                   <div key={dim.dimensionId} className="space-y-0.5">
-                    <div className="flex items-center justify-between text-[11px]">
-                      <span className="font-semibold text-slate-700 dark:text-slate-200 truncate pr-2">
+                    <div className="flex items-center justify-between gap-2 text-xs">
+                      <span className="font-semibold text-slate-700 dark:text-slate-200">
                         {dim.name}
                       </span>
-                      <span className="font-mono font-bold text-teal-700 dark:text-teal-300 shrink-0">
+                      <span className="font-mono tabular-nums font-bold text-teal-700 dark:text-teal-300 shrink-0">
                         {dim.normalizedScore}%
                       </span>
                     </div>
-                    <div className="h-1.5 w-full bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
-                      <div
-                        className="h-full bg-teal-500 rounded-full"
-                        style={{ width: `${Math.max(4, dim.normalizedScore)}%` }}
-                      />
-                    </div>
+                    <StandardPrecisionRuler
+                      value={dim.normalizedScore}
+                      accentColor="#0D9488"
+                      ticks={[25, 50, 75]}
+                      size="sm"
+                    />
                   </div>
                 ))}
               </div>

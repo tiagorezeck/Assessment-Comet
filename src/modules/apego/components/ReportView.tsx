@@ -409,7 +409,7 @@ export const ReportView: React.FC<ReportViewProps> = ({
           summaryText={estilo.resumoClinico}
           isCompleteMode={ctx.isCompleteMode}
           rightVisual={
-            <div className="bg-slate-50/90 dark:bg-slate-950/70 rounded-2xl p-3 border border-slate-200 dark:border-white/15">
+            <div className="w-full bg-slate-50/90 dark:bg-slate-950/70 rounded-2xl p-4 border border-slate-200 dark:border-white/15 flex justify-center">
               <CartesianMatrix
                 evasaoX={coordenadas.evasaoX}
                 ansiedadeY={coordenadas.ansiedadeY}

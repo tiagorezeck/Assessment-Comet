@@ -16,7 +16,16 @@ import {
   StandardReportShell,
   StandardReportExecutiveHero,
   StandardReportSection,
+  StandardPrecisionRuler,
 } from '../../../components/report-standard';
+
+const SABOTEUR_TIER_HEX: Record<string, string> = {
+  dormant: '#94A3B8',
+  low: '#38BDF8',
+  moderate: '#F59E0B',
+  high: '#F97316',
+  critical: '#EF4444',
+};
 
 interface ResultsScreenProps {
   answers: (number | null)[];
@@ -441,13 +450,13 @@ export const ResultsScreen: React.FC<ResultsScreenProps> = ({
                       </div>
                     </button>
 
-                    <div className="px-4 sm:px-5 pb-2.5">
-                      <div className="h-1.5 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
-                        <div
-                          className={`h-full rounded-full transition-all duration-700 ease-out ${tier.barColor}`}
-                          style={{ width: `${item.percentage}%` }}
-                        />
-                      </div>
+                    <div className="px-4 sm:px-5 pb-3">
+                      <StandardPrecisionRuler
+                        value={item.percentage}
+                        accentColor={SABOTEUR_TIER_HEX[tier.key] || '#F59E0B'}
+                        ticks={[25, 50, 75]}
+                        size="sm"
+                      />
                     </div>
 
                     {isExpanded && (
@@ -624,26 +633,26 @@ export const ResultsScreen: React.FC<ResultsScreenProps> = ({
             },
           ]}
           rightVisual={
-            <div className="w-full sm:w-72 p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700/70 space-y-2.5">
+            <div className="w-full p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700/70 space-y-2.5">
               <div className="text-[11px] font-black uppercase tracking-wider text-amber-600 dark:text-amber-400">
                 Top 4 Sabotadores
               </div>
               {scores.slice(0, 4).map((s, i) => (
                 <div key={s.saboteur.key} className="space-y-1 text-xs">
-                  <div className="flex items-center justify-between">
-                    <span className="font-semibold text-slate-700 dark:text-slate-200 truncate pr-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-semibold text-slate-700 dark:text-slate-200">
                       {i + 1}. {s.saboteur.name}
                     </span>
-                    <span className="font-mono font-bold text-slate-900 dark:text-white shrink-0">
-                      {s.percentage}%
+                    <span className="font-mono tabular-nums font-bold text-slate-900 dark:text-white shrink-0">
+                      {s.score}/25 ({s.percentage}%)
                     </span>
                   </div>
-                  <div className="h-1.5 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
-                    <div
-                      className="h-full rounded-full bg-amber-500"
-                      style={{ width: `${s.percentage}%` }}
-                    />
-                  </div>
+                  <StandardPrecisionRuler
+                    value={s.percentage}
+                    accentColor="#F59E0B"
+                    ticks={[25, 50, 75]}
+                    size="sm"
+                  />
                 </div>
               ))}
             </div>

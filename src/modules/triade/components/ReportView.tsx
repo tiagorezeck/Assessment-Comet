@@ -765,8 +765,8 @@ export const ReportView: React.FC<ReportViewProps> = ({
           summaryText={pattern.patternSummary}
           isCompleteMode={ctx.isCompleteMode}
           rightVisual={
-            <div className="bg-slate-50/90 dark:bg-slate-950/70 rounded-2xl p-3 border border-slate-200 dark:border-white/15">
-              <RadarChart scores={scores} size={230} isDark={ctx.isDark} />
+            <div className="w-full bg-slate-50/90 dark:bg-slate-950/70 rounded-2xl p-4 sm:px-8 border border-slate-200 dark:border-white/15 flex flex-col items-center">
+              <RadarChart scores={scores} size={280} isDark={ctx.isDark} />
             </div>
           }
         />

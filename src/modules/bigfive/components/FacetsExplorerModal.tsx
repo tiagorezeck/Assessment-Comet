@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X, Search, Layers, Sparkles, CheckCircle2, Users, Heart, ShieldAlert } from 'lucide-react';
+import { X, Search, Layers, Sparkles, CheckCircle2, Users, Heart, ShieldAlert, Scale } from 'lucide-react';
 import { RAW_TEMPLATES, DOMAINS_META } from '../data/bigfiveData';
 import { DomainKey } from '../types/bigfive';
 
@@ -17,7 +17,7 @@ export const FacetsExplorerModal: React.FC<FacetsExplorerModalProps> = ({
 
   if (!isOpen) return null;
 
-  const domainsOrder: DomainKey[] = ['O', 'C', 'E', 'A', 'N'];
+  const domainsOrder: DomainKey[] = ['O', 'C', 'E', 'A', 'N', 'H'];
 
   const getDomainIcon = (key: DomainKey) => {
     switch (key) {
@@ -26,6 +26,7 @@ export const FacetsExplorerModal: React.FC<FacetsExplorerModalProps> = ({
       case 'E': return <Users className="w-4 h-4 text-amber-600" />;
       case 'A': return <Heart className="w-4 h-4 text-purple-600" />;
       case 'N': return <ShieldAlert className="w-4 h-4 text-rose-600" />;
+      case 'H': return <Scale className="w-4 h-4 text-teal-600" />;
     }
   };
 
@@ -67,10 +68,10 @@ export const FacetsExplorerModal: React.FC<FacetsExplorerModalProps> = ({
             </div>
             <div>
               <h3 className="text-xl font-bold text-slate-900 dark:text-white">
-                Glossário das 30 Facetas de Personalidade
+                Glossário das {allFacets.length} Facetas de Personalidade
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Explore os 30 traços comportamentais específicos que compõem o Modelo Big Five
+                Explore os {allFacets.length} traços comportamentais específicos que compõem o Modelo Big Six (OCEAN-H)
               </p>
             </div>
           </div>
@@ -106,10 +107,11 @@ export const FacetsExplorerModal: React.FC<FacetsExplorerModalProps> = ({
                   : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
               }`}
             >
-              Todas (30)
+              Todas ({allFacets.length})
             </button>
             {domainsOrder.map(dKey => {
               const meta = DOMAINS_META[dKey];
+              const facetCount = RAW_TEMPLATES.find((t) => t.domain === dKey)?.facets.length || 0;
               const isSelected = selectedDomain === dKey;
               return (
                 <button
@@ -122,7 +124,7 @@ export const FacetsExplorerModal: React.FC<FacetsExplorerModalProps> = ({
                   }`}
                 >
                   {getDomainIcon(dKey)}
-                  <span>{meta.name.split(' ')[0]} (6)</span>
+                  <span>{meta.name.split(/[\s-]/)[0]} ({facetCount})</span>
                 </button>
               );
             })}
@@ -168,7 +170,7 @@ export const FacetsExplorerModal: React.FC<FacetsExplorerModalProps> = ({
 
         {/* Footer */}
         <div className="p-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-          <span>Mostrando {filteredFacets.length} de 30 facetas</span>
+          <span>Mostrando {filteredFacets.length} de {allFacets.length} facetas</span>
           <button
             onClick={onClose}
             className="px-4 py-2 rounded-xl bg-slate-900 dark:bg-slate-800 hover:bg-slate-800 dark:hover:bg-slate-700 text-white font-semibold text-xs transition cursor-pointer"

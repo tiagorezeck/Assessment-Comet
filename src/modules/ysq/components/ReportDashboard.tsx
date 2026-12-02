@@ -581,7 +581,7 @@ export const ReportDashboard: React.FC<ReportDashboardProps> = ({
           summaryText={executiveSummary}
           isCompleteMode={ctx.isCompleteMode}
           rightVisual={
-            <div className="bg-slate-50/90 dark:bg-slate-950/70 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-white/15 text-center min-w-[200px]">
+            <div className="w-full bg-slate-50/90 dark:bg-slate-950/70 rounded-2xl p-5 border border-slate-200 dark:border-white/15 text-center">
               <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
                 Carga Esquematológica
               </span>

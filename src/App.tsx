@@ -45,6 +45,7 @@ import { TCIModule } from './modules/tci';
 import { KTSModule } from './modules/kts';
 import { ReacaoModule } from './modules/reacao';
 import { EneagramaModule, deriveFallbackEnneagramFromScores } from './modules/eneagrama';
+import { BonusReportView } from './modules/bonus';
 import {
   STRENGTHS_ASSESSMENT_BLOCKS,
   computeStrengthsResult,
@@ -274,6 +275,7 @@ export default function App() {
   const [activeKTSRecord, setActiveKTSRecord] = useState<CompletedTestRecord | null>(null);
   const [activeReacaoRecord, setActiveReacaoRecord] = useState<CompletedTestRecord | null>(null);
   const [activeEneagramaRecord, setActiveEneagramaRecord] = useState<CompletedTestRecord | null>(null);
+  const [activeBonusRecord, setActiveBonusRecord] = useState<CompletedTestRecord | null>(null);
 
   const resolveInviteFromSearch = (searchStr: string): PendingInviteContext | null => {
     try {
@@ -393,6 +395,7 @@ export default function App() {
     activeKTSRecord,
     activeReacaoRecord,
     activeEneagramaRecord,
+    activeBonusRecord,
   ]);
 
   const toggleFullscreen = async () => {
@@ -1032,7 +1035,7 @@ export default function App() {
       setActiveMentalidadeRecord(record);
       return;
     }
-    if (record.testType === 'mindset_top' || record.testType === 'mindset' || record.id.includes('mindsettop')) {
+    if (record.testType === 'mindset_top' || record.testType === 'mindset' || record.id.includes('mindset')) {
       setActiveMindsetTopRecord(record);
       return;
     }
@@ -1074,6 +1077,10 @@ export default function App() {
     }
     if (record.testType === 'eneagrama' || record.testType === 'enneagram' || record.id.includes('eneagram')) {
       setActiveEneagramaRecord(record);
+      return;
+    }
+    if (record.testType.startsWith('bonus_') || Boolean(record.bonusResult)) {
+      setActiveBonusRecord(record);
       return;
     }
     setActiveReportScores(record.scores);
@@ -1229,7 +1236,7 @@ export default function App() {
         <MindsetTopModule
           currentUser={currentUser || DEMO_USERS.pessoal}
           initialViewMode="report"
-          initialResult={activeMindsetTopRecord.mindsetTopResult || null}
+          initialResult={activeMindsetTopRecord.mindsetTopResult || activeMindsetTopRecord}
           onClose={() => setActiveMindsetTopRecord(null)}
         />
       </div>
@@ -1364,6 +1371,17 @@ export default function App() {
             deriveFallbackEnneagramFromScores(activeEneagramaRecord.scores)
           }
           onClose={() => setActiveEneagramaRecord(null)}
+        />
+      </div>
+    );
+  }
+
+  if (activeBonusRecord && activeBonusRecord.bonusResult) {
+    return (
+      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 transition-colors">
+        <BonusReportView
+          result={activeBonusRecord.bonusResult}
+          onClose={() => setActiveBonusRecord(null)}
         />
       </div>
     );

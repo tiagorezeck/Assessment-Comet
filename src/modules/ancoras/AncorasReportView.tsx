@@ -38,6 +38,7 @@ import {
   StandardReportShell,
   StandardReportSection,
   StandardReportExecutiveHero,
+  StandardPrecisionRuler,
 } from '../../components/report-standard';
 
 export interface AncorasReportViewProps {
@@ -249,20 +250,11 @@ export const AncorasReportView: React.FC<AncorasReportViewProps> = ({
                         </span>
                       </div>
 
-                      <div className="w-full h-2.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-                        <div
-                          className={`h-full rounded-full transition-all duration-500 ${
-                            isDominant
-                              ? 'bg-gradient-to-r from-indigo-500 to-indigo-600'
-                              : isSecondary
-                              ? 'bg-gradient-to-r from-purple-500 to-indigo-500'
-                              : score >= 4.0
-                              ? 'bg-slate-400 dark:bg-slate-600'
-                              : 'bg-slate-300 dark:bg-slate-700'
-                          }`}
-                          style={{ width: `${Math.max(percentage, 5)}%` }}
-                        />
-                      </div>
+                      <StandardPrecisionRuler
+                        value={percentage}
+                        accentColor={ANCHOR_COLOR_MAP[letter] || (isDominant ? '#4F46E5' : isSecondary ? '#9333EA' : '#64748B')}
+                        ticks={[25, 50, 75]}
+                      />
                     </div>
                   );
                 })}
@@ -857,7 +849,7 @@ export const AncorasReportView: React.FC<AncorasReportViewProps> = ({
             </div>
           }
           rightVisual={
-            <div className="w-full sm:w-80 p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-white/15 space-y-2.5">
+            <div className="w-full p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-white/15 space-y-2.5">
               <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-300">
                 Top 4 Âncoras (Escala 0–10)
               </div>
@@ -866,21 +858,18 @@ export const AncorasReportView: React.FC<AncorasReportViewProps> = ({
                   const pct = Math.min(100, Math.round((averages[l] / 10) * 100));
                   return (
                     <div key={l} className="space-y-1 text-xs">
-                      <div className="flex justify-between font-bold text-slate-800 dark:text-slate-100">
-                        <span className="truncate pr-2">
+                      <div className="flex justify-between gap-2 font-bold text-slate-800 dark:text-slate-100">
+                        <span>
                           [{l}] {CAREER_ANCHORS[l].name}
                         </span>
-                        <span className="font-mono shrink-0">{averages[l].toFixed(1)}</span>
+                        <span className="font-mono tabular-nums shrink-0">{averages[l].toFixed(1)}</span>
                       </div>
-                      <div className="w-full h-1.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
-                        <div
-                          className="h-full rounded-full"
-                          style={{
-                            width: `${Math.max(pct, 6)}%`,
-                            backgroundColor: ANCHOR_COLOR_MAP[l],
-                          }}
-                        />
-                      </div>
+                      <StandardPrecisionRuler
+                        value={pct}
+                        accentColor={ANCHOR_COLOR_MAP[l]}
+                        ticks={[25, 50, 75]}
+                        size="sm"
+                      />
                     </div>
                   );
                 })}

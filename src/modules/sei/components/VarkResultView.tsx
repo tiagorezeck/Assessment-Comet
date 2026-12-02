@@ -31,6 +31,14 @@ import {
   Printer
 } from 'lucide-react';
 import ReportTabs from './ReportTabs';
+import { StandardPrecisionRuler } from '../../../components/report-standard';
+
+const VARK_HEX: Record<VarkModality, string> = {
+  V: '#4F46E5',
+  A: '#10B981',
+  R: '#F59E0B',
+  K: '#F43F5E',
+};
 import {
   VARK_MODALITIES_INFO,
   VARK_COMBINATIONS_INFO,
@@ -274,12 +282,11 @@ export default function VarkResultView({
                   </div>
                 </div>
 
-                <div className="w-full h-3.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden p-0.5 border border-slate-200/60 dark:border-slate-700">
-                  <div
-                    className={`h-full rounded-full transition-all duration-700 ${m.color}`}
-                    style={{ width: `${Math.max(pct, 5)}%` }}
-                  />
-                </div>
+                <StandardPrecisionRuler
+                  value={pct}
+                  accentColor={VARK_HEX[m.tag] || '#4F46E5'}
+                  ticks={[25, 50, 75]}
+                />
               </div>
             );
           })}

@@ -25,19 +25,19 @@ export const DiscTransitionProfileCard: React.FC<DiscTransitionProfileCardProps>
   }, []);
 
   // Dimensions
-  const width = 230;
-  const height = 185;
-  const topY = 15;
-  const bottomY = 135;
-  const midY = (topY + bottomY) / 2; // 75
-  const colWidth = 34;
+  const width = 264;
+  const height = 200;
+  const topY = 24;
+  const bottomY = 148;
+  const midY = (topY + bottomY) / 2; // 86
+  const colWidth = 38;
 
   const keys: DiscStyle[] = ['D', 'I', 'S', 'C'];
   const xPositions: Record<DiscStyle, number> = {
-    D: 44,
-    I: 90,
-    S: 136,
-    C: 182,
+    D: 48,
+    I: 104,
+    S: 160,
+    C: 216,
   };
 
   const colors: Record<DiscStyle, string> = {
@@ -74,14 +74,14 @@ export const DiscTransitionProfileCard: React.FC<DiscTransitionProfileCardProps>
 
   return (
     <div
-      className={`rounded-2xl p-3 sm:p-3.5 border flex flex-col sm:flex-row items-center gap-2 sm:gap-3 select-none transition-colors ${
+      className={`w-full rounded-2xl p-3.5 sm:p-4 border flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4 select-none transition-colors ${
         isDark
           ? 'bg-transparent text-white border-white/20'
           : 'bg-white/95 text-slate-900 border-slate-200 shadow-sm'
       }`}
     >
       {/* Caixa Esquerda: "É caracterizado por:" */}
-      <div className="w-full sm:w-52 space-y-1.5 shrink-0">
+      <div className="w-full sm:flex-1 sm:min-w-[220px] space-y-1.5">
         <h4 className={`text-xs font-black uppercase tracking-wider ${isDark ? 'text-white' : 'text-slate-900'}`}>
           É caracterizado por:
         </h4>
@@ -101,14 +101,21 @@ export const DiscTransitionProfileCard: React.FC<DiscTransitionProfileCardProps>
             {highTraits.length > 0 ? (
               <ul className="space-y-1">
                 {highTraits.map((k) => (
-                  <li key={k} className={`flex items-center gap-1.5 text-xs font-medium pl-1 ${isDark ? 'text-white' : 'text-slate-900'}`}>
-                    <span className={isDark ? 'text-white/60' : 'text-slate-500'}>–</span>
-                    <span className={isDark ? 'text-white' : 'text-slate-900 font-semibold'}>{T[k].label}</span>
-                    <span
-                      style={{ backgroundColor: colors[k] }}
-                      className="w-4 h-4 rounded-full text-[10px] font-black flex items-center justify-center shrink-0 shadow-2xs"
-                    >
-                      <span className={k === 'I' ? 'text-black font-extrabold' : 'text-white'}>{k}</span>
+                  <li key={k} className={`flex items-center justify-between gap-2 text-xs font-medium pl-1 ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                    <span className="flex items-center gap-1.5">
+                      <span className={isDark ? 'text-white/60' : 'text-slate-500'}>–</span>
+                      <span className={isDark ? 'text-white' : 'text-slate-900 font-semibold'}>{T[k].label}</span>
+                    </span>
+                    <span className="flex items-center gap-1.5 shrink-0">
+                      <span className={`font-mono tabular-nums text-[11px] font-bold ${isDark ? 'text-slate-200' : 'text-slate-600'}`}>
+                        {scores[k]}%
+                      </span>
+                      <span
+                        style={{ backgroundColor: colors[k] }}
+                        className="w-4 h-4 rounded-full text-[10px] font-black flex items-center justify-center shrink-0 shadow-2xs"
+                      >
+                        <span className={k === 'I' ? 'text-black font-extrabold' : 'text-white'}>{k}</span>
+                      </span>
                     </span>
                   </li>
                 ))}
@@ -126,14 +133,21 @@ export const DiscTransitionProfileCard: React.FC<DiscTransitionProfileCardProps>
             {lowTraits.length > 0 ? (
               <ul className="space-y-1">
                 {lowTraits.map((k) => (
-                  <li key={k} className={`flex items-center gap-1.5 text-xs font-medium pl-1 ${isDark ? 'text-white' : 'text-slate-900'}`}>
-                    <span className={isDark ? 'text-white/60' : 'text-slate-500'}>–</span>
-                    <span className={isDark ? 'text-white' : 'text-slate-900 font-semibold'}>{T[k].label}</span>
-                    <span
-                      style={{ backgroundColor: colors[k] }}
-                      className="w-4 h-4 rounded-full text-[10px] font-black flex items-center justify-center shrink-0 shadow-2xs"
-                    >
-                      <span className={k === 'I' ? 'text-black font-extrabold' : 'text-white'}>{k}</span>
+                  <li key={k} className={`flex items-center justify-between gap-2 text-xs font-medium pl-1 ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                    <span className="flex items-center gap-1.5">
+                      <span className={isDark ? 'text-white/60' : 'text-slate-500'}>–</span>
+                      <span className={isDark ? 'text-white' : 'text-slate-900 font-semibold'}>{T[k].label}</span>
+                    </span>
+                    <span className="flex items-center gap-1.5 shrink-0">
+                      <span className={`font-mono tabular-nums text-[11px] font-bold ${isDark ? 'text-slate-200' : 'text-slate-600'}`}>
+                        {scores[k]}%
+                      </span>
+                      <span
+                        style={{ backgroundColor: colors[k] }}
+                        className="w-4 h-4 rounded-full text-[10px] font-black flex items-center justify-center shrink-0 shadow-2xs"
+                      >
+                        <span className={k === 'I' ? 'text-black font-extrabold' : 'text-white'}>{k}</span>
+                      </span>
                     </span>
                   </li>
                 ))}
@@ -147,7 +161,7 @@ export const DiscTransitionProfileCard: React.FC<DiscTransitionProfileCardProps>
 
       {/* Gráfico Vertical DISC com Linha Contínua */}
       <div className="relative shrink-0">
-        <svg width={width} height={height} className="overflow-visible select-none">
+        <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} className="overflow-visible select-none max-w-full">
           <defs>
             {keys.map((k) => (
               <React.Fragment key={k}>
@@ -213,7 +227,7 @@ export const DiscTransitionProfileCard: React.FC<DiscTransitionProfileCardProps>
             strokeLinejoin="round"
           />
 
-          {/* Pontos Circulares com Borda Escura */}
+          {/* Pontos Circulares com Borda Escura e Valor */}
           {points.map((p) => (
             <g key={`pt-${p.key}`}>
               <circle
@@ -224,6 +238,17 @@ export const DiscTransitionProfileCard: React.FC<DiscTransitionProfileCardProps>
                 stroke="#0f172a"
                 strokeWidth={2}
               />
+              <text
+                x={p.x}
+                y={p.val >= 50 ? p.y - 9 : p.y + 15}
+                fill={isDark ? '#f8fafc' : '#0f172a'}
+                fontSize={10}
+                fontWeight={800}
+                fontFamily="JetBrains Mono, monospace"
+                textAnchor="middle"
+              >
+                {p.val}%
+              </text>
             </g>
           ))}
 

@@ -20,10 +20,10 @@ export const AboutModal: React.FC<AboutModalProps> = ({ isOpen, onClose }) => {
             </div>
             <div>
               <h3 className="text-xl font-bold text-slate-900 dark:text-white">
-                Sobre o Teste Big Five & IPIP-NEO
+                Sobre o Teste Big Six (OCEAN-H)
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Fundamentos científicos, metodologia e origem do inventário
+                Fundamentos científicos, metodologia e integração do fator Honestidade-Humildade
               </p>
             </div>
           </div>
@@ -39,14 +39,14 @@ export const AboutModal: React.FC<AboutModalProps> = ({ isOpen, onClose }) => {
 
         {/* Content Body */}
         <div className="p-6 overflow-y-auto space-y-6 text-slate-700 dark:text-slate-300 text-sm leading-relaxed">
-          {/* Section 1: O que é o Big Five */}
+          {/* Section 1: O que é o Big Six */}
           <div className="space-y-2">
             <h4 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
               <Award className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
-              <span>O que é o Modelo dos Cinco Grandes Fatores (OCEAN)?</span>
+              <span>O que é o Modelo dos Seis Grandes Fatores (OCEAN-H)?</span>
             </h4>
             <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300">
-              O Modelo Big Five é o instrumento psicométrico mais aceito, pesquisado e validado empiricamente na psicologia contemporânea. Fruto de décadas de análise lexical e fatorial iniciadas por pesquisadores como Lewis Goldberg, Warren Norman, Paul Costa e Robert McCrae, o modelo demonstra que a personalidade humana pode ser descrita de maneira confiável através de 5 dimensões fundamentais:
+              A evolução do clássico Big Five (Costa &amp; McCrae, Goldberg) para o modelo de seis fatores (Ashton &amp; Lee) amplia o mapeamento lexical e empírico da personalidade ao incorporar <strong>Honestidade-Humildade</strong> aos cinco fatores tradicionais:
             </p>
             <ul className="text-xs text-slate-600 dark:text-slate-300 space-y-1.5 pl-4 list-disc">
               <li><strong>O - Abertura à Experiência (Openness):</strong> originalidade, imaginação, apreciação estética e curiosidade intelectual.</li>
@@ -54,26 +54,27 @@ export const AboutModal: React.FC<AboutModalProps> = ({ isOpen, onClose }) => {
               <li><strong>E - Extroversão (Extraversion):</strong> sociabilidade, assertividade, busca por estímulos e entusiasmo.</li>
               <li><strong>A - Amabilidade / Afabilidade (Agreeableness):</strong> altruísmo, cooperação, confiança mútua e empatia.</li>
               <li><strong>N - Neuroticismo (Neuroticism):</strong> sensibilidade emocional, reatividade ao estresse e vulnerabilidade.</li>
+              <li><strong>H - Honestidade-Humildade (Honesty-Humility):</strong> sinceridade, justiça, desapego material e modéstia ética.</li>
             </ul>
           </div>
 
-          {/* Section 2: O inventário IPIP-NEO-120 */}
+          {/* Section 2: O inventário IPIP-NEO-120 + H */}
           <div className="space-y-2 p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800">
             <h4 className="text-sm font-bold text-slate-900 dark:text-white">
-              O Inventário Johnson IPIP-NEO-120
+              O Inventário Big Six (IPIP-NEO-120 + Honestidade-Humildade)
             </h4>
             <p className="text-xs text-slate-600 dark:text-slate-300">
-              Este aplicativo utiliza o inventário <strong>IPIP-NEO-120</strong>, desenvolvido pelo psicólogo <strong>Dr. John A. Johnson (2014)</strong> a partir do banco público do <em>International Personality Item Pool (IPIP)</em> coordenado pelo Dr. Lewis Goldberg. O instrumento contém 120 itens balanceados psicometricamente que medem com precisão não apenas os 5 grandes fatores, mas também <strong>30 facetas comportamentais específicas</strong> (4 itens por faceta).
+              Este instrumento combina os 120 itens do inventário <strong>IPIP-NEO-120 (Dr. John A. Johnson)</strong> com 16 itens psicométricos dedicados ao fator <strong>Honestidade-Humildade</strong> (4 facetas específicas: Sinceridade, Justiça e Integridade, Desapego Material e Modéstia). Ao todo são <strong>136 afirmações balanceadas</strong> que mensuram <strong>6 grandes fatores e 34 facetas comportamentais</strong> na mesma escala contínua de 1 a 5.
             </p>
           </div>
 
-          {/* Section 3: Big Five vs MBTI */}
+          {/* Section 3: Big Six vs MBTI */}
           <div className="space-y-2">
             <h4 className="text-sm font-bold text-slate-900 dark:text-white">
-              Por que o Big Five supera o MBTI e testes de arquétipos?
+              Por que o Big Six supera o MBTI e testes de arquétipos?
             </h4>
             <p className="text-xs text-slate-600 dark:text-slate-300">
-              Enquanto o MBTI e outros testes populares forçam as pessoas em "caixas binárias" (por exemplo: ou você é 100% extrovertido ou 100% introvertido), a ciência psicológica comprovou que os traços humanos existem em um <strong>espectro contínuo</strong> com distribuição normal. O Big Five não rotula você com siglas fixas, mas mostra suas posições relativas e nuances reais.
+              Enquanto o MBTI e outros testes populares forçam as pessoas em "caixas binárias" (por exemplo: ou você é 100% extrovertido ou 100% introvertido), a ciência psicológica comprovou que os traços humanos existem em um <strong>espectro contínuo</strong> com distribuição normal. O Big Six não rotula você com siglas fixas, mas mostra suas posições relativas e nuances éticas e comportamentais reais.
             </p>
           </div>
 

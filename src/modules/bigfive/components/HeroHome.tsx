@@ -12,7 +12,8 @@ import {
   ArrowRight, 
   Play, 
   RotateCcw,
-  BookOpen
+  BookOpen,
+  Scale
 } from 'lucide-react';
 import { DOMAINS_META } from '../data/bigfiveData';
 
@@ -37,7 +38,7 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
   onOpenFacets,
   onOpenAbout,
 }) => {
-  const oceanKeys: Array<'O' | 'C' | 'E' | 'A' | 'N'> = ['O', 'C', 'E', 'A', 'N'];
+  const oceanKeys: Array<'O' | 'C' | 'E' | 'A' | 'N' | 'H'> = ['O', 'C', 'E', 'A', 'N', 'H'];
 
   const getDomainIcon = (key: string) => {
     switch (key) {
@@ -46,6 +47,7 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
       case 'E': return <Users className="w-5 h-5 text-amber-600" />;
       case 'A': return <Heart className="w-5 h-5 text-purple-600" />;
       case 'N': return <ShieldAlert className="w-5 h-5 text-rose-600" />;
+      case 'H': return <Scale className="w-5 h-5 text-teal-600" />;
       default: return null;
     }
   };
@@ -62,12 +64,12 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
         <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-[1.15]">
           Descubra quem você é com o{' '}
           <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 via-purple-600 to-sky-600 dark:from-indigo-400 dark:via-purple-400 dark:to-sky-400">
-            Teste Big Five
+            Teste Big Six (OCEAN-H)
           </span>
         </h1>
 
         <p className="mt-5 text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed max-w-2xl mx-auto">
-          Avalie sua personalidade através do Modelo dos Cinco Grandes Fatores (OCEAN) e receba uma análise detalhada das suas <strong>30 facetas comportamentais</strong>. Totalmente em português, gratuito e 100% confidencial.
+          Avalie sua personalidade através do Modelo dos Seis Grandes Fatores (OCEAN-H) e receba uma análise detalhada das suas <strong>34 facetas comportamentais</strong>. Totalmente em português, gratuito e 100% confidencial.
         </p>
 
         {/* In-Progress Notification */}
@@ -112,28 +114,28 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
             <div>
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold tracking-wide uppercase text-indigo-600 dark:text-indigo-400">
-                  Inventário IPIP-NEO-120
+                  Inventário Big Six (OCEAN-H)
                 </span>
                 <span className="inline-flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400 font-medium bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-md">
-                  <Clock className="w-3.5 h-3.5" /> ~10 a 12 min
+                  <Clock className="w-3.5 h-3.5" /> ~15 a 18 min
                 </span>
               </div>
 
               <h3 className="text-xl font-bold text-slate-900 dark:text-white mt-2">
-                Teste Completo (120 Questões)
+                Teste Completo (136 Questões)
               </h3>
               <p className="text-sm text-slate-600 dark:text-slate-300 mt-2 leading-relaxed">
-                Mapeamento psicométrico profundo dos 5 grandes domínios e das <strong>30 sub-facetas individuais</strong>. É a versão de referência utilizada em pesquisas científicas.
+                Mapeamento psicométrico profundo dos 6 grandes domínios e das <strong>34 sub-facetas individuais</strong>. É a versão completa que integra o IPIP-NEO-120 ao fator Honestidade-Humildade.
               </p>
 
               <ul className="mt-4 space-y-2 text-xs text-slate-600 dark:text-slate-300">
                 <li className="flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                  <span>Análise detalhada de todas as 30 facetas de personalidade</span>
+                  <span>Análise detalhada de todas as 34 facetas de personalidade</span>
                 </li>
                 <li className="flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                  <span>Gráfico radar OCEAN completo com percentis</span>
+                  <span>Gráfico radar OCEAN-H completo com percentis</span>
                 </li>
                 <li className="flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
@@ -147,13 +149,13 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
                 onClick={() => onStartTest('full')}
                 className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white font-bold text-sm shadow-md shadow-indigo-500/25 transition group cursor-pointer"
               >
-                <span>Começar Teste Completo (120)</span>
+                <span>Começar Teste Completo (136)</span>
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
               </button>
             </div>
           </div>
 
-          {/* 30 Questions (Quick) */}
+          {/* 34 Questions (Quick) */}
           <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-7 shadow-sm hover:border-slate-300 dark:hover:border-slate-700 hover:shadow-md transition-all flex flex-col justify-between">
             <div>
               <div className="flex items-center justify-between">
@@ -161,21 +163,21 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
                   Triagem Rápida
                 </span>
                 <span className="inline-flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400 font-medium bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-md">
-                  <Clock className="w-3.5 h-3.5" /> ~3 a 4 min
+                  <Clock className="w-3.5 h-3.5" /> ~4 a 5 min
                 </span>
               </div>
 
               <h3 className="text-xl font-bold text-slate-900 dark:text-white mt-2">
-                Teste Rápido (30 Questões)
+                Teste Rápido (34 Questões)
               </h3>
               <p className="text-sm text-slate-600 dark:text-slate-300 mt-2 leading-relaxed">
-                Versão condensada com 1 item representativo para cada uma das facetas. Ideal para quem tem pouco tempo e quer uma avaliação geral rápida.
+                Versão condensada com 1 item representativo para cada uma das 34 facetas. Ideal para quem tem pouco tempo e quer uma avaliação geral rápida.
               </p>
 
               <ul className="mt-4 space-y-2 text-xs text-slate-600 dark:text-slate-300">
                 <li className="flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-indigo-500 shrink-0" />
-                  <span>Pontuação nos 5 domínios fundamentais (OCEAN)</span>
+                  <span>Pontuação nos 6 domínios fundamentais (OCEAN-H)</span>
                 </li>
                 <li className="flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-indigo-500 shrink-0" />
@@ -193,7 +195,7 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
                 onClick={() => onStartTest('short')}
                 className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-slate-900 dark:bg-slate-800 hover:bg-slate-800 dark:hover:bg-slate-700 text-white font-bold text-sm shadow-sm transition group cursor-pointer"
               >
-                <span>Fazer Versão Rápida (30)</span>
+                <span>Fazer Versão Rápida (34)</span>
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
               </button>
             </div>
@@ -212,19 +214,19 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
           </div>
           <div className="flex items-center gap-2">
             <Award className="w-4 h-4 text-amber-600 dark:text-amber-400" />
-            <span>Inventário IPIP-NEO Oficial</span>
+            <span>Inventário Big Six (OCEAN-H)</span>
           </div>
         </div>
       </section>
 
-      {/* The 5 Great Factors (OCEAN) Presentation */}
+      {/* The 6 Great Factors (OCEAN-H) Presentation */}
       <section className="max-w-6xl mx-auto px-4 sm:px-6">
         <div className="text-center max-w-2xl mx-auto mb-10">
           <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">
-            Os Cinco Grandes Fatores (OCEAN)
+            Os Seis Grandes Fatores (OCEAN-H)
           </h2>
           <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 mt-2">
-            Ao contrário de testes tipológicos populares (como o MBTI), o Big Five avalia sua personalidade em espectros contínuos validados por décadas de pesquisas científicas.
+            Ao contrário de testes tipológicos populares (como o MBTI), o Big Six avalia sua personalidade em espectros contínuos validados por décadas de pesquisas científicas.
           </p>
         </div>
 
@@ -269,30 +271,34 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
             );
           })}
 
-          {/* 30 Facets Banner Card */}
-          <div className="rounded-2xl border border-dashed border-indigo-200 bg-gradient-to-br from-indigo-50/70 to-purple-50/50 p-6 flex flex-col justify-between">
-            <div>
-              <div className="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center mb-4 shadow-sm shadow-indigo-600/30">
-                <Layers className="w-5 h-5" />
+          {/* 34 Facets Banner Card */}
+          <div className="rounded-2xl border border-dashed border-indigo-200 bg-gradient-to-br from-indigo-50/70 to-purple-50/50 p-6 flex flex-col justify-between md:col-span-2 lg:col-span-3">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <div className="flex items-center gap-3 mb-2">
+                  <div className="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm shadow-indigo-600/30">
+                    <Layers className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h3 className="text-lg font-bold text-slate-900">
+                      As 34 Sub-facetas Comportamentais
+                    </h3>
+                    <p className="text-xs text-indigo-700 font-medium">
+                      6 facetas nos fatores OCEAN + 4 facetas em Honestidade-Humildade
+                    </p>
+                  </div>
+                </div>
+                <p className="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed max-w-2xl">
+                  Cada um dos 6 grandes fatores é composto por traços comportamentais específicos, como Ansiedade, Altruísmo, Imaginação, Ordem, Sinceridade e Justiça e Integridade.
+                </p>
               </div>
-              <h3 className="text-lg font-bold text-slate-900">
-                As 30 Sub-facetas
-              </h3>
-              <p className="text-xs text-indigo-700 font-medium">
-                6 facetas por dimensão
-              </p>
-              <p className="text-xs sm:text-sm text-slate-600 mt-3 leading-relaxed">
-                Cada um dos 5 grandes fatores é composto por 6 traços comportamentais específicos, como Ansiedade, Altruísmo, Imaginação, Ordem e Sociabilidade.
-              </p>
-            </div>
 
-            <div className="mt-5 pt-4 border-t border-indigo-100">
               <button
                 onClick={onOpenFacets}
-                className="w-full inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-white border border-indigo-200 hover:bg-indigo-50 text-indigo-700 font-bold text-xs shadow-2xs transition"
+                className="shrink-0 inline-flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-xl bg-white border border-indigo-200 hover:bg-indigo-50 text-indigo-700 font-bold text-xs shadow-2xs transition cursor-pointer"
               >
                 <BookOpen className="w-3.5 h-3.5" />
-                Explorar todas as 30 facetas
+                Explorar todas as 34 facetas
               </button>
             </div>
           </div>
@@ -305,10 +311,10 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
             <div>
               <span className="text-xs font-bold text-indigo-600 uppercase tracking-wide">
-                Rigour Científico
+                Rigor Científico
               </span>
               <h3 className="text-xl sm:text-2xl font-bold text-slate-900 mt-1">
-                Por que o Big Five é diferente?
+                Por que o Big Six é diferente?
               </h3>
             </div>
             <button
@@ -324,7 +330,7 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
             <div className="p-4 rounded-xl bg-slate-50 border border-slate-100">
               <h4 className="font-bold text-slate-900">Base Empírica Real</h4>
               <p className="text-xs text-slate-600 mt-1.5 leading-relaxed">
-                Desenvolvido através de análise fatorial lexical ao longo de 50 anos por Goldberg, Costa, McCrae e John Johnson.
+                Desenvolvido através de análise fatorial lexical por Goldberg, Costa, McCrae, John Johnson e Ashton & Lee.
               </p>
             </div>
             <div className="p-4 rounded-xl bg-slate-50 border border-slate-100">

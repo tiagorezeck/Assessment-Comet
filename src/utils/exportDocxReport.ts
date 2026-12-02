@@ -204,9 +204,9 @@ export function exportDocxReport({
         <td>Análise de tipologia, qualidades radiais e debilidades comportamentais.</td>
       </tr>
       <tr>
-        <td><strong>Big Five (IPIP-NEO-120)</strong></td>
+        <td><strong>Big Six (OCEAN-H) — Personalidade Completa</strong></td>
         <td class="${bigfiveTest ? 'badge-done' : 'badge-pending'}">${bigfiveTest ? 'Concluído' : 'Não realizado'}</td>
-        <td>Cinco Grandes Fatores de Personalidade e 30 sub-facetas científicas.</td>
+        <td>Seis Grandes Fatores de Personalidade (incluindo Honestidade-Humildade) e 34 sub-facetas científicas.</td>
       </tr>
       <tr>
         <td><strong>Matriz de Mindset Cognitivo</strong></td>

@@ -1,4 +1,4 @@
-export type DomainKey = 'O' | 'C' | 'E' | 'A' | 'N';
+export type DomainKey = 'O' | 'C' | 'E' | 'A' | 'N' | 'H';
 
 export type KeyedDirection = 'plus' | 'minus';
 
@@ -7,8 +7,8 @@ export interface Question {
   text: string;
   keyed: KeyedDirection;
   domain: DomainKey;
-  facet: number; // 1 to 6
-  num: number; // 1 to 120
+  facet: number; // 1 to 6 (or 1 to 4 for H)
+  num: number; // 1 to 136
 }
 
 export interface Choice {
@@ -57,12 +57,12 @@ export interface BigFiveResult {
   totalQuestions: number;
   answersCount: number;
   results: DomainResult[];
-  scores: Record<DomainKey, {
+  scores: Partial<Record<DomainKey, {
     score: number;
     count: number;
     result: ScoreLevel;
     facet: Record<string, { score: number; count: number; result: ScoreLevel }>;
-  }>;
+  }>>;
 }
 
 export interface DomainMeta {

@@ -1,5 +1,6 @@
 import React from 'react';
 import { DimensionId, DIMENSOES_META } from '../data/assessmentData';
+import { StandardPrecisionRuler } from '../../../components/report-standard';
 
 interface DimensionBarsProps {
   medias: Record<DimensionId, number>;
@@ -71,22 +72,20 @@ export const DimensionBars: React.FC<DimensionBarsProps> = ({ medias }) => {
                 <span className="text-sm text-slate-400 dark:text-slate-500 font-mono">/ 5.00</span>
               </div>
 
-              {/* Progress Bar */}
-              <div className="space-y-1.5 mb-4">
-                <div className="h-2 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
-                  <div
-                    className="h-full rounded-full transition-all duration-700 ease-out"
-                    style={{
-                      width: `${percentage}%`,
-                      backgroundColor: meta.accentHex,
-                    }}
-                  />
-                </div>
-                <div className="flex justify-between text-[10px] text-slate-400 dark:text-slate-500 font-mono">
-                  <span>1.0 (Mín)</span>
-                  <span>Média Segura: {meta.benchmark}</span>
-                  <span>5.0 (Máx)</span>
-                </div>
+              {/* Régua de Precisão */}
+              <div className="mb-4">
+                <StandardPrecisionRuler
+                  value={percentage}
+                  accentColor={meta.accentHex}
+                  benchmarkPercent={((meta.benchmark - 1) / 4) * 100}
+                  benchmarkTitle={`Média Segura: ${meta.benchmark.toFixed(1)}`}
+                  scaleLabels={[
+                    { label: '1.0 (Mín)', align: 'left' },
+                    { label: `Média Segura: ${meta.benchmark}`, align: 'center' },
+                    { label: '5.0 (Máx)', align: 'right' },
+                  ]}
+                  size="sm"
+                />
               </div>
 
               {/* Clinical Description */}

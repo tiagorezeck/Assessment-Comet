@@ -34,6 +34,7 @@ import {
   ShieldAlert,
   Brain
 } from 'lucide-react';
+import { StandardPrecisionRuler } from '../../components/report-standard';
 import {
   AssessmentHeader,
   AssessmentIntroCard,
@@ -932,13 +933,12 @@ export const CabinApp: React.FC<CabinAppProps> = ({
                     </div>
                   </div>
 
-                  <div className="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden mb-2">
-                    <div
-                      className="h-full rounded-full transition-all duration-500"
-                      style={{
-                        width: `${Math.max(5, percentage)}%`,
-                        backgroundColor: dim.colorHex,
-                      }}
+                  <div className="mb-2">
+                    <StandardPrecisionRuler
+                      value={percentage}
+                      accentColor={dim.colorHex}
+                      ticks={[25, 50, 75]}
+                      size="sm"
                     />
                   </div>
 
@@ -1400,7 +1400,7 @@ export const CabinApp: React.FC<CabinAppProps> = ({
             </div>
           }
           rightVisual={
-            <div className="w-full sm:w-80 p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-white/15 space-y-2.5">
+            <div className="w-full p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-white/15 space-y-2.5">
               <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-300">
                 Top 4 Dimensões SETPOINT
               </div>
@@ -1410,18 +1410,18 @@ export const CabinApp: React.FC<CabinAppProps> = ({
                   const pct = ((sc - 1) / 4) * 100;
                   return (
                     <div key={d.code} className="space-y-1 text-xs">
-                      <div className="flex justify-between font-bold text-slate-800 dark:text-slate-100">
-                        <span className="truncate pr-2">
+                      <div className="flex justify-between gap-2 font-bold text-slate-800 dark:text-slate-100">
+                        <span>
                           [{d.letter}] {d.namePt.split('(')[0]}
                         </span>
-                        <span className="font-mono shrink-0">{sc.toFixed(2)}/5</span>
+                        <span className="font-mono tabular-nums shrink-0">{sc.toFixed(2)}/5</span>
                       </div>
-                      <div className="w-full h-1.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
-                        <div
-                          className="h-full rounded-full"
-                          style={{ width: `${Math.max(pct, 6)}%`, backgroundColor: d.colorHex }}
-                        />
-                      </div>
+                      <StandardPrecisionRuler
+                        value={pct}
+                        accentColor={d.colorHex}
+                        ticks={[25, 50, 75]}
+                        size="sm"
+                      />
                     </div>
                   );
                 })}

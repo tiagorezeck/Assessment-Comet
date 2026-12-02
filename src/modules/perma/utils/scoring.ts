@@ -57,6 +57,45 @@ export function calculateOfficialPermaScores(answers: Record<string, number>): P
   pillars.sort((a, b) => a.val - b.val);
   const lowestPillar = pillars[0].key;
 
+  const who5Keys = ['who5_1', 'who5_2', 'who5_3', 'who5_4', 'who5_5'];
+  const hasWho5 = who5Keys.every(
+    (k) => typeof answers[k] === 'number' && !Number.isNaN(answers[k])
+  );
+
+  let who5: PermaScores['who5'];
+  if (hasWho5) {
+    const rawSum = who5Keys.reduce((acc, k) => acc + Math.max(0, Math.min(5, answers[k])), 0);
+    const percentage = Math.round(rawSum * 4);
+    if (percentage <= 28) {
+      who5 = {
+        rawSum,
+        percentage,
+        label: 'Bem-Estar Muito Reduzido',
+        tone: 'alert',
+        description:
+          'Índice igual ou abaixo de 28/100 (Topp et al., 2015) sinaliza fadiga emocional expressiva nas últimas 2 semanas e recomenda atenção clínica ou acolhimento.',
+      };
+    } else if (percentage <= 50) {
+      who5 = {
+        rawSum,
+        percentage,
+        label: 'Bem-Estar Reduzido (Atenção)',
+        tone: 'caution',
+        description:
+          'Índice entre 29 e 50/100 indica redução perceptível de vitalidade e humor positivo nas últimas 2 semanas, sugerindo ações de recuperação e monitoramento.',
+      };
+    } else {
+      who5 = {
+        rawSum,
+        percentage,
+        label: 'Bem-Estar Preservado',
+        tone: 'positive',
+        description:
+          'Índice acima de 50/100 evidencia humor positivo, energia física e engajamento preservados nas últimas duas semanas.',
+      };
+    }
+  }
+
   return {
     pos,
     eng,
@@ -69,11 +108,12 @@ export function calculateOfficialPermaScores(answers: Record<string, number>): P
     loneliness,
     happiness,
     lowestPillar,
+    ...(who5 ? { who5 } : {}),
   };
 }
 
 /**
- * Normalizes any legacy history record stored before the 23-item upgrade.
+ * Normalizes any legacy history record stored before the 23/28-item upgrade.
  */
 export function normalizeScoresRecord(raw: Partial<PermaScores>): PermaScores {
   const pos = typeof raw.pos === 'number' ? raw.pos : 0;
@@ -107,5 +147,6 @@ export function normalizeScoresRecord(raw: Partial<PermaScores>): PermaScores {
     loneliness: typeof raw.loneliness === 'number' ? raw.loneliness : 2.0,
     happiness: typeof raw.happiness === 'number' ? raw.happiness : overall,
     lowestPillar: raw.lowestPillar || pillars[0].key,
+    ...(raw.who5 ? { who5: raw.who5 } : {}),
   };
 }

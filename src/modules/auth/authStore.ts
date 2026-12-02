@@ -328,6 +328,9 @@ export function getStoredTests(): CompletedTestRecord[] {
           eneagramaResult: parsed[idx].eneagramaResult || ci.eneagramaResult,
           typixDiscoveryResult: parsed[idx].typixDiscoveryResult || ci.typixDiscoveryResult,
           scarfResult: parsed[idx].scarfResult || ci.scarfResult,
+          bonusResult: parsed[idx].bonusResult?.report?.methodologyReference
+            ? parsed[idx].bonusResult
+            : ci.bonusResult || parsed[idx].bonusResult,
         };
       } else {
         parsed.unshift(ci);
