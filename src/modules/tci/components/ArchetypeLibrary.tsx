@@ -14,9 +14,9 @@ export const ArchetypeLibrary: React.FC = () => {
           Arquétipos de Personalidade & O Modelo Psicobiológico
         </h2>
         <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-          O Inventário de Temperamento e Caráter (TCI), desenvolvido por C. Robert Cloninger, avalia
-          4 dimensões temperamentais (hereditárias e automáticas) e 3 dimensões de caráter
-          (maturidade e autodesenvolvimento socioemocional).
+          O Inventário de Temperamento e Caráter (TCI), criado por C. Robert Cloninger, avalia 4
+          traços de temperamento (tendências mais espontâneas e automáticas) e 3 dimensões de caráter
+          (valores, escolhas e amadurecimento pessoal).
         </p>
       </div>
 

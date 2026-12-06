@@ -55,15 +55,15 @@ export function getScoreClassification(score: number): ScoreClassification {
       badgeClass:
         'bg-amber-50 text-amber-800 border border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30',
       colorClass: 'text-amber-600 dark:text-amber-400',
-      description: 'Área moderadamente desnutrida; merece atenção intencional.',
+      description: 'Área que pede mais cuidado e atenção intencional no dia a dia.',
     };
   }
   return {
-    label: 'Subótimo',
+    label: 'Atenção Prioritária',
     badgeClass:
       'bg-rose-50 text-rose-700 border border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30',
     colorClass: 'text-rose-600 dark:text-rose-400',
-    description: 'Sinal de atenção prioritária e necessidade de novos hábitos restauradores.',
+    description: 'Sinal de atenção prioritária e necessidade de novos hábitos para recuperar a energia.',
   };
 }
 
@@ -125,46 +125,46 @@ export function getVerdictForScores(scores: PermaScores): VerdictData {
   const pillarSpecificAdvice: Record<PillarKey, { title: string; body: string; action: string }> = {
     pos: {
       title: 'Fortalecimento de Emoções Positivas (P)',
-      body: 'Entre os cinco pilares do PERMA, suas Emoções Positivas apresentaram o menor índice relativo. Isso indica que alegria, contentamento e entusiasmo têm aparecido menos na sua rotina, mesmo quando você cumpre suas tarefas. Cultivar micro-momentos intencionais de gratidão e descanso regenerativo ajuda a reequilibrar seu tônus afetivo.',
+      body: 'Entre os cinco pilares do PERMA, suas Emoções Positivas ficaram com o menor índice. Isso mostra que alegria, contentamento e entusiasmo têm aparecido pouco na rotina, mesmo quando você dá conta das tarefas. Separar pequenos momentos do dia para descanso real e gratidão ajuda a recuperar seu bem-estar emocional.',
       action:
-        'Adote a prática diária de registrar 3 momentos positivos do dia e proteja 15 minutos diários para lazer genuíno sem telas.',
+        'Anote 3 momentos positivos do seu dia antes de dormir e reserve 15 minutos diários para lazer sem telas.',
     },
     eng: {
       title: 'Expansão de Engajamento & Flow (E)',
-      body: 'Seu ponto de maior oportunidade está no pilar de Engajamento. É possível que suas atividades atuais estejam excessivamente mecânicas, repetitivas ou fragmentadas por distrações constantes, impedindo você de entrar no estado de Flow (absorção plena). Recolocar suas maiores forças pessoais em desafios na medida certa renovará sua energia.',
+      body: 'Seu principal espaço de melhora está no pilar de Engajamento. Pode ser que a rotina atual esteja mecânica, repetitiva ou cheia de interrupções, dificultando entrar em estado de foco pleno (Flow). Usar seus pontos fortes em desafios na medida certa ajuda a renovar sua energia.',
       action:
-        'Crie blocos de foco de 45 minutos sem notificações e inclua uma atividade desafiadora que você realmente goste nesta semana.',
+        'Crie blocos de foco de 45 minutos sem notificações e inclua uma atividade estimulante de que você realmente goste nesta semana.',
     },
     rel: {
       title: 'Nutrição de Relacionamentos Positivos (R)',
-      body: 'Os Relacionamentos apareceram como a dimensão que mais pede cuidado neste momento. Na psicologia positiva, vínculos seguros e apoio mútuo são o principal fator protetor contra o esgotamento. Aprofundar conversas autênticas e permitir-se contar com pessoas de confiança trará um ganho rápido para todo o seu bem-estar.',
+      body: 'Os Relacionamentos apareceram como a área que mais pede atenção agora. Vínculos seguros e apoio mútuo são uma das proteções mais fortes contra o esgotamento. Aprofundar conversas verdadeiras e contar com pessoas de confiança traz alívio rápido para todo o seu bem-estar.',
       action:
-        'Inicie uma conversa presencial ou por ligação com alguém importante para você, praticando escuta ativa sem distrações.',
+        'Inicie uma conversa presencial ou por ligação com alguém importante para você, ouvindo com atenção e sem distrações.',
     },
     mea: {
       title: 'Clareza de Sentido & Propósito (M)',
-      body: 'Sua menor pontuação relativa está em Sentido e Propósito. Quando a rotina desconecta você do "porquê" das suas escolhas, mesmo dias produtivos podem deixar uma sensação de vazio. Conectar suas ações cotidianas a valores pessoais claros ou ao bem de outras pessoas restaura direção e coerência interna.',
+      body: 'Sua menor pontuação ficou em Sentido e Propósito. Quando o dia a dia se desconecta do motivo maior das suas escolhas, mesmo uma rotina produtiva pode deixar sensação de vazio. Ligar suas ações diárias ao que você valoriza ou ao bem de outras pessoas devolve direção.',
       action:
-        'Liste seus 3 valores centrais e identifique como aplicá-los intencionalmente em um projeto pessoal ou ato de contribuição.',
+        'Liste seus 3 valores mais importantes e pense em como colocá-los em prática em um projeto pessoal ou ajuda a alguém.',
     },
     acc: {
       title: 'Consolidação de Realização & Maestria (A)',
-      body: 'O pilar de Realização foi sua dimensão menos pontuada. Isso pode refletir tanto objetivos pouco claros quanto uma autocrítica severa que impede você de reconhecer os avanços que já conquista. Quebrar metas complexas em entregas simples e celebrar o progresso constante fortalece sua autoeficácia.',
+      body: 'O pilar de Realização teve a menor nota. Isso pode acontecer tanto por metas pouco claras quanto por uma autocrítica muito forte, que impede você de valorizar o que já conquista. Dividir objetivos grandes em entregas simples e celebrar o caminho fortalece sua confiança.',
       action:
-        'Defina uma meta pequena e mensurável para os próximos 7 dias e registre cada etapa concluída.',
+        'Defina uma meta pequena e clara para os próximos 7 dias e registre cada etapa concluída.',
     },
   };
 
-  // Caso 1: Florescimento ou bom PERMA, mas com sobrecarga emocional alta (Burnout / Estresse oculto)
+  // Caso 1: Florescimento ou bom PERMA, mas com sobrecarga emocional alta (Estresse oculto)
   if (overall >= 6.8 && neg >= 6.0) {
     return {
       focusPillar: lowestPillar,
       recommendedGuide: 'regulation',
       patternLabel: 'Bom Desempenho com Sobrecarga Emocional',
       title: 'Atenção à Regulação Emocional: Florescimento sob Tensão',
-      verdict: `Seu Índice Geral PERMA (${overall.toFixed(1)}/10) demonstra áreas positivas bem construídas, mas seu nível de Emoções Negativas (${neg.toFixed(1)}/10) está elevado. Na psicologia positiva, esse padrão é típico de pessoas funcionais e comprometidas que carregam alta carga de ansiedade, irritabilidade ou tristeza silenciosa. Antes de exigir ainda mais produtividade de si, vale priorizar descompressão e cuidado emocional.`,
+      verdict: `Seu Índice Geral PERMA (${overall.toFixed(1)}/10) mostra várias áreas bem construídas, mas seu nível de Emoções Negativas (${neg.toFixed(1)}/10) está alto. Esse padrão é comum em pessoas dedicadas e produtivas que carregam em silêncio muita ansiedade, irritação ou tristeza. Antes de exigir mais rendimento de si mesmo, vale priorizar descanso e alívio emocional.`,
       shortAdvice:
-        'Priorize pausas de recuperação física, limites claros de agenda e técnicas de regulação da ansiedade; em paralelo, cuide do pilar mais baixo.',
+        'Priorize pausas de descanso físico, limites claros de agenda e cuidados para aliviar a ansiedade; em paralelo, cuide do pilar mais baixo.',
       alerts,
     };
   }
@@ -176,9 +176,9 @@ export function getVerdictForScores(scores: PermaScores): VerdictData {
       recommendedGuide: 'rel',
       patternLabel: 'Alerta de Isolamento & Vínculos',
       title: 'Prioridade em Conexões Autênticas e Redução da Solidão',
-      verdict: `Além da pontuação de Relacionamentos (${rel.toFixed(1)}/10), o indicador de Solidão atingiu ${loneliness.toFixed(1)}/10. A solidão subjetiva não depende apenas de estar fisicamente sozinho, mas da sensação de não ser compreendido ou apoiado. Reconstruir pontes seguras com amigos, familiares ou comunidades com interesses afins é o caminho de maior impacto imediato para você.`,
+      verdict: `Além da nota em Relacionamentos (${rel.toFixed(1)}/10), o índice de Solidão chegou a ${loneliness.toFixed(1)}/10. Sentir solidão não significa apenas estar fisicamente sozinho, mas perceber que falta alguém que compreenda e apoie você. Retomar laços seguros com amigos, familiares ou grupos de interesse é o passo mais importante agora.`,
       shortAdvice:
-        'Busque interações síncronas (encontros, ligações ou grupos presenciais) e compartilhe como tem se sentido com alguém de confiança.',
+        'Busque encontros reais, ligações por voz ou grupos presenciais e compartilhe como tem se sentido com alguém de confiança.',
       alerts,
     };
   }
@@ -188,11 +188,11 @@ export function getVerdictForScores(scores: PermaScores): VerdictData {
     return {
       focusPillar: lowestPillar,
       recommendedGuide: 'regulation',
-      patternLabel: 'Impacto Somático no Bem-Estar',
+      patternLabel: 'Desgaste Físico e Bem-Estar',
       title: 'Base Física Pede Cuidado para Sustentar Emoção e Foco',
-      verdict: `Sua avaliação de Saúde Física (${health.toFixed(1)}/10) está em zona de atenção e acompanha pontuações reduzidas em disposição emocional ou engajamento. Corpo e mente operam de forma integrada: privação de sono, sedentarismo ou fadiga física crônica reduzem diretamente a capacidade de experimentar prazer e fluxo.`,
+      verdict: `Sua nota em Saúde Física (${health.toFixed(1)}/10) pede atenção e vem junto de pontuações baixas em disposição emocional ou engajamento. Corpo e mente caminham juntos: noites mal dormidas, falta de movimento ou cansaço físico contínuo reduzem muito a energia para sentir prazer e concentração.`,
       shortAdvice:
-        'Comece restaurando sono regular, hidratação e caminhadas leves antes de tentar mudanças psicológicas complexas.',
+        'Comece cuidando do sono regular, da hidratação e de caminhadas leves antes de tentar grandes mudanças psicológicas.',
       alerts,
     };
   }

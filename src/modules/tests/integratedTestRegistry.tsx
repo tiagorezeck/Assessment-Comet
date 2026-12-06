@@ -56,6 +56,7 @@ import { normalizeScoresRecord } from '../perma';
 import { getVerdictForScores } from '../perma/data/verdicts';
 import { getRunnableBonusCatalogEntries } from '../bonus/data/catalog';
 import { toCometBonusTestId } from '../bonus/types/bonus';
+import { getEnrichedFinalSummary } from '../bonus/engine/reportEnricher';
 import { BonusCharts } from '../bonus/components/BonusCharts';
 
 // Ícones
@@ -2147,42 +2148,347 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
     },
   },
 
-  // ── 6. MENTALIDADE: TIPOS PSICOLÓGICOS (MBTI) ──
+  // ── 5B. COMPORTAMENTO: MBTI INTEGRADO (OEJTS 1.2 + MBTI-40) ──
   {
-    id: 'mbti',
-    name: 'Tipos Psicológicos (MBTI)',
-    shortName: 'MBTI',
+    id: 'mbti_integrado',
+    name: 'MBTI Integrado (OEJTS 1.2 + MBTI-40)',
+    shortName: 'MBTI Integrado',
+    areaId: 'comportamento',
+    areaName: 'Comportamento',
+    order: 1.9,
+    badgeColor: '#6366F1',
+    estimatedMinutes: 14,
+    description:
+      'Bateria tipológica dupla (72 itens) integrando OEJTS 1.2 e MBTI-40 para validar preferências E/I, S/N, T/F, J/P e 7 dimensões práticas.',
+    status: 'active',
+    pageCount: 1,
+    checkStatus: (allTests, user) => {
+      const matchesUser = (t: CompletedTestRecord) =>
+        t.participantId === user.id ||
+        (user.email && t.participantEmail === user.email) ||
+        t.participantName === user.name;
+      const mbti40Tests = allTests
+        .filter(
+          (t) =>
+            matchesUser(t) &&
+            (t.testType === 'bonus_mbti40' || t.bonusResult?.instrumentId === 'inst:mbti40:v1')
+        )
+        .sort((a, b) => new Date(b.completedAt).getTime() - new Date(a.completedAt).getTime());
+      if (mbti40Tests.length > 0) return { status: 'completed', record: mbti40Tests[0] };
+      const oejtsTests = allTests
+        .filter(
+          (t) =>
+            matchesUser(t) &&
+            (t.testType === 'bonus_oejts12' || t.bonusResult?.instrumentId === 'inst:oejts12:v1')
+        )
+        .sort((a, b) => new Date(b.completedAt).getTime() - new Date(a.completedAt).getTime());
+      if (oejtsTests.length > 0) return { status: 'completed', record: oejtsTests[0] };
+      return { status: 'not_started' };
+    },
+    renderSummary: (record) => {
+      const res = record.bonusResult;
+      const typeCode = res?.oejtsType || record.blendKey || 'Tipo Mapeado';
+      return (
+        <div className="space-y-4">
+          <div className="p-5 rounded-2xl bg-gradient-to-r from-slate-900 via-indigo-950/85 to-slate-900 text-white border border-slate-800 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+            <div>
+              <div className="text-[10px] font-black uppercase tracking-widest text-indigo-300">
+                Dimensão Comportamento · MBTI Integrado (72 itens)
+              </div>
+              <h3 className="text-lg sm:text-xl font-black mt-1">
+                {res?.report.headlineResult || `Perfil Tipológico ${typeCode}`}
+              </h3>
+              <p className="text-xs text-slate-300 mt-1 max-w-xl leading-relaxed">
+                {(res ? getEnrichedFinalSummary(res) : '') ||
+                  'Preferências psicológicas junguianas avaliadas nas dicotomias E/I, S/N, T/F e J/P com 7 áreas práticas.'}
+              </p>
+            </div>
+            <div className="bg-white/10 px-4 py-3 rounded-xl border border-white/15 text-center shrink-0">
+              <span className="text-[10px] font-black uppercase tracking-widest text-indigo-300 block">
+                {res?.report.primaryMetricLabel || 'Código Tipológico'}
+              </span>
+              <span className="text-lg font-black text-white font-mono tabular-nums">
+                {res?.report.primaryMetricValue || typeCode}
+              </span>
+            </div>
+          </div>
+        </div>
+      );
+    },
+    renderDetails: (record) => {
+      const res = record.bonusResult;
+      if (!res) return null;
+      return (
+        <div className="space-y-4">
+          <BonusCharts
+            chartType={res.chartType}
+            dimensions={res.dimensions}
+            viaVirtues={res.viaVirtues}
+            overallScore={res.overallScore}
+            overallLabel={res.overallLabel}
+            oejtsType={res.oejtsType}
+            isCompact
+          />
+          {res.report.howToDevelop.length > 0 && (
+            <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 space-y-1.5">
+              <div className="text-[10px] font-black uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+                Recomendações Práticas de Comportamento
+              </div>
+              {res.report.howToDevelop.slice(0, 3).map((rec, i) => (
+                <p key={i} className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+                  • {rec}
+                </p>
+              ))}
+            </div>
+          )}
+        </div>
+      );
+    },
+    renderPages: (record, user, startPage) => {
+      const self = ASSESSMENT_TESTS_REGISTRY.find((t) => t.id === 'mbti_integrado');
+      return (
+        <A4PageWrapper
+          pageNumber={startPage}
+          areaName="DIMENSÃO COMPORTAMENTO"
+          testName="MBTI INTEGRADO (OEJTS 1.2 + MBTI-40)"
+          participantName={user.name || record.participantName}
+        >
+          <div className="space-y-4">
+            {self?.renderSummary(record, user)}
+            {self?.renderDetails(record, user)}
+          </div>
+        </A4PageWrapper>
+      );
+    },
+  },
+
+  // ── 6. MENTALIDADE: VIA 24 FORÇAS DE CARÁTER & 6 VIRTUDES (IPIP-VIA-R) ──
+  {
+    id: 'ipip_via_r',
+    name: 'VIA 24 Forças de Caráter & 6 Virtudes (IPIP-VIA-R)',
+    shortName: 'VIA 24 Forças',
     areaId: 'mentalidade',
     areaName: 'Mentalidade',
-    order: 6,
-    badgeColor: '#6B21A8',
-    estimatedMinutes: 15,
-    description: 'Identifica preferências psicológicas na tomada de decisões e percepção do mundo.',
-    status: 'coming_soon',
+    order: 4.5,
+    badgeColor: '#0EA5E9',
+    estimatedMinutes: 12,
+    description:
+      'Mapeia as 24 forças assinatura de caráter e as 6 virtudes universais em 96 itens balanceados de domínio público.',
+    status: 'active',
+    pageCount: 1,
     checkStatus: (allTests, user) => {
-      const userTests = allTests.filter(
-        (t) =>
-          (t.testType === 'mbti' || t.id.includes('mbti')) &&
-          (t.participantId === user.id ||
-            (user.email && t.participantEmail === user.email) ||
-            t.participantName === user.name)
-      );
-
+      const userTests = allTests
+        .filter(
+          (t) =>
+            (t.testType === 'bonus_ipip_via_r' ||
+              t.testType === 'ipip_via_r' ||
+              t.bonusResult?.instrumentId === 'inst:ipip_via_r:v1') &&
+            (t.participantId === user.id ||
+              (user.email && t.participantEmail === user.email) ||
+              t.participantName === user.name)
+        )
+        .sort((a, b) => new Date(b.completedAt).getTime() - new Date(a.completedAt).getTime());
       if (userTests.length === 0) return { status: 'not_started' };
       return { status: 'completed', record: userTests[0] };
     },
-    renderSummary: () => null,
-    renderDetails: () => null,
+    renderSummary: (record) => {
+      const res = record.bonusResult;
+      return (
+        <div className="space-y-4">
+          <div className="p-5 rounded-2xl bg-gradient-to-r from-slate-900 via-sky-950/85 to-slate-900 text-white border border-slate-800 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+            <div>
+              <div className="text-[10px] font-black uppercase tracking-widest text-sky-300">
+                Dimensão Mentalidade · VIA 24 Forças &amp; 6 Virtudes
+              </div>
+              <h3 className="text-lg sm:text-xl font-black mt-1">
+                {res?.report.headlineResult || record.blendKey || '24 Forças de Caráter Mapeadas'}
+              </h3>
+              <p className="text-xs text-slate-300 mt-1 max-w-xl leading-relaxed">
+                {(res ? getEnrichedFinalSummary(res) : '') ||
+                  'Ranking das 24 forças pessoais agrupadas nas 6 virtudes universais (Sabedoria, Coragem, Humanidade, Justiça, Temperança e Transcendência).'}
+              </p>
+            </div>
+            {res && (
+              <div className="bg-white/10 px-4 py-3 rounded-xl border border-white/15 text-center shrink-0">
+                <span className="text-[10px] font-black uppercase tracking-widest text-sky-300 block">
+                  {res.report.primaryMetricLabel}
+                </span>
+                <span className="text-lg font-black text-white tabular-nums">
+                  {res.report.primaryMetricValue}
+                </span>
+              </div>
+            )}
+          </div>
+        </div>
+      );
+    },
+    renderDetails: (record) => {
+      const res = record.bonusResult;
+      if (!res) return null;
+      return (
+        <div className="space-y-4">
+          <BonusCharts
+            chartType={res.chartType}
+            dimensions={res.dimensions}
+            viaVirtues={res.viaVirtues}
+            overallScore={res.overallScore}
+            overallLabel={res.overallLabel}
+            isCompact
+          />
+          {res.report.howToDevelop.length > 0 && (
+            <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 space-y-1.5">
+              <div className="text-[10px] font-black uppercase tracking-wider text-sky-600 dark:text-sky-400">
+                Aplicação das Forças Assinatura
+              </div>
+              {res.report.howToDevelop.slice(0, 3).map((rec, i) => (
+                <p key={i} className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+                  • {rec}
+                </p>
+              ))}
+            </div>
+          )}
+        </div>
+      );
+    },
+    renderPages: (record, user, startPage) => {
+      const self = ASSESSMENT_TESTS_REGISTRY.find((t) => t.id === 'ipip_via_r');
+      return (
+        <A4PageWrapper
+          pageNumber={startPage}
+          areaName="DIMENSÃO MENTALIDADE"
+          testName="VIA 24 FORÇAS DE CARÁTER & 6 VIRTUDES (IPIP-VIA-R)"
+          participantName={user.name || record.participantName}
+        >
+          <div className="space-y-4">
+            {self?.renderSummary(record, user)}
+            {self?.renderDetails(record, user)}
+          </div>
+        </A4PageWrapper>
+      );
+    },
   },
 
-  // ── BÔNUS: ENEAGRAMA DAS PERSONALIDADES ──
+  // ── 7. TEMPERAMENTO: PERFIL NEUROTEMPERAMENTAL COMET ──
+  {
+    id: 'neurotemperamento',
+    name: 'Perfil Neurotemperamental COMET (BIS/BAS, Impulso & Sensibilidade)',
+    shortName: 'Neurotemperamento',
+    areaId: 'temperamento',
+    areaName: 'Temperamento',
+    order: 2.95,
+    badgeColor: '#10B981',
+    estimatedMinutes: 16,
+    description:
+      'Bateria de 84 itens em 3 blocos integrados: Motivação BIS/BAS, Controle de Impulso & Planejamento e Sensibilidade Neurosensorial.',
+    status: 'active',
+    pageCount: 1,
+    checkStatus: (allTests, user) => {
+      const matchesUser = (t: CompletedTestRecord) =>
+        t.participantId === user.id ||
+        (user.email && t.participantEmail === user.email) ||
+        t.participantName === user.name;
+      const targetOrder = [
+        { type: 'bonus_comet_sensibilidade', inst: 'inst:comet_sensibilidade:v1' },
+        { type: 'bonus_ipip_bis_bas', inst: 'inst:ipip_bis_bas:v1' },
+        { type: 'bonus_comet_impulso', inst: 'inst:comet_impulso:v1' },
+      ];
+      for (const target of targetOrder) {
+        const found = allTests
+          .filter(
+            (t) =>
+              matchesUser(t) &&
+              (t.testType === target.type || t.bonusResult?.instrumentId === target.inst)
+          )
+          .sort((a, b) => new Date(b.completedAt).getTime() - new Date(a.completedAt).getTime());
+        if (found.length > 0) return { status: 'completed', record: found[0] };
+      }
+      return { status: 'not_started' };
+    },
+    renderSummary: (record) => {
+      const res = record.bonusResult;
+      return (
+        <div className="space-y-4">
+          <div className="p-5 rounded-2xl bg-gradient-to-r from-slate-900 via-emerald-950/85 to-slate-900 text-white border border-slate-800 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+            <div>
+              <div className="text-[10px] font-black uppercase tracking-widest text-emerald-300">
+                Dimensão Temperamento · Perfil Neurotemperamental COMET (84 itens)
+              </div>
+              <h3 className="text-lg sm:text-xl font-black mt-1">
+                {res?.report.headlineResult || record.blendKey || 'Perfil Neurotemperamental Mapeado'}
+              </h3>
+              <p className="text-xs text-slate-300 mt-1 max-w-xl leading-relaxed">
+                {(res ? getEnrichedFinalSummary(res) : '') ||
+                  'Integra sistemas de cautela (BIS) vs. impulso motivacional (BAS), ritmo atencional/motor e limiar neurosensorial.'}
+              </p>
+            </div>
+            {res && (
+              <div className="bg-white/10 px-4 py-3 rounded-xl border border-white/15 text-center shrink-0">
+                <span className="text-[10px] font-black uppercase tracking-widest text-emerald-300 block">
+                  {res.report.primaryMetricLabel}
+                </span>
+                <span className="text-lg font-black text-white tabular-nums">
+                  {res.report.primaryMetricValue}
+                </span>
+              </div>
+            )}
+          </div>
+        </div>
+      );
+    },
+    renderDetails: (record) => {
+      const res = record.bonusResult;
+      if (!res) return null;
+      return (
+        <div className="space-y-4">
+          <BonusCharts
+            chartType={res.chartType}
+            dimensions={res.dimensions}
+            viaVirtues={res.viaVirtues}
+            overallScore={res.overallScore}
+            overallLabel={res.overallLabel}
+            isCompact
+          />
+          {res.report.howToDevelop.length > 0 && (
+            <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 space-y-1.5">
+              <div className="text-[10px] font-black uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+                Regulação Temperamental &amp; Sensorial
+              </div>
+              {res.report.howToDevelop.slice(0, 3).map((rec, i) => (
+                <p key={i} className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+                  • {rec}
+                </p>
+              ))}
+            </div>
+          )}
+        </div>
+      );
+    },
+    renderPages: (record, user, startPage) => {
+      const self = ASSESSMENT_TESTS_REGISTRY.find((t) => t.id === 'neurotemperamento');
+      return (
+        <A4PageWrapper
+          pageNumber={startPage}
+          areaName="DIMENSÃO TEMPERAMENTO"
+          testName="PERFIL NEUROTEMPERAMENTAL COMET (BIS/BAS, IMPULSO & SENSIBILIDADE)"
+          participantName={user.name || record.participantName}
+        >
+          <div className="space-y-4">
+            {self?.renderSummary(record, user)}
+            {self?.renderDetails(record, user)}
+          </div>
+        </A4PageWrapper>
+      );
+    },
+  },
+
+  // ── EMOCIONAL NÍVEL 5: ENEAGRAMA DAS PERSONALIDADES ──
   {
     id: 'eneagrama',
     name: 'Eneagrama das Personalidades',
     shortName: 'Eneagrama',
-    areaId: 'bonus',
-    areaName: 'Bônus',
-    order: 9,
+    areaId: 'emocional',
+    areaName: 'Emocional',
+    order: 8.5,
     badgeColor: '#D97706',
     estimatedMinutes: 12,
     description:
@@ -2217,7 +2523,7 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
           <div className="p-6 rounded-2xl bg-gradient-to-r from-slate-900 via-amber-950/80 to-slate-900 text-white border border-slate-800 shadow-sm flex flex-col md:flex-row items-center justify-between gap-6">
             <div className="space-y-2 max-w-xl">
               <div className="text-[10px] font-black uppercase tracking-widest text-amber-400">
-                Área Bônus · Eneagrama das Personalidades
+                Dimensão Emocional · Eneagrama das Personalidades
               </div>
               <h3 className="text-xl sm:text-2xl font-black">
                 Tipo {res.dominant} — {domMeta.name} ({res.wingCode})
@@ -2326,11 +2632,11 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
 
       return (
         <>
-          <A4PageWrapper pageNumber={startPage} areaName="Bônus" testName="Eneagrama das Personalidades" participantName={pName}>
+          <A4PageWrapper pageNumber={startPage} areaName="DIMENSÃO EMOCIONAL" testName="Eneagrama das Personalidades" participantName={pName}>
             <div className="border-b border-slate-200 dark:border-slate-800 pb-3 flex items-center justify-between">
               <div>
                 <div className="text-[10px] font-black uppercase tracking-widest text-amber-600 dark:text-amber-400">
-                  ÁREA BÔNUS · MAPEAMENTO MOTIVACIONAL
+                  DIMENSÃO EMOCIONAL · MAPEAMENTO MOTIVACIONAL
                 </div>
                 <h3 className="text-lg font-black text-slate-900 dark:text-white">
                   Eneagrama das Personalidades — Tipo {res.dominant} ({res.wingCode})
@@ -2401,7 +2707,7 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
             )}
           </A4PageWrapper>
 
-          <A4PageWrapper pageNumber={startPage + 1} areaName="Bônus" testName="Eneagrama das Personalidades" participantName={pName}>
+          <A4PageWrapper pageNumber={startPage + 1} areaName="DIMENSÃO EMOCIONAL" testName="Eneagrama das Personalidades" participantName={pName}>
             <div className="border-b border-slate-200 dark:border-slate-800 pb-3 flex items-center justify-between">
               <div>
                 <div className="text-[10px] font-black uppercase tracking-widest text-amber-600 dark:text-amber-400">
@@ -2500,14 +2806,14 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
     },
   },
 
-  // ── BÔNUS: ORIGEM DISC — INFLUÊNCIAS FAMILIARES & FORMAÇÃO ──
+  // ── ORIGEM NÍVEL 5: ORIGEM DISC — INFLUÊNCIAS FAMILIARES & FORMAÇÃO ──
   {
     id: 'origem_disc',
     name: 'ORIGEM DISC — Influências Familiares & Formação',
     shortName: 'ORIGEM DISC',
-    areaId: 'bonus',
-    areaName: 'Bônus',
-    order: 9.5,
+    areaId: 'origem',
+    areaName: 'Origem',
+    order: 3.5,
     badgeColor: '#6366F1',
     estimatedMinutes: 15,
     description:
@@ -2544,7 +2850,7 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
         <div className="space-y-6">
           <div className="p-6 rounded-2xl bg-gradient-to-r from-slate-900 via-indigo-950/80 to-slate-900 text-white border border-slate-800 shadow-sm space-y-3">
             <div className="text-[10px] font-black uppercase tracking-widest text-indigo-400">
-              Área Bônus · ORIGEM DISC (Leitura Exploratória)
+              Dimensão Origem · ORIGEM DISC (Leitura Exploratória)
             </div>
             <h3 className="text-xl font-black">
               DISC {res.discSnapshot.blendKey} ({primaryMeta.name}) · Formação Familiar
@@ -2618,11 +2924,11 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
       const pName = record.participantName;
       return (
         <>
-          <A4PageWrapper pageNumber={startPage} areaName="Bônus" testName="ORIGEM DISC — Formação Comportamental" participantName={pName}>
+          <A4PageWrapper pageNumber={startPage} areaName="DIMENSÃO ORIGEM" testName="ORIGEM DISC — Formação Comportamental" participantName={pName}>
             <div className="border-b border-slate-200 dark:border-slate-800 pb-3 flex items-center justify-between">
               <div>
                 <div className="text-[10px] font-black uppercase tracking-widest text-indigo-600 dark:text-indigo-400">
-                  ÁREA BÔNUS · REFERÊNCIAS FAMILIARES &amp; DISC
+                  DIMENSÃO ORIGEM · REFERÊNCIAS FAMILIARES &amp; DISC
                 </div>
                 <h3 className="text-lg font-black text-slate-900 dark:text-white">
                   ORIGEM DISC — Síntese Exploratória (DISC {res.discSnapshot.blendKey})
@@ -2668,11 +2974,11 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
             </div>
           </A4PageWrapper>
 
-          <A4PageWrapper pageNumber={startPage + 1} areaName="Bônus" testName="ORIGEM DISC — Trajetória & Reflexão" participantName={pName}>
+          <A4PageWrapper pageNumber={startPage + 1} areaName="DIMENSÃO ORIGEM" testName="ORIGEM DISC — Trajetória & Reflexão" participantName={pName}>
             <div className="border-b border-slate-200 dark:border-slate-800 pb-3 flex items-center justify-between">
               <div>
                 <div className="text-[10px] font-black uppercase tracking-widest text-indigo-600 dark:text-indigo-400">
-                  ÁREA BÔNUS · SÍNTESE FINAL NÃO-DETERMINÍSTICA
+                  DIMENSÃO ORIGEM · SÍNTESE FINAL NÃO-DETERMINÍSTICA
                 </div>
                 <h3 className="text-lg font-black text-slate-900 dark:text-white">
                   O que se observou, o que se desenvolveu e o que aparece hoje
@@ -2706,7 +3012,9 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
       );
     },
   },
-  ...getRunnableBonusCatalogEntries().map((item, idx): AssessmentTestDefinition => {
+  ...getRunnableBonusCatalogEntries()
+    .filter((item) => !item.isCorePromoted)
+    .map((item, idx): AssessmentTestDefinition => {
     const cometId = toCometBonusTestId(item.id);
     const accentHex = item.library === 'professional' ? '#0F766E' : '#D97706';
     return {
@@ -2748,7 +3056,7 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
                   {res?.report.headlineResult || record.blendKey || `${item.code} Concluído`}
                 </h3>
                 <p className="text-xs text-slate-300 mt-1 max-w-xl leading-relaxed">
-                  {res?.report.finalSummary || item.shortDescription}
+                  {(res ? getEnrichedFinalSummary(res) : '') || item.shortDescription}
                 </p>
               </div>
               {res && (
@@ -2779,6 +3087,7 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
             <BonusCharts
               chartType={res.chartType}
               dimensions={res.dimensions}
+              viaVirtues={res.viaVirtues}
               overallScore={res.overallScore}
               overallLabel={res.overallLabel}
               oejtsType={res.oejtsType}

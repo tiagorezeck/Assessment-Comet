@@ -39,181 +39,181 @@ function buildDimensionAnalysis(
 
   if (key === 'machiavellianism') {
     whatItMeasures =
-      'O Maquiavelismo avalia a inclinação para o pensamento estratégico, a leitura realista de jogos de poder, o pragmatismo deliberado e a tendência a utilizar relacionamentos interpessoais de forma instrumental e calculada. Não se confunde com maldade inata; refere-se à propensão a priorizar fins pretendidos e antecipar dinâmicas políticas.';
+      'O Maquiavelismo avalia a tendência ao pensamento estratégico, à leitura realista de jogos de poder e ao uso prático e calculado dos relacionamentos. Não significa maldade por natureza, mas a inclinação a colocar objetivos e proteção de interesses acima da abertura espontânea.';
 
-    individualResultExplanation = `Com pontuação média de ${score.mean.toFixed(2)} (${score.normalizedPercent.toFixed(1)}% normalizado), o participante situa-se no nível ${level.toUpperCase()}${
-      isDominant ? ' e esta é sua dimensão de maior expressão relativa na Tríade' : isLowest ? ' e esta é sua dimensão de menor expressão relativa' : ''
-    }. Este índice reflete ${
+    individualResultExplanation = `Com pontuação média de ${score.mean.toFixed(2)} (${score.normalizedPercent.toFixed(1)}% na escala), você aparece no nível ${level}${
+      isDominant ? ', sendo esta a sua dimensão mais forte na Tríade' : isLowest ? ', sendo esta a sua dimensão menos presente' : ''
+    }. Na prática, isso indica ${
       level === 'elevado'
-        ? 'uma atitude de cautela política proeminente, apurada percepção de interesses velados e preferência por articular movimentos com discrição e planejamento detalhado.'
+        ? 'uma postura bastante cautelosa nas relações profissionais, atenção aguçada a interesses escondidos e preferência por planejar movimentos com discrição antes de se expor.'
         : level === 'baixo'
-        ? 'uma postura substancialmente aberta, pautada na transparência espontânea, franqueza relacional e baixa inclinação para manobras de bastidores ou retenção de segredos.'
-        : 'um equilíbrio funcional entre discernimento tático e relacionamento autêntico, sabendo se resguardar quando o cenário exige prudência sem transformar as interações cotidianas em jogos de tabuleiro.'
+        ? 'uma postura direta e aberta, guiada pela transparência no dia a dia e por pouca afinidade com manobras de bastidores ou retenção de informações.'
+        : 'um bom equilíbrio entre visão estratégica e sinceridade nas relações, sabendo se proteger quando o ambiente exige cuidado sem transformar a rotina em uma disputa constante.'
     }`;
 
     if (level === 'elevado') {
-      everydayManifestations.push('Seleção criteriosa do que compartilha em reuniões, guardando informações para o momento de maior impacto.');
-      everydayManifestations.push('Mapeamento constante de quem são as figuras-chave de influência antes de propor qualquer mudança.');
-      everydayManifestations.push('Evitação de conflitos diretos infrutíferos, preferindo alianças temporárias ou soluções indiretas.');
-      constructivePotentials.push('Alta capacidade de negociação em mesas complexas com interesses conflitantes.');
-      constructivePotentials.push('Excelente leitura de cenários corporativos, antecipando movimentos de concorrentes ou grupos de pressão.');
-      constructivePotentials.push('Autocontrole emocional rigoroso, não reagindo impulsivamente a provocações.');
-      pointsOfAttention.push('Risco de gerar sensação de impenetrabilidade ou desconfiança em subordinados e pares.');
-      pointsOfAttention.push('Tendência a tratar relacionamentos como pontes provisórias, minando parcerias de longo prazo.');
-      pointsOfAttention.push('Sobrecarga cognitiva pela constante necessidade de calcular variáveis e proteger posições.');
+      everydayManifestations.push('Escolha cuidadosa do que compartilha em reuniões, guardando informações para o momento certo.');
+      everydayManifestations.push('Observação constante de quem realmente influencia as decisões antes de propor mudanças.');
+      everydayManifestations.push('Preferência por acordos discretos e caminhos indiretos em vez de confrontos abertos sem ganho prático.');
+      constructivePotentials.push('Forte habilidade de negociação em mesas difíceis com interesses opostos.');
+      constructivePotentials.push('Boa leitura de cenários de trabalho, antecipando movimentos de concorrentes ou grupos internos.');
+      constructivePotentials.push('Controle emocional firme para não responder por impulso diante de provocações.');
+      pointsOfAttention.push('Risco de transmitir frieza ou gerar desconfiança em colegas e liderados.');
+      pointsOfAttention.push('Tendência a tratar alianças apenas pelo ganho imediato, enfraquecendo parcerias de longo prazo.');
+      pointsOfAttention.push('Cansaço mental por calcular cenários e proteger posições o tempo todo.');
       interpersonalDynamics =
-        'Tende a calibrar o grau de proximidade interpessoal a partir da utilidade mútua. A confiança não é concedida a priori, mas construída sob testes de fidelidade e previsibilidade.';
+        'Costuma dosar a proximidade com as pessoas de acordo com a utilidade e a segurança da relação. A confiança demora a ser entregue e depende de provas concretas de lealdade.';
       decisionMakingImpact =
-        'As decisões são balizadas pelo cálculo rigoroso de perdas e ganhos de poder. O pragmatismo sobrepõe-se com frequência a simpatias pessoais ou sentimentos momentâneos.';
-      developmentGuidance.push('Experimentar a prática de vulnerabilidade calibrada com parceiros de confiança comprovada para consolidar vínculos autênticos.');
-      developmentGuidance.push('Substituir a perspectiva de "jogo de soma zero" pela construção de valor compartilhado sistêmico.');
+        'As decisões passam por uma análise cuidadosa de ganhos, perdas e influência. A praticidade costuma falar mais alto do que simpatias pessoais ou emoções do momento.';
+      developmentGuidance.push('Praticar abertura e transparência graduais com parceiros realmente confiáveis para fortalecer vínculos duradouros.');
+      developmentGuidance.push('Trocar a visão de disputa onde alguém precisa perder pela construção de acordos em que todos ganhem.');
     } else if (level === 'baixo') {
-      everydayManifestations.push('Comunicação direta, transparente e desprovida de segundas intenções deliberadas.');
-      everydayManifestations.push('Suposição inicial de que as pessoas ao redor estão agindo com a mesma boa-fé que expressam.');
-      everydayManifestations.push('Desconforto perceptível com articulações políticas de bastidores ou barganhas de influência.');
-      constructivePotentials.push('Capacidade espontânea de construir segurança psicológica e transparência na equipe.');
-      constructivePotentials.push('Credibilidade interpessoal sólida, reconhecida por franqueza e ausência de cinismo.');
-      constructivePotentials.push('Facilidade para criar vínculos colaborativos profundos e duradouros.');
-      pointsOfAttention.push('Possível ingenuidade política em cenários competitivos agressivos ou disputas corporativas severas.');
-      pointsOfAttention.push('Dificuldade em gerenciar estrategicamente a divulgação de dados sensíveis ou informações confidenciais.');
-      pointsOfAttention.push('Frustração intensa ao constatar deslealdades ou manobras dissimuladas por parte de terceiros.');
+      everydayManifestations.push('Comunicação direta e transparente, sem segundas intenções.');
+      everydayManifestations.push('Tendência inicial a acreditar que os outros também agem com a mesma boa-fé.');
+      everydayManifestations.push('Desconforto claro com jogos políticos de bastidores ou trocas de favores por interesse.');
+      constructivePotentials.push('Facilidade para criar ambientes seguros, francos e colaborativos na equipe.');
+      constructivePotentials.push('Credibilidade sólida, reconhecida pela honestidade e ausência de cinismo.');
+      constructivePotentials.push('Capacidade natural de construir parcerias profundas e duradouras.');
+      pointsOfAttention.push('Risco de ingenuidade em ambientes muito competitivos ou marcados por disputas internas.');
+      pointsOfAttention.push('Dificuldade em guardar informações sensíveis ou segredos estratégicos quando necessário.');
+      pointsOfAttention.push('Frustração forte ao descobrir deslealdade ou manobras disfarçadas de outras pessoas.');
       interpersonalDynamics =
-        'Valoriza relações desarmadas, espontâneas e baseadas na lealdade explícita. Evita a instrumentalização do outro e busca conexões autênticas.';
+        'Valoriza relações espontâneas, sem armaduras e baseadas na lealdade clara. Evita usar os outros e busca conexões verdadeiras.';
       decisionMakingImpact =
-        'Decide com base em convicções, mérito técnico e senso de justiça direta, por vezes subestimando o impacto político da decisão sobre stakeholders ocultos.';
-      developmentGuidance.push('Desenvolver leitura política preventiva sem abandonar os próprios valores de integridade e transparência.');
-      developmentGuidance.push('Aprender a reservar planos e decisões estratégicas até que estejam suficientemente amadurecidos.');
+        'Decide com base em princípios, capacidade técnica e senso de justiça direta, às vezes deixando de notar resistências ocultas de pessoas influentes nos bastidores.';
+      developmentGuidance.push('Desenvolver mais atenção aos movimentos políticos do ambiente sem abrir mão da própria ética e transparência.');
+      developmentGuidance.push('Aprender a guardar planos e decisões importantes até que estejam maduros para serem compartilhados.');
     } else {
-      everydayManifestations.push('Postura prudente diante de novos ambientes, sem cair no cinismo ou na paranoia relacional.');
-      everydayManifestations.push('Capacidade de articular acordos razoáveis sem necessariamente forçar manipulações sutis.');
-      everydayManifestations.push('Defesa dos próprios interesses de forma assertiva, respeitando limites éticos evidentes.');
-      constructivePotentials.push('Versatilidade para transitar entre a diplomacia corporativa e o diálogo aberto com a equipe.');
-      constructivePotentials.push('Equilíbrio entre a preservação de dados confidenciais e a comunicação clara dos objetivos.');
-      pointsOfAttention.push('Observar se em momentos de crise prolongada a tendência à desconfiança não se acentua.');
+      everydayManifestations.push('Postura prudente em ambientes novos, sem cair em cinismo ou desconfiança exagerada.');
+      everydayManifestations.push('Capacidade de negociar bons acordos sem recorrer a manipulações.');
+      everydayManifestations.push('Defesa firme dos próprios interesses dentro de limites éticos claros.');
+      constructivePotentials.push('Jogo de cintura para transitar bem entre a diplomacia e a conversa franca com a equipe.');
+      constructivePotentials.push('Equilíbrio entre proteger dados confidenciais e comunicar metas com clareza.');
+      pointsOfAttention.push('Observar se, em fases de pressão prolongada, a cautela não se transforma em desconfiança excessiva.');
       interpersonalDynamics =
-        'Constrói relações funcionais com boa dose de empatia, mantendo um filtro saudável de autopreservação profissional.';
+        'Constrói relações equilibradas e cooperativas, mantendo um filtro saudável de cuidado profissional.';
       decisionMakingImpact =
-        'Combina análise pragmática de objetivos com atenção razoável aos impactos humanos imediatos.';
-      developmentGuidance.push('Refinar a capacidade de negociação estratégica de alto nível, mantendo a reputação de confiabilidade.');
+        'Une análise prática dos objetivos com atenção aos efeitos humanos das decisões.';
+      developmentGuidance.push('Aperfeiçoar a negociação em situações complexas mantendo a reputação de pessoa confiável.');
     }
   } else if (key === 'narcissism') {
     whatItMeasures =
-      'O Narcisismo afere a grandiosidade pessoal, a busca por admiração e protagonismo, a sensibilidade ao prestígio, a autoconfiança expressiva e a centralidade da autoimagem nas decisões e relações. Não representa diagnóstico clínico; mede traços de autoafirmação e valorização de status.';
+      'O Narcisismo mede o quanto a pessoa busca destaque, admiração, prestígio e reconhecimento pela sua competência, além da força de sua autoconfiança e autoimagem. Não é um diagnóstico clínico, mas um retrato de traços ligados à autoafirmação e ao protagonismo.';
 
-    individualResultExplanation = `Com pontuação média de ${score.mean.toFixed(2)} (${score.normalizedPercent.toFixed(1)}% normalizado), o participante apresenta intensidade ${level.toUpperCase()}${
-      isDominant ? ' e ocupa o ponto mais alto em seu mapa de traços' : isLowest ? ' sendo o traço de menor expressão em seu perfil' : ''
-    }. Isto aponta para ${
+    individualResultExplanation = `Com pontuação média de ${score.mean.toFixed(2)} (${score.normalizedPercent.toFixed(1)}% na escala), você apresenta nível ${level}${
+      isDominant ? ', ocupando o ponto mais alto do seu perfil' : isLowest ? ', sendo o traço menos presente no seu mapa' : ''
+    }. Isso aponta para ${
       level === 'elevado'
-        ? 'um perfil fortemente orientado a deixar sua marca pessoal, confortável em posições de visibilidade e que busca ativamente o reconhecimento e o respeito à sua competência.'
+        ? 'um estilo voltado a deixar sua marca, confortável em posições de visibilidade e que valoriza fortemente o reconhecimento e o respeito pelo que entrega.'
         : level === 'baixo'
-        ? 'uma atitude sóbria e discreta, com baixa necessidade de reverência externa, preferência pelo trabalho nos bastidores e foco exclusivo no resultado em si, e não no aplauso.'
-        : 'uma autoconfiança saudável e estruturada, que aprecia o reconhecimento meritório sem depender dele como motor exclusivo de autoestima ou motivação.'
+        ? 'uma postura sóbria e discreta, com pouca necessidade de aplausos externos, preferência por atuar nos bastidores e foco no resultado em si.'
+        : 'uma autoconfiança equilibrada, que aprecia ser reconhecida pelo mérito sem depender de elogios constantes para se sentir segura.'
     }`;
 
     if (level === 'elevado') {
-      everydayManifestations.push('Iniciativa espontânea para liderar discussões e apresentar soluções inovadoras em público.');
-      everydayManifestations.push('Apreço por projetos de grande envergadura que conferem projeção e destaque institucional.');
-      everydayManifestations.push('Reação interna desconfortável diante de críticas que questionem sua capacidade ou mérito.');
-      constructivePotentials.push('Magnetismo e oratória persuasiva capazes de engajar equipes em torno de visões ousadas.');
-      constructivePotentials.push('Ambição sadia e coragem para assumir o protagonismo diante de desafios que intimidam outros.');
-      constructivePotentials.push('Alto padrão de exigência com sua própria imagem, buscando excelência estética e técnica.');
-      pointsOfAttention.push('Dificuldade de abrir espaço para que liderados brilhem de maneira independente.');
-      pointsOfAttention.push('Sensibilidade aumentada a feedbacks corretivos, correndo o risco de reações defensivas.');
-      pointsOfAttention.push('Tendência a personalizar conquistas coletivas ou minimizar a contribuição alheia.');
+      everydayManifestations.push('Iniciativa natural para liderar conversas e apresentar ideias em público.');
+      everydayManifestations.push('Preferência por projetos grandes que trazem visibilidade e peso no currículo ou na empresa.');
+      everydayManifestations.push('Incômodo visível ao receber críticas que coloquem sua capacidade em dúvida.');
+      constructivePotentials.push('Presença marcante e fala persuasiva capazes de mobilizar pessoas em torno de metas ousadas.');
+      constructivePotentials.push('Ambição saudável e coragem para assumir a frente em desafios difíceis.');
+      constructivePotentials.push('Exigência elevada com a qualidade e a apresentação do próprio trabalho.');
+      pointsOfAttention.push('Dificuldade em dar espaço para que colegas e liderados também brilhem de forma independente.');
+      pointsOfAttention.push('Reação defensiva ou irritação diante de críticas e ajustes sugeridos.');
+      pointsOfAttention.push('Tendência a puxar para si méritos que foram construídos em equipe.');
       interpersonalDynamics =
-        'Relaciona-se com entusiasmo quando há admiração mútua e respeito formal. Pode apresentar frieza ou distanciamento caso sinta que seu valor não é plenamente reverenciado.';
+        'Relaciona-se com entusiasmo quando há admiração e respeito mútuo. Pode se fechar ou se distanciar quando sente que não recebeu o devido valor.';
       decisionMakingImpact =
-        'Prioriza opções que elevam o prestígio da marca pessoal ou corporativa. O impacto reputacional é ponderado com intensidade em cada escolha.';
-      developmentGuidance.push('Cultivar a prática da "liderança que serve", encontrando realização no desenvolvimento e no triunfo dos liderados.');
-      developmentGuidance.push('Adotar o hábito de despersonalizar críticas, encarando-as como dados de melhoria contínua de processos.');
+        'Tende a escolher caminhos que fortalecem sua imagem e reputação pessoal ou a da empresa, pesando bastante o impacto de prestígio.';
+      developmentGuidance.push('Praticar uma liderança que desenvolve outras pessoas, encontrando satisfação no crescimento da equipe.');
+      developmentGuidance.push('Aprender a separar críticas ao trabalho de ataques pessoais, usando retornos como dados úteis para melhorar.');
     } else if (level === 'baixo') {
-      everydayManifestations.push('Atuação discreta, delegando holofotes e comemorações públicas para o time sem qualquer vaidade.');
-      everydayManifestations.push('Aceitação tranquila da condição de pessoa comum, focada na funcionalidade prática do dever cumprido.');
-      everydayManifestations.push('Desconforto ou hesitação sincera em momentos de bajulação, autopromoção ou vaidade corporativa.');
-      constructivePotentials.push('Humildade genuína que inspira respeito silencioso e desfaz disputas de ego no time.');
-      constructivePotentials.push('Alta resiliência a críticas, sem defensividades baseadas em orgulho ferido.');
-      constructivePotentials.push('Foco integral no conteúdo e na entrega, sem desperdício de energia com embalagens superficiais.');
-      pointsOfAttention.push('Risco de invisibilidade estratégica de suas realizações perante a alta liderança e o mercado.');
-      pointsOfAttention.push('Hesitação em assumir o protagonismo quando a organização carece de uma figura de liderança visível.');
-      pointsOfAttention.push('Dificuldade em cobrar respeito formal e autoridade em situações que exigem postura firme.');
+      everydayManifestations.push('Atuação discreta, deixando o reconhecimento público para a equipe sem disputa por espaço.');
+      everydayManifestations.push('Postura simples e prática, mais preocupada em cumprir bem o dever do que em aparecer.');
+      everydayManifestations.push('Desconforto sincero com bajulação, autopromoção ou elogios exagerados.');
+      constructivePotentials.push('Humildade verdadeira que reduz disputas de ego e gera respeito silencioso no grupo.');
+      constructivePotentials.push('Boa resistência a críticas, sem mágoas por orgulho ferido.');
+      constructivePotentials.push('Foco total na qualidade real da entrega, sem gastar energia com aparências.');
+      pointsOfAttention.push('Risco de suas conquistas passarem despercebidas pela liderança ou pelo mercado.');
+      pointsOfAttention.push('Hesitação em assumir a frente quando o grupo precisa de uma liderança visível.');
+      pointsOfAttention.push('Dificuldade em cobrar respeito e autoridade em situações que exigem posicionamento firme.');
       interpersonalDynamics =
-        'Estabelece relações igualitárias e despretensiosas. Não exige deferência e trata todos os níveis hierárquicos com a mesma simplicidade.';
+        'Constrói relações simples e de igual para igual, tratando pessoas de qualquer cargo com a mesma naturalidade.';
       decisionMakingImpact =
-        'Decide desprovido de considerações de vaidade pessoal, guiando-se pela eficácia objetiva e pelo bem-estar da coletividade.';
-      developmentGuidance.push('Apropriar-se conscientemente do seu valor, comunicando resultados com assertividade sem temer parecer vaidoso.');
-      developmentGuidance.push('Assumir a frente em momentos em que a equipe necessita de liderança inspiradora e presença executiva.');
+        'Decide sem vaidade pessoal, guiando-se pelo que funciona melhor e traz benefícios reais para o grupo.';
+      developmentGuidance.push('Reconhecer e comunicar suas entregas com clareza e segurança, sem confundir visibilidade justa com arrogância.');
+      developmentGuidance.push('Assumir o protagonismo nos momentos em que a equipe precisa de direção firme.');
     } else {
-      everydayManifestations.push('Equilíbrio entre valorizar as próprias conquistas e reconhecer o esforço do grupo.');
-      everydayManifestations.push('Capacidade de falar em público com segurança sem a necessidade compulsiva de ser o centro das atenções.');
-      everydayManifestations.push('Recepção madura de elogios e críticas construtivas.');
-      constructivePotentials.push('Autoconfiança suficiente para liderar sem gerar competição de ego com os liderados.');
-      constructivePotentials.push('Postura corporativa equilibrada, aliando boa presença executiva à acessibilidade interpessoal.');
-      pointsOfAttention.push('Cuidar para não recuar excessivamente diante de personalidades com narcisismo dominante.');
+      everydayManifestations.push('Equilíbrio entre valorizar os próprios acertos e reconhecer o esforço dos colegas.');
+      everydayManifestations.push('Segurança para falar em público sem precisar ser o centro das atenções o tempo todo.');
+      everydayManifestations.push('Recepção tranquila tanto de elogios quanto de críticas construtivas.');
+      constructivePotentials.push('Autoconfiança firme para liderar sem competir por espaço com a equipe.');
+      constructivePotentials.push('Presença profissional segura e acessível no contato diário.');
+      pointsOfAttention.push('Cuidar para não se recolher demais diante de colegas muito expansivos ou competitivos.');
       interpersonalDynamics =
-        'Mantém pontes de respeito mútuo, sem submissão nem prepotência nas interações.';
+        'Mantém relações de respeito mútuo, sem submissão nem arrogância.';
       decisionMakingImpact =
-        'Pondera a relevância do resultado e o alinhamento com os objetivos estratégicos da organização.';
-      developmentGuidance.push('Continuar exercitando o protagonismo colaborativo como marca de liderança madura.');
+        'Equilibra a importância do resultado com os objetivos gerais do trabalho.';
+      developmentGuidance.push('Seguir exercitando a liderança colaborativa e o reconhecimento compartilhado.');
     }
   } else {
     // psychopathy
     whatItMeasures =
-      'A Psicopatia Subclínica avalia traços não clínicos relacionados à reduzida reatividade afetiva ao sofrimento alheio, tolerância singular ao risco e à pressão, impulsividade comportamental e menor apego a convenções sociais inibitórias. Reafirma-se categoricamente: este escore NÃO constitui diagnóstico de transtorno de personalidade antissocial.';
+      'A Psicopatia Subclínica avalia traços não clínicos ligados à calma extrema sob pressão, menor sensibilidade emocional ao sofrimento alheio, gosto por risco e menor apego a regras rígidas. Importante: esta medida não é um diagnóstico médico nem indica transtorno de personalidade.';
 
-    individualResultExplanation = `Com pontuação média de ${score.mean.toFixed(2)} (${score.normalizedPercent.toFixed(1)}% normalizado), o participante enquadra-se no nível ${level.toUpperCase()}${
-      isDominant ? ' (sua dimensão mais destacada)' : isLowest ? ' (sua dimensão mais baixa entre as três)' : ''
-    }. Este resultado indica ${
+    individualResultExplanation = `Com pontuação média de ${score.mean.toFixed(2)} (${score.normalizedPercent.toFixed(1)}% na escala), você está no nível ${level}${
+      isDominant ? ' (sua dimensão mais forte)' : isLowest ? ' (sua dimensão menos expressiva entre as três)' : ''
+    }. Na prática, isso indica ${
       level === 'elevado'
-        ? 'uma marcante frieza emocional sob estresse agudo, audácia para tomar decisões difíceis sem hesitação paralisante e disposição para desafiar normas estabelecidas, demandando autodisciplina no trato humano.'
+        ? 'muita frieza emocional em momentos de pressão forte, coragem para tomar decisões duras sem travar e pouca preocupação com regras vistas como travas, exigindo cuidado redobrado com o impacto nas pessoas.'
         : level === 'baixo'
-        ? 'uma sensibilidade empática evidente, respeito escrupuloso a regras e fronteiras institucionais, aversão a conflitos desnecessários e grande consideração pelas consequências de seus atos sobre terceiros.'
-        : 'uma dosagem equilibrada entre sensibilidade empática e firmeza de comando, permitindo aplicar medidas duras quando imperativo sem desumanizar o interlocutor.'
+        ? 'forte sensibilidade ao bem-estar dos outros, respeito rigoroso a normas e combinados, preferência por evitar atritos desnecessários e cuidado claro com as consequências das próprias ações.'
+        : 'um equilíbrio saudável entre firmeza para decidir e cuidado com as pessoas, conseguindo tomar medidas duras quando preciso sem perder o respeito humano.'
     }`;
 
     if (level === 'elevado') {
-      everydayManifestations.push('Capacidade incomum de manter a pulsação serena e o foco em meio a crises agudas ou confrontos acalorados.');
-      everydayManifestations.push('Prontidão para cortar custos, encerrar contratos ou desligar pessoas sem sofrimento paralisante.');
-      everydayManifestations.push('Tolerância acentuada a riscos e pouca preocupação com a desaprovação de figuras de autoridade.');
-      constructivePotentials.push('Imunidade à paralisia por análise diante de situações emergenciais e hostis.');
-      constructivePotentials.push('Coragem para romper paradigmas arcaicos e implementar mudanças que outros evitam por receio de desgaste.');
-      constructivePotentials.push('Resiliência estoica diante de fracassos ou perdas, recuperando a iniciativa com rapidez.');
-      pointsOfAttention.push('Risco de insensibilidade ao impacto psicológico de suas decisões sobre a vida de terceiros.');
-      pointsOfAttention.push('Impaciência com processos formais, governança ou limites éticos vistos como "entraves burocráticos".');
-      pointsOfAttention.push('Possível reação desproporcional ou implacável diante de afrontas e quebras de acordo.');
+      everydayManifestations.push('Capacidade incomum de manter a calma e o foco em meio a crises sérias ou discussões tensas.');
+      everydayManifestations.push('Facilidade para cortar gastos, encerrar contratos ou desligar pessoas sem grande desgaste emocional.');
+      everydayManifestations.push('Alta disposição para correr riscos e pouco incômodo com desaprovação externa.');
+      constructivePotentials.push('Não trava diante de emergências ou cenários de grande incerteza.');
+      constructivePotentials.push('Coragem para mudar processos antigos e tomar decisões impopulares que outros evitam.');
+      constructivePotentials.push('Recuperação rápida após fracassos ou perdas, retomando a iniciativa sem demora.');
+      pointsOfAttention.push('Risco de não perceber o peso emocional que suas decisões causam na vida de colegas e colaboradores.');
+      pointsOfAttention.push('Impaciência com regras formais, processos de aprovação ou limites éticos vistos como lentos.');
+      pointsOfAttention.push('Possível reação dura demais diante de provocações ou quebras de acordo.');
       interpersonalDynamics =
-        'As relações são vividas com baixa carga emocional e dependência afetiva. Pode ser percebido como frio, inacessível ou desconectado das dores da equipe.';
+        'Vive as relações com pouco apego emocional e bastante independência. Pode parecer distante, frio ou pouco sensível às dificuldades da equipe.';
       decisionMakingImpact =
-        'Decisões rápidas, desprovidas de sentimentalismo e com alto apetite para o risco calculado (ou mesmo ousado), necessitando de freios colegiados de conformidade.';
-      developmentGuidance.push('Integrar consultas formais de "impacto humano" antes de deliberar cortes ou reestruturações radicais.');
-      developmentGuidance.push('Praticar ativamente o controle inibitório e a escuta empática para prevenir litígios e rupturas abruptas.');
+        'Toma decisões rápidas, diretas e com alto apetite por risco, precisando de regras claras e revisão conjunta para evitar excessos.';
+      developmentGuidance.push('Avaliar formalmente o impacto humano antes de executar cortes ou mudanças bruscas.');
+      developmentGuidance.push('Praticar a escuta atenta e o freio antes de responder no impulso, evitando rupturas desnecessárias.');
     } else if (level === 'baixo') {
-      everydayManifestations.push('Preocupação imediata e espontânea com o impacto de suas palavras e decisões no bem-estar alheio.');
-      everydayManifestations.push('Respeito natural às normas, compliance, limites legais e integridade das regras do jogo.');
-      everydayManifestations.push('Cautela diante de cenários perigosos ou incertezas operacionais graves.');
-      constructivePotentials.push('Cuidado ético intransigente, tornando-se um fiador da integridade corporativa.');
-      constructivePotentials.push('Empatia genuína que cria lealdade profunda e fidelidade nos times de trabalho.');
-      constructivePotentials.push('Gestão de riscos prudente, protegendo o patrimônio e a estabilidade da instituição.');
-      pointsOfAttention.push('Risco de sofrimento emocional excessivo ao ter de tomar decisões inevitavelmente duras (como demissões).');
-      pointsOfAttention.push('Hesitação em assumir riscos estratégicos audaciosos exigidos em momentos de disrupção de mercado.');
-      pointsOfAttention.push('Vulnerabilidade ao estresse vicário ao absorver as angústias dos liderados ou clientes.');
+      everydayManifestations.push('Atenção imediata ao efeito das suas palavras e decisões sobre o bem-estar de quem está por perto.');
+      everydayManifestations.push('Respeito natural às regras, leis, combinados e padrões éticos.');
+      everydayManifestations.push('Cautela diante de situações perigosas ou decisões muito arriscadas.');
+      constructivePotentials.push('Postura ética firme que transmite segurança e confiança para o grupo.');
+      constructivePotentials.push('Empatia genuína que constrói lealdade e compromisso verdadeiro na equipe.');
+      constructivePotentials.push('Cuidado responsável com riscos, protegendo pessoas e recursos da organização.');
+      pointsOfAttention.push('Tendência a sofrer além da conta quando precisa tomar decisões duras, como uma demissão necessária.');
+      pointsOfAttention.push('Receio de assumir riscos calculados mesmo quando o momento pede ousadia.');
+      pointsOfAttention.push('Cansaço emocional por absorver os problemas de colegas ou clientes como se fossem seus.');
       interpersonalDynamics =
-        'Vínculos profundos, fundamentados na lealdade recíproca, empatia afetiva e proteção mútua.';
+        'Constrói vínculos profundos, baseados em lealdade mútua, respeito e cuidado constante.';
       decisionMakingImpact =
-        'As decisões priorizam a estabilidade, a segurança jurídica e a minimização de traumas humanos na organização.';
-      developmentGuidance.push('Trabalhar a capacidade de distanciamento operacional para deliberar medidas difíceis com serenidade, sem se culpar.');
-      developmentGuidance.push('Calibrar a ousadia comercial, permitindo-se aceitar riscos controlados com plano de contingência.');
+        'Prioriza estabilidade, segurança e menor desgaste humano possível nas escolhas.';
+      developmentGuidance.push('Treinar certo distanciamento profissional para tomar medidas difíceis com serenidade e sem culpa excessiva.');
+      developmentGuidance.push('Permitir-se assumir riscos controlados quando houver um bom plano de apoio.');
     } else {
-      everydayManifestations.push('Comportamento equilibrado sob pressão, sem desespero nem frieza desmedida.');
-      everydayManifestations.push('Respeito às regras sem apego cego a burocracias que asfixiem a inovação.');
-      everydayManifestations.push('Atenção ao fator humano sem perder a clareza dos objetivos de negócio.');
-      constructivePotentials.push('Equilíbrio entre firmeza disciplinar e respeito acolhedor às pessoas.');
-      constructivePotentials.push('Tomada de risco calibrada e sustentável no médio e longo prazo.');
-      pointsOfAttention.push('Manter a vigília constante entre a razão instrumental e a consideração humana.');
+      everydayManifestations.push('Equilíbrio sob pressão, sem entrar em desespero nem agir com frieza exagerada.');
+      everydayManifestations.push('Respeito às normas sem ficar preso a burocracias que travam o trabalho.');
+      everydayManifestations.push('Cuidado com o lado humano sem perder de vista os resultados.');
+      constructivePotentials.push('Combinação saudável de firmeza nos combinados e respeito às pessoas.');
+      constructivePotentials.push('Assunção de riscos medida e sustentável ao longo do tempo.');
+      pointsOfAttention.push('Manter o equilíbrio entre a busca prática por resultado e a empatia com o outro.');
       interpersonalDynamics =
-        'Acessível e confiável, estabelecendo limites profissionais claros sem frieza desnecessária.';
+        'Acessível e confiável, mantendo limites profissionais claros sem distância fria.';
       decisionMakingImpact =
-        'Decide considerando a viabilidade técnica e os reflexos nas pessoas envolvidas.';
-      developmentGuidance.push('Continuar refinando a inteligência emocional em negociações sob estresse.');
+        'Decide olhando tanto para o que funciona na prática quanto para o impacto nas pessoas envolvidas.';
+      developmentGuidance.push('Continuar aprimorando a leitura emocional em negociações difíceis.');
     }
   }
 
@@ -278,42 +278,42 @@ function buildBusinessApplications(scores: Record<DimensionKey, DimensionScore>)
       behavioralRisks: [
         m.mean > 3.2 ? 'Percepção de relações utilitárias, onde colaboradores sentem que seu valor dura apenas enquanto são úteis.' : 'Excesso de complacência com atrasos reiterados.',
         n.mean > 3.2 ? 'Sensação de competição entre o líder e os liderados mais brilhantes do setor.' : 'Não celebrar vitórias do time por considerar que o dever cumprido não exige festa.',
-        p.mean > 3.2 ? 'Desgaste relacional crônico, gerando absenteísmo e rotatividade (turnover) silenciosa.' : 'Exaustão pessoal por absorver conflitos alheios como se fossem próprios.'
+        p.mean > 3.2 ? 'Desgaste nas relações, levando a faltas frequentes e saída silenciosa de profissionais.' : 'Desgaste pessoal por absorver problemas da equipe como se fossem seus.'
       ],
       contextScenarios: [
         'Ciclos de avaliação de desempenho e planos de sucessão de carreira.',
-        'Mediação de impasses interpessoais ou disputas por recursos orçamentários escassos.'
+        'Mediação de impasses entre colegas ou disputas por recursos escassos.'
       ],
       reflectionQuestions: [
-        'Você valoriza as pessoas pelo que elas são ou estritamente pelo que elas podem produzir para os seus objetivos?',
-        'Quando um liderado seu se destaca nacionalmente, sua primeira reação espontânea é orgulho ou desconforto?'
+        'Você valoriza as pessoas pelo que elas são ou apenas pelo que entregam para os seus objetivos?',
+        'Quando alguém da sua equipe ganha destaque, sua primeira reação é orgulho ou incômodo?'
       ],
       developmentRecommendations: [
-        'Desenvolver uma política formal de reconhecimento de contribuições individuais ancorada em critérios transparentes.',
-        'Instituir canais confidenciais de escuta para monitorar o desgaste e o estresse dos times.'
+        'Criar critérios transparentes e justos para reconhecer contribuições individuais.',
+        'Abrir espaço seguro de escuta para acompanhar sinais de cansaço e estresse na equipe.'
       ]
     },
     {
       id: 'tomada_decisao',
       title: '3. Tomada de Decisão e Gestão de Riscos',
-      description: 'Pragmatismo, velocidade de resposta, apetite ao risco e equilíbrio entre metas numéricas e impactos sistêmicos.',
+      description: 'Praticidade, velocidade de resposta, apetite ao risco e equilíbrio entre metas numéricas e efeitos nas pessoas.',
       favorableTendencies: [
-        'Desprendimento para deliberar sob incerteza sem se deixar contaminar pelo ruído emocional.',
-        'Foco no retorno sobre investimento (ROI) e na eficiência alocativa dos recursos.',
-        'Agilidade de execução que impede a perda de oportunidades estratégicas de mercado.'
+        'Clareza para decidir mesmo em cenários incertos, sem travar por medo ou pressão.',
+        'Foco no retorno financeiro e no uso eficiente de tempo e recursos.',
+        'Agilidade para aproveitar boas oportunidades de mercado antes que passem.'
       ],
       behavioralRisks: [
-        'Decisões puramente transacionais que ignoram o passivo trabalhista ou reputacional no longo prazo.',
-        'Tendência a cortar investimentos em cultura ou desenvolvimento sob pretexto de contingenciamento emergencial.',
-        'Desprezo por pareceres jurídicos ou de conformidade que apontem riscos de conduta.'
+        'Decisões que olham apenas para o curto prazo e ignoram o desgaste da equipe ou da reputação.',
+        'Cortar investimentos em clima e desenvolvimento logo no primeiro sinal de aperto.',
+        'Ignorar alertas jurídicos ou éticos que apontem riscos de conduta.'
       ],
       contextScenarios: [
-        'Momentos de crise de caixa ou renegociação de passivos corporativos com credores.',
-        'Lançamento de produtos disruptivos ou entrada agressiva em novos territórios comerciais.'
+        'Momentos de crise de caixa ou renegociação de dívidas e prazos.',
+        'Lançamento de produtos novos ou entrada agressiva em novos mercados.'
       ],
       reflectionQuestions: [
-        'Quais variáveis humanas silenciosas você costuma descartar das suas planilhas de tomada de decisão?',
-        'Sua velocidade de decisão representa agilidade estratégica ou impaciência com o contraditório técnico?'
+        'Quais efeitos humanos silenciosos você costuma deixar de fora ao tomar uma decisão difícil?',
+        'Sua rapidez para decidir reflete agilidade real ou impaciência para ouvir opiniões contrárias?'
       ],
       developmentRecommendations: [
         'Implementar comitês de "Advogado do Diabo" com poder de veto preventivo em investimentos arriscados.',
@@ -470,9 +470,9 @@ function buildSelfKnowledge(
       'O quanto de sua energia diária é gasto na gestão da sua própria imagem em vez da construção de resultados concretos?'
     ],
     psychopathy: [
-      'Quando você toma uma decisão dura e necessária, você se assegura de tratar a dignidade dos impactados com humanidade?',
-      'Sua coragem diante de riscos operacionais protege a organização ou expressa impaciência com regras de compliance?',
-      'Você consegue ouvir a dor de um colaborador sem rotulá-lo sumariamente como fraco ou sentimentalista?'
+      'Quando você toma uma decisão dura e necessária, garante que as pessoas afetadas sejam tratadas com respeito e dignidade?',
+      'Sua coragem diante de riscos protege a empresa ou mostra impaciência com regras éticas e legais?',
+      'Você consegue ouvir a dificuldade de um colega sem julgá-lo apressadamente como fraco ou exagerado?'
     ]
   };
 
@@ -481,49 +481,49 @@ function buildSelfKnowledge(
       priority: 1,
       behaviorToDevelop:
         pattern.dominantKey === 'machiavellianism'
-          ? 'Prática de Transparência e Alianças Autênticas'
+          ? 'Prática de Transparência e Parcerias Autênticas'
           : pattern.dominantKey === 'narcissism'
-          ? 'Liderança Descentralizada e Reconhecimento do Time'
-          : 'Compaixão Deliberada e Consulta de Impacto Humano',
+          ? 'Liderança Compartilhada e Reconhecimento da Equipe'
+          : 'Empatia Prática e Atenção ao Impacto Humano',
       whyItMatters:
-        'A dimensão predominante tende a orientar seus automatismos mentais. Harmonizá-la previne o isolamento e amplia a sustentabilidade da liderança.',
+        'A dimensão mais forte costuma guiar suas reações no piloto automático. Equilibrá-la evita o isolamento e torna sua liderança mais sustentável.',
       actionableStep:
         pattern.dominantKey === 'machiavellianism'
-          ? 'Compartilhar objetivos estratégicos de forma aberta com a equipe pelo menos uma vez por quinzena, sem reter detalhes essenciais.'
+          ? 'Compartilhar metas e intenções de forma aberta com a equipe ao menos a cada duas semanas, sem reter informações essenciais.'
           : pattern.dominantKey === 'narcissism'
-          ? 'Em reuniões públicas com superiores, citar nominalmente os membros da equipe que criaram as soluções apresentadas.'
-          : 'Criar um checklist formal de impacto humano antes de assinar demissões ou reestruturações, ouvindo o RH com atenção.',
-      applicationContext: 'Reuniões de gestão e definição de planos de ação departamentais.',
-      growthIndicator: 'Aumento na pontuação de segurança psicológica e feedback positivo de abertura por parte do time.'
+          ? 'Em reuniões com lideranças, citar pelo nome os colegas da equipe que construíram as soluções apresentadas.'
+          : 'Fazer uma revisão cuidadosa do impacto humano antes de decidir demissões ou mudanças estruturais, ouvindo a área de pessoas com atenção.',
+      applicationContext: 'Reuniões de gestão e definição de planos de trabalho.',
+      growthIndicator: 'Maior confiança da equipe e retorno positivo sobre abertura e diálogo.'
     },
     {
       priority: 2,
       behaviorToDevelop:
         pattern.lowestKey === 'machiavellianism'
-          ? 'Fortalecimento da Leitura Política e Inteligência Tática'
+          ? 'Fortalecimento da Leitura de Cenário e Cuidado Estratégico'
           : pattern.lowestKey === 'narcissism'
-          ? 'Posicionamento e Visibilidade Executiva Assertiva'
-          : 'Distanciamento Emocional Saudável sob Pressão Operacional',
+          ? 'Posicionamento e Visibilidade Profissional Firme'
+          : 'Calma e Firmeza Emocional sob Pressão',
       whyItMatters:
-        'A dimensão menos expressiva pode apontar um ponto de vulnerabilidade que outros atores podem explorar involuntariamente.',
+        'O traço menos presente pode revelar um ponto desprotegido que outras pessoas acabam explorando sem que você perceba.',
       actionableStep:
         pattern.lowestKey === 'machiavellianism'
-          ? 'Mapear os stakeholders críticos de projetos importantes antes de apresentá-los em comitês abertos.'
+          ? 'Identificar quem são as pessoas-chave e seus interesses em projetos importantes antes de levá-los para grandes reuniões.'
           : pattern.lowestKey === 'narcissism'
-          ? 'Apresentar relatórios trimestrais com suas principais conquistas de liderança para a diretoria sem falsa modéstia.'
-          : 'Praticar técnicas de regulação cognitiva e respiração para manter a serenidade ao comunicar demissões ou decisões impopulares.',
-      applicationContext: 'Apresentações formais de resultados e momentos de negociação de recursos com a alta gestão.',
-      growthIndicator: 'Menor incidência de surpresas táticas ou ganhos de autonomia na defesa de projetos.'
+          ? 'Apresentar resultados trimestrais destacando suas entregas e lideranças com clareza, sem falsa modéstia.'
+          : 'Usar pausas e respiração controlada para manter a serenidade ao comunicar decisões difíceis ou impopulares.',
+      applicationContext: 'Apresentações de resultados e negociações com lideranças.',
+      growthIndicator: 'Menos surpresas nos bastidores e mais autonomia para defender seus projetos.'
     },
     {
       priority: 3,
-      behaviorToDevelop: 'Equilíbrio e Integração Sistêmica da Tríade',
+      behaviorToDevelop: 'Equilíbrio entre Firmeza, Ambição e Ética',
       whyItMatters:
-        'O verdadeiro amadurecimento reside na capacidade de mobilizar pragmatismo, ambição e firmeza a serviço de um propósito ético e perene.',
+        'O amadurecimento vem da capacidade de usar visão estratégica, ambição e firmeza a serviço de relações justas e resultados duradouros.',
       actionableStep:
-        'Adotar uma sessão mensal de autoavaliação com um mentor ou coach para rever decisões críticas do período.',
-      applicationContext: 'Rotina mensal de governança pessoal e executiva.',
-      growthIndicator: 'Estabilidade nos índices de clima e consistência de entregas no longo prazo.'
+        'Fazer uma revisão mensal das decisões mais importantes com alguém de confiança ou mentor experiente.',
+      applicationContext: 'Rotina mensal de acompanhamento pessoal e profissional.',
+      growthIndicator: 'Clima mais estável na equipe e entregas consistentes ao longo do tempo.'
     }
   ];
 
@@ -550,51 +550,51 @@ function buildProfessionalPractitionersBlock(
   return {
     forCoachesAndMentors: {
       investigationHypotheses: [
-        `Explorar como o predomínio de ${DIMENSION_META[pattern.dominantKey].titlePt} se relaciona com o histórico de carreira e marcos de sobrevivência profissional do coachee.`,
-        'Investigar eventuais episódios em que estratégias de influência ou necessidade de afirmação geraram rupturas ou descontentamentos velados.',
-        'Checar a congruência entre o discurso de liderança colaborativa e a prática real de delegação e prestação de contas.'
+        `Explorar como o destaque de ${DIMENSION_META[pattern.dominantKey].titlePt} se relaciona com a trajetória profissional e os momentos de maior desafio da pessoa acompanhada.`,
+        'Investigar episódios em que estratégias de influência ou necessidade de reconhecimento causaram afastamentos ou conflitos silenciosos.',
+        'Observar se o discurso de colaboração se confirma na prática diária ao delegar tarefas e assumir responsabilidades.'
       ],
       deepeningQuestions: [
-        'Qual custo invisível você tem pago para sustentar o nível atual de controle e protagonismo que exerce?',
-        'O que você teme que aconteça se decidir ser totalmente vulnerável e aberto com seus pares mais próximos?',
-        'Qual legado você gostaria que sua equipe lembrasse após a sua saída da posição atual?'
+        'Qual desgaste invisível você tem enfrentado para sustentar esse nível de controle ou visibilidade?',
+        'O que você teme que aconteça se decidir agir de forma mais aberta e transparente com pessoas próximas?',
+        'Como você gostaria que sua equipe lembrasse da sua liderança no futuro?'
       ],
       sessionWorkThemes: [
-        'Transição do controle instrumental para a influência por autoridade moral e competência.',
-        'Gestão e ressignificação de críticas e feedbacks desconfortáveis.',
-        'Construção de planos de desenvolvimento de sucessores sem competição inconsciente.'
+        'Passar do controle pela pressão para a influência pela confiança e competência.',
+        'Lidar de forma tranquila com críticas e retornos difíceis.',
+        'Formar novos líderes sem competir pelo espaço.'
       ],
       followUpGuidance: [
-        'Utilizar avaliações 360º complementares para confrontar a autopercepção com a percepção dos liderados.',
-        'Acompanhar a evolução dos indicadores do Plano de Desenvolvimento ao longo de 6 meses.'
+        'Comparar a autoavaliação com a percepção de colegas e liderados em conversas estruturadas.',
+        'Acompanhar a evolução do Plano de Desenvolvimento ao longo dos próximos 6 meses.'
       ]
     },
     forBusinessConsultants: {
       managementImpacts: [
-        `No modelo de governança, o perfil com dominância em ${DIMENSION_META[pattern.dominantKey].titlePt} tende a imprimir agilidade de resposta, porém requer salvaguardas de conformidade para evitar concentração excessiva de poder.`,
-        'Em processos de fusão e aquisição, este perfil atua com competência técnica para defender a tese do negócio, mas pode gerar resistências na aculturação da equipe absorvida.',
-        'Recomenda-se balancear a diretoria executiva com perfis complementares que assegurem estabilidade e foco nas relações humanas.'
+        `Na gestão diária, o predomínio de ${DIMENSION_META[pattern.dominantKey].titlePt} traz rapidez de resposta, mas exige limites claros e revisão coletiva para evitar concentração excessiva de poder.`,
+        'Em processos de integração entre empresas, esse perfil ajuda a defender objetivos do negócio, mas pode gerar atrito ao unir equipes diferentes.',
+        'Recomenda-se equilibrar a liderança com perfis complementares que cuidem da estabilidade e das relações humanas.'
       ],
       leadershipDynamics: [
-        'Risco de formação de "panelas" ou grupos de confiança fechados baseados em alinhamento político em detrimento de competência técnica.',
-        'Necessidade de clareza nas metas para que a ambição individual canalize energia exclusivamente para os KPIs institucionais.'
+        'Risco de formar grupos fechados de confiança baseados apenas em alinhamento pessoal, deixando o mérito técnico em segundo plano.',
+        'Importância de metas claras para que a ambição individual beneficie toda a empresa.'
       ],
       cultureRisks: [
-        'Erosão da segurança psicológica caso a equipe sinta que qualquer erro é punido sumariamente.',
-        'Tendência a uma cultura transacional em que a lealdade dos colaboradores é frágil e volátil.'
+        'Perda de confiança quando a equipe sente que erros são punidos com dureza excessiva.',
+        'Tendência a relações puramente por interesse, gerando pouca lealdade de longo prazo.'
       ],
       organizationalObservationPoints: [
-        'Monitorar taxas de turnover em departamentos sob a liderança direta do participante.',
-        'Verificar se os comitês de compliance possuem independência para revisar projetos liderados por ele.'
+        'Acompanhar a saída de profissionais em áreas lideradas diretamente pelo avaliado.',
+        'Garantir que comitês éticos e de revisão tenham autonomia real para analisar projetos.'
       ]
     },
     forPsychologicalProfessionals: {
       constructDefinitions: [
-        'Maquiavelismo: Construto psicométrico de orientação cognitiva-estratégica, caracterizado por pragmatismo interpessoal, cinismo adaptativo e instrumentalização de vínculos (Paulhus & Williams, 2002; Jones & Paulhus, 2014).',
-        'Narcisismo: Medida subclínica de grandiosidade, autorreforço, necessidade de admiração e sensibilidade a ameaças ao ego (Raskin & Terry, 1988; Jones & Paulhus, 2014).',
-        'Psicopatia Subclínica: Faceta comportamental não psiquiátrica de desinibição, baixa reatividade empática e busca de sensações em populações funcionais normativas (Hare, 1991; Jones & Paulhus, 2014).'
+        'Maquiavelismo: tendência estratégica nas relações sociais, marcada por pragmatismo, leitura realista de interesses e uso calculado de vínculos (Paulhus & Williams, 2002; Jones & Paulhus, 2014).',
+        'Narcisismo: medida não clínica de autoafirmação, busca por admiração, prestígio e sensibilidade a críticas ao próprio valor (Raskin & Terry, 1988; Jones & Paulhus, 2014).',
+        'Psicopatia Subclínica: conjunto não clínico de menor sensibilidade emocional, busca por estímulos fortes e baixa inibição diante de riscos em pessoas funcionais (Hare, 1991; Jones & Paulhus, 2014).'
       ],
-      quantitativeSynthesis: `Escores brutos e médias obtidas: Maquiavelismo = ${m.mean.toFixed(2)} (Percentual Normalizado = ${m.normalizedPercent.toFixed(1)}%); Narcisismo = ${n.mean.toFixed(2)} (Percentual Normalizado = ${n.normalizedPercent.toFixed(1)}%); Psicopatia Subclínica = ${p.mean.toFixed(2)} (Percentual Normalizado = ${p.normalizedPercent.toFixed(1)}%). Dispersão máxima interna (spread) = ${pattern.scoreSpread.toFixed(2)} pontos na escala Likert 1-5.`,
+      quantitativeSynthesis: `Médias obtidas: Maquiavelismo = ${m.mean.toFixed(2)} (${m.normalizedPercent.toFixed(1)}%); Narcisismo = ${n.mean.toFixed(2)} (${n.normalizedPercent.toFixed(1)}%); Psicopatia Subclínica = ${p.mean.toFixed(2)} (${p.normalizedPercent.toFixed(1)}%). Diferença entre o maior e o menor traço = ${pattern.scoreSpread.toFixed(2)} pontos na escala de 1 a 5.`,
       interpretativeLimits: [
         'O SD3 é uma medida breve de autorrelato (self-report) e não constitui, isoladamente, diagnóstico de qualquer patologia mental ou transtorno de personalidade constante na CID-11 ou DSM-5.',
         'As pontuações devem ser lidas exclusivamente como indicadores de tendências e preferências disposicionais no contexto do desenvolvimento de competências humanas e profissionais.',

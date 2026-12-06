@@ -41,10 +41,10 @@ export const IndicadoresAdaptacaoCard: React.FC<IndicadoresAdaptacaoCardProps> =
             </span>
             <div>
               <h3 className="text-sm font-black uppercase tracking-wider text-slate-900 dark:text-white">
-                Diagnóstico de Pressão Ambiental e Modulação Comportamental
+                Diagnóstico de Pressão Ambiental e Ajuste Comportamental
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                Análise do nível de exigência de adaptação e esforço frente à essência natural
+                Análise do quanto o momento atual exige de adaptação em relação ao seu jeito natural
               </p>
             </div>
           </div>
@@ -95,10 +95,10 @@ export const IndicadoresAdaptacaoCard: React.FC<IndicadoresAdaptacaoCardProps> =
             </span>
             <div className="text-xs font-bold text-slate-900 dark:text-white leading-snug">
               {diag.nivelClass === 'alto'
-                ? 'Alto consumo de energia em modulação. Requer pausas e alinhamento de expectativas.'
+                ? 'Alto gasto de energia para se adaptar. Pede pausas e alinhamento de expectativas.'
                 : diag.nivelClass === 'moderado'
-                ? 'Moderação adaptativa equilibrada com boa capacidade de entrega.'
-                : 'Fluidez comportamental plena, com alinhamento entre essência e função.'}
+                ? 'Ajuste equilibrado ao ambiente, mantendo boa capacidade de entrega.'
+                : 'Fluidez natural, com alinhamento entre seu jeito espontâneo e a função.'}
             </div>
           </div>
         </div>
@@ -201,11 +201,11 @@ export const IndicadoresAdaptacaoCard: React.FC<IndicadoresAdaptacaoCardProps> =
                     <div className="flex justify-center">
                       {traço.naturezaEsforco === 'estiramento' ? (
                         <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-bold bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-300 dark:border-amber-700 shadow-2xs">
-                          <ArrowUpRight className="w-3 h-3" /> Estiramento Ativo
+                          <ArrowUpRight className="w-3 h-3" /> Esforço de Expansão
                         </span>
                       ) : traço.naturezaEsforco === 'inibicao' ? (
                         <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-bold bg-purple-100 text-purple-800 dark:bg-purple-950/60 dark:text-purple-300 border border-purple-300 dark:border-purple-700 shadow-2xs">
-                          <ArrowDownRight className="w-3 h-3" /> Inibição de Traço
+                          <ArrowDownRight className="w-3 h-3" /> Contenção de Traço
                         </span>
                       ) : (
                         <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700 shadow-2xs">
@@ -215,10 +215,10 @@ export const IndicadoresAdaptacaoCard: React.FC<IndicadoresAdaptacaoCardProps> =
                     </div>
                     <p className="text-[10px] text-center text-slate-500 dark:text-slate-400 leading-tight">
                       {traço.naturezaEsforco === 'estiramento'
-                        ? 'O cargo exige precisão/esforço além da sua essência natural.'
+                        ? 'O cargo pede mais intensidade do que o seu jeito natural.'
                         : traço.naturezaEsforco === 'inibicao'
-                        ? 'Necessidade de conter um impulso ou velocidade natural.'
-                        : 'Competência espontânea exercida com fluidez.'}
+                        ? 'Necessidade de segurar um impulso ou ritmo natural.'
+                        : 'Comportamento espontâneo exercido com naturalidade.'}
                     </p>
                   </div>
                 </div>

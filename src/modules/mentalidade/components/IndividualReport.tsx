@@ -56,7 +56,7 @@ export const IndividualReport: React.FC<IndividualReportProps> = ({
   const renderOverviewText = () => {
     if (isTiedPredominance) {
       const names = predominant.map((d) => DIMENSIONS_METADATA[d].name).join(' e ');
-      return `O perfil mental analisado evidencia uma predominância compartilhada entre as dimensões ${names}, ambas alcançando ${percentages[predominant[0]].toFixed(1)}% das preferências declaradas. Essa configuração aponta para uma versatilidade cognitiva expressiva, combinando traços marcantes conforme as demandas do contexto.`;
+      return `Seu resultado mostra uma força parecida entre as dimensões ${names}, ambas com ${percentages[predominant[0]].toFixed(1)}% das suas escolhas. Isso indica facilidade para alternar estilos e responder de formas diferentes conforme o que cada situação pede.`;
     }
 
     const primaryKey = predominant[0];
@@ -64,9 +64,9 @@ export const IndividualReport: React.FC<IndividualReportProps> = ({
     const secKey = secondary[0];
     const secMeta = secKey ? DIMENSIONS_METADATA[secKey] : null;
 
-    return `O perfil mental avaliado revela predominância na dimensão ${primaryMeta.name} (${percentages[primaryKey].toFixed(1)}%), caracterizada por atuar de forma ${primaryMeta.keywords.slice(0, 3).join(', ').toLowerCase()}. ${
+    return `Seu perfil mostra predominância em ${primaryMeta.name} (${percentages[primaryKey].toFixed(1)}%), com um jeito mais ${primaryMeta.keywords.slice(0, 3).join(', ').toLowerCase()} de pensar e agir. ${
       secMeta
-        ? `Complementada pela dimensão ${secMeta.name} (${percentages[secKey].toFixed(1)}%), conferindo equilíbrio e adaptabilidade no ambiente profissional.`
+        ? `Essa base ganha apoio da dimensão ${secMeta.name} (${percentages[secKey].toFixed(1)}%), o que traz mais equilíbrio e jogo de cintura para o dia a dia.`
         : ''
     }`;
   };
@@ -96,7 +96,7 @@ export const IndividualReport: React.FC<IndividualReportProps> = ({
                 Gráfico do Perfil Mental & Combinações
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
-                Distribuição dos 4 perfis fundamentais nos vértices diagonais e das 4 combinações intermediárias derivadas (0 a 100%).
+                Distribuição dos 4 estilos principais nos cantos e das 4 combinações intermediárias entre eles (escala de 0 a 100%).
               </p>
             </div>
             <MentalProfileChart results={results} theme={ctx.isDark ? 'dark' : 'light'} />
@@ -243,8 +243,8 @@ export const IndividualReport: React.FC<IndividualReportProps> = ({
       id: 'dominancia',
       orderLabel: '3',
       label: 'Predominância',
-      title: 'Dimensão Predominante, Secundária e Tendências Menos Expressivas',
-      subtitle: 'Como você organiza ideias, equilibra polos e gerencia energia cognitiva',
+      title: 'Dimensão Principal, Secundária e Estilos Menos Usados',
+      subtitle: 'Como você organiza ideias, equilibra seu jeito de agir e gerencia sua energia mental',
       icon: <Award className="w-4 h-4" />,
       accentColor: '#F97316',
       render: (ctx) => (
@@ -351,7 +351,7 @@ export const IndividualReport: React.FC<IndividualReportProps> = ({
                       <div className="p-4 rounded-xl bg-orange-50/70 dark:bg-orange-950/20 border border-orange-200 dark:border-orange-800/50">
                         <div className="flex items-center justify-between mb-1">
                           <span className="text-xs font-bold text-orange-600 dark:text-orange-400 uppercase tracking-wider">
-                            Arquétipo Combinado
+                            Combinação Principal
                           </span>
                           <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
                             {primaryKey} + {sKey}
@@ -368,7 +368,7 @@ export const IndividualReport: React.FC<IndividualReportProps> = ({
                         </p>
                         <div className="text-xs text-slate-800 dark:text-slate-200 bg-white/80 dark:bg-slate-900/60 p-3 rounded-lg border border-orange-100 dark:border-orange-900/40">
                           <strong className="text-orange-600 dark:text-orange-400">
-                            Vantagem no ambiente de trabalho:
+                            Onde isso ajuda no trabalho:
                           </strong>{' '}
                           {synergy.workplaceAdvantage}
                         </div>
@@ -377,8 +377,8 @@ export const IndividualReport: React.FC<IndividualReportProps> = ({
 
                     <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed space-y-2">
                       <p>
-                        A dimensão <strong className="text-slate-900 dark:text-white">{meta.name}</strong> atua como principal fonte de equilíbrio para{' '}
-                        <strong className="text-slate-900 dark:text-white">{primaryMeta.name}</strong>, modulando suas respostas em situações complexas.
+                        A dimensão <strong className="text-slate-900 dark:text-white">{meta.name}</strong> funciona como um apoio importante para{' '}
+                        <strong className="text-slate-900 dark:text-white">{primaryMeta.name}</strong>, ajudando você a equilibrar suas reações em situações mais complexas.
                       </p>
                     </div>
                   </div>
@@ -386,7 +386,7 @@ export const IndividualReport: React.FC<IndividualReportProps> = ({
               })
             ) : (
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Devido à predominância compartilhada entre as dimensões líderes, ambas atuam em paridade de influência no perfil.
+                Como duas dimensões empataram na liderança, ambas têm o mesmo peso e influência no seu perfil.
               </p>
             )}
           </div>
@@ -405,7 +405,7 @@ export const IndividualReport: React.FC<IndividualReportProps> = ({
             </div>
 
             <div className="p-4 rounded-xl bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800/40 text-xs text-amber-900 dark:text-amber-200 leading-relaxed mb-5">
-              <strong>Princípio Científico:</strong> Pontuações inferiores não indicam defeito ou inaptidão — apenas estilos que não constituem sua primeira escolha espontânea, exigindo maior gasto energético quando convocados.
+              <strong>Importante saber:</strong> Pontuações mais baixas não indicam defeito nem falta de capacidade. Elas mostram apenas estilos que não são sua primeira escolha natural e que costumam pedir um pouco mais de esforço quando você precisa usá-los.
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -426,9 +426,9 @@ export const IndividualReport: React.FC<IndividualReportProps> = ({
                     </div>
                     <p className="text-slate-700 dark:text-slate-300">
                       <strong className="text-slate-900 dark:text-slate-200">
-                        Natureza da menor expressão:
+                        Como aparece na prática:
                       </strong>{' '}
-                      Atividades que demandam {meta.keywords.slice(0, 3).join(', ').toLowerCase()} tendem a ser desempenhadas com menor espontaneidade.
+                      Tarefas que exigem um perfil mais {meta.keywords.slice(0, 3).join(', ').toLowerCase()} tendem a sair de forma menos automática e pedir mais atenção consciente.
                     </p>
                   </div>
                 );
@@ -497,8 +497,8 @@ export const IndividualReport: React.FC<IndividualReportProps> = ({
       id: 'forcas',
       orderLabel: '5',
       label: 'Forças & Aplicação',
-      title: 'Forças, Contrapontos & Aplicação Profissional',
-      subtitle: 'Oportunidades de alavancagem e diretrizes práticas para atuação em equipe',
+      title: 'Forças, Pontos de Atenção e Aplicação no Trabalho',
+      subtitle: 'Como aproveitar melhor seus pontos fortes no dia a dia e trabalhar bem em equipe',
       icon: <Briefcase className="w-4 h-4" />,
       accentColor: '#10B981',
       render: (ctx) => (
@@ -510,7 +510,7 @@ export const IndividualReport: React.FC<IndividualReportProps> = ({
               </div>
               <div>
                 <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
-                  Forças e Desafios com Contrapontos
+                  Pontos Fortes e Cuidados no Dia a Dia
                 </h2>
               </div>
             </div>
@@ -541,7 +541,7 @@ export const IndividualReport: React.FC<IndividualReportProps> = ({
                         <div>
                           <div className="font-bold text-amber-700 dark:text-amber-400 mb-1 flex items-center gap-1.5">
                             <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
-                            <span>Possível Contraponto</span>
+                            <span>Ponto de Atenção</span>
                           </div>
                           <p className="text-slate-700 dark:text-slate-300">{item.counterpoint}</p>
                         </div>
@@ -637,12 +637,12 @@ export const IndividualReport: React.FC<IndividualReportProps> = ({
               </div>
               <ul className="space-y-2 text-slate-700 dark:text-slate-300 list-disc list-inside">
                 <li>
-                  Consolidar sua vantagem espontânea em {primaryMeta.name}, reconhecendo seu valor único nas tomadas de decisão.
+                  Usar com mais consciência sua facilidade natural em {primaryMeta.name}, reconhecendo onde ela faz diferença nas decisões.
                 </li>
                 <li>
-                  Utilizar seus talentos predominantes para apoiar a equipe em momentos críticos de projeto.
+                  Colocar seus pontos fortes a serviço da equipe em momentos de maior pressão ou decisão.
                 </li>
-                <li>Manter a autoconsciência de seu estilo nas interações diárias.</li>
+                <li>Manter atenção ao seu próprio estilo nas conversas e entregas do dia a dia.</li>
               </ul>
             </div>
 
@@ -653,12 +653,12 @@ export const IndividualReport: React.FC<IndividualReportProps> = ({
               </div>
               <ul className="space-y-2 text-slate-700 dark:text-slate-300 list-disc list-inside">
                 <li>
-                  Prevenir excessos da tendência líder que possam gerar atritos ou rigidez com perfis complementares.
+                  Evitar exagerar no seu estilo principal para não gerar atritos desnecessários com colegas de perfis diferentes.
                 </li>
                 <li>
-                  Exercitar ativamente a escuta de perspectivas diferentes da sua antes de decidir.
+                  Ouvir outros pontos de vista com calma antes de fechar uma decisão importante.
                 </li>
-                <li>Buscar momentos intencionais de pausa para avaliar o impacto global de suas ações.</li>
+                <li>Fazer pequenas pausas para avaliar como suas escolhas impactam o todo.</li>
               </ul>
             </div>
 
@@ -668,31 +668,31 @@ export const IndividualReport: React.FC<IndividualReportProps> = ({
                 <span>Quais Comportamentos Observar</span>
               </div>
               <ul className="space-y-2 text-slate-700 dark:text-slate-300 list-disc list-inside">
-                <li>Monitorar suas reações automáticas em reuniões sob estresse ou prazos curtos.</li>
-                <li>Identificar resistência espontânea quando convocado a agir fora de seu quadrante preferido.</li>
-                <li>Observar se o canal de comunicação utilizado atende às necessidades dos interlocutores.</li>
+                <li>Observar suas reações automáticas em reuniões difíceis ou sob prazos curtos.</li>
+                <li>Perceber quando surge resistência ao precisar trabalhar fora do seu estilo mais confortável.</li>
+                <li>Avaliar se a forma como você se comunica está clara e adequada para quem está ouvindo.</li>
               </ul>
             </div>
 
             <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800">
               <div className="font-bold text-orange-600 dark:text-orange-400 text-sm mb-2 flex items-center gap-2">
                 <Brain className="w-4 h-4" />
-                <span>Como Exercitar a Flexibilidade Cognitiva</span>
+                <span>Como Exercitar a Flexibilidade Mental</span>
               </div>
               <ul className="space-y-2 text-slate-700 dark:text-slate-300 list-disc list-inside">
                 <li>
-                  Praticar intencionalmente tarefas ligadas aos quadrantes de menor pontuação ({DIMENSIONS_METADATA[ranking[2].dimension].name} e{' '}
+                  Praticar aos poucos tarefas ligadas às dimensões menos usadas no seu perfil ({DIMENSIONS_METADATA[ranking[2].dimension].name} e{' '}
                   {DIMENSIONS_METADATA[ranking[3].dimension].name}).
                 </li>
-                <li>Alternar conscientemente entre foco no processo, nas metas, na criatividade e nas pessoas.</li>
-                <li>Celebrar a diversidade de perfis em seu time como um ecossistema complementar.</li>
+                <li>Alternar de forma consciente entre foco nos processos, nas metas, na criatividade e nas pessoas.</li>
+                <li>Valorizar colegas com perfis diferentes como uma complementaridade que fortalece todo o time.</li>
               </ul>
             </div>
           </div>
 
           <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950/40 border border-slate-200 dark:border-slate-800 text-[11px] text-slate-600 dark:text-slate-400 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <span>
-              <strong>Nota metodológica:</strong> Instrumento Perfil Mental (25 questões obrigatórias). Não deve ser utilizado isoladamente para definir cargos ou delimitar competências, mas como mapa de tendências cognitivas para desenvolvimento contínuo.
+              <strong>Nota metodológica:</strong> Instrumento Perfil Mental (25 questões obrigatórias). Não deve ser usado sozinho para definir cargos ou limitar capacidades, mas como um mapa de preferências mentais para apoiar o desenvolvimento contínuo.
             </span>
             {canViewAudit && onOpenValidationModal && !ctx.isCompleteMode && (
               <button
@@ -768,7 +768,17 @@ export const IndividualReport: React.FC<IndividualReportProps> = ({
             </div>
           }
           summarySubtitle={`Visão Executiva • ${formattedDate}`}
-          summaryText={renderOverviewText()}
+          summaryText={(() => {
+            const lowRank = ranking[ranking.length - 1];
+            const lowMeta = DIMENSIONS_METADATA[lowRank.dimension];
+            const primaryStyle = primaryMeta.cognitiveStyle.charAt(0).toLowerCase() + primaryMeta.cognitiveStyle.slice(1).replace(/\.$/, '');
+            if (isTiedPredominance) {
+              const firstD = DIMENSIONS_METADATA[predominant[0]];
+              const secondD = DIMENSIONS_METADATA[predominant[1] || predominant[0]];
+              return `Seu Perfil Mental destaca preferência dupla equilibrada entre ${firstD.name} (${percentages[predominant[0]].toFixed(1)}%) e ${secondD.name} (${percentages[predominant[1] || predominant[0]].toFixed(1)}%), com menor peso em ${lowMeta.name} (${lowRank.percentage.toFixed(1)}%). Na prática, você combina ${firstD.description.charAt(0).toLowerCase() + firstD.description.slice(1).replace(/\.$/, '')} com ${secondD.description.charAt(0).toLowerCase() + secondD.description.slice(1).replace(/\.$/, '')}.`;
+            }
+            return `Seu Perfil Mental é predominante em ${primaryMeta.name} (${percentages[primaryKey].toFixed(1)}%), apoiado por ${secMeta ? `${secMeta.name} (${percentages[secKey].toFixed(1)}%)` : 'equilíbrio secundário'}, enquanto ${lowMeta.name} aparece em menor nível (${lowRank.percentage.toFixed(1)}%). Na prática, você opera com ${primaryStyle}, valendo exercitar também ${lowMeta.name} para ampliar sua versatilidade.`;
+          })()}
           isCompleteMode={ctx.isCompleteMode}
         />
       )}

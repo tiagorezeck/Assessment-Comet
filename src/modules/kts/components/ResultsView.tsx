@@ -189,7 +189,7 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
       orderLabel: '02',
       label: 'Trabalho & Comunicação',
       title: 'Estilo de Trabalho, Decisão e Comunicação',
-      subtitle: 'Produtividade, dinâmica em equipe e motivação central do papel cognitivo',
+      subtitle: 'Produtividade, dinâmica em equipe e o que motiva o seu estilo no dia a dia',
       icon: <Users className="w-4 h-4" />,
       accentColor: '#059669',
       render: () => (
@@ -241,7 +241,7 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
       orderLabel: '03',
       label: 'Carreiras Compatíveis',
       title: 'Campos Profissionais e Carreiras Compatíveis',
-      subtitle: `Setores estratégicos alinhados ao perfil ${result.roleName} (${result.typeCode})`,
+      subtitle: `Áreas alinhadas ao perfil ${result.roleName} (${result.typeCode})`,
       icon: <Briefcase className="w-4 h-4" />,
       accentColor: '#2563EB',
       render: () => (
@@ -249,11 +249,11 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
           <div className="space-y-1">
             <h4 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
               <Briefcase className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
-              <span>Campos Profissionais e Carreiras Altamente Compatíveis</span>
+              <span>Campos Profissionais e Carreiras Compatíveis</span>
             </h4>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Setores onde as forças cognitivas e o estilo comportamental de {result.roleName} (
-              {result.typeCode}) tendem a gerar maior realização e sucesso.
+              Áreas onde o estilo e os pontos fortes do perfil {result.roleName} (
+              {result.typeCode}) costumam render melhor.
             </p>
           </div>
 
@@ -441,8 +441,8 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
       id: 'guide',
       orderLabel: canViewAudit ? '05' : '04',
       label: 'Guia 16 Papéis',
-      title: 'Guia dos 4 Temperamentos & 16 Papéis Cognitivos',
-      subtitle: 'Enciclopédia comparativa do modelo de David Keirsey',
+      title: 'Guia dos 4 Temperamentos e 16 Papéis',
+      subtitle: 'Visão comparativa dos perfis no modelo de David Keirsey',
       icon: <Compass className="w-4 h-4" />,
       accentColor: '#10B981',
       render: () => (
@@ -456,8 +456,8 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
       id: 'about',
       orderLabel: canViewAudit ? '06' : '05',
       label: 'Metodologia KTS-II',
-      title: 'Metodologia Científica & Cômputo das 70 Questões',
-      subtitle: 'Fundamentação histórica de David Keirsey e arquitetura das 7 colunas',
+      title: 'Base Científica e Apuração das 70 Questões',
+      subtitle: 'A proposta de David Keirsey e como funciona a folha de 7 colunas',
       icon: <BookOpen className="w-4 h-4" />,
       accentColor: '#6366F1',
       render: () => (
@@ -591,7 +591,17 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
           }
           summarySubtitle="SÍNTESE EXECUTIVA · PAPEL COGNITIVO KEIRSEY"
           summaryQuote={`"${temperament.motto}"`}
-          summaryText={roleInfo.summary}
+          summaryText={(() => {
+            const ei = result.scores.EI;
+            const sn = result.scores.SN;
+            const tf = result.scores.TF;
+            const jp = result.scores.JP;
+            const eiTxt = ei.dominant === 'E' ? `energia voltada a pessoas e trocas (${ei.percentA}% E)` : `energia voltada à reflexão interna (${ei.percentB}% I)`;
+            const snTxt = sn.dominant === 'S' ? `atenção a fatos concretos (${sn.percentA}% S)` : `visão de padrões e possibilidades (${sn.percentB}% N)`;
+            const tfTxt = tf.dominant === 'T' ? `decisões por critério lógico (${tf.percentA}% T)` : `decisões por valores e impacto humano (${tf.percentB}% F)`;
+            const jpTxt = jp.dominant === 'J' ? `rotina estruturada e planejada (${jp.percentA}% J)` : `rotina flexível e adaptável (${jp.percentB}% P)`;
+            return `No Keirsey Temperament Sorter (KTS-II), seu perfil é ${result.typeCode} (${roleInfo.titlePt}) no temperamento ${result.temperamentName}. ${roleInfo.summary} Na prática, suas preferências combinam ${eiTxt}, ${snTxt}, ${tfTxt} e ${jpTxt}.`;
+          })()}
           isCompleteMode={ctx.isCompleteMode}
         />
       )}

@@ -30,7 +30,7 @@ export const ScientificDoc: React.FC<ScientificDocProps> = ({
         </div>
 
         <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">
-          DERS-36 — Manual de Referência e Validação
+          DERS-36: Manual de Referência e Validação
         </h2>
 
         <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
@@ -63,14 +63,14 @@ export const ScientificDoc: React.FC<ScientificDocProps> = ({
         {(showAllSections || activeSection === 1) && (
           <div className="space-y-4">
             <h3 className="text-xl font-bold text-slate-900 dark:text-white border-b pb-2 border-slate-100 dark:border-slate-800">
-              1. Conceito e teoria — o que está sendo efetivamente medido
+              1. Conceito e teoria: o que o teste realmente mede
             </h3>
             <p>
               Na teoria de Gratz e Roemer (2004), modelo no qual o DERS-36 se baseia, a regulação
-              emocional é o conjunto de processos pelos quais uma pessoa monitora, avalia e modula
-              suas reações emocionais para atingir objetivos — e não a ausência de emoções
-              negativas. O modelo considera as emoções como funcionais e adaptativas; o construto de
-              interesse é a dificuldade que as pessoas têm em lidar com suas emoções.
+              emocional é a capacidade de perceber, entender e ajustar suas reações emocionais para
+              seguir com seus objetivos, e não a ausência de emoções difíceis. O modelo parte da
+              ideia de que todas as emoções têm utilidade; o que o teste avalia são as dificuldades
+              práticas para lidar com elas nos momentos tensos.
             </p>
             <div className="p-4 bg-slate-50 dark:bg-slate-800/50 rounded-xl space-y-2 text-xs">
               <span className="font-bold text-slate-900 dark:text-white block">
@@ -193,8 +193,8 @@ export const ScientificDoc: React.FC<ScientificDocProps> = ({
                 Regra de Inversão de Pontuação (11 Itens Invertidos):
               </span>
               <p className="text-slate-600 dark:text-slate-300">
-                No DERS-36 completo, <strong>11 itens são formulados de forma positiva</strong>{' '}
-                (itens 1, 2, 4, 6, 7, 8, 10, 17, 20, 22, 24 e 34 — ajustados automaticamente pela
+                No DERS-36 completo, <strong>12 itens são formulados de forma positiva</strong>{' '}
+                (itens 1, 2, 4, 6, 7, 8, 10, 17, 20, 22, 24 e 34, ajustados automaticamente pela
                 fórmula <code className="font-mono">6 - resposta</code>). Assim, respostas altas em
                 clareza ou atenção positiva resultam em pontuação menor de dificuldade.
               </p>

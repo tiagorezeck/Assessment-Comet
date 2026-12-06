@@ -149,8 +149,8 @@ export function getNormativeBand36(totalScore: number): {
       badgeColor:
         'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 border-emerald-300 dark:border-emerald-800',
       description:
-        'Pontuação refletindo elevada consciência, clareza e autorregulação funcional diante das vicissitudes da vida.',
-      percentileEstimate: 'Percentil estimado ~ 10º a 30º (Comunitário)',
+        'Pontuação que indica boa consciência do que sente, clareza emocional e capacidade prática de lidar com as dificuldades do dia a dia.',
+      percentileEstimate: 'Percentil estimado ~ 10º a 30º (amostra geral)',
     };
   } else if (totalScore <= 98) {
     return {
@@ -159,28 +159,28 @@ export function getNormativeBand36(totalScore: number): {
       badgeColor:
         'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 border-amber-300 dark:border-amber-800',
       description:
-        'Dificuldades ocasionais em regular o estresse em períodos de alta exigência ou fadiga acumulada.',
-      percentileEstimate: 'Percentil estimado ~ 35º a 65º (Comunitário)',
+        'Dificuldades pontuais para manter o equilíbrio em momentos de muita exigência ou cansaço acumulado.',
+      percentileEstimate: 'Percentil estimado ~ 35º a 65º (amostra geral)',
     };
   } else if (totalScore <= 130) {
     return {
-      label: 'Faixa Elevada (Fronteira Clínico-Emocional)',
+      label: 'Faixa Elevada (Atenção Emocional)',
       shortLabel: 'Elevada',
       badgeColor:
         'bg-orange-100 text-orange-800 dark:bg-orange-950/60 dark:text-orange-300 border-orange-300 dark:border-orange-800',
       description:
-        'Pontuação alinhada a indivíduos em busca de psicoterapia por alto desgaste emocional ou ansiedade.',
-      percentileEstimate: 'Percentil estimado ~ 70º a 88º (Comunitário) / ~ 45º (Clínico)',
+        'Pontuação parecida com a de pessoas que sentem maior desgaste emocional ou ansiedade e costumam se beneficiar de apoio e estratégias práticas.',
+      percentileEstimate: 'Percentil estimado ~ 70º a 88º (amostra geral) / ~ 45º (amostra clínica)',
     };
   } else {
     return {
-      label: 'Faixa Alta (Perfil Clínico Acentuado de Desregulação)',
+      label: 'Faixa Alta (Desgaste Acentuado na Regulação)',
       shortLabel: 'Atenção Alta',
       badgeColor:
         'bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300 border-rose-300 dark:border-rose-800',
       description:
-        'Significativo sofrimento emocional, desatenção afetiva, reatividade impulsiva e fraco repertório de estratégias.',
-      percentileEstimate: 'Percentil estimado > 90º (Comunitário) / ~ 75º (Clínico)',
+        'Sinaliza desgaste emocional forte, dificuldade para notar e acalmar o que sente e reações impulsivas sob pressão, pedindo cuidado mais atento.',
+      percentileEstimate: 'Percentil estimado > 90º (amostra geral) / ~ 75º (amostra clínica)',
     };
   }
 }
@@ -198,67 +198,67 @@ function determineDominantPattern(subscales: Record<SubscaleKey, SubscaleScore>)
 
   if (highestSubscale.key === 'consciencia' && highestSubscale.percentage >= 45) {
     return {
-      title: 'Perfil de Negligência ou Desconexão Afetiva (Pouca Consciência)',
-      subtitle: 'Foco prioritário: Atenção Plena Somática & Escuta Interna (Mindfulness)',
+      title: 'Distanciamento dos Próprios Sentimentos (Pouca Consciência)',
+      subtitle: 'Foco prioritário: Atenção ao corpo e escuta interna (Mindfulness, prática de atenção ao momento presente)',
       description:
-        'Sua maior vulnerabilidade está na desatenção em relação ao que sente. Você tende a ignorar os sinais do corpo e das emoções até que elas estourem de forma incontrolável.',
-      keyRisk: 'Somatização física (dores, fadiga) e descompensação emocional súbita.',
+        'Seu principal desafio está em deixar as emoções de lado no corre-corre. Você tende a ignorar sinais do corpo e do humor até que a tensão acumule e transborde de uma vez.',
+      keyRisk: 'Cansaço físico, dores de tensão e sobrecarga repentina.',
       strength:
-        'Capacidade de focar na resolução prática do mundo externo sem se paralisar por qualquer desconforto.',
+        'Capacidade de manter o foco nas tarefas práticas sem parar a todo momento por desconfortos leves.',
     };
   } else if (highestSubscale.key === 'naoAceitacao' && highestSubscale.percentage >= 45) {
     return {
-      title: 'Perfil Autocrítico & Reatividade ao Sofrimento',
-      subtitle: 'Foco prioritário: Autocompaixão e Aceitação Emocional (ACT/DBT)',
+      title: 'Autocrítica Forte e Rejeição ao Próprio Sofrimento',
+      subtitle: 'Foco prioritário: Autocompaixão e aceitação emocional (ACT e DBT, abordagens de aceitação e equilíbrio)',
       description:
-        'Ao vivenciar angústia, você tende a se criticar ou sentir vergonha por estar assim, alimentando um ciclo de sofrimento secundário ("raiva por estar com raiva", "culpa por sentir tristeza").',
-      keyRisk: 'Esgotamento por autopunição e rigidez na autoimagem.',
-      strength: 'Elevada exigência pessoal e busca constante por aperfeiçoamento.',
+        'Quando passa por um momento difícil, você tende a se cobrar ou sentir vergonha por estar abalado. Isso cria uma segunda camada de peso, como sentir raiva de si por estar com raiva ou culpa por estar triste.',
+      keyRisk: 'Cansaço emocional por cobrança excessiva consigo mesmo.',
+      strength: 'Alto senso de responsabilidade e vontade genuína de melhorar.',
     };
   } else if (highestSubscale.key === 'impulso' && highestSubscale.percentage >= 45) {
     return {
-      title: 'Perfil Reativo de Alta Impulsividade sob Estresse',
-      subtitle: 'Foco prioritário: Pausa Comportamental e Tolerância ao Mal-Estar (DBT STOP/TIPP)',
+      title: 'Reatividade e Impulsividade sob Estresse',
+      subtitle: 'Foco prioritário: Pausa antes de agir e tolerância ao desconforto (técnicas STOP e TIPP da DBT)',
       description:
-        'Sob intensa emoção, a capacidade de inibir condutas impetuosas é temporariamente sequestrada, levando a reações verbais ou comportamentos de esquiva sem reflexão prévia.',
-      keyRisk: 'Arrependimento por atitudes impetuosas em conflitos interpessoais.',
-      strength: 'Espontaneidade e coragem para agir rapidamente em situações decisivas.',
+        'Quando a emoção sobe muito rápido, fica difícil segurar o impulso na hora. Isso pode levar a falas ríspidas, decisões precipitadas ou vontade de fugir da situação sem pensar.',
+      keyRisk: 'Arrependimento depois de reações apressadas em conflitos.',
+      strength: 'Espontaneidade e agilidade para tomar iniciativa quando algo exige ação rápida.',
     };
   } else if (highestSubscale.key === 'metas' && highestSubscale.percentage >= 45) {
     return {
-      title: 'Perfil de Disrupção Atencional e Paralisação',
-      subtitle: 'Foco prioritário: Ancoragem Atencional & Micro-metas (CBT)',
+      title: 'Perda de Foco e Travamento sob Pressão',
+      subtitle: 'Foco prioritário: Retomada de atenção e pequenos passos (CBT, Terapia Cognitivo-Comportamental)',
       description:
-        'Em momentos de estresse, a emoção consome sua memória de trabalho e energia mental, tornando muito difícil manter o foco em tarefas produtivas ou objetivos prioritários.',
-      keyRisk: 'Acúmulo de prazos, procrastinação defensiva e sensação de sobrecarga.',
-      strength: 'Grande sensibilidade para perceber alterações no clima ao redor.',
+        'Quando você fica aborrecido ou ansioso, a emoção toma espaço na cabeça e dificulta manter a concentração nas tarefas e prioridades do dia.',
+      keyRisk: 'Acúmulo de pendências, adiamento de tarefas e sensação de sobrecarga.',
+      strength: 'Sensibilidade para perceber rapidamente quando algo mudou no ambiente.',
     };
   } else if (highestSubscale.key === 'estrategias' && highestSubscale.percentage >= 45) {
     return {
-      title: 'Perfil de Impotência Regulatória e Ruminação',
-      subtitle: 'Foco prioritário: Expansão de Repertório & Reavaliação Cognitiva (CBT)',
+      title: 'Sensação de Impotência para se Acalmar',
+      subtitle: 'Foco prioritário: Ampliar recursos de alívio e reavaliar pensamentos (CBT)',
       description:
-        'Diante do sofrimento, predomina a crença de que nada pode ser feito para aliviar o estado negativo, gerando uma sensação prolongada de desamparo e resignação passiva.',
-      keyRisk: 'Manutenção prolongada do humor triste ou ansioso sem busca ativa de alívio.',
-      strength: 'Capacidade de acolher e vivenciar sentimentos profundos sem fingimento.',
+        'Nos momentos difíceis, bate a impressão de que nada vai melhorar seu estado emocional, o que alimenta pensamentos repetitivos e dificulta buscar saídas práticas.',
+      keyRisk: 'Permanecer por muito tempo preso à tristeza ou à ansiedade sem procurar alívio.',
+      strength: 'Capacidade de viver sentimentos profundos com honestidade, sem mascarar o que sente.',
     };
   } else if (highestSubscale.key === 'clareza' && highestSubscale.percentage >= 45) {
     return {
-      title: 'Perfil de Névoa e Ambiguidade Emocional',
-      subtitle: 'Foco prioritário: Rotulagem de Granularidade Emocional (CBT)',
+      title: 'Confusão e Dificuldade para Nomear Emoções',
+      subtitle: 'Foco prioritário: Dar nomes específicos ao que sente no dia a dia (CBT)',
       description:
-        'Você frequentemente experimenta sentimentos confusos ou indiferenciados, o que dificulta comunicar aos outros o que precisa ou escolher a estratégia adequada de alívio.',
-      keyRisk: 'Sensação de desalinhamento interno e ruídos de comunicação interpessoal.',
-      strength: 'Abertura para explorar novos significados pessoais.',
+        'Muitas vezes você sente um mal-estar difícil de explicar, sem saber direito se está com raiva, medo ou cansaço. Isso atrapalha na hora de pedir ajuda ou escolher o que fazer.',
+      keyRisk: 'Sensação de confusão interna e ruídos na hora de explicar o que precisa para os outros.',
+      strength: 'Abertura para observar novas nuances da própria experiência.',
     };
   } else {
     return {
-      title: 'Perfil de Fluidez e Elevado Equilíbrio Autorregulatório',
-      subtitle: 'Foco prioritário: Manutenção da Higiene Regulatória Preventiva',
+      title: 'Boa Fluidez e Equilíbrio na Regulação Emocional',
+      subtitle: 'Foco prioritário: Manter hábitos saudáveis de prevenção e cuidado diário',
       description:
-        'Suas pontuações demonstram boa integração entre consciência, clareza e estratégias. Você compreende seus limites e utiliza ferramentas eficazes para retornar ao centro.',
-      keyRisk: 'Subestimar o desgaste de fases prolongadas de privação de sono ou estresse.',
-      strength: 'Excelente adaptabilidade e inteligência emocional pragmática.',
+        'Seus resultados mostram bom equilíbrio entre perceber o que sente, compreender suas reações e encontrar maneiras práticas de voltar ao eixo depois de momentos tensos.',
+      keyRisk: 'Subestimar o desgaste em fases muito longas de pouco sono ou excesso de trabalho.',
+      strength: 'Boa capacidade de adaptação e equilíbrio prático no dia a dia.',
     };
   }
 }
@@ -269,23 +269,23 @@ function generateFocusAreas(subscales: Record<SubscaleKey, SubscaleScore>): Emot
   if (subscales.consciencia.percentage >= 30) {
     areas.push({
       id: 'awareness-focus',
-      title: '1. Consciência Emocional & Escuta Somática',
+      title: '1. Consciência Emocional e Escuta do Corpo',
       priority: subscales.consciencia.percentage >= 50 ? 'Alta' : 'Média',
       subscaleRelated: 'Consciência Emocional',
       symptoms: [
-        'Desatenção aos sinais físicos do corpo antes da explosão de estresse',
-        'Tendência a desvalorizar ou engolir sentimentos desconfortáveis',
-        'Lavar a mente com distrações para não ter que notar o que sente',
+        'Deixar passar os primeiros sinais físicos de tensão antes do estresse subir demais',
+        'Tendência a engolir ou minimizar sentimentos incômodos',
+        'Ocupar a cabeça com distrações para não encarar o que está sentindo',
       ],
       recommendedTechniques: [
         {
-          name: 'Check-in Somático de 2 Minutos (Mindfulness)',
+          name: 'Checagem corporal de 2 minutos (Atenção Plena)',
           framework: 'Mindfulness',
-          summary: 'Técnica de escuta sem julgamento para religar a consciência corporal.',
+          summary: 'Pausa rápida e sem julgamento para voltar a perceber os sinais do corpo.',
           instructions: [
-            'Feche os olhos por 2 minutos e faça um rastreamento da cabeça aos pés.',
-            'Note onde há tensão muscular, respiração curta ou aperto no peito.',
-            'Diga a si mesmo(a): "Eu dou permissão para que o meu corpo sinta essa sensação sem tentar mudá-la agora."',
+            'Feche os olhos por 2 minutos e observe o corpo da cabeça aos pés.',
+            'Repare onde existe tensão muscular, respiração curta ou aperto no peito.',
+            'Diga para si: "Posso perceber essa sensação agora sem precisar lutar contra ela neste instante."',
           ],
         },
       ],
@@ -295,24 +295,24 @@ function generateFocusAreas(subscales: Record<SubscaleKey, SubscaleScore>): Emot
   if (subscales.impulso.percentage >= 30) {
     areas.push({
       id: 'impulse-focus',
-      title: '2. Controle de Impulsos & Pausa Comportamental',
+      title: '2. Controle de Impulsos e Pausa antes de Agir',
       priority: subscales.impulso.percentage >= 50 ? 'Alta' : 'Média',
       subscaleRelated: 'Controle de Impulsos',
       symptoms: [
-        'Reações verbais impetuosas sob irritação',
-        'Impulso de mandar mensagens bruscas ou tomar decisões precipitadas',
-        'Dificuldade de conter reações corporais sob provocação',
+        'Falar sem pensar quando está irritado',
+        'Impulso de mandar mensagens duras ou decidir rápido demais no calor da hora',
+        'Dificuldade para segurar reações corporais quando se sente provocado',
       ],
       recommendedTechniques: [
         {
-          name: 'Técnica STOP (DBT)',
+          name: 'Técnica STOP (DBT, Terapia Comportamental Dialética)',
           framework: 'DBT',
-          summary: 'Ferramenta de emergência para criar um espaço entre o estímulo e a reação.',
+          summary: 'Recurso rápido para criar um pequeno intervalo entre o que aconteceu e a sua resposta.',
           instructions: [
-            'S (Stop): Pare imediatamente ao notar o aumento da raiva.',
-            'T (Take a step back): Dê um passo atrás fisicamente ou expire devagar.',
-            'O (Observe): Observe o que está acontecendo sem agir no impulso.',
-            'P (Proceed mindfully): Aja com foco no que trará paz a longo prazo.',
+            'S (Stop / Pare): Pare por um instante ao notar que a raiva ou a ansiedade subiram.',
+            'T (Take a step back / Dê um passo atrás): Respire fundo ou afaste-se um pouco da situação.',
+            'O (Observe / Observe): Repare no que está sentindo e pensando antes de responder.',
+            'P (Proceed mindfully / Siga com consciência): Escolha a atitude que vai ajudar você também depois que a poeira baixar.',
           ],
         },
       ],
@@ -322,22 +322,22 @@ function generateFocusAreas(subscales: Record<SubscaleKey, SubscaleScore>): Emot
   if (subscales.naoAceitacao.percentage >= 30) {
     areas.push({
       id: 'acceptance-focus',
-      title: '3. Autocompaixão & Aceitação das Próprias Emoções',
+      title: '3. Autocompaixão e Aceitação das Próprias Emoções',
       priority: subscales.naoAceitacao.percentage >= 50 ? 'Alta' : 'Média',
       subscaleRelated: 'Não Aceitação Emocional',
       symptoms: [
-        'Ficar irritado(a) ou com vergonha de si mesmo(a) por sentir ansiedade/tristeza',
-        'Rotular-se como "fraco(a)" ao passar por momentos difíceis',
-        'Culpa secundária após chorar ou expressar vulnerabilidade',
+        'Ficar irritado ou envergonhado consigo mesmo por sentir ansiedade ou tristeza',
+        'Chamar a si mesmo de "fraco" em fases difíceis',
+        'Sentir culpa depois de chorar ou mostrar vulnerabilidade',
       ],
       recommendedTechniques: [
         {
-          name: 'Desfusão Cognitiva & Autocompaixão (ACT/CBT)',
+          name: 'Distanciamento de pensamentos e autocompaixão (ACT e CBT)',
           framework: 'ACT',
-          summary: 'Separar quem você é do conteúdo dos pensamentos críticos.',
+          summary: 'Separar quem você é das cobranças duras que passam pela cabeça.',
           instructions: [
-            'Diga mentalmente: "Estou tendo o pensamento de que sou fraco, mas um pensamento não é um fato."',
-            'Coloque a mão sobre o peito e acolha: "Sentir dor emocional é parte da humanidade; que eu seja gentil comigo."',
+            'Troque "eu sou fraco" por "estou tendo o pensamento de que sou fraco, mas um pensamento não define quem eu sou".',
+            'Coloque a mão no peito e lembre: "Passar por dias difíceis faz parte da vida de qualquer pessoa; posso me tratar com mais calma agora."',
           ],
         },
       ],
@@ -347,21 +347,21 @@ function generateFocusAreas(subscales: Record<SubscaleKey, SubscaleScore>): Emot
   if (subscales.metas.percentage >= 30) {
     areas.push({
       id: 'goals-focus',
-      title: '4. Engajamento em Metas sob Estresse',
+      title: '4. Manter o Foco nas Tarefas sob Estresse',
       priority: subscales.metas.percentage >= 50 ? 'Alta' : 'Média',
       subscaleRelated: 'Engajamento em Metas',
       symptoms: [
-        'Paralisação ou procrastinação defensiva ao sentir sobrecarga',
-        'Perda do fio da meada em tarefas importantes durante momentos de tensão',
+        'Travar ou adiar obrigações quando se sente sobrecarregado',
+        'Perder o fio da meada em atividades importantes durante momentos tensos',
       ],
       recommendedTechniques: [
         {
-          name: 'Ancoragem 5-4-3-2-1 e Micro-Passos (Mindfulness/CBT)',
+          name: 'Ancoragem 5-4-3-2-1 e micro-passos (Atenção Plena / CBT)',
           framework: 'CBT',
-          summary: 'Reduzir a paralisia através do foco sensorial e da menor unidade de ação.',
+          summary: 'Reduzir a sensação de travamento voltando para o presente com uma ação pequena.',
           instructions: [
-            'Use os 5 sentidos para ancorar no presente.',
-            'Escolha o menor passo físico possível para iniciar a tarefa por apenas 5 minutos.',
+            'Use os cinco sentidos para se situar no ambiente atual (5 coisas que vê, 4 que toca, 3 que ouve, 2 que cheira, 1 que saboreia).',
+            'Escolha o menor passo possível da tarefa e trabalhe nele por apenas 5 minutos.',
           ],
         },
       ],
@@ -371,21 +371,21 @@ function generateFocusAreas(subscales: Record<SubscaleKey, SubscaleScore>): Emot
   if (subscales.clareza.percentage >= 30) {
     areas.push({
       id: 'clarity-focus',
-      title: '5. Clareza & Granularidade Emocional',
+      title: '5. Clareza para Nomear o que Sente',
       priority: subscales.clareza.percentage >= 50 ? 'Alta' : 'Média',
       subscaleRelated: 'Clareza Emocional',
       symptoms: [
-        'Sensação difusa de mal-estar sem saber nomear o sentimento exato',
-        'Dificuldade de comunicar limites e necessidades reais em conversas difíceis',
+        'Sensação confusa de mal-estar sem conseguir dizer qual é a emoção exata',
+        'Dificuldade para explicar limites e necessidades reais em conversas difíceis',
       ],
       recommendedTechniques: [
         {
-          name: 'Rotulagem Afetiva em 3 Camadas (CBT)',
+          name: 'Nomear o sentimento em três palavras (CBT)',
           framework: 'CBT',
-          summary: 'Nomear com precisão reduz a reatividade da amígdala e organiza a resposta.',
+          summary: 'Dar nome claro ao que se sente ajuda a organizar os pensamentos e diminuir a agitação.',
           instructions: [
-            'Substitua "estou mal" por 3 palavras específicas (ex: frustrado, exausto, apreensivo).',
-            'Pergunte-se: "Qual necessidade minha está sinalizada por essa emoção?"',
+            'Troque frases vagas como "estou mal" por três palavras específicas (por exemplo: frustrado, cansado, apreensivo).',
+            'Pergunte a si mesmo: "O que esse sentimento está mostrando que eu preciso agora?"',
           ],
         },
       ],
@@ -395,21 +395,21 @@ function generateFocusAreas(subscales: Record<SubscaleKey, SubscaleScore>): Emot
   if (subscales.estrategias.percentage >= 30) {
     areas.push({
       id: 'strategies-focus',
-      title: '6. Repertório Ativo de Estratégias & Recuperação',
+      title: '6. Recursos Práticos para Recuperar a Calma',
       priority: subscales.estrategias.percentage >= 50 ? 'Alta' : 'Média',
       subscaleRelated: 'Acesso a Estratégias',
       symptoms: [
-        'Crença de que nada funciona para aliviar o desconforto emocional',
-        'Tempo prolongado para recuperar o equilíbrio após contratempos',
+        'Impressão de que nada ajuda a aliviar o desconforto emocional',
+        'Demora grande para se recuperar depois de contratempos',
       ],
       recommendedTechniques: [
         {
-          name: 'Protocolo TIPP & Reavaliação Cognitiva (DBT/CBT)',
+          name: 'Protocolo TIPP e reavaliação da situação (DBT / CBT)',
           framework: 'DBT',
-          summary: 'Mudar a fisiologia primeiro para depois reestruturar a narrativa mental.',
+          summary: 'Acalmar primeiro o ritmo físico do corpo para depois olhar o problema com mais clareza.',
           instructions: [
-            'Regule a respiração com expiração mais longa (ex: inspire em 4s, expire em 6–8s).',
-            'Depois da queda fisiológica, liste 2 ações pequenas sob seu controle imediato.',
+            'Solte o ar mais devagar do que puxa (inspire em 4 segundos e expire em 6 a 8 segundos).',
+            'Depois que o corpo desacelerar, anote duas pequenas atitudes que estão ao seu alcance hoje.',
           ],
         },
       ],
@@ -419,16 +419,16 @@ function generateFocusAreas(subscales: Record<SubscaleKey, SubscaleScore>): Emot
   if (areas.length === 0) {
     areas.push({
       id: 'general-prevention',
-      title: '1. Higiene Regulatória Preventiva',
+      title: '1. Cuidado Preventivo do Equilíbrio Emocional',
       priority: 'Preventiva',
       subscaleRelated: 'Acesso a Estratégias',
-      symptoms: ['Manutenção da energia emocional em fases intensas'],
+      symptoms: ['Preservar o fôlego emocional em fases de maior demanda'],
       recommendedTechniques: [
         {
-          name: 'Diário de Bordo Emocional',
+          name: 'Registro breve de fim de dia',
           framework: 'Mindfulness',
-          summary: 'Registro breve de reflexão diária.',
-          instructions: ['Dedique 2 minutos antes de dormir para registrar seus estados internos.'],
+          summary: 'Anotação simples para acompanhar como você atravessou o dia.',
+          instructions: ['Reserve 2 minutos antes de dormir para anotar como se sentiu e o que ajudou a manter seu equilíbrio.'],
         },
       ],
     });
@@ -448,30 +448,30 @@ export function buildStructuredPsychoeducationalReflection(
   const band = getNormativeBand36(results.totalScore36);
 
   const notesBlock = userNotes?.trim()
-    ? `\nContexto pessoal considerado: "${userNotes.trim()}"\n`
+    ? `\nAnotação pessoal considerada: "${userNotes.trim()}"\n`
     : '';
 
   return [
-    `1. Análise Holística do Seu Momento Emocional (DERS-36)`,
-    `Pontuação Global: ${results.totalScore36}/180 (${results.normalizedPercentage36}%) — ${band.label}.`,
+    `1. Visão Geral do Seu Momento Emocional (DERS-36)`,
+    `Pontuação Total: ${results.totalScore36}/180 (${results.normalizedPercentage36}%): ${band.label}.`,
     `Seu padrão predominante aponta para "${results.dominantPattern.title}". ${results.dominantPattern.description}`,
-    `Como recurso protetivo de destaque, sua dimensão mais preservada foi ${strongestResource.name} (${strongestResource.score}/${strongestResource.max}, ${strongestResource.percentage}%), que serve de âncora para desenvolver as demais áreas.`,
+    `Como ponto de apoio, a área mais equilibrada foi ${strongestResource.name} (${strongestResource.score}/${strongestResource.max}, ${strongestResource.percentage}%), que pode ajudar a sustentar avanços nas outras frentes.`,
     notesBlock,
-    `2. Pontos Emocionais Prioritários para Foco`,
-    `• Prioridade 1 — ${top1.name} (${top1.score}/${top1.max} · ${top1.percentage}%): ${top1.description}`,
-    `• Prioridade 2 — ${top2.name} (${top2.score}/${top2.max} · ${top2.percentage}%): ${top2.description}`,
-    `• Risco de Ponto Cego: ${results.dominantPattern.keyRisk}`,
+    `2. Pontos que Pedem Mais Atenção`,
+    `• Prioridade 1: ${top1.name} (${top1.score}/${top1.max} · ${top1.percentage}%). ${top1.description}`,
+    `• Prioridade 2: ${top2.name} (${top2.score}/${top2.max} · ${top2.percentage}%). ${top2.description}`,
+    `• Atenção especial: ${results.dominantPattern.keyRisk}`,
     ``,
-    `3. Kit de Ferramentas de Autorregulação Recomendado`,
+    `3. Práticas Recomendadas para o Dia a Dia`,
     ...results.focusAreas.slice(0, 3).map(
       (area) =>
-        `• ${area.title}: aplicar ${area.recommendedTechniques[0]?.name || 'Pausa Consciente'} (${area.recommendedTechniques[0]?.summary || ''})`
+        `• ${area.title}: praticar ${area.recommendedTechniques[0]?.name || 'Pausa Consciente'} (${area.recommendedTechniques[0]?.summary || ''})`
     ),
     ``,
-    `4. Perguntas para o Seu Diário de Autorreflexão`,
-    `• Qual foi o primeiro sinal corporal que percebi antes de sentir sobrecarga nesta semana?`,
-    `• Quando me senti pressionado(a), qual pensamento automático alimentou a reação secundária?`,
-    `• Qual micro-ação de 2 minutos posso acionar na próxima situação semelhante para proteger meu equilíbrio?`,
+    `4. Perguntas para Refletir Durante a Semana`,
+    `• Qual foi o primeiro sinal no meu corpo antes de me sentir sobrecarregado nesta semana?`,
+    `• Quando fiquei sob pressão, qual pensamento aumentou ainda mais o meu peso emocional?`,
+    `• Que pequena pausa de 2 minutos posso fazer na próxima situação parecida para proteger meu equilíbrio?`,
   ]
     .filter((line) => line !== undefined)
     .join('\n');

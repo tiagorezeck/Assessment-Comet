@@ -14,7 +14,7 @@ export const SCORE_BANDS: {
     min: 8,
     max: 14,
     label: 'Muito baixo',
-    description: 'Área com desafios significativos de autopercepção ou regulação',
+    description: 'Área que pede mais atenção para perceber e lidar com as próprias emoções',
     colorClass: 'text-rose-400',
     badgeBg: 'bg-rose-500/10 text-rose-300 border-rose-500/20',
     hex: '#F43F5E'
@@ -23,7 +23,7 @@ export const SCORE_BANDS: {
     min: 15,
     max: 20,
     label: 'Baixo',
-    description: 'Competência com manifestação ocasional ou inconsistente',
+    description: 'Habilidade que aparece em momentos pontuais, mas ainda oscila no dia a dia',
     colorClass: 'text-amber-400',
     badgeBg: 'bg-amber-500/10 text-amber-300 border-amber-500/20',
     hex: '#F59E0B'
@@ -32,7 +32,7 @@ export const SCORE_BANDS: {
     min: 21,
     max: 27,
     label: 'Em desenvolvimento',
-    description: 'Habilidade em fase de consolidação e maturação no dia a dia',
+    description: 'Habilidade em construção, ficando cada vez mais firme na rotina',
     colorClass: 'text-sky-400',
     badgeBg: 'bg-sky-500/10 text-sky-300 border-sky-500/20',
     hex: '#38BDF8'
@@ -41,7 +41,7 @@ export const SCORE_BANDS: {
     min: 28,
     max: 34,
     label: 'Alto',
-    description: 'Comportamento consistente e bem integrado à rotina habitual',
+    description: 'Comportamento consistente e bem presente no cotidiano',
     colorClass: 'text-emerald-400',
     badgeBg: 'bg-emerald-500/10 text-emerald-300 border-emerald-500/20',
     hex: '#34D399'
@@ -50,7 +50,7 @@ export const SCORE_BANDS: {
     min: 35,
     max: 40,
     label: 'Muito alto',
-    description: 'Força comportamental expressiva e sólida na autopercepção',
+    description: 'Ponto forte consolidado e muito presente na forma como você age',
     colorClass: 'text-orange-400',
     badgeBg: 'bg-orange-500/10 text-orange-300 border-orange-500/20',
     hex: '#FB923C'
@@ -109,11 +109,21 @@ export function compareDimensionsDescriptive(scores: Record<DimensionId, Dimensi
   const highestNames = highest.map(h => h.name).join(' e ');
   const lowestNames = lowest.map(l => l.name).join(' e ');
 
+  const pillarBehavior: Record<DimensionId, string> = {
+    autoconsciencia: 'percebe rápido o que está sentindo e o que dispara suas reações antes de agir',
+    gestao: 'controla impulsos sob pressão e recupera a calma com mais facilidade após contratempos',
+    automotivacao: 'mantém energia e persistência diante de obstáculos para cumprir metas importantes',
+    empatia: 'capta com sensibilidade o estado emocional e o ponto de vista das outras pessoas',
+    habilidades_sociais: 'conduz conversas difíceis, constrói alianças e coopera bem em equipe',
+  };
+  const topDim = list[0];
+  const lowDim = list[list.length - 1];
+
   let summaryText = '';
   if (maxScore - minScore <= 4) {
-    summaryText = `O seu perfil apresenta uma distribuição homogênea entre as cinco dimensões avaliadas, sem grandes discrepâncias entre autopercepção interna e habilidades relacionais externas. Suas pontuações variam de ${minScore} a ${maxScore} pontos.`;
+    summaryText = `Seu perfil de Inteligência Emocional está equilibrado nos 5 pilares (entre ${minScore} e ${maxScore} de 40 pontos), liderado por ${topDim.name} (${topDim.score}/40 · ${topDim.classification}). Na prática, você ${pillarBehavior[topDim.dimensionId]} enquanto sustenta nível parecido nas demais habilidades.`;
   } else {
-    summaryText = `O seu perfil apresenta maior ênfase percebida em ${highestNames} (${maxScore} pontos), enquanto ${lowestNames} desponta como a principal frente de atenção e oportunidade para investimento consciente no seu desenvolvimento (${minScore} pontos).`;
+    summaryText = `Sua Inteligência Emocional tem maior força em ${highestNames} (${maxScore}/40 · ${topDim.classification}) e menor pontuação em ${lowestNames} (${minScore}/40 · ${lowDim.classification}). Na prática, você ${pillarBehavior[topDim.dimensionId]}, mas pode encontrar mais atrito ou desgaste justamente na frente de ${lowDim.name}.`;
   }
 
   return {

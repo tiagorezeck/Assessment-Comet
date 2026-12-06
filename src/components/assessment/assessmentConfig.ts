@@ -45,7 +45,7 @@ export const ASSESSMENT_CONFIGS: Record<string, AssessmentConfig> = {
     isIntegrated: true,
     blockCount: 3,
     introMessage:
-      'Você irá realizar o teste DISC & Forças de Liderança. Responda com sinceridade e atenção à sua primeira reação espontânea — não há respostas certas ou erradas.',
+      'Você irá realizar o teste DISC & Forças de Liderança. Responda com sinceridade e atenção à sua primeira reação espontânea, pois não há respostas certas ou erradas.',
     instructionBullets: [
       'Bloco 1 (28 telas): escolha 1 palavra MAIS parecida e 1 palavra MENOS parecida com você.',
       'Bloco 2 (48 itens): avalie cada afirmação de liderança de 1 a 5.',
@@ -55,7 +55,7 @@ export const ASSESSMENT_CONFIGS: Record<string, AssessmentConfig> = {
 
   scarf: makeConfig({
     id: 'scarf',
-    title: 'SCARF — Neurociência Social',
+    title: 'SCARF: Neurociência Social',
     shortTitle: 'SCARF',
     areaLabel: 'Comportamento',
     subtitle: 'Gatilhos neurais de ameaça e recompensa nas relações e liderança',
@@ -84,7 +84,7 @@ export const ASSESSMENT_CONFIGS: Record<string, AssessmentConfig> = {
       'Você irá realizar o inventário TKI (Thomas-Kilmann). Responda com sinceridade e atenção escolhendo entre os pares A e B aquela atitude que melhor descreve sua conduta habitual.',
     instructionBullets: [
       '30 pares de afirmações (Opção A ou Opção B) de escolha forçada.',
-      'Em muitos pares ambas parecerão válidas — selecione a mais frequente na sua rotina.',
+      'Em muitos pares ambas parecerão válidas; selecione a mais frequente na sua rotina.',
       'Baseie-se no que você realmente faz diante de divergências, não no que acha ideal.',
     ],
   }),
@@ -114,7 +114,7 @@ export const ASSESSMENT_CONFIGS: Record<string, AssessmentConfig> = {
     title: 'SEI 360° · Bloco 1: VARK',
     shortTitle: 'SEI · VARK',
     areaLabel: 'Comportamento',
-    subtitle: 'Pilar Sensorial — Visual, Auditivo, Leitura/Escrita e Cinestésico',
+    subtitle: 'Pilar Sensorial: Visual, Auditivo, Leitura/Escrita e Cinestésico',
     accentColor: '#EC4899',
     estimatedMinutes: 4,
     totalQuestions: 20,
@@ -133,7 +133,7 @@ export const ASSESSMENT_CONFIGS: Record<string, AssessmentConfig> = {
     title: 'SEI 360° · Bloco 2: Kolb',
     shortTitle: 'SEI · Kolb',
     areaLabel: 'Comportamento',
-    subtitle: 'Pilar Experiencial — Aprendizagem por Experiência Concreta e Abstração',
+    subtitle: 'Pilar Experiencial: Aprendizagem por Experiência Concreta e Abstração',
     accentColor: '#EC4899',
     estimatedMinutes: 4,
     totalQuestions: 20,
@@ -152,7 +152,7 @@ export const ASSESSMENT_CONFIGS: Record<string, AssessmentConfig> = {
     title: 'SEI 360° · Bloco 3: Gardner',
     shortTitle: 'SEI · Gardner',
     areaLabel: 'Comportamento',
-    subtitle: 'Pilar de Inteligências Múltiplas — 7 Competências Cognitivas',
+    subtitle: 'Pilar de Inteligências Múltiplas: 7 Competências Cognitivas',
     accentColor: '#EC4899',
     estimatedMinutes: 7,
     totalQuestions: 35,
@@ -168,7 +168,7 @@ export const ASSESSMENT_CONFIGS: Record<string, AssessmentConfig> = {
 
   bigfive: makeConfig({
     id: 'bigfive',
-    title: 'Big Six (OCEAN-H) — Personalidade Completa',
+    title: 'Big Six (OCEAN-H): Personalidade Completa',
     shortTitle: 'Big Six (OCEAN-H)',
     areaLabel: 'Origem',
     subtitle: 'Seis Grandes Fatores de Personalidade e suas 34 Facetas Científicas',
@@ -222,7 +222,7 @@ export const ASSESSMENT_CONFIGS: Record<string, AssessmentConfig> = {
 
   triade: makeConfig({
     id: 'triade',
-    title: 'SD3 — Short Dark Triad',
+    title: 'SD3 · Short Dark Triad',
     shortTitle: 'Tríade Obscura',
     areaLabel: 'Origem',
     subtitle: 'Traços táticos e subclínicos de Maquiavelismo, Narcisismo e Psicopatia',
@@ -291,7 +291,7 @@ export const ASSESSMENT_CONFIGS: Record<string, AssessmentConfig> = {
 
   ancoras: makeConfig({
     id: 'ancoras',
-    title: 'P³ — Perfil Profissional Potencial',
+    title: 'P³ · Perfil Profissional Potencial',
     shortTitle: 'P³ Profissional',
     areaLabel: 'Mentalidade',
     subtitle: 'Sistema Integrado: RIASEC (Descoberta), CABIN (Exploração) e Âncoras de Carreira',
@@ -365,7 +365,7 @@ export const ASSESSMENT_CONFIGS: Record<string, AssessmentConfig> = {
 
   ders: makeConfig({
     id: 'ders',
-    title: 'DERS-36 — Regulação Emocional',
+    title: 'DERS-36: Regulação Emocional',
     shortTitle: 'DERS-36',
     areaLabel: 'Emocional',
     subtitle: 'Escala de Dificuldades na Regulação Emocional em 6 Dimensões Científicas',
@@ -382,7 +382,7 @@ export const ASSESSMENT_CONFIGS: Record<string, AssessmentConfig> = {
 
   peap: makeConfig({
     id: 'peap',
-    title: 'PEAP — Mentalidade de Realização',
+    title: 'PEAP: Mentalidade de Realização',
     shortTitle: 'PEAP',
     areaLabel: 'Emocional',
     subtitle: 'Avaliação Integrada: P-Scale, ELOT, ASQ de Seligman e Capital Psicológico HERO',
@@ -392,7 +392,7 @@ export const ASSESSMENT_CONFIGS: Record<string, AssessmentConfig> = {
     isIntegrated: true,
     blockCount: 2,
     introMessage:
-      'Você irá realizar o PEAP — Mentalidade de Realização em 2 Blocos integrados (64 itens). Responda com sinceridade e atenção sobre suas expectativas, estilo explicativo e reservas psicológicas.',
+      'Você irá realizar o PEAP (Mentalidade de Realização) em 2 Blocos integrados (64 itens). Responda com sinceridade e atenção sobre suas expectativas, estilo explicativo e reservas psicológicas.',
     instructionBullets: [
       'Bloco 1 (28 itens): P-Scale (Positividade) e ELOT (Otimismo & Pessimismo) na escala de 1 a 5.',
       'Bloco 2 (36 itens): ASQ (imagine a causa principal mentalmente e avalie as 3 escalas de 1 a 7) e PCQ-24 (escala de 1 a 6).',
@@ -402,7 +402,7 @@ export const ASSESSMENT_CONFIGS: Record<string, AssessmentConfig> = {
 
   perma: makeConfig({
     id: 'perma',
-    title: 'PERMA — Bem-Estar & Florescimento (+ WHO-5)',
+    title: 'PERMA: Bem-Estar & Florescimento (+ WHO-5)',
     shortTitle: 'PERMA + WHO-5',
     areaLabel: 'Emocional',
     subtitle: 'PERMA-Profiler Oficial (Butler & Kern, 2016) integrado ao Índice OMS-5 (WHO-5)',
@@ -438,7 +438,7 @@ export const ASSESSMENT_CONFIGS: Record<string, AssessmentConfig> = {
 
   tci: makeConfig({
     id: 'tci',
-    title: 'TCI — Temperamento & Caráter',
+    title: 'TCI: Temperamento & Caráter',
     shortTitle: 'TCI Cloninger',
     areaLabel: 'Temperamento',
     subtitle: 'Modelo Psicobiológico de Robert Cloninger em 7 Dimensões (4 Temperamento + 3 Caráter)',
@@ -455,7 +455,7 @@ export const ASSESSMENT_CONFIGS: Record<string, AssessmentConfig> = {
 
   kts: makeConfig({
     id: 'kts',
-    title: 'KTS-II — Temperamentos de Keirsey',
+    title: 'KTS-II: Temperamentos de Keirsey',
     shortTitle: 'Keirsey KTS-II',
     areaLabel: 'Temperamento',
     subtitle: '70 itens oficiais de David Keirsey (Artesão SP, Guardião SJ, Idealista NF, Racional NT)',
@@ -509,7 +509,7 @@ export const ASSESSMENT_CONFIGS: Record<string, AssessmentConfig> = {
 
   origem_disc: makeConfig({
     id: 'origem_disc',
-    title: 'ORIGEM DISC — Influências Familiares & Formação',
+    title: 'ORIGEM DISC: Influências Familiares & Formação',
     shortTitle: 'ORIGEM DISC',
     areaLabel: 'Bônus',
     subtitle: 'Investigação exploratória das referências familiares até os 18 anos em diálogo com o seu DISC',

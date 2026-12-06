@@ -175,14 +175,14 @@ export const IntegratedReportApp: React.FC<IntegratedReportAppProps> = ({
                     1
                   </span>
                   <h3 className="font-bold text-sm text-indigo-900 dark:text-indigo-300">
-                    RIASEC — Descoberta
+                    RIASEC: Descoberta
                   </h3>
                 </div>
                 <div className="text-xs font-semibold text-indigo-600 dark:text-indigo-400">
                   Onde estão minhas afinidades profissionais?
                 </div>
                 <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                  Identifica os grandes climas organizacionais e os ambientes vocacionais nos quais a pessoa se sente mais naturalmente atraída e produtiva.
+                  Identifica os tipos de ambiente e estilos de trabalho em que a pessoa se sente mais à vontade e rende melhor.
                 </p>
               </div>
 
@@ -192,14 +192,14 @@ export const IntegratedReportApp: React.FC<IntegratedReportAppProps> = ({
                     2
                   </span>
                   <h3 className="font-bold text-sm text-teal-900 dark:text-teal-300">
-                    CABIN — Exploração
+                    CABIN: Exploração
                   </h3>
                 </div>
                 <div className="text-xs font-semibold text-teal-600 dark:text-teal-400">
                   Quais tarefas e rotinas me atraem?
                 </div>
                 <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                  Aprofunda em 41 áreas práticas e 8 dimensões do modelo SETPOINT (Su et al.), medindo a atração por atividades reais do trabalho.
+                  Detalha 41 áreas práticas e 8 dimensões do modelo SETPOINT (Su et al.), medindo o interesse por atividades concretas do dia a dia.
                 </p>
               </div>
 
@@ -209,14 +209,14 @@ export const IntegratedReportApp: React.FC<IntegratedReportAppProps> = ({
                     3
                   </span>
                   <h3 className="font-bold text-sm text-amber-900 dark:text-amber-300">
-                    Âncoras — Direcionamento
+                    Âncoras: Direcionamento
                   </h3>
                 </div>
                 <div className="text-xs font-semibold text-amber-600 dark:text-amber-400">
                   O que preciso encontrar na carreira?
                 </div>
                 <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                  Revela valores inegociáveis, motivações nucleares e condições de trabalho essenciais para satisfação duradoura.
+                  Revela valores dos quais você não abre mão, motivações centrais e condições essenciais para uma carreira satisfatória.
                 </p>
               </div>
             </div>
@@ -348,7 +348,7 @@ export const IntegratedReportApp: React.FC<IntegratedReportAppProps> = ({
                       {PROFILES_DETAIL[analysis.riasecResult.primaryType].idealEnvironments.slice(0, 3).join(', ')}.
                     </p>
                     <div className="pt-2 border-t border-slate-200 dark:border-slate-700 text-[11px] text-slate-500">
-                      💡 <em>Nota psicométrica:</em> O RIASEC mapeia atração vocacional por climas organizacionais, não devendo ser confundido com capacidade técnica comprovada ou habilidade inata.
+                      💡 <em>Nota prática:</em> o RIASEC mostra os ambientes e atividades que mais atraem você, o que é diferente de medir se você já domina uma técnica hoje.
                     </div>
                   </div>
                 </div>
@@ -638,7 +638,7 @@ export const IntegratedReportApp: React.FC<IntegratedReportAppProps> = ({
                 C. Divergências e Tensões Estruturais
               </span>
               <span className="text-xs text-slate-500 dark:text-slate-400">
-                Não são contradições nem defeitos — são pontos essenciais para investigação
+                Não são contradições nem defeitos, mas pontos importantes para observar
               </span>
             </div>
 
@@ -788,7 +788,7 @@ export const IntegratedReportApp: React.FC<IntegratedReportAppProps> = ({
                             : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200'
                         }`}
                       >
-                        Nível {field.level} —{' '}
+                        Nível {field.level}:{' '}
                         {field.level === 1
                           ? 'Alta Afinidade'
                           : field.level === 2
@@ -1151,7 +1151,13 @@ export const IntegratedReportApp: React.FC<IntegratedReportAppProps> = ({
           }
           summarySubtitle="TRÍADE PROFISSIONAL INTEGRADA"
           summaryQuote={`${analysis.participant.role} • ${analysis.completionStatus.completedCount}/3 Concluídos`}
-          summaryText={analysis.executiveIntroduction}
+          summaryText={(() => {
+            const anchorInfo = CAREER_ANCHORS[dominantAnchor];
+            const anchorSummary = anchorInfo.summary.replace(/\.$/, '').charAt(0).toLowerCase() + anchorInfo.summary.replace(/\.$/, '').slice(1);
+            const firstLetter = hollandCode.split('-')[0] as keyof typeof PROFILES_DETAIL;
+            const hollandDesc = PROFILES_DETAIL[firstLetter]?.tagline.replace(/\.$/, '').charAt(0).toLowerCase() + PROFILES_DETAIL[firstLetter]?.tagline.replace(/\.$/, '').slice(1) || 'atividades alinhadas ao seu perfil';
+            return `Na síntese P³, seu código Holland é ${hollandCode} (${hollandDesc}), com interesse específico mais forte em ${topCabinScales[0]?.scale.namePt || 'suas áreas líderes'} e âncora de carreira nº 1 em ${anchorInfo.name}. Na prática, sua satisfação profissional cresce quando você atua nessa área e ${anchorSummary}.`;
+          })()}
           summaryBody={
             !activeData.isDemo && !userIsFullyComplete ? (
               <div className="mt-2 p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-900 dark:text-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 print:hidden">

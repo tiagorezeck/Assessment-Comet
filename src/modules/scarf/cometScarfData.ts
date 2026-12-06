@@ -67,188 +67,188 @@ export const COMET_INTERPRETATIONS: Record<
   ScarfDomain,
   Record<CometSensitivityLevel, CometTierInterpretation>
 > = {
-  // DIMENSÃO 1 — RECONHECIMENTO (S)
+  // DIMENSÃO 1: RECONHECIMENTO (S)
   status: {
     baixa: {
       level: 'baixa',
       levelLabel: 'Sensibilidade baixa',
       levelRangeLabel: '0% a 49%',
       shortMeaning:
-        'Independência em relação a status ou reconhecimento formal, com foco na realização pessoal.',
+        'Independência em relação a títulos ou reconhecimento formal, com foco na realização pessoal.',
       positivePotential:
-        'Não depende de cargos pomposos, reconhecimento público ou status social para se sentir realizado. Pode demonstrar simplicidade, independência e menor necessidade de aprovação externa. Tende a valorizar mais a satisfação pessoal, a liberdade e o significado das próprias conquistas do que a posição que ocupa perante os outros.',
+        'Você não depende de cargos chamativos, aplausos ou status social para se sentir satisfeito. Mostra simplicidade, independência e pouca necessidade de aprovação externa, valorizando mais a liberdade e o sentido próprio do que faz do que a posição que ocupa aos olhos dos outros.',
       possibleLimitation:
-        'Pode desenvolver pouca ambição direcionada ao crescimento profissional, acomodar-se em posições confortáveis, deixar de buscar novas oportunidades e não demonstrar todo o seu potencial. Em determinadas situações, pode subestimar a importância do reconhecimento, tanto para si quanto para as pessoas ao seu redor, deixando de valorizar conquistas e contribuições.',
+        'Existe o risco de investir pouco na própria projeção profissional, acomodar-se em posições confortáveis e deixar passar boas oportunidades. Além disso, por não depender de elogios, você pode esquecer de valorizar conquistas importantes de colegas e liderados.',
     },
     moderada: {
       level: 'moderada',
       levelLabel: 'Sensibilidade moderada',
       levelRangeLabel: '50% a 69%',
       shortMeaning:
-        'Equilíbrio entre a apreciação do reconhecimento profissional e a satisfação intrínseca.',
+        'Equilíbrio entre valorizar o reconhecimento profissional e sentir satisfação pelo trabalho em si.',
       positivePotential:
-        'Valoriza reconhecimento e conquistas, mas não depende constantemente da aprovação externa para manter sua satisfação. Pode equilibrar realização pessoal, reconhecimento profissional e desenvolvimento, buscando crescimento sem necessariamente precisar demonstrar suas conquistas o tempo todo.',
+        'Você aprecia ser reconhecido pelas suas entregas, mas não fica refém da aprovação dos outros para manter o ritmo. Consegue unir realização pessoal, evolução na carreira e reconhecimento justo sem precisar provar valor o tempo inteiro.',
       possibleLimitation:
-        'Pode oscilar entre buscar reconhecimento e desconsiderar sua importância. Em determinadas situações, pode deixar oportunidades passarem por não dar a devida importância à própria valorização ou, em outros momentos, sentir frustração quando seu esforço não é reconhecido.',
+        'Às vezes pode oscilar entre buscar espaço e recuar demais. Em certos momentos, deixa oportunidades passarem por não dar visibilidade ao próprio trabalho; em outros, sente frustração quando seu esforço passa despercebido.',
     },
     alta: {
       level: 'alta',
       levelLabel: 'Sensibilidade alta',
       levelRangeLabel: '70% a 100%',
       shortMeaning:
-        'Forte direcionamento para a excelência, o destaque profissional e a validação do mérito.',
+        'Forte foco em qualidade, destaque profissional e reconhecimento pelo mérito.',
       positivePotential:
-        'Pode apresentar forte ambição, desejo de crescimento, busca por excelência e motivação para conquistar reconhecimento por seus resultados. Tende a valorizar suas conquistas, buscar evolução profissional e empenhar-se para alcançar posições de destaque.',
+        'Você traz ambição saudável, desejo claro de crescer e empenho para entregar resultados acima da média. Valoriza suas conquistas e se dedica para alcançar posições de relevância e respeito.',
       possibleLimitation:
-        'Pode desenvolver dependência de aprovação, competitividade excessiva, preocupação exagerada com a própria imagem e dificuldade em lidar com críticas ou falta de reconhecimento. Em determinadas situações, pode priorizar a aparência de sucesso em detrimento da satisfação pessoal ou do desenvolvimento coletivo.',
+        'O excesso dessa busca pode gerar dependência de aprovação, comparação frequente, preocupação exagerada com a imagem e dificuldade para receber críticas ou lidar com falta de reconhecimento. Em alguns momentos, a aparência de sucesso pode pesar mais do que a satisfação real.',
     },
   },
 
-  // DIMENSÃO 2 — PREVISIBILIDADE (C)
+  // DIMENSÃO 2: PREVISIBILIDADE (C)
   certeza: {
     baixa: {
       level: 'baixa',
       levelLabel: 'Sensibilidade baixa',
       levelRangeLabel: '0% a 49%',
       shortMeaning:
-        'Naturalidade e adaptabilidade para agir em cenários incertos, voláteis ou pouco definidos.',
+        'Naturalidade e jogo de cintura para agir em cenários incertos ou pouco definidos.',
       positivePotential:
-        'Pode lidar com situações incertas, mudanças inesperadas e cenários pouco definidos com maior naturalidade. Tende a demonstrar flexibilidade, espontaneidade e disposição para experimentar caminhos novos, mesmo sem ter todas as informações disponíveis.',
+        'Você lida com mudanças inesperadas e situações abertas com tranquilidade. Mostra flexibilidade, espontaneidade e disposição para testar caminhos novos mesmo sem ter todas as respostas na mão.',
       possibleLimitation:
-        'Pode negligenciar o planejamento, a organização e a análise de riscos. Em determinadas situações, pode tomar decisões precipitadas, subestimar consequências e deixar de oferecer informações ou orientações claras às pessoas que precisam de previsibilidade para trabalhar com segurança.',
+        'Corre o risco de deixar planejamento, organização e análise de riscos em segundo plano. Pode decidir rápido demais sem medir consequências ou deixar colegas sem informações claras quando eles precisam de segurança para trabalhar.',
     },
     moderada: {
       level: 'moderada',
       levelLabel: 'Sensibilidade moderada',
       levelRangeLabel: '50% a 69%',
       shortMeaning:
-        'Equilíbrio funcional entre preparação cuidadosa e capacidade de manobra diante de imprevistos.',
+        'Equilíbrio prático entre preparação cuidadosa e adaptação diante de imprevistos.',
       positivePotential:
-        'Pode equilibrar planejamento e flexibilidade, valorizando informações e organização sem depender de condições totalmente previsíveis para agir. Tende a adaptar seu nível de preparação conforme a complexidade e a importância da situação.',
+        'Você une organização e flexibilidade: gosta de informação e preparo, mas não paralisa quando o cenário muda. Ajusta o nível de planejamento conforme a importância e o risco de cada situação.',
       possibleLimitation:
-        'Pode apresentar dificuldades quando precisa decidir entre agir com informações incompletas ou esperar por maior clareza. Em momentos de mudança, pode oscilar entre a necessidade de segurança e a vontade de avançar, atrasando decisões ou gerando dúvidas.',
+        'Pode sentir dúvida quando precisa decidir entre agir logo com dados parciais ou esperar por mais clareza. Em fases de transição, oscilar entre buscar segurança e avançar pode atrasar decisões.',
     },
     alta: {
       level: 'alta',
       levelLabel: 'Sensibilidade alta',
       levelRangeLabel: '70% a 100%',
       shortMeaning:
-        'Priorização do planejamento rigoroso, clareza metodológica e mitigação proativa de riscos.',
+        'Preferência forte por planejamento organizado, clareza de passos e prevenção de riscos.',
       positivePotential:
-        'Valoriza planejamento, organização, clareza e preparação. Pode demonstrar responsabilidade, capacidade de antecipação, atenção aos riscos e preocupação em estabelecer condições seguras para executar atividades e tomar decisões.',
+        'Você valoriza preparação, clareza e método. Antecipa problemas com facilidade, cuida dos riscos e garante condições seguras para executar tarefas e tomar boas decisões.',
       possibleLimitation:
-        'Pode apresentar dificuldade diante de mudanças inesperadas, excesso de preocupação com cenários futuros e resistência a situações pouco definidas. Em determinadas circunstâncias, pode buscar tantas informações e garantias que acaba adiando decisões, limitando a experimentação e reduzindo sua capacidade de adaptação.',
+        'Mudanças repentinas e cenários vagos costumam gerar desconforto elevado. A busca por garantias completas pode levar a adiar decisões, evitar testes novos e perder agilidade na adaptação.',
     },
   },
 
-  // DIMENSÃO 3 — AUTONOMIA (A)
+  // DIMENSÃO 3: AUTONOMIA (A)
   autonomia: {
     baixa: {
       level: 'baixa',
       levelLabel: 'Sensibilidade baixa',
       levelRangeLabel: '0% a 49%',
       shortMeaning:
-        'Conforto para trabalhar sob diretrizes estruturadas, regras claras e condução externa.',
+        'Conforto para trabalhar com regras claras, processos definidos e condução próxima.',
       positivePotential:
-        'Pode demonstrar facilidade para trabalhar com orientações, regras e direcionamentos estabelecidos. Tende a adaptar-se a estruturas organizacionais, aceitar decisões coletivas e colaborar com processos definidos, sem precisar controlar constantemente a maneira como as atividades são executadas.',
+        'Você trabalha com facilidade dentro de orientações estabelecidas e estruturas organizadas. Aceita decisões do grupo e segue processos definidos sem precisar controlar cada detalhe da execução.',
       possibleLimitation:
-        'Pode depender excessivamente de orientações, apresentar pouca iniciativa para tomar decisões e esperar que outras pessoas indiquem o caminho. Em determinadas situações, pode deixar de assumir responsabilidades, defender suas próprias ideias ou buscar oportunidades que exigem maior independência.',
+        'Pode esperar demais por orientações externas, hesitar em assumir a frente das decisões e deixar de defender ideias próprias ou aproveitar oportunidades que pedem mais independência.',
     },
     moderada: {
       level: 'moderada',
       levelLabel: 'Sensibilidade moderada',
       levelRangeLabel: '50% a 69%',
       shortMeaning:
-        'Harmonia entre iniciativa individual e alinhamento colaborativo com metas institucionais.',
+        'Boa sintonia entre iniciativa individual e alinhamento com as metas da equipe.',
       positivePotential:
-        'Pode equilibrar independência e colaboração, valorizando a liberdade para tomar decisões, mas reconhecendo a importância de orientações, regras e objetivos coletivos. Tende a compreender quando precisa agir por conta própria e quando é necessário alinhar suas decisões com outras pessoas.',
+        'Você equilibra independência e parceria: aprecia liberdade para decidir no dia a dia, mas respeita combinados e objetivos coletivos. Percebe com clareza quando agir sozinho e quando alinhar com o time.',
       possibleLimitation:
-        'Pode apresentar conflitos quando sua liberdade de ação é limitada ou quando precisa seguir direcionamentos com os quais não concorda. Em algumas situações, pode hesitar entre assumir o controle e aceitar a condução de outras pessoas.',
+        'Pode sentir atrito quando seu espaço de escolha é cortado ou quando precisa seguir caminhos dos quais discorda, hesitando entre assumir o controle ou acatar a condução de terceiros.',
     },
     alta: {
       level: 'alta',
       levelLabel: 'Sensibilidade alta',
       levelRangeLabel: '70% a 100%',
       shortMeaning:
-        'Protagonismo, necessidade de liberdade decisória e espaço para conceber e executar.',
+        'Protagonismo, necessidade de liberdade de escolha e espaço para criar e executar.',
       positivePotential:
-        'Valoriza liberdade de escolha, independência e participação nas decisões. Pode demonstrar iniciativa, protagonismo, responsabilidade e disposição para assumir desafios sem depender constantemente de orientações. Tende a buscar ambientes que ofereçam espaço para criar, decidir e executar.',
+        'Você valoriza decidir por conta própria e participar das escolhas importantes. Demonstra iniciativa, senso de responsabilidade e disposição para encarar desafios sem depender de cobrança constante.',
       possibleLimitation:
-        'Pode apresentar resistência a controles, regras e direcionamentos, mesmo quando necessários. Em determinadas situações, pode ter dificuldade para delegar, aceitar decisões superiores, trabalhar sob supervisão ou reconhecer que a autonomia individual precisa respeitar os limites e objetivos coletivos.',
+        'Controles rígidos ou supervisão muito próxima geram resistência rápida. Pode ter dificuldade para delegar, aceitar decisões vindas de cima ou ajustar escolhas individuais às necessidades do grupo.',
     },
   },
 
-  // DIMENSÃO 4 — CONEXÃO (R)
+  // DIMENSÃO 4: CONEXÃO (R)
   relacionamento: {
     baixa: {
       level: 'baixa',
       levelLabel: 'Sensibilidade baixa',
       levelRangeLabel: '0% a 49%',
       shortMeaning:
-        'Foco pragmático nas tarefas e independência de proximidade interpessoal frequente.',
+        'Foco objetivo nas atividades e pouca necessidade de contato social frequente.',
       positivePotential:
-        'Pode demonstrar independência nas relações, facilidade para trabalhar individualmente e menor necessidade de integração social constante. Tende a manter o foco nas atividades e objetivos sem depender tanto de proximidade pessoal, aprovação ou pertencimento a grupos.',
+        'Você mantém independência nas relações, trabalha bem sozinho e não depende de proximidade constante ou aprovação social para manter o foco nos objetivos.',
       possibleLimitation:
-        'Pode demonstrar distanciamento nas relações, investir pouco na construção de vínculos e não perceber quando outras pessoas precisam de acolhimento, proximidade ou integração. Em determinadas situações, pode transmitir frieza, reduzir a colaboração ou subestimar a importância da confiança nas relações profissionais.',
+        'Pode parecer distante no convívio diário, investir pouco na construção de laços e não notar quando alguém precisa de escuta ou acolhimento. Em alguns momentos, esse distanciamento pode soar como frieza e diminuir a confiança no time.',
     },
     moderada: {
       level: 'moderada',
       levelLabel: 'Sensibilidade moderada',
       levelRangeLabel: '50% a 69%',
       shortMeaning:
-        'Capacidade de construir laços de confiança preservando a objetividade e a individualidade.',
+        'Capacidade de construir confiança nas relações preservando autonomia e objetividade.',
       positivePotential:
-        'Valoriza relacionamentos e confiança, mas também consegue preservar sua independência. Pode equilibrar convivência, colaboração e individualidade, adaptando sua interação conforme as necessidades do ambiente e das pessoas envolvidas.',
+        'Você valoriza boas relações e confiança mútua, mantendo sua individualidade. Equilibra convivência e trabalho prático, ajustando a proximidade conforme o momento e o perfil das pessoas.',
       possibleLimitation:
-        'Pode alternar entre proximidade e distanciamento, dependendo do contexto. Em determinadas situações, pode não investir suficientemente na construção de vínculos ou, ao contrário, dedicar atenção excessiva à integração social em detrimento de outras responsabilidades.',
+        'Pode oscilar entre momentos de abertura e fases de maior distanciamento. Às vezes investe menos do que deveria nos vínculos; em outras, gasta tempo demais com o social em vez das prioridades práticas.',
     },
     alta: {
       level: 'alta',
       levelLabel: 'Sensibilidade alta',
       levelRangeLabel: '70% a 100%',
       shortMeaning:
-        'Valorização central de vínculos humanos, acolhimento, espírito de grupo e pertencimento.',
+        'Valorização central dos vínculos humanos, do acolhimento e do espírito de equipe.',
       positivePotential:
-        'Valoriza relacionamentos, confiança, pertencimento e integração. Pode demonstrar facilidade para criar vínculos, colaborar, acolher pessoas e fortalecer o espírito de grupo. Tende a reconhecer a importância das relações humanas para o funcionamento dos times.',
+        'Você tem facilidade para criar laços verdadeiros, acolher pessoas e fortalecer a união do grupo. Percebe bem o impacto do clima humano no rendimento de toda a equipe.',
       possibleLimitation:
-        'Pode desenvolver necessidade excessiva de aceitação, dificuldade para lidar com rejeição, desconforto diante de conflitos e resistência a tomar decisões que possam desagradar outras pessoas. Em determinadas situações, pode priorizar a harmonia dos relacionamentos em detrimento de conversas difíceis, posicionamentos necessários e resultados.',
+        'Pode buscar aceitação em excesso, sofrer mais com rejeições e evitar conflitos necessários para não magoar ninguém. Há o risco de adiar conversas difíceis e decisões firmes para preservar a paz aparente.',
     },
   },
 
-  // DIMENSÃO 5 — JUSTIÇA (F)
+  // DIMENSÃO 5: JUSTIÇA (F)
   justica: {
     baixa: {
       level: 'baixa',
       levelLabel: 'Sensibilidade baixa',
       levelRangeLabel: '0% a 49%',
       shortMeaning:
-        'Flexibilidade prática perante diferenças de tratamento e foco direto em resultados.',
+        'Flexibilidade prática diante de diferenças de tratamento e foco nos resultados.',
       positivePotential:
-        'Pode demonstrar flexibilidade diante de diferenças, compreender que nem todas as situações exigem tratamento idêntico e evitar conflitos excessivos por questões de comparação ou distribuição. Tende a concentrar sua atenção nos objetivos e resultados, sem se prender constantemente à percepção de igualdade.',
+        'Você lida com flexibilidade diante de situações distintas, entende que nem sempre todos precisam receber exatamente a mesma condição e evita desgastes prolongados por comparações. Mantém o foco direto no que precisa ser entregue.',
       possibleLimitation:
-        'Pode tolerar situações injustas por tempo excessivo, deixar de questionar decisões incoerentes ou não perceber quando outras pessoas estão sendo prejudicadas. Em determinadas situações, pode subestimar a importância da transparência, da imparcialidade e da confiança nas relações.',
+        'Pode aceitar situações injustas por tempo demais, deixar de questionar incoerências ou não perceber quando colegas estão sendo prejudicados. Também corre o risco de subestimar o peso da transparência na confiança da equipe.',
     },
     moderada: {
       level: 'moderada',
       levelLabel: 'Sensibilidade moderada',
       levelRangeLabel: '50% a 69%',
       shortMeaning:
-        'Ponderação entre imparcialidade ética e compreensão de particularidades contextuais.',
+        'Equilíbrio entre critérios imparciais e atenção às particularidades de cada caso.',
       positivePotential:
-        'Valoriza justiça e transparência, mas consegue considerar circunstâncias, diferenças individuais e necessidades específicas. Pode equilibrar imparcialidade e flexibilidade, compreendendo que tratar todos de maneira justa nem sempre significa oferecer exatamente as mesmas condições.',
+        'Você defende justiça e clareza, mas leva em conta o contexto e as diferenças individuais. Entende que tratar cada pessoa de maneira justa envolve considerar a realidade de cada situação.',
       possibleLimitation:
-        'Pode apresentar dúvidas quando precisa decidir entre manter critérios iguais ou considerar situações particulares. Em determinados contextos, pode tolerar incoerências para evitar conflitos ou demonstrar insatisfação quando percebe diferenças de tratamento que não consegue compreender.',
+        'Pode hesitar entre manter uma regra igual para todos ou abrir espaço para um caso específico. Em alguns momentos, aceita pequenas incoerências para evitar atritos ou se incomoda quando não entende a razão de uma diferença.',
     },
     alta: {
       level: 'alta',
       levelLabel: 'Sensibilidade alta',
       levelRangeLabel: '70% a 100%',
       shortMeaning:
-        'Compromisso inegociável com a equidade, transparência, coerência e combate a privilégios.',
+        'Compromisso firme com equidade, transparência, coerência e ausência de privilégios.',
       positivePotential:
-        'Demonstra forte valorização da justiça, da transparência, da coerência e do respeito aos acordos. Pode defender princípios, questionar privilégios indevidos e contribuir para ambientes organizacionais mais éticos, confiáveis e imparciais.',
+        'Você preza profundamente pela coerência, pelo respeito aos combinados e pela imparcialidade. Questiona privilégios sem sentido e ajuda a construir ambientes mais éticos e confiáveis.',
       possibleLimitation:
-        'Pode demonstrar baixa tolerância a incoerências, privilégios e decisões que considere injustas. Em determinadas situações, pode tornar-se rígido, confrontativo ou excessivamente crítico, tendo dificuldade para compreender contextos excepcionais, negociar soluções ou aceitar decisões que não correspondam à sua percepção de justiça.',
+        'Mostra pouca paciência para incoerências e decisões que considere injustas. Em certas situações, pode soar rígido ou combativo demais, tendo dificuldade para aceitar exceções legítimas ou acordos intermediários.',
     },
   },
 }

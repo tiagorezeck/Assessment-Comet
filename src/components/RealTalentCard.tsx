@@ -431,9 +431,9 @@ export const RealTalentCard: React.FC<RealTalentCardProps> = ({
 
                       <div className="text-[11px] text-slate-500 mt-1">
                         Status: <strong className="text-slate-700">{status}</strong>
-                        {isActive && ' — você está aplicando este traço ativamente para liderar ou resolver desafios.'}
-                        {isLow && ' — este traço está em reserva ou menos demandado no seu contexto atual.'}
-                        {!isActive && !isLow && ' — atuação calibrada sem desgaste evidente.'}
+                        {isActive && ': você está usando este traço de forma ativa para conduzir ou resolver desafios.'}
+                        {isLow && ': este traço está mais contido ou menos exigido no seu momento atual.'}
+                        {!isActive && !isLow && ': uso equilibrado e sem desgaste aparente.'}
                       </div>
                     </div>
                   );
@@ -627,7 +627,7 @@ export const TalentosCompetenciasCard: React.FC<TalentosCompetenciasCardProps> =
         <div className="flex items-center gap-2">
           <Target className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
           <span className="font-bold uppercase tracking-wider text-slate-900 dark:text-white">
-            Talentos & Competências — Mapeamento dos 6 Talentos Chave
+            Talentos & Competências: 6 Talentos Principais
           </span>
         </div>
         <span className="font-semibold text-slate-700 dark:text-slate-300">Índice 0 a 100</span>
@@ -840,9 +840,9 @@ export const DesenvolvimentoHojeCard: React.FC<{
 
                 <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
                   Status: <strong className="text-slate-700 dark:text-slate-300">{status}</strong>
-                  {isActive && ' — você está aplicando este traço ativamente para liderar ou resolver desafios.'}
-                  {isLow && ' — este traço está em reserva ou menos demandado no seu contexto atual.'}
-                  {!isActive && !isLow && ' — atuação calibrada sem desgaste evidente.'}
+                  {isActive && ': você está usando este traço de forma ativa para conduzir ou resolver desafios.'}
+                  {isLow && ': este traço está mais contido ou menos exigido no seu momento atual.'}
+                  {!isActive && !isLow && ': uso equilibrado e sem desgaste aparente.'}
                 </div>
               </div>
             );

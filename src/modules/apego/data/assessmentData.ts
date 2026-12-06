@@ -48,13 +48,13 @@ export const DIMENSOES_META: Record<DimensionId, DimensionMeta> = {
     id: 'DEPEND',
     title: 'Confiança no Suporte',
     subtitle: 'Disponibilidade do Outro e Raiz Familiar',
-    shortDesc: 'Avalia a crença na confiabilidade dos outros e a expectativa de amparo em momentos de necessidade.',
+    shortDesc: 'Avalia o quanto você sente que pode confiar e contar com as pessoas quando precisa de apoio.',
     description:
-      'Mede o grau em que o indivíduo confia na disponibilidade e benevolência das pessoas e figuras de apego quando enfrenta vulnerabilidades.',
+      'Mede o nível de confiança na presença e boa vontade das pessoas próximas nos momentos em que você se sente vulnerável.',
     childhoodFocus:
-      'Enraizado na previsibilidade e proteção que os cuidadores demonstraram quando a criança expressou dor, medo ou necessidade física e afetiva.',
+      'Vem da previsibilidade e do cuidado que você recebeu na infância quando sentia medo, dor ou precisava de atenção.',
     adultBehavior:
-      'Altos índices facilitam a interdependência madura e o pedido de auxílio sem sensação de humilhação; baixos índices levam à autossuficiência defensiva.',
+      'Pontuações altas facilitam pedir ajuda e construir trocas maduras sem constrangimento; pontuações baixas costumam levar a um fechamento para tentar resolver tudo sozinho.',
     color: 'emerald',
     accentHex: '#059669',
     benchmark: 3.8,
@@ -63,13 +63,13 @@ export const DIMENSOES_META: Record<DimensionId, DimensionMeta> = {
     id: 'ANXIETY',
     title: 'Ansiedade de Abandono',
     subtitle: 'Medo de Rejeição e Insegurança Infantil',
-    shortDesc: 'Mede o nível de hipervigilância, temor de ser deixado ou não ser amado com reciprocidade.',
+    shortDesc: 'Mede o estado de alerta, o receio de ser deixado de lado ou a dúvida sobre ser amado na mesma medida.',
     description:
-      'Reflete a ativação contínua do sistema de apego, gerando busca frenética por garantias, medo crônico de perda e sensibilidade extrema a sinais de rejeição.',
+      'Mostra o quanto o medo de perder o vínculo permanece ativo, gerando busca constante por garantias e grande sensibilidade a qualquer sinal de frieza.',
     childhoodFocus:
-      'Comum em históricos com figuras de cuidado inconsistentes ou invasivas, alternando momentos de afeto com indiferença ou negligência emocional.',
+      'Comum em histórias com cuidadores imprevisíveis, que ora demonstravam afeto e ora se mostravam distantes ou ausentes.',
     adultBehavior:
-      'Manifesta-se em ciúmes, necessidade obsessiva de validação, desespero perante o silêncio do parceiro e tendência a anular os próprios limites para reter o outro.',
+      'Aparece em forma de ciúmes, necessidade frequente de confirmação, angústia diante do silêncio do outro e tendência a ceder demais para não perder a relação.',
     color: 'amber',
     accentHex: '#d97706',
     benchmark: 2.1,
@@ -78,13 +78,13 @@ export const DIMENSOES_META: Record<DimensionId, DimensionMeta> = {
     id: 'CLOSE',
     title: 'Conforto com Intimidade',
     subtitle: 'Vulnerabilidade e Proximidade Afetiva',
-    shortDesc: 'Avalia o quanto a pessoa se sente confortável em se aproximar intimamente e compartilhar emoções.',
+    shortDesc: 'Avalia o quanto você se sente à vontade para se aproximar de verdade e dividir sentimentos.',
     description:
-      'Avalia o conforto emocional e físico perante vínculos profundos, revelação de vulnerabilidades e entrega mútua sem fobia de sufocamento.',
+      'Mede a tranquilidade para viver vínculos profundos, falar sobre fragilidades e compartilhar a vida sem sentir medo de perder a própria liberdade.',
     childhoodFocus:
-      'Construído em lares onde a expressão emocional espontânea (como choro, fragilidade e afeto) era validada e calorosamente acolhida.',
+      'Construído em ambientes onde chorar, expressar afeto e mostrar fragilidade eram acolhidos com respeito.',
     adultBehavior:
-      'Altas pontuações permitem intimidade profunda sem perda de individualidade; pontuações baixas provocam afastamento quando o vínculo se aprofunda.',
+      'Pontuações altas permitem proximidade profunda sem perder a própria identidade; pontuações baixas fazem a pessoa recuar quando o relacionamento fica sério demais.',
     color: 'indigo',
     accentHex: '#4f46e5',
     benchmark: 3.9,
@@ -141,23 +141,23 @@ export const ESTILOS_APEGO: Record<StyleDiagnosis['id'], StyleDiagnosis> = {
     nome: 'Estilo Seguro / Autônomo',
     subtitulo: 'Segurança Adquirida e Conexão Equilibrada',
     resumoClinico:
-      'Seus pais agiram como uma "base segura" previsível na sua primeira e segunda infância. O algoritmo indica alta resiliência adaptativa, permitindo que você confie, dependa e se entregue emocionalmente sem medo de perder sua identidade ou de ser rejeitado.',
+      'Suas referências iniciais funcionaram como uma base segura e previsível. Os resultados indicam boa capacidade de adaptação emocional, permitindo que você confie, receba apoio e viva a intimidade sem medo de perder sua autonomia nem pânico de rejeição.',
     origemInfancia:
-      'Ambiente primário caracterizado por sintonização emocional consistente. Seus cuidadores reconheciam e validavam seus estados de angústia sem desespero nem frieza, ensinando o sistema nervoso a se autorregular com naturalidade.',
+      'Ambiente marcado por cuidado consistente. Quem cuidou de você costumava perceber e acolher sua tristeza ou medo sem desespero nem frieza, ensinando aos poucos que é possível se acalmar e se sentir seguro.',
     dinamicaAdulto:
-      'Capacidade de estabelecer limites saudáveis, expressar necessidades diretamente sem jogos emocionais, tolerar discordâncias e sustentar intimidade sem fobia de invasão ou pânico de abandono.',
+      'Facilidade para colocar limites claros, dizer o que precisa de forma direta sem jogos emocionais, lidar bem com discordâncias e manter proximidade sem medo de invasão ou abandono.',
     gatilhosEmocionais: [
-      'Injustiça crônica ou desrespeito deliberado de acordos relacionais',
-      'Situações prolongadas de falta de reciprocidade em parcerias',
+      'Injustiça repetida ou quebra deliberada de combinados importantes',
+      'Falta prolongada de troca e reciprocidade nas relações',
     ],
     mecanismosDefesa: [
-      'Comunicação assertiva e busca direta de reparação',
-      'Capacidade de manter a própria autoestima mesmo perante rejeição circunstancial',
+      'Conversa franca e busca direta por entendimento e reparação',
+      'Manutenção do próprio valor pessoal mesmo diante de uma frustração ou recusa',
     ],
     caminhosCrescimento: [
-      'Desenvolver paciência ativa com parceiros de estilos inseguros (ansiosos ou evitativos)',
-      'Aprofundar a escuta empática em momentos de conflito intenso sem assumir a responsabilidade total pela regulação alheia',
-      'Manter o autocuidado nos períodos de sobrecarga relacional',
+      'Praticar paciência ao conviver com pessoas de estilos mais ansiosos ou distantes',
+      'Ouvir com empatia nos momentos de conflito sem carregar toda a responsabilidade pelo humor do outro',
+      'Preservar momentos de autocuidado em fases de maior exigência nas relações',
     ],
     colorBadge: 'emerald',
     accentColor: '#059669',
@@ -166,28 +166,28 @@ export const ESTILOS_APEGO: Record<StyleDiagnosis['id'], StyleDiagnosis> = {
   ansioso: {
     id: 'ansioso',
     nome: 'Estilo Ansioso / Ambivalente',
-    subtitulo: 'Hiperativação do Apego e Medo de Abandono',
+    subtitulo: 'Alerta Constante nos Vínculos e Medo de Abandono',
     resumoClinico:
-      'Sua raiz aponta para um ambiente de infância com pais emocionalmente inconsistentes. Por não saber quando receberia afeto ou frieza, seu cérebro aprendeu a vigiar constantemente as reações dos outros. O algoritmo acusa um medo crônico e estrutural de rejeição/abandono.',
+      'Suas respostas apontam uma história em que o cuidado recebido variava muito entre proximidade e distância. Sem saber quando teria acolhimento, sua mente aprendeu a observar cada sinal do outro em busca de segurança, mantendo vivo o medo de rejeição ou abandono.',
     origemInfancia:
-      'Cuidadores carinhosos em certos períodos, mas intermitentemente ausentes, ansiosos ou indisponíveis em outros. A imprevisibilidade forçou seu sistema límbico a amplificar o chamado de socorro para reter a figura materna ou paterna.',
+      'Cuidadores afetuosos em certos momentos, mas distantes, ansiosos ou indisponíveis em outros. Essa instabilidade fez com que seu sistema emocional aprendesse a insistir mais forte para garantir atenção e cuidado.',
     dinamicaAdulto:
-      'Forte tendência à hipervigilância relacional: monitoramento de horários de mensagens, busca constante por reafirmações de afeto, fusão de limites e terror em relação a momentos normais de afastamento do outro.',
+      'Tendência a ficar em alerta constante nas relações: checar horários de mensagens, pedir confirmações frequentes de afeto, misturar os próprios limites com os do outro e sentir forte angústia quando a outra pessoa precisa de espaço.',
     gatilhosEmocionais: [
-      'Demora nas respostas ou mudanças sutis de tom de voz',
-      'Momentos em que o parceiro solicita tempo ou espaço para si mesmo',
-      'Sensação de que o outro está distante, distraído ou com outros interesses',
+      'Demora para responder mensagens ou mudanças sutis no tom de voz',
+      'Momentos em que a outra pessoa pede um tempo ou espaço individual',
+      'Sensação de que o outro está distraído, distante ou menos interessado',
     ],
     mecanismosDefesa: [
-      'Comportamentos de protesto (ligações insistentes, drama, frieza punitiva calculada)',
-      'Submissão e anulação dos próprios desejos para evitar o risco de ser deixado',
-      'Ruminar pensamentos catastróficos antecipando o fim do vínculo',
+      'Reações de protesto (insistir em ligações, cobrar com intensidade ou se fechar para testar o outro)',
+      'Ceder e deixar as próprias vontades de lado para evitar o risco de ser deixado',
+      'Ficar remoendo cenários negativos sobre o futuro da relação',
     ],
     caminhosCrescimento: [
-      'Treinar a pausa consciente antes de reagir à sensação de rejeição imaginada',
-      'Construir um centro de gravidade próprio com interesses, amizades e projetos autônomos',
-      'Aprender a autorregulação somática (respiração diafragmática) quando sentir a onda de pânico do abandono',
-      'Substituir acusações indiretas por pedidos explícitos de acolhimento',
+      'Fazer uma pausa antes de reagir quando bater o medo de rejeição',
+      'Fortalecer sua própria rotina com amigos, interesses e projetos pessoais',
+      'Acalmar o corpo com respiração lenta e profunda quando surgir a onda de ansiedade',
+      'Trocar cobranças indiretas por pedidos claros e tranquilos de acolhimento',
     ],
     colorBadge: 'amber',
     accentColor: '#d97706',
@@ -196,28 +196,28 @@ export const ESTILOS_APEGO: Record<StyleDiagnosis['id'], StyleDiagnosis> = {
   evitativo: {
     id: 'evitativo',
     nome: 'Estilo Evitativo / Desconectado',
-    subtitulo: 'Desativação do Apego e Autossuficiência Compulsiva',
+    subtitulo: 'Distanciamento Protetor e Autossuficiência Rígida',
     resumoClinico:
-      'Sua infância exigiu uma postura de autossuficiência forçada. Seus pais costumavam rejeitar, minimizar ou punir demonstrações de choro, dor ou carência. O algoritmo mostra que hoje você reprime a necessidade de intimidade e prefere o isolamento seguro para blindar sua vulnerabilidade.',
+      'Sua história provavelmente exigiu que você aprendesse a se virar sozinho cedo demais, como se chorar ou pedir colo fosse malvisto ou ignorado. Hoje, os resultados mostram uma tendência a guardar os sentimentos para si e preferir a distância como forma de proteção.',
     origemInfancia:
-      'Pais emocionalmente distantes, excessivamente rígidos ou focados apenas em realizações práticas. Para evitar a dor repetida da rejeição direta, a criança "desliga" o circuito da necessidade e conclui precocemente que só pode contar consigo mesma.',
+      'Cuidadores mais frios, rígidos ou focados apenas em resultados e obrigações. Para evitar novas decepções, a criança aprende a desligar o pedido de afeto e conclui que só pode depender de si mesma.',
     dinamicaAdulto:
-      'Muralha protetora contra vulnerabilidade íntima. Quando o parceiro busca maior profundidade, surge a sensação de sufocamento, irritação ou perda de liberdade. Foco exacerbado no trabalho, hobbies individuais ou rotinas intocáveis.',
+      'Tendência a erguer barreiras quando alguém se aproxima demais. Cobranças afetivas costumam gerar sensação de sufocamento, irritação ou vontade de fugir, levando a pessoa a se refugiar no trabalho ou em rotinas solitárias.',
     gatilhosEmocionais: [
-      'Demandas emocionais intensas do parceiro ("precisamos conversar sobre nós")',
-      'Expectativa de demonstração de fragilidade ou choro diante de terceiros',
-      'Sensação de controle, perda de privacidade ou obrigações de dependência mútua',
+      'Pedidos intensos de proximidade emocional ou conversas longas sobre a relação',
+      'Expectativa de que você demonstre fragilidade ou chore diante de alguém',
+      'Sensação de estar sendo controlado, cobrado ou perdendo sua privacidade',
     ],
     mecanismosDefesa: [
-      'Afastamento físico ou silêncio prolongado (bloqueio de comunicação)',
-      'Hiperintelectualização e desvalorização dos sentimentos do outro',
-      'Focalizar em pequenos defeitos do parceiro como justificativa inconsciente para romper',
+      'Afastamento físico ou silêncio prolongado para encerrar a conversa',
+      'Racionalizar tudo em excesso e diminuir a importância dos sentimentos do outro',
+      'Focar em pequenos defeitos de quem está por perto para justificar o distanciamento',
     ],
     caminhosCrescimento: [
-      'Reconhecer que precisar de suporte e afeto humano é biológico, e não sinal de fraqueza',
-      'Praticar pequenas confissões diárias de sentimentos reais com pessoas de confiança',
-      'Avisar ao parceiro quando precisar de espaço sem desaparecer abruptamente',
-      'Distinguir intimidade madura de perda de soberania pessoal',
+      'Reconhecer que precisar de companhia e apoio é natural do ser humano, não sinal de fraqueza',
+      'Compartilhar pequenos sentimentos reais no dia a dia com alguém de confiança',
+      'Avisar quando precisar de um tempo sozinho em vez de sumir sem explicação',
+      'Diferenciar intimidade saudável de perda de liberdade',
     ],
     colorBadge: 'slate',
     accentColor: '#475569',
@@ -226,28 +226,28 @@ export const ESTILOS_APEGO: Record<StyleDiagnosis['id'], StyleDiagnosis> = {
   desorganizado: {
     id: 'desorganizado',
     nome: 'Estilo Desorganizado / Medroso',
-    subtitulo: 'Conflito de Aproximação-Fuga e Ferida Traumática',
+    subtitulo: 'Conflito entre Desejo de Proximidade e Medo de Ferida',
     resumoClinico:
-      'O algoritmo detectou um conflito severo: alta ansiedade por conexão cruzada com forte bloqueio de intimidade. Sua raiz sugere que os cuidadores foram, simultaneamente, refúgio de sobrevivência e fonte de medo, gerando o dilema: "Desejo intimidade, mas quando ela se aproxima, sinto pavor de ser destruído".',
+      'Seus resultados mostram um conflito forte: ao mesmo tempo em que há grande vontade e ansiedade por conexão, também existe uma trava profunda contra a intimidade. Em muitos casos, isso nasce quando as figuras de proteção também eram fonte de medo ou instabilidade, gerando o dilema: quero estar perto, mas temo me machucar quando me aproximo.',
     origemInfancia:
-      'Contextos de infância com ameaças, instabilidade drástica, caos familiar ou figuras de cuidado assustadoras/assustadas. O cérebro da criança entra no paradoxo biológico: o instinto manda correr em direção ao cuidador em busca de amparo, mas o mesmo cuidador é o gerador do perigo.',
+      'Ambientes marcados por tensão, imprevisibilidade, brigas intensas ou cuidadores que assustavam em vez de acolher. A criança aprende que quem deveria proteger também pode ferir, criando reações divididas entre buscar ajuda e fugir.',
     dinamicaAdulto:
-      'Padrão "quente e frio". A pessoa se apaixona intensamente e busca fusão, mas assim que o relacionamento se estabiliza ou ganha profundidade, é tomada por um terror súbito de controle/traição e repele violentamente o parceiro.',
+      'Oscilação entre aproximação intensa e afastamento repentino. A pessoa pode se envolver profundamente no começo, mas sentir medo súbito de traição ou controle quando a relação fica estável, acabando por afastar o outro.',
     gatilhosEmocionais: [
-      'Crescimento rápido da intimidade e compromisso formal',
-      'Sensação simultânea de dependência e impotência perante o outro',
-      'Conflitos interpessoais que reativam sensações de abandono ou abuso do passado',
+      'Aprofundamento rápido da relação ou aumento de compromisso',
+      'Sensação de depender emocionalmente de alguém e ficar sem defesa',
+      'Discussões que lembram situações antigas de abandono ou desrespeito',
     ],
     mecanismosDefesa: [
-      'Autossabotagem preventiva em relacionamentos promissores',
-      'Oscilação abrupta entre ciúme possessivo e total indiferença aparente',
-      'Desassociação emocional e hipervigilância defensiva',
+      'Afastar-se ou provocar rupturas antes de se machucar em relações promissoras',
+      'Alternar momentos de ciúme intenso com frieza repentina',
+      'Desligar-se emocionalmente e ficar na defensiva diante de qualquer tensão',
     ],
     caminhosCrescimento: [
-      'Psicoterapia focada em trauma (reprocessamento e terapia de esquemas)',
-      'Identificar o ciclo aproximação-rejeição antes de agir no impulso de fuga',
-      'Construir relacionamentos com pessoas seguras e emocionalmente reguladas com ritmo gradual',
-      'Acolher a criança interior que aprendeu a temer aquilo que mais desejava',
+      'Buscar apoio psicoterapêutico cuidadoso para elaborar marcas emocionais antigas',
+      'Perceber o impulso de se aproximar e fugir antes de agir no automático',
+      'Construir relações em ritmo gradual com pessoas previsíveis e respeitosas',
+      'Tratar com acolhimento a parte sua que aprendeu a temer justamente o que mais desejava',
     ],
     colorBadge: 'rose',
     accentColor: '#e11d48',

@@ -503,7 +503,12 @@ export const ResultsReport: React.FC<ResultsReportProps> = ({
           }
           summarySubtitle="SÍNTESE EXECUTIVA · PADRÃO REGULATÓRIO DOMINANTE"
           summaryQuote={results.dominantPattern.subtitle}
-          summaryText={results.dominantPattern.description}
+          summaryText={(() => {
+            const topSub = [...subscaleList].sort((a, b) => b.percentage - a.percentage)[0];
+            const lowSub = [...subscaleList].sort((a, b) => a.percentage - b.percentage)[0];
+            const descClean = results.dominantPattern.description.charAt(0).toLowerCase() + results.dominantPattern.description.slice(1).replace(/\.$/, '');
+            return `Na DERS-36, sua dificuldade geral de regulação emocional está na faixa ${normativeInfo.shortLabel.toLowerCase()} (${results.normalizedPercentage36}%), com maior peso em ${topSub ? `${topSub.name} (${topSub.percentage}%)` : results.dominantPattern.title} e menor dificuldade em ${lowSub ? `${lowSub.name} (${lowSub.percentage}%)` : 'outras subescalas'}. Na prática, quando fica abalado, ${descClean}.`;
+          })()}
           isCompleteMode={ctx.isCompleteMode}
         />
       )}

@@ -193,7 +193,7 @@ export const ReportView: React.FC<ReportViewProps> = ({
               <div>
                 <h3 className="text-base font-bold text-slate-900 dark:text-white">Positividade Geral</h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                  Disposição a avaliar favoravelmente o self, a vida e os outros.
+                  Tendência a avaliar de forma positiva a si mesmo, a vida e as pessoas ao redor.
                 </p>
               </div>
               <div className="pt-2 flex items-baseline gap-2">
@@ -227,7 +227,7 @@ export const ReportView: React.FC<ReportViewProps> = ({
               <div>
                 <h3 className="text-base font-bold text-slate-900 dark:text-white">Otimismo Disposicional</h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                  Expectativa generalizada de ocorrência de eventos futuros positivos.
+                  Expectativa geral de que bons acontecimentos ocorram no futuro.
                 </p>
               </div>
               <div className="pt-2 flex items-baseline gap-2">
@@ -306,7 +306,7 @@ export const ReportView: React.FC<ReportViewProps> = ({
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5 pt-2">
               <div className="space-y-2">
                 <h4 className="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
-                  Fortalezas Comportamentais
+                  Pontos Fortes
                 </h4>
                 <ul className="space-y-1.5">
                   {positivity.strengths.map((str, i) => (

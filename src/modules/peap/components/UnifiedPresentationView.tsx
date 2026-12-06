@@ -492,7 +492,7 @@ export const UnifiedPresentationView: React.FC<UnifiedPresentationViewProps> = (
       />
 
       <QuestionnaireShell
-        title="PEAP — Mentalidade de Realização"
+        title="PEAP: Mentalidade de Realização"
         subtitle={stageLabel}
         currentIndex={currentIdx + 1}
         totalItems={PEAP_ITEMS.length}

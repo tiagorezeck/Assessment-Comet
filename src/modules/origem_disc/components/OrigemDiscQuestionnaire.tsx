@@ -884,7 +884,7 @@ export const OrigemDiscQuestionnaire: React.FC<OrigemDiscQuestionnaireProps> = (
   return (
     <>
       <QuestionnaireShell
-        title="ORIGEM DISC — Influências Familiares & Formação"
+        title="ORIGEM DISC · Influências Familiares & Formação"
         subtitle="INVESTIGAÇÃO EXPLORATÓRIA SOBRE REFERÊNCIAS FAMILIARES E FORMAÇÃO COMPORTAMENTAL"
         currentIndex={currentIdx + 1}
         totalItems={totalQuestions}

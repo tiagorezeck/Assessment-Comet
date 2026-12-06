@@ -73,7 +73,7 @@ export function calculateOfficialPermaScores(answers: Record<string, number>): P
         label: 'Bem-Estar Muito Reduzido',
         tone: 'alert',
         description:
-          'Índice igual ou abaixo de 28/100 (Topp et al., 2015) sinaliza fadiga emocional expressiva nas últimas 2 semanas e recomenda atenção clínica ou acolhimento.',
+          'Pontuação igual ou abaixo de 28/100 (Topp et al., 2015) indica cansaço emocional forte nas últimas 2 semanas e sugere buscar apoio profissional ou acolhimento.',
       };
     } else if (percentage <= 50) {
       who5 = {
@@ -82,7 +82,7 @@ export function calculateOfficialPermaScores(answers: Record<string, number>): P
         label: 'Bem-Estar Reduzido (Atenção)',
         tone: 'caution',
         description:
-          'Índice entre 29 e 50/100 indica redução perceptível de vitalidade e humor positivo nas últimas 2 semanas, sugerindo ações de recuperação e monitoramento.',
+          'Pontuação entre 29 e 50/100 aponta queda de energia e de ânimo nas últimas 2 semanas, pedindo pausas de recuperação e acompanhamento de perto.',
       };
     } else {
       who5 = {
@@ -91,7 +91,7 @@ export function calculateOfficialPermaScores(answers: Record<string, number>): P
         label: 'Bem-Estar Preservado',
         tone: 'positive',
         description:
-          'Índice acima de 50/100 evidencia humor positivo, energia física e engajamento preservados nas últimas duas semanas.',
+          'Pontuação acima de 50/100 mostra bom humor, energia física e disposição preservados nas últimas duas semanas.',
       };
     }
   }

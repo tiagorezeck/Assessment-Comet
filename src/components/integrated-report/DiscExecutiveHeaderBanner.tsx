@@ -3,6 +3,7 @@ import { Scores } from '../../types/disc';
 import { PROFILES_CATALOG } from '../../data/discProfilesData';
 import { PROFILES } from '../../data/discData';
 import { FONT, SANS } from '../../data/discData';
+import { buildDiscPlainSummary } from '../../utils/discPlainSummary';
 
 interface DiscExecutiveHeaderBannerProps {
   personName: string;
@@ -265,7 +266,7 @@ export const DiscExecutiveHeaderBanner: React.FC<DiscExecutiveHeaderBannerProps>
           </span>
         </div>
         <p className="text-[11px] sm:text-xs text-slate-600 dark:text-slate-300 leading-snug">
-          {catalogItem.summary || prof.summary}
+          {buildDiscPlainSummary(scores, profileCode)}
         </p>
       </div>
 

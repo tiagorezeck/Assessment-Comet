@@ -1400,6 +1400,7 @@ export default function App() {
       <div className="min-h-screen bg-slate-50 dark:bg-slate-950 transition-colors">
         <BonusReportView
           result={activeBonusRecord.bonusResult}
+          onSelectBonusRecord={(rec) => setActiveBonusRecord(rec)}
           onClose={() => setActiveBonusRecord(null)}
         />
       </div>

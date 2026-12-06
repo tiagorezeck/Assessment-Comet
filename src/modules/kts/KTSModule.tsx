@@ -114,7 +114,7 @@ export const KTSModule: React.FC<KTSModuleProps> = ({
     const record: CompletedTestRecord = {
       id: recordIdRef.current,
       testType: 'kts',
-      testTitle: 'KTS-II — Temperamentos de Keirsey',
+      testTitle: 'KTS-II · Temperamentos de Keirsey',
       participantId: currentUser?.id,
       participantName: res.profile.name || currentUser?.name || 'Participante',
       participantEmail: currentUser?.email || '',

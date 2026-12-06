@@ -1,4 +1,5 @@
 import type { ActiveQuestionnaireConfig, OptionDefinition } from '../types/bonus';
+import { MBTI40_QUESTIONS, MBTI40_SCALE } from './mbti40Data';
 
 const ipipOptionsPt: OptionDefinition[] = [
   { value: 1, label: 'Totalmente impreciso' },
@@ -82,6 +83,64 @@ export const oejts12Config: ActiveQuestionnaireConfig = {
     { id: 'sn', name: 'Sensação (S) vs. Intuição (N)', shortName: 'S / N', minScore: 8, maxScore: 40, questionIds: [], description: 'Como você percebe informações: fatos concretos ou padrões e possibilidades.' },
     { id: 'tf', name: 'Pensamento (T) vs. Sentimento (F)', shortName: 'T / F', minScore: 8, maxScore: 40, questionIds: [], description: 'Como você pesa critérios na hora de decidir: análise objetiva ou impacto humano.' },
     { id: 'jp', name: 'Julgamento (J) vs. Percepção (P)', shortName: 'J / P', minScore: 8, maxScore: 40, questionIds: [], description: 'Como você organiza rotina, prazos e abertura a mudanças.' },
+  ],
+};
+
+export const mbti40Config: ActiveQuestionnaireConfig = {
+  instructions:
+    'Leia cada frase com atenção e indique o quanto você concorda ou discorda na escala de -3 (Discordo totalmente) a +3 (Concordo totalmente). Responda pensando no seu jeito natural de agir.',
+  timeframe: 'Preferências habituais (Bloco 40 afirmações Likert)',
+  defaultOptions: MBTI40_SCALE.map((s) => ({
+    value: s.valor,
+    label: s.rotulo,
+  })),
+  scoringMode: 'mbti40',
+  missingPolicy: { strategy: 'require-complete' },
+  questions: MBTI40_QUESTIONS.map((q, idx) => ({
+    id: `mbti40-${q.id}`,
+    order: idx + 1,
+    text: q.texto,
+    dimensionId: q.eixo,
+    oejtsDimension: q.eixo === 'TF' ? 'FT' : q.eixo,
+    reverseScored: q.direcao === -1,
+  })),
+  dimensions: [
+    {
+      id: 'ei',
+      name: 'Introversão (I) vs. Extroversão (E)',
+      shortName: 'I / E',
+      minScore: 0,
+      maxScore: 100,
+      questionIds: MBTI40_QUESTIONS.filter((q) => q.eixo === 'EI').map((q) => `mbti40-${q.id}`),
+      description: 'Direção predominante de energia e interação social (I vs. E).',
+    },
+    {
+      id: 'sn',
+      name: 'Sensação (S) vs. Intuição (N)',
+      shortName: 'S / N',
+      minScore: 0,
+      maxScore: 100,
+      questionIds: MBTI40_QUESTIONS.filter((q) => q.eixo === 'SN').map((q) => `mbti40-${q.id}`),
+      description: 'Estilo de percepção e processamento de informações (S vs. N).',
+    },
+    {
+      id: 'tf',
+      name: 'Sentimento (F) vs. Pensamento (T)',
+      shortName: 'F / T',
+      minScore: 0,
+      maxScore: 100,
+      questionIds: MBTI40_QUESTIONS.filter((q) => q.eixo === 'TF').map((q) => `mbti40-${q.id}`),
+      description: 'Critério predominante de julgamento e tomada de decisão (F vs. T).',
+    },
+    {
+      id: 'jp',
+      name: 'Julgamento (J) vs. Percepção (P)',
+      shortName: 'J / P',
+      minScore: 0,
+      maxScore: 100,
+      questionIds: MBTI40_QUESTIONS.filter((q) => q.eixo === 'JP').map((q) => `mbti40-${q.id}`),
+      description: 'Organização de rotina, planejamento e abertura à espontaneidade (J vs. P).',
+    },
   ],
 };
 
@@ -437,7 +496,7 @@ export const ipipBisBasConfig: ActiveQuestionnaireConfig = {
   dimensions: [
     {
       id: 'bis-anxiety',
-      name: 'BIS — Inibição Comportamental e Cautela',
+      name: 'BIS: Inibição Comportamental e Cautela',
       shortName: 'BIS · Cautela',
       minScore: 10,
       maxScore: 50,
@@ -446,7 +505,7 @@ export const ipipBisBasConfig: ActiveQuestionnaireConfig = {
     },
     {
       id: 'bas-drive',
-      name: 'BAS — Impulso e Persistência (Drive)',
+      name: 'BAS: Impulso e Persistência (Drive)',
       shortName: 'BAS · Impulso',
       minScore: 10,
       maxScore: 50,
@@ -455,7 +514,7 @@ export const ipipBisBasConfig: ActiveQuestionnaireConfig = {
     },
     {
       id: 'bas-fun-seeking',
-      name: 'BAS — Busca por Novidade e Diversão',
+      name: 'BAS: Busca por Novidade e Diversão',
       shortName: 'BAS · Novidade',
       minScore: 10,
       maxScore: 50,
@@ -464,7 +523,7 @@ export const ipipBisBasConfig: ActiveQuestionnaireConfig = {
     },
     {
       id: 'bas-reward-responsiveness',
-      name: 'BAS — Sensibilidade à Recompensa',
+      name: 'BAS: Sensibilidade à Recompensa',
       shortName: 'BAS · Recompensa',
       minScore: 6,
       maxScore: 30,

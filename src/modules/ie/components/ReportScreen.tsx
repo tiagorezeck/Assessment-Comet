@@ -75,7 +75,7 @@ export const ReportScreen: React.FC<ReportScreenProps> = ({
               </span>
               <p className="text-slate-700 dark:text-slate-300 leading-relaxed">
                 {comparison.highest.map((h) => `${h.name} (${h.score} pts - ${h.classification})`).join(', ')}.
-                Comportamentos consolidados que servem como recursos estruturantes no dia a dia.
+                Pontos já bem presentes que funcionam como base segura no seu dia a dia.
               </p>
             </div>
 
@@ -85,16 +85,16 @@ export const ReportScreen: React.FC<ReportScreenProps> = ({
               </span>
               <p className="text-slate-700 dark:text-slate-300 leading-relaxed">
                 {comparison.lowest.map((l) => `${l.name} (${l.score} pts - ${l.classification})`).join(', ')}.
-                Aspectos com maior oscilação sob estresse que demandam estratégias conscientes de regulação.
+                Pontos que costumam oscilar mais sob pressão e pedem prática intencional.
               </p>
             </div>
 
             <div className="p-4 sm:p-5 rounded-2xl bg-sky-50 dark:bg-sky-500/10 border border-sky-200 dark:border-sky-500/20">
               <span className="font-bold text-sky-700 dark:text-sky-400 block mb-1.5 uppercase tracking-wider text-[11px]">
-                Alavancas de Evolução
+                Caminhos de Evolução
               </span>
               <p className="text-slate-700 dark:text-slate-300 leading-relaxed">
-                Priorização de micro-hábitos e treino deliberado nos comportamentos mapeados no PDI, integrando a autopercepção à ação comunicativa.
+                Foco em pequenas ações diárias ligadas ao seu PDI, aproximando o que você sente do jeito como você se comunica e age.
               </p>
             </div>
           </div>
@@ -292,7 +292,7 @@ export const ReportScreen: React.FC<ReportScreenProps> = ({
               Perfil Integrado (Combinações Entre Dimensões)
             </h3>
             <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mb-6 leading-relaxed">
-              A Inteligência Emocional opera em dinâmica sistêmica entre o mundo intrapessoal (Autoconsciência, Gestão e Motivação) e o mundo interpessoal (Empatia e Habilidades Sociais).
+              A Inteligência Emocional funciona na prática a partir do encontro entre o que acontece por dentro (Autoconsciência, Gestão e Automotivação) e o jeito como você lida com os outros (Empatia e Habilidades Sociais).
             </p>
 
             <div className="space-y-4">
@@ -437,10 +437,10 @@ export const ReportScreen: React.FC<ReportScreenProps> = ({
               <h4>Metodologia e Limitações do Instrumento</h4>
             </div>
             <p>
-              <strong>Natureza de Autoavaliação:</strong> O Teste de Inteligência Emocional COMET é um instrumento estruturado de autorrelato inspirado nas cinco dimensões de Daniel Goleman (40 questões, escala Likert de 1 a 5). Não constitui diagnóstico clínico ou avaliação psiquiátrica.
+              <strong>Sobre a avaliação:</strong> O Teste de Inteligência Emocional COMET reúne 40 afirmações de autoavaliação inspiradas nas cinco dimensões de Daniel Goleman (escala de 1 a 5). Ele reflete como você percebe seu comportamento no dia a dia e não substitui avaliação clínica ou psicológica.
             </p>
             <p>
-              <strong>Cálculo e Classificação:</strong> Cada dimensão resulta da soma direta de 8 itens (8 a 40 pontos): <em>8–14 (Muito baixo)</em>, <em>15–20 (Baixo)</em>, <em>21–27 (Em desenvolvimento)</em>, <em>28–34 (Alto)</em> e <em>35–40 (Muito alto)</em>.
+              <strong>Como a pontuação é calculada:</strong> Cada dimensão soma 8 itens (de 8 a 40 pontos): <em>8–14 (Muito baixo)</em>, <em>15–20 (Baixo)</em>, <em>21–27 (Em desenvolvimento)</em>, <em>28–34 (Alto)</em> e <em>35–40 (Muito alto)</em>.
             </p>
             {!ctx.isCompleteMode && canViewAudit && (onReviewAnswers || onOpenValidationModal) && (
               <div className="pt-3 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3 text-xs">

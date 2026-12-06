@@ -257,7 +257,7 @@ export const DIMENSION_META: Record<
   machiavellianism: {
     titlePt: 'Maquiavelismo',
     titleEn: 'Machiavellianism',
-    shortDesc: 'Pragmatismo estratégico, cálculo interpessoal e visão instrumental das relações.',
+    shortDesc: 'Planejamento estratégico, cálculo nas relações e uso prático dos vínculos para atingir metas.',
     itemIndices: [1, 2, 3, 4, 5, 6, 7, 8, 9]
   },
   narcissism: {

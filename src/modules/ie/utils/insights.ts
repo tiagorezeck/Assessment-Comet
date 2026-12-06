@@ -44,17 +44,17 @@ export function computeStrengthsAndOpportunities(
   const strengths = sortedDesc.slice(0, 4).map(item => ({
     ...item,
     observation: item.score === 5 
-      ? 'Comportamento relatado como constante no cotidiano, servindo de recurso e âncora pessoal.'
-      : 'Atitude frequente e consistente, com impacto positivo regular nas relações e decisões.'
+      ? 'Atitude bem presente na sua rotina, funcionando como um apoio seguro no dia a dia.'
+      : 'Comportamento frequente e consistente, com efeito positivo nas relações e decisões.'
   }));
 
   const opportunities = sortedAsc.slice(0, 4).map(item => ({
     ...item,
     observation: item.score === 1
-      ? 'Conduta raramente observada na rotina; oportunidade primária de sensibilização e treino.'
+      ? 'Aparece pouco no seu dia a dia e representa uma boa porta de entrada para novos hábitos.'
       : item.score === 2
-      ? 'Comportamento ainda incipiente; pequenos ajustes intencionais podem gerar ganhos rápidos.'
-      : 'Manifestação pontual; requer continuidade para se consolidar como hábito confiável.'
+      ? 'Ainda aparece de forma irregular; pequenos ajustes práticos já podem trazer bons avanços.'
+      : 'Acontece em alguns momentos, mas ainda precisa de prática contínua para virar hábito.'
   }));
 
   // Observações para o cotidiano com base nas dimensões de menor pontuação
@@ -63,10 +63,10 @@ export function computeStrengthsAndOpportunities(
   const secondLowest = sortedDims[1];
 
   const dailyBehaviorsToObserve: string[] = [
-    `Monitore na rotina como você reage no exato instante em que situações ligadas a ${lowestDim?.name || 'suas emoções'} fogem do planejado.`,
-    `Observe suas escolhas de comunicação e pausa ao lidar com desafios práticos em ${secondLowest?.name || 'suas interações'}.`,
-    `Aproveite as situações em que sua força percebida se manifesta para modelar novas condutas nas áreas que deseja expandir.`,
-    `Dedique atenção especial aos momentos de fadiga no final do dia, quando a autovigilância emocional tende a declinar.`
+    `Observe no dia a dia como você reage no momento em que situações ligadas a ${lowestDim?.name || 'suas emoções'} fogem do planejado.`,
+    `Repare nas suas escolhas de comunicação e na capacidade de fazer uma pausa ao lidar com desafios em ${secondLowest?.name || 'suas interações'}.`,
+    `Aproveite as situações em que seus pontos fortes aparecem com naturalidade para sustentar mudanças nas áreas que deseja desenvolver.`,
+    `Tenha atenção especial aos momentos de cansaço no fim do dia, quando é mais fácil reagir no impulso.`
   ];
 
   return {
@@ -117,39 +117,39 @@ export function generateInitialPDI(
     indicador: string;
   }> = {
     autoconsciencia: {
-      objetivo: 'Aumentar a precisão no reconhecimento dos próprios gatilhos emocionais e sinais corporais de estresse.',
-      acao: 'Realizar um check-in de 60 segundos três vezes ao dia (manhã, tarde e noite), anotando o estado emocional predominante e sensações físicas.',
+      objetivo: 'Reconhecer com mais rapidez o que dispara suas emoções e os sinais de estresse no corpo.',
+      acao: 'Fazer uma pausa rápida de 1 minuto, três vezes ao dia (manhã, tarde e noite), para notar o que está sentindo e se há tensão física.',
       frequencia: 'Diária (3 vezes ao dia)',
       prazo: '30 dias',
-      indicador: 'Registro contínuo de pelo menos 20 dias no mês com identificação clara de pelo menos 3 gatilhos recorrentes.'
+      indicador: 'Anotar suas percepções por pelo menos 20 dias no mês, identificando ao menos 3 situações que costumam tirar você do eixo.'
     },
     gestao: {
-      objetivo: 'Dominar o impulso de reação sob pressão e acelerar a recuperação após desentendimentos.',
-      acao: 'Aplicar a técnica da "pausa de 10 respirações lentas" antes de responder a mensagens tensas ou conversas que provoquem irritação.',
-      frequencia: 'Sempre que houver estímulo de estresse ou contrariedade',
+      objetivo: 'Frear reações impulsivas sob pressão e recuperar a calma com mais rapidez depois de um atrito.',
+      acao: 'Fazer 10 respirações lentas antes de responder a mensagens tensas ou entrar em conversas que provoquem irritação.',
+      frequencia: 'Sempre que surgir contrariedade ou pressão',
       prazo: '45 dias',
-      indicador: 'Zero episódios de respostas impulsivas agressivas na semana e redução do tempo de estresse pós-conflito para menos de 15 minutos.'
+      indicador: 'Passar a semana sem respostas ríspidas no impulso e reduzir o tempo de desgaste depois de um conflito para menos de 15 minutos.'
     },
     automotivacao: {
-      objetivo: 'Sustentar o foco nas prioridades estratégicas e vencer a procrastinação de tarefas complexas.',
-      acao: 'Definir a meta principal inegociável do dia na véspera e executá-la no primeiro bloco de trabalho da manhã (método Pomodoro de 25 min).',
+      objetivo: 'Manter o foco no que realmente importa e evitar adiar tarefas mais difíceis.',
+      acao: 'Escolher a prioridade principal do dia na véspera e trabalhar nela logo no primeiro bloco da manhã, em ciclos de 25 minutos sem interrupções.',
       frequencia: 'De segunda a sexta-feira',
       prazo: '30 dias',
-      indicador: 'Conclusão da prioridade matinal em pelo menos 4 dos 5 dias úteis de cada semana.'
+      indicador: 'Concluir a prioridade da manhã em pelo menos 4 dos 5 dias úteis da semana.'
     },
     empatia: {
-      objetivo: 'Aprimorar a escuta ativa e a compreensão das necessidades alheias antes de julgar.',
-      acao: 'Em pelo menos uma conversa diária, praticar a paráfrase empática ("entendi que sua maior preocupação é...") antes de expor a própria opinião.',
-      frequencia: 'Diária (ao menos 1 interação)',
+      objetivo: 'Ouvir com mais atenção e compreender o que o outro precisa antes de tirar conclusões.',
+      acao: 'Em pelo menos uma conversa por dia, resumir o que entendeu da fala da outra pessoa ("se entendi bem, o que mais preocupa você é...") antes de dar sua opinião.',
+      frequencia: 'Diária (ao menos 1 conversa)',
       prazo: '60 dias',
-      indicador: 'Feedback positivo de colegas ou familiares sobre sentir-se mais compreendido e diminuição de mal-entendidos.'
+      indicador: 'Retornos positivos de colegas ou familiares dizendo que se sentiram ouvidos e redução de mal-entendidos.'
     },
     habilidades_sociais: {
-      objetivo: 'Comunicar divergências de maneira construtiva e fortalecer redes de cooperação mútua.',
-      acao: 'Adotar a estrutura da Comunicação Não Violenta (Fato neutro + Sentimento + Necessidade + Pedido claro) em diálogos de alinhamento.',
+      objetivo: 'Conversar sobre divergências de forma construtiva e fortalecer a cooperação no grupo.',
+      acao: 'Usar a estrutura da Comunicação Não Violenta em alinhamentos difíceis: descrever o fato sem julgamento, nomear o sentimento, explicar a necessidade e fazer um pedido claro.',
       frequencia: 'Semanal em alinhamentos e reuniões',
       prazo: '45 dias',
-      indicador: 'Resolução consensual de desentendimentos sem acúmulo de rusgas ou necessidade de intervenção de terceiros.'
+      indicador: 'Resolver desacordos por meio de conversa direta, sem acúmulo de mágoas ou desgaste duradouro.'
     }
   };
 

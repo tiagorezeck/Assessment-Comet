@@ -63,7 +63,7 @@ export const AuditModal: React.FC<AuditModalProps> = ({ isOpen, onClose }) => {
                 Auditoria Científica e Evidências Psicométricas • PEAP
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                PEAP — Positividade (P-Scale), Expectativa (ELOT), Atribuições (ASQ) e Psicológico (PCQ-24).
+                PEAP: Positividade (P-Scale), Expectativa (ELOT), Atribuições (ASQ) e Capital Psicológico (PCQ-24).
               </p>
             </div>
           </div>
@@ -183,7 +183,7 @@ export const AuditModal: React.FC<AuditModalProps> = ({ isOpen, onClose }) => {
               <div className="space-y-3">
                 <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex items-center justify-between text-xs">
                   <span className="font-bold text-slate-900 dark:text-white">
-                    ASQ — Attributional Style Questionnaire (12 Situações Mapeadas)
+                    ASQ: Attributional Style Questionnaire (12 Situações Mapeadas)
                   </span>
                   <span className="font-mono text-indigo-600 dark:text-indigo-400 font-bold">{ASQ_SITUATIONS.length} SITUAÇÕES</span>
                 </div>
@@ -222,7 +222,7 @@ export const AuditModal: React.FC<AuditModalProps> = ({ isOpen, onClose }) => {
               <div className="space-y-3">
                 <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex items-center justify-between text-xs">
                   <span className="font-bold text-slate-900 dark:text-white">
-                    PCQ-24 — Psychological Capital Questionnaire (24 Questões Mapeadas)
+                    PCQ-24: Psychological Capital Questionnaire (24 Questões Mapeadas)
                   </span>
                   <span className="font-mono text-emerald-600 dark:text-emerald-400 font-bold">24 QUESTÕES</span>
                 </div>
@@ -332,10 +332,10 @@ export const AuditModal: React.FC<AuditModalProps> = ({ isOpen, onClose }) => {
             <div className="p-5 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-4">
               <h4 className="font-bold text-slate-900 dark:text-white text-sm">Referências Científicas Oficiais do PEAP</h4>
               <ul className="space-y-2 text-xs text-slate-700 dark:text-slate-300">
-                <li>• <strong>P — Positividade:</strong> Caprara et al. (2012) — The Positivity Scale; Borsa et al. (2015) — Adaptação Brasileira (DOI: 10.1590/1678-7153.201528107).</li>
-                <li>• <strong>E — Expectativa:</strong> Chang, Maydeu-Olivares &amp; D’Zurilla (1997) — The Extended Life Orientation Test (ELOT); adaptação PT: Perloiro (2002).</li>
-                <li>• <strong>A — Atribuições:</strong> Peterson, Semmel, von Baeyer, Abramson, Metalsky &amp; Seligman (1982) — The Attributional Style Questionnaire (ASQ).</li>
-                <li>• <strong>P — Psicológico:</strong> Luthans, Avolio &amp; Avey (2007) — Psychological Capital Questionnaire (PCQ-24). Mind Garden, Inc.</li>
+                <li>• <strong>P (Positividade):</strong> Caprara et al. (2012), The Positivity Scale; Borsa et al. (2015), Adaptação Brasileira (DOI: 10.1590/1678-7153.201528107).</li>
+                <li>• <strong>E (Expectativa):</strong> Chang, Maydeu-Olivares &amp; D’Zurilla (1997), The Extended Life Orientation Test (ELOT); adaptação PT: Perloiro (2002).</li>
+                <li>• <strong>A (Atribuições):</strong> Peterson, Semmel, von Baeyer, Abramson, Metalsky &amp; Seligman (1982), The Attributional Style Questionnaire (ASQ).</li>
+                <li>• <strong>P (Psicológico):</strong> Luthans, Avolio &amp; Avey (2007), Psychological Capital Questionnaire (PCQ-24). Mind Garden, Inc.</li>
               </ul>
             </div>
           )}
@@ -344,7 +344,7 @@ export const AuditModal: React.FC<AuditModalProps> = ({ isOpen, onClose }) => {
         {/* Footer */}
         <div className="p-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 flex items-center justify-between">
           <span className="text-[11px] text-slate-500 dark:text-slate-400 font-mono">
-            PEAP — Positividade, Expectativa, Atribuições e Psicológico • Assessment COMET
+            PEAP · Positividade, Expectativa, Atribuições e Psicológico • Assessment COMET
           </span>
           <button
             type="button"

@@ -31,7 +31,7 @@ export const AtributosMarcantesCard: React.FC<AtributosMarcantesCardProps> = ({
       id: 'processos',
       nome: 'Aderência a Processos',
       valor: clamp(0.70 * C + 0.20 * S + 0.10 * (100 - I)),
-      descricao: 'Disciplina na execução de métodos, respeito a regras e padrões estabelecidos de conformidade.',
+      descricao: 'Disciplina para seguir métodos, respeitar regras combinadas e manter o padrão combinado nas entregas.',
     },
     {
       id: 'social',
@@ -49,7 +49,7 @@ export const AtributosMarcantesCard: React.FC<AtributosMarcantesCardProps> = ({
       id: 'empatia',
       nome: 'Índice de Empatia',
       valor: clamp(0.65 * S + 0.25 * I + 0.10 * (100 - D)),
-      descricao: 'Sensibilidade para compreender o ponto de vista alheio, acolhimento e escuta atenta aos sentimentos.',
+      descricao: 'Sensibilidade para entender o ponto de vista do outro, acolher pessoas e ouvir com atenção.',
     },
     {
       id: 'detalhes',

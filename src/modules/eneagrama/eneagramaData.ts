@@ -174,9 +174,9 @@ export const ENNEAGRAM_TYPES_META: Record<EnneagramTypeNumber, EnneagramTypeMeta
       'Competitivo, com risco de sobrecarga de trabalho',
     ],
     growth: [
-      'Reconhecer seu valor essencial além das metas entregues',
-      'Equilibrar o fazer constante com presença genuína',
-      'Praticar transparência emocional e vulnerabilidade segura',
+      'Reconhecer o próprio valor pessoal além das metas entregues',
+      'Equilibrar o ritmo intenso de entregas com momentos de presença genuína',
+      'Praticar transparência emocional e se permitir pedir apoio quando necessário',
     ],
     growthTarget: 6,
     stressTarget: 9,
@@ -192,9 +192,9 @@ export const ENNEAGRAM_TYPES_META: Record<EnneagramTypeNumber, EnneagramTypeMeta
     fear: 'Não ter identidade própria ou passar despercebido sem significado',
     traits: [
       'Sensível, introspectivo e emocionalmente honesto',
-      'Criativo, estético e atento às nuances',
-      'Oscilações de humor e autocrítica intensa',
-      'Reservado e guiado pela profundidade afetiva',
+      'Criativo, com olhar estético e atenção às nuances',
+      'Pode viver oscilações de humor e autocrítica intensa',
+      'Reservado e guiado por vínculos profundos e verdadeiros',
     ],
     growth: [
       'Valorizar os recursos presentes sem focar apenas no que falta',
@@ -350,7 +350,7 @@ export const ENNEAGRAM_CENTRES_META: Record<
     emotion: 'Identidade & Vínculo',
     color: '#EC4899',
     description:
-      'Estes tipos lêem o mundo por meio das emoções, reconhecimento e relacionamentos. Sua tensão central gira em torno de valor pessoal, imagem e autenticidade afetiva.',
+      'Estes tipos leem o mundo por meio das emoções, do reconhecimento e dos relacionamentos. Sua tensão central gira em torno de valor pessoal, imagem e autenticidade afetiva.',
   },
   head: {
     id: 'head',
@@ -359,7 +359,7 @@ export const ENNEAGRAM_CENTRES_META: Record<
     emotion: 'Segurança & Antecipação',
     color: '#3B82F6',
     description:
-      'Estes tipos abordam o mundo pela análise, planejamento e projeção de cenários. Sua tensão central busca segurança e clareza — seja pelo domínio de conhecimento (5), preparo (6) ou possibilidades (7).',
+      'Estes tipos abordam o mundo pela análise, planejamento e projeção de cenários. Sua tensão central busca segurança e clareza, seja pelo domínio de conhecimento (5), pelo preparo (6) ou pela busca de possibilidades (7).',
   },
 };
 
@@ -388,7 +388,7 @@ export const ENNEAGRAM_SEPARATION_TEMPLATES: Record<EnneagramSeparationBand, str
   distinct:
     '{first} está {gap} pontos percentuais à frente de {second}, indicando uma predominância clara do tipo principal.',
   close:
-    '{first} e {second} estão separados por apenas {gap} pontos percentuais. Leia ambos os perfis — o segundo estilo pode descrever facetas muito presentes no seu comportamento.',
+    '{first} e {second} estão separados por apenas {gap} pontos percentuais. Vale ler ambos os perfis, pois o segundo estilo também pode descrever aspectos muito presentes no seu comportamento.',
   tied:
     '{first} e {second} aparecem tecnicamente empatados ({gap} pontos de diferença). Considere ambos como leituras complementares da sua dinâmica atual.',
 };

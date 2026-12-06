@@ -330,7 +330,7 @@ export default function TemperamentResultComponent({
           }
           summarySubtitle={`Síntese do Perfil Temperamental · "${pInfo.fraseDeEfeito}"`}
           summaryQuote={`"${blend.subtitle}"`}
-          summaryText={blend.description}
+          summaryText={`Seu temperamento predominante é ${pInfo.name} (${primaryPercent}%), combinado com ${TEMPERAMENTS_BASE[secondary].name} (${secondaryPercent}%). No cotidiano, você tende a agir com reação ${pInfo.reacao.toLowerCase()} e energia ${pInfo.eixoTemperatura.split(' ')[0].toLowerCase()}: seu ponto forte é ${blend.superpower.charAt(0).toLowerCase() + blend.superpower.slice(1).replace(/\.$/, '')}, cuidando para não cair em ${blend.attentionPoint.charAt(0).toLowerCase() + blend.attentionPoint.slice(1)}`}
           isCompleteMode={ctx.isCompleteMode}
         />
       )}

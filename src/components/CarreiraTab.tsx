@@ -102,13 +102,13 @@ function getAreasPropostasPorPerfil(code: string): AreaProposta[] {
       {
         nome: 'Operações Industriais & Agronegócio',
         descricao: 'Comando de linhas de produção, cadeias produtivas complexas, logística pesada e agronegócio de grande porte.',
-        exemplosAbrangencia: 'Pode atuar de gestor de fazendas de larga escala a diretor de supply chain e operações industriais.',
+        exemplosAbrangencia: 'Pode atuar de gestor de fazendas de grande porte a diretor de logística, suprimentos e operações industriais.',
         iconeTag: 'Operações',
       },
       {
         nome: 'Vendas Corporativas B2B & Expansão de Mercado',
-        descricao: 'Fechamento de acordos de grande valor econômico e superação sistemática de metas arrojadas.',
-        exemplosAbrangencia: 'Pode atuar de head comercial a consultor de mergers & acquisitions (M&A).',
+        descricao: 'Fechamento de contratos de alto valor e superação contínua de metas desafiadoras.',
+        exemplosAbrangencia: 'Pode atuar de líder comercial a consultor de fusões e aquisições de empresas.',
         iconeTag: 'Comercial B2B',
       },
     ];
@@ -162,7 +162,7 @@ function getAreasPropostasPorPerfil(code: string): AreaProposta[] {
       {
         nome: 'Recursos Humanos, Clima Organizacional & Apoio Social',
         descricao: 'Manutenção da harmonia da equipe, programas de qualidade de vida e escuta de colaboradores.',
-        exemplosAbrangencia: 'Pode atuar de analista de departamento pessoal e assistente social a business partner de RH.',
+        exemplosAbrangencia: 'Pode atuar de analista de departamento pessoal e assistente social a consultor interno de RH junto às lideranças.',
         iconeTag: 'RH & Social',
       },
       {
@@ -178,27 +178,27 @@ function getAreasPropostasPorPerfil(code: string): AreaProposta[] {
   return [
     {
       nome: 'Tecnologia da Informação & Engenharia de Software',
-      descricao: 'Ambientes que exigem raciocínio lógico, atenção a detalhes estruturais, regras estritas de código e precisão metodológica.',
-      exemplosAbrangencia: 'Na TI, você pode atuar de desenvolvedor e cientista de dados a arquiteto de sistemas e especialista em cibersegurança.',
+      descricao: 'Ambientes que exigem raciocínio lógico, atenção a detalhes estruturais, regras claras de código e precisão técnica.',
+      exemplosAbrangencia: 'Na área de tecnologia, você pode atuar de programador e cientista de dados a arquiteto de sistemas e especialista em segurança digital.',
       iconeTag: 'Tecnologia & TI',
     },
     {
       nome: 'Finanças, Contabilidade & Auditoria',
-      descricao: 'Controle contábil minucioso, conformidade com legislações fiscais, análise financeira e governança de dados.',
-      exemplosAbrangencia: 'Em finanças, pode atuar de contador e perito contábil a auditor fiscal e diretor de compliance.',
+      descricao: 'Controle contábil minucioso, cumprimento das leis fiscais, análise financeira e organização de dados.',
+      exemplosAbrangencia: 'Em finanças, pode atuar de contador e perito contábil a auditor fiscal e diretor de controles e conformidade.',
       iconeTag: 'Finanças',
     },
     {
-      nome: 'Engenharia, Qualidade & Governança de Processos',
-      descricao: 'Desenvolvimento de projetos técnicos, cálculo estrutural, certificação ISO e garantia de conformidade.',
+      nome: 'Engenharia, Qualidade & Gestão de Processos',
+      descricao: 'Desenvolvimento de projetos técnicos, cálculo estrutural, certificações de qualidade e garantia de padrão.',
       exemplosAbrangencia: 'Na engenharia, pode atuar de engenheiro de controle e qualidade a auditor de processos industriais.',
       iconeTag: 'Engenharia',
     },
     {
-      nome: 'Direito Tributário, Compliance & Contratos',
-      descricao: 'Estudo profundo da legislação, redação minuciosa de cláusulas contratuais e prevenção de riscos regulatórios.',
-      exemplosAbrangencia: 'No direito técnico, pode atuar de consultor tributário a analista de compliance e parecerista.',
-      iconeTag: 'Compliance',
+      nome: 'Direito Tributário, Conformidade & Contratos',
+      descricao: 'Estudo aprofundado da legislação, redação minuciosa de cláusulas contratuais e prevenção de riscos legais.',
+      exemplosAbrangencia: 'No direito técnico, pode atuar de consultor tributário a analista de conformidade legal e parecerista.',
+      iconeTag: 'Conformidade',
     },
   ];
 }
@@ -242,7 +242,7 @@ function calcularFitComportamentalReal(
   ) {
     ideal = { D: 35, I: 25, S: 65, C: 95 };
     explicacao =
-      'Exige conformidade documental rigorosa, checagem sistemática de planilhas e relatórios contábeis, tolerância zero a improvisos e apego estrito a normas regulatórias.';
+      'Exige conferência documental rigorosa, checagem sistemática de planilhas e relatórios contábeis, pouca margem para improvisos e atenção estrita às normas.';
   }
   // 3. Vendas / Comercial / Negociação / Corretor / Expansão
   else if (
@@ -255,7 +255,7 @@ function calcularFitComportamentalReal(
   ) {
     ideal = { D: 80, I: 90, S: 35, C: 30 };
     explicacao =
-      'Demanda alta extroversão, resiliência emocional a rejeições, ritmo acelerado, persuasão entusiasta e forte orientação para fechamento de negócios e alcance de metas.';
+      'Demanda alta extroversão, firmeza emocional para lidar com recusas, ritmo acelerado, comunicação envolvente e forte foco em fechamento de negócios e metas.';
   }
   // 4. Marketing / Comunicação / Publicidade / Jornalismo / Relações Públicas
   else if (
@@ -268,7 +268,7 @@ function calcularFitComportamentalReal(
   ) {
     ideal = { D: 60, I: 90, S: 45, C: 40 };
     explicacao =
-      'Demanda criatividade expressiva, empatia com diferentes públicos, dinamismo social, capacidade de contar histórias e engajamento constante com pessoas.';
+      'Demanda criatividade expressiva, sintonia com diferentes públicos, dinamismo social, facilidade para criar narrativas e contato constante com pessoas.';
   }
   // 5. Empreendedorismo / CEO / Diretor / Sócio / Liderança Executiva
   else if (
@@ -428,10 +428,10 @@ export const CarreiraTab: React.FC<CarreiraTabProps> = ({
       <div className="border-b border-slate-200 dark:border-slate-800 pb-3">
         <h2 className="text-lg font-black uppercase tracking-wider text-slate-900 dark:text-white flex items-center gap-2">
           <Briefcase className="w-5 h-5 text-indigo-600" />
-          <span>Carreira — Orientação Estratégica & Fit Comportamental com a Profissão</span>
+          <span>Carreira: Orientação Profissional e Aderência à Função</span>
         </h2>
         <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-          Análise comportamental da profissão cadastrada, grau de aderência e direcionamento assertivo para investimentos, repensar ou transição de carreira.
+          Análise comportamental da profissão informada, nível de compatibilidade e caminhos práticos para investir, ajustar a rota ou planejar uma transição de carreira.
         </p>
       </div>
 
@@ -443,7 +443,7 @@ export const CarreiraTab: React.FC<CarreiraTabProps> = ({
             <div className="flex items-center gap-2 flex-wrap">
               <span className="px-2.5 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 flex items-center gap-1.5">
                 <Briefcase className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
-                Diagnóstico de Fit com a Profissão Cadastrada
+                Aderência à Profissão Informada
               </span>
               <span className="text-xs text-slate-500 dark:text-slate-400 font-mono">
                 Perfil: <strong className="text-slate-900 dark:text-white">{participantProfileCode}</strong> ({careerRecord.titulo})
@@ -746,7 +746,7 @@ export const CarreiraTab: React.FC<CarreiraTabProps> = ({
               Ambientes de Trabalho Ideais & Fatores de Motivação Profissional
             </h3>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Ecossistemas organizacionais que potencializam seu engajamento e motores intrínsecos de alta performance.
+              Locais e culturas de trabalho onde você rende melhor e o que costuma manter sua motivação em alta.
             </p>
           </div>
         </div>
@@ -754,16 +754,16 @@ export const CarreiraTab: React.FC<CarreiraTabProps> = ({
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="p-5 rounded-2xl bg-slate-50/70 dark:bg-slate-800/60 border border-slate-200/90 dark:border-slate-700/80 space-y-3">
             <span className="text-xs font-black uppercase tracking-wider text-indigo-600 dark:text-indigo-400 block">
-              Ecossistemas e Ambientes Ideais
+              Ambientes de Trabalho Mais Favoráveis
             </span>
             <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
               {isC
-                ? 'Ambientes estruturados com clareza de processos, autonomia técnica, respeito a padrões de qualidade, valorização de dados analíticos e ausência de improvisos caóticos.'
+                ? 'Ambientes organizados, com processos bem definidos, autonomia técnica, respeito à qualidade, valorização de dados confiáveis e pouca improvisação desordenada.'
                 : isD
-                ? 'Ambientes dinâmicos, orientados a resultados desafiadores, com liberdade de decisão, espaço para inovação rápida e autonomia executiva.'
+                ? 'Ambientes dinâmicos, orientados a metas desafiadoras, com liberdade para decidir, espaço para inovar rápido e autonomia na condução de projetos.'
                 : isI
-                ? 'Ambientes colaborativos, com forte interação social, valorização da comunicação aberta, reconhecimento público e diversidade de projetos.'
-                : 'Ambientes estáveis, harmoniosos, com rituais previsíveis, equipes colaborativas e apoio mútuo no dia a dia.'}
+                ? 'Ambientes colaborativos, com troca frequente entre pessoas, comunicação aberta, reconhecimento visível e variedade de projetos.'
+                : 'Ambientes estáveis e harmoniosos, com rotinas previsíveis, equipes cooperativas e apoio mútuo no dia a dia.'}
             </p>
           </div>
 

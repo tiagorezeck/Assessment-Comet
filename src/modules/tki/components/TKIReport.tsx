@@ -264,7 +264,17 @@ export const TKIReport: React.FC<TKIReportProps> = ({
           isCompleteMode={ctx.isCompleteMode}
           summarySubtitle={`Principal: ${dominant.portugueseName} (${scores[dominantMode].rawScore}/12) · Secundário: ${secondary.portugueseName} (${scores[secondaryMode].rawScore}/12)`}
           summaryQuote={completedDate}
-          summaryText={`${dominant.tagline}. Assertividade: ${result.matrixCoords.assertiveness}% • Cooperatividade: ${result.matrixCoords.cooperativeness}%. ${dominant.overview}`}
+          summaryText={(() => {
+            const modeBehavior: Record<TKIMode, string> = {
+              competing: 'assume posição firme, defende seu ponto de vista com rapidez e prioriza resolver o impasse com decisão direta',
+              collaborating: 'busca ouvir os dois lados a fundo para construir uma solução conjunta que atenda plenamente a todos',
+              compromising: 'propõe concessões mútuas e trocas rápidas para destravar acordos práticos no meio-termo',
+              avoiding: 'adia o atrito, recua momentaneamente ou evita confrontos diretos até baixar a tensão',
+              accommodating: 'cede nas próprias prioridades para preservar o clima, a relação e a harmonia com o outro',
+            };
+            const lowestMode = modeOrder[modeOrder.length - 1];
+            return `Diante de discordâncias no TKI, seu modo predominante é ${dominant.portugueseName} (${scores[dominantMode].rawScore}/12), apoiado por ${secondary.portugueseName} (${scores[secondaryMode].rawScore}/12), com ${result.matrixCoords.assertiveness}% de assertividade e ${result.matrixCoords.cooperativeness}% de cooperação. Na prática, você ${modeBehavior[dominantMode]} e, como segundo recurso, ${modeBehavior[secondaryMode]}. Já ${TKI_PROFILES[lowestMode].portugueseName} (${scores[lowestMode].rawScore}/12) aparece menos e vale treinar para situações que exijam outra resposta.`;
+          })()}
           rightVisual={
             <div className="bg-slate-50 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-700/70 rounded-2xl p-4 w-full space-y-2.5 shadow-xs">
               <div className="text-[11px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-300 flex items-center justify-between">

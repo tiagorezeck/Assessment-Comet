@@ -46,14 +46,14 @@ export const AboutModal: React.FC<AboutModalProps> = ({ isOpen, onClose }) => {
               <span>O que é o Modelo dos Seis Grandes Fatores (OCEAN-H)?</span>
             </h4>
             <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300">
-              A evolução do clássico Big Five (Costa &amp; McCrae, Goldberg) para o modelo de seis fatores (Ashton &amp; Lee) amplia o mapeamento lexical e empírico da personalidade ao incorporar <strong>Honestidade-Humildade</strong> aos cinco fatores tradicionais:
+              A evolução do clássico Big Five (Costa &amp; McCrae, Goldberg) para o modelo de seis fatores (Ashton &amp; Lee) amplia o estudo científico da personalidade ao incluir <strong>Honestidade-Humildade</strong> junto aos cinco fatores tradicionais:
             </p>
             <ul className="text-xs text-slate-600 dark:text-slate-300 space-y-1.5 pl-4 list-disc">
-              <li><strong>O - Abertura à Experiência (Openness):</strong> originalidade, imaginação, apreciação estética e curiosidade intelectual.</li>
-              <li><strong>C - Conscienciosidade (Conscientiousness):</strong> autodisciplina, organização, senso de responsabilidade e perseverança.</li>
+              <li><strong>O - Abertura à Experiência (Openness):</strong> originalidade, imaginação, sensibilidade à arte e curiosidade intelectual.</li>
+              <li><strong>C - Conscienciosidade (Conscientiousness):</strong> autodisciplina, organização, senso de responsabilidade e persistência.</li>
               <li><strong>E - Extroversão (Extraversion):</strong> sociabilidade, assertividade, busca por estímulos e entusiasmo.</li>
               <li><strong>A - Amabilidade / Afabilidade (Agreeableness):</strong> altruísmo, cooperação, confiança mútua e empatia.</li>
-              <li><strong>N - Neuroticismo (Neuroticism):</strong> sensibilidade emocional, reatividade ao estresse e vulnerabilidade.</li>
+              <li><strong>N - Neuroticismo (Neuroticism):</strong> sensibilidade emocional, reação ao estresse e facilidade de preocupação.</li>
               <li><strong>H - Honestidade-Humildade (Honesty-Humility):</strong> sinceridade, justiça, desapego material e modéstia ética.</li>
             </ul>
           </div>
@@ -64,7 +64,7 @@ export const AboutModal: React.FC<AboutModalProps> = ({ isOpen, onClose }) => {
               O Inventário Big Six (IPIP-NEO-120 + Honestidade-Humildade)
             </h4>
             <p className="text-xs text-slate-600 dark:text-slate-300">
-              Este instrumento combina os 120 itens do inventário <strong>IPIP-NEO-120 (Dr. John A. Johnson)</strong> com 16 itens psicométricos dedicados ao fator <strong>Honestidade-Humildade</strong> (4 facetas específicas: Sinceridade, Justiça e Integridade, Desapego Material e Modéstia). Ao todo são <strong>136 afirmações balanceadas</strong> que mensuram <strong>6 grandes fatores e 34 facetas comportamentais</strong> na mesma escala contínua de 1 a 5.
+              Este instrumento combina as 120 afirmações do inventário <strong>IPIP-NEO-120 (Dr. John A. Johnson)</strong> com 16 perguntas dedicadas ao fator <strong>Honestidade-Humildade</strong> (4 características específicas: Sinceridade, Justiça e Integridade, Desapego Material e Modéstia). Ao todo são <strong>136 afirmações</strong> que avaliam <strong>6 grandes fatores e 34 facetas do comportamento</strong> em uma escala de 1 a 5.
             </p>
           </div>
 
@@ -74,7 +74,7 @@ export const AboutModal: React.FC<AboutModalProps> = ({ isOpen, onClose }) => {
               Por que o Big Six supera o MBTI e testes de arquétipos?
             </h4>
             <p className="text-xs text-slate-600 dark:text-slate-300">
-              Enquanto o MBTI e outros testes populares forçam as pessoas em "caixas binárias" (por exemplo: ou você é 100% extrovertido ou 100% introvertido), a ciência psicológica comprovou que os traços humanos existem em um <strong>espectro contínuo</strong> com distribuição normal. O Big Six não rotula você com siglas fixas, mas mostra suas posições relativas e nuances éticas e comportamentais reais.
+              Enquanto o MBTI e outros testes populares dividem as pessoas em "caixas fechadas" (por exemplo: ou você é 100% extrovertido ou 100% introvertido), a pesquisa psicológica mostra que os traços humanos variam em um <strong>espectro contínuo</strong>. O Big Six não prende você a siglas fixas, mas mostra em que medida cada característica aparece no seu jeito real de agir.
             </p>
           </div>
 

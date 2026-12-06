@@ -83,7 +83,7 @@ export const BonusTestRunner: React.FC<BonusTestRunnerProps> = ({
     const minElapsedSeconds = Math.max(15, Math.round(baseSeconds * 0.25));
     return {
       id: toCometBonusTestId(instrument.id),
-      title: `${instrument.code} — ${instrument.title}`,
+      title: `${instrument.code} · ${instrument.title}`,
       shortTitle: instrument.code,
       areaLabel: instrument.categoryLabel,
       subtitle: cfg?.timeframe || instrument.purpose,
@@ -186,6 +186,14 @@ export const BonusTestRunner: React.FC<BonusTestRunnerProps> = ({
         }
         return;
       }
+      const hasNegativeScale = currentOptions.some((opt) => opt.value < 0);
+      if (hasNegativeScale && /^[1-9]$/.test(e.key)) {
+        const idx = Number(e.key) - 1;
+        if (idx >= 0 && idx < currentOptions.length) {
+          handleSelectOption(currentOptions[idx].value);
+        }
+        return;
+      }
       const matchedOpt = currentOptions.find((opt) => String(opt.value) === e.key);
       if (matchedOpt) {
         handleSelectOption(matchedOpt.value);
@@ -274,13 +282,14 @@ export const BonusTestRunner: React.FC<BonusTestRunnerProps> = ({
       oejtsType: scoring.oejtsType,
       oejtsConsistencyNote: scoring.oejtsConsistencyNote,
       dimensions: scoring.dimensions,
+      viaVirtues: scoring.viaVirtues,
       report,
     };
 
     const record: CompletedTestRecord = {
       id: `rec_${Date.now()}_${cometTestId}`,
       testType: cometTestId,
-      testTitle: `${instrument.code} — ${instrument.title}`,
+      testTitle: `${instrument.code} · ${instrument.title}`,
       participantId,
       participantName,
       participantEmail,
@@ -499,8 +508,9 @@ export const BonusTestRunner: React.FC<BonusTestRunnerProps> = ({
               </div>
             ) : (
               <div className="space-y-2.5">
-                {currentOptions.map((opt) => {
+                {currentOptions.map((opt, optIdx) => {
                   const active = selectedVal === opt.value;
+                  const hasNegativeScale = currentOptions.some((o) => o.value < 0);
                   return (
                     <button
                       key={opt.value}
@@ -521,7 +531,7 @@ export const BonusTestRunner: React.FC<BonusTestRunnerProps> = ({
                           }`}
                           style={active ? { backgroundColor: accentColor } : undefined}
                         >
-                          {opt.value}
+                          {hasNegativeScale ? optIdx + 1 : opt.value}
                         </span>
                         <span className="text-xs sm:text-sm font-bold">{opt.label}</span>
                       </div>

@@ -11,9 +11,12 @@ import { AVAILABLE_TESTS, getTestDefinition } from '../tests/registry';
 import { recordAutomatedPurchaseInvoice } from './financialStore';
 import { getPlatformSettings } from './settingsStore';
 
+import { getRunnableBonusCatalogEntries } from '../bonus/data/catalog';
+import { toCometBonusTestId } from '../bonus/types/bonus';
+
 const STORAGE_KEY_RULES = 'comet_test_release_rules_v1';
-const STORAGE_KEY_LEAD_PACKAGES = 'comet_lead_packages_v3';
-const STORAGE_KEY_COMPANY_PLANS = 'comet_company_plans_v3';
+const STORAGE_KEY_LEAD_PACKAGES = 'comet_lead_packages_v4';
+const STORAGE_KEY_COMPANY_PLANS = 'comet_company_plans_v4';
 const STORAGE_KEY_COMPANY_LEDGERS = 'comet_company_ledgers_v1';
 const STORAGE_KEY_INVITE_LINKS = 'comet_invite_links_v1';
 const STORAGE_KEY_USER_ENTITLEMENTS = 'comet_user_entitlements_v1';
@@ -33,6 +36,8 @@ export function normalizeTestId(testId: string): string {
   if (testId === 'mindset') return 'mindset_top';
   if (testId === 'mentalidade') return 'mapamental';
   if (testId === 'enneagram') return 'eneagrama';
+  if (testId === 'mbti') return 'mbti_integrado';
+  if (testId === 'via' || testId === 'forcas') return 'ipip_via_r';
   return testId;
 }
 
@@ -163,7 +168,7 @@ export function calculateCashDiscountPrice(
 }
 
 // ── 2. PLANOS INDIVIDUAIS COMET (LEADS) ──
-const ALL_TWENTY_TEST_IDS = AVAILABLE_TESTS.filter((t) => t.dimensionId !== 'bonus').map((t) => t.id);
+const ALL_CORE_TEST_IDS = AVAILABLE_TESTS.filter((t) => t.dimensionId !== 'bonus').map((t) => t.id);
 
 const INITIAL_LEAD_PACKAGES: LeadPackage[] = [
   {
@@ -223,10 +228,10 @@ const INITIAL_LEAD_PACKAGES: LeadPackage[] = [
   {
     id: 'comet_conduct',
     name: 'COMET Conduct',
-    contentSummary: 'Todos os 4 testes de Comportamento',
-    description: 'Trilha completa de Comportamento: DISC, SCARF, Gestão de Conflitos TKI e Diagnóstico SEI 360°.',
-    testIds: ['disc', 'scarf', 'tki', 'sei'],
-    price: 358,
+    contentSummary: 'Todos os 5 testes de Comportamento',
+    description: 'Trilha completa de Comportamento: DISC, SCARF, Gestão de Conflitos TKI, SEI 360° e MBTI Integrado.',
+    testIds: ['disc', 'scarf', 'tki', 'sei', 'mbti_integrado'],
+    price: 398,
     pricingMode: 'fixed',
     selectionRule: 'fixed',
     installmentCount: 12,
@@ -239,10 +244,10 @@ const INITIAL_LEAD_PACKAGES: LeadPackage[] = [
   {
     id: 'comet_origin',
     name: 'COMET Origin',
-    contentSummary: 'Todos os 4 testes de Origem',
-    description: 'Trilha completa de Origem: Big Six (OCEAN-H), Esquemas YSQ-S3, Apego Adulto e Tríade Obscura.',
-    testIds: ['bigfive', 'ysq', 'apego', 'triade'],
-    price: 358,
+    contentSummary: 'Todos os 5 testes de Origem',
+    description: 'Trilha completa de Origem: Big Six (OCEAN-H), Esquemas YSQ-S3, Apego Adulto, Tríade Obscura e ORIGEM DISC.',
+    testIds: ['bigfive', 'ysq', 'apego', 'triade', 'origem_disc'],
+    price: 398,
     pricingMode: 'fixed',
     selectionRule: 'fixed',
     installmentCount: 12,
@@ -255,10 +260,10 @@ const INITIAL_LEAD_PACKAGES: LeadPackage[] = [
   {
     id: 'comet_mindset',
     name: 'COMET Mindset',
-    contentSummary: 'Todos os 4 testes de Mentalidade',
-    description: 'Trilha completa de Mentalidade: Perfil Mental, Mindset de Crescimento, Sabotadores e P³ Carreira.',
-    testIds: ['mapamental', 'mindset_top', 'sabotadores', 'ancoras'],
-    price: 368,
+    contentSummary: 'Todos os 5 testes de Mentalidade',
+    description: 'Trilha completa de Mentalidade: Perfil Mental, Mindset de Crescimento, Sabotadores, P³ Carreira e VIA 24 Forças.',
+    testIds: ['mapamental', 'mindset_top', 'sabotadores', 'ancoras', 'ipip_via_r'],
+    price: 418,
     pricingMode: 'fixed',
     selectionRule: 'fixed',
     installmentCount: 12,
@@ -271,10 +276,10 @@ const INITIAL_LEAD_PACKAGES: LeadPackage[] = [
   {
     id: 'comet_emotion',
     name: 'COMET Emotion',
-    contentSummary: 'Todos os 4 testes de Emocional',
-    description: 'Trilha completa Emocional: Inteligência Emocional, DERS-36, PEAP e PERMA-Profiler.',
-    testIds: ['ie', 'ders', 'peap', 'perma'],
-    price: 318,
+    contentSummary: 'Todos os 5 testes de Emocional',
+    description: 'Trilha completa Emocional: Inteligência Emocional, DERS-36, PEAP, PERMA-Profiler e Eneagrama.',
+    testIds: ['ie', 'ders', 'peap', 'perma', 'eneagrama'],
+    price: 368,
     pricingMode: 'fixed',
     selectionRule: 'fixed',
     installmentCount: 12,
@@ -287,11 +292,11 @@ const INITIAL_LEAD_PACKAGES: LeadPackage[] = [
   {
     id: 'comet_temperament',
     name: 'COMET Temperament',
-    contentSummary: 'Todos os 4 testes de Temperamento',
+    contentSummary: 'Todos os 5 testes de Temperamento',
     description:
-      'Trilha completa de Temperamento: 4 Temperamentos Clássicos, TCI Cloninger, Keirsey KTS-II e Reação à Frustração.',
-    testIds: ['temperamento', 'tci', 'kts', 'reacao'],
-    price: 288,
+      'Trilha completa de Temperamento: 4 Temperamentos Clássicos, TCI Cloninger, Keirsey KTS-II, Reação à Frustração e Neurotemperamento COMET.',
+    testIds: ['temperamento', 'tci', 'kts', 'reacao', 'neurotemperamento'],
+    price: 348,
     pricingMode: 'fixed',
     selectionRule: 'fixed',
     installmentCount: 12,
@@ -304,11 +309,11 @@ const INITIAL_LEAD_PACKAGES: LeadPackage[] = [
   {
     id: 'comet_imersao',
     name: 'COMET Imersão',
-    contentSummary: 'Todos os 20 testes, uma única aplicação de cada',
+    contentSummary: 'Todos os 25 testes, uma única aplicação de cada',
     description:
-      'Imersão completa nas 5 dimensões COMET com todos os 20 testes oficiais liberados para 1 aplicação de cada.',
-    testIds: ALL_TWENTY_TEST_IDS,
-    price: 1497,
+      'Imersão completa nas 5 dimensões COMET com todos os 25 testes oficiais liberados para 1 aplicação de cada.',
+    testIds: ALL_CORE_TEST_IDS,
+    price: 1697,
     pricingMode: 'fixed',
     selectionRule: 'fixed',
     installmentCount: 12,
@@ -322,11 +327,11 @@ const INITIAL_LEAD_PACKAGES: LeadPackage[] = [
   {
     id: 'comet_infinity',
     name: 'COMET Infinity',
-    contentSummary: 'Todos os 20 testes + testes bônus, com aplicações ilimitadas',
+    contentSummary: 'Todos os 25 testes + 20 módulos bônus, com aplicações ilimitadas',
     description:
-      'Acesso total aos 20 testes das 5 dimensões + testes bônus exclusivos, com aplicações e retestes ilimitados.',
-    testIds: ALL_TWENTY_TEST_IDS,
-    price: 1797,
+      'Acesso total aos 25 testes das 5 dimensões + 20 módulos da Área Bônus (Autoconhecimento e Aplicação Profissional), com aplicações ilimitadas.',
+    testIds: ALL_CORE_TEST_IDS,
+    price: 1997,
     pricingMode: 'fixed',
     selectionRule: 'fixed',
     installmentCount: 12,
@@ -428,16 +433,16 @@ const INITIAL_COMPANY_PLANS: CompanyPlan[] = [
   {
     id: 'comet_emp_performance',
     name: 'COMET Performance',
-    contentSummary: 'Todos os 20 testes',
-    description: 'Plano anual com todos os 20 testes das 5 dimensões COMET e limite de até 50 pessoas por mês.',
+    contentSummary: 'Todos os 25 testes',
+    description: 'Plano anual com todos os 25 testes das 5 dimensões COMET e limite de até 50 pessoas por mês.',
     price: 2997,
     billingCycle: 'anual',
     installmentCount: 12,
     cashDiscountPercent: 0,
     monthlyPeopleLimit: 50,
-    allowedTestCount: 20,
+    allowedTestCount: 25,
     includesBonusTests: false,
-    quotas: buildUniformQuotas(ALL_TWENTY_TEST_IDS, 50),
+    quotas: buildUniformQuotas(ALL_CORE_TEST_IDS, 50),
     active: true,
     highlighted: false,
     createdAt: '2026-02-10T10:00:00Z',
@@ -445,17 +450,17 @@ const INITIAL_COMPANY_PLANS: CompanyPlan[] = [
   {
     id: 'comet_emp_excellence',
     name: 'COMET Excellence',
-    contentSummary: 'Todos os 20 testes + testes bônus',
+    contentSummary: 'Todos os 25 testes + 20 módulos bônus',
     description:
-      'Plano anual enterprise com todos os 20 testes + testes bônus e limite mensal ilimitado de colaboradores.',
+      'Plano anual enterprise com todos os 25 testes + 20 módulos da Área Bônus e limite mensal ilimitado de colaboradores.',
     price: 3594,
     billingCycle: 'anual',
     installmentCount: 12,
     cashDiscountPercent: 0,
     monthlyPeopleLimit: null,
-    allowedTestCount: 20,
+    allowedTestCount: 25,
     includesBonusTests: true,
-    quotas: buildUniformQuotas(ALL_TWENTY_TEST_IDS, 9999),
+    quotas: buildUniformQuotas(ALL_CORE_TEST_IDS, 9999),
     active: true,
     highlighted: true,
     createdAt: '2026-02-15T10:00:00Z',
@@ -754,36 +759,28 @@ export function consumeCompanyCredits(companyId: string, testIds: string[]): boo
   return true;
 }
 
-const ALL_SYSTEM_TEST_IDS = [
-  'disc',
-  'scarf',
-  'tki',
-  'sei',
-  'bigfive',
-  'ysq',
-  'apego',
-  'triade',
-  'mapamental',
-  'mindset_top',
-  'sabotadores',
-  'ancoras',
-  'ie',
-  'ders',
-  'peap',
-  'perma',
-  'temperamento',
-  'tci',
-  'kts',
-  'reacao',
-  'eneagrama',
-  'origem_disc',
-];
+const ALL_SYSTEM_TEST_IDS = Array.from(
+  new Set([
+    ...ALL_CORE_TEST_IDS,
+    ...getRunnableBonusCatalogEntries().map((item) => toCometBonusTestId(item.id)),
+  ])
+);
+
+const CORE_PROMOTED_BONUS_ALIASES: Record<string, string> = {
+  bonus_oejts12: 'mbti_integrado',
+  bonus_mbti40: 'mbti_integrado',
+  bonus_ipip_via_r: 'ipip_via_r',
+  bonus_ipip_bis_bas: 'neurotemperamento',
+  bonus_comet_impulso: 'neurotemperamento',
+  bonus_comet_sensibilidade: 'neurotemperamento',
+};
 
 // ── 5. ENTITLEMENTS DOS LEADS (LIBERAÇÃO AUTOMÁTICA NA COMPRA OU POR LINK) ──
 const INITIAL_ENTITLEMENTS: Record<string, UserEntitlements> = {
   'email:carlos.silva@email.com': {
     userKey: 'email:carlos.silva@email.com',
     unlockedTestIds: ALL_SYSTEM_TEST_IDS,
+    bonusTestsUnlocked: true,
     redeemedInviteTokens: [],
     purchaseHistory: [
       {
@@ -831,6 +828,7 @@ export function getUserEntitlements(user: Pick<AuthUser, 'id' | 'email'>): UserE
     return {
       ...base,
       unlockedTestIds: ALL_SYSTEM_TEST_IDS,
+      bonusTestsUnlocked: true,
     };
   }
 
@@ -839,8 +837,9 @@ export function getUserEntitlements(user: Pick<AuthUser, 'id' | 'email'>): UserE
 
 export function isTestUnlockedForUser(user: AuthUser | null, testId: string): boolean {
   const norm = normalizeTestId(testId);
-  const rule = getRuleForTest(norm);
-  const def = getTestDefinition(norm);
+  const coreAlias = CORE_PROMOTED_BONUS_ALIASES[norm];
+  const rule = getRuleForTest(norm) || (coreAlias ? getRuleForTest(coreAlias) : undefined);
+  const def = getTestDefinition(norm) || (coreAlias ? getTestDefinition(coreAlias) : undefined);
 
   // If disabled globally by Admin (unless admin role), cannot run
   if (rule && !rule.enabled && user?.role !== 'admin') {
@@ -851,15 +850,17 @@ export function isTestUnlockedForUser(user: AuthUser | null, testId: string): bo
   if (user?.role === 'admin') return true;
 
   // If rule is free/open to everyone
-  if (!rule || rule.accessMode === 'free') return true;
+  if (rule && rule.accessMode === 'free') return true;
+  if (!rule && !coreAlias) return true;
 
   if (!user) return false;
 
   const ent = getUserEntitlements(user);
   if (ent.unlockedTestIds.includes(norm)) return true;
+  if (coreAlias && ent.unlockedTestIds.includes(coreAlias)) return true;
 
   // Área Bônus liberada por plano individual com bônus ou plano empresarial com bônus
-  if (def?.dimensionId === 'bonus') {
+  if (def?.dimensionId === 'bonus' || norm.startsWith('bonus_')) {
     if (ent.bonusTestsUnlocked) return true;
     if (user.companyId && getCompanyQuotaLedger(user.companyId).includesBonusTests) {
       return true;
@@ -870,11 +871,18 @@ export function isTestUnlockedForUser(user: AuthUser | null, testId: string): bo
 }
 
 export function isBonusAreaVisibleForUser(user: AuthUser | null): boolean {
+  if (user?.role === 'admin') return true;
+  if (user) {
+    const ent = getUserEntitlements(user);
+    if (ent.bonusTestsUnlocked) return true;
+    if (user.companyId && getCompanyQuotaLedger(user.companyId).includesBonusTests) {
+      return true;
+    }
+  }
   const bonusTests = AVAILABLE_TESTS.filter((t) => t.dimensionId === 'bonus');
   if (bonusTests.length === 0) return false;
   return bonusTests.some((t) => {
     const rule = getRuleForTest(t.id);
-    if (user?.role === 'admin') return rule ? rule.enabled : true;
     if (rule && !rule.enabled) return false;
     return isTestUnlockedForUser(user, t.id);
   });

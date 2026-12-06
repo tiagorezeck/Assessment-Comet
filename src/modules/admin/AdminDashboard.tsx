@@ -14,7 +14,6 @@ import { TeamMatrixView } from '../../components/team/TeamMatrixView';
 import { CollaboratorsListCard } from '../../components/team/CollaboratorsListCard';
 import { InterrelationsTab } from '../interrelations/InterrelationsTab';
 import { LeadershipDiagnosis } from '../../components/team/LeadershipDiagnosis';
-import { IntegratedReportModal } from '../../components/integrated-report/IntegratedReportModal';
 import { AdminLicensingPanel } from './AdminLicensingPanel';
 import { AdminUsersPanel } from './AdminUsersPanel';
 import { AdminFinancialPanel } from './AdminFinancialPanel';
@@ -98,7 +97,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
   const [companies, setCompanies] = useState<Company[]>(getStoredCompanies());
   const [tests, setTests] = useState<CompletedTestRecord[]>(getStoredTests());
-  const [selectedIntegratedReportUser, setSelectedIntegratedReportUser] = useState<AuthUser | null>(null);
 
   if (!currentUser) return null;
 
@@ -429,30 +427,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           <div className="flex items-center gap-2.5 flex-wrap shrink-0">
             <button
               type="button"
-              onClick={() => {
-                if (tests.length > 0) {
-                  const first = tests[0];
-                  setSelectedIntegratedReportUser({
-                    id: first.participantId || first.id,
-                    name: first.participantName,
-                    email: first.participantEmail || '',
-                    role: 'pessoal',
-                    companyId: first.companyId,
-                    companyName: first.companyName,
-                    profissao: first.department,
-                  });
-                } else {
-                  setSelectedIntegratedReportUser(currentUser);
-                }
-              }}
-              className="px-4 py-2.5 rounded-xl text-xs font-bold bg-[#F26522] text-white hover:bg-[#d95517] transition-colors cursor-pointer flex items-center gap-2 whitespace-nowrap shrink-0"
-              title="Gerar Relatório Integrado do Assessment COMET"
-            >
-              <Sparkles className="w-4 h-4 text-white" />
-              <span>Relatório Integrado COMET</span>
-            </button>
-            <button
-              type="button"
               onClick={() => onStartTest()}
               className="px-4 py-2.5 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
@@ -558,17 +532,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           <CollaboratorsListCard
             members={matrixMembers}
             onViewReport={onViewReport}
-            onViewIntegratedReport={(member) =>
-              setSelectedIntegratedReportUser({
-                id: member.participantId || member.id,
-                name: member.participantName,
-                email: member.participantEmail || '',
-                role: 'pessoal',
-                companyId: member.companyId,
-                companyName: member.companyName,
-                profissao: member.department,
-              })
-            }
             onDeleteMember={handleDeleteMember}
             onAddMember={() => onStartTest(matrixCompanyId !== 'all' ? matrixCompanyId : undefined)}
           />
@@ -679,23 +642,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       </td>
                       <td className="py-4 px-6 text-right">
                         <div className="flex items-center justify-end gap-2">
-                          <button
-                            onClick={() =>
-                              setSelectedIntegratedReportUser({
-                                id: rec.participantId || rec.id,
-                                name: rec.participantName,
-                                email: rec.participantEmail || '',
-                                role: 'pessoal',
-                                companyId: rec.companyId,
-                                companyName: rec.companyName,
-                                profissao: rec.department,
-                              })
-                            }
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#F26522]/10 hover:bg-[#F26522]/20 text-[#F26522] border border-[#F26522]/30 font-bold text-xs transition-colors cursor-pointer whitespace-nowrap"
-                          >
-                            <Sparkles className="w-3.5 h-3.5" />
-                            <span>Integrado</span>
-                          </button>
                           <button
                             onClick={() => onViewReport(rec)}
                             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 dark:bg-slate-800 hover:bg-slate-800 dark:hover:bg-slate-700 text-white font-bold text-xs transition-colors cursor-pointer whitespace-nowrap"
@@ -930,28 +876,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         </div>
       )}
 
-      {/* Modal Relatório Integrado */}
-      {selectedIntegratedReportUser && (
-        <IntegratedReportModal
-          currentUser={selectedIntegratedReportUser}
-          allTests={tests}
-          onClose={() => {
-            setSelectedIntegratedReportUser(null);
-            scrollPageToTop();
-          }}
-          availableParticipants={tests.map((t) => ({
-            id: t.participantId || t.id,
-            name: t.participantName,
-            email: t.participantEmail || '',
-            role: 'pessoal',
-            companyId: t.companyId,
-            companyName: t.companyName,
-            profissao: t.department,
-          }))}
-          initialSelectedUserId={selectedIntegratedReportUser.id}
-          companyName={selectedIntegratedReportUser.companyName}
-        />
-      )}
     </div>
   );
 };

@@ -132,7 +132,7 @@ export const SaboteursGuideModal: React.FC<SaboteursGuideModalProps> = ({
             {/* Header of Dossier */}
             <div className="border-b border-stone-100 pb-5">
               <div className="flex items-center gap-2 text-xs font-bold text-amber-800 uppercase tracking-wider mb-1">
-                <span>{isMaster ? 'Maestro Universal de Todos os Sabotadores' : `Arquétipo Cúmplice`}</span>
+                <span>{isMaster ? 'Sabotador Principal que Ativa os Demais' : 'Sabotador Específico'}</span>
                 <span>·</span>
                 <span className="font-mono text-stone-500 font-medium">{activeItem.englishName}</span>
               </div>
@@ -262,7 +262,7 @@ export const SaboteursGuideModal: React.FC<SaboteursGuideModalProps> = ({
 
         {/* Modal Footer */}
         <div className="px-6 py-3.5 border-t border-stone-200 bg-stone-50 flex items-center justify-between text-xs text-stone-500 shrink-0">
-          <span>Metodologia extraída do best-seller Inteligência Positiva de Shirzad Chamine</span>
+          <span>Metodologia baseada no livro Inteligência Positiva, de Shirzad Chamine</span>
           <button
             onClick={onClose}
             className="px-4 py-2 bg-stone-900 hover:bg-stone-800 text-white rounded-lg text-xs font-medium transition-colors cursor-pointer"

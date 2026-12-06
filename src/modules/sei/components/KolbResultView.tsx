@@ -193,14 +193,14 @@ export default function KolbResultView({
       en: 'Sales & Commercials, Field Marketing, Project Operations, Entrepreneurship, Emergency Response, and Logistics.',
     },
     MIXED_TEMPLATE: {
-      pt: 'Gestão de Projetos Multidisciplinares, Liderança de Produtos (Product Management), Consultoria de Inovação e Educação Ativa.',
+      pt: 'Gestão de Projetos Multidisciplinares, Liderança de Produtos, Consultoria de Inovação e Educação Ativa.',
       en: 'Multidisciplinary Project Management, Product Management, Innovation Consulting, and Active Educational Design.',
     },
   };
 
   const blindSpotsMap: Record<string, { pt: string; en: string }> = {
     DIVERGER: {
-      pt: 'Risco de Paralisia por Análise: Ficar preso na fase de ideação e debate, hesitating em tomar uma decisão prática definitiva no prazo estabelecido.',
+      pt: 'Risco de Paralisia por Análise: ficar tempo demais na fase de ideias e conversas, hesitando em tomar uma decisão prática dentro do prazo combinado.',
       en: 'Risk of Analysis Paralysis: Getting stuck in ideation and discussion, hesitating to make timely practical decisions.',
     },
     ASSIMILATOR: {

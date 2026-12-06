@@ -19,8 +19,8 @@ export const DOMAINS_META: Record<DomainKey, DomainMeta> = {
     borderColor: 'border-sky-300',
     textColor: 'text-sky-700',
     icon: 'Sparkles',
-    summary: 'Mede a abertura a novas ideias, arte, sensações e imaginação ativa em contraste com o convencional e prático.',
-    lowLabel: 'Pragmático & Tradicional',
+    summary: 'Mede a abertura para novas ideias, arte, sensações e imaginação ativa, em contraste com uma postura mais prática e tradicional.',
+    lowLabel: 'Prático & Tradicional',
     highLabel: 'Criativo & Curioso'
   },
   C: {
@@ -33,7 +33,7 @@ export const DOMAINS_META: Record<DomainKey, DomainMeta> = {
     borderColor: 'border-emerald-300',
     textColor: 'text-emerald-700',
     icon: 'CheckCircle2',
-    summary: 'Reflete como controlamos, regulamos e direcionamos nossos impulsos para cumprir metas e manter organização.',
+    summary: 'Mostra como você organiza suas tarefas, controla impulsos e mantém a disciplina para cumprir metas.',
     lowLabel: 'Flexível & Espontâneo',
     highLabel: 'Disciplinado & Metódico'
   },
@@ -47,7 +47,7 @@ export const DOMAINS_META: Record<DomainKey, DomainMeta> = {
     borderColor: 'border-amber-300',
     textColor: 'text-amber-700',
     icon: 'Users',
-    summary: 'Indica a orientação e intensidade das interações interpessoais, entusiasmo e disposição para a ação em grupo.',
+    summary: 'Indica o quanto você busca contato com outras pessoas, expressa entusiasmo e prefere ambientes movimentados ou tranquilos.',
     lowLabel: 'Reservado & Introspectivo',
     highLabel: 'Comunicativo & Entusiasmado'
   },
@@ -61,7 +61,7 @@ export const DOMAINS_META: Record<DomainKey, DomainMeta> = {
     borderColor: 'border-purple-300',
     textColor: 'text-purple-700',
     icon: 'Heart',
-    summary: 'Avalia a qualidade das relações interpessoais ao longo de um continuum que vai da compaixão à cooperação calorosa.',
+    summary: 'Avalia a qualidade das suas relações, variando de uma postura mais direta e competitiva até a cooperação acolhedora e empática.',
     lowLabel: 'Competitivo & Cético',
     highLabel: 'Empático & Cooperativo'
   },
@@ -75,7 +75,7 @@ export const DOMAINS_META: Record<DomainKey, DomainMeta> = {
     borderColor: 'border-rose-300',
     textColor: 'text-rose-700',
     icon: 'ShieldAlert',
-    summary: 'Mede a sensibilidade ao estresse e a propensão a vivenciar oscilações emocionais perante desafios da vida.',
+    summary: 'Mede a sensibilidade ao estresse e a facilidade com que você sente preocupações ou oscilações de humor diante dos desafios.',
     lowLabel: 'Calmo & Resiliente',
     highLabel: 'Sensível & Emotivo'
   },
@@ -89,8 +89,8 @@ export const DOMAINS_META: Record<DomainKey, DomainMeta> = {
     borderColor: 'border-teal-300',
     textColor: 'text-teal-700',
     icon: 'Scale',
-    summary: 'Mede a tendência genuína à sinceridade, retidão ética, ausência de ganância e postura modesta e igualitária nas relações.',
-    lowLabel: 'Pragmático & Orientado a Status',
+    summary: 'Mede a tendência genuína à sinceridade, ao senso de justiça, ao pouco apego a status ou luxo e à postura simples com os outros.',
+    lowLabel: 'Prático & Focado em Status',
     highLabel: 'Íntegro & Genuinamente Humilde'
   }
 };
@@ -1465,302 +1465,302 @@ export const RAW_TEMPLATES = [
   {
     "domain": "A",
     "title": "Afabilidade",
-    "shortDescription": "Pessoas agradáveis aos outros, simpáticos. Se preocupam com a cooperação e a harmonia social e facilmente se dão bem com outras pessoas.",
-    "description": "São atenciosos, amigáveis, generosos e se comprometem com os \ninteresses do próximo. Pessoas com esse perfil também têm uma visão otimista \nsobre a humanidade. Eles acreditam que as pessoas são honestas, decentes, \ne confiáveis por natureza. Já os que não se encaixam nesse perfil são \nconsiderados mais individualistas, colocam o interesse próprio acima do \ninteresse alheio e geralmente não se preocupam com o bem-estar dos outros e \nnormalmente não estão dispostos a ajudar. Às vezes, sua desconfiança faz com \nque suspeitem dos outros, sejam hostis e não pensem no cooperativismo.\nA \"afabilidade\" é uma virtude para alcançar e manter popularidade. Pessoas \n\"afáveis\" tendem a conquistar uma admiração sem terem que se esforçar para isso. \nPor outro lado, essa busca por aceitação pode atrapalhar em situações que requerem \ndecisões objetivas e mais complexas, pois a opinião externa e a harmonia entre os \ndemais pesam mais do que seu ponto de vista. Se esforçam demais para que suas \nações agradem a maioria.",
+    "shortDescription": "Pessoas agradáveis, simpáticas e que valorizam a cooperação e o bom convívio em grupo.",
+    "description": "Pessoas com alta afabilidade costumam ser atenciosas, amigáveis, generosas e dispostas a ajudar quem está por perto. Elas também tendem a ter uma visão otimista sobre o ser humano, acreditando que a maioria das pessoas é honesta e confiável por natureza. Já quem pontua mais baixo nessa dimensão costuma ser mais direto, independente e focado nos próprios interesses, mantendo certa desconfiança antes de se aproximar ou cooperar.\n\nA afabilidade ajuda muito a construir boas relações e conquistar a simpatia do grupo com naturalidade. Por outro lado, o desejo excessivo de agradar pode dificultar decisões mais firmes e difíceis, quando é preciso defender uma opinião impopular ou dizer não para manter o próprio limite.",
     "results": [
       {
         "score": "low",
-        "text": "Sua pontuação para \"afabilidade\" é baixa, indicando que você se\npreocupa mais com as próprias necessidades do que com a dos outros. \nAs pessoas podem te considerar rigoroso, crítico, e inflexível."
+        "text": "Sua pontuação em Afabilidade é baixa. Isso indica que você prioriza as próprias necessidades e tende a ser direto, objetivo e menos focado em agradar. Em algumas situações, outras pessoas podem perceber essa postura como mais rígida, crítica ou inflexível."
       },
       {
         "score": "neutral",
-        "text": "Seu nível de \"amabilidade\" é médio, indicando que você se preocupa \ncom as necessidades alheias, mas, dificilmente você se sacrifica para \nfazê-las ou agradar aos outros."
+        "text": "Seu nível de Afabilidade é médio. Você se importa com as pessoas e sabe cooperar, mas sem abrir mão com facilidade do que precisa ou se sacrificar apenas para agradar aos outros."
       },
       {
         "score": "high",
-        "text": "Seu alto nível de \"afabilidade\" indica um forte interesse em atender \nnecessidades dos outros, promover o bem-estar dos que estão a sua volta \ne o cooperativismo. Você é agradável, simpático, e solidário."
+        "text": "Seu nível de Afabilidade é alto. Você demonstra grande interesse pelo bem-estar das pessoas à sua volta, valoriza a cooperação e costuma ser visto como alguém agradável, acessível e solidário."
       }
     ],
     "facets": [
       {
         "facet": 1,
         "title": "Confiança",
-        "text": "Quem pontua alto para confiança normalmente acredita que a maioria \ndas pessoas são justas, honestas e bem-intencionadas por natureza. Pessoas com \nbaixa pontuação são desconfiados, enxergam os outros como egoístas, \ndesonestos e perigosos."
+        "text": "Quem pontua alto em Confiança costuma acreditar que a maioria das pessoas é justa, honesta e bem-intencionada. Quem pontua baixo tende a ser mais cauteloso e desconfiado, partindo da ideia de que é preciso se proteger de possíveis interesses ocultos."
       },
       {
         "facet": 2,
         "title": "Moralidade",
-        "text": "Pessoas que se baseiam na ética e justiça, indivíduo sincero e franco. \nEsse grupo têm facilidade em lidar com outras pessoas e normalmente não gostam de \nmanipulações nas relações. Pontuação baixa caracteriza pessoas que acreditam que \né necessário ou comum que as relações sociais causam decepções."
+        "text": "Reflete o apego à sinceridade e à franqueza nas relações. Pessoas com pontuação alta evitam jogos, omissões ou manipulações e preferem lidar de forma clara e ética. Pontuações baixas indicam maior disposição para usar estratégias indiretas ou omitir informações quando julgam conveniente."
       },
       {
         "facet": 3,
         "title": "Altruísmo",
-        "text": "Se sentem recompensados ao ajudar outras pessoas como forma de \nauto-realização, fortemente movidos pela compaixão e dedicados a promover o \nbem-estar dos outros. Extremamente generoso e disposto a ajudar aqueles que estão \nem necessidade. Pontuação baixa para altruísmo indica pessoas que não se sentem \nbem ajudando necessitados. Ajudar parece mais uma obrigação para eles \ndo que uma ação gratificante."
+        "text": "Pessoas com pontuação alta sentem satisfação genuína em ajudar e cuidar do bem-estar dos outros, agindo com generosidade. Quem pontua baixo prefere que cada um resolva suas próprias questões e tende a ver a ajuda constante mais como obrigação do que como prazer."
       },
       {
         "facet": 4,
         "title": "Cooperação",
-        "text": "Indivíduos que não gostam de confrontos/agressividade. Preferem \ncomprometer ou negar suas próprias necessidades, se isso resultar em harmonia entre \nos demais. Já os que pontuam pouco são mais propensos a intimidar os outros para \nconseguir o que querem."
+        "text": "Indica como você lida com conflitos. Pontuações altas apontam preferência pela harmonia, cedendo ou negociando para evitar discussões. Pontuações baixas mostram maior disposição para confrontar, impor limites e defender posições com firmeza."
       },
       {
         "facet": 5,
         "title": "Modéstia",
-        "text": "Pesssoas que falam de realizações próprias com bastante humildade. \nNão gostam de ser considerados superiores ou melhores do que os outros. Em alguns \ncasos essa atitude pode ocasionar baixa autoconfiança/autoestima. Os que têm \npontuação baixa se consideram superiores e podem ser vistos como arrogante \npor outras pessoas."
+        "text": "Pessoas com pontuação alta falam de suas conquistas com simplicidade e não gostam de se colocar acima dos outros, embora em excesso isso possa reduzir a autoconfiança. Quem pontua baixo tende a valorizar muito os próprios méritos e pode soar mais convencido ou arrogante."
       },
       {
         "facet": 6,
         "title": "Empatia",
-        "text": "Pontuação alta indica capacidade de se pôr no lugar do outro. Sentem a \ndor alheia com compaixão e se preocupam com os demais. O sofrimento humano é algo que \nos afeta fortemente. Os que pontuam baixo nessa competência não se afetam muito pelo \nsofrimento humano. Acreditam na meritocracia e que julgamentos são baseados na razão. \nEstão mais preocupados com a verdade e justiça imparcial do que com a misericórdia/pena."
+        "text": "Pontuações altas mostram sensibilidade ao sofrimento alheio e facilidade para se colocar no lugar do outro. Quem pontua baixo costuma ser mais racional e imparcial nos julgamentos, priorizando fatos e regras objetivas em vez da compaixão."
       }
     ]
   },
   {
     "domain": "E",
     "title": "Extroversão",
-    "shortDescription": "A extroversão é marcada pela sociabilidade, engajamento com o mundo externo.",
-    "description": "Extrovertidos gostam de estar rodeados de pessoas, são cheios \nde energia, e normalmente seus dias são carregados de emoções positivas. Eles \ntendem a ser animados, orientados para a ação. Provavelmente você vai escutar \ndeles palavras motivadoras, como 'Bora!' e 'Vamos? Vamos!' Quando estão em \ngrupos eles gostam de falar, se destacar e chamar a atenção. Ao contrátio, os \nintrovertidos tendem a ser discretos e mais quietos, gostam de passar o tempo \nsozinhos. Sua falta de envolvimento social não deve ser interpretado como timidez \nou depressão. O introvertido simplesmente precisa de menos estímulo do que um \nextrovertido e prefere sua própria companhia. A independência e reserva do \nintrovertido é às vezes confundido como falta de amizade ou arrogância. \nNa verdade, um introvertido que pontua alto na \"afabilidade\" é o tipo de pessoa \nque não busca ajuda de outros, mas será bastante simpático e solicito quando o chamarem.",
+    "shortDescription": "Marcada pela sociabilidade, entusiasmo e facilidade de envolvimento com o mundo externo.",
+    "description": "Pessoas extrovertidas gostam de estar cercadas de gente, têm energia elevada e costumam transmitir ânimo e disposição para agir. Em grupo, participam ativamente, conversam com facilidade e não se incomodam em assumir o centro das atenções.\n\nJá os introvertidos tendem a ser mais discretos e quietos, preferindo passar tempo sozinhos ou com poucos amigos próximos. Esse comportamento não significa timidez ou tristeza: o introvertido apenas precisa de menos estímulos sociais e recarrega suas energias no silêncio. Quando alguém é introvertido mas tem alta afabilidade, pode não procurar contato o tempo todo, mas será muito atencioso e prestativo sempre que for procurado.",
     "results": [
       {
         "score": "low",
-        "text": "Sua pontuação para \"extroversão\" é baixa, indicando que \nvocê tende a ser mais introvertido, reservado e tranquilo. Você curte \na solidão e atividades individuais. Ter alguns amigos próximos pra \nvocê já é um grande nível de socialização."
+        "text": "Sua pontuação em Extroversão é baixa, indicando um perfil mais introvertido, reservado e tranquilo. Você aprecia atividades individuais, prefere ambientes calmos e se sente bem com um círculo pequeno de amigos próximos."
       },
       {
         "score": "neutral",
-        "text": "Sua pontuação extroversão é média, indicando que você \nnão é nem super tímido e nem o mais comunicativo do seu grupo. Você \naproveita o tempo com outros, mas também gosta de estar sozinho."
+        "text": "Sua pontuação em Extroversão é média. Você transita bem entre momentos em grupo e momentos a sós, aproveitando a companhia das pessoas sem depender dela o tempo inteiro."
       },
       {
         "score": "high",
-        "text": "Sua pontuação para extroversão é alta, indicando que \nvocê é bastante sociável, extrovertido, energético e animado. Você \nprefere estar por perto de pessoas a maior parte do tempo. "
+        "text": "Sua pontuação em Extroversão é alta. Você é sociável, comunicativo e cheio de energia, ganhando ritmo e entusiasmo quando está em contato frequente com outras pessoas."
       }
     ],
     "facets": [
       {
         "facet": 1,
         "title": "Simpatia",
-        "text": "Pessoas amigáveis, que fazem amigos rapidamente e com \nmuita facilidade. Os que pontuam baixo para simpatia não são \nnecessariamente frios e hostis, são apenas menos comunicativos, mais \ndistantes e reservados."
+        "text": "Pessoas calorosas e acolhedoras, que criam proximidade com facilidade. Quem pontua baixo nessa característica não é necessariamente frio ou hostil, apenas mais reservado e seletivo ao se aproximar."
       },
       {
         "facet": 2,
         "title": "Sociabilidade",
-        "text": "Preferência pela companhia dos outros e evita estar \nsozinho. Se sentem bem em multidões/aglomerações. Já os que pontuam \npouco tendem a se sentir tensos em grandes multidões e por isso evitam \naglomerações. Não são antisociais/antipáticos, apenas sentem mais \nnecessidade de privacidade e tempo para si mesmos do que as pessoas \nque têm pontuação alta."
+        "text": "Reflete o gosto por estar em grupo, festas e lugares movimentados. Quem pontua baixo costuma se cansar rápido de grandes multidões e não é antissocial, apenas valoriza mais a privacidade e o tempo para si."
       },
       {
         "facet": 3,
         "title": "Assertividade",
-        "text": "Gostam de assumir o comando e direcionar as atividades \ndos outros. Tendem a conquistar cargos de liderança e dominar situações \nsociais. Já as pessoas com pontuação baixa tendem a ser mais quietos e \nnão se incomodam quando os outros comandam as atividades em grupos."
+        "text": "Mostra a disposição para tomar a frente, conduzir conversas e assumir posições de liderança. Quem pontua baixo prefere ouvir mais e não faz questão de comandar as decisões do grupo."
       },
       {
         "facet": 4,
         "title": "Atividade",
-        "text": "Pessoas com estilo de vida acelerado e propensos a estarem \nativos. Gostam de estar em movimento e normalmente estão envolvidos em \nmuitas atividades ao mesmo tempo. Pesoas que tem pontuação baixa seguem \num ritmo mais lento e tranquilo, são mais relaxadas."
+        "text": "Pessoas com pontuação alta mantêm um ritmo acelerado e gostam de estar sempre em movimento, envolvidas em várias tarefas. Quem pontua baixo prefere um ritmo mais calmo, pausado e sem pressa."
       },
       {
         "facet": 5,
         "title": "Busca de Sensações",
-        "text": "Alegres e estimulados. Têm preferência por barulho. Ficam \nentediados facilmente, adoram luzes brilhantes e movimento. Eles são mais \npropensos a arriscar-se e viver fortes emoções. Os com pontuação baixa não \ngostam de barulho e tumulto e fogem de experiências com fortes emoções."
+        "text": "Indica a atração por novidade, adrenalina, movimento e experiências intensas. Pessoas com pontuação baixa se sentem melhor em ambientes tranquilos, previsíveis e sem excesso de agitação."
       },
       {
         "facet": 6,
         "title": "Emoções Positivas",
-        "text": "Pessoas alto astral, bem humoradas, lidam com as situações com \nemoções positivas com felicidade, entusiasmo e alegria. As pessoas que \nalcançam uma pontuação baixa não tem um temperamento tão enérgico e alto astral"
+        "text": "Avalia a frequência de entusiasmo, bom humor e alegria no dia a dia. Pontuações baixas não significam infelicidade, mas um jeito mais sério, contido e menos expansivo de demonstrar emoções."
       }
     ]
   },
   {
     "domain": "N",
     "title": "Neuroticismo",
-    "shortDescription": "Neuroticismo: tendência a sentir emoções negativas.",
-    "description": "O termo neurose foi utilizado por Freud para descrever \numa condição marcada por sofrimento mental e emocional, e pela incapacidade \nde lidar com as circunstâncias normais da vida. O pscicanalista defendia \na ideia de que todos os seres humanos mostram alguns sinais de neurose, \nmas que cada indivíduo lida de maneira diferente ao sofrimento e tem sintomas \nespecíficos quando \"em sitações de perigo\". Hoje a psicologia retrata o \nneuroticismo como a tendência à experiência de sentimentos negativos. As pessoas \ndessa personalidade tendem a sentir, dentro desses sentimentos negativos, a \nansiedade, raiva, ou depressão. São pessoas emocionalmente reativas, ou seja, \nrespondem emocionalmente a acontecimentos que não afetariam a maioria das pessoas,\ne suas reações tendem a ser mais intensas do que o normal. Eles interpretam situações \ncomuns como ameaçadoras, e pequenas frustrações são extremamente difíceis de lidar. \nAs reações negativas tendem a persistir por períodos longos de tempo, o que significa \nque eles estão muitas vezes de mau humor. Esses problemas emocionais podem diminuir \na capacidade de pensar com clareza, fazer decisões, e lidar com o estresse.\nIndivíduos que caem na categoria neurótica tendem a ser mais propensos a \nmudanças de humor e a serem reativos.",
+    "shortDescription": "Mede a sensibilidade emocional e a tendência a sentir ansiedade, preocupação ou irritação sob estresse.",
+    "description": "Na psicologia moderna, o neuroticismo não tem relação com doença mental, e sim com a sensibilidade natural do sistema emocional ao estresse. Pessoas com pontuação alta sentem emoções como ansiedade, tristeza, frustração ou irritação com mais intensidade e por mais tempo. Pequenos contratempos podem parecer mais pesados e dificultar a clareza na hora de tomar decisões.\n\nJá quem pontua baixo nessa dimensão costuma manter a calma diante de imprevistos, recupera o equilíbrio rapidamente após um problema e lida com pressões diárias sem grandes abalos emocionais.",
     "results": [
       {
         "score": "low",
-        "text": "Sua pontuação para \"neuroticismo é baixa, indicando que você é \nbastante calmo, equilibrado e estável. Você não reage com\nemoções intensas em situações difíceis. Em momentos de estresse você tende a ser bastante \ntranquilo e não responde emocionalmente com raiva. Geralmente confiam em sua capacidade \nde lidar com situações adversas ou desconfortáveis."
+        "text": "Sua pontuação em Neuroticismo é baixa. Você tende a ser uma pessoa calma, estável e confiante na própria capacidade de lidar com problemas, mantendo a serenidade mesmo sob pressão."
       },
       {
         "score": "neutral",
-        "text": "Sua pontuação para \"neuroticismo\" é média, indicando que seu \nnível de reatividade emocional é típica da população em geral. Situações \nestressantes e frustrantes são um pouco perturbadoras para você, mas você \ngeralmente é capaz de superar esses sentimentos e lidar bem com essas situações."
+        "text": "Sua pontuação em Neuroticismo é média, dentro do padrão mais comum da população. Situações difíceis geram incômodo ou preocupação, mas você geralmente consegue processar o estresse e seguir em frente."
       },
       {
         "score": "high",
-        "text": "Sua pontuação para \"neuroticismo\" é alta, indicando que você tende \na experimentar emoções negativas muito intensamente e têm dificuldade em controlar \nessas emoções quando surgem. As pessoas te consideram sensível e emotivo. Pessoas \ncom essa personalidade são mais vulneráveis à angústia psicológica do que \nos indivíduos que pontuam mais baixo."
+        "text": "Sua pontuação em Neuroticismo é alta. Você vivencia emoções difíceis com bastante intensidade e pode demorar mais para desacelerar após um conflito ou frustração, sendo mais sensível a pressões e cobranças."
       }
     ],
     "facets": [
       {
         "facet": 1,
         "title": "Ansiedade",
-        "text": "Tipo de pessoa que está sempre 'em alerta'. Sente ansiedade e que algo \nperigoso está prestes a acontecer. São mais propensos a sentir medo e tensão em \nsituações comuns. Pessoas com baixa pontuação para ansiedade geralmente não têm medo, \nsão calmas e tranquilas."
+        "text": "Indica a tendência a permanecer em estado de alerta, antecipando riscos ou problemas. Quem pontua baixo costuma se sentir mais tranquilo e despreocupado em situações comuns."
       },
       {
         "facet": 2,
         "title": "Raiva",
-        "text": "As pessoas com alta pontuação nessa categoria se frustram quando as \ncoisas não vão do seu jeito e têm tendência a sentir amargura e raiva. Gostam de ser \ntratados de forma justa e se sentem injustiçados quando enganados. Pessoas com pontuação \nbaixa dificilmente passam raiva."
+        "text": "Mostra a facilidade de se frustrar e sentir irritação quando algo sai do esperado ou parece injusto. Pontuações baixas apontam maior paciência e tolerância a contratempos."
       },
       {
         "facet": 3,
         "title": "Melancolia",
-        "text": "Pontuações altas identificam pessoas que têm dificuldade em iniciar \natividades e propensão maior a experimentar sintomas depressivos, como perda de energia, \ndificuldade de concentração e problemas com o sono. Já as pessoas com pontuação baixa \ntendem a não sentir esses sentimentos depressivos."
+        "text": "Reflete a tendência ao desânimo, queda de energia e tristeza em fases difíceis. Quem pontua baixo costuma manter o ânimo e a disposição com mais constância."
       },
       {
         "facet": 4,
         "title": "Autoconsciência",
-        "text": "Pessoas com alta autoconsciência tendem a ser tímidas, constrangidas em situações sociais e sensíveis ao que os outros pensam sobre elas. Costumam temer o ridículo ou a rejeição. Já pessoas com baixa pontuação raramente se sentem intimidadas ou deslocadas em público."
+        "text": "Avalia o receio de julgamento, vergonha ou desconforto em situações sociais. Pessoas com pontuação baixa raramente se sentem intimidadas ou preocupadas com o que os outros vão pensar."
       },
       {
         "facet": 5,
         "title": "Impulsividade",
-        "text": "Pessoas impulsivas são incapazes de controlar desejos ou impulsos. \nSentem dificuldade em resistir a vontades. Eles tendem a sanar seus prazeres e \nbuscam recompensas instantâneas ao invês de longo-prazo. Já pessoas pouco impulsivas \nnão experimentam necessidades exageradas ou desejos que são impossíveis de resistir, \npor esse motivo costumam ser mais moderados. "
+        "text": "Mede a dificuldade de segurar desejos imediatos ou reagir no calor do momento. Quem pontua baixo consegue esperar, moderar impulsos e pensar antes de ceder a vontades passageiras."
       },
       {
         "facet": 6,
         "title": "Vulnerabilidade",
-        "text": "Pessoas que pontuam alto nessa competência têm dificuldade em lidar com \no estresse. Estão mais propensos a passar por situações de pânico, confusão e desamparo \nquando sob pressão. Pessoas com pouca pontuação para vulnerabilidade se sentem mais \nequilibrados, confiantes e pensam com clareza quando passam por momentos de estresse."
+        "text": "Indica o quanto você se sente sobrecarregado ou confuso quando enfrenta muita pressão. Quem pontua baixo mantém a cabeça fria e pensa com clareza em momentos críticos."
       }
     ]
   },
   {
     "domain": "C",
     "title": "Consciência",
-    "shortDescription": "Diz respeito à forma como controlamos, conduzimos e direcionamos nossos impulsos.",
-    "description": "Consciência gira em torno da ideia de organização e perseverança. \nIndivíduos conscientes normalmente são considerados inteligentes, pois idealizam \nmetas de longo prazo, planejam como vão alcançar seus objetivos e persistem até \nconcluírem, por esse motivo, sua inteligência também está ligada a capacidade de \ncontrolar impulsos. São extremamente capazes de pensar sobre consequências futuras \nantes de agir. Ao invés de ir em busca de recompensas rápidas, o consciente tende \na dedicar-se a grandes projetos, onde é devidamente cauteloso em suas atividades. \nAs pessoas o consideram uma pessoa prudente e sábia. Os benefícios de ser uma pessoa \ndessa categoria é a consciência de seus atos, pois evitam problemas e os ajuda a \nalcançar altos níveis de assertividade e sucesso através de planejamento, propósito \ne persistência. Também são considerados extremamente confiáveis. Porém podem ser \nperfeccionistas, obcecados e 'workaholics'. Em alguns momentos são considerados \nchatos e \"impositores\". Já as pessoas que não estão nessa categoria podem ser criticadas \npor não serem tão confiáveis, terem pouca ou nenhuma ambição e por serem desobedientes. \nAgem sem pensar. Porém, ao agir com espontaneidade e impulsivamente podem ser considerados \ndivertidos e alegres. Vale lembrar que os impulsos não são necessariamente ruins, pois em alguns \ncasos uma decisão rápida pode estar ligada a agilidade e eficácia. No entanto, agir por \nimpulso pode levar a vários problemas e inclusive prejudicar a sociedade. Outro problema \ncom atos impulsivos é que eles muitas vezes produzem recompensas imediatas, mas suas \nconsequências a longo prazo são ruins. O comportamento impulsivo, mesmo quando não é \ntotalmente destrutivo, prejudica a assertividade pois dificulta a assimilação de resolução \nde problemas. Também afeta aos envolvidos em projetos que requerem sequências organizadas \nou são dividiidos em etapas.",
+    "shortDescription": "Reflete organização, foco em objetivos de longo prazo, responsabilidade e controle dos impulsos.",
+    "description": "A Conscienciosidade gira em torno de organização, planejamento e persistência. Pessoas com pontuação alta costumam definir metas de longo prazo, organizar etapas para alcançá-las e seguir firmes até concluir o que começaram. Por pensarem nas consequências antes de agir, transmitem confiança, prudência e comprometimento.\n\nEm excesso, esse traço pode virar perfeccionismo exagerado, rigidez ou dificuldade de desligar do trabalho. Já quem pontua baixo tende a agir de forma mais espontânea e improvisada, preferindo viver o momento presente; isso traz leveza e agilidade em algumas situações, mas pode atrapalhar projetos que exigem rotina e acompanhamento contínuo.",
     "results": [
       {
         "score": "low",
-        "text": "Sua pontuação em \"Consciência\" é baixa, indicando que você gosta \nde viver o agora e faz as coisas de maneira impulsiva. Seu trabalho tende a ser \ndesorganizado e costumam te avaliar como descuidado."
+        "text": "Sua pontuação em Consciência é baixa. Você prefere agir de maneira espontânea, lidar com o presente e evitar rotinas rígidas, embora possa enfrentar desafios quando tarefas exigem organização contínua e prazos longos."
       },
       {
         "score": "neutral",
-        "text": "Sua pontuação em \"Consciência\" é média. Isso significa que você \né razoavelmente organizado e tem auto-controle."
+        "text": "Sua pontuação em Consciência é média. Você consegue manter um nível razoável de organização e autocontrole sem cair em cobranças rígidas ou perfeccionismo."
       },
       {
         "score": "high",
-        "text": "\"Sua pontuação em Consciência\" é alta. Você é uma pessoa \nque define bem seus objetivos e os realiza com determinação. Te consideram \nconfiável e trabalhador.\""
+        "text": "Sua pontuação em Consciência é alta. Você define objetivos com clareza, planeja seus passos e cumpre compromissos com dedicação, sendo visto como alguém confiável e persistente."
       }
     ],
     "facets": [
       {
         "facet": 1,
         "title": "Autoeficácia",
-        "text": "Quem pontua alto normalmente tem confiança para realizar as coisas. Se \nsente capaz, acredita que têm a inteligência (senso comum) e autocontrole necessários \npara alcançar o sucesso e lidam tranquilamente com os desafios e dificuldades da vida. \nPessoas com pontuação baixa não se sentem eficazes, e podem se sentir perdidos, como se \nnão estivessem no controle de suas vidas."
+        "text": "Mede a confiança na própria capacidade de resolver problemas e entregar bons resultados. Quem pontua baixo pode duvidar mais de si e sentir que tem menos controle sobre os desafios."
       },
       {
         "facet": 2,
         "title": "Ordem",
-        "text": "Pontuação alta indica clareza e abordagem metódica das tarefas. Essas pessoas \ngostam de viver de acordo com rotinas e horários, costumam criar listas e fazer planejamento. \nOrganização é seu sobrenome. Pessoas com baixa pontuação tendem a ser desorganizadas e dispersas."
+        "text": "Mostra o gosto por listas, horários definidos, planejamento e organização do ambiente. Pontuações baixas indicam um estilo mais solto, flexível e menos apegado a métodos."
       },
       {
         "facet": 3,
         "title": "Senso de Dever",
-        "text": "Pessoas conscientes, muito dogmáticas em seus valores. Valorizam o dever e \nobrigação. Têm um forte senso de moral. Pessoas com pontuação baixa consideram regras, \ncontratos e regulamentações exageradas, podendo ser vistos como não confiáveis ou até mesmo \nirresponsáveis."
+        "text": "Reflete o compromisso firme com promessas, regras e responsabilidades morais. Quem pontua baixo tende a questionar normas rígidas e pode ser visto como menos previsível."
       },
       {
         "facet": 4,
         "title": "Realização-Esforço",
-        "text": "Disposição para trabalhar duro e são motivados por metas (se esforçam para \nalcançar a excelência). Gostam de se sentir reconhecidos e tem objetivos claros na vida. Às \nvezes a busca por perfeição os tornam 'workaholic', obcecados com o trabalho. Pessoas que \npontuam pouco nessa competência se sentem realizados quando cumprem determinada tarefa com \no mínimo de trabalho/esforço, podendo ser visto como preguiçoso."
+        "text": "Indica ambição saudável e disposição para trabalhar duro em busca de excelência. Em excesso, pode levar ao vício em trabalho. Pontuações baixas apontam preferência por alcançar resultados com o menor desgaste possível."
       },
       {
         "facet": 5,
         "title": "Autodisciplina",
-        "text": "Alta capacidade de seguir com as tarefas e limitar a distração. Se mantém a \npersistentes mesmo em tarefas difíceis ou que não gostem de fazer. Não procrastinam para \ncomeçar e finalizar tarefas e são extremamente focadas quando iniciam uma atividade. Aqueles \ncom pouca autodisciplina procrastinam e tem mais dificuldade de 'acompanhar o ritmo'. Muitas \nvezes não conseguem completar tarefas, mesmo as que eles queiram muito finalizar."
+        "text": "Mede a facilidade para começar e terminar tarefas mesmo diante de cansaço ou distrações. Quem pontua baixo tende a adiar atividades chatas e perder o ritmo no meio do caminho."
       },
       {
         "facet": 6,
         "title": "Cautela",
-        "text": "Tendem a refletir cuidadosamente sobre as decisões antes de agir. Pensam nas \npossibilidades e consequências das ações antes de tomar uma decisão. Já os que pontuam baixo \nnormalmente falam/fazem a primeira coisa que vem à mente sem pensar muito nas consequências das \nsuas palavras e ações."
+        "text": "Avalia o hábito de refletir sobre prós, contras e consequências antes de falar ou decidir. Quem pontua baixo costuma agir e responder de imediato, confiando no instinto do momento."
       }
     ]
   },
   {
     "domain": "O",
     "title": "Abertura à Experiência",
-    "shortDescription": "Pessoas criativas, apreciadores da arte e da beleza e que gostam do novo.",
-    "description": "Abertura à Experiência retrata pessoas intelectualmente curiosas, \napreciadoras da arte e sensíveis à beleza. Eles tendem a ser, em comparação com \npessoas mais fechadas, mais conscientes de seus sentimentos. Tendem a pensar e agir \nde maneira individualista. A abertura à Experiência está ligada ao intelecto, a \npessoas consideradas intelectuais. Outra característica dessa categoria é a facilidade \npara assimilação de símbolos e ao abstrato. Habilidades intelectuais (pensamento matemático, \nlógico ou geométrico, uso artístico e metafórico da linguagem, performance musical e da \narte visual). Pessoas com notas baixas para \"Abertura para Experiência\" tendem a se \ninteressar pelo comum. Eles preferem o simples, direto e óbvio, são conservadores e \nresistentes à mudança. Pessoas nessa categoria, abertas à experiências, são normalmente \nconsideradas mais maduras, que se adaptam com mais facilidade. No entanto, estilos de \npensamento \"abertos e fechados\" são úteis em diferentes ambientes. O estilo intelectual \nda pessoa aberta pode servir bem a um professor, já o indivíduo que não pontua tanto \npara abertura à experiência pode desempenhar melhor no trabalho policial, \nvendas e uma série de outras ocupações.",
+    "shortDescription": "Avalia curiosidade intelectual, criatividade, sensibilidade estética e interesse por novidades.",
+    "description": "Abertura à Experiência descreve pessoas curiosas, criativas e atentas à arte, às ideias diferentes e às próprias emoções. Elas costumam ter facilidade para lidar com conceitos abstratos, metáforas, música, leitura e soluções fora do padrão.\n\nJá quem pontua baixo nessa dimensão prefere o que é concreto, simples, direto e comprovado pela prática, valorizando tradições e rotinas conhecidas. Nenhum dos dois lados é superior: perfis mais abertos costumam se destacar em inovação, ensino e criação, enquanto perfis mais práticos brilham em operações estruturadas, execução técnica e atividades que exigem estabilidade.",
     "results": [
       {
         "score": "low",
-        "text": "Sua pontuação para \"abertura para experiência\" é baixa, indicando \nque você gosta de pensar em termos simples e claros. Te descrevem como prático e realista."
+        "text": "Sua pontuação em Abertura à Experiência é baixa. Você valoriza ideias claras, objetivas e aplicáveis na prática, preferindo o que já funciona bem a experimentos arriscados."
       },
       {
         "score": "neutral",
-        "text": "Sua pontuação para \"abertura para experiência\" é média, indicando que você \ngosta de tradição, mas está disposto a tentar coisas novas. Você costuma pensar de \nmaneira neutra, nem simples nem complicada. Os outros te vêem como uma pessoa educada \nmas não super intelectual."
+        "text": "Sua pontuação em Abertura à Experiência é média. Você respeita o que é tradicional e prático, mas também aceita experimentar novidades quando fazem sentido."
       },
       {
         "score": "high",
-        "text": "Sua pontuação para \"abertura para experiência\" é alta, indicando que você \ngosta de novidades, de variar as atividades, e de mudanças. Você é curioso e criativo."
+        "text": "Sua pontuação em Abertura à Experiência é alta. Você é curioso, criativo e gosta de variar atividades, aprender coisas novas e explorar pontos de vista diferentes."
       }
     ],
     "facets": [
       {
         "facet": 1,
         "title": "Fantasia",
-        "text": "Vida mental ativa, critiva e de forte imaginação. Para essas pessoas o \nmundo real é muito comum, normal e rotineiro, por isso estão sempre criando maneiras \nde fantasiar um mundo mais interessante e fabuloso. Quem não tem uma pontuação alta \npara fantasia são mais orientados por fatos do que imaginação."
+        "text": "Mostra uma vida mental ativa e fértil em imaginação. Pessoas com pontuação baixa preferem se apoiar em fatos concretos e no que está acontecendo no mundo real."
       },
       {
         "facet": 2,
         "title": "Estética",
-        "text": "Forte valorização da arte e da beleza, interesse pela poesia, arte e \nmúsica. Essas pessoas normalmente desenvolvem habilidades artísticas e têm \nsensibilidade a eventos naturais e a estética. Já as pessoas que têm baixa pontuação, \ntem pouca ou nenhuma sensibilidade estética e interesse pela arte."
+        "text": "Avalia a sensibilidade para música, arte, poesia e beleza em geral. Quem pontua baixo dá mais importância à utilidade prática do que à forma artística."
       },
       {
         "facet": 3,
         "title": "Emotividade",
-        "text": "Receptivos e conscientes de seus próprios sentimentos e emoções. \nSentem emoções fortes e tendem a expressá-las abertamente. As pessaos pouco emotivas \ntendem a não expressar suas emoções abertamente."
+        "text": "Indica o quanto você percebe e expressa seus sentimentos com intensidade. Pessoas com pontuação baixa sentem emoções de maneira mais discreta e evitam grandes exposições."
       },
       {
         "facet": 4,
         "title": "Aventura",
-        "text": "Dispostos a explorar novos lugares, experimentar novos alimentos e \ncomeçar novas atividades. Pessoas aventureiras estão sempre em busca do desconhecido, \ngostam de desbravar lugares e não gostam de rotina. É aquela pessoa que gosta de mudar \na cada dia seu caminho de volta para casa. Ao contrário, as pessoas que pontuam pouco \npara aventura se sentem desconfortáveis com mudanças e preferem rotinas familiares."
+        "text": "Mede o interesse por lugares novos, sabores diferentes e mudanças na rotina. Quem pontua baixo prefere caminhos familiares e ambientes onde já sabe o que esperar."
       },
       {
         "facet": 5,
         "title": "Intelecto",
-        "text": "Curioso e cheio de ideias. Interesse por argumentos filosóficos. Pessoas \nabertas para o novo e incomum, gostam de debater questões intelectuais, de decifrar \nenigmas e de desafios para a mente. Normalmente se saem melhores em questões de raciocínio \nrápido e lógica. Já as pessoas com pontuação baixa preferem lidar com pessoas em vez de \nideias. Eles consideram os exercícios intelectuais uma perda de tempo."
+        "text": "Reflete o gosto por debater ideias, ler, resolver problemas lógicos e explorar temas complexos. Pontuações baixas indicam preferência por conversas práticas e convivência direta em vez de discussões teóricas."
       },
       {
         "facet": 6,
         "title": "Liberalismo",
-        "text": "Gosta de explorar e avaliar seus próprios valores sociais, políticos e religiosos. \nLiberalismo psicológico refere-se a uma abertura a desafiar autoridade, o convencional e \ntradicional. Demonstra aversão em relação às regras, se questiona com frequência sobre o que \né imposto e aprecia revoluções sociais. Não se importam com estabilidade e segurança, são \ninconformados e entram em conflito com a tradição. Já o contrário, os conservadores psicológicos, \npreferem a segurança e estabilidade. Se sentem bem com o tradicional e normalmente não saem \nda sua zona de conforto."
+        "text": "Avalia a disposição para questionar tradições, normas sociais e valores estabelecidos em busca de novos caminhos. Pontuações baixas refletem maior apreço pela tradição, segurança e estabilidade."
       }
     ]
   },
   {
     "domain": "H",
     "title": "Honestidade-Humildade",
-    "shortDescription": "Diz respeito à sinceridade interpessoal, integridade ética, desapego material e modéstia.",
-    "description": "Honestidade-Humildade é o sexto grande fator da personalidade (modelo Big Six / HEXACO). Avalia a disposição genuína de agir com transparência e retidão mesmo quando não há supervisão ou risco de punição.\n\nPessoas com pontuação elevada evitam manipular os outros para benefício próprio, recusam quebrar regras por conveniência, dão pouco peso a símbolos de luxo ou status e enxergam a si mesmas em pé de igualdade com os demais. Já pontuações mais baixas refletem uma postura mais pragmática, competitiva e orientada a ganhos pessoais, status social e reconhecimento material — o que pode impulsionar ambição comercial, mas demanda atenção redobrada em contextos que exigem compliance ético incondicional.",
+    "shortDescription": "Avalia sinceridade nas relações, integridade ética, desapego material e humildade.",
+    "description": "Honestidade-Humildade é o sexto grande fator da personalidade (modelo Big Six / HEXACO). Ele mede a disposição genuína para agir com transparência e justiça mesmo quando ninguém está fiscalizando.\n\nPessoas com pontuação alta evitam manipular os outros para levar vantagem, não quebram regras por conveniência, dão pouco valor a símbolos de luxo e tratam todos em pé de igualdade. Já pontuações mais baixas indicam uma postura mais competitiva e voltada a ganhos pessoais, prestígio e conquistas materiais, o que pode impulsionar ambição comercial, mas exige atenção redobrada em funções que demandam rigor ético.",
     "results": [
       {
         "score": "low",
-        "text": "Sua pontuação em \"Honestidade-Humildade\" é baixa, sugerindo uma orientação mais pragmática e focada em interesses próprios. Você pode se sentir mais confortável em flexibilizar regras ou adaptar o discurso quando o benefício é relevante e o risco é baixo, sendo fortemente motivado(a) por status, prestígio e conquistas materiais."
+        "text": "Sua pontuação em Honestidade-Humildade é baixa. Isso sugere uma postura mais prática, competitiva e motivada por reconhecimento, status e conquistas materiais, com maior disposição para negociar regras conforme a conveniência."
       },
       {
         "score": "neutral",
-        "text": "Sua pontuação em \"Honestidade-Humildade\" é média. Você sustenta padrões éticos convencionais sem rigidez extrema, equilibrando princípios de honestidade e justiça com considerações práticas do dia a dia — mantendo uma postura realista entre cooperação ética e interesse próprio."
+        "text": "Sua pontuação em Honestidade-Humildade é média. Você mantém padrões éticos comuns do dia a dia sem rigidez extrema, equilibrando justiça e transparência com interesses pessoais legítimos."
       },
       {
         "score": "high",
-        "text": "Sua pontuação em \"Honestidade-Humildade\" é alta. Você evita manipular outras pessoas, recusa atalhos antiéticos mesmo sem fiscalização e sente pouca atração por ostentação ou excesso material. Sua tendência é apresentar-se de forma autêntica e justa, inspirando elevada confiança em posições de responsabilidade e liderança."
+        "text": "Sua pontuação em Honestidade-Humildade é alta. Você evita manipular pessoas, mantém seus princípios mesmo sem supervisão e não se deslumbra com ostentação, inspirando alta confiança em posições de responsabilidade."
       }
     ],
     "facets": [
       {
         "facet": 1,
         "title": "Sinceridade",
-        "text": "Avalia a tendência a ser genuíno(a) e transparente nas interações interpessoais, em vez de recorrer a bajulação, dissimulação ou adaptação artificial do discurso para obter favores ou vantagens."
+        "text": "Avalia a tendência a ser verdadeiro e transparente nas conversas, evitando bajulação ou dissimulação apenas para obter favores e vantagens."
       },
       {
         "facet": 2,
         "title": "Justiça e Integridade",
-        "text": "Mede o compromisso pessoal em evitar fraudes, desvios, trapaças ou vantagens indevidas sobre outras pessoas ou instituições, mantendo os mesmos padrões éticos mesmo quando não há ninguém observando."
+        "text": "Mede o compromisso de evitar fraudes, atalhos desonestos ou vantagens indevidas sobre outras pessoas ou empresas, mantendo o mesmo padrão ético com ou sem fiscalização."
       },
       {
         "facet": 3,
         "title": "Desapego Material",
-        "text": "Reflete o grau de indiferença à posse de riqueza ostentatória, bens de luxo e símbolos de status social, em contraste com forte ambição material ou disposição para relativizar princípios por dinheiro."
+        "text": "Reflete o nível de indiferença a luxo, riqueza e símbolos de status, em contraste com uma forte busca por bens materiais ou disposição para ceder princípios por dinheiro."
       },
       {
         "facet": 4,
         "title": "Modéstia",
-        "text": "Avalia a disposição de ver a si mesmo(a) como uma pessoa comum, sem senso de superioridade ou direito a privilégios especiais, demonstrando sobriedade diante de elogios e conquistas."
+        "text": "Avalia a capacidade de se enxergar em igualdade com os demais, sem sentimento de superioridade ou exigência de privilégios especiais, mantendo sobriedade diante de elogios."
       }
     ]
   }

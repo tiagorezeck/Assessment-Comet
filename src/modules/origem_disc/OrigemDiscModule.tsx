@@ -194,7 +194,7 @@ export const OrigemDiscModule: React.FC<OrigemDiscModuleProps> = ({
 
             <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 space-y-2.5 text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
               <p>
-                O módulo <strong>ORIGEM DISC — Influências Familiares e Formação Comportamental</strong> compara suas referências até os 18 anos com os seus indicadores oficiais do <strong>DISC (Natural, Adaptado e Atual)</strong>.
+                O módulo <strong>ORIGEM DISC: Influências Familiares e Formação Comportamental</strong> compara suas referências até os 18 anos com os seus indicadores oficiais do <strong>DISC (Natural, Adaptado e Atual)</strong>.
               </p>
               <p className="flex items-start gap-2 text-slate-600 dark:text-slate-300">
                 <ShieldAlert className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />

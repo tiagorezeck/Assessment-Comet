@@ -248,7 +248,7 @@ export const StrengthsLeadershipReport: React.FC<StrengthsLeadershipReportProps>
                 Área de Tratamento Urgente
               </h4>
               <p className="text-xs text-slate-500 dark:text-slate-400 mb-4">
-                Estes talentos exigem plano de desenvolvimento e atenção prioritária para mitigar vulnerabilidades.
+                Estes talentos merecem um plano simples de cuidado e atenção prioritária para evitar pontos vulneráveis no dia a dia.
               </p>
             </div>
             <div className="space-y-2 border-t border-slate-100 dark:border-slate-800 pt-3">

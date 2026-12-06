@@ -23,7 +23,7 @@ export const PEAPHeader: React.FC<PEAPHeaderProps> = ({ onBackToComet }) => {
           )}
 
           <span className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100 tracking-tight block whitespace-nowrap">
-            PEAP — Mentalidade de Realização
+            PEAP: Mentalidade de Realização
           </span>
         </div>
       </div>

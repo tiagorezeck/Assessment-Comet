@@ -9,8 +9,8 @@ interface CardsModulacaoCargoProps {
 
 export const CardsModulacaoCargo: React.FC<CardsModulacaoCargoProps> = ({
   className = '',
-  title = 'Entenda a Modulação no Cargo: Expandido, Reprimido e Confortável',
-  subtitle = 'Como a exigência do seu cargo interage com a sua essência natural comportamental',
+  title = 'Como o Cargo Exige Adaptação: Expandido, Reprimido e Confortável',
+  subtitle = 'Como as exigências do seu trabalho conversam com o seu jeito natural de agir',
 }) => {
   return (
     <div className={`space-y-4 ${className}`}>
@@ -79,7 +79,7 @@ export const CardsModulacaoCargo: React.FC<CardsModulacaoCargoProps> = ({
                   Exemplo no dia a dia:
                 </span>
                 <p className="text-[11px] leading-relaxed text-slate-700 dark:text-slate-300 italic mt-0.5">
-                  &ldquo;Se você naturalmente é menos focado em detalhes ou regras rígidas, mas o seu cargo exige conformidade e checagens minuciosas constantes, você precisa ligar uma chave mental e fazer um esforço ativo para atingir esse padrão.&rdquo;
+                  &ldquo;Se você não é tão voltado a detalhes e regras rígidas por natureza, mas o trabalho exige conferências minuciosas e cumprimento rigoroso de normas, você precisa ligar uma chave mental e fazer um esforço consciente para entregar esse padrão.&rdquo;
                 </p>
               </div>
 
@@ -88,7 +88,7 @@ export const CardsModulacaoCargo: React.FC<CardsModulacaoCargoProps> = ({
                   Impacto & Energia:
                 </span>
                 <p className="text-[11px] leading-relaxed text-slate-600 dark:text-slate-300">
-                  Representa desenvolvimento e expansão deliberada de repertório profissional, porém consome energia cognitiva diária. Se mantido em excesso por muito tempo sem pausas, pode gerar cansaço e desgaste adaptativo.
+                  Mostra esforço de crescimento e ampliação de repertório profissional, mas consome energia mental todos os dias. Se durar muito tempo sem descanso, pode gerar cansaço e desgaste.
                 </p>
               </div>
             </div>
@@ -207,7 +207,7 @@ export const CardsModulacaoCargo: React.FC<CardsModulacaoCargoProps> = ({
                   Exemplo no dia a dia:
                 </span>
                 <p className="text-[11px] leading-relaxed text-slate-700 dark:text-slate-300 italic mt-0.5">
-                  &ldquo;A harmonia entre sua autenticidade e as expectativas da função permite que seus talentos fluam com naturalidade, sem a necessidade de vestir máscaras comportamentais.&rdquo;
+                  &ldquo;Quando há sintonia entre quem você é e o que a função pede, seus talentos aparecem com leveza, sem precisar vestir um personagem.&rdquo;
                 </p>
               </div>
 
@@ -216,7 +216,7 @@ export const CardsModulacaoCargo: React.FC<CardsModulacaoCargoProps> = ({
                   Impacto & Energia:
                 </span>
                 <p className="text-[11px] leading-relaxed text-slate-600 dark:text-slate-300">
-                  É a zona de fluidez e alto rendimento sustentável. Como não há fricção ou esforço de máscara, sua energia fica 100% livre para a realização técnica e criativa, com baixo nível de estresse e longevidade na função.
+                  É a zona de fluidez e bom rendimento sustentável. Como não há atrito nem esforço para parecer diferente, sua energia sobra para criar e entregar resultados com bem menos estresse.
                 </p>
               </div>
             </div>

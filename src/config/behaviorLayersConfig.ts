@@ -60,7 +60,7 @@ export const CAMADAS_DEFINICOES = [
     id: 'flutuacao',
     titulo: 'Flutuação',
     subtitulo: 'Comportamentos pontuais em momentos específicos',
-    descricao: 'Um jeito diferente de agir que surge em situações pontuais — geralmente diante de forte emoção ou grande pressão — e depois passa. É uma manifestação natural de flexibilidade humana e não altera o seu perfil natural nem as camadas anteriores.',
+    descricao: 'Um jeito diferente de agir que surge em situações pontuais (geralmente diante de forte emoção ou grande pressão) e depois passa. Mostra flexibilidade humana e não altera seu perfil natural nem as camadas anteriores.',
     badge: 'Pontual',
     cor: 'purple',
     destaque: true,
@@ -119,7 +119,7 @@ export const ORIENTACAO_ATUAL_TEXTOS = {
   fatores: {
     D: {
       mais: 'No fator Dominância, o ambiente parece pedir mais firmeza, assertividade e prontidão para decisões do que é espontâneo para você. Seu Atual mostra o quanto você já incorporou dessa postura no seu dia a dia. Apoiar-se nele costuma pesar bem menos do que tentar o máximo de uma vez.',
-      menos: 'No fator Dominância, o ambiente parece pedir um ritmo mais ponderado e menos imposição direta do que o seu impulso natural sugere. Seu Atual indica que você já aprendeu a suavizar essa intensidade quando necessário. Usar essa modulação conquistada preserva o clima do time sem descaracterizar sua força.',
+      menos: 'No fator Dominância, o ambiente parece pedir um ritmo mais ponderado e menos imposição direta do que o seu impulso natural sugere. Seu Atual indica que você já aprendeu a suavizar essa intensidade quando necessário. Usar esse equilíbrio conquistado preserva o clima do time sem descaracterizar sua força.',
     },
     I: {
       mais: 'No fator Influência, o ambiente parece solicitar mais contato interpessoal, persuasão e sociabilidade do que o seu estilo natural prefere. Seu Atual indica o quanto você já expandiu sua comunicação. Usar esse aprendizado com moderação evita a sensação de desgaste social.',
@@ -141,31 +141,31 @@ export const ORIENTACAO_ATUAL_TEXTOS = {
  */
 export const PERFIS_EQUILIBRADOS_DESAFIOS = {
   versatil: {
-    titulo: 'Perfil Versátil — Ampla Transição entre Estilos',
+    titulo: 'Perfil Versátil: Ampla Transição entre Estilos',
     identificacao: 'Seu perfil apresenta pontuações equilibradas em faixa moderada nos quatro estilos DISC, indicando facilidade em acessar diferentes modos de agir conforme o cenário.',
     desafiosPossiveis: [
-      'Oscilar com frequência entre estilos, o que pode fazer com que outras pessoas tenham dificuldade em prever a sua reação padrão em determinadas situações.',
-      'Enfrentar momentos de indecisão sobre qual abordagem priorizar, correndo o risco de tentar ser "tudo para todos" e sobrecarregar-se.',
-      'Gastar energia considerável alternando continuamente de postura comportamental ao longo do dia.',
+      'Oscilar com frequência entre estilos, o que pode dificultar que as outras pessoas prevejam como você costuma reagir no dia a dia.',
+      'Sentir dúvida sobre qual caminho seguir primeiro, correndo o risco de tentar atender a tudo ao mesmo tempo e se sobrecarregar.',
+      'Gastar bastante energia mudando de postura comportamental várias vezes ao longo do dia.',
     ],
     comoCuidar: [
-      'Definir com clareza quais são as suas prioridades do momento antes de iniciar cada projeto ou reunião.',
-      'Comunicar abertamente à equipe qual estilo ou postura você adotará naquela entrega (por exemplo: "neste projeto serei mais detalhista" ou "aqui serei mais rápido e direto").',
-      'Observar com atenção o cansaço decorrente de mudar de papéis com muita frequência e reservar momentos para atuar de forma espontânea.',
+      'Definir com clareza quais são as prioridades do momento antes de começar um projeto ou reunião.',
+      'Contar abertamente para a equipe qual postura você vai adotar em cada entrega (por exemplo, quando precisa ir mais rápido ou revisar com calma).',
+      'Observar quando a troca constante de papéis estiver cansando demais e reservar momentos para agir do seu jeito espontâneo.',
     ],
   },
   intenso: {
-    titulo: 'Perfil Multifacetado Intenso — Alta Ativação nos Quatro Estilos',
-    identificacao: 'Seu perfil apresenta intensidade elevada nos quatro fatores DISC, demonstrando prontidão para acionar força, comunicação, acolhimento e precisão técnica em níveis expressivos.',
+    titulo: 'Perfil Multifacetado Intenso: Alta Ativação nos Quatro Estilos',
+    identificacao: 'Seu perfil apresenta intensidade elevada nos quatro fatores DISC, mostrando disposição para acionar firmeza, comunicação, acolhimento e rigor técnico ao mesmo tempo.',
     desafiosPossiveis: [
-      'Vivenciar tensões internas entre impulsos opostos — por exemplo, a vontade de decidir rápido (D) em conflito com o desejo de aprofundar todos os detalhes analíticos (C), ou a busca por resultados diretos (D) em confronto com a preservação do clima relacional (S).',
-      'Sensação de sobrecarga por tentar atender simultaneamente a todas as demandas que você mesmo se impõe com alto grau de exigência.',
-      'Dificuldade em escolher um único caminho ou renunciar a facetas do trabalho que você também aprecia realizar.',
+      'Sentir conflito interno entre vontades opostas, como querer decidir rápido (D) e ao mesmo tempo checar cada detalhe (C), ou cobrar resultado direto (D) cuidando para não ferir o clima do grupo (S).',
+      'Cansaço acumulado por tentar atender a tudo com o mesmo nível alto de exigência.',
+      'Dificuldade para escolher uma direção principal ou abrir mão de etapas que você também gostaria de fazer.',
     ],
     comoCuidar: [
-      'Reconhecer que não é necessário aplicar intensidade máxima em todos os aspectos de uma mesma entrega.',
-      'Eleger qual dos fatores deve comandar cada desafio específico, permitindo que os outros três atuem como suporte equilibrado.',
-      'Cultivar pausas conscientes para desacelerar as cobranças internas e preservar sua energia e vitalidade.',
+      'Lembrar que nem toda entrega precisa de intensidade máxima em todas as frentes.',
+      'Escolher qual dos estilos faz mais sentido liderar em cada desafio, deixando os outros como apoio.',
+      'Fazer pausas ao longo da rotina para reduzir a autocobrança e preservar sua energia.',
     ],
   },
 } as const;

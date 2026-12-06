@@ -4,24 +4,24 @@ export const TEMPERAMENTS: Record<TemperamentId, TemperamentInfo> = {
   SP: {
     id: 'SP',
     name: 'Artesãos',
-    title: 'Os Mestres da Ação e Tática Sensorial',
-    motto: 'Viver o presente com liberdade, maestria prática e intensidade.',
+    title: 'Ação prática, agilidade e leitura do momento',
+    motto: 'Viver o presente com liberdade, prática e movimento.',
     coreNature: 'Sensorial e Perceptivo (Sensing - Perceiving)',
     description:
-      'Os Artesãos são pessoas práticas, dinâmicas e focadas na realidade imediata. Valorizam a liberdade pessoal, a espontaneidade e a habilidade de responder com rapidez a desafios reais. São exímios solucionadores de crises no calor do momento, dotados de inteligência tática, destreza física ou estética apurada.',
-    coreDrive: 'Impacto imediato, autonomia de ação e experimentação prática.',
+      'Os Artesãos são pessoas práticas, dinâmicas e muito atentas ao que acontece no momento. Valorizam a liberdade para agir, a espontaneidade e a capacidade de responder rápido a desafios concretos. Costumam se destacar quando precisam resolver imprevistos na hora, usando bom senso prático, coordenação e senso estético.',
+    coreDrive: 'Autonomia para agir, experimentação prática e resultado imediato.',
     keyStrengths: [
-      'Capacidade ímpar de adaptação e improvisação em momentos críticos',
-      'Foco aguçado na realidade tangível e nos fatos imediatos',
-      'Desinibição e ousadia para experimentar soluções inovadoras',
-      'Energia contagiante e presença vibrante no ambiente',
-      'Senso estético e destreza para manusear ferramentas, pessoas ou recursos',
+      'Facilidade para se adaptar e improvisar em situações urgentes',
+      'Atenção voltada para fatos concretos e para o que funciona na prática',
+      'Coragem para testar novas ideias e sair do roteiro',
+      'Energia que movimenta o ambiente e envolve quem está por perto',
+      'Habilidade manual, técnica ou estética para lidar com recursos e ferramentas',
     ],
     growthAreas: [
-      'Tendência a negligenciar consequências de longo prazo ou planos abstratos',
-      'Impaciência com burocracias, teorias densas e rotinas repetitivas',
-      'Risco de abandonar projetos quando o entusiasmo inicial diminui',
-      'Dificuldade em lidar com normas rígidas que limitam sua liberdade',
+      'Deixar em segundo plano consequências de longo prazo ou planejamentos detalhados',
+      'Perder a paciência com burocracias, teorias longas e tarefas repetitivas',
+      'Mudar de foco quando um projeto perde o ritmo ou a novidade',
+      'Ter dificuldade com regras rígidas que limitam sua liberdade de ação',
     ],
     roles: [
       {
@@ -29,13 +29,13 @@ export const TEMPERAMENTS: Record<TemperamentId, TemperamentInfo> = {
         titlePt: 'O Promotor',
         titleEn: 'The Promoter',
         summary:
-          'Persuasivo, energético e movido pela ação. O ESTP adora negociar, mobilizar pessoas e resolver impasses imediatos com desenvoltura incomparável.',
+          'Persuasivo, ativo e direto. O ESTP gosta de negociar, mobilizar pessoas e destravar impasses na hora com muita desenvoltura.',
         communication:
-          'Direta, enérgica e bem-humorada. Prefere conversas práticas, objetivas e recheadas de exemplos reais.',
+          'Direta, animada e bem-humorada. Prefere conversas objetivas, com exemplos reais e sem rodeios.',
         workStyle:
-          'Focado em resultados rápidos, ambientes de ritmo acelerado e negociações com dinamismo.',
+          'Voltado a resultados rápidos, ambientes dinâmicos e negociações em que possa agir com agilidade.',
         decisionMaking:
-          'Pragmática e rápida, baseada no que gera o melhor retorno prático agora.',
+          'Prática e rápida, escolhendo o caminho que traz o melhor efeito imediato.',
         recommendedCareers: [
           'Empreendedorismo',
           'Negociação e Vendas Corporativas',
@@ -49,13 +49,13 @@ export const TEMPERAMENTS: Record<TemperamentId, TemperamentInfo> = {
         titlePt: 'O Operador / Artesão Técnico',
         titleEn: 'The Crafter',
         summary:
-          'Observador silencioso, calmo sob pressão e mestre de sistemas práticos. Compreende como as coisas funcionam por dentro com facilidade instintiva.',
+          'Observador tranquilo, firme sob pressão e habilidoso com sistemas práticos. Entende com facilidade como as coisas funcionam por dentro.',
         communication:
-          'Econômica, precisa e factual. Fala quando tem algo relevante e prático a acrescentar.',
+          'Enxuta, precisa e baseada em fatos. Fala quando tem algo útil e concreto a acrescentar.',
         workStyle:
-          'Autônomo, focado em resolver panes e aprimorar ferramentas com máxima eficiência mecânica ou computacional.',
+          'Autônomo, focado em identificar falhas e melhorar ferramentas ou processos técnicos com eficiência.',
         decisionMaking:
-          'Estritamente lógica, fria e baseada no funcionamento mecânico dos fatos.',
+          'Lógica, objetiva e apoiada no funcionamento real dos fatos.',
         recommendedCareers: [
           'Engenharia Mecânica / Mecatrônica',
           'Desenvolvimento de Software / DevOps',
@@ -69,13 +69,13 @@ export const TEMPERAMENTS: Record<TemperamentId, TemperamentInfo> = {
         titlePt: 'O Animador',
         titleEn: 'The Performer',
         summary:
-          'Caloroso, generoso e vivaz. O ESFP ilumina qualquer ambiente e envolve as pessoas em experiências prazerosas, com empatia sincera e espírito lúdico.',
+          'Caloroso, generoso e expressivo. O ESFP traz leveza para os ambientes e cria experiências agradáveis com empatia e bom humor.',
         communication:
-          'Entusiasmada, acolhedora e expressiva. Conecta-se imediatamente através do afeto e da alegria.',
+          'Entusiasmada, acolhedora e expressiva. Cria conexão rápida por meio do afeto e da espontaneidade.',
         workStyle:
-          'Colaborativo, espontâneo e voltado ao contato humano vibrante, evitando monotonia.',
+          'Colaborativo, espontâneo e próximo das pessoas, evitando rotinas isoladas e monótonas.',
         decisionMaking:
-          'Guiada por como as decisões afetarão a atmosfera emocional e a satisfação imediata.',
+          'Guiada por como a escolha vai afetar o clima entre as pessoas e o bem-estar no presente.',
         recommendedCareers: [
           'Artes Cênicas e Entretenimento',
           'Relações Públicas e Eventos',
@@ -89,13 +89,13 @@ export const TEMPERAMENTS: Record<TemperamentId, TemperamentInfo> = {
         titlePt: 'O Compositor / Criador Sensível',
         titleEn: 'The Composer',
         summary:
-          'Sensível, harmonioso e autêntico. O ISFP expressa seus sentimentos mais profundos por meio da criação artística, gestos de carinho silenciosos e sintonia com a natureza.',
+          'Sensível, tranquilo e autêntico. O ISFP expressa seus sentimentos por meio da criação, de gestos discretos de cuidado e de forte sintonia com o que valoriza.',
         communication:
-          'Gentil, reservada e acolhedora. Prefere ouvir com atenção a impor opiniões.',
+          'Gentil, reservada e acolhedora. Prefere ouvir com atenção a tentar convencer os outros.',
         workStyle:
-          'Trabalho com espaço pessoal, ritmo próprio e alinhamento total com seus valores éticos e estéticos.',
+          'Com espaço próprio, ritmo respeitado e trabalho alinhado aos seus valores e senso estético.',
         decisionMaking:
-          'Intuitivo-emocional, priorizando harmonia, integridade pessoal e empatia.',
+          'Guiada pela sensibilidade e pelos valores pessoais, buscando respeito e coerência.',
         recommendedCareers: [
           'Design Gráfico / Artes Visuais',
           'Gastronomia Autoral',
@@ -109,24 +109,24 @@ export const TEMPERAMENTS: Record<TemperamentId, TemperamentInfo> = {
   SJ: {
     id: 'SJ',
     name: 'Guardiões',
-    title: 'Os Pilares da Estabilidade, Dever e Organização',
-    motto: 'Zelar pelas instituições, honrar compromissos e garantir a ordem.',
+    title: 'Estabilidade, responsabilidade e organização',
+    motto: 'Cuidar das pessoas e das rotinas, cumprir combinados e manter a ordem.',
     coreNature: 'Sensorial e Julgador (Sensing - Judging)',
     description:
-      'Os Guardiões são os alicerces da sociedade organizada. Valorizam a responsabilidade, a lealdade, as tradições consolidadas e o cumprimento fiel do dever. Dotados de inteligência logística, certificam-se de que planos sejam executados dentro do prazo, que os recursos não faltem e que a comunidade permaneça segura e próspera.',
-    coreDrive: 'Segurança, dever cumprido, estabilidade e pertencimento institucional.',
+      'Os Guardiões sustentam o funcionamento do dia a dia nos grupos e organizações. Valorizam a responsabilidade, a lealdade, os compromissos assumidos e o cuidado com o que foi construído. Com bom senso de logística, acompanham prazos, protegem recursos e ajudam a manter o ambiente seguro e previsível.',
+    coreDrive: 'Segurança, dever cumprido, estabilidade e pertencimento.',
     keyStrengths: [
-      'Excepcional senso de confiabilidade, disciplina e pontualidade',
-      'Habilidade natural para organizar rotinas, finanças e processos com rigor',
-      'Lealdade inabalável a suas equipes, famílias e instituições',
-      'Prudência na gestão de riscos e conservação de recursos valiosos',
-      'Paciência e tenacidade para lidar com tarefas detalhadas essenciais',
+      'Alto senso de responsabilidade, disciplina e pontualidade',
+      'Facilidade para organizar rotinas, finanças e processos com clareza',
+      'Lealdade constante à equipe, à família e às instituições das quais faz parte',
+      'Cuidado na gestão de riscos e preservação de recursos importantes',
+      'Paciência e firmeza para conduzir tarefas detalhadas até o fim',
     ],
     growthAreas: [
-      'Resistência a mudanças repentinas e relutância em abandonar métodos antigos',
-      'Risco de sobrecarga ao assumir responsabilidades excessivas por todos',
-      'Tendência ao perfeccionismo severo e julgamento crítico sobre regras',
-      'Dificuldade para relaxar enquanto houver alguma pendência no horizonte',
+      'Resistência a mudanças bruscas ou dificuldade para deixar métodos conhecidos de lado',
+      'Sobrecarga por assumir responsabilidades demais no lugar dos outros',
+      'Exigência elevada consigo e com os colegas quanto ao cumprimento de regras',
+      'Dificuldade para descansar enquanto ainda houver tarefas pendentes',
     ],
     roles: [
       {
@@ -134,13 +134,13 @@ export const TEMPERAMENTS: Record<TemperamentId, TemperamentInfo> = {
         titlePt: 'O Supervisor',
         titleEn: 'The Supervisor',
         summary:
-          'Líder resoluto, sistemático e direto. O ESTJ assume o comando naturalmente para estabelecer diretrizes claras, coordenar equipes e garantir resultados impecáveis.',
+          'Líder decidido, organizado e direto. O ESTJ assume a coordenação com naturalidade para definir regras claras, alinhar a equipe e entregar resultados consistentes.',
         communication:
-          'Direta, estruturada e assertiva. Não deixa margem para ambiguidades e preza a franqueza.',
+          'Direta, clara e assertiva. Prefere conversas objetivas, sem meias palavras.',
         workStyle:
-          'Metódico, orientado a processos padronizados, metas claras e hierarquia funcional respeitada.',
+          'Metódico, apoiado em processos definidos, metas claras e papéis bem distribuídos.',
         decisionMaking:
-          'Racional, baseada em políticas consolidadas, dados objetivos e precedentes testados.',
+          'Racional, baseada em regras conhecidas, dados concretos e experiências que já deram certo.',
         recommendedCareers: [
           'Gestão de Operações e Direção Geral',
           'Direito e Magistratura',
@@ -154,13 +154,13 @@ export const TEMPERAMENTS: Record<TemperamentId, TemperamentInfo> = {
         titlePt: 'O Inspetor',
         titleEn: 'The Inspector',
         summary:
-          'Guardião da integridade, meticuloso e infalível no cumprimento da palavra. O ISTJ valoriza a precisão factual, o dever moral e a consistência sólida ao longo dos anos.',
+          'Cuidadoso, metódico e muito fiel à palavra dada. O ISTJ valoriza fatos precisos, senso de dever e consistência ao longo do tempo.',
         communication:
-          'Factual, contida e sóbria. Fala apenas o necessário com exatidão comprovada.',
+          'Baseada em fatos, discreta e objetiva. Fala o necessário, com atenção à exatidão.',
         workStyle:
-          'Minucioso, hiperconcentrado, focado em cumprir regras sem desvios ou atalhos.',
+          'Detalhista, concentrado e comprometido em seguir os procedimentos sem improvisos arriscados.',
         decisionMaking:
-          'Estritamente lógica, pautada em histórico comprovado, regulamentos e evidências documentais.',
+          'Lógica e criteriosa, apoiada em registros, normas e evidências concretas.',
         recommendedCareers: [
           'Auditoria, Contabilidade e Compliance',
           'Análise de Risco e Segurança da Informação',
@@ -174,13 +174,13 @@ export const TEMPERAMENTS: Record<TemperamentId, TemperamentInfo> = {
         titlePt: 'O Provedor',
         titleEn: 'The Provider',
         summary:
-          'Caloroso, generoso e guardião da harmonia social. O ESFJ dedica-se incansavelmente a criar ambientes acolhedores, celebrar tradições e assegurar que todos se sintam amparados.',
+          'Atencioso, cooperativo e preocupado com o bem-estar do grupo. O ESFJ se empenha para manter o ambiente acolhedor, preservar boas tradições e garantir que ninguém fique desamparado.',
         communication:
-          'Afetuosa, encorajadora e inclusiva. Presta atenção minuciosa aos sentimentos e necessidades do grupo.',
+          'Afetuosa, animada e inclusiva. Percebe com facilidade como as pessoas do grupo estão se sentindo.',
         workStyle:
-          'Colaborativo, estruturado, focado no espírito de equipe e no bem-estar comunitário.',
+          'Colaborativo, organizado e voltado para o trabalho em equipe e a convivência saudável.',
         decisionMaking:
-          'Baseada na harmonia social, na cooperação e no impacto que trará para a vida das pessoas.',
+          'Considera o impacto nas pessoas, a cooperação do grupo e a harmonia das relações.',
         recommendedCareers: [
           'Gestão de Recursos Humanos e Cultura',
           'Enfermagem e Cuidados de Saúde',
@@ -194,13 +194,13 @@ export const TEMPERAMENTS: Record<TemperamentId, TemperamentInfo> = {
         titlePt: 'O Protetor',
         titleEn: 'The Protector',
         summary:
-          'Leal, paciente e profundamente zeloso. O ISFJ trabalha nos bastidores com devoção altruísta, lembrando-se de detalhes que a maioria esquece para proteger quem ama.',
+          'Leal, paciente e muito dedicado. O ISFJ atua nos bastidores com atenção aos detalhes que a maioria deixa passar, cuidando para que todos estejam bem atendidos.',
         communication:
-          'Suave, atenciosa e discreta. Expressa cuidado genuíno mais por atos de serviço do que por discursos.',
+          'Suave, atenciosa e discreta. Demonstra cuidado muito mais por atitudes práticas do que por longos discursos.',
         workStyle:
-          'Constante, confiável, focado na excelência do serviço e no apoio incondicional aos colegas.',
+          'Constante, confiável e voltado à qualidade do serviço e ao apoio próximo aos colegas.',
         decisionMaking:
-          'Ponderada, guiada por valores de benevolência, respeito à história e segurança das pessoas.',
+          'Ponderada, guiada pelo cuidado com as pessoas, pelo respeito aos combinados e pela segurança.',
         recommendedCareers: [
           'Medicina da Família / Enfermagem',
           'Biblioteconomia e Conservação Histórica',
@@ -214,24 +214,24 @@ export const TEMPERAMENTS: Record<TemperamentId, TemperamentInfo> = {
   NF: {
     id: 'NF',
     name: 'Idealistas',
-    title: 'Os Catalisadores da Conexão e do Potencial Humano',
-    motto: 'Buscar autenticidade, inspirar a evolução do espírito e conectar almas.',
+    title: 'Propósito, conexão humana e desenvolvimento',
+    motto: 'Buscar sentido, inspirar pessoas e construir relações verdadeiras.',
     coreNature: 'Intuitivo e Sentimental (Intuitive - Feeling)',
     description:
-      'Os Idealistas são impulsionados por um profundo anseio de significado pessoal, integridade moral e desenvolvimento do potencial humano. Dotados de inteligência diplomática e empatia quase telepática, buscam enxergar além das aparências, promovendo concórdia, propósito e transformação positiva na vida das pessoas.',
-    coreDrive: 'Autenticidade existencial, empatia profunda e autorrealização humana.',
+      'Os Idealistas são movidos pela busca de significado, coerência pessoal e desenvolvimento humano. Com boa leitura das emoções e facilidade para construir pontes, procuram enxergar além do óbvio e promover diálogo, propósito e mudanças positivas nas relações.',
+    coreDrive: 'Autenticidade, empatia e realização pessoal com propósito.',
     keyStrengths: [
-      'Empatia refinada para compreender motivações ocultas e dores alheias',
-      'Habilidade inspiradora de articular visões de futuro que tocam o coração',
-      'Compromisso inabalável com a verdade interior e valores éticos elevados',
-      'Criatividade para encontrar soluções pacíficas e construir pontes humanas',
-      'Capacidade de despertar o melhor nos outros através de encorajamento sincero',
+      'Sensibilidade para perceber motivações, sentimentos e necessidades não ditas',
+      'Capacidade de apresentar ideias de futuro que mobilizam e inspiram as pessoas',
+      'Fidelidade aos próprios princípios e senso ético nas escolhas',
+      'Criatividade para mediar conflitos e aproximar pontos de vista diferentes',
+      'Facilidade para incentivar o crescimento e o melhor de cada pessoa',
     ],
     growthAreas: [
-      'Sensibilidade extrema a conflitos e desarmonias interpessoais',
-      'Idealismo excessivo que pode gerar desilusão com as imperfeições da realidade',
-      'Dificuldade para dizer "não" e tendência a absorver o sofrimento dos outros',
-      'Resistência a análises friamente quantitativas que desconsideram o fator humano',
+      'Desgaste intenso diante de conflitos diretos ou ambientes hostis',
+      'Expectativas muito altas que podem gerar frustração diante das limitações práticas',
+      'Dificuldade para dizer "não" e tendência a carregar problemas alheios',
+      'Desconforto com decisões frias que ignoram os efeitos sobre as pessoas',
     ],
     roles: [
       {
@@ -239,13 +239,13 @@ export const TEMPERAMENTS: Record<TemperamentId, TemperamentInfo> = {
         titlePt: 'O Professor',
         titleEn: 'The Teacher',
         summary:
-          'Carismático, visionário e profundamente magnético. O ENFJ lidera pelo exemplo ético, inspirando indivíduos e grupos a superarem suas limitações rumo a um bem maior.',
+          'Envolvente, atento ao potencial alheio e bom comunicador. O ENFJ lidera pelo exemplo e pelo estímulo constante, ajudando pessoas e equipes a crescerem juntas.',
         communication:
-          'Inspiradora, calorosa e eloquente. Consegue sintonizar perfeitamente com a plateia e mobilizar vontades.',
+          'Calorosa, clara e persuasiva. Sabe ler o clima da conversa e engajar quem está ouvindo.',
         workStyle:
-          'Voltado à mentoria de pessoas, facilitação de dinâmicas e construção de culturas organizacionais nobres.',
+          'Focado em formação, mentoria, condução de grupos e construção de ambientes colaborativos.',
         decisionMaking:
-          'Centrada nas pessoas, ponderando como cada rumo pode potencializar o florescimento de todos.',
+          'Centrada nas pessoas, avaliando como cada caminho ajuda o grupo a se desenvolver.',
         recommendedCareers: [
           'Liderança Organizacional e Coaching Executivo',
           'Educação Universitária e Formação Docente',
@@ -259,13 +259,13 @@ export const TEMPERAMENTS: Record<TemperamentId, TemperamentInfo> = {
         titlePt: 'O Conselheiro',
         titleEn: 'The Counselor',
         summary:
-          'Misterioso, profundo e possuidor de intuição profética. O INFJ alia uma sensibilidade cósmica a uma férrea determinação para transformar visões ideais em legado duradouro.',
+          'Reservado, profundo e perspicaz. O INFJ combina sensibilidade para entender pessoas com firmeza para transformar convicções em trabalho consistente.',
         communication:
-          'Profunda, metafórica e reflexiva. Prefere diálogos substanciais um-a-um a conversas superficiais.',
+          'Reflexiva, profunda e atenta. Prefere conversas individuais com conteúdo real a bate-papos superficiais.',
         workStyle:
-          'Autônomo, focado em causas de longo prazo, com ambientes calmos propícios à reflexão profunda.',
+          'Autônomo, voltado a projetos com sentido de longo prazo e ambientes tranquilos para pensar.',
         decisionMaking:
-          'Holística e intuitiva, guiada por visões internas de coerência ética universal.',
+          'Intuitiva e guiada por coerência interna e impacto humano duradouro.',
         recommendedCareers: [
           'Psicologia e Psicanálise',
           'Escrita Autoral e Filosofia',
@@ -279,13 +279,13 @@ export const TEMPERAMENTS: Record<TemperamentId, TemperamentInfo> = {
         titlePt: 'O Campeão',
         titleEn: 'The Champion',
         summary:
-          'Espontâneo, radiante e incansável caçador de possibilidades. O ENFP enxerga conexões invisíveis em tudo e contagia o mundo com seu otimismo e paixão criativa.',
+          'Espontâneo, curioso e cheio de ideias. O ENFP enxerga possibilidades onde outros veem rotina e costuma contagiar as pessoas com entusiasmo e criatividade.',
         communication:
-          'Vibrante, expressiva e repleta de metáforas inovadoras. Conecta ideias inusitadas com facilidade.',
+          'Viva, expressiva e cheia de associações criativas. Conecta assuntos distintos com facilidade.',
         workStyle:
-          'Colaborativo, dinâmico e livre de burocracias, transitando entre múltiplos projetos empolgantes.',
+          'Colaborativo, dinâmico e com pouca burocracia, preferindo projetos variados e estimulantes.',
         decisionMaking:
-          'Aberta e exploratória, orientada para oportunidades inovadoras que ressoem com seus princípios.',
+          'Aberta a novas possibilidades, escolhendo caminhos alinhados aos próprios valores.',
         recommendedCareers: [
           'Inovação, Design Thinking e Futurismo',
           'Publicidade, Branding e Storytelling',
@@ -299,13 +299,13 @@ export const TEMPERAMENTS: Record<TemperamentId, TemperamentInfo> = {
         titlePt: 'O Curador / Mediador',
         titleEn: 'The Healer',
         summary:
-          'Poeta da alma, reservado e de integridade imaculada. O INFP navega por um universo interior rico e delicado, buscando viver em perfeita harmonia com sua bússola moral.',
+          'Sensível, reservado e fiel ao que acredita. O INFP tem uma vida interior rica e procura manter coerência entre suas escolhas diárias e seus valores.',
         communication:
-          'Gentil, compassiva e sincera. Prefere expressar seus pensamentos mais profundos pela escrita.',
+          'Gentil, cuidadosa e sincera. Muitas vezes se expressa ainda melhor por escrito do que falando na hora.',
         workStyle:
-          'Independente, flexível e focado em trabalhos que tenham um propósito autêntico e significativo.',
+          'Independente, flexível e focado em atividades que tenham significado verdadeiro.',
         decisionMaking:
-          'Guiada estritamente pela fidelidade aos próprios sentimentos e valores mais sagrados.',
+          'Guiada pela própria consciência, pelos sentimentos e pela fidelidade aos seus princípios.',
         recommendedCareers: [
           'Literatura, Tradução e Poesia',
           'Psicoterapia e Terapia Artística',
@@ -319,24 +319,24 @@ export const TEMPERAMENTS: Record<TemperamentId, TemperamentInfo> = {
   NT: {
     id: 'NT',
     name: 'Racionais',
-    title: 'Os Estrategistas da Competência, Sistemas e Lógica',
-    motto: 'Compreender os princípios universais, projetar sistemas elegantes e dominar a complexidade.',
+    title: 'Estratégia, lógica e compreensão de sistemas',
+    motto: 'Entender como as coisas funcionam, planejar com inteligência e resolver problemas complexos.',
     coreNature: 'Intuitivo e Pensador (Intuitive - Thinking)',
     description:
-      'Os Racionais são apaixonados pelo saber, pela competência técnica e pelo raciocínio estratégico. Buscam compreender as leis subjacentes que governam o universo e a sociedade, recusando verdades prontas e autoridades cegas. Dotados de inteligência estratégica, formulam teorias sofisticadas, arquitetam sistemas robustos e resolvem enigmas complexos com elegância intelectual.',
-    coreDrive: 'Competência máxima, inovação lógica e domínio de sistemas complexos.',
+      'Os Racionais valorizam o conhecimento, a competência técnica e a visão estratégica. Gostam de entender as causas por trás dos fenômenos em vez de apenas aceitar respostas prontas. Costumam estruturar ideias com clareza, desenhar sistemas eficientes e lidar bem com problemas complexos.',
+    coreDrive: 'Competência, clareza lógica e domínio de desafios complexos.',
     keyStrengths: [
-      'Visão estratégica de longo alcance e antecipação de cenários futuros',
-      'Raciocínio lógico cirúrgico, livre de vieses emocionais ou dogmas',
-      'Curiosidade insaciável para desvendar causas fundamentais e princípios primeiros',
-      'Capacidade de simplificar e reorganizar estruturas complexas com eficácia',
-      'Busca contínua por excelência e autoaperfeiçoamento constante',
+      'Visão de longo prazo para antecipar cenários e consequências',
+      'Raciocínio lógico firme, com pouca interferência de pressões do momento',
+      'Curiosidade constante para entender as causas reais de um problema',
+      'Facilidade para simplificar e organizar estruturas complexas',
+      'Exigência com a própria evolução técnica e qualidade do trabalho',
     ],
     growthAreas: [
-      'Impaciência com ineficiências ou com o tempo de aprendizado alheio',
-      'Tendência a parecer frio, cético ou excessivamente crítico em situações afetivas',
-      'Paralisia por análise ao tentar encontrar a teoria absoluta antes de agir',
-      'Risco de negligenciar a importância dos rituais sociais e do tato emocional',
+      'Impaciência com falhas de processo ou com o ritmo de aprendizagem dos outros',
+      'Passar uma imagem distante, cética ou dura demais em conversas delicadas',
+      'Demorar a agir tentando fechar o plano perfeito antes de testar na prática',
+      'Dar pouca atenção a formalidades sociais e ao impacto emocional das críticas',
     ],
     roles: [
       {
@@ -344,13 +344,13 @@ export const TEMPERAMENTS: Record<TemperamentId, TemperamentInfo> = {
         titlePt: 'O Marechal / Comandante',
         titleEn: 'The Fieldmarshal',
         summary:
-          'Estrategista audaz, líder nato e arquiteto de impérios institucionais. O ENTJ mobiliza recursos e lidera transformações sistêmicas com determinação inabalável.',
+          'Estrategista firme, decidido e voltado para resultados amplos. O ENTJ organiza recursos, define metas ambiciosas e conduz mudanças estruturais com segurança.',
         communication:
-          'Assertiva, focada em visão estratégica e desafiadora. Valoriza clareza lógica e brevidade.',
+          'Assertiva, direta e desafiadora. Valoriza argumentos consistentes e objetividade.',
         workStyle:
-          'Alto comando, definição de estratégias globais e eliminação impiedosa de gargalos e ineficiências.',
+          'Posição de coordenação, planejamento estratégico e corte rápido de gargalos e desperdícios.',
         decisionMaking:
-          'Estratégica e resoluta, orientada para a máxima eficácia e objetivos de longo prazo.',
+          'Estratégica e firme, voltada para eficiência e metas de longo prazo.',
         recommendedCareers: [
           'Presidência Corporativa (CEO / COO)',
           'Consultoria de Estratégia Empresarial',
@@ -364,13 +364,13 @@ export const TEMPERAMENTS: Record<TemperamentId, TemperamentInfo> = {
         titlePt: 'O Mentor / Arquiteto Estratégico',
         titleEn: 'The Mastermind',
         summary:
-          'Independente, meticuloso e dono de uma visão conceitual afiada. O INTJ antecipa jogadas com anos de antecedência, desenhando planos estratégicos infalíveis.',
+          'Independente, analítico e atento aos movimentos futuros. O INTJ enxerga padrões com antecedência e monta planos bem estruturados para chegar aos seus objetivos.',
         communication:
-          'Precisa, lógica e desprovida de rodeios. Aprecia debates conceituais de alto nível.',
+          'Precisa, lógica e sem rodeios. Gosta de conversas profundas sobre ideias e estratégias.',
         workStyle:
-          'Hiperfocado, solitário quando necessário, dedicando-se a projetar modelos teóricos e soluções inovadoras.',
+          'Concentrado e autônomo, focado em desenhar modelos, estratégias e soluções originais.',
         decisionMaking:
-          'Totalmente fundamentada em lógica dedutiva, cenários prospectivos e princípios sólidos.',
+          'Baseada em análise lógica, cenários futuros e critérios bem definidos.',
         recommendedCareers: [
           'Arquitetura de Software e Inteligência Artificial',
           'Pesquisa Científica e Física Teórica',
@@ -384,13 +384,13 @@ export const TEMPERAMENTS: Record<TemperamentId, TemperamentInfo> = {
         titlePt: 'O Inventor',
         titleEn: 'The Inventor',
         summary:
-          'Curioso, irreverente e brilhantemente inventivo. O ENTP vive para desafiar ideias vigentes, quebrar paradigmas e criar invenções disruptivas que mudam o jogo.',
+          'Curioso, ágil e criativo para resolver problemas. O ENTP questiona o jeito tradicional de fazer as coisas e encontra saídas novas onde outros veem limite.',
         communication:
-          'Ágil, provocativa e dialética. Adora um debate intelectual estimulante e o choque saudável de ideias.',
+          'Rápida, instigante e argumentativa. Gosta de debater ideias e testar diferentes pontos de vista.',
         workStyle:
-          'Dinâmico, explorador de protótipos e novas fronteiras, delegando rotinas repetitivas.',
+          'Dinâmico, focado em criar protótipos e abrir caminhos novos, preferindo delegar rotinas repetitivas.',
         decisionMaking:
-          'Experimental e conceitual, avaliando o potencial revolucionário e a novidade de cada opção.',
+          'Exploratória e conceitual, avaliando o potencial de melhoria e novidade de cada opção.',
         recommendedCareers: [
           'Inovação Tecnológica e Startups',
           'Direito Contencioso e Arbitragem Estratégica',
@@ -404,13 +404,13 @@ export const TEMPERAMENTS: Record<TemperamentId, TemperamentInfo> = {
         titlePt: 'O Arquiteto Lógico / Pensador',
         titleEn: 'The Architect',
         summary:
-          'Teórico genial, filósofo natural e buscador incansável da coerência universal. O INTP desmonta conceitos até os átomos para reconstruí-los com perfeição lógica.',
+          'Analítico, curioso e exigente com a coerência das ideias. O INTP gosta de desmontar problemas complexos até entender a base de cada parte.',
         communication:
-          'Criteriosa, analítica e cheia de refinamentos terminológicos. Preza a exatidão conceitual.',
+          'Criteriosa, analítica e cuidadosa com as palavras. Valoriza precisão ao explicar um conceito.',
         workStyle:
-          'Profundamente autônomo, debruçado sobre problemas difíceis que exigem pensamento original profundo.',
+          'Autônomo e concentrado em problemas difíceis que pedem raciocínio original.',
         decisionMaking:
-          'Puramente analítica e desapaixonada, pautada na elegância lógica e na eliminação de contradições.',
+          'Analítica e objetiva, buscando coerência lógica e evitando contradições.',
         recommendedCareers: [
           'Ciência da Computação e Algoritmos Avançados',
           'Matemática Pura e Lógica Simbólica',
@@ -438,111 +438,111 @@ export const ROLE_LOOKUP: Record<
     temperamentName: 'Artesão',
     rolePt: 'O Promotor',
     roleEn: 'The Promoter',
-    summary: 'Orientado para a ação e negociação rápida no mundo real.',
+    summary: 'Voltado para a ação e negociação rápida no dia a dia.',
   },
   ISTP: {
     temperamentId: 'SP',
     temperamentName: 'Artesão',
     rolePt: 'O Operador / Artesão Técnico',
     roleEn: 'The Crafter',
-    summary: 'Mestre da mecânica e resolução prática e calma de problemas.',
+    summary: 'Habilidoso com sistemas técnicos e tranquilo para resolver problemas práticos.',
   },
   ESFP: {
     temperamentId: 'SP',
     temperamentName: 'Artesão',
     rolePt: 'O Animador',
     roleEn: 'The Performer',
-    summary: 'Entusiasta espontâneo, radiante e focado na conexão viva e presente.',
+    summary: 'Espontâneo, acolhedor e voltado para conexões vivas no presente.',
   },
   ISFP: {
     temperamentId: 'SP',
     temperamentName: 'Artesão',
     rolePt: 'O Compositor',
     roleEn: 'The Composer',
-    summary: 'Criador sensível, harmonioso e fiel a seus princípios e estética.',
+    summary: 'Criativo, sensível e fiel aos próprios valores e senso estético.',
   },
   ESTJ: {
     temperamentId: 'SJ',
     temperamentName: 'Guardião',
     rolePt: 'O Supervisor',
     roleEn: 'The Supervisor',
-    summary: 'Líder metódico, guardião de prazos, ordem e eficiência comprovada.',
+    summary: 'Líder organizado, atento a prazos, ordem e execução consistente.',
   },
   ISTJ: {
     temperamentId: 'SJ',
     temperamentName: 'Guardião',
     rolePt: 'O Inspetor',
     roleEn: 'The Inspector',
-    summary: 'Fiel ao dever, factual, rigoroso e confiável em cada detalhe.',
+    summary: 'Fiel aos combinados, objetivo, detalhista e confiável.',
   },
   ESFJ: {
     temperamentId: 'SJ',
     temperamentName: 'Guardião',
     rolePt: 'O Provedor',
     roleEn: 'The Provider',
-    summary: 'Provedor dedicado da harmonia, hospitalidade e coesão comunitária.',
+    summary: 'Dedicado à harmonia, ao cuidado com as pessoas e à união do grupo.',
   },
   ISFJ: {
     temperamentId: 'SJ',
     temperamentName: 'Guardião',
     rolePt: 'O Protetor',
     roleEn: 'The Protector',
-    summary: 'Protetor leal e atencioso, que zela silenciosamente por todos.',
+    summary: 'Leal e atencioso, que cuida dos detalhes e das pessoas de forma discreta.',
   },
   ENFJ: {
     temperamentId: 'NF',
     temperamentName: 'Idealista',
     rolePt: 'O Professor',
     roleEn: 'The Teacher',
-    summary: 'Líder transformador, empático e catalisador de vidas e causas.',
+    summary: 'Líder empático, inspirador e atento ao desenvolvimento das pessoas.',
   },
   INFJ: {
     temperamentId: 'NF',
     temperamentName: 'Idealista',
     rolePt: 'O Conselheiro',
     roleEn: 'The Counselor',
-    summary: 'Visionário compassivo, perspicaz e arquiteto de futuros nobres.',
+    summary: 'Perspicaz, acolhedor e comprometido com projetos de sentido duradouro.',
   },
   ENFP: {
     temperamentId: 'NF',
     temperamentName: 'Idealista',
     rolePt: 'O Campeão',
     roleEn: 'The Champion',
-    summary: 'Entusiasta criativo, cativante e apaixonado por novas possibilidades.',
+    summary: 'Criativo, envolvente e motivado por novas possibilidades.',
   },
   INFP: {
     temperamentId: 'NF',
     temperamentName: 'Idealista',
     rolePt: 'O Curador / Mediador',
     roleEn: 'The Healer',
-    summary: 'Idealista autêntico, poético e guiado por princípios profundos.',
+    summary: 'Autêntico, sensível e guiado por valores pessoais sólidos.',
   },
   ENTJ: {
     temperamentId: 'NT',
     temperamentName: 'Racional',
     rolePt: 'O Marechal / Comandante',
     roleEn: 'The Fieldmarshal',
-    summary: 'Estrategista determinado, arquiteto de metas e resultados grandiosos.',
+    summary: 'Estrategista firme, voltado a metas amplas e organização eficiente.',
   },
   INTJ: {
     temperamentId: 'NT',
     temperamentName: 'Racional',
     rolePt: 'O Mentor / Arquiteto Estratégico',
     roleEn: 'The Mastermind',
-    summary: 'Estrategista analítico, independente e mestre da visão prospectiva.',
+    summary: 'Analítico, independente e atento ao planejamento de longo prazo.',
   },
   ENTP: {
     temperamentId: 'NT',
     temperamentName: 'Racional',
     rolePt: 'O Inventor',
     roleEn: 'The Inventor',
-    summary: 'Inovador brilhante, desafiador de convenções e gerador de ideias.',
+    summary: 'Criativo, questionador e ágil para propor ideias diferentes.',
   },
   INTP: {
     temperamentId: 'NT',
     temperamentName: 'Racional',
     rolePt: 'O Arquiteto Lógico',
     roleEn: 'The Architect',
-    summary: 'Pensador rigoroso, criador de modelos conceituais elegantes.',
+    summary: 'Pensador criterioso, interessado em modelos lógicos claros e consistentes.',
   },
 };

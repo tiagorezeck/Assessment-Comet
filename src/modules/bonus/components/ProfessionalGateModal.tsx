@@ -14,10 +14,10 @@ const REGISTRY_TYPES: Array<{
   value: ProfessionalAccessState['registryType'];
   label: string;
 }> = [
-  { value: 'CRP', label: 'CRP — Psicologia' },
-  { value: 'CRM', label: 'CRM — Medicina / Psiquiatria' },
-  { value: 'COREN', label: 'COREN — Enfermagem' },
-  { value: 'CREFITO', label: 'CREFITO — Terapia Ocupacional / Fisioterapia' },
+  { value: 'CRP', label: 'CRP (Psicologia)' },
+  { value: 'CRM', label: 'CRM (Medicina / Psiquiatria)' },
+  { value: 'COREN', label: 'COREN (Enfermagem)' },
+  { value: 'CREFITO', label: 'CREFITO (Terapia Ocupacional / Fisioterapia)' },
   { value: 'PESQUISA', label: 'Pesquisa Acadêmica / CEP' },
   { value: 'OUTRO', label: 'Outro Registro Profissional' },
 ];

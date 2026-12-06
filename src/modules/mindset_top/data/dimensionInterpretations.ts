@@ -62,38 +62,38 @@ export function getMindsetDimensionTier(average: number): MindsetDimensionTier {
 export const MINDSET_PLANT_STAGES: Record<number, MindsetPlantStageInfo> = {
   1: {
     stage: 1,
-    title: 'Estágio 1 — Semente em Solo Rígido',
+    title: 'Estágio 1: Semente em Solo Rígido',
     rangeLabel: 'Média 1,00 a 1,00',
     description:
-      'Predomínio acentuado de crenças fixas sobre inteligência e talento. A prioridade é criar segurança psicológica para experimentar sem medo de julgamento.',
+      'Visão bem rígida sobre inteligência e talento como algo pronto de nascença. O primeiro passo aqui é construir confiança para testar coisas novas sem medo de errar ou ser julgado.',
   },
   2: {
     stage: 2,
-    title: 'Estágio 2 — Brotamento Cauteloso',
+    title: 'Estágio 2: Brotamento Cauteloso',
     rangeLabel: 'Média 1,01 a 2,00',
     description:
-      'Primeiros sinais de abertura quando o risco de exposição é baixo, porém falhas e críticas ainda acionam autoproteção e retração.',
+      'Já existem primeiros sinais de abertura quando o risco de se expor é baixo, mas erros e críticas ainda despertam vontade de se proteger e recuar.',
   },
   3: {
     stage: 3,
-    title: 'Estágio 3 — Crescimento em Transição',
+    title: 'Estágio 3: Crescimento em Transição',
     rangeLabel: 'Média 2,01 a 3,00',
     description:
-      'Convivência ativa entre abertura ao aprendizado em temas conhecidos e crenças fixas sob pressão, comparação social ou alta incerteza.',
+      'Convivem no mesmo perfil a abertura para aprender em assuntos conhecidos e crenças mais fixas quando surgem pressão, comparação com outras pessoas ou muita incerteza.',
   },
   4: {
     stage: 4,
-    title: 'Estágio 4 — Estrutura Consolidada',
+    title: 'Estágio 4: Estrutura Consolidada',
     rangeLabel: 'Média 3,01 a 4,00',
     description:
-      'Forte orientação para maestria: desafios, esforço deliberado e feedback construtivo são integrados com regularidade à rotina profissional.',
+      'Forte foco em evoluir na prática. Desafios, esforço bem direcionado e retornos honestos já fazem parte da rotina de trabalho e aprendizado.',
   },
   5: {
     stage: 5,
-    title: 'Estágio 5 — Ecossistema de Crescimento',
+    title: 'Estágio 5: Ecossistema de Crescimento',
     rangeLabel: 'Média 4,01 a 5,00',
     description:
-      'Mentalidade de crescimento altamente consistente, capaz de sustentar experimentação contínua e irradiar cultura de aprendizado para equipes e pares.',
+      'Mentalidade de crescimento muito consistente. Você sustenta o hábito de testar e aprender mesmo sob pressão e incentiva colegas e equipes a crescerem juntos.',
   },
 };
 
@@ -104,7 +104,7 @@ export const MINDSET_NORMATIVE_BANDS: MindsetNormativeBand[] = [
     percentRange: '83% – 100%',
     classification: 'Mindset de Crescimento Altamente Consistente',
     reading:
-      'Enxerga capacidades como maleáveis mesmo sob pressão. Desafios, falhas e críticas funcionam como dados objetivos de calibração.',
+      'Enxerga capacidades como algo que pode evoluir sempre, mesmo em momentos difíceis. Desafios, falhas e críticas servem como pistas claras do que ajustar.',
     accentColor: '#10B981',
     minAvg: 4.3,
     maxAvg: 5.01,
@@ -115,7 +115,7 @@ export const MINDSET_NORMATIVE_BANDS: MindsetNormativeBand[] = [
     percentRange: '68% – 82%',
     classification: 'Forte Mentalidade de Crescimento',
     reading:
-      'Predisposição sólida para aprender com erros, valorizar o esforço deliberado e buscar evolução técnica contínua.',
+      'Boa disposição para aprender com os próprios erros, valorizar a dedicação diária e buscar melhoria contínua no trabalho.',
     accentColor: '#059669',
     minAvg: 3.7,
     maxAvg: 4.3,
@@ -126,7 +126,7 @@ export const MINDSET_NORMATIVE_BANDS: MindsetNormativeBand[] = [
     percentRange: '45% – 67%',
     classification: 'Mentalidade Mista em Transição',
     reading:
-      'Alterna abertura genuína ao desenvolvimento com postura defensiva diante de falhas públicas, metas difíceis ou críticas diretas.',
+      'Alterna momentos de abertura sincera ao aprendizado com posturas mais defensivas diante de erros visíveis, metas difíceis ou críticas diretas.',
     accentColor: '#F59E0B',
     minAvg: 2.8,
     maxAvg: 3.7,
@@ -137,7 +137,7 @@ export const MINDSET_NORMATIVE_BANDS: MindsetNormativeBand[] = [
     percentRange: '0% – 44%',
     classification: 'Crenças Fortemente Fixas',
     reading:
-      'Tendência a tratar desempenho atual como medida definitiva de talento nato, evitando riscos que possam expor limitações.',
+      'Tendência a tratar o desempenho de hoje como prova definitiva do próprio limite, evitando situações novas que possam expor dificuldades.',
     accentColor: '#EF4444',
     minAvg: 0,
     maxAvg: 2.8,
@@ -147,122 +147,122 @@ export const MINDSET_NORMATIVE_BANDS: MindsetNormativeBand[] = [
 export const MINDSET_DIMENSION_INTERPRETATIONS: Record<string, MindsetDimensionInterpretation> = {
   crenca_pessoal: {
     concept:
-      'Avalia a teoria implícita sobre a própria inteligência e capacidade cognitiva: se são traços imutáveis ou competências expansíveis via treino deliberado.',
+      'Avalia o que você acredita sobre sua própria inteligência e capacidade de aprender: se elas são fixas ou se podem crescer com treino e prática.',
     highMeaning:
-      'Você compreende sua inteligência como plástica e treinável, adotando o princípio do "ainda" diante de temas desconhecidos.',
+      'Você entende sua inteligência como algo que pode ser treinado e ampliado, usando a ideia do "ainda" diante do que não domina hoje.',
     midMeaning:
-      'Você aceita que habilidades técnicas podem ser aprendidas, mas ainda tende a atribuir certos domínios a "dom" ou vocação inata.',
+      'Você acredita que habilidades práticas podem ser aprendidas, mas ainda tende a enxergar certas áreas como questão de dom ou jeito natural.',
     lowMeaning:
-      'Há tendência a interpretar dificuldades iniciais como teto biológico ou falta de talento fixo, reduzindo o investimento em áreas novas.',
+      'Há tendência a interpretar dificuldades iniciais como falta de capacidade definitiva, o que diminui o investimento em aprender coisas novas.',
     microPractice:
-      'Substitua declarações definitivas ("não levo jeito para isso") por formulações temporais ("ainda não construí fluência nessa competência").',
+      'Troque frases fechadas como "não levo jeito para isso" por frases abertas como "ainda não peguei prática nessa habilidade".',
   },
   resposta_fracasso: {
     concept:
-      'Mede como você processa erros, tropeços e projetos mal-sucedidos: se os lê como veredito de incompetência ou dado diagnóstico do processo.',
+      'Mede como você reage quando algo dá errado: se enxerga o erro como prova de incapacidade ou como informação útil para corrigir a rota.',
     highMeaning:
-      'Falhas são tratadas como evidência objetiva do que precisa ser recalibrado na estratégia, sem abalar seu senso de valor pessoal.',
+      'Você trata falhas como sinais objetivos do que precisa ser ajustado na estratégia, sem colocar seu valor pessoal em dúvida.',
     midMeaning:
-      'Você consegue analisar o erro racionalmente após algum tempo, mas erros visíveis ou recorrentes ainda geram autocrítica ou desconforto.',
+      'Depois que a poeira baixa, você consegue analisar o erro com calma, mas falhas públicas ou repetidas ainda geram autocrítica forte.',
     lowMeaning:
-      'O erro tende a ser vivido como ameaça à identidade ou exposição pública, favorecendo justificativas externas ou retração.',
+      'O erro costuma soar como ameaça à própria imagem, aumentando a tendência de se justificar, culpar fatores externos ou recuar.',
     microPractice:
-      'Após qualquer entrega abaixo do esperado, escreva em 3 linhas: (1) o que ocorreu nos fatos, (2) qual hipótese falhou e (3) o próximo teste.',
+      'Depois de um resultado abaixo do esperado, anote em três linhas curtas o que aconteceu nos fatos, o que não funcionou na estratégia e qual será seu próximo teste.',
   },
   resposta_desafios: {
     concept:
-      'Investiga sua escolha diante de cenários complexos e incertos: preferência por metas desafiadoras que expandem repertório versus metas seguras.',
+      'Observa como você escolhe diante de tarefas complexas: se prefere desafios novos que ampliam seu repertório ou tarefas mais seguras e conhecidas.',
     highMeaning:
-      'Cenários ambíguos e problemas sem roteiro prévio geram engajamento e curiosidade ativa para testar hipóteses.',
+      'Situações novas e problemas sem um passo a passo pronto despertam seu interesse e vontade de testar caminhos.',
     midMeaning:
-      'Você aceita desafios quando há referências mínimas, mas pode hesitar ou preferir escopos previsíveis quando a incerteza é elevada.',
+      'Você aceita desafios quando há alguma base ou referência conhecida, mas tende a preferir cenários previsíveis quando a incerteza é grande.',
     lowMeaning:
-      'Há preferência por tarefas onde o domínio já está garantido, evitando metas difíceis para proteger a imagem de eficácia.',
+      'Existe preferência por tarefas em que você já tem domínio garantido, evitando metas difíceis para não correr o risco de errar.',
     microPractice:
-      'Escolha semanalmente uma tarefa fora da sua zona de domínio consolidado e defina um critério de aprendizado antes do critério de perfeição.',
+      'Escolha uma tarefa por semana fora do que você já domina e defina o que quer aprender com ela antes de cobrar perfeição no resultado.',
   },
   atitude_esforco: {
     concept:
-      'Analisa a crença sobre o papel da dedicação intensa e da prática deliberada: ponte necessária para a maestria ou sinal de ausência de talento.',
+      'Analisa como você enxerga o papel da dedicação e do treino: como o caminho real para ficar bom em algo ou como sinal de falta de talento.',
     highMeaning:
-      'Você valoriza o esforço estratégico como o mecanismo concreto pelo qual competência, autoridade técnica e novas conexões se consolidam.',
+      'Você valoriza o esforço bem direcionado como o meio concreto pelo qual a competência e a segurança técnica se constroem.',
     midMeaning:
-      'Você reconhece a necessidade da dedicação contínua, porém pode sentir desgaste ou dúvida quando o resultado demora a aparecer.',
+      'Você reconhece que se dedicar faz diferença, mas pode desanimar ou duvidar de si quando o resultado demora a aparecer.',
     lowMeaning:
-      'Persiste a associação implícita de que quem precisa se esforçar muito possui menor capacidade natural do que quem executa sem atrito.',
+      'Ainda pesa a ideia de que quem precisa se esforçar muito tem menos capacidade natural do que quem faz tudo sem dificuldade.',
     microPractice:
-      'Ao elogiar ou revisar seu próprio trabalho, registre qual método de treino ou ajuste de processo gerou o avanço — não apenas o resultado final.',
+      'Ao revisar ou elogiar seu trabalho, registre qual forma de treino ou ajuste no método trouxe o avanço, e não apenas o resultado final.',
   },
   abertura_feedback: {
     concept:
-      'Avalia a capacidade de acolher críticas corretivas e buscar ativamente pontos cegos junto a líderes, pares ou clientes.',
+      'Avalia sua abertura para ouvir críticas construtivas e buscar pontos que ainda não percebeu junto a líderes, colegas ou clientes.',
     highMeaning:
-      'Feedback franco é separado do seu valor pessoal e utilizado como atalho valioso para enxergar lacunas invisíveis.',
+      'Você separa críticas ao trabalho do seu valor como pessoa e usa retornos sinceros para enxergar o que pode melhorar mais rápido.',
     midMeaning:
-      'Você absorve bem retornos estruturados, mas críticas inesperadas ou mais diretas podem ativar defesa inicial antes da reflexão.',
+      'Você recebe bem retornos organizados e calmos, mas críticas inesperadas ou mais diretas podem gerar uma reação defensiva antes da reflexão.',
     lowMeaning:
-      'Críticas tendem a soar como ataque pessoal ou desqualificação, reduzindo a disposição de pedir retornos honestos.',
+      'Críticas costumam soar como ataque pessoal ou desvalorização, o que reduz a vontade de pedir opiniões honestas.',
     microPractice:
-      'Peça explicitamente ao final de uma entrega: "Qual único ajuste de 10% tornaria este material mais claro ou eficaz?" e apenas anote antes de responder.',
+      'Ao concluir uma entrega, pergunte de forma simples: "Qual único ajuste pequeno tornaria este trabalho ainda mais claro?" e anote antes de responder.',
   },
   sucesso_colegas: {
     concept:
-      'Observa a reação emocional e cognitiva diante do brilho, promoção ou destaque de colegas de nível equivalente.',
+      'Observa como você reage por dentro e na prática quando colegas próximos se destacam, são reconhecidos ou recebem uma promoção.',
     highMeaning:
-      'O êxito alheio funciona como prova de possibilidade e fonte de engenharia reversa de boas estratégias, estimulando colaboração.',
+      'O sucesso de outras pessoas funciona para você como exemplo do que é possível fazer e fonte de aprendizado prático, fortalecendo a parceria.',
     midMeaning:
-      'Você reconhece o mérito de colegas no plano racional, mas em momentos de pressão comparativa pode sentir distanciamento silencioso.',
+      'Você reconhece o mérito dos colegas, mas em momentos de comparação ou cobrança mais forte pode sentir certo incômodo ou distância.',
     lowMeaning:
-      'O destaque de terceiros tende a ativar senso de escassez, comparação ameaçadora ou cautela em compartilhar conhecimento.',
+      'O destaque de outras pessoas tende a despertar medo de ficar para trás, comparação pesada ou cuidado excessivo para não dividir o que sabe.',
     microPractice:
-      'Quando um colega obtiver um resultado expressivo, faça uma pergunta específica sobre o processo ou decisão que mais contribuiu para aquele ganho.',
+      'Quando um colega tiver um bom resultado, faça uma pergunta sincera sobre como ele organizou o trabalho ou qual escolha mais ajudou na conquista.',
   },
   abertura_mudanca: {
     concept:
-      'Mede a flexibilidade comportamental quando diretrizes tradicionais, rotinas estabelecidas ou modelos de trabalho são reformulados.',
+      'Mede sua flexibilidade quando regras antigas, rotinas conhecidas ou formas tradicionais de trabalhar precisam mudar.',
     highMeaning:
-      'Você encara transformações organizacionais com adaptabilidade e disposição para abandonar hábitos antigos que perderam eficácia.',
+      'Você lida bem com mudanças na rotina e tem facilidade para deixar de lado hábitos antigos que já não trazem resultado.',
     midMeaning:
-      'Você adere às mudanças após compreender sua lógica ou observar validações iniciais, preferindo transições graduais.',
+      'Você aceita bem mudanças quando entende o motivo e vê os primeiros sinais de que funcionam, preferindo transições passo a passo.',
     lowMeaning:
-      'Alterações de rota geram atrito acentuado e apego a métodos tradicionais, dificultando o desaprendizado rápido.',
+      'Mudanças de direção geram resistência e apego forte ao jeito antigo de fazer, dificultando adaptar a rotina com leveza.',
     microPractice:
-      'Diante de uma nova diretriz, liste 1 ganho potencial e 1 experimento pequeno de adaptação para testar durante 7 dias antes de concluir.',
+      'Diante de uma regra ou processo novo, anote um ganho possível e um pequeno teste de adaptação para experimentar por sete dias antes de tirar conclusões.',
   },
   potencial_alunos: {
     concept:
-      'Reflete como você enxerga o potencial de desenvolvimento de liderados, colegas ou alunos com desempenho inicial modesto.',
+      'Mostra como você enxerga a capacidade de evolução de colegas, alunos ou pessoas da equipe que começam com desempenho mais baixo.',
     highMeaning:
-      'Você evita rótulos precoces e sustenta que método adequado, mentoria e segurança psicológica desbloqueiam evolução consistente.',
+      'Você evita rotular as pessoas cedo demais e acredita que orientação clara, treino e apoio destravam avanços reais.',
     midMeaning:
-      'Você acredita no crescimento da maioria das pessoas com suporte, mas ainda duvida da evolução quando faltam sinais iniciais rápidos.',
+      'Você acredita no crescimento da maioria das pessoas quando há suporte, mas ainda fica em dúvida quando não vê evolução logo no início.',
     lowMeaning:
-      'Existe tendência a classificar colaboradores ou aprendizes em categorias fixas de talento, limitando o investimento formativo.',
+      'Há tendência a separar as pessoas entre quem "tem perfil" e quem "não tem", investindo menos em quem precisa de mais apoio no começo.',
     microPractice:
-      'Ao avaliar alguém com baixa performance inicial, troque o diagnóstico de traço ("não tem perfil") por hipótese de desenvolvimento ("qual suporte ainda falta?").',
+      'Ao notar alguém com dificuldade inicial, troque a frase "não tem perfil" pela pergunta "que orientação ou treino está faltando para essa pessoa avançar?".',
   },
   adocao_ferramentas: {
     concept:
-      'Verifica a postura diante da curva de aprendizado inicial de novos softwares, inteligência artificial e recursos tecnológicos.',
+      'Avalia como você reage no início da curva de aprendizado de novos programas, recursos digitais e ferramentas tecnológicas.',
     highMeaning:
-      'Você tolera bem o desconforto inicial de não saber operar uma nova ferramenta e a incorpora rapidamente aos fluxos de trabalho.',
+      'Você aceita bem o estranhamento inicial de não saber mexer em algo novo e aprende rápido até colocar a ferramenta na rotina.',
     midMeaning:
-      'Você adota novas tecnologias quando percebe utilidade clara ou demanda externa, preferindo tutoriais guiados à experimentação livre.',
+      'Você adota novas ferramentas quando vê utilidade prática ou precisa delas no trabalho, preferindo guias passo a passo a testar no escuro.',
     lowMeaning:
-      'A fase inicial de inaptidão técnica gera resistência ou receio de perda de controle, postergando ganhos de produtividade.',
+      'A sensação inicial de não dominar a parte técnica gera incômodo ou receio de perder o controle, adiando melhorias que facilitariam o dia a dia.',
     microPractice:
-      'Reserve 20 minutos semanais em ambiente de teste sem pressão de entrega para explorar uma função nova de uma ferramenta digital da sua área.',
+      'Separe 20 minutos por semana, sem pressa de entregar nada, para testar um recurso novo de alguma ferramenta digital usada na sua área.',
   },
   aprendizado_continuo: {
     concept:
-      'Mede a iniciativa autônoma e constante de estudar, manter curiosidade interdisciplinar e tratar o cotidiano como espaço de aprendizagem.',
+      'Mede sua iniciativa de estudar por conta própria, manter a curiosidade viva e tratar o dia a dia como oportunidade de aprender.',
     highMeaning:
-      'O aprendizado contínuo já integra sua identidade semanal, sustentado por curiosidade genuína além das exigências formais do cargo.',
+      'Aprender de forma contínua já faz parte da sua semana, movido por curiosidade real que vai além do que o trabalho exige.',
     midMeaning:
-      'Você busca atualização diante de demandas pontuais ou projetos específicos, mas com menor cadência em períodos de rotina intensa.',
+      'Você busca aprender quando surge um projeto novo ou uma necessidade clara, mas reduz o ritmo quando a rotina aperta.',
     lowMeaning:
-      'O estudo tende a ser visto como etapa encerrada ou obrigação externa, reduzindo a renovação de repertório no médio prazo.',
+      'O estudo tende a ficar restrito a obrigações formais, o que vai diminuindo a renovação do repertório ao longo do tempo.',
     microPractice:
-      'Bloqueie dois intervalos fixos de 30 minutos na agenda semanal dedicados exclusivamente à leitura técnica ou síntese de um tema fora da sua rotina.',
+      'Reserve dois blocos fixos de 30 minutos na semana só para ler algo útil ou resumir um assunto novo fora da sua rotina imediata.',
   },
 };

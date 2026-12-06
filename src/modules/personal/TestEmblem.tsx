@@ -44,15 +44,20 @@ export const TestEmblem: React.FC<TestEmblemProps> = ({
     },
   }[size];
 
-  // Imagem central de cada uma das 5 Fases
+  // Imagem central de cada uma das Fases
   const getEmblemImage = () => {
+    if (testId.startsWith('bonus_') || testId === 'bonus_hub') {
+      return '/assets/aistudio/Emblema_Dourado_do_Autoconhecimento_9f5f9791.png';
+    }
     switch (testId) {
       case 'disc':
       case 'comportamento':
+      case 'scarf':
       case 'tki':
       case 'conflitos':
       case 'sei':
       case 'learnertype':
+      case 'mbti_integrado':
         return '/assets/aistudio/comportamento_6a7b0781.png';
       case 'bigfive':
       case 'ysq':
@@ -60,10 +65,8 @@ export const TestEmblem: React.FC<TestEmblemProps> = ({
       case 'triade':
       case 'sd3':
       case 'origem':
-        return '/assets/aistudio/origem_48e8a7c3.png';
-      case 'eneagrama':
-      case 'enneagram':
       case 'origem_disc':
+        return '/assets/aistudio/origem_48e8a7c3.png';
       case 'bonus':
       case 'autoconhecimento':
         return '/assets/aistudio/Emblema_Dourado_do_Autoconhecimento_9f5f9791.png';
@@ -73,17 +76,21 @@ export const TestEmblem: React.FC<TestEmblemProps> = ({
       case 'ancoras':
       case 'mindset':
       case 'mentalidade':
+      case 'ipip_via_r':
         return '/assets/aistudio/mentalidade_af444712.png';
       case 'ie':
       case 'ders':
       case 'peap':
       case 'perma':
       case 'emocional':
+      case 'eneagrama':
+      case 'enneagram':
         return '/assets/aistudio/emocional_2a09cb00.png';
       case 'kts':
       case 'tci':
       case 'reacao':
       case 'temperamento':
+      case 'neurotemperamento':
       default:
         return '/assets/aistudio/temperamento_6193d77c.png';
     }

@@ -52,7 +52,7 @@ export const IntroView: React.FC<IntroViewProps> = ({
         </h1>
 
         <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
-          Baseado no Modelo de Dominância Cerebral de Ned Herrmann, este instrumento identifica sua propensão espontânea nas quatro dimensões essenciais do pensamento humano: <strong>Liberdade</strong>, <strong>Relacionamento</strong>, <strong>Estrutura</strong> e <strong>Tarefa</strong>.
+          Baseado no Modelo de Dominância Cerebral de Ned Herrmann, este instrumento identifica suas preferências naturais nas quatro dimensões do pensamento humano: <strong>Liberdade</strong>, <strong>Relacionamento</strong>, <strong>Estrutura</strong> e <strong>Tarefa</strong>.
         </p>
       </div>
 
@@ -103,7 +103,7 @@ export const IntroView: React.FC<IntroViewProps> = ({
           <div>
             <h2 className="text-lg font-bold text-slate-900 dark:text-white">Identificação para o Relatório</h2>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              O nome informado constará no seu relatório individual e gráfico.
+              O nome informado vai aparecer no seu relatório individual e no gráfico.
             </p>
           </div>
         </div>

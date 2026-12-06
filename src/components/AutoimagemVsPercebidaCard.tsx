@@ -54,22 +54,22 @@ export function getComparativoText(natScores: DISCScores, adpScores: DISCScores)
   const topAdp = (Object.entries(adpPct) as [DISCKey, number][]).sort((a, b) => b[1] - a[1])[0][0];
 
   if (topNat === topAdp) {
-    return `Há coerência entre como você se vê e como acredita que as pessoas esperam que você seja: o traço ${profileNames[topNat]} (${topNat}) aparece como predominante nas duas visões. Isso costuma indicar que você se comporta de forma bastante consistente entre o que sente internamente e o que projeta no ambiente de trabalho — uma característica que tende a gerar confiança e previsibilidade nas suas relações profissionais.`;
+    return `Há coerência entre como você se vê e como sente que o ambiente espera que você atue: o traço ${profileNames[topNat]} (${topNat}) aparece em primeiro plano nas duas visões. Isso mostra que seu comportamento no trabalho fica bem próximo do que você sente por dentro, algo que costuma gerar confiança e previsibilidade nas relações profissionais.`;
   }
 
   if (topAdp === 'D') {
-    return `Seu perfil natural é mais voltado para ${profileNames[topNat]} (${topNat}), mas você percebe que o seu ambiente profissional atual exige uma postura mais assertiva, decisiva e orientada a resultados rápidos típica de Dominância (D). Essa adaptação demonstra versatilidade, mas fique atento ao nível de desgaste energético gerado ao sustentar esse ritmo por longos períodos.`;
+    return `Seu estilo natural tende mais para ${profileNames[topNat]} (${topNat}), mas hoje você percebe que o trabalho pede uma postura mais firme, direta e voltada a resultados rápidos, típica de Dominância (D). Essa flexibilidade mostra capacidade de adaptação, mas vale observar o cansaço que esse ritmo cobra ao longo do tempo.`;
   }
 
   if (topAdp === 'I') {
-    return `Embora sua base natural seja ${profileNames[topNat]} (${topNat}), você sente que o ambiente demanda mais comunicação, networking e entusiasmo característicos de Influência (I). Isso amplia sua rede de conexões e visibilidade profissional, desde que você reserve momentos para recarregar sua energia no seu estilo natural.`;
+    return `Embora sua base natural seja ${profileNames[topNat]} (${topNat}), você sente que o contexto atual pede mais comunicação, construção de vínculos e entusiasmo, características de Influência (I). Isso ajuda a ampliar contatos e visibilidade, desde que você reserve pausas para recarregar sua energia no seu ritmo natural.`;
   }
 
   if (topAdp === 'S') {
-    return `Você possui forte traço em ${profileNames[topNat]} (${topNat}), mas o contexto exige maior paciência, escuta, previsibilidade e mediação de conflitos típicas de Estabilidade (S). Essa moderação traz equilíbrio às decisões coletivas e fortalece laços duradouros na equipe.`;
+    return `Você tem traço forte em ${profileNames[topNat]} (${topNat}), mas o ambiente atual exige mais paciência, escuta, constância e mediação de conflitos, qualidades típicas de Estabilidade (S). Esse ajuste traz equilíbrio às decisões em grupo e fortalece laços de confiança na equipe.`;
   }
 
-  return `Seu padrão natural é mais ancorado em ${profileNames[topNat]} (${topNat}), porém as demandas externas exigem maior rigor técnico, análise detalhada de riscos e atenção a normas e conformidade (C). Essa exigência aprimora sua precisão metodológica e a qualidade das suas entregas.`;
+  return `Seu padrão natural se apoia mais em ${profileNames[topNat]} (${topNat}), porém as demandas de hoje pedem maior rigor técnico, análise detalhada de riscos e atenção às normas de Conformidade (C). Esse cuidado ajuda a aumentar a precisão e a confiabilidade das suas entregas.`;
 }
 
 export const RadarSvg: React.FC<{
@@ -235,7 +235,7 @@ export const AutoimagemVsPercebidaCard: React.FC<AutoimagemCardProps> = ({
                   <div className="flex items-center justify-between">
                     <span className={`${compact ? 'text-[10px]' : 'text-xs'} font-bold text-slate-900 dark:text-slate-100 flex items-center gap-1.5`}>
                       <span className="w-2 h-2 rounded-full" style={{ backgroundColor: profileColors[k] }} />
-                      {k} — {profileNames[k]}
+                      {k} ({profileNames[k]})
                     </span>
                     <span className="text-[10px] font-semibold text-slate-600 dark:text-slate-400">
                       Nat: <strong className="text-indigo-600 dark:text-indigo-400">{aPct}%</strong> | Adp: <strong className="text-amber-500 dark:text-amber-400">{bPct}%</strong>

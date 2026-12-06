@@ -2935,9 +2935,9 @@ export const varkResults: Record<string, ResultProfile> = {
       "pt": [
         "Livros didáticos e artigos",
         "Anotações e fichamentos estruturados",
-        "Checklists e manuais técnicos",
+        "Listas de verificação e manuais técnicos",
         "Ensaios e sínteses escritas",
-        "Flashcards textuais"
+        "Cartões de revisão em texto"
       ],
       "en": [
         "Docs/handouts",
@@ -3005,7 +3005,7 @@ export const varkResults: Record<string, ResultProfile> = {
         "Laboratórios e projetos 'mão na massa'",
         "Estudos de caso reais",
         "Simulados e exercícios aplicados",
-        "Dramatizações e role-play",
+        "Simulações práticas e encenações",
         "Construção de protótipos"
       ],
       "en": [
@@ -3391,7 +3391,7 @@ export const varkResults: Record<string, ResultProfile> = {
       "pt": [
         "Leia a fundamentação ou instruções escritas antes de ir para o laboratório ou exercício prático.",
         "Mantenha um diário de bordo ou relatório documentando o que funcionou e o que precisa ser ajustado.",
-        "Elabore seus próprios checklists passo a passo para tarefas complexas."
+        "Elabore seus próprios roteiros passo a passo para tarefas complexas."
       ],
       "en": [
         "Practice via checklists and keep one-line outcome logs.",
@@ -3440,7 +3440,7 @@ export const varkResults: Record<string, ResultProfile> = {
     "traits": {
       "pt": [
         "Transita com facilidade entre leitura, recursos visuais, explicações orais e prática aplicada.",
-        "Geralmente tem uma compreensão mais completa e holística dos assuntos complexos.",
+        "Geralmente consegue ter uma visão ampla e completa de assuntos mais complexos.",
         "Pode demorar um pouco mais para escolher por onde começar se houver múltiplos formatos disponíveis."
       ],
       "en": [
@@ -3509,7 +3509,7 @@ export const kolbResults: Record<string, ResultProfile> = {
     "traits": {
       "pt": [
         "Excelente capacidade imaginativa, empatia e facilidade para enxergar o contexto humano e emocional.",
-        "Muito forte em geração de ideias (brainstorming), interpretação de casos e perguntas sobre o 'porquê'.",
+        "Muito forte em gerar ideias novas, interpretar casos e fazer perguntas sobre o 'porquê'.",
         "Prefere observar e refletir com cuidado antes de se precipitar em tomar uma atitude.",
         "Sensível a valores, relações interpessoais e significados culturais/sociais presentes na aprendizagem.",
         "Aprende com excelência em ambientes abertos e cooperativos que encorajam perspectivas livres e diversificadas."
@@ -3756,9 +3756,9 @@ export const kolbResults: Record<string, ResultProfile> = {
     },
     "study_tips": {
       "pt": [
-        "Trabalhe em projetos de ritmo dinâmico com entregas curtas e frequentes (estilo sprint).",
+        "Trabalhe em projetos dinâmicos com entregas curtas e frequentes em etapas rápidas.",
         "Aprenda por meio de experimentação real, assumindo iniciativas práticas e testes em campo.",
-        "Combine sua facilidade de ação com um pequeno checklist de reflexão para não repetir erros do passado."
+        "Combine sua facilidade de agir com uma pequena lista de revisão para não repetir erros do passado."
       ],
       "en": [
         "Run quick 10–20 minute experiments in short cycles.",
@@ -4316,9 +4316,9 @@ export const gardnerResults: Record<string, ResultProfile> = {
     },
     "recommended_formats": {
       "pt": [
-        "Estudo autônomo autodidata",
+        "Estudo autônomo e independente",
         "Diários e autoavaliações",
-        "Metas de curto e longo prazo (OKRs)",
+        "Metas claras de curto e longo prazo",
         "Cursos online individuais no próprio ritmo"
       ],
       "en": [
@@ -4395,7 +4395,7 @@ export const uiStrings = {
       compareModels: 'Ver Matriz Integrada SEI (360°)'
     },
     footer: {
-      tagline: 'Plataforma SEI — Avaliação integrada de aprendizagem Sensorial, Experiencial e Inteligências Múltiplas.',
+      tagline: 'Plataforma SEI: Avaliação integrada de aprendizagem Sensorial, Experiencial e Inteligências Múltiplas.',
       privacy: 'Privacidade',
       terms: 'Termos de Uso',
       contact: 'Contato',

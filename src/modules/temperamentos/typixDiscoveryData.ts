@@ -110,29 +110,29 @@ export const CHROMATIC_COLORS_META: Record<
     archetypePair: ['REFORMADOR', 'DIRETOR'],
     archetypeHint: 'Direção, Ação & Resultado',
     description:
-      'A energia Vermelho Fogo representa determinação, liderança e pensamento orientado a resultados. Você tende a ser direto(a), competitivo(a) e atinge seu melhor desempenho quando há metas claras a conquistar.',
+      'A energia Vermelho Fogo reflete determinação, liderança e foco em resultado. Você tende a ir direto ao ponto, gosta de desafios e rende melhor quando tem metas claras para conquistar.',
     strengths: [
-      'Liderança natural',
-      'Tomada de decisão ágil',
-      'Foco em resultados',
-      'Impulso competitivo e resolutivo',
+      'Liderança firme no dia a dia',
+      'Agilidade para decidir',
+      'Foco claro em resultados',
+      'Energia para resolver problemas de frente',
     ],
     development: [
-      'Praticar paciência com o ritmo de outras pessoas',
-      'Ponderar como suas decisões impactam o time',
-      'Delegar com mais frequência e confiança',
-      'Equilibrar foco em tarefas com construção de vínculos',
+      'Ter mais paciência com o ritmo de quem está ao redor',
+      'Avaliar como suas decisões afetam o clima da equipe',
+      'Delegar tarefas com mais frequência e confiança',
+      'Equilibrar cobrança por entrega com cuidado nas relações',
     ],
     pitfalls: [
-      'Decidir mais rápido do que a situação exige',
-      'Baixa tolerância com lentidão ou ineficiência',
-      'Dificuldade para desacelerar',
-      'Pular etapas ou detalhes críticos',
+      'Decidir rápido demais antes de ouvir o necessário',
+      'Pouca tolerância com atrasos ou falhas simples',
+      'Dificuldade para desacelerar depois de um dia intenso',
+      'Pular etapas importantes na pressa de terminar',
     ],
     goodDay:
-      'Um bom dia para você é aquele em que pode assumir a dianteira, cortar ruídos e concluir entregas relevantes. Movimento é o seu combustível.',
+      'Um bom dia para você é quando consegue tomar a frente, cortar distrações e entregar algo concreto. Movimento é o que dá gás à sua rotina.',
     strongDay:
-      'No seu auge, você destrava cenários paralisados: toma a decisão que outros evitam e dá direção clara para a equipe avançar.',
+      'No seu melhor momento, você destrava situações paradas: toma a decisão que ninguém queria tomar e mostra o caminho para o grupo seguir.',
   },
   Yellow: {
     key: 'Yellow',
@@ -147,29 +147,29 @@ export const CHROMATIC_COLORS_META: Record<
     archetypePair: ['MOTIVADOR', 'INSPIRADOR'],
     archetypeHint: 'Entusiasmo, Conexão & Criatividade',
     description:
-      'A energia Amarelo Sol representa entusiasmo, criatividade e pensamento voltado às pessoas. Você é otimista, persuasivo(a) e eleva a energia e o engajamento do ambiente.',
+      'A energia Amarelo Sol mostra entusiasmo, criatividade e atenção às pessoas. Você costuma ter um olhar otimista, conversa com facilidade e deixa o ambiente mais animado.',
     strengths: [
-      'Capacidade de inspirar pessoas',
-      'Resolução criativa de problemas',
-      'Construção de relacionamentos',
-      'Visão positiva e mobilizadora',
+      'Facilidade para inspirar quem está por perto',
+      'Criatividade para encontrar saídas novas',
+      'Construção rápida de bons contatos',
+      'Visão positiva que anima o grupo',
     ],
     development: [
-      'Sustentar a execução até o fim do que assumiu',
-      'Dar a devida atenção aos detalhes operacionais',
-      'Ouvir mais antes de responder em discussões',
-      'Gerenciar tempo e prioridades de forma deliberada',
+      'Seguir firme até concluir tudo o que assumiu',
+      'Dar atenção aos detalhes práticos e conferências',
+      'Ouvir até o fim antes de responder nas conversas',
+      'Organizar melhor o tempo e as prioridades do dia',
     ],
     pitfalls: [
-      'Evitar conflitos difíceis e deixar pendências abertas',
-      'Assumir compromissos demais por empolgação',
-      'Dificuldade para dizer não',
-      'Subestimar detalhes práticos e prazos',
+      'Adiar conversas difíceis e deixar pendências soltas',
+      'Assumir compromissos demais na empolgação do momento',
+      'Dificuldade para dizer não quando pedem ajuda',
+      'Subestimar prazos e detalhes operacionais',
     ],
     goodDay:
-      'Um bom dia envolve gente, troca de ideias e espaço para improvisar e criar. Colaborar deixa você com mais energia do que começou.',
+      'Um bom dia envolve gente, troca de ideias e espaço para criar. Trabalhar junto com outras pessoas costuma renovar sua disposição.',
     strongDay:
-      'No seu auge, você envolve a sala inteira: conecta pessoas a uma visão e desperta o desejo genuíno de fazer parte dela.',
+      'No seu melhor momento, você envolve todo mundo na sala: conecta pessoas em torno de uma ideia e desperta vontade real de participar.',
   },
   Blue: {
     key: 'Blue',
@@ -184,29 +184,29 @@ export const CHROMATIC_COLORS_META: Record<
     archetypePair: ['COORDENADOR', 'OBSERVADOR'],
     archetypeHint: 'Análise, Precisão & Qualidade',
     description:
-      'A energia Azul Frio representa pensamento analítico, precisão e foco em qualidade. Você atua de forma lógica, sistemática e valoriza fazer certo desde a base.',
+      'A energia Azul Frio reflete pensamento analítico, cuidado e compromisso com qualidade. Você age com lógica, gosta de ordem e faz questão de trabalhar bem feito desde o início.',
     strengths: [
-      'Pensamento analítico e crítico',
-      'Atenção rigorosa aos detalhes',
-      'Compromisso com qualidade',
-      'Abordagem lógica e estruturada',
+      'Raciocínio analítico e senso crítico apurado',
+      'Atenção cuidadosa aos detalhes',
+      'Compromisso sério com a qualidade do que entrega',
+      'Jeito lógico e organizado de trabalhar',
     ],
     development: [
-      'Decidir mesmo com informações parciais quando necessário',
-      'Expressar mais suas percepções e sentimentos',
-      'Assumir riscos calculados sem paralisia por análise',
-      'Traduzir análises complexas de forma simples',
+      'Tomar decisões mesmo sem ter 100% das informações em mãos',
+      'Falar mais abertamente sobre o que pensa e sente',
+      'Assumir riscos calculados sem travar por excesso de análise',
+      'Explicar análises complexas com palavras simples',
     ],
     pitfalls: [
-      'Excesso de exigência consigo e com os outros',
-      'Focar mais nas falhas do que nas soluções viáveis',
-      'Parecer distante ou excessivamente reservado',
-      'Desconforto diante de mudanças abruptas sem dados',
+      'Cobrança pesada demais consigo mesmo e com colegas',
+      'Enxergar os defeitos antes de valorizar o que já funciona',
+      'Passar uma imagem fria ou distante sem querer',
+      'Incomodar-se forte quando mudam planos sem explicação clara',
     ],
     goodDay:
-      'Um bom dia oferece tempo contínuo e sem interrupções para aprofundar um problema complexo com todos os dados necessários.',
+      'Um bom dia oferece tempo tranquilo e sem interrupções para mergulhar em um desafio com calma e bons dados na mesa.',
     strongDay:
-      'No seu auge, você identifica a falha que ninguém viu e entrega um trabalho sólido que resiste ao mais alto escrutínio.',
+      'No seu melhor momento, você percebe o erro que ninguém viu e entrega um trabalho firme, bem feito e confiável do começo ao fim.',
   },
   Green: {
     key: 'Green',
@@ -221,29 +221,29 @@ export const CHROMATIC_COLORS_META: Record<
     archetypePair: ['APOIADOR', 'COLABORADOR'],
     archetypeHint: 'Harmonia, Apoio & Consistência',
     description:
-      'A energia Verde Terra representa harmonia, suporte genuíno e progresso consistente. Você é confiável, paciente e cria ambientes onde as pessoas se sentem seguras e acolhidas.',
+      'A energia Verde Terra expressa harmonia, apoio verdadeiro e ritmo constante. Você transmite confiança, tem paciência e cria ambientes onde as pessoas se sentem respeitadas.',
     strengths: [
-      'Colaboração em equipe',
-      'Suporte confiável e leal',
-      'Postura paciente e acolhedora',
-      'Construção de harmonia e confiança',
+      'Espírito de colaboração em equipe',
+      'Apoio leal e presença confiável',
+      'Paciência e trato acolhedor com todos',
+      'Facilidade para construir confiança e bom clima',
     ],
     development: [
-      'Posicionar sua opinião com mais firmeza e frequência',
-      'Encarar mudanças e novidades com curiosidade ativa',
-      'Estabelecer limites claros para preservar sua energia',
-      'Tomar a iniciativa antes de ser solicitado(a)',
+      'Colocar sua opinião com mais firmeza nas conversas',
+      'Receber novidades e mudanças com mais abertura',
+      'Definir limites claros para não se sobrecarregar',
+      'Tomar a iniciativa antes que precisem pedir',
     ],
     pitfalls: [
-      'Evitar confrontos até acumular frustração silenciosa',
-      'Acomodar desejos alheios em detrimento dos próprios',
-      'Demorar para tomar decisões rápidas sob pressão',
-      'Resistir a mudanças mesmo quando necessárias',
+      'Evitar conflitos até acumular cansaço em silêncio',
+      'Ceder demais à vontade dos outros e esquecer a própria',
+      'Demorar para agir quando a situação pede resposta rápida',
+      'Resistir a mudanças mesmo quando elas já são necessárias',
     ],
     goodDay:
-      'Um bom dia é calmo, previsível e colaborativo, com tempo para apoiar quem está ao redor e concluir suas entregas com serenidade.',
+      'Um bom dia é sereno, previsível e cooperativo, com espaço para apoiar quem precisa e cumprir suas tarefas sem correria.',
     strongDay:
-      'No seu auge, você é o ponto de equilíbrio em cenários turbulentos: as pessoas confiam em você, e essa confiança sustenta o grupo.',
+      'No seu melhor momento, você vira o ponto de apoio em dias turbulentos: todos confiam na sua calma, e isso segura o grupo unido.',
   },
 };
 
@@ -261,7 +261,7 @@ export const CHROMATIC_EIGHT_ARCHETYPES: readonly ChromaticArchetypeMeta[] = [
     centerDeg: 202.5,
     subtitle: 'Colérico · Foco em Padrão e Direção',
     description:
-      'Combina determinação executiva com rigor crítico e busca por melhoria contínua de processos e resultados.',
+      'Une firmeza para fazer acontecer com senso crítico e vontade de melhorar processos e resultados.',
   },
   {
     id: 'DIRETOR',
@@ -276,7 +276,7 @@ export const CHROMATIC_EIGHT_ARCHETYPES: readonly ChromaticArchetypeMeta[] = [
     centerDeg: 247.5,
     subtitle: 'Colérico · Foco em Decisão e Meta',
     description:
-      'Liderança firme, veloz e assertiva, orientada a destravar obstáculos e mobilizar entregas com coragem.',
+      'Liderança direta, ágil e firme, voltada para destravar problemas e conduzir entregas com coragem.',
   },
   {
     id: 'MOTIVADOR',
@@ -291,7 +291,7 @@ export const CHROMATIC_EIGHT_ARCHETYPES: readonly ChromaticArchetypeMeta[] = [
     centerDeg: 292.5,
     subtitle: 'Sanguíneo · Foco em Energia e Iniciativa',
     description:
-      'Une entusiasmo contagiante à velocidade de ação, impulsionando pessoas e projetos com dinamismo.',
+      'Soma entusiasmo contagiante e rapidez para agir, puxando pessoas e projetos com dinamismo.',
   },
   {
     id: 'INSPIRADOR',
@@ -306,7 +306,7 @@ export const CHROMATIC_EIGHT_ARCHETYPES: readonly ChromaticArchetypeMeta[] = [
     centerDeg: 337.5,
     subtitle: 'Sanguíneo · Foco em Conexão e Expressão',
     description:
-      'Comunicação calorosa, criatividade e empatia natural para engajar grupos em torno de uma visão compartilhada.',
+      'Comunicação calorosa, criatividade e empatia para reunir pessoas em torno de uma ideia comum.',
   },
   {
     id: 'APOIADOR',
@@ -321,7 +321,7 @@ export const CHROMATIC_EIGHT_ARCHETYPES: readonly ChromaticArchetypeMeta[] = [
     centerDeg: 22.5,
     subtitle: 'Fleumático · Foco em Acolhimento e Harmonia',
     description:
-      'Presença serena, acessível e colaborativa que constrói confiança, segurança psicológica e vínculo no grupo.',
+      'Presença calma, acessível e colaborativa que traz segurança, confiança e boa convivência ao grupo.',
   },
   {
     id: 'COLABORADOR',
@@ -336,7 +336,7 @@ export const CHROMATIC_EIGHT_ARCHETYPES: readonly ChromaticArchetypeMeta[] = [
     centerDeg: 67.5,
     subtitle: 'Fleumático · Foco em Consistência e Cooperação',
     description:
-      'Lealdade constante, escuta paciente e cuidado prático para manter fluxos estáveis e acordos bem sustentados.',
+      'Lealdade constante, escuta paciente e cuidado prático para manter a rotina estável e os combinados em dia.',
   },
   {
     id: 'COORDENADOR',
@@ -351,7 +351,7 @@ export const CHROMATIC_EIGHT_ARCHETYPES: readonly ChromaticArchetypeMeta[] = [
     centerDeg: 112.5,
     subtitle: 'Melancólico · Foco em Método e Organização',
     description:
-      'Atuação estruturada, ponderada e metódica, garantindo previsibilidade, ordem e qualidade consistente.',
+      'Jeito estruturado, ponderado e organizado de trabalhar, garantindo previsibilidade, ordem e qualidade.',
   },
   {
     id: 'OBSERVADOR',
@@ -366,7 +366,7 @@ export const CHROMATIC_EIGHT_ARCHETYPES: readonly ChromaticArchetypeMeta[] = [
     centerDeg: 157.5,
     subtitle: 'Melancólico · Foco em Análise e Precisão',
     description:
-      'Pensamento lógico aprofundado, critério técnico elevado e leitura objetiva para identificar falhas e soluções sólidas.',
+      'Raciocínio lógico atento, critério técnico elevado e leitura objetiva para achar falhas e propor boas soluções.',
   },
 ] as const;
 
@@ -403,27 +403,27 @@ export const CHROMATIC_BALANCE_CONTENT: Record<
   balanced: {
     label: 'Bem Equilibrado',
     description:
-      'Você demonstra equilíbrio entre as quatro energias cromáticas, adaptando seu estilo com versatilidade conforme o contexto — uma força expressiva em ambientes dinâmicos.',
+      'Você mostra bom equilíbrio entre as quatro energias cromáticas e consegue adaptar seu jeito de agir conforme o ambiente. Essa flexibilidade ajuda muito em rotinas variadas.',
   },
   moderate: {
     label: 'Moderadamente Focado',
     description:
-      'Você possui preferências nítidas mantendo boa amplitude adaptativa. Suas cores principais conduzem sua atuação, mas você acessa as demais energias quando necessário.',
+      'Você tem preferências claras, mas sem perder o jogo de cintura. Suas cores principais puxam o seu estilo no dia a dia, e você acessa as outras energias quando a situação pede.',
   },
   focused: {
     label: 'Altamente Focado',
     description:
-      'Suas respostas revelam concentração elevada em energias específicas. Esse foco gera forças muito definidas, ao mesmo tempo em que desenvolver as energias opostas amplia sua versatilidade.',
+      'Suas respostas concentram muita força em uma ou duas energias. Isso traz talentos bem definidos, e exercitar as cores menores ajuda você a ganhar versatilidade.',
   },
 };
 
 export const CHROMATIC_SEPARATION_TEMPLATES: Record<'distinct' | 'close' | 'tied', string> = {
   distinct:
-    '{first} está {gap} pontos percentuais à frente de {second}, indicando predominância clara desta energia sobre as demais.',
+    '{first} está {gap} pontos percentuais à frente de {second}, mostrando uma preferência bem nítida por essa energia.',
   close:
-    '{first} e {second} estão separados por apenas {gap} pontos percentuais. Considere ambas as leituras — sua energia secundária atua quase em paralelo à principal.',
+    '{first} e {second} têm apenas {gap} pontos percentuais de diferença. Vale ler as duas análises juntas, pois a energia secundária caminha bem perto da principal.',
   tied:
-    '{first} e {second} estão praticamente empatados ({gap} pontos de diferença). Trate sua energia dominante como parte de uma combinação dupla integrada.',
+    '{first} e {second} estão praticamente empatados ({gap} pontos de diferença). Encare seu perfil como uma dupla integrada atuando lado a lado.',
 };
 
 // 50 Questões oficiais do Typix Discovery (adaptadas do repositório Typix para Português)

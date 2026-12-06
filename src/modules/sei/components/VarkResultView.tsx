@@ -306,7 +306,7 @@ export default function VarkResultView({
               </h2>
             </div>
             <p className="text-xs font-bold text-indigo-600 dark:text-indigo-400 mt-1">
-              Alcunha do Perfil: {userComboInfo.nickname}
+              Estilo combinado: {userComboInfo.nickname}
             </p>
           </div>
 
@@ -374,7 +374,7 @@ export default function VarkResultView({
               Análise Aprofundada: Como Você Aprende na Prática
             </h2>
             <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-medium">
-              Diagnóstico neuro-pedagógico completo customizado para o perfil <strong className="text-indigo-600 dark:text-indigo-400 font-bold">{localize(profile.title, locale)}</strong>
+              Leitura completa do seu jeito de aprender para o perfil <strong className="text-indigo-600 dark:text-indigo-400 font-bold">{localize(profile.title, locale)}</strong>
             </p>
           </div>
         </div>

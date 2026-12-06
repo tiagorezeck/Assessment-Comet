@@ -19,9 +19,7 @@ import {
   Crown,
 } from 'lucide-react';
 import { InterrelationsTab } from '../interrelations/InterrelationsTab';
-import { IntegratedReportModal } from '../../components/integrated-report/IntegratedReportModal';
 import { CompanyTestsLinksPanel } from './CompanyTestsLinksPanel';
-import { scrollPageToTop } from '../../utils/scrollTop';
 
 interface CompanyDashboardProps {
   currentUser: AuthUser;
@@ -38,7 +36,6 @@ export const CompanyDashboard: React.FC<CompanyDashboardProps> = ({
 }) => {
   const [activeTab, setActiveTab] = useState<'matrix' | 'collaborators' | 'table' | 'interrelations' | 'leaders' | 'link'>('matrix');
   const [tests, setTests] = useState<CompletedTestRecord[]>(getStoredTests());
-  const [selectedIntegratedReportUser, setSelectedIntegratedReportUser] = useState<AuthUser | null>(null);
 
   if (!currentUser) return null;
 
@@ -93,29 +90,6 @@ export const CompanyDashboard: React.FC<CompanyDashboardProps> = ({
         </div>
 
         <div className="flex items-center gap-2.5 flex-wrap">
-          <button
-            onClick={() => {
-              if (companyTests.length > 0) {
-                const first = companyTests[0];
-                setSelectedIntegratedReportUser({
-                  id: first.participantId || first.id,
-                  name: first.participantName,
-                  email: first.participantEmail || '',
-                  role: 'pessoal',
-                  companyId: company.id,
-                  companyName: company.name,
-                  profissao: first.department,
-                });
-              } else {
-                setSelectedIntegratedReportUser(currentUser);
-              }
-            }}
-            className="px-4 py-2.5 rounded-xl text-xs font-bold bg-[#F26522]/10 hover:bg-[#F26522]/20 text-[#F26522] border border-[#F26522]/30 transition-all cursor-pointer flex items-center gap-2 shadow-2xs"
-            title="Gerar Relatório Integrado do Assessment COMET"
-          >
-            <Sparkles className="w-4 h-4 text-[#F26522]" />
-            <span>Relatório Integrado COMET</span>
-          </button>
           <button
             onClick={() => setActiveTab('link')}
             className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-colors cursor-pointer flex items-center gap-2 border ${
@@ -264,17 +238,6 @@ export const CompanyDashboard: React.FC<CompanyDashboardProps> = ({
           <CollaboratorsListCard
             members={companyTests}
             onViewReport={onViewReport}
-            onViewIntegratedReport={(member) =>
-              setSelectedIntegratedReportUser({
-                id: member.participantId || member.id,
-                name: member.participantName,
-                email: member.participantEmail || '',
-                role: 'pessoal',
-                companyId: company.id,
-                companyName: company.name,
-                profissao: member.department,
-              })
-            }
             onDeleteMember={handleDeleteMember}
             onAddMember={onStartTestAsEmployee}
           />
@@ -304,28 +267,6 @@ export const CompanyDashboard: React.FC<CompanyDashboardProps> = ({
         />
       )}
 
-      {/* ── MODAL RELATÓRIO INTEGRADO INTELIGENTE DO ASSESSMENT COMET ── */}
-      {selectedIntegratedReportUser && (
-        <IntegratedReportModal
-          currentUser={selectedIntegratedReportUser}
-          allTests={tests}
-          onClose={() => {
-            setSelectedIntegratedReportUser(null);
-            scrollPageToTop();
-          }}
-          availableParticipants={companyTests.map((t) => ({
-            id: t.participantId || t.id,
-            name: t.participantName,
-            email: t.participantEmail || '',
-            role: 'pessoal',
-            companyId: company.id,
-            companyName: company.name,
-            profissao: t.department,
-          }))}
-          initialSelectedUserId={selectedIntegratedReportUser.id}
-          companyName={company.name}
-        />
-      )}
     </div>
   );
 };

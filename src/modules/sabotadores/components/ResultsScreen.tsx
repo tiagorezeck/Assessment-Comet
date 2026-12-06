@@ -146,7 +146,7 @@ export const ResultsScreen: React.FC<ResultsScreenProps> = ({
                   {top1.saboteur.name}
                 </h2>
                 <div className="text-xs text-slate-300 font-medium">
-                  Arquétipo Original: {top1.saboteur.englishName}
+                  Nome original do modelo: {top1.saboteur.englishName}
                 </div>
               </div>
 
@@ -227,7 +227,7 @@ export const ResultsScreen: React.FC<ResultsScreenProps> = ({
                   {top2.saboteur.name}
                 </h2>
                 <div className="text-xs text-emerald-200/80 font-medium">
-                  Arquétipo Original: {top2.saboteur.englishName}
+                  Nome original do modelo: {top2.saboteur.englishName}
                 </div>
               </div>
 
@@ -536,20 +536,20 @@ export const ResultsScreen: React.FC<ResultsScreenProps> = ({
       orderLabel: '3',
       label: 'Plano de Autoliderança',
       title: 'Como Desarmar seus Sabotadores no Dia a Dia',
-      subtitle: 'Protocolo prático em 3 etapas de Inteligência Positiva e regulação executiva',
+      subtitle: 'Passos práticos da Inteligência Positiva para retomar a clareza emocional',
       icon: <Award className="w-4 h-4" />,
       accentColor: '#10B981',
       render: () => (
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-10 space-y-8 shadow-xs">
           <div className="space-y-2 text-center max-w-2xl mx-auto">
             <div className="text-xs font-semibold text-amber-600 dark:text-amber-400 uppercase tracking-wider">
-              Plano de Autoliderança Comportamental
+              Plano Prático no Dia a Dia
             </div>
             <h3 className="font-serif text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">
               Como desarmar seus sabotadores no dia a dia
             </h3>
             <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
-              Neurociência aplicada para transformar reações automáticas em decisões lúcidas
+              Passos simples para sair do piloto automático e agir com mais calma e consciência
             </p>
           </div>
 
@@ -559,10 +559,10 @@ export const ResultsScreen: React.FC<ResultsScreenProps> = ({
                 1
               </div>
               <h4 className="font-serif text-lg font-bold text-slate-900 dark:text-white">
-                Rotule no Momento Exato
+                Dê Nome no Momento Exato
               </h4>
               <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                Ao notar ansiedade, fuga ou perfeccionismo, diga mentalmente:{' '}
+                Ao notar ansiedade, fuga ou cobrança exagerada, diga mentalmente:{' '}
                 <em>"Esse não sou eu, é o meu {top1.saboteur.name} querendo assumir o controle."</em>
               </p>
             </div>
@@ -575,7 +575,7 @@ export const ResultsScreen: React.FC<ResultsScreenProps> = ({
                 A Pausa dos 10 Segundos
               </h4>
               <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                Respire fundo por 3 ciclos e sinta seus pés apoiados no chão. Isso desativa o sequestro emocional e devolve o comando ao córtex pré-frontal.
+                Respire fundo três vezes e sinta os pés apoiados no chão. Essa pausa simples reduz a reação impulsiva e ajuda você a voltar a pensar com clareza.
               </p>
             </div>
 
@@ -627,7 +627,7 @@ export const ResultsScreen: React.FC<ResultsScreenProps> = ({
               colorHex: '#059669',
             },
             {
-              label: 'Diferença (Gap)',
+              label: 'Diferença',
               value: `${gap} pts`,
               colorHex: '#475569',
             },
@@ -657,14 +657,14 @@ export const ResultsScreen: React.FC<ResultsScreenProps> = ({
               ))}
             </div>
           }
-          summarySubtitle="Análise de Dinâmica entre seus Dois Principais Sabotadores"
-          summaryText={
-            gap >= 5
-              ? `O ${top1.saboteur.name} é claramente o seu sabotador dominante (diferença de ${gap} pontos), comandando com forte intensidade suas reações automáticas e pontos de estresse, enquanto o ${top2.saboteur.name} atua como coadjuvante.`
-              : gap >= 2
-              ? `O ${top1.saboteur.name} lidera o ranking, mas o ${top2.saboteur.name} está logo atrás (diferença de ${gap} pontos). Ambos exercem influência muito próxima no seu cotidiano.`
-              : `O ${top1.saboteur.name} e o ${top2.saboteur.name} estão praticamente empatados (diferença de ${gap} ponto${gap === 1 ? '' : 's'}), operando como uma dupla de sabotagem ativa.`
-          }
+          summarySubtitle="Como seus Dois Principais Sabotadores Atuam Juntos"
+          summaryText={(() => {
+            const desc1 = top1.saboteur.shortDescription.replace(/\.$/, '').charAt(0).toLowerCase() + top1.saboteur.shortDescription.replace(/\.$/, '').slice(1);
+            const desc2 = top2.saboteur.shortDescription.replace(/\.$/, '').charAt(0).toLowerCase() + top2.saboteur.shortDescription.replace(/\.$/, '').slice(1);
+            return gap >= 5
+              ? `Seu sabotador principal é ${top1.saboteur.name} (${top1.score}/25 · ${top1.percentage}%), seguido por ${top2.saboteur.name} (${top2.score}/25 · ${top2.percentage}%). Na prática, sob cobrança você tende a agir por ${desc1} e, secundariamente, por ${desc2}, gerando desgaste quando esses hábitos automáticos assumem o controle.`
+              : `Seus dois sabotadores principais atuam juntos quase no mesmo nível: ${top1.saboteur.name} (${top1.percentage}%) e ${top2.saboteur.name} (${top2.percentage}%). Na prática, diante de pressão você alterna entre ${desc1} e ${desc2}, aumentando a tensão se não pausar para acionar o Sábio interno.`;
+          })()}
           isCompleteMode={ctx.isCompleteMode}
         />
       )}

@@ -38,12 +38,12 @@ const ELEMENTS_DATA: ElementMeta[] = [
     tempName: 'Colérico',
     hex: '#EF4444',
     qualities: 'Quente · Seco',
-    principle: 'Impulso, direção, força de vontade e transformação imediata da realidade.',
-    positive: 'Ardente, intenso, motivado e apaixonado. O Fogo representa a energia que impulsiona, a coragem de começar e a vontade de conquistar. É movimento, iniciativa e transformação.',
-    negative: 'Quando descontrolado, consome tudo ao redor. Torna-se impulsivo, explosivo, impaciente e dominador.',
-    inBalance: 'Gera coragem para decidir, liderança clara, foco em metas e capacidade de destravar impasses rapidamente.',
-    inExcess: 'Pode produzir impaciência, rigidez no comando, intolerância a ritmos lentos e desgaste nas relações.',
-    whenLow: 'Tende a evitar confrontos necessários ou postergar decisões que exigem posicionamento firme.',
+    principle: 'Impulso, direção, força de vontade e ação direta sobre o que precisa acontecer.',
+    positive: 'Intenso, motivado e firme no que quer. O Fogo traz energia para começar, coragem para decidir e disposição para fazer as coisas andarem.',
+    negative: 'Sem freio, acaba atropelando o ritmo dos outros e se tornando impaciente, explosivo e controlador.',
+    inBalance: 'Ajuda a decidir com firmeza, liderar com clareza, manter o foco nas metas e destravar situações paradas.',
+    inExcess: 'Pode gerar impaciência, cobrança exagerada, pouca tolerância com ritmos mais lentos e desgaste na convivência.',
+    whenLow: 'Tende a evitar conversas difíceis ou adiar decisões que pedem posicionamento firme.',
   },
   {
     key: 'ar',
@@ -52,12 +52,12 @@ const ELEMENTS_DATA: ElementMeta[] = [
     tempName: 'Sanguíneo',
     hex: '#F59E0B',
     qualities: 'Quente · Úmido',
-    principle: 'Movimento, leveza, circulação de ideias, sociabilidade e contágio emocional.',
-    positive: 'Livre, leve, envolvente e comunicativo. O Ar representa a expansão, a criatividade e a capacidade de conectar pessoas e ideias. Circula, movimenta, inspira e encontra possibilidades.',
-    negative: 'Quando perde sua direção, dispersa-se. Torna-se instável, superficial, inquieto e inconstante.',
-    inBalance: 'Traz fluidez comunicativa, otimismo, abertura para o novo e facilidade para conectar pessoas e visões.',
-    inExcess: 'Pode gerar dispersão de foco, excesso de estímulos paralelos e dificuldade em concluir rotinas longas.',
-    whenLow: 'Tende a se recolher socialmente e a economizar expressão espontânea em ambientes desconhecidos.',
+    principle: 'Movimento, leveza, troca de ideias, sociabilidade e facilidade para animar o ambiente.',
+    positive: 'Leve, espontâneo e comunicativo. O Ar facilita a criação de ideias novas, aproxima pessoas e encontra caminhos onde outros veem bloqueio.',
+    negative: 'Quando perde a direção, se espalha por vários assuntos ao mesmo tempo e fica instável, agitado ou inconstante.',
+    inBalance: 'Traz conversa fluida, bom humor, abertura ao novo e facilidade para juntar pessoas em torno de uma ideia.',
+    inExcess: 'Pode causar falta de foco, excesso de projetos abertos ao mesmo tempo e dificuldade para terminar tarefas longas.',
+    whenLow: 'Tende a falar menos e ficar mais fechado em grupos novos ou ambientes pouco conhecidos.',
   },
   {
     key: 'terra',
@@ -66,12 +66,12 @@ const ELEMENTS_DATA: ElementMeta[] = [
     tempName: 'Melancólico',
     hex: '#3B82F6',
     qualities: 'Frio · Seco',
-    principle: 'Estrutura, profundidade, memória, forma definida e permanência no tempo.',
-    positive: 'Firme, sólido, resistente e consistente. A Terra representa segurança, organização e sustentação. É aquilo que permanece quando tudo muda. Prático, confiável e determinado.',
-    negative: 'Quando endurece demais, torna-se rígido, pesado, inflexível e resistente às mudanças. Pode ser teimoso, controlador e excessivamente crítico.',
-    inBalance: 'Garante rigor técnico, planejamento consistente, senso estético/ético elevado e entrega livre de improvisos.',
-    inExcess: 'Pode levar à autocrítica severa, perfeccionismo paralisante e dificuldade para lidar com mudanças bruscas.',
-    whenLow: 'Corre o risco de atuar com menos método, menor atenção a detalhes críticos ou menor previsão de riscos.',
+    principle: 'Estrutura, profundidade, memória, critério e constância ao longo do tempo.',
+    positive: 'Firme, confiável e consistente. A Terra traz organização, senso prático e sustentação para o que precisa durar, sem depender do humor do momento.',
+    negative: 'Quando endurece demais, vira teimosia, apego exagerado às regras, crítica pesada e resistência a mudanças.',
+    inBalance: 'Garante cuidado técnico, planejamento bem feito, padrão elevado de qualidade e entregas sem improviso.',
+    inExcess: 'Pode gerar cobrança dura consigo mesmo, perfeccionismo que trava a entrega e desconforto diante de imprevistos.',
+    whenLow: 'Pode agir com menos método, deixar passar detalhes importantes ou calcular pouco os riscos antes de decidir.',
   },
   {
     key: 'agua',
@@ -80,12 +80,12 @@ const ELEMENTS_DATA: ElementMeta[] = [
     tempName: 'Fleumático',
     hex: '#10B981',
     qualities: 'Frio · Úmido',
-    principle: 'Fluidez, adaptação sem ruptura, escuta receptiva, acolhimento e estabilidade contínua.',
-    positive: 'Maleável, sensível, fluida e acolhedora. A Água representa a capacidade de adaptação, a profundidade emocional e a percepção do ambiente. Contorna obstáculos e se molda.',
-    negative: 'Quando perde sua estabilidade, pode se tornar passiva, indecisa, influenciável e excessivamente complacente.',
-    inBalance: 'Promove diplomacia, paciência sob pressão, constância emocional e clima de confiança duradoura.',
-    inExcess: 'Pode induzir acomodação, evitação de atritos legítimos e passividade diante de urgências.',
-    whenLow: 'Pode ter mais dificuldade para desacelerar, acolher diferentes tempos e negociar sem atrito.',
+    principle: 'Calma, adaptação sem conflito, boa escuta, acolhimento e estabilidade contínua.',
+    positive: 'Flexível, sensível e acolhedora. A Água percebe bem o clima do ambiente, contorna obstáculos sem quebrar e mantém as relações estáveis.',
+    negative: 'Quando perde o próprio centro, pode cair na acomodação, na indecisão e em aceitar tudo para evitar atrito.',
+    inBalance: 'Favorece a diplomacia, a calma sob pressão, o equilíbrio emocional e relações de confiança duradoura.',
+    inExcess: 'Pode levar à acomodação, à fuga de conflitos necessários e à lentidão diante do que pede resposta rápida.',
+    whenLow: 'Pode ter mais dificuldade para desacelerar, respeitar o tempo dos outros e negociar sem gerar atrito.',
   },
 ];
 
@@ -107,19 +107,19 @@ function getPairElementalSynthesis(el1: ElementMeta, el2: ElementMeta): string {
   const pair = [el1.key, el2.key].sort().join('+');
   switch (pair) {
     case 'ar+fogo':
-      return 'Combinação de alta energia expansiva (Quente): o Fogo encontra no Ar o combustível para crescer. A motivação se une à comunicação, a iniciativa à criatividade e a coragem à capacidade de envolver pessoas. É uma combinação de entusiasmo, influência e expansão. Juntos, conseguem mobilizar ideias e transformar inspiração em movimento.';
+      return 'Combinação de muita energia e movimento: o Fogo traz coragem para agir, e o Ar espalha entusiasmo e comunicação. A iniciativa anda junto com a facilidade de envolver pessoas. Quando estão em sintonia, vocês tiram ideias do papel com facilidade e animam quem está por perto.';
     case 'agua+fogo':
-      return 'Encontro entre impulso e contenção: o Fogo aquece a Água, enquanto a Água ensina o Fogo a encontrar equilíbrio. A intensidade encontra sensibilidade, a ação encontra percepção e a determinação ganha capacidade de compreender pessoas. É uma combinação de paixão com empatia e força com humanidade.';
+      return 'Encontro entre impulso e calma: o Fogo traz decisão e energia, enquanto a Água ajuda a dosar a força e ler o momento certo. A firmeza ganha sensibilidade, permitindo defender posições importantes sem perder o cuidado com as pessoas.';
     case 'fogo+terra':
-      return 'Combinação de realização estruturada: o Fogo fornece energia para a Terra produzir. A iniciativa encontra estrutura, a ambição encontra planejamento e a motivação ganha consistência. É a combinação de quem não apenas deseja realizar, mas também constrói, organiza e sustenta suas conquistas.';
+      return 'Combinação de iniciativa com base sólida: o Fogo dá o impulso para começar, e a Terra organiza o caminho para sustentar o resultado. É o perfil de quem não fica só na vontade, mas planeja, constrói e acompanha até o fim.';
     case 'agua+ar':
-      return 'Combinação de fluidez relacional: o Ar movimenta a Água, e a Água dá profundidade ao Ar. A comunicação encontra sensibilidade, a sociabilidade encontra acolhimento e a criatividade ganha percepção emocional. É uma combinação envolvente, intuitiva e conciliadora.';
+      return 'Combinação voltada para pessoas e convivência: o Ar traz conversa leve e ideias novas, e a Água soma escuta e sensibilidade. Forma um jeito próximo, criativo e conciliador de lidar com grupos e relacionamentos.';
     case 'ar+terra':
-      return 'Ponte entre ideia e forma: o Ar leva novas ideias à Terra, e a Terra oferece sustentação ao Ar. A criatividade encontra organização, a liberdade encontra direção e a comunicação encontra aplicação prática. É a união entre inovação e consistência.';
+      return 'Ponte entre ideia e prática: o Ar traz novidades e possibilidades, e a Terra dá forma, critério e pé no chão. Assim, a criatividade não fica solta e ganha aplicação concreta no dia a dia.';
     case 'agua+terra':
-      return 'Combinação de estabilidade profunda: a Terra oferece à Água um caminho, e a Água torna a Terra fértil. A estabilidade encontra flexibilidade, a organização encontra sensibilidade e a firmeza ganha capacidade de adaptação.';
+      return 'Combinação de estabilidade e constância: a Terra dá segurança e método, e a Água traz flexibilidade para se adaptar sem perder o rumo. Gera um ritmo sereno, confiável e muito resistente à pressão.';
     default:
-      return 'Os elementos coexistem em equilíbrio relativo, permitindo alternar entre impulso, comunicação, método e acolhimento.';
+      return 'Os elementos aparecem de forma equilibrada, permitindo alternar entre iniciativa, comunicação, organização e calma conforme a situação pede.';
   }
 }
 
@@ -181,10 +181,10 @@ export const TemperamentElementsSection: React.FC<TemperamentElementsSectionProp
             </div>
             <div>
               <h4 className="text-base sm:text-lg font-black text-slate-900 dark:text-white font-serif">
-                Síntese da Dinâmica Elemental do Seu Perfil
+                Como os Elementos Funcionam no Seu Perfil
               </h4>
               <p className="text-xs text-slate-600 dark:text-slate-300">
-                Análise estruturada dos seus elementos predominante e secundário
+                Leitura dos seus elementos principal e secundário no dia a dia
               </p>
             </div>
           </div>
@@ -208,7 +208,7 @@ export const TemperamentElementsSection: React.FC<TemperamentElementsSectionProp
           <div className="p-3.5 rounded-xl bg-white/80 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 space-y-1">
             <div className="font-bold flex items-center gap-2" style={{ color: dominantEl.hex }}>
               {ELEMENT_ICON_MAP[dominantEl.key]}
-              <span>1. Elemento Predominante: {dominantEl.name} ({dominantEl.tempName}) — {domPct}%</span>
+              <span>1. Elemento Predominante: {dominantEl.name} ({dominantEl.tempName}, {domPct}%)</span>
             </div>
             <p className="text-slate-600 dark:text-slate-300">
               {dominantEl.positive} {dominantEl.inBalance}
@@ -219,7 +219,7 @@ export const TemperamentElementsSection: React.FC<TemperamentElementsSectionProp
           <div className="p-3.5 rounded-xl bg-white/80 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 space-y-1">
             <div className="font-bold flex items-center gap-2" style={{ color: secondaryEl.hex }}>
               {ELEMENT_ICON_MAP[secondaryEl.key]}
-              <span>2. Elemento Secundário: {secondaryEl.name} ({secondaryEl.tempName}) — {secPct}%</span>
+              <span>2. Elemento Secundário: {secondaryEl.name} ({secondaryEl.tempName}, {secPct}%)</span>
             </div>
             <p className="text-slate-600 dark:text-slate-300">
               {secondaryEl.positive} {secondaryEl.inBalance}
@@ -230,7 +230,7 @@ export const TemperamentElementsSection: React.FC<TemperamentElementsSectionProp
           <div className="p-3.5 rounded-xl bg-amber-500/10 dark:bg-amber-950/30 border border-amber-300 dark:border-amber-800/60 space-y-1">
             <div className="font-bold text-amber-800 dark:text-amber-300 flex items-center gap-2">
               <Sparkles className="w-4 h-4 shrink-0 text-amber-600" />
-              <span>3. A Inter-relação entre {dominantEl.name} e {secondaryEl.name}</span>
+              <span>3. Como {dominantEl.name} e {secondaryEl.name} trabalham juntos</span>
             </div>
             <p className="text-slate-700 dark:text-slate-200">
               {getPairElementalSynthesis(dominantEl, secondaryEl)}
@@ -241,10 +241,10 @@ export const TemperamentElementsSection: React.FC<TemperamentElementsSectionProp
           <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 space-y-1">
             <div className="font-bold text-slate-800 dark:text-slate-200 flex items-center gap-2">
               <AlertTriangle className="w-4 h-4 shrink-0 text-amber-500" />
-              <span>4. Ponto de Atenção — Elemento Menor: <strong style={{ color: weakestEl.hex }}>{weakestEl.name} ({weakestEl.pct}%)</strong></span>
+              <span>4. Ponto de Atenção (Elemento Menor): <strong style={{ color: weakestEl.hex }}>{weakestEl.name} ({weakestEl.pct}%)</strong></span>
             </div>
             <p className="text-slate-600 dark:text-slate-300">
-              Por ser o elemento de menor expressão no seu perfil atual, representa uma área que requer desenvolvimento consciente. {weakestEl.whenLow} Desenvolver competências associadas a este elemento amplia sua adaptabilidade em cenários fora da sua zona natural de conforto.
+              Como aparece em menor grau no seu resultado, vale observar essa área com mais cuidado. {weakestEl.whenLow} Treinar essas atitudes aos poucos ajuda você a se adaptar melhor em situações fora do seu estilo habitual.
             </p>
           </div>
         </div>
@@ -261,8 +261,7 @@ export const TemperamentElementsSection: React.FC<TemperamentElementsSectionProp
             Mandala e Distribuição dos Elementos
           </h3>
           <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 max-w-3xl leading-relaxed">
-            Na tradição hipocrática e galênica, os quatro temperamentos expressam as forças da natureza —{' '}
-            <strong>Fogo</strong>, <strong>Ar</strong>, <strong>Água</strong> e <strong>Terra</strong> — combinando ritmo de reação e profundidade de retenção.
+            Na tradição hipocrática e galênica, os quatro temperamentos são comparados às forças da natureza (<strong>Fogo</strong>, <strong>Ar</strong>, <strong>Água</strong> e <strong>Terra</strong>), mostrando a velocidade com que você reage e por quanto tempo guarda o que sente.
           </p>
         </div>
 
@@ -412,11 +411,11 @@ export const TemperamentElementsSection: React.FC<TemperamentElementsSectionProp
               size="sm"
             />
             <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed pt-1">
-              Seu elemento de menor expressão atual é{' '}
+              O elemento menos presente no seu resultado é{' '}
               <strong style={{ color: weakestEl.hex }}>
                 {weakestEl.name} ({weakestEl.pct}%)
               </strong>
-              : desenvolvê-lo conscientemente amplia sua flexibilidade em situações fora da zona natural.
+              . Trabalhar esse lado ajuda você a lidar melhor com situações fora do seu estilo habitual.
             </p>
           </div>
         </div>
@@ -450,7 +449,7 @@ export const TemperamentElementsSection: React.FC<TemperamentElementsSectionProp
               </div>
 
               <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-                Natureza {el.qualities} — {el.principle}
+                Natureza {el.qualities}: {el.principle}
               </div>
 
               <div className="space-y-1 text-xs text-slate-600 dark:text-slate-300 leading-relaxed pt-1">

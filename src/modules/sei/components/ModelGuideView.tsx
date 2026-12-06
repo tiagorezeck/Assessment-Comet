@@ -45,37 +45,37 @@ export default function ModelGuideView({ initialModel = 'vark', onStartQuiz, emb
   const guidesMap: Record<ModelType, GuideData> = {
     vark: {
       title: locale === 'pt' ? 'Guia Completo do Modelo VARK' : 'Complete VARK Guide',
-      subtitle: locale === 'pt' ? 'Neil Fleming, 1987 — Universidade de Lincoln, Nova Zelândia' : 'Neil Fleming, 1987 — Lincoln University, New Zealand',
+      subtitle: locale === 'pt' ? 'Neil Fleming (1987), Universidade de Lincoln, Nova Zelândia' : 'Neil Fleming, 1987 — Lincoln University, New Zealand',
       color: 'blue',
       overview: locale === 'pt'
-        ? 'O modelo VARK foi desenvolvido por Neil Fleming como uma resposta prática às dificuldades que ele observava nas salas de aula: professores brilhantes nem sempre conseguiam alcançar todos os alunos, pois ensinavam usando apenas uma modalidade sensorial.'
+        ? 'O modelo VARK foi criado por Neil Fleming como uma resposta prática ao que ele via em sala de aula: até professores muito bons nem sempre alcançavam todos os alunos quando ensinavam usando apenas um único canal sensorial.'
         : 'The VARK model was formulated by Neil Fleming in 1987 as a practical inventory for sensory preferences in classrooms.',
       sections: [
         {
           heading: locale === 'pt' ? 'O que significa a sigla VARK?' : 'What does VARK stand for?',
           items: [
             {
-              term: 'V — Visual',
+              term: 'V: Visual',
               desc: locale === 'pt'
-                ? 'Informações apresentadas em formatos gráficos: diagramas, mapas conceituais, fluxogramas, gráficos em setores e códigos de cores. Nota importante: Fleming especificava que VARK Visual não inclui textos e vídeos puramente falados, mas sim esquemas gráficos e espaciais.'
+                ? 'Informações mostradas de forma gráfica: diagramas, mapas conceituais, fluxogramas, gráficos e códigos de cores. Importante: no VARK, o canal Visual trata de esquemas gráficos e espaciais, e não apenas de textos escritos ou vídeos falados.'
                 : 'Information displayed in diagrams, mind maps, flowcharts, and spatial representations.'
             },
             {
-              term: 'A — Auditory (Auditivo)',
+              term: 'A: Auditivo (Auditory)',
               desc: locale === 'pt'
-                ? 'Informações ouvidas ou faladas: aulas expositivas com diálogo, debates em sala, podcasts, gravações de áudio e a técnica de explicar em voz alta para entender.'
+                ? 'Informações ouvidas ou faladas: aulas dialogadas, debates em grupo, podcasts, gravações de áudio e explicar o assunto em voz alta para fixar.'
                 : 'Spoken explanations, group debates, podcasts, and talking through concepts out loud.'
             },
             {
-              term: 'R — Read / Write (Leitura / Escrita)',
+              term: 'R: Leitura / Escrita (Read / Write)',
               desc: locale === 'pt'
-                ? 'Informações na forma de palavras escritas: livros didáticos, ensaios, relatórios, anotações de aula, dicionários, manuais técnicos e resumos escritos estruturados.'
+                ? 'Informações por meio de palavras escritas: livros, artigos, relatórios, anotações, manuais técnicos e resumos organizados.'
                 : 'Printed words, textbooks, articles, bulleted lists, and detailed note-taking.'
             },
             {
-              term: 'K — Kinesthetic (Cinestésico / Prático)',
+              term: 'K: Cinestésico / Prático (Kinesthetic)',
               desc: locale === 'pt'
-                ? 'Aprendizagem por experiência direta, simulações da vida real, laboratórios, prática repetida, estudos de caso e conexão com situações cotidianas concretas.'
+                ? 'Aprendizagem pela prática direta, simulações reais, estudos de caso, tentativa e erro e ligação com situações concretas do dia a dia.'
                 : 'Hands-on practice, simulated tasks, field trials, physical demonstrations, and trial-and-error.'
             }
           ]
@@ -90,10 +90,10 @@ export default function ModelGuideView({ initialModel = 'vark', onStartQuiz, emb
     },
     kolb: {
       title: locale === 'pt' ? 'Guia do Ciclo de Aprendizagem de Kolb' : 'Guide to Kolb Experiential Cycle',
-      subtitle: locale === 'pt' ? 'David A. Kolb, 1984 — Teoria da Aprendizagem Experiencial' : 'David A. Kolb, 1984 — Experiential Learning Theory',
+      subtitle: locale === 'pt' ? 'David A. Kolb (1984), Teoria da Aprendizagem Experiencial' : 'David A. Kolb, 1984 — Experiential Learning Theory',
       color: 'emerald',
       overview: locale === 'pt'
-        ? 'A teoria de David Kolb baseia-se nos trabalhos seminais de John Dewey, Kurt Lewin e Jean Piaget. Kolb concebeu o aprendizado não como um resultado fixo de aquisição passiva de fatos, mas como um processo contínuo e cíclico de transformação da experiência.'
+        ? 'A teoria de David Kolb parte dos estudos de John Dewey, Kurt Lewin e Jean Piaget. Para Kolb, aprender não é apenas acumular informações prontas, mas transformar a própria experiência em conhecimento prático e contínuo.'
         : 'David Kolb framed learning as a continuous four-stage cycle where experience is grasped and transformed into active knowledge.',
       sections: [
         {
@@ -146,10 +146,10 @@ export default function ModelGuideView({ initialModel = 'vark', onStartQuiz, emb
     },
     gardner: {
       title: locale === 'pt' ? 'Guia das Inteligências Múltiplas de Gardner' : 'Guide to Gardner Multiple Intelligences',
-      subtitle: locale === 'pt' ? 'Howard Gardner, 1983 — Universidade de Harvard' : 'Howard Gardner, 1983 — Harvard University',
+      subtitle: locale === 'pt' ? 'Howard Gardner (1983), Universidade de Harvard' : 'Howard Gardner, 1983 — Harvard University',
       color: 'purple',
       overview: locale === 'pt'
-        ? 'No clássico livro "Estruturas da Mente" (1983), Howard Gardner desafiou frontalmente o conceito tradicional de QI (quociente de inteligência como uma métrica única e imutável). Ele propôs que o cérebro humano possui múltiplos módulos cognitivos relativamente autônomos.'
+        ? 'No livro "Estruturas da Mente" (1983), Howard Gardner questionou a ideia tradicional de que o QI mede tudo com uma única nota. Ele mostrou que a mente humana reúne diferentes habilidades relativamente independentes entre si.'
         : 'Howard Gardner revolutionized education in 1983 by showing that intelligence is not a single IQ number, but multiple distinct cognitive capacities.',
       sections: [
         {
@@ -157,11 +157,11 @@ export default function ModelGuideView({ initialModel = 'vark', onStartQuiz, emb
           items: [
             {
               term: locale === 'pt' ? '1. Lógico-Matemática' : '1. Logical-Mathematical',
-              desc: locale === 'pt' ? 'Cálculo, raciocínio hipotético-dedutivo, identificação de padrões e resolução de problemas analíticos.' : 'Deductive reasoning, pattern recognition, and scientific analysis.'
+              desc: locale === 'pt' ? 'Cálculo, raciocínio lógico, percepção de padrões e resolução de problemas analíticos.' : 'Deductive reasoning, pattern recognition, and scientific analysis.'
             },
             {
               term: locale === 'pt' ? '2. Linguística' : '2. Linguistic',
-              desc: locale === 'pt' ? 'Sensibilidade para sintaxe, semântica, poesia, retórica e expressividade da língua falada e escrita.' : 'Sensitivity to language nuances, rhetoric, writing, and verbal expression.'
+              desc: locale === 'pt' ? 'Sensibilidade para o sentido e a escolha das palavras, clareza na fala, escrita e persuasão.' : 'Sensitivity to language nuances, rhetoric, writing, and verbal expression.'
             },
             {
               term: locale === 'pt' ? '3. Espacial-Visual' : '3. Spatial-Visual',

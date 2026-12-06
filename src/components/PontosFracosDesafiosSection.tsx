@@ -72,8 +72,8 @@ const ORIENTACOES_PONTOS_FRACOS: Record<string, { riscos: string; mitigacao: str
     mitigacao: 'Adote o método "Uma Prioridade Diária" e blocos de foco de 50 minutos sem notificações de mensagens ou redes sociais.',
   },
   Exagero: {
-    riscos: 'Superestimar projeções de vendas ou prazos otimistas, criar expectativas irreais e frustrar stakeholders com promessas que não se sustentam.',
-    mitigacao: 'Submeta estimativas a um colega de perfil analítico (C) para calibrar dados com premissas conservadoras antes de apresentar promessas.',
+    riscos: 'Superestimar projeções de vendas ou prazos otimistas, criar expectativas irreais e frustrar clientes e parceiros com promessas que não se sustentam.',
+    mitigacao: 'Peça a um colega de perfil analítico (C) para revisar estimativas com números mais conservadores antes de apresentar prazos ou promessas.',
   },
   'Busca por aprovação': {
     riscos: 'Evitar posicionamentos impopulares necessários, dizer "sim" a tudo para agradar e postergar demissões ou correções de rumo.',
@@ -128,8 +128,8 @@ const ORIENTACOES_PONTOS_FRACOS: Record<string, { riscos: string; mitigacao: str
     mitigacao: 'Defina o critério de "Pronto e Excelente" antes de começar a tarefa e entregue na versão 1.0 funcional para colher feedback rápido.',
   },
   'Excesso de análise': {
-    riscos: 'Paralisia por análise contínua, solicitar relatórios redundantes e travar a execução prática por buscar certeza absoluta impossível.',
-    mitigacao: 'Estabeleça um prazo limite (timebox) improrrogável para a fase de pesquisa, após o qual a decisão deve ser comunicada obrigatoriamente.',
+    riscos: 'Ficar travado na busca por dados sem fim, pedir relatórios repetidos e atrasar a entrega prática por querer uma certeza absoluta que não existe.',
+    mitigacao: 'Defina um prazo limite para a fase de pesquisa. Quando esse tempo terminar, tome e comunique a decisão com os dados que já tem.',
   },
   Rigidez: {
     riscos: 'Inflexibilidade em regras formais mesmo quando a exceção seria o caminho mais inteligente, gerando atrito burocrático com pares e clientes.',
@@ -251,28 +251,28 @@ const ORIENTACOES_FORCAS_BAIXAS: Record<string, { impacto: string; comoAtivar: s
     comoAtivar: 'Antes de tomar qualquer decisão estrutural, busque ao menos duas fontes confiáveis de dados e cruze as evidências.',
   },
   Precisão: {
-    impacto: 'Erros materiais em planilhas, relatórios ou códigos, retrabalho frequente e perda de credibilidade técnica.',
-    comoAtivar: 'Adote checklists de revisão final e teste amostragens antes do envio oficial das entregas.',
+    impacto: 'Erros materiais em planilhas, relatórios ou códigos, retrabalho frequente e perda de confiança técnica.',
+    comoAtivar: 'Use uma lista simples de revisão final e confira amostras antes de enviar suas entregas.',
   },
   Critério: {
-    impacto: 'Aceitação de padrões frouxos de qualidade, inconsistência técnica nas avaliações e tolerância a entregas incompletas.',
-    comoAtivar: 'Defina rubricas e matrizes claras de aceitação antes do início da execução de qualquer projeto relevante.',
+    impacto: 'Aceitação de padrões frouxos de qualidade, avaliações inconsistentes e tolerância com entregas incompletas.',
+    comoAtivar: 'Defina critérios claros de qualidade e aprovação antes de começar qualquer projeto relevante.',
   },
   Organização: {
     impacto: 'Perda de tempo procurando informações, retrabalho por esquecimento e sensação constante de caos.',
-    comoAtivar: 'Organize seus arquivos digitais por pastas padronizadas e encerre cada expediente deixando a mesa física e virtual limpa para o dia seguinte.',
+    comoAtivar: 'Organize seus arquivos digitais por pastas padronizadas e encerre o expediente deixando o espaço de trabalho em ordem para o dia seguinte.',
   },
   Planejamento: {
-    impacto: 'Atuação constante em modo "apagar incêndios", sem antecipação de riscos ou mapeamento preventivo de etapas.',
-    comoAtivar: 'Dedique as sextas-feiras à tarde para desenhar o cronograma da semana seguinte com marcos e contingências.',
+    impacto: 'Atuação constante em modo "apagar incêndios", sem antecipar riscos ou mapear etapas antes de começar.',
+    comoAtivar: 'Separe um horário nas sextas-feiras à tarde para desenhar o cronograma da semana seguinte com prazos e planos alternativos.',
   },
   Disciplina: {
-    impacto: 'Dificuldade de seguir diretrizes acordadas, quebra recorrente de procedimentos formais e falta de pontualidade.',
-    comoAtivar: 'Assuma o compromisso de seguir os procedimentos estabelecidos até o fim antes de propor alterações metodológicas.',
+    impacto: 'Dificuldade para seguir combinados, quebra recorrente de procedimentos e atrasos frequentes.',
+    comoAtivar: 'Cumpra os combinados e etapas até o fim antes de sugerir mudanças na forma de trabalhar.',
   },
   Conformidade: {
-    impacto: 'Exposição desnecessária a riscos regulatórios, jurídicos ou de compliance por desconsiderar normas vigentes.',
-    comoAtivar: 'Mantenha-se atualizado sobre as diretrizes institucionais do setor e consulte especialistas em caso de dúvidas normativas.',
+    impacto: 'Exposição desnecessária a riscos legais, regulatórios ou de auditoria por deixar de seguir regras importantes.',
+    comoAtivar: 'Mantenha-se em dia com as normas do setor e tire dúvidas com especialistas sempre que houver alguma questão legal ou de regra.',
   },
 };
 
@@ -457,17 +457,17 @@ export const PontosFracosDesafiosSection: React.FC<PontosFracosDesafiosSectionPr
           <div className="flex items-center gap-2 mb-0.5">
             <span className="px-2 py-0.5 rounded-md text-[9px] font-black uppercase tracking-wider bg-amber-50 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 border border-amber-300/80 dark:border-amber-800/60 flex items-center gap-1">
               <Target className="w-3 h-3" />
-              Desenvolvimento de Forças Sub-Ativadas
+              Desenvolvimento de Pontos Pouco Ativados
             </span>
             <span className="text-[10px] text-slate-400 font-semibold">
               Oportunidades de Expansão
             </span>
           </div>
           <h3 className="text-sm sm:text-base font-black text-slate-900 dark:text-white tracking-tight">
-            Comportamentos Baixos dos Pontos Fortes que Precisam Ser Trabalhados
+            Pontos Fortes com Baixa Ativação que Podem Ser Desenvolvidos
           </h3>
           <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">
-            Forças e competências positivas do modelo integrado com pontuação reduzida (&lt; 50%). A baixa intensidade desses atributos pode criar pontos cegos ou limitar sua flexibilidade diante de diferentes demandas profissionais.
+            Habilidades positivas com pontuação reduzida (&lt; 50%). Quando aparecem com pouca força, podem gerar pontos cegos ou reduzir sua flexibilidade diante de exigências diferentes no trabalho.
           </p>
         </div>
 
@@ -775,17 +775,17 @@ export const PontosFracosDesafiosSection: React.FC<PontosFracosDesafiosSectionPr
           <div className="flex items-center gap-2 mb-1">
             <span className="px-2.5 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider bg-amber-50 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 border border-amber-300/80 dark:border-amber-800/60 flex items-center gap-1">
               <Target className="w-3.5 h-3.5" />
-              Desenvolvimento de Forças Sub-Ativadas
+              Desenvolvimento de Pontos Pouco Ativados
             </span>
             <span className="text-xs text-slate-400 font-semibold">
               Oportunidades de Expansão
             </span>
           </div>
           <h3 className="text-lg md:text-xl font-black text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
-            <span>Comportamentos Baixos dos Pontos Fortes que Precisam Ser Trabalhados</span>
+            <span>Pontos Fortes com Baixa Ativação que Podem Ser Desenvolvidos</span>
           </h3>
           <p className="text-xs md:text-sm text-slate-500 dark:text-slate-400 mt-1">
-            Forças e competências positivas do modelo integrado com pontuação reduzida (&lt; 50%). A baixa intensidade desses atributos pode criar pontos cegos ou limitar sua flexibilidade diante de diferentes demandas profissionais.
+            Habilidades positivas com pontuação reduzida (&lt; 50%). Quando aparecem com pouca força, podem gerar pontos cegos ou reduzir sua flexibilidade diante de exigências diferentes no trabalho.
           </p>
         </div>
 

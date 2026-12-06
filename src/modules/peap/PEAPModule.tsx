@@ -85,7 +85,7 @@ export const PEAPModule: React.FC<PEAPModuleProps> = ({
     const record: CompletedTestRecord = {
       id: recordIdRef.current,
       testType: 'peap',
-      testTitle: 'PEAP — Mentalidade de Realização',
+      testTitle: 'PEAP: Mentalidade de Realização',
       participantId: currentUser?.id,
       participantName: res.participant.name || currentUser?.name || 'Participante',
       participantEmail: currentUser?.email || '',
@@ -201,7 +201,7 @@ export const PEAPModule: React.FC<PEAPModuleProps> = ({
               Refazer Avaliação PEAP?
             </h3>
             <p className="mt-2 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-              Deseja responder novamente às 4 etapas do PEAP — Mentalidade de Realização (P-Scale,
+              Deseja responder novamente às 4 etapas do PEAP (Mentalidade de Realização: P-Scale,
               ELOT, ASQ e PCQ-24)? Seu histórico anterior já foi salvo no COMET.
             </p>
             <div className="mt-6 flex items-center justify-end gap-3">

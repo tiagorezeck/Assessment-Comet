@@ -64,8 +64,8 @@ export const OrigemDiscReport: React.FC<OrigemDiscReportProps> = ({
       id: 'apresentacao',
       orderLabel: '01',
       label: 'Apresentação',
-      title: 'ORIGEM DISC — Suas referências, suas experiências e sua formação comportamental.',
-      subtitle: 'Contextualização exploratória da trajetória familiar até os 18 anos em diálogo com seu DISC',
+      title: 'ORIGEM DISC: Suas referências, suas experiências e sua formação comportamental.',
+      subtitle: 'Visão da sua trajetória familiar até os 18 anos em diálogo com seu perfil DISC',
       icon: <BookOpen className="w-4 h-4" />,
       accentColor: '#6366F1',
       render: () => (
@@ -76,7 +76,7 @@ export const OrigemDiscReport: React.FC<OrigemDiscReportProps> = ({
                 Instrumento Exploratório · Assessment COMET
               </div>
               <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white mt-1 leading-tight">
-                ORIGEM DISC — Suas referências, suas experiências e sua formação comportamental.
+                ORIGEM DISC: Suas referências, suas experiências e sua formação comportamental.
               </h2>
             </div>
 
@@ -512,7 +512,7 @@ export const OrigemDiscReport: React.FC<OrigemDiscReportProps> = ({
               Valor Funcional das Estratégias Adaptativas
             </h4>
             <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
-              Adaptar-se ao ambiente não é necessariamente um ponto negativo. Muitas estratégias surgem como recursos inteligentes para preservar vínculos, conquistar autonomia ou manter equilíbrio emocional — e várias delas continuam gerando resultados positivos na vida adulta.
+              Adaptar-se ao ambiente não é necessariamente um ponto negativo. Muitas estratégias surgem como recursos inteligentes para preservar vínculos, conquistar autonomia ou manter equilíbrio emocional, e várias delas continuam gerando resultados positivos na vida adulta.
             </p>
           </div>
         </div>
@@ -650,7 +650,7 @@ export const OrigemDiscReport: React.FC<OrigemDiscReportProps> = ({
   return (
     <StandardReportShell
       testId="origem_disc"
-      testName="ORIGEM DISC — Influências Familiares & Formação"
+      testName="ORIGEM DISC · Influências Familiares & Formação"
       instrumentLabel="ORIGEM DISC COMET"
       reportSubtitle="Referências Familiares, Formação Comportamental e Diálogo com o DISC"
       participantName={result.participantName}
@@ -695,9 +695,16 @@ export const OrigemDiscReport: React.FC<OrigemDiscReportProps> = ({
               colorHex: EVIDENCE_LEVEL_META[adaptacao.level].color,
             },
           ]}
-          summarySubtitle="Síntese Exploratória Não-Determinística"
+          summarySubtitle="Leitura de Trajetória Sem Rótulos Rígidos"
           summaryQuote="Referências + Experiências + Escolhas"
-          summaryText={texts.sec9IntegratedSynthesis}
+          summaryText={(() => {
+            const espLvl = EVIDENCE_LEVEL_META[espelhamento.level].label.replace('Evidência ', '').toLowerCase();
+            const conLvl = EVIDENCE_LEVEL_META[contrariedade.level].label.replace('Evidência ', '').toLowerCase();
+            const adaLvl = EVIDENCE_LEVEL_META[adaptacao.level].label.replace('Evidência ', '').toLowerCase();
+            const espMeaning = espLvl === 'alta' ? 'você reproduz hoje posturas e valores parecidos com os de casa' : espLvl === 'moderada' ? 'você manteve parte das referências familiares enquanto ajustou outras' : 'seu estilo atual pouco repete o modelo familiar inicial';
+            const conMeaning = conLvl === 'alta' ? 'desenvolveu traços opostos para compensar faltas ou pressões antigas' : 'não precisou romper de forma brusca com o ambiente de origem';
+            return `No ORIGEM DISC (base atual ${discSnapshot.blendKey} · ${primaryMeta.name}), você apresentou Espelhamento ${espLvl}, Contrariedade ${conLvl} e Adaptação ${adaLvl}. Na prática, isso revela que ${espMeaning} e ${conMeaning}, ajustando seu comportamento atual conforme o ambiente exige.`;
+          })()}
           isCompleteMode={isCompleteMode}
         />
       )}

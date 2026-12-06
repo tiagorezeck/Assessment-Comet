@@ -7,9 +7,10 @@ import {
   ResponsiveContainer,
 } from 'recharts';
 import { DiscStyle, ProfileBreakdown, Scores } from '../types/disc';
-import { PROFILES, T } from '../data/discData';
+import { PROFILES, BLENDS, T } from '../data/discData';
 import { PROFILES_CATALOG } from '../data/discProfilesData';
 import { deriveBreakdownFromScores, getBlend, getPrimary } from '../utils/scoring';
+import { buildDiscPlainSummary } from '../utils/discPlainSummary';
 import { DiscVerticalBarCard } from './DiscVerticalBarCard';
 import { DiscTransitionProfileCard } from './DiscTransitionProfileCard';
 import { AutoimagemVsPercebidaCard } from './AutoimagemVsPercebidaCard';
@@ -66,13 +67,11 @@ import {
   LogOut,
 } from 'lucide-react';
 import { getDefaultStrengthsResult, StrengthsLeadershipReport, StrengthsResult } from '../modules/strengths';
-import { IntegratedReportModal } from './integrated-report/IntegratedReportModal';
 import { IntegratedReportCover } from './integrated-report/IntegratedReportCover';
 import { IntegratedReportBackCover } from './integrated-report/IntegratedReportBackCover';
 import { CompleteReportSummary, CompleteReportSectionMeta } from './complete-report/CompleteReportSummary';
 import { CompleteReportSectionHeader } from './complete-report/CompleteReportSectionHeader';
 import { exportSinglePagePdf } from '../utils/exportSinglePagePdf';
-import { getStoredTests } from '../modules/auth/authStore';
 import { REPORT_LAYOUT_STANDARD } from '../config/reportLayoutConfig';
 
 export interface ReportProps {
@@ -93,7 +92,6 @@ export const Report: React.FC<ReportProps> = ({ scores, breakdown: propBreakdown
   const [isExportingSinglePdf, setIsExportingSinglePdf] = useState(false);
   const [singlePdfProgress, setSinglePdfProgress] = useState('');
   const [copied, setCopied] = useState(false);
-  const [showIntegratedModal, setShowIntegratedModal] = useState(false);
   const reportTopRef = useRef<HTMLDivElement>(null);
   const completeContainerRef = useRef<HTMLDivElement>(null);
   const isFirstMount = useRef(true);
@@ -284,7 +282,7 @@ export const Report: React.FC<ReportProps> = ({ scores, breakdown: propBreakdown
         id: 'inovacao',
         titulo: 'Inovação, Pioneirismo & Ritmo Dinâmico',
         score: clamp(0.55 * d + 0.35 * i + 0.10 * (100 - s)),
-        descricao: 'Ambientes ágeis, quebra do status quo, experimentação de soluções criativas e velocidade.',
+        descricao: 'Ambientes ágeis, disposição para testar novos caminhos, criar soluções diferentes e agir com rapidez.',
         cor: '#ec4899',
       },
     ];
@@ -364,8 +362,8 @@ export const Report: React.FC<ReportProps> = ({ scores, breakdown: propBreakdown
   };
 
   const handleCopySummary = async () => {
-    const summaryText = `Relatório Integrado COMET${name ? ` de ${name}` : ''}:
-Arquétipo Oficial: ${participantProfileCode} — ${participantProfileDetails.title}
+    const summaryText = `Relatório Individual DISC · COMET${name ? ` de ${name}` : ''}:
+Arquétipo Oficial: ${participantProfileCode} (${participantProfileDetails.title})
 Fator Principal: ${primary} (${T[primary]?.label})
 Perfil Natural: D: ${natural.D}% | I: ${natural.I}% | S: ${natural.S}% | C: ${natural.C}%
 Perfil Adaptado: D: ${adapted.D}% | I: ${adapted.I}% | S: ${adapted.S}% | C: ${adapted.C}%
@@ -709,7 +707,7 @@ Perfil Atual: D: ${current.D}% | I: ${current.I}% | S: ${current.S}% | C: ${curr
                 </span>
               </div>
               <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-100 leading-relaxed font-normal">
-                {prof.summary}
+                {buildDiscPlainSummary(current, participantProfileCode)}
               </p>
             </div>
           </div>
@@ -771,10 +769,10 @@ Perfil Atual: D: ${current.D}% | I: ${current.I}% | S: ${current.S}% | C: ${curr
               <div className="border-b border-slate-200 dark:border-slate-800 pb-3">
                 <h2 className="text-lg font-black uppercase tracking-wider text-slate-900 dark:text-white flex items-center gap-2">
                   <User className="w-5 h-5 text-indigo-600" />
-                  <span>Perfil — Visão Integrada e Comportamental</span>
+                  <span>Perfil: Visão Geral do Seu Estilo Comportamental</span>
                 </h2>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                  Súmula comportamental, perfis DISC natural/adaptado/atual, cromáticas e traços de personalidade.
+                  Resumo comportamental, perfis DISC natural, adaptado e atual, roda de estilo e traços de personalidade.
                 </p>
               </div>
 
@@ -1028,10 +1026,10 @@ Perfil Atual: D: ${current.D}% | I: ${current.I}% | S: ${current.S}% | C: ${curr
               <div className="border-b border-slate-200 dark:border-slate-800 pb-3">
                 <h2 className="text-lg font-black uppercase tracking-wider text-slate-900 dark:text-white flex items-center gap-2">
                   <Zap className="w-5 h-5 text-amber-500" />
-                  <span>Talentos — Mapeamento de Competências e Potenciais</span>
+                  <span>Talentos: Competências e Potenciais</span>
                 </h2>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                  Mapeamento dos talentos-chave, atributos comportamentais marcantes, 12 traços psicométricos e potenciais de desenvolvimento.
+                  Seus talentos principais, atributos marcantes, 20 réguas comportamentais e potenciais para desenvolver.
                 </p>
               </div>
 
@@ -1188,10 +1186,10 @@ Perfil Atual: D: ${current.D}% | I: ${current.I}% | S: ${current.S}% | C: ${curr
               <div className="border-b border-slate-200 dark:border-slate-800 pb-3">
                 <h2 className="text-lg font-black uppercase tracking-wider text-slate-900 dark:text-white flex items-center gap-2">
                   <ShieldAlert className="w-5 h-5 text-rose-600" />
-                  <span>Desafios — Padrões Limitantes e Pontos Cegos</span>
+                  <span>Desafios: Padrões Limitantes e Pontos Cegos</span>
                 </h2>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                  Identificação de comportamentos defensivos, riscos de inflexibilidade, pontos cegos e oportunidades de melhoria.
+                  Comportamentos de defesa, riscos de rigidez, pontos cegos e oportunidades reais de melhoria.
                 </p>
               </div>
 
@@ -1295,10 +1293,10 @@ Perfil Atual: D: ${current.D}% | I: ${current.I}% | S: ${current.S}% | C: ${curr
               <div className="border-b border-slate-200 dark:border-slate-800 pb-3">
                 <h2 className="text-lg font-black uppercase tracking-wider text-slate-900 dark:text-white flex items-center gap-2">
                   <Users className="w-5 h-5 text-indigo-600" />
-                  <span>Relacionamentos — Comunicação e Convivência em Time</span>
+                  <span>Relacionamentos: Comunicação e Convivência em Equipe</span>
                 </h2>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                  Diretrizes de comunicação interpessoal, interação com outros perfis DISC e gestão colaborativa.
+                  Dicas de comunicação no dia a dia, convivência com diferentes perfis DISC e trabalho em equipe.
                 </p>
               </div>
 
@@ -1434,28 +1432,28 @@ Perfil Atual: D: ${current.D}% | I: ${current.I}% | S: ${current.S}% | C: ${curr
                       };
                     case 'I':
                       return {
-                        comunicacao: 'Comunique-se com entusiasmo, energia e calor humano. Valorize a conexão interpessoal e o diálogo aberto antes de entrar nos temas técnicos.',
-                        delegacao: 'Delegue tarefas que envolvam criatividade, pessoas, apresentações ou projetos dinâmicos. Estabeleça checkpoints visuais para acompanhar os prazos.',
-                        engajamento: 'Engaje através de reconhecimento público, elogios sinceros, incentivo à inovação e um ambiente colaborativo e estimulante.',
-                        cobranca: 'Cobre com empatia e lembretes amigáveis. Utilize prazos visuais e reuniões rápidas de alinhamento para garantir que os detalhes não sejam esquecidos.',
-                        feedback: 'Inicie destacando os pontos fortes e o entusiasmo. Apresente pontos de melhoria de forma construtiva e encorajadora.',
+                        comunicacao: 'Comunique-se com entusiasmo, energia e calor humano. Valorize a troca pessoal e a conversa aberta antes de entrar nos detalhes técnicos.',
+                        delegacao: 'Delegue tarefas que envolvam criatividade, contato com pessoas, apresentações ou projetos variados. Combine pontos de acompanhamento visuais para ajudar no controle dos prazos.',
+                        engajamento: 'Engaje por meio de reconhecimento público, elogios sinceros, incentivo a novas ideias e um ambiente cooperativo e animado.',
+                        cobranca: 'Cobre com empatia e lembretes amigáveis. Use prazos visíveis e conversas rápidas de alinhamento para que nenhum detalhe importante fique pelo caminho.',
+                        feedback: 'Comece reconhecendo os pontos fortes e o entusiasmo. Depois, mostre o que precisa melhorar de forma construtiva e encorajadora.',
                       };
                     case 'S':
                       return {
-                        comunicacao: 'Comunique-se com tom calmo, empático e acolhedor. Pratique a escuta ativa e garanta segurança psicológica e previsibilidade.',
-                        delegacao: 'Delegue com instruções claras, processos definidos, treinamento prévio e suporte contínuo. Evite mudanças repentinas de última hora sem contexto.',
-                        engajamento: 'Engaje criando um ambiente harmonioso, seguro, colaborativo e estável. Valorize a lealdade, a consistência e o trabalho em equipe.',
-                        cobranca: 'Cobre com gentileza e tom de apoio ("Como posso te ajudar a destravar esta entrega?"). Evite pressão agressiva ou cobranças públicas ríspidas.',
-                        feedback: 'Dê feedback em conversas 1-on-1 privadas, com tom afetuoso, construtivo e estruturado em passos seguros de desenvolvimento gradual.',
+                        comunicacao: 'Fale com tom calmo, empático e acolhedor. Ouça com atenção e ofereça clareza e previsibilidade nas conversas.',
+                        delegacao: 'Delegue com orientações claras, etapas definidas, preparo prévio e apoio contínuo. Evite mudanças bruscas de última hora sem explicar o motivo.',
+                        engajamento: 'Engaje criando um ambiente harmonioso, seguro, cooperativo e estável. Valorize a lealdade, a constância e a força da equipe.',
+                        cobranca: 'Cobre com gentileza e espírito de apoio ("Como posso ajudar a destravar esta entrega?"). Evite pressão agressiva ou cobranças ríspidas diante de outras pessoas.',
+                        feedback: 'Dê retornos em conversas individuais e reservadas, com tom respeitoso, construtivo e organizado em passos seguros de evolução.',
                       };
                     case 'C':
                     default:
                       return {
-                        comunicacao: 'Comunique-se com base em dados, fatos, relatórios e lógica estruturada. Seja pontual, organizado e fundamentado em evidências.',
-                        delegacao: 'Delegue com escopo detalhado, padrões de qualidade bem definidos, contexto técnico completo e prazos claros.',
-                        engajamento: 'Engaje desafiando sua capacidade analítica, permitindo tempo para análises profundas e garantindo autonomia técnica.',
-                        cobranca: 'Cobre com base em padrões de excelência acordados, checklists e conformidade com os processos estabelecidos.',
-                        feedback: 'Forneça feedback técnico, detalhado, baseado em critérios objetivos e métricas de qualidade. Ele valoriza críticas construtivas fundamentadas.',
+                        comunicacao: 'Comunique-se com base em dados, fatos, relatórios e lógica clara. Seja pontual, organizado e apoie suas ideias em evidências.',
+                        delegacao: 'Delegue com escopo bem definido, critérios claros de qualidade, contexto técnico completo e prazos objetivos.',
+                        engajamento: 'Engaje valorizando sua capacidade de análise, dando tempo para investigar a fundo e garantindo autonomia técnica.',
+                        cobranca: 'Cobre com base nos critérios de qualidade combinados, nas etapas previstas e nos processos estabelecidos.',
+                        feedback: 'Ofereça retornos técnicos e detalhados, apoiados em critérios objetivos e indicadores de qualidade. Esse perfil valoriza críticas construtivas bem fundamentadas.',
                       };
                   }
                 })();
@@ -1544,10 +1542,10 @@ Perfil Atual: D: ${current.D}% | I: ${current.I}% | S: ${current.S}% | C: ${curr
               <div className="border-b border-slate-200 dark:border-slate-800 pb-3">
                 <h2 className="text-lg font-black uppercase tracking-wider text-slate-900 dark:text-white flex items-center gap-2">
                   <Flame className="w-5 h-5 text-rose-600" />
-                  <span>Adaptação — Respostas sob Pressão e Equilíbrio</span>
+                  <span>Adaptação: Reações sob Pressão e Equilíbrio</span>
                 </h2>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                  Compreensão das reações em ambientes de pressão, gatilhos de sobrecarga e equilíbrio emocional.
+                  Como você reage sob pressão, o que costuma gerar sobrecarga e como manter seu equilíbrio no dia a dia.
                 </p>
               </div>
 
@@ -1709,34 +1707,6 @@ Perfil Atual: D: ${current.D}% | I: ${current.I}% | S: ${current.S}% | C: ${curr
           />
         )}
       </div>
-
-      {/* ── MODAL RELATÓRIO INTEGRADO INTELIGENTE DO ASSESSMENT COMET ── */}
-      {showIntegratedModal && (
-        <IntegratedReportModal
-          currentUser={{
-            id: 'current_participant',
-            name: name || 'Participante',
-            email: '',
-            role: 'pessoal',
-          }}
-          allTests={[
-            {
-              id: 'current_disc_report',
-              testType: 'disc',
-              testTitle: 'Avaliação de Perfil DISC',
-              participantName: name || 'Participante',
-              completedAt: new Date().toISOString(),
-              scores,
-              breakdown,
-              primaryStyle: getPrimary(scores),
-              blendKey: getBlend(scores) ? getBlend(scores)!.join('') : null,
-              strengthsResult,
-            },
-            ...getStoredTests().filter((t) => t.testType !== 'disc'),
-          ]}
-          onClose={() => setShowIntegratedModal(false)}
-        />
-      )}
       </div>
     </div>
   );

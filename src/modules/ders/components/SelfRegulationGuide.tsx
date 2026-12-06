@@ -222,11 +222,10 @@ export const SelfRegulationGuide: React.FC<SelfRegulationGuideProps> = ({
             <div className="p-6 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-3">
               <div className="flex items-center gap-2 text-teal-600 dark:text-teal-400 font-bold text-sm">
                 <HeartPulse className="w-5 h-5 text-teal-500" />
-                <span>Habilidade TIPP (DBT — Terapia Comportamental Dialética)</span>
+                <span>Habilidade TIPP (DBT: Terapia Comportamental Dialética)</span>
               </div>
               <p className="text-xs text-slate-600 dark:text-slate-400">
-                Para momentos de crise extrema e surto de raiva/ansiedade (nível de estresse &gt;
-                8/10).
+                Para momentos de tensão muito alta, quando a raiva ou a ansiedade passam do ponto (nível de estresse acima de 8/10).
               </p>
               <ul className="text-xs space-y-1.5 text-slate-700 dark:text-slate-300 list-disc pl-4">
                 <li>
@@ -275,10 +274,10 @@ export const SelfRegulationGuide: React.FC<SelfRegulationGuideProps> = ({
             <div className="p-6 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-3">
               <div className="flex items-center gap-2 text-amber-600 dark:text-amber-400 font-bold text-sm">
                 <Zap className="w-5 h-5 text-amber-500" />
-                <span>Desfusão Cognitiva (ACT — Aceitação e Compromisso)</span>
+                <span>Distanciamento de Pensamentos (ACT: Terapia de Aceitação e Compromisso)</span>
               </div>
               <p className="text-xs text-slate-600 dark:text-slate-400">
-                Para não se fundir nem brigar com pensamentos dolorosos ou autocríticos.
+                Para observar pensamentos duros ou autocríticos sem brigar com eles nem tomá-los como verdade absoluta.
               </p>
               <ul className="text-xs space-y-1.5 text-slate-700 dark:text-slate-300 list-disc pl-4">
                 <li>

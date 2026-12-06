@@ -85,8 +85,8 @@ export const ReportView: React.FC<ReportViewProps> = ({
               Mapa de Reação à Frustração (As 8 Dimensões)
             </h2>
             <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
-              As dimensões não são polos excludentes. Você pode apresentar escores elevados em
-              confronto e simultaneamente em reorganização prática.
+              Essas dimensões não se anulam. Você pode ter pontuações altas em confronto e, ao
+              mesmo tempo, em reorganização prática.
             </p>
           </div>
 
@@ -188,7 +188,7 @@ export const ReportView: React.FC<ReportViewProps> = ({
       orderLabel: '02',
       label: 'Reações & Recursos',
       title: 'Reações que Merecem Atenção & Recursos Construtivos',
-      subtitle: 'Comparativo entre o vetor reativo frequente e a principal âncora resolutiva',
+      subtitle: 'Comparação entre o seu padrão mais frequente sob estresse e sua principal força de equilíbrio',
       icon: <AlertTriangle className="w-4 h-4" />,
       accentColor: '#F59E0B',
       render: () => (
@@ -198,8 +198,8 @@ export const ReportView: React.FC<ReportViewProps> = ({
               Reações que Merecem Atenção
             </h2>
             <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
-              Análise dos comportamentos mais recorrentes versus os recursos de modulação demonstrados
-              no questionário.
+              Comparação entre os comportamentos que mais aparecem na pressão e os recursos que
+              ajudam você a manter o equilíbrio.
             </p>
           </div>
 
@@ -207,18 +207,18 @@ export const ReportView: React.FC<ReportViewProps> = ({
             <div className="p-5 rounded-xl border border-slate-200 dark:border-slate-800 space-y-3">
               <div className="flex items-center gap-2 text-xs font-bold text-amber-600 dark:text-amber-400 uppercase">
                 <AlertTriangle className="w-4 h-4" />
-                <span>Padrão Reativo de Maior Frequência</span>
+                <span>Padrão Reativo Mais Frequente</span>
               </div>
               <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
                 {report.predominantReactive.name} ({report.predominantReactive.normalizedScore}%)
               </h3>
               <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                Você tendeu a selecionar esta reação de forma consistente ao longo de várias
-                situações. Isso não indica descontrole emocional, mas sim que este é o canal
-                preferencial pelo qual sua insatisfação é manifestada sob estresse.
+                Essa foi a reação que você escolheu com mais frequência ao longo das situações. Isso
+                não significa falta de controle, mas mostra qual costuma ser o seu caminho automático
+                quando está irritado ou contrariado.
               </p>
               <div className="text-xs text-slate-500 pt-1">
-                <strong>Impacto potencial:</strong>{' '}
+                <strong>Ponto de atenção:</strong>{' '}
                 {DIMENSIONS_META[report.predominantReactive.dimensionId]?.cautionaryPoints}
               </div>
             </div>
@@ -226,20 +226,20 @@ export const ReportView: React.FC<ReportViewProps> = ({
             <div className="p-5 rounded-xl border border-slate-200 dark:border-slate-800 space-y-3">
               <div className="flex items-center gap-2 text-xs font-bold text-emerald-600 dark:text-emerald-400 uppercase">
                 <CheckCircle2 className="w-4 h-4" />
-                <span>Padrão Construtivo e Resolutivo</span>
+                <span>Recurso Construtivo Principal</span>
               </div>
               <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
                 {report.predominantConstructive.name} (
                 {report.predominantConstructive.normalizedScore}%)
               </h3>
               <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                Este resultado demonstra sua capacidade ativa de redefinir estratégias, respirar
-                antes de agir ou adaptar sua conduta. Representa sua principal âncora para conter
-                escaladas e construir soluções maduras.
+                Esse resultado mostra sua capacidade de ajustar o plano, respirar antes de falar ou
+                adaptar o jeito de agir. É a sua melhor base para evitar que discussões cresçam e
+                para construir boas saídas.
               </p>
               <div className="text-xs text-slate-500 pt-1">
-                <strong>Como alavancar:</strong> Utilize este recurso como ponto de apoio antes de
-                emitir respostas automáticas do padrão reativo.
+                <strong>Como usar melhor:</strong> Apoie-se nesse recurso logo nos primeiros segundos
+                antes de responder no piloto automático.
               </div>
             </div>
           </div>
@@ -303,18 +303,18 @@ export const ReportView: React.FC<ReportViewProps> = ({
       id: 'aprendidos',
       orderLabel: '04',
       label: 'Padrões Aprendidos',
-      title: 'Padrões Aprendidos e Hipóteses Retrospectivas',
-      subtitle: 'Exploração qualitativa de influências históricas e modelos formativos',
+      title: 'Padrões Aprendidos e História Pessoal',
+      subtitle: 'Como experiências anteriores podem influenciar suas reações hoje',
       icon: <History className="w-4 h-4" />,
       accentColor: '#0284C7',
       render: () => (
         <section className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm space-y-6">
           <div className="space-y-1">
             <h2 className="text-xs font-bold uppercase tracking-wider text-slate-400">
-              Padrões Aprendidos e Hipóteses Retrospectivas
+              Padrões Aprendidos e História Pessoal
             </h2>
             <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
-              Exploração qualitativa de influências históricas e modelos formativos.
+              Reflexões sobre experiências antigas e referências que moldaram seu jeito de reagir.
             </p>
           </div>
 
@@ -356,7 +356,7 @@ export const ReportView: React.FC<ReportViewProps> = ({
       orderLabel: '05',
       label: 'Estratégias',
       title: 'Estratégias Práticas de Desenvolvimento',
-      subtitle: 'Micro-comportamentos recomendados para modular o padrão reativo prevalente',
+      subtitle: 'Pequenos hábitos para lidar melhor com contrariedades no dia a dia',
       icon: <Lightbulb className="w-4 h-4" />,
       accentColor: '#10B981',
       render: () => (
@@ -366,7 +366,7 @@ export const ReportView: React.FC<ReportViewProps> = ({
               Estratégias Práticas de Desenvolvimento
             </h2>
             <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
-              Micro-comportamentos recomendados para modular o padrão reativo prevalente.
+              Atitudes simples do dia a dia para equilibrar suas reações mais automáticas.
             </p>
           </div>
 
@@ -374,33 +374,33 @@ export const ReportView: React.FC<ReportViewProps> = ({
             <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 space-y-2">
               <div className="flex items-center gap-2 text-xs font-bold text-teal-600 dark:text-teal-400">
                 <Lightbulb className="w-4 h-4" />
-                <span>1. Reconhecer os Sinais Fisiológicos</span>
+                <span>1. Perceber os Sinais do Corpo</span>
               </div>
               <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                Note a tensão muscular, mandíbula travada ou calor no peito antes de emitir qualquer
-                resposta. O sinal físico precede a reação impulsiva em alguns segundos.
+                Observe se os ombros tensionaram, se o maxilar travou ou se bateu um aperto no peito
+                antes de responder. O corpo costuma avisar alguns segundos antes da reação impulsiva.
               </p>
             </div>
 
             <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 space-y-2">
               <div className="flex items-center gap-2 text-xs font-bold text-teal-600 dark:text-teal-400">
                 <Lightbulb className="w-4 h-4" />
-                <span>2. Intervalo de Respiração Consciente</span>
+                <span>2. Fazer uma Pausa Curta Antes de Falar</span>
               </div>
               <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                Crie uma pausa intencional de 5 a 10 segundos antes de rebater uma crítica ou
-                responder a um e-mail ríspido. A pausa devolve o controle ao córtex pré-frontal.
+                Respire por 5 a 10 segundos antes de rebater uma crítica ou responder a uma mensagem
+                dura. Esse breve intervalo ajuda você a responder com mais lucidez e menos impulso.
               </p>
             </div>
 
             <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 space-y-2">
               <div className="flex items-center gap-2 text-xs font-bold text-teal-600 dark:text-teal-400">
                 <Lightbulb className="w-4 h-4" />
-                <span>3. Separar Fato de Intenção Atribuída</span>
+                <span>3. Separar Fato do que Você Imaginou</span>
               </div>
               <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                Questione: &ldquo;O que de fato aconteceu aqui?&rdquo; versus &ldquo;Qual intenção
-                estou presumindo que a outra pessoa teve?&rdquo;. Faça perguntas antes de acusar.
+                Pergunte a si mesmo: &ldquo;O que realmente aconteceu aqui?&rdquo; e &ldquo;O que
+                estou supondo sobre a intenção da outra pessoa?&rdquo;. Confirmar antes evita mal-entendidos.
               </p>
             </div>
 
@@ -533,19 +533,17 @@ export const ReportView: React.FC<ReportViewProps> = ({
               <em>não reproduz o TRFO oficial</em>, suas pranchas, gabarito ou normas.
             </li>
             <li>
-              <strong>Caráter Não Clínico e Exploratório:</strong> O algoritmo e os escores não
-              constituem laudo psicológico, avaliação pericial ou diagnóstico psiquiátrico de
-              transtornos de humor ou personalidade.
+              <strong>Caráter Não Clínico e Exploratório:</strong> Este resultado e suas pontuações não
+              substituem avaliação psicológica clínica, perícia ou diagnóstico médico ou psiquiátrico.
             </li>
             <li>
-              <strong>Sem Relação Causal Comprovada:</strong> As reflexões históricas sobre
-              infância e ambiente formativo representam hipóteses dialógicas de autoconhecimento e
-              não comprovam causalidade mecânica.
+              <strong>Sem Relação de Causa Única:</strong> As reflexões sobre infância e experiências
+              anteriores servem como ponto de partida para autoconhecimento, sem afirmar uma causa
+              automática e única para os comportamentos atuais.
             </li>
             <li>
-              <strong>Versão em Pesquisa:</strong> Escores brutos e normalizados refletem a
-              distribuição interna das 31 situações respondidas nesta sessão (Versão{' '}
-              {report.algorithmVersion}).
+              <strong>Versão de Referência:</strong> As pontuações refletem suas escolhas dentro das
+              31 situações respondidas nesta sessão (Versão {report.algorithmVersion}).
             </li>
           </ul>
         </section>
@@ -585,7 +583,7 @@ export const ReportView: React.FC<ReportViewProps> = ({
               <div className="p-3 rounded-xl bg-slate-50 dark:bg-white/10 border border-slate-200 dark:border-white/15 space-y-0.5">
                 <div className="text-[10px] font-black uppercase tracking-wider text-amber-700 dark:text-amber-300 flex items-center gap-1">
                   <AlertTriangle className="w-3 h-3" />
-                  <span>Vetor Reativo Prevalente ({report.predominantReactive.normalizedScore}%)</span>
+                  <span>Padrão Reativo Mais Frequente ({report.predominantReactive.normalizedScore}%)</span>
                 </div>
                 <p className="text-xs text-slate-700 dark:text-slate-100 leading-snug">
                   {DIMENSIONS_META[report.predominantReactive.dimensionId]?.shortDescription}
@@ -634,7 +632,16 @@ export const ReportView: React.FC<ReportViewProps> = ({
           }
           summarySubtitle="SÍNTESE EXECUTIVA · PADRÕES DE REAÇÃO À FRUSTRAÇÃO"
           summaryQuote={`ID ${report.id.substring(0, 12)}`}
-          summaryText="Este instrumento avalia padrões comportamentais observáveis diante de obstáculos cotidianos, contrariedades e discordâncias para apoiar seu autoconhecimento prático e regulação de respostas sob pressão."
+          summaryText={(() => {
+            const reactMeta = DIMENSIONS_META[report.predominantReactive.dimensionId];
+            const constMeta = DIMENSIONS_METADATA_SAFE(report.predominantConstructive.dimensionId);
+            function DIMENSIONS_METADATA_SAFE(id: DimensionId) {
+              return DIMENSIONS_META[id];
+            }
+            const rDesc = reactMeta?.shortDescription ? reactMeta.shortDescription.replace(/\.$/, '').charAt(0).toLowerCase() + reactMeta.shortDescription.replace(/\.$/, '').slice(1) : 'reação defensiva imediata';
+            const cDesc = constMeta?.shortDescription ? constMeta.shortDescription.replace(/\.$/, '').charAt(0).toLowerCase() + constMeta.shortDescription.replace(/\.$/, '').slice(1) : 'ajuste prático';
+            return `Diante de frustrações ou imprevistos, sua reação automática mais forte é ${report.predominantReactive.name} (${report.predominantReactive.normalizedScore}%) — manifestada como ${rDesc} —, enquanto seu principal recurso positivo é ${report.predominantConstructive.name} (${report.predominantConstructive.normalizedScore}%), que aparece como ${cDesc}.`;
+          })()}
           isCompleteMode={ctx.isCompleteMode}
         />
       )}

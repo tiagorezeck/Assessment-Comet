@@ -39,11 +39,11 @@ export const MASTER_SABOTEUR: MasterSaboteur = {
   englishName: "The Judge",
   role: "O Sabotador Mestre Universal",
   description:
-    "Acha defeitos em si mesmo, nos outros e nas circunstâncias. Provoca a maior parte da nossa decepção, raiva, arrependimento, culpa, vergonha e ansiedade. É o maestro de todos os outros e ativa os Sabotadores cúmplices.",
+    "Acha defeitos em si mesmo, nos outros e nas circunstâncias. Provoca a maior parte da nossa decepção, raiva, arrependimento, culpa, vergonha e ansiedade. É o principal sabotador e ativa os outros padrões ligados a ele.",
   characteristics: [
     "Em si mesmo: se atormenta por erros passados e falhas atuais.",
     "Nos outros: se concentra no que está errado nos outros, em vez de apreciar as coisas boas. Faz comparações do que é superior e inferior.",
-    "Circunstâncias: insiste que uma circunstância ou resultado é 'ruim' em vez de ver como dádiva e oportunidade."
+    "Circunstâncias: insiste que uma circunstância ou resultado é 'ruim' em vez de enxergar aprendizado e oportunidade."
   ],
   thoughts: [
     "O que há de errado comigo?",
@@ -52,7 +52,7 @@ export const MASTER_SABOTEUR: MasterSaboteur = {
   ],
   feelings: [
     "Toda culpa, arrependimento e decepção vêm do Crítico.",
-    "Muito da raiva e da ansiedade é instigado pelo Crítico."
+    "Grande parte da raiva e da ansiedade é alimentada pelo Crítico."
   ],
   lies: [
     "Se eu não pressionar, você vai ficar preguiçoso e acomodado.",
@@ -62,12 +62,12 @@ export const MASTER_SABOTEUR: MasterSaboteur = {
     "Se eu não fizer você se sentir mal em relação a resultados negativos, você não vai fazer nada para mudá-los."
   ],
   impact:
-    "O Crítico é o Sabotador mestre e a causa original de boa parte de nossa ansiedade, aflição e sofrimento. Também é a causa raiz de muitos conflitos de relacionamento, bloqueando a capacidade de viver em paz com a realidade.",
+    "O Crítico é o sabotador central e a origem de boa parte da nossa ansiedade, aflição e desgaste emocional. Também costuma gerar conflitos nas relações e dificultar a paz com o que acontece no dia a dia.",
   survivalFunction:
-    "Uma tendência em reparar, exagerar e reagir ao negativo é uma estratégia de sobrevivência central. Ela reduz nossas chances de sermos surpreendidos e afetados por perigos não previstos à nossa sobrevivência física e emocional. Por causa dessa função chave, o Crítico é o Sabotador universal compartilhado por todos, independente das circunstâncias do nosso crescimento.",
+    "A tendência de notar, aumentar e reagir ao que parece negativo nasceu como um mecanismo de proteção. Ela diminui a chance de sermos pegos de surpresa por riscos reais à nossa segurança física e emocional. Por cumprir esse papel de defesa, o Crítico aparece em todas as pessoas, independentemente de como foi a criação na infância.",
   antidote:
-    "Adote a Perspectiva do Sábio: troque o chicote da culpa pela curiosidade e autocompaixão. Diante de qualquer erro ou dificuldade, pergunte-se: 'Como posso transformar esse revés em uma dádiva e oportunidade de crescimento?'",
-  growthTip: "O Crítico se disfarça de voz da razão para você não desarmá-lo. Lembre-se: discernimento avalia com calma; o Crítico julga com veneno."
+    "Adote um olhar curioso e compassivo diante dos erros, trocando a culpa dura pela busca de soluções. Quando algo der errado, pergunte a si mesmo: 'O que posso aprender aqui ou transformar em oportunidade?'",
+  growthTip: "O Crítico se disfarça de voz da razão para você não questioná-lo. Lembre-se: bom senso avalia com calma; o Crítico julga para ferir."
 };
 
 export const SABOTEURS: Saboteur[] = [
@@ -190,14 +190,14 @@ export const SABOTEURS: Saboteur[] = [
     ],
     shortDescription: "Dependente de desempenho e realizações constantes para respeito próprio e autovalidação.",
     description:
-      "Dependente de desempenho e realizações constantes para respeito próprio e autovalidação. Altamente concentrado em sucesso externo, o que leva a tendências workaholic insustentáveis e perda de contato com necessidades emocionais e de relacionamento mais profundas.",
+      "Dependente de desempenho e realizações constantes para sentir valor pessoal e aprovação. Muito focado em sucesso externo, o que pode levar a um excesso de trabalho difícil de sustentar e ao afastamento dos próprios sentimentos e relações mais próximas.",
     characteristics: [
-      "Competitivo, atento a imagem e status.",
-      "Bom em disfarçar inseguranças e mostrar uma imagem positiva.",
-      "Adapta a personalidade para se encaixar ao que seria mais impressionante para os outros.",
-      "Orientado para os objetivos e com traços de vício em trabalho.",
-      "Mais dedicado a aperfeiçoar a imagem pública do que à introspecção.",
-      "Pode se autopromover. Mantém as pessoas a uma distância segura."
+      "Competitivo, atento à imagem e ao reconhecimento externo.",
+      "Bom em disfarçar inseguranças e passar uma imagem de segurança.",
+      "Adapta seu jeito para se encaixar no que acha que vai impressionar os outros.",
+      "Orientado para metas e com tendência forte a trabalhar demais.",
+      "Mais focado em cuidar da imagem pública do que em olhar para dentro.",
+      "Pode se autopromover e manter as pessoas a uma distância segura."
     ],
     thoughts: [
       "Preciso ser o melhor no que faço.",
@@ -208,15 +208,15 @@ export const SABOTEURS: Saboteur[] = [
     ],
     feelings: [
       "Não gosto de insistir em sentimentos por muito tempo. Eles me distraem na realização de objetivos.",
-      "Às vezes me sinto vazio e deprimido, mas não passo muito tempo pensando nisso.",
+      "Às vezes me sinto vazio e cansado por dentro, mas não passo muito tempo pensando nisso.",
       "Preciso me sentir bem-sucedido. É isso que importa.",
       "Sinto-me valioso por meio de minhas realizações.",
-      "Medo de intimidade e vulnerabilidade: a proximidade com outros pode permitir que vejam que não sou tão perfeito quanto a imagem que divulgo."
+      "Medo de proximidade real: deixar as pessoas chegarem muito perto pode mostrar que não sou tão perfeito quanto pareço."
     ],
     impact:
-      "A paz e a felicidade são fugazes e efêmeras em breves celebrações de conquistas. A autoaceitação é continuamente condicionada ao próximo sucesso. Perde contato com sentimentos mais profundos, o eu mais profundo e a capacidade de se conectar intimamente com outros. Os outros podem ser atraídos para o turbilhão de desempenho do Hiper-Realizador e se tornarem similarmente desequilibrados em seu foco na realização externa.",
+      "A paz e a alegria duram pouco, presas a pequenas comemorações entre uma meta e outra. A pessoa só se aceita quando alcança o próximo resultado, perde contato com o que sente de verdade e encontra dificuldade para construir vínculos próximos. Quem convive ao redor também pode ser puxado para essa corrida cansativa por desempenho.",
     survivalFunction:
-      "Para o Hiper-Realizador, a autovalidação, a autoaceitação e o amor próprio são condicionais — estão condicionados ao desempenho contínuo. Isso costuma ser resultado de validação condicional ou completamente ausente de figuras paternas. Mesmo com pais amorosos e que demonstram aprovação, é fácil as crianças terem a sensação de que são amadas em troca de conquistas, de obediência a regras, de ter boas maneiras etc em vez de incondicionalmente.",
+      "Para o Hiper-Realizador, o amor próprio e a aceitação ficam ligados à entrega constante de resultados. Isso costuma nascer na infância, quando a criança sente que recebe mais carinho e aprovação ao tirar boas notas, obedecer ou se destacar, e não simplesmente por quem ela é.",
     antidote:
       "Reconheça seu valor intrínseco como ser humano, independente de troféus ou aplausos. Estabeleça pausas para saborear o presente e defina saúde, presença e relações como metas de sucesso autêntico.",
     keySigns: [
@@ -245,7 +245,7 @@ export const SABOTEURS: Saboteur[] = [
     ],
     shortDescription: "Emocional e temperamental para conquistar atenção e afeição. Foco extremo em sentimentos dolorosos.",
     description:
-      "Emocional e temperamental para conquistar atenção e afeição. Foco extremo em sentimentos internos, principalmente os dolorosos. Tendência para mártir.",
+      "Emocional e temperamental para conquistar atenção e afeto. Foco intenso nos sentimentos internos, sobretudo nos dolorosos, com tendência a assumir o papel de vítima ou mártir.",
     characteristics: [
       "Se criticado ou mal-compreendido, tende a se recolher, fazer beicinho e emburrar.",
       "Bastante dramático e temperamental.",
@@ -299,9 +299,9 @@ export const SABOTEURS: Saboteur[] = [
     ],
     shortDescription: "Foco intenso e exclusivo no processamento racional de tudo, incluindo relacionamentos.",
     description:
-      "Foco intenso e exclusivo no processamento racional de tudo, incluindo relacionamentos. Pode ser percebido como frio, distante e intelectualmente arrogante.",
+      "Foco intenso e exclusivo no lado racional em tudo, inclusive nos relacionamentos. Pode ser visto como frio, distante ou superior nas ideias.",
     characteristics: [
-      "Possui uma mente intensa e ativa, às vezes passa por intelectualmente arrogante ou dissimulado.",
+      "Possui uma mente intensa e ativa e às vezes soa frio, distante ou superior ao debater.",
       "É reservado e não deixa muitas pessoas conhecerem seus sentimentos mais profundos. Em geral, mostra os sentimentos por meio de paixão pelas ideias.",
       "Prefere apenas observar a loucura que o cerca e analisar de longe.",
       "Pode perder a noção do tempo graças à intensa concentração.",
@@ -349,7 +349,7 @@ export const SABOTEURS: Saboteur[] = [
     lies: [
       "A vida é cheia de perigos.",
       "Se eu não ficar alerta, quem vai ficar?",
-      "Dangers are always bigger than they appear, and only vigilance guarantees safety."
+      "Os perigos são sempre maiores do que parecem, e só ficar em alerta garante segurança."
     ],
     shortDescription: "Ansiedade contínua e intensa quanto a todos os perigos da vida e grande foco no que pode dar errado.",
     description:
@@ -400,17 +400,17 @@ export const SABOTEURS: Saboteur[] = [
     lie: "A vida é curta demais e precisa ser vivida intensamente. Não posso perder nada.",
     lies: [
       "A vida é curta demais. Precisa ser vivida intensamente.",
-      "Não quero perder nada (FOMO).",
+      "Tenho medo de ficar de fora e perder algo importante.",
       "A próxima coisa será muito mais empolgante do que a atual."
     ],
     shortDescription: "Em constante busca de maior excitação na próxima atividade ou se ocupando constantemente.",
     description:
-      "Inquieto; em constante busca de maior excitação na próxima atividade ou se ocupando constantemente. Raramente fica em paz ou satisfeito com a atividade do momento.",
+      "Inquieto; em constante busca de mais agitação na próxima atividade ou sempre ocupado. Raramente fica em paz ou satisfeito com o que está fazendo agora.",
     characteristics: [
       "Distrai-se facilmente e pode ficar muito disperso.",
       "Permanece sempre ocupado, executando muitas tarefas e planos diferentes.",
       "Procura excitação e variedade, não conforto e segurança.",
-      "Salta (foge) de sentimentos desagradáveis muito rapidamente.",
+      "Foge de sentimentos desagradáveis muito rapidamente.",
       "Procura novos estímulos constantes."
     ],
     thoughts: [
@@ -422,14 +422,14 @@ export const SABOTEURS: Saboteur[] = [
       "Impaciente com o que está acontecendo no presente. Quer saber o que vem depois.",
       "Tem medo de perder experiências que valham mais a pena.",
       "Se sente inquieto e quer mais e mais opções.",
-      "Tem medo de o foco em um sentimento desagradável crescer e se tornar esmagador."
+      "Tem medo de que, se parar para sentir algo difícil, o desconforto cresça demais."
     ],
     impact:
-      "Por baixo da superfície de diversão e animação do Inquieto há uma fuga baseada na ansiedade de estar presente e vivenciando cada momento intensamente, o que pode incluir lidar com coisas desagradáveis. O Inquieto evita um foco real e duradouro nos assuntos e relacionamentos que realmente importam. Os outros têm dificuldade em acompanhar o frenesi e o caos criados pelo Inquieto e são incapazes de construir qualquer coisa sustentável nesse ambiente.",
+      "Por trás da aparência animada e cheia de energia do Inquieto existe uma pressa ansiosa para não parar no momento presente e não encarar situações difíceis. Isso impede que ele dê atenção firme aos assuntos e relacionamentos que realmente importam. Quem está perto acaba cansado do ritmo acelerado e tem dificuldade para construir algo estável com ele.",
     survivalFunction:
-      "O Inquieto é uma estratégia para encontrar novas fontes de excitação, prazer e autopromoção constantemente. Isso pode ser associado a experiências do começo da vida com atenção inadequada dos pais ou circunstâncias dolorosas. A complacência do Inquieto não só forneceu atenção substituta como também uma fuga para não ter que lidar com a ansiedade e a dor.",
+      "O Inquieto é uma tentativa de encontrar o tempo todo novas fontes de empolgação, prazer e movimento. Pode surgir em infâncias com pouca atenção ou situações difíceis em casa, quando a agitação constante servia tanto para buscar estímulo quanto para fugir da ansiedade e da dor.",
     antidote:
-      "Aprenda a encontrar profundidade e encanto na quietude e na consistência. Comprometa-se a terminar um projeto antes de iniciar outro e encare o tédio passageiro como solo fértil para a verdadeira maestria.",
+      "Aprenda a encontrar valor e tranquilidade na calma e na continuidade. Comprometa-se a terminar um projeto antes de abrir outro e encare momentos mais parados como espaço para evoluir de verdade.",
     keySigns: [
       "Dezenas de abas abertas, cursos pela metade e projetos abandonados no meio",
       "Pavor da rotina ou de tarefas que exijam repetição disciplinada",
@@ -477,9 +477,9 @@ export const SABOTEURS: Saboteur[] = [
     impact:
       "Pode colocar em risco as próprias necessidades, sejam emocionais, físicas ou financeiras. Pode levar a ressentimento e desgaste. Outros podem desenvolver dependência em vez de aprenderem a cuidar de si mesmos e podem se sentir obrigados, culpados ou manipulados.",
     survivalFunction:
-      "O Prestativo tenta ganhar a atenção e aceitação ao ajudar os outros. É uma tentativa indireta de satisfazer as necessidades emocionais dessa pessoa. É alimentado por duas suposições originais que são aprendidas na infância: 1. Devo colocar as necessidades dos outros à frente das minhas. 2. Devo dar amor e afeição para poder receber em troca. Preciso conquistar esses sentimentos e não sou digno disso.",
+      "O Prestativo tenta conquistar atenção e aceitação ajudando os outros, buscando de forma indireta suprir o próprio desejo de cuidado e afeto. Esse padrão costuma ser alimentado por duas crenças aprendidas cedo: a de que é preciso colocar os outros sempre na frente e a de que o carinho precisa ser conquistado por merecimento, não recebido de graça.",
     antidote:
-      "Aprenda a dizer 'não' com firmeza e afeto, sem dar justificativas excessivas. Priorize seu autocuidado: você só consegue servir com autenticidade a partir de uma taça que já transborda.",
+      "Aprenda a dizer 'não' com firmeza e respeito, sem precisar se justificar demais. Cuide primeiro do seu próprio equilíbrio, porque só conseguimos ajudar de verdade quando também estamos inteiros.",
     keySigns: [
       "Dizer 'sim' a pedidos quando o corpo e a mente imploram por descanso",
       "Sentir ressentimento velado quando ninguém repara na sua dedicação",
@@ -535,7 +535,7 @@ export const SABOTEURS: Saboteur[] = [
     survivalFunction:
       "O Insistente oferece uma maneira de silenciar a voz constante da autocrítica e do medo da crítica dos outros ao tentar ser perfeito. Se você fizer o que é certo, vai estar fora do alcance da interferência e da reprovação dos outros. A perfeição e a ordem trazem um sentimento de alívio temporário. Pode ter gerado uma sensação de ordem em meio a uma dinâmica familiar caótica, ou ganhado aceitação e atenção de pais emocionalmente distantes ou exigentes ao se destacar como a criança perfeita irrepreensível.",
     antidote:
-      "Adote o lema: 'O bom e feito é muito superior ao perfeito que nunca sai'. Pratique tolerar pequenas imperfeições deliberadas e celebre o aprendizado prático em vez da rigidez esterilizadora.",
+      "Adote uma regra prática: o que fica bem feito e entregue vale muito mais do que o perfeito que nunca sai do papel. Treine aceitar pequenas imperfeições e valorize o avanço real em vez da rigidez que trava.",
     keySigns: [
       "Refazer o trabalho dos outros em segredo por achar que não ficou à altura",
       "Atrasar projetos e decisões refinando detalhes que ninguém repara",

@@ -879,7 +879,7 @@ export const MindsetTopModule: React.FC<MindsetTopModuleProps> = ({
                           Leitura Interpretativa por Dimensão (10 Eixos)
                         </h3>
                         <p className="text-xs text-slate-500 dark:text-slate-400">
-                          O que cada dimensão avalia, leitura do seu nível atual e micro-prática recomendada
+                          O que cada dimensão avalia, leitura do seu nível atual e prática recomendada
                         </p>
                       </div>
                       <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
@@ -951,7 +951,7 @@ export const MindsetTopModule: React.FC<MindsetTopModuleProps> = ({
                                 </p>
                                 <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/70 text-slate-700 dark:text-slate-300 leading-relaxed">
                                   <strong className="text-emerald-700 dark:text-emerald-300">
-                                    Micro-prática:
+                                    Prática recomendada:
                                   </strong>{' '}
                                   {interp.microPractice}
                                 </div>
@@ -998,7 +998,7 @@ export const MindsetTopModule: React.FC<MindsetTopModuleProps> = ({
                     <div className="p-5 rounded-2xl bg-slate-50 dark:bg-emerald-950/30 border border-slate-200 dark:border-emerald-900/40 space-y-2">
                       <h4 className="font-bold text-emerald-700 dark:text-emerald-300 flex items-center gap-2">
                         <Award className="w-4 h-4 shrink-0" />
-                        <span>Alavancagem de Força Principal</span>
+                        <span>Como Aproveitar a Principal Força</span>
                       </h4>
                       <p className="text-slate-700 dark:text-slate-300 leading-relaxed">
                         {result.leaderGuide.leverageStrengths}
@@ -1047,7 +1047,7 @@ export const MindsetTopModule: React.FC<MindsetTopModuleProps> = ({
                         <span>Gatilhos Comuns de Mentalidade Fixa</span>
                       </h4>
                       <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                        Situações de pressão que costumam acionar respostas defensivas — reconhecer o gatilho é o primeiro passo para desarmá-lo.
+                        Situações de pressão que costumam despertar respostas defensivas. Reconhecer o gatilho é o primeiro passo para desarmá-lo.
                       </p>
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
@@ -1082,7 +1082,7 @@ export const MindsetTopModule: React.FC<MindsetTopModuleProps> = ({
                         <span>Reenquadramento Cognitivo (O Poder do "Ainda")</span>
                       </h4>
                       <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                        Substituição consciente de interpretações deterministas por hipóteses de desenvolvimento.
+                        Como trocar pensamentos fechados e rígidos por visões mais abertas ao aprendizado.
                       </p>
                     </div>
                     <div className="space-y-3">
@@ -1205,7 +1205,7 @@ export const MindsetTopModule: React.FC<MindsetTopModuleProps> = ({
                           Composição Balanceada
                         </p>
                         <p className="text-slate-600 dark:text-slate-300">
-                          4 itens por dimensão canônica, alternando assertivas Likert (1–5) e cenários de escolha forçada.
+                          4 itens por dimensão, alternando afirmações de escala (1–5) e situações de escolha direta.
                         </p>
                       </div>
                       <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/70 space-y-1">
@@ -1303,7 +1303,7 @@ export const MindsetTopModule: React.FC<MindsetTopModuleProps> = ({
                               )}
                             </div>
                             <h5 className="text-xs font-bold text-slate-900 dark:text-white leading-snug">
-                              {info.title.replace(/^Estágio \d — /, '')}
+                              {info.title.replace(/^Estágio \d\s*[—:-]\s*/, '')}
                             </h5>
                             <p className="text-[11px] text-slate-500 dark:text-slate-400 font-mono">
                               {info.rangeLabel}
@@ -1364,7 +1364,7 @@ export const MindsetTopModule: React.FC<MindsetTopModuleProps> = ({
                   rightVisual={
                     <div className="w-full p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700/70 space-y-3 text-center">
                       <span className="text-[11px] font-black uppercase tracking-wider text-emerald-600 dark:text-emerald-400 block">
-                        Score Global de Mindset
+                        Pontuação Geral de Mindset
                       </span>
                       <div className="text-4xl font-black text-emerald-600 dark:text-emerald-400 font-mono tabular-nums">
                         {result.growthIndex}%
@@ -1411,7 +1411,7 @@ export const MindsetTopModule: React.FC<MindsetTopModuleProps> = ({
                   }
                   summarySubtitle="Diagnóstico de Mentalidade de Crescimento"
                   summaryQuote={currentStageInfo.title}
-                  summaryText={result.classificationSubtitle}
+                  summaryText={`Seu Índice de Crescimento foi ${result.growthIndex}% (${result.classification}). ${result.classificationSubtitle} Na prática, você demonstra maior firmeza em ${result.strongestDimension.shortName} (${result.strongestDimension.percentage}%) — ${result.strongestDimension.percentage >= 65 ? 'encarando erros, feedback e esforço como caminhos naturais para evoluir' : 'sustentando uma postura em transição diante de desafios'} —, enquanto ${result.developmentArea.shortName} (${result.developmentArea.percentage}%) é onde tendências mais defensivas ou fixas ainda podem aparecer sob pressão.`}
                   summaryBody={
                     <div className="pt-2 border-t border-slate-200 dark:border-white/10 text-xs text-slate-600 dark:text-slate-200">
                       <span className="font-bold text-emerald-700 dark:text-emerald-300">

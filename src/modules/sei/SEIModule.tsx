@@ -331,7 +331,32 @@ const SEIModuleContent: React.FC<SEIModuleProps> = ({
             }
             summarySubtitle="Síntese Neuro-Pedagógica Integrada"
             summaryQuote={`VARK ${varkKey} · Kolb ${kolbKey} · Gardner ${gardnerKeys.slice(0, 2).join('+')}`}
-            summaryText={`${localize(varkProfile.summary, locale)} ${localize(kolbProfile.summary, locale)}`}
+            summaryText={(() => {
+              const varkAction: Record<string, string> = {
+                V: 'captar o conteúdo por esquemas visuais, mapas, gráficos e cores',
+                A: 'assimilar explicações em voz alta, debates e trocas faladas',
+                R: 'organizar o raciocínio lendo textos claros e escrevendo resumos próprios',
+                K: 'aprender colocando a mão na massa com exemplos reais e simulações práticas',
+                BALANCED: 'alternar leitura, explicações visuais, diálogo e prática conforme o tema',
+              };
+              const kolbAction: Record<string, string> = {
+                DIVERGER: 'observar experiências de vários ângulos e gerar ideias antes de decidir',
+                ASSIMILATOR: 'estruturar conceitos em modelos lógicos coerentes antes de aplicar',
+                CONVERGER: 'testar teorias diretamente na solução de problemas técnicos e objetivos',
+                ACCOMMODATOR: 'experimentar na prática por tentativa, ajuste rápido e ação imediata',
+              };
+              const gardnerAction: Record<string, string> = {
+                LOG: 'raciocínio lógico, causa e efeito e análise de padrões',
+                LIN: 'clareza verbal, escrita estruturada e argumentação',
+                SPA: 'visão espacial, organização visual e percepção de conjunto',
+                MUS: 'ritmo, cadência e sensibilidade a padrões sonoros',
+                KIN: 'coordenação prática, movimento e aprendizagem pelo fazer',
+                INTER: 'leitura social, diálogo empático e coordenação com pessoas',
+                INTRA: 'autorreflexão, autonomia e alinhamento com valores próprios',
+              };
+              const topG = gardnerKeys[0] || 'LOG';
+              return `Seu mapa SEI 360° combina canal sensorial ${localize(varkProfile.title, locale)} (VARK ${varkKey}), ciclo experiencial ${localize(kolbProfile.title, locale)} (Kolb ${kolbKey}) e inteligência dominante ${localize(gardnerPrimaryProfile.title, locale)}. No dia a dia, você absorve mais rápido ao ${varkAction[varkKey] || varkAction.BALANCED}, processa decisões preferindo ${kolbAction[kolbKey] || kolbAction.CONVERGER} e se destaca por ${gardnerAction[topG] || gardnerAction.LOG}.`;
+            })()}
             isCompleteMode={isCompleteMode}
           />
         )}

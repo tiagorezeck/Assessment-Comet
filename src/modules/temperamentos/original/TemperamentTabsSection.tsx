@@ -114,7 +114,7 @@ export const TemperamentTabsSection: React.FC<TemperamentTabsSectionProps> = ({
   const [messages, setMessages] = useState<Array<{ sender: 'ai' | 'user'; text: string }>>([
     {
       sender: 'ai',
-      text: `Olá, ${clienteNome}! Sou seu **Mentor de Temperamentos AI** ✨. Vi que seu temperamento primário é **${pInfo.name}** e o secundário é **${sInfo.name}** (${blend.title} — "${blend.subtitle}").\n\nComo posso ajudar você hoje? Pode me perguntar sobre como lidar com conflitos no trabalho, melhorar relacionamentos afetivos ou superar fraquezas específicas.`,
+      text: `Olá, ${clienteNome}! Sou seu **Mentor de Temperamentos**. Vi que o seu temperamento principal é **${pInfo.name}** e o secundário é **${sInfo.name}** (${blend.title}, "${blend.subtitle}").\n\nComo posso ajudar hoje? Você pode perguntar sobre trabalho, convivência em grupo, relacionamentos ou como lidar melhor com seus pontos de atenção.`,
     },
   ]);
   const [chatInput, setChatInput] = useState('');
@@ -132,18 +132,18 @@ export const TemperamentTabsSection: React.FC<TemperamentTabsSectionProps> = ({
       let reply = '';
       const lower = text.toLowerCase();
       if (lower.includes('estresse') || lower.includes('trabalho') || lower.includes('pressão')) {
-        reply = `Para o perfil **${blend.title}**, o estresse costuma surgir quando há lentidão excessiva de processos ou perda de autonomia. Sua válvula de escape é criar pequenas metas de entrega rápida e praticar uma pausa de 10 minutos para respiração consciente antes de responder a e-mails críticos.`;
+        reply = `Para o perfil **${blend.title}**, o cansaço e a irritação costumam aparecer quando os processos ficam lentos demais ou quando falta autonomia. Ajuda bastante quebrar grandes entregas em metas menores e fazer uma pausa curta antes de responder a mensagens mais tensas.`;
       } else if (
         lower.includes('amor') ||
         lower.includes('casal') ||
         lower.includes('relacionamento') ||
         lower.includes('compatibilidade')
       ) {
-        reply = `Na convivência a dois, seu lado **${pInfo.name}** valoriza muito a conexão calorosa, enquanto seu lado **${sInfo.name}** cobra atitude e resolutividade. O segredo é praticar a escuta ativa sem tentar resolver o problema do parceiro de forma precipitada.`;
+        reply = `Na convivência a dois, seu lado **${pInfo.name}** valoriza presença e troca sincera, enquanto o lado **${sInfo.name}** busca atitude e resolução. O melhor caminho é ouvir primeiro o que o outro sente antes de tentar resolver o problema logo de cara.`;
       } else if (lower.includes('procrastina') || lower.includes('foco') || lower.includes('rotina')) {
-        reply = `A combinação **${blend.title}** tende a ter excelentes inícios e sofrer na sustentação da rotina diária. A melhor técnica é a regra dos "20 minutos sem distração": elimine abas secundárias, silencie notificações e feche um ciclo completo antes de mudar de tarefa.`;
+        reply = `A combinação **${blend.title}** costuma ter ótimo começo, mas pode perder fôlego nas tarefas repetitivas. Trabalhar em blocos curtos de 20 minutos sem distrações, fechando uma atividade antes de abrir outra, costuma funcionar muito bem.`;
       } else {
-        reply = `Excelente reflexão! Considerando seu perfil **${blend.title}**, sua maior alavanca é equilibrar o carisma nato com disciplina de execução. Concentre-se em identificar qual é o próximo passo prático que destravará esse desafio hoje mesmo.`;
+        reply = `Boa pergunta! No perfil **${blend.title}**, o maior ganho vem quando você junta sua força natural com constância no passo a passo. Vale escolher hoje um único ajuste prático para destravar esse ponto sem tentar mudar tudo de uma vez.`;
       }
 
       setMessages((prev) => [...prev, { sender: 'ai', text: reply }]);
@@ -252,16 +252,16 @@ export const TemperamentTabsSection: React.FC<TemperamentTabsSectionProps> = ({
                     {classification.summaryTitle}
                   </h3>
                   <p className="text-xs text-slate-500 dark:text-slate-400">
-                    Análise oficial de predominância e intensidade relativa
+                    Leitura da força principal e da combinação entre seus dois maiores temperamentos
                   </p>
                 </div>
               </div>
 
               {classification.relativePair && (
                 <div className="px-3.5 py-1.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-800 dark:text-amber-300 text-xs font-extrabold flex items-center gap-2">
-                  <span>Proporção Relativa da Dupla:</span>
+                  <span>Peso dentro da dupla:</span>
                   <span className="font-mono text-sm">
-                    {classification.relativePair.primaryRelativePercent}% –{' '}
+                    {classification.relativePair.primaryRelativePercent}% /{' '}
                     {classification.relativePair.secondaryRelativePercent}%
                   </span>
                 </div>
@@ -275,7 +275,7 @@ export const TemperamentTabsSection: React.FC<TemperamentTabsSectionProps> = ({
             {classification.hasSecondThirdTie && (
               <div className="p-3 rounded-2xl bg-amber-50/80 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800 text-xs text-amber-800 dark:text-amber-300 flex items-center gap-2 font-medium">
                 <AlertTriangle className="w-4 h-4 shrink-0 text-amber-600" />
-                <span>{classification.tieNotes || 'Atenção: Houve aproximação técnica entre a segunda e terceira posições globais.'}</span>
+                <span>{classification.tieNotes || 'Observação: o segundo e o terceiro temperamentos ficaram muito próximos na pontuação.'}</span>
               </div>
             )}
           </div>
@@ -482,7 +482,7 @@ export const TemperamentTabsSection: React.FC<TemperamentTabsSectionProps> = ({
                 Comportamentos Identificados no Seu Radar
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                Explicação simples, objetiva e direcionada sobre os resultados de qualidades e debilidades
+                Leitura direta dos seus traços positivos e pontos que pedem cuidado no dia a dia
               </p>
             </div>
 
@@ -504,7 +504,7 @@ export const TemperamentTabsSection: React.FC<TemperamentTabsSectionProps> = ({
                           {item.label}
                         </span>
                         <span className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 block leading-relaxed">
-                          Comportamento inato de alta alavancagem que fortalece sua atuação diária.
+                          Ponto forte natural que ajuda seus resultados na rotina.
                         </span>
                       </div>
                       <span className="font-mono font-black text-emerald-600 dark:text-emerald-400 shrink-0 text-sm">
@@ -532,7 +532,7 @@ export const TemperamentTabsSection: React.FC<TemperamentTabsSectionProps> = ({
                           {item.label}
                         </span>
                         <span className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 block leading-relaxed">
-                          Tendência de atenção para evitar desgastes ou exageros no ambiente.
+                          Tendência que pede equilíbrio para evitar desgastes ou excessos.
                         </span>
                       </div>
                       <span className="font-mono font-black text-rose-600 dark:text-rose-400 shrink-0 text-sm">
@@ -910,22 +910,20 @@ export const TemperamentTabsSection: React.FC<TemperamentTabsSectionProps> = ({
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="p-4 rounded-2xl border border-purple-200 dark:border-purple-500/30 bg-purple-50/50 dark:bg-purple-950/20 space-y-2">
                 <h5 className="text-xs font-black uppercase tracking-wider text-purple-700 dark:text-purple-300">
-                  Padrão Neurocomportamental Inato
+                  Jeito Natural de Reagir
                 </h5>
                 <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
-                  A dinâmica entre {pInfo.elementIcon} {pInfo.name} ({pInfo.element}) e{' '}
-                  {sInfo.elementIcon} {sInfo.name} ({sInfo.element}) produz velocidade de resposta
-                  adaptativa alinhada à sua assinatura {blend.subtitle}.
+                  A mistura de {pInfo.elementIcon} {pInfo.name} ({pInfo.element}) com{' '}
+                  {sInfo.elementIcon} {sInfo.name} ({sInfo.element}) explica como você reage aos acontecimentos e constrói seu estilo {blend.subtitle}.
                 </p>
               </div>
 
               <div className="p-4 rounded-2xl border border-emerald-200 dark:border-emerald-500/30 bg-emerald-50/50 dark:bg-emerald-950/20 space-y-2">
                 <h5 className="text-xs font-black uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
-                  Impacto em Equipes de Alta Performance
+                  Atuação em Equipe
                 </h5>
                 <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
-                  Seu temperamento principal ({pInfo.name}) impulsiona iniciativa e presença, enquanto o
-                  secundário ({sInfo.name}) modula o ritmo de entrega e a sinergia complementar com o time.
+                  Seu temperamento principal ({pInfo.name}) dá o tom da iniciativa e da presença, enquanto o secundário ({sInfo.name}) ajusta o ritmo das entregas e a forma de trabalhar junto com o grupo.
                 </p>
               </div>
             </div>

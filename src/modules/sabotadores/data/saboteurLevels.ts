@@ -74,7 +74,7 @@ export const TIERS: SaboteurTier[] = [
     badgeBg: 'bg-emerald-900 text-white',
     badgeTextCol: 'text-white',
     borderColor: 'border-emerald-800',
-    summary: 'Comanda o piloto automático cotidiano; requer intervenção e neutralização prioritárias.'
+    summary: 'Age quase no piloto automático no dia a dia e pede atenção prioritária para não assumir o controle.'
   }
 ];
 
@@ -94,36 +94,36 @@ export function getSaboteurLevelInsights(saboteur: Saboteur, pct: number) {
     case 'dormant':
       return {
         tier,
-        whatItDoes: `Este sabotador está praticamente inativo no seu perfil (abaixo de 50%). Você raramente sofre com os gatilhos clássicos de ${saboteur.name.toLowerCase()} e consegue lidar com essas situações com есте naturalidade e serenidade.`,
-        howToMinimize: `Nenhuma intervenção ativa é necessária. Continue mantendo sua autopercepção habitual; este não é um foco de preocupação para sua rotina atual.`
+        whatItDoes: `Este sabotador está praticamente inativo no seu perfil (abaixo de 50%). Você raramente cai nos gatilhos típicos de ${saboteur.name.toLowerCase()} e costuma lidar com essas situações com naturalidade e tranquilidade.`,
+        howToMinimize: `Não precisa de nenhuma ação específica agora. Basta manter a atenção normal ao seu dia a dia, pois esse padrão não está trazendo peso para a sua rotina.`
       };
 
     case 'low':
       return {
         tier,
-        whatItDoes: `Manifesta-se de maneira sutil e ocasional (50% a 59%). Quando você está excessivamente cansado ou pressionado, pode apresentar pequenos impulsos temporários ligados a ${saboteur.name.toLowerCase()}, mas logo retoma a postura consciente.`,
-        howToMinimize: `Fácil de conter: quando sentir o sutil impulso surgir, faça uma breve pausa de 5 segundos. Nomeie o padrão e escolha conscientemente não alimentar o comportamento automático.`
+        whatItDoes: `Aparece de forma leve e pontual (50% a 59%). Quando você está muito cansado ou pressionado, podem surgir pequenos impulsos ligados a ${saboteur.name.toLowerCase()}, mas você logo percebe e retoma o equilíbrio.`,
+        howToMinimize: `Simples de ajustar: quando notar esse impulso chegando, pare por 5 segundos, reconheça o padrão e escolha conscientemente não seguir no automático.`
       };
 
     case 'moderate':
       return {
         tier,
-        whatItDoes: `Padrão intermediário perceptível no seu dia a dia (60% a 69%). Em momentos de cobrança ou ansiedade, ${saboteur.name.toLowerCase()} entra em ação e começa a gerar atrasos, desgastes ou pequenos ruídos nas suas decisões e relações.`,
-        howToMinimize: `Ação preventiva e combinados simples: ${saboteur.antidote.slice(0, 140)}... Pratique identificar o momento exato em que ele tenta justificar a sua mentira central: "${saboteur.lie}".`
+        whatItDoes: `Já aparece com certa frequência no seu dia a dia (60% a 69%). Em momentos de cobrança ou ansiedade, ${saboteur.name.toLowerCase()} ganha espaço e pode gerar atrasos, desgaste ou ruídos nas suas decisões e relações.`,
+        howToMinimize: `Vale usar uma postura preventiva no dia a dia: ${saboteur.antidote} Fique atento também ao momento em que ele tenta convencer você com a ideia de que "${saboteur.lie}".`
       };
 
     case 'high':
       return {
         tier,
-        whatItDoes: `Sabotador bastante ativo e influente (70% a 84%). Opera com frequência no seu cotidiano, moldando hábitos automáticos e drenando energia vital. ${saboteur.shortDescription} Isso cobra um preço real no seu bem-estar e nos seus resultados.`,
-        howToMinimize: `Plano de contenção consciente prioritário: ${saboteur.antidote} Estabeleça lembretes visuais ou rotinas diárias para barrar esse piloto automático logo no início da manhã.`
+        whatItDoes: `Sabotador bastante ativo e influente (70% a 84%). Ele entra em ação com frequência na sua rotina, puxando reações automáticas e consumindo sua energia. ${saboteur.shortDescription} Isso acaba pesando no seu bem-estar e nos seus resultados.`,
+        howToMinimize: `Aqui vale um cuidado mais direto: ${saboteur.antidote} Crie pequenos lembretes na sua rotina para perceber e frear esse piloto automático logo que o dia começa.`
       };
 
     case 'critical':
       return {
         tier,
-        whatItDoes: `Nível crítico e dominante (85% ou mais). ${saboteur.name} está no comando quase constante das suas reações sob pressão. Ele faz você acreditar com convicção absoluta na mentira de que "${saboteur.lie}", como se essa fosse a única forma de sobreviver ou ter sucesso.`,
-        howToMinimize: `Protocolo intensivo de autoliderança: 1) Rotule em voz alta assim que o impulso surgir ("Esse é o meu ${saboteur.name} querendo me sequestrar"); 2) Faça a pausa dos 10 segundos com respiração diafragmática profunda; 3) Aplique sem negociação o antídoto: ${saboteur.antidote}`
+        whatItDoes: `Nível crítico e dominante (85% ou mais). ${saboteur.name} assume o comando de grande parte das suas reações sob pressão e faz você acreditar com força na ideia de que "${saboteur.lie}", como se não houvesse outro jeito de lidar com a situação.`,
+        howToMinimize: `Para retomar o controle na hora, dê um nome ao impulso assim que ele aparecer ("Esse é o meu ${saboteur.name} querendo assumir o comando"), faça uma pausa de 10 segundos com respiração lenta e profunda e coloque em prática o antídoto: ${saboteur.antidote}`
       };
   }
 }

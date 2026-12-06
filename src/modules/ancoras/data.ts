@@ -46,7 +46,7 @@ export const CAREER_ANCHORS: Record<AnchorLetter, CareerAnchor> = {
     demotivators:
       'Ser promovido forçadamente para funções administrativas de gestão de pessoas e burocracia, distanciando-se da prática.',
     careerTip:
-      'Negocie progressão como Especialista Principal, Tech Lead ou Fellow, garantindo remuneração executiva sem abandonar o domínio técnico.',
+      'Negocie progressão como Especialista Principal ou Líder Técnico, garantindo boa remuneração sem precisar abandonar a prática técnica.',
     interviewQuestion:
       'Como a empresa estrutura a progressão na Carreira em Y para profissionais técnicos que não desejam migrar para gestão de pessoas?',
   },
@@ -55,154 +55,154 @@ export const CAREER_ANCHORS: Record<AnchorLetter, CareerAnchor> = {
     name: 'Competência administrativa geral',
     summary: 'Busca liderar e assumir os mais altos níveis de responsabilidade.',
     description:
-      'Quem tem como âncora de carreira a competência administrativa geral busca, ao longo de sua vida profissional, atingir os mais altos níveis de responsabilidade na organização. São pessoas que visam a liderança e têm como motivação atingir o topo da hierarquia corporativa. Para elas, a especialização é uma armadilha: entendem a importância de conhecer as áreas funcionais, mas não buscam se aprofundar tecnicamente, pois querem a função de gerência geral.',
+      'Quem tem como âncora de carreira a competência administrativa geral busca, ao longo da vida profissional, atingir os mais altos níveis de responsabilidade na organização. São pessoas que visam a liderança e têm como motivação chegar ao topo da gestão da empresa. Para elas, ficar restrito a uma única especialidade parece uma armadilha: entendem a importância de conhecer as áreas técnicas, mas preferem coordenar o todo em vez de atuar como especialistas.',
     badge: 'Liderança & Estratégia',
     iconName: 'Briefcase',
     motivators: [
-      'Integrar equipes multifuncionais e articular estratégias',
+      'Integrar equipes de diferentes áreas e articular estratégias',
       'Tomar decisões de grande impacto financeiro e organizacional',
       'Alcançar posições de diretoria executiva e presidência',
     ],
     idealEnvironment:
-      'Grandes corporações, consultorias de estratégia de negócios e empresas com estrutura organizacional meritocrática.',
+      'Grandes empresas, consultorias de estratégia de negócios e organizações onde o crescimento premia quem entrega resultado.',
     demotivators:
-      'Trabalhar isolado em tarefas operacionais sem poder de decisão ou autoridade para direcionar times.',
+      'Trabalhar isolado em tarefas operacionais sem poder de decisão ou autoridade para direcionar equipes.',
     careerTip:
-      'Desenvolva forte visão financeira (P&L), inteligência interpessoal e capacidade de comunicação executiva assertiva.',
+      'Desenvolva forte visão financeira e de resultados, inteligência nas relações e comunicação clara com a alta liderança.',
     interviewQuestion:
-      'Quais são os principais canais e expectativas de crescimento para quem busca papéis de liderança executiva e gestão geral de negócios?',
+      'Quais são os principais caminhos e expectativas de crescimento para quem busca papéis de liderança executiva e gestão geral de negócios?',
   },
   C: {
     letter: 'C',
     name: 'Autonomia e independência',
     summary: 'Quer fazer as coisas do seu próprio jeito, com liberdade de decisão.',
     description:
-      'Pessoas com essa âncora vão buscar, com o passar do tempo, uma carreira que possibilite maior independência, que permite impor suas próprias condições. A autonomia é inerente a qualquer ser humano, em níveis diferentes, mas quem possui fortemente essa âncora sente a necessidade de ser dono de seu próprio destino, fazer as coisas do seu jeito, e por isso vai organizar sua vida profissional em torno de trabalhos que lhe proporcionem mais escolha e poder de decisão.',
+      'Pessoas com essa âncora buscam, com o passar do tempo, uma carreira que ofereça mais independência e permita definir suas próprias condições de trabalho. Todo ser humano valoriza certa liberdade, mas quem tem essa âncora forte sente necessidade de conduzir o próprio caminho, fazer as tarefas do seu jeito e organizar a vida profissional em torno de trabalhos que deem mais escolha e poder de decisão.',
     badge: 'Liberdade & Autogestão',
     iconName: 'Compass',
     motivators: [
       'Definir seus próprios métodos, horários e prioridades',
-      'Trabalhar orientado a entregas em vez de controle de jornada',
-      'Sentimento de posse e liberdade sobre o fluxo de execução',
+      'Trabalhar orientado a entregas em vez de controle rígido de horário',
+      'Sentir liberdade e responsabilidade direta sobre como executa o trabalho',
     ],
     idealEnvironment:
-      'Trabalho remoto assíncrono, empresas com cultura de confiança, consultoria independente e organizações orientadas a resultados.',
+      'Trabalho remoto flexível, empresas com cultura de confiança, consultoria independente e organizações orientadas a resultados.',
     demotivators:
-      'Microgerenciamento, controle de ponto rígido, burocracias sem utilidade prática e reuniões excessivas.',
+      'Supervisão excessiva, controle de ponto rígido, burocracias sem utilidade prática e reuniões em excesso.',
     careerTip:
-      'Construa alta previsibilidade de entrega para que lideranças e clientes confiem plenamente na sua gestão autônoma.',
+      'Construa entregas muito previsíveis e confiáveis para que lideranças e clientes confiem plenamente na sua autonomia.',
     interviewQuestion:
-      'Como funciona o modelo de autonomia da empresa na definição de horários e metodologia de entrega no dia a dia?',
+      'Como funciona o modelo de autonomia da empresa na definição de horários e da forma de entrega no dia a dia?',
   },
   D: {
     letter: 'D',
     name: 'Segurança e estabilidade',
     summary: 'Valoriza previsibilidade, estabilidade e segurança financeira.',
     description:
-      'Aqui se enquadram pessoas que precisam se sentir seguras no ambiente de trabalho. Elas buscam maior previsibilidade do futuro, querem "saber onde pisam". São atraídas por empregos em empresas que oferecem essa estabilidade, com bons planos de aposentadoria e boa reputação. É essa estabilidade, principalmente financeira, que vai guiar a carreira desses profissionais.',
+      'Aqui se enquadram pessoas que precisam se sentir seguras no ambiente de trabalho. Elas buscam previsibilidade para o futuro e querem saber onde pisam. Costumam ser atraídas por empregos em instituições estáveis, com bons benefícios e boa reputação. Essa segurança, principalmente financeira, orienta a maior parte de suas decisões profissionais.',
     badge: 'Previsibilidade & Proteção',
     iconName: 'ShieldCheck',
     motivators: [
       'Contratos estáveis, benefícios sólidos e plano de previdência',
-      'Clareza no plano de carreira e estabilidade no segmento',
-      'Tranquilidade sobre o futuro financeiro e da organização',
+      'Clareza no plano de carreira e solidez no setor de atuação',
+      'Tranquilidade sobre o futuro financeiro e da empresa',
     ],
     idealEnvironment:
-      'Carreiras públicas, grandes multinacionais consolidadas, cooperativas de crédito e indústrias essenciais e reguladas.',
+      'Carreiras públicas, grandes empresas consolidadas, cooperativas de crédito e setores essenciais e bem regulados.',
     demotivators:
-      'Startups em estágio inicial incerto, ameaça frequente de demissões ou reestruturações bruscas sem aviso.',
+      'Empresas iniciantes e instáveis, ameaça frequente de demissões ou mudanças bruscas sem aviso.',
     careerTip:
-      'Concentre esforços em setores resilientes e certifique-se de manter uma reserva de emergência para manter a paz mental.',
+      'Concentre esforços em setores estáveis e mantenha uma reserva financeira de emergência para preservar sua tranquilidade.',
     interviewQuestion:
-      'Qual é o histórico de estabilidade financeira e retenção de colaboradores da empresa nos últimos cinco anos?',
+      'Qual é o histórico de solidez financeira e permanência dos profissionais na empresa nos últimos cinco anos?',
   },
   E: {
     letter: 'E',
     name: 'Criatividade empreendedora',
-    summary: 'Tem motivação pra criar e construir negócios próprios.',
+    summary: 'Tem motivação para criar e construir negócios próprios.',
     description:
-      'Nessa âncora estão os profissionais com tino para a criação de novos negócios e organizações. Não são pessoas necessariamente com criatividade artística, mas sim com um espírito empreendedor, que querem estabelecer ou reestruturar negócios próprios. Possuem motivação para, desde cedo, iniciar empreendimentos para ganhar dinheiro. Vale ressaltar que o enfoque aqui não é a busca por autonomia e sim pela criação de negócios.',
+      'Nessa âncora estão profissionais com forte inclinação para criar novos negócios e organizações. Não se trata apenas de criatividade artística, mas de espírito empreendedor voltado a montar ou transformar empresas. Costumam sentir vontade, desde cedo, de iniciar projetos próprios para gerar valor e retorno financeiro. Aqui, o foco principal não é apenas ter autonomia, mas construir algo novo.',
     badge: 'Inovação & Empreendedorismo',
     iconName: 'Rocket',
     motivators: [
       'Transformar ideias em projetos e negócios reais e lucrativos',
       'Construir algo autoral e ver o impacto financeiro direto',
-      'Identificar oportunidades onde outros enxergam dificuldades',
+      'Identificar oportunidades onde outros veem apenas dificuldades',
     ],
     idealEnvironment:
-      'Empreendedorismo próprio, ventures corporativos, cargos de intraempreendedorismo e startups em expansão acelerada.',
+      'Empreendimento próprio, áreas de novos negócios, cargos de inovação interna e empresas em crescimento acelerado.',
     demotivators:
-      'Ambientes estagnados onde nenhuma proposta nova é aprovada ou onde não há retorno pelo crescimento gerado.',
+      'Ambientes parados onde nenhuma proposta nova sai do papel ou onde não existe retorno pelo crescimento gerado.',
     careerTip:
-      'Aprenda a delegar as operações repetitivas logo que o negócio estabilizar, mantendo sua energia focada na expansão.',
+      'Aprenda a delegar as rotinas repetitivas assim que o negócio estabilizar, mantendo sua energia voltada para a expansão.',
     interviewQuestion:
-      'Há incentivos reais ou equity para líderes de novos produtos e autonomia para pilotar projetos do zero?',
+      'Há incentivos reais ou participação nos resultados para quem lidera novos produtos e cria projetos do zero?',
   },
   F: {
     letter: 'F',
     name: 'Dedicação a uma causa',
     summary: 'Quer que o trabalho sirva a um valor ou causa maior.',
     description:
-      'Pessoas com essa âncora são orientadas em sua carreira por valores que querem imprimir em seu trabalho. Elas se voltam para os valores e se dedicam a causas, mais do que aos seus talentos e competências. São profissionais que querem, de alguma forma, contribuir para um mundo melhor por meio de seu trabalho.',
+      'Pessoas com essa âncora orientam a carreira pelos valores que desejam levar para o trabalho. Elas se dedicam a causas sociais, humanas ou ambientais que colocam acima do simples uso de suas habilidades. São profissionais que querem contribuir, de forma concreta, para um mundo melhor por meio do que fazem.',
     badge: 'Propósito & Impacto Social',
     iconName: 'HeartHandshake',
     motivators: [
-      'Saber que sua dedicação melhora a vida de pessoas ou do planeta',
-      'Coerência ética entre os valores da empresa e os valores pessoais',
-      'Legado duradouro além do retorno financeiro',
+      'Saber que sua dedicação melhora a vida de pessoas ou o meio ambiente',
+      'Coerência ética entre os valores da organização e os valores pessoais',
+      'Construir um legado duradouro além do retorno financeiro',
     ],
     idealEnvironment:
-      'Organizações do terceiro setor, empresas B (certificação B-Corp), saúde, educação, tecnologia social e sustentabilidade.',
+      'Organizações do terceiro setor, empresas com certificação socioambiental, saúde, educação, tecnologia social e sustentabilidade.',
     demotivators:
-      'Práticas comerciais antiéticas, falta de responsabilidade social ou contradição entre discurso e prática.',
+      'Práticas comerciais antiéticas, falta de responsabilidade social ou contradição entre o discurso e a prática.',
     careerTip:
-      'Busque organizações cuja causa ressoe com você no dia a dia, e una competência de gestão para amplificar o impacto social.',
+      'Busque instituições cuja causa faça sentido para você no dia a dia e una propósito com boa capacidade de gestão para ampliar o alcance do seu trabalho.',
     interviewQuestion:
-      'Quais métricas de impacto socioambiental a organização acompanha com a mesma seriedade dos resultados financeiros?',
+      'Quais indicadores de impacto social e ambiental a organização acompanha com a mesma seriedade dos resultados financeiros?',
   },
   G: {
     letter: 'G',
     name: 'Desafio puro',
     summary: 'Define sucesso como superar obstáculos cada vez mais difíceis.',
     description:
-      'Nessa âncora se encaixam profissionais que definem sucesso como a superação de obstáculos impossíveis ou como a capacidade de solucionar problemas insolúveis. São pessoas que necessitam sentir que podem conquistar qualquer coisa. A busca por desafios permeia a carreira da maioria das pessoas, mas para quem é ancorado no desafio puro, é o que norteia a sua trajetória – todas as suas decisões profissionais vão sempre ser com o objetivo de superar desafios cada vez maiores.',
+      'Nessa âncora se encaixam profissionais que medem o sucesso pela capacidade de vencer obstáculos muito difíceis ou resolver problemas que parecem sem saída. São pessoas que precisam sentir que conseguem superar grandes barreiras. Quase todo mundo gosta de algum desafio, mas quem tem essa âncora forte toma decisões de carreira sempre buscando testes mais exigentes.',
     badge: 'Superação & Resiliência',
     iconName: 'Target',
     motivators: [
-      'Resolver desafios que outros consideram impossíveis',
-      'Competição sadia e superação de recordes pessoais',
-      'Testar seus próprios limites intelectuais ou operacionais',
+      'Resolver problemas que outros consideram quase impossíveis',
+      'Competição saudável e superação de limites pessoais',
+      'Testar a própria capacidade em situações complexas',
     ],
     idealEnvironment:
-      'Gestão de crises e turnarounds, expansões pioneiras de mercado, projetos de alta incerteza e consultorias de alto impacto.',
+      'Gestão de crises e recuperação de empresas, abertura de novos mercados, projetos complexos e consultorias de alto impacto.',
     demotivators:
-      'Tarefas rotineiras, processos fáceis sem curva de aprendizado e ausência de metas desafiadoras.',
+      'Tarefas rotineiras, processos fáceis sem aprendizado novo e falta de metas desafiadoras.',
     careerTip:
-      'Evite o esgotamento (burnout) estabelecendo ciclos claros de intensidade máxima seguidos por períodos de recuperação.',
+      'Evite o esgotamento físico e mental alternando períodos de alta exigência com pausas reais de recuperação.',
     interviewQuestion:
-      'Quais são os problemas mais difíceis e complexos que a equipe ainda não conseguiu solucionar até hoje?',
+      'Quais são os problemas mais difíceis que a equipe ainda não conseguiu solucionar até hoje?',
   },
   H: {
     letter: 'H',
     name: 'Estilo de vida',
     summary: 'Busca equilibrar carreira, família e vida pessoal.',
     description:
-      'Muitas vezes interpretam essa âncora como sendo a de pessoas que não dão prioridade a sua carreira. Mas não se trata disso. A questão é que pessoas ancoradas pelo estilo de vida buscam encontrar uma forma de integrar todas as suas necessidades: individuais, de família e de carreira. Podem ser altamente motivadas pelo trabalho, mas entendem que ele deve se integrar a sua vida como um todo. São pessoas que querem, acima de tudo, flexibilidade. Por isso olham mais para a atitude da empresa do que para o programa de trabalho propriamente dito. A diferença para a âncora da autonomia é que elas se adaptam bem ao ambiente organizacional, com suas regras e restrições, mas querem ter opções mais flexíveis de trabalho.',
+      'Muitas vezes interpretam essa âncora como sinal de que a pessoa não dá importância à carreira, mas o ponto central é outro. Quem valoriza o estilo de vida procura integrar todas as suas necessidades: pessoais, familiares e profissionais. Pode ter muita dedicação ao trabalho, desde que ele conviva bem com o restante da vida. Acima de tudo, busca flexibilidade e observa como a empresa trata o descanso e a vida fora do expediente. Diferente da âncora de autonomia, adapta-se bem a regras organizacionais quando há equilíbrio real.',
     badge: 'Equilíbrio & Harmonia',
     iconName: 'SunMedium',
     motivators: [
       'Harmonia equilibrada entre dedicação profissional e vida pessoal',
-      'Políticas reais de flexibilidade geográfica e de jornada',
-      'Cultura corporativa que respeita fins de semana, férias e família',
+      'Políticas reais de flexibilidade de local e horário',
+      'Cultura de trabalho que respeita fins de semana, férias e família',
     ],
     idealEnvironment:
-      'Empresas com jornada flexível, modelo híbrido inteligente, foco em saúde integral e liderança humanizada.',
+      'Empresas com jornada flexível, modelo híbrido bem estruturado, atenção à saúde integral e liderança respeitosa.',
     demotivators:
-      'Cultura tóxica de horas extras não remuneradas, glorificação do cansaço e falta de respeito aos limites pessoais.',
+      'Cultura de horas extras frequentes sem compensação, valorização do cansaço extremo e falta de respeito aos limites pessoais.',
     careerTip:
-      'Seja claro sobre suas prioridades e procure empresas que valorizem produtividade e eficiência em vez de horas presenciais.',
+      'Deixe claras as suas prioridades e procure ambientes que avaliem a qualidade das entregas, e não apenas o tempo de presença.',
     interviewQuestion:
-      'Como a cultura da empresa realmente reage quando alguém desliga o celular nas férias ou precisa flexibilizar a rotina por motivos familiares?',
+      'Como a liderança reage na prática quando alguém se desconecta nas férias ou precisa ajustar a rotina por motivos familiares?',
   },
 };
 
@@ -288,227 +288,227 @@ export function getSynergyAnalysis(dominant: AnchorLetter, secondary?: AnchorLet
   const pairKey = [dominant, secondary].sort().join('');
   const synergyMap: Record<string, { profileTitle: string; summary: string; recommendations: string[] }> = {
     AB: {
-      profileTitle: 'O Líder Técnico-Estratégico (CTO / Head Especialista)',
-      summary: 'Você combina a paixão pelo domínio técnico profundo (A) com a habilidade de orquestrar equipes e processos (B). É o perfil ideal para liderança de engenharia, arquitetura corporativa e direção técnica.',
+      profileTitle: 'O Líder Técnico-Estratégico (Diretor ou Líder Técnico)',
+      summary: 'Você combina o gosto pelo domínio técnico profundo (A) com a habilidade de organizar equipes e processos (B). Costuma se destacar na liderança de áreas técnicas, projetos complexos e direção de engenharia.',
       recommendations: [
-        'Atue como ponte entre a equipe técnica profunda e a diretoria de negócios.',
-        'Delegue a implementação diária para focar em decisões técnicas de alta arquitetura.',
+        'Atue como ponte entre o time especialista e a direção do negócio.',
+        'Delegue tarefas operacionais do dia a dia para focar em decisões técnicas de grande impacto.',
       ],
     },
     AC: {
       profileTitle: 'O Especialista Autônomo e Consultor',
-      summary: 'Grande maestria técnica (A) aliada à necessidade de liberdade de métodos e horários (C). Você floresce onde pode criar soluções complexas sem ser microgerenciado.',
+      summary: 'Grande domínio técnico (A) aliado à necessidade de liberdade de métodos e horários (C). Você rende melhor onde pode criar soluções complexas sem controle excessivo.',
       recommendations: [
-        'Estruture sua carreira como consultor sênior, pesquisador ou especialista remoto.',
-        'Foque em entregas de alto valor para negociar contratos com autonomia irrestrita.',
+        'Estruture sua carreira como consultor experiente, pesquisador ou especialista com rotina flexível.',
+        'Foque em entregas de alto valor para negociar contratos com maior independência.',
       ],
     },
     AD: {
       profileTitle: 'O Especialista Sólido e Institucional',
-      summary: 'Você busca o aprimoramento técnico contínuo (A) dentro de um ambiente seguro e previsível (D). Ideal para grandes corporações estáveis ou centros tecnológicos de excelência.',
+      summary: 'Você busca aprimoramento técnico contínuo (A) dentro de um ambiente seguro e previsível (D). Combina bem com grandes empresas estáveis ou centros técnicos de referência.',
       recommendations: [
-        'Busque empresas tradicionais que ofereçam planos de previdência e carreira técnica estável.',
-        'Evite ambientes voláteis que forcem constantes mudanças de área ou demissões.',
+        'Procure organizações tradicionais que ofereçam planos de previdência e carreira técnica estável.',
+        'Evite ambientes instáveis que forcem trocas frequentes de área ou cortes bruscos.',
       ],
     },
     AE: {
-      profileTitle: 'O Inovador Tecnológico / Criador de Soluções',
-      summary: 'Capacidade técnica aguçada (A) somada ao espírito empreendedor (E). Você gosta de desenvolver novos produtos, patentes ou startups tecnológicas a partir do seu próprio conhecimento.',
+      profileTitle: 'O Inovador Tecnológico e Criador de Soluções',
+      summary: 'Capacidade técnica apurada (A) somada ao espírito empreendedor (E). Você gosta de desenvolver novos produtos, patentes ou negócios baseados no seu próprio conhecimento.',
       recommendations: [
-        'Busque co-fundadores com perfil comercial para complementar sua força de produto.',
-        'Proteja sua propriedade intelectual e foque em validar necessidades de mercado.',
+        'Busque parceiros com perfil comercial para complementar sua força de produto.',
+        'Proteja suas criações e valide se há procura real de mercado antes de investir pesado.',
       ],
     },
     AF: {
       profileTitle: 'O Especialista de Causa e Impacto',
-      summary: 'Você utiliza seu conhecimento técnico especialista (A) a serviço de uma causa ética, social ou científica nobre (F).',
+      summary: 'Você coloca seu conhecimento técnico especializado (A) a serviço de uma causa ética, social ou científica relevante (F).',
       recommendations: [
-        'Procure projetos de pesquisa em saúde, clima, energia limpa ou tecnologia assistiva.',
-        'Use sua autoridade técnica para dar credibilidade às causas que você apoia.',
+        'Procure projetos em saúde, clima, energia limpa ou tecnologia social.',
+        'Use sua autoridade técnica para dar força prática às causas que você defende.',
       ],
     },
     AG: {
-      profileTitle: 'O Solucionador de Problemas Impossíveis',
-      summary: 'A maestria técnica (A) é seu instrumento para encarar os enigmas mais complexos e desafiadores do mercado (G).',
+      profileTitle: 'O Solucionador de Problemas Complexos',
+      summary: 'O domínio técnico (A) é a ferramenta que você usa para enfrentar os enigmas mais difíceis e desafiadores do trabalho (G).',
       recommendations: [
-        'Posicione-se em projetos de troubleshooting crítico e desafios de engenharia complexos.',
-        'Celebre cada entrega complexa para manter a motivação em alta.',
+        'Atue na resolução de falhas críticas e em projetos técnicos de alta complexidade.',
+        'Reconheça cada grande entrega concluída para manter o entusiasmo em alta.',
       ],
     },
     AH: {
       profileTitle: 'O Especialista com Equilíbrio de Vida',
-      summary: 'Você quer ser excelente no que faz tecnicamente (A), mas não à custa da sua família, saúde ou interesses pessoais (H).',
+      summary: 'Você quer ter excelência técnica no que faz (A), mas sem sacrificar sua família, sua saúde ou seus interesses pessoais (H).',
       recommendations: [
-        'Procure equipes técnicas com forte cultura assíncrona e respeito aos horários.',
-        'Evite plantões ou funções de emergência contínua que comprometam seu tempo livre.',
+        'Procure equipes técnicas que respeitem horários e trabalhem bem a distância.',
+        'Evite rotinas de plantão constante ou emergências frequentes que comprometam seu tempo livre.',
       ],
     },
     BC: {
-      profileTitle: 'O Gestor Emancipado / Diretor com Autonomia',
-      summary: 'Você gosta de gerenciar e assumir responsabilidades (B), desde que tenha carta branca para agir sem interferências desnecessárias (C).',
+      profileTitle: 'O Gestor com Autonomia',
+      summary: 'Você gosta de coordenar equipes e assumir responsabilidades (B), desde que tenha liberdade real para agir sem interferências desnecessárias (C).',
       recommendations: [
-        'Busque cargos de liderança com autonomia orçamentária e poder de decisão real.',
-        'Reporte diretamente para conselhos ou fundadores em vez de estruturas engessadas.',
+        'Busque cargos de liderança com autonomia sobre orçamento e decisões da equipe.',
+        'Prefira reportar diretamente a conselhos ou fundadores em vez de estruturas engessadas.',
       ],
     },
     BD: {
-      profileTitle: 'O Administrador Corporativo Institucional',
-      summary: 'Visão de liderança e crescimento organizacional (B) alinhada à estabilidade e solidez (D). Muito comum em executivos de grandes multinacionais e setor financeiro tradicional.',
+      profileTitle: 'O Gestor Corporativo Estável',
+      summary: 'Visão de liderança e crescimento (B) alinhada à busca por solidez e previsibilidade (D). Muito comum em executivos de grandes empresas e do setor financeiro tradicional.',
       recommendations: [
-        'Invista em governança corporativa, compliance e relacionamentos a longo prazo.',
-        'Construa lealdade institucional em organizações consolidadas.',
+        'Invista em boas práticas de governança, conformidade com regras e relações duradouras.',
+        'Construa confiança de longo prazo dentro de instituições consolidadas.',
       ],
     },
     BE: {
-      profileTitle: 'O Empreendedor Corporativo / Scale-Up Leader',
-      summary: 'A ambição gerencial (B) une-se à garra de construir novos negócios (E). Você é ideal para escalar novas unidades de negócios ou gerir empresas em rápida expansão.',
+      profileTitle: 'O Líder de Expansão e Novos Negócios',
+      summary: 'A vontade de gerir equipes (B) une-se ao impulso de construir negócios novos (E). Você vai bem ao ampliar frentes de negócio ou conduzir empresas em crescimento.',
       recommendations: [
-        'Negocie participação nos resultados ou equity nas novas frentes criadas.',
-        'Equilibre a ousadia da criação com processos gerenciais escaláveis.',
+        'Negocie participação nos resultados das novas frentes que ajudar a construir.',
+        'Equilibre a coragem para criar com processos organizados de gestão.',
       ],
     },
     BF: {
-      profileTitle: 'O Líder de Impacto e Governança Social',
-      summary: 'Capacidade de gestão em alta escala (B) direcionada à transformação ética e social (F). Ideal para liderar grandes ONGs ou diretorias de sustentabilidade/ESG.',
+      profileTitle: 'O Líder de Impacto Social',
+      summary: 'Capacidade de gestão em grande escala (B) direcionada à transformação social e ambiental (F). Ideal para conduzir ONGs ou áreas de sustentabilidade.',
       recommendations: [
-        'Aplique as melhores práticas do mundo executivo para profissionalizar iniciativas de propósito.',
-        'Mantenha a transparência e métricas de impacto no centro da gestão.',
+        'Aplique boas ferramentas de administração para fortalecer projetos sociais.',
+        'Mantenha transparência e indicadores claros de impacto no centro da gestão.',
       ],
     },
     BG: {
-      profileTitle: 'O Comandante de Viradas (Turnaround Specialist)',
-      summary: 'Você quer liderar grandes times (B) para superar crises épicas e metas aparentemente impossíveis (G).',
+      profileTitle: 'O Líder de Reestruturação e Viradas',
+      summary: 'Você gosta de comandar equipes (B) para superar crises difíceis e metas que parecem quase impossíveis (G).',
       recommendations: [
-        'Especialize-se em reestruturação e recuperação operacional de empresas em crise.',
-        'Lidere pelo exemplo com determinação e clareza nos momentos de tempestade.',
+        'Especialize-se em reestruturação e recuperação de empresas e áreas em dificuldade.',
+        'Lidere pelo exemplo com firmeza e clareza nos momentos de maior pressão.',
       ],
     },
     BH: {
-      profileTitle: 'O Líder Sustentável e Humanizado',
-      summary: 'Você busca o topo da gestão (B), mas entende que a liderança saudável exige equilíbrio integral entre vida pessoal e corporativa (H).',
+      profileTitle: 'O Líder Sustentável e Equilibrado',
+      summary: 'Você mira posições altas de gestão (B), mas entende que liderar bem exige cuidar da saúde, da família e da vida fora do trabalho (H).',
       recommendations: [
-        'Construa equipes com cultura de delegação eficiente para não concentrar tudo em você.',
-        'Seja referência de equilíbrio e saúde mental para seus liderados.',
+        'Monte equipes capazes de atuar com autonomia para não centralizar tudo em você.',
+        'Seja referência de equilíbrio e respeito aos limites para quem trabalha ao seu lado.',
       ],
     },
     CD: {
-      profileTitle: 'O Profissional Equilibrado e Previsível',
-      summary: 'Você valoriza a estabilidade (D), mas necessita de autonomia no dia a dia (C). Costuma se destacar em cargos públicos de carreira técnica ou contratos corporativos estáveis.',
+      profileTitle: 'O Profissional Independente e Previsível',
+      summary: 'Você valoriza estabilidade (D), mas precisa de liberdade no jeito de trabalhar no dia a dia (C). Costuma se adaptar bem a carreiras públicas técnicas ou contratos estáveis.',
       recommendations: [
-        'Busque posições com estabilidade jurídica e baixa supervisão cotidiana.',
-        'Estabeleça rotinas consistentes de entrega.',
+        'Procure posições com boa garantia contratual e baixa cobrança passo a passo.',
+        'Mantenha uma rotina constante de entregas confiáveis.',
       ],
     },
     CE: {
-      profileTitle: 'O Empreendedor Independente (Solopreneur / Founder)',
-      summary: 'A união máxima da liberdade (C) com a criação de novos negócios (E). Você não quer ter chefe nem limites para suas ideias empreendedoras.',
+      profileTitle: 'O Empreendedor Independente',
+      summary: 'A união direta entre liberdade pessoal (C) e vontade de criar negócios próprios (E). Você prefere não ter chefe nem travas para tirar suas ideias do papel.',
       recommendations: [
-        'Construa negócios digitais, consultorias próprias ou startups ágeis.',
-        'Automatize rotinas para preservar sua independência de tempo.',
+        'Construa negócios digitais, consultorias próprias ou empresas enxutas.',
+        'Simplifique e automatize rotinas para preservar seu tempo livre.',
       ],
     },
     CF: {
-      profileTitle: 'O Ativista Autônomo',
-      summary: 'Você quer defender causas justas (F) com total liberdade e autonomia para falar e agir como achar melhor (C).',
+      profileTitle: 'O Defensor Autônomo de Causas',
+      summary: 'Você quer defender causas em que acredita (F) com liberdade total para se expressar e agir do seu jeito (C).',
       recommendations: [
-        'Atue em movimentos independentes, advocacia social ou consultorias comunitárias.',
-        'Mantenha sua integridade sem se prender a aparelhos burocráticos.',
+        'Atue em iniciativas independentes, projetos comunitários ou consultorias sociais.',
+        'Preserve sua coerência sem se prender a estruturas muito burocráticas.',
       ],
     },
     CG: {
-      profileTitle: 'O Aventureiro de Desafios',
-      summary: 'Você gosta de resolver problemas complexos (G) pelas suas próprias regras e métodos (C).',
+      profileTitle: 'O Solucionador Independente',
+      summary: 'Você gosta de enfrentar problemas difíceis (G) seguindo seus próprios métodos e decisões (C).',
       recommendations: [
-        'Encare projetos como consultor especialista em desafios pontuais.',
-        'Evite contratos engessados de permanência longa sem novos desafios.',
+        'Atue como consultor especialista contratado para resolver desafios específicos.',
+        'Evite contratos longos e engessados que não tragam problemas novos para resolver.',
       ],
     },
     CH: {
-      profileTitle: 'O Nomadismo e Qualidade de Vida',
-      summary: 'Autonomia total (C) combinada com estilo de vida pleno (H). O trabalho deve se adaptar à sua vida, permitindo flexibilidade geográfica e pessoal.',
+      profileTitle: 'Liberdade e Qualidade de Vida',
+      summary: 'Autonomia (C) combinada com prioridade ao estilo de vida (H). O trabalho precisa caber na sua rotina, oferecendo flexibilidade de local e horário.',
       recommendations: [
-        'Adote o modelo de trabalho remoto global, trabalho assíncrono ou contratos sob demanda.',
-        'Defina metas semanais para manter alto rendimento sem comprometer a vida pessoal.',
+        'Priorize trabalho remoto, horários flexíveis ou projetos sob demanda.',
+        'Defina metas semanais claras para manter bons resultados sem invadir seu descanso.',
       ],
     },
     DE: {
       profileTitle: 'O Empreendedor Prudente',
-      summary: 'Desejo de criar negócios (E), mas com muita cautela e gestão de risco (D). Prefere franquias consagradas ou negócios com fluxo de caixa previsível.',
+      summary: 'Desejo de criar negócios (E), mas com cautela e controle de risco (D). Costuma preferir franquias consolidadas ou modelos com receita previsível.',
       recommendations: [
-        'Inicie novos empreendimentos em paralelo enquanto mantém a segurança principal.',
-        'Opte por modelos de negócio com demanda validada e baixo risco de capital.',
+        'Teste novos projetos em paralelo enquanto mantém sua fonte principal de segurança.',
+        'Escolha negócios com procura comprovada e menor risco financeiro inicial.',
       ],
     },
     DF: {
       profileTitle: 'O Guardião Social Institucional',
-      summary: 'Trabalho voltado ao bem-estar coletivo (F) dentro de instituições sólidas e perenes (D), como universidades públicas, órgãos de saúde ou fundações tradicionais.',
+      summary: 'Trabalho voltado ao bem comum (F) dentro de instituições sólidas e duradouras (D), como universidades públicas, hospitais ou fundações tradicionais.',
       recommendations: [
-        'Conecte-se a carreiras públicas ou fundações com financiamento garantido.',
-        'Promova melhorias consistentes de longo prazo com segurança institucional.',
+        'Busque carreiras públicas ou fundações com orçamento estável.',
+        'Promova melhorias consistentes de longo prazo com respaldo institucional.',
       ],
     },
     DG: {
       profileTitle: 'O Especialista em Missões Críticas',
-      summary: 'Gosta de segurança e estrutura (D), mas se realiza ao ser acionado para lidar com crises e desafios difíceis (G) dentro da empresa.',
+      summary: 'Gosta de segurança e estrutura (D), mas se realiza quando é chamado para resolver crises e situações difíceis (G) dentro da organização.',
       recommendations: [
-        'Atue em áreas de segurança da informação, resposta a incidentes ou infraestrutura crítica.',
-        'Aproveite a estabilidade da instituição como base para enfrentar desafios.',
+        'Atue em segurança da informação, resposta a incidentes ou infraestrutura crítica.',
+        'Use a estabilidade da instituição como base firme para encarar grandes desafios.',
       ],
     },
     DH: {
       profileTitle: 'O Profissional da Tranquilidade',
-      summary: 'Previsibilidade e segurança financeira (D) unidas ao equilíbrio e harmonia pessoal (H). Para você, o trabalho é meio de sustento digno e tranquilo.',
+      summary: 'Previsibilidade financeira (D) unida ao equilíbrio pessoal e familiar (H). Para você, o trabalho é um meio digno e tranquilo de sustento.',
       recommendations: [
-        'Priorize empresas com políticas consolidadas de descanso e benefícios para família.',
-        'Evite ambientes instáveis ou com metas agressivas que ameacem sua paz.',
+        'Priorize organizações com políticas claras de descanso e bons benefícios para a família.',
+        'Evite ambientes instáveis ou metas agressivas que tirem sua paz.',
       ],
     },
     EF: {
       profileTitle: 'O Empreendedor Social',
-      summary: 'Criação de novos negócios (E) que tenham como cerne a resolução de problemas sociais, ambientais ou comunitários (F).',
+      summary: 'Criação de novos negócios (E) que têm como foco resolver problemas sociais, ambientais ou comunitários (F).',
       recommendations: [
-        'Estruture negócios de impacto social e capte investimentos de venture filantropia / ESG.',
-        'Alinhe retorno financeiro com indicadores reais de impacto positivo.',
+        'Estruture negócios de impacto social e busque parceiros alinhados a metas sociais e ambientais.',
+        'Una sustentabilidade financeira com resultados concretos para a comunidade.',
       ],
     },
     EG: {
-      profileTitle: 'O Empreendedor de Fronteira e Risco',
-      summary: 'Motivado por mercados inexplorados e desafios audaciosos (G) na criação de novas empresas revolucionárias (E).',
+      profileTitle: 'O Empreendedor de Fronteira',
+      summary: 'Motivado por mercados pouco explorados e desafios ousados (G) na criação de novos empreendimentos (E).',
       recommendations: [
-        'Empreenda em mercados de tecnologia emergente, inovação profunda (deep tech) ou disrupção.',
-        'Cerque-se de conselheiros experientes para dosar a ousadia.',
+        'Empreenda em tecnologias emergentes, inovação avançada ou soluções inéditas.',
+        'Cerque-se de conselheiros experientes para equilibrar ousadia e cuidado financeiro.',
       ],
     },
     EH: {
       profileTitle: 'O Criador com Equilíbrio de Vida',
-      summary: 'Gosta de construir seus próprios negócios (E), mas projetados para respeitar sua rotina, tempo de lazer e família (H).',
+      summary: 'Gosta de construir os próprios negócios (E), mas desenhados para respeitar sua rotina, seu lazer e sua família (H).',
       recommendations: [
-        'Crie modelos de negócios com alta automação, infoprodutos ou serviços com margem alta.',
-        'Não caia na armadilha de trabalhar 80 horas por semana só por ser seu negócio.',
+        'Crie modelos de negócio enxutos, cursos digitais ou serviços com boa margem.',
+        'Evite a armadilha de trabalhar o dobro só porque o negócio é seu.',
       ],
     },
     FG: {
       profileTitle: 'O Lutador por Causas Difíceis',
-      summary: 'Enfrenta as batalhas mais difíceis e complexas (G) pela defesa dos valores e causas em que acredita (F).',
+      summary: 'Enfrenta as batalhas mais duras e complexas (G) na defesa dos valores e causas em que acredita (F).',
       recommendations: [
-        'Atue em direitos humanos, combate à crise climática ou saúde pública em regiões vulneráveis.',
-        'Cuide da saúde emocional para não absorver toda a dor das causas.',
+        'Atue em direitos humanos, meio ambiente ou saúde pública em regiões carentes.',
+        'Cuide da própria saúde emocional para não carregar sozinho o peso dos problemas que enfrenta.',
       ],
     },
     FH: {
       profileTitle: 'O Humanista Consciente',
-      summary: 'Contribuição positiva para o mundo (F) sem sacrificar o equilíbrio com sua própria família e saúde (H).',
+      summary: 'Contribuição positiva para o mundo (F) sem abrir mão do cuidado com a própria família e saúde (H).',
       recommendations: [
-        'Atue em organizações sociais maduras que respeitam a integridade física e mental da equipe.',
-        'Lembre-se de que cuidar de si mesmo é o primeiro passo para ajudar os outros.',
+        'Procure organizações sociais maduras que respeitem o descanso e a saúde da equipe.',
+        'Lembre-se de que cuidar de si mesmo dá fôlego para ajudar os outros por mais tempo.',
       ],
     },
     GH: {
       profileTitle: 'O Maratonista do Desafio Sustentável',
-      summary: 'Busca a emoção de vencer desafios difíceis (G), mas sabe quando parar para recompor as energias e viver a vida pessoal (H).',
+      summary: 'Busca a energia de vencer desafios difíceis (G), mas sabe parar para recarregar forças e viver a vida pessoal (H).',
       recommendations: [
-        'Trabalhe por sprints ou projetos com início, meio e fim desafiador, tirando períodos sabáticos ou de folga entre eles.',
-        'Separe com clareza o momento de alta intensidade do descanso.',
+        'Trabalhe por ciclos intensos ou projetos com início, meio e fim bem definidos, reservando pausas entre eles.',
+        'Separe com clareza o tempo de esforço intenso do tempo de descanso.',
       ],
     },
   };
@@ -547,152 +547,152 @@ export const ANCHOR_TUTORIAL_DATA: Record<AnchorLetter, AnchorTutorialItem> = {
     title: 'Competência Técnico-Funcional',
     badge: 'Mestre do Ofício & Especialista',
     simpleMeaning:
-      'Você ama ser o "mestre" ou a referência naquilo que faz. O seu brilho nos olhos vem de dominar profundamente uma habilidade, ferramenta ou área do saber e ser consultado quando surge um problema complexo.',
+      'Você gosta de ser referência naquilo que faz. Sua maior satisfação vem de dominar profundamente uma habilidade, ferramenta ou área de conhecimento e ser procurado quando aparece um problema complexo.',
     responsibility:
-      'Garantir a excelência técnica, a precisão e a qualidade profunda das entregas. Essa âncora é responsável por evitar que o trabalho seja feito de forma rasa ou amadora.',
+      'Garantir qualidade técnica, precisão e cuidado nos detalhes das entregas. Essa âncora ajuda a evitar que o trabalho seja feito de maneira apressada ou superficial.',
     howToAcquire: [
-      'Invista continuamente em cursos especializados, certificações de ponta e leitura técnica aprofundada.',
-      'Resolva problemas difíceis que a maioria dos colegas não sabe como solucionar na prática.',
-      'Busque mentores que sejam lendas técnicas no seu mercado e aprenda a metodologia deles.',
-      'Negocie planos de Carreira em Y (crescer como Especialista Sênior / Consultor sem precisar virar chefe administrativo).',
+      'Invista de forma contínua em cursos especializados, prática orientada e leitura técnica atualizada.',
+      'Enfrente problemas difíceis que a maioria dos colegas ainda não sabe resolver na prática.',
+      'Busque mentores experientes na sua área e observe como eles organizam seu método de trabalho.',
+      'Procure planos de Carreira em Y, que permitem crescer como especialista sem precisar migrar para chefia administrativa.',
     ],
     realLifeExample:
-      'O cirurgião que dedica a vida a aprimorar uma técnica cirúrgica rara; o programador que projeta arquiteturas de software complexas; o mecânico mestre que diagnostica o motor só ouvindo o barulho.',
+      'O cirurgião que passa anos aperfeiçoando uma técnica delicada, o programador que desenha sistemas complexos ou o mecânico experiente que identifica o defeito só de ouvir o motor.',
     warningSign:
-      'Sentir profundo desânimo ao ser promovido para um cargo de chefia puramente burocrática, passando o dia em reuniões de planilha e se afastando da sua arte.',
+      'Sentir desânimo profundo ao aceitar uma promoção para chefia burocrática, passando o dia em reuniões e planilhas longe da prática do seu ofício.',
   },
   B: {
     letter: 'B',
     title: 'Competência Administrativa Geral',
     badge: 'Maestro & Líder Estratégico',
     simpleMeaning:
-      'Você é o maestro da orquestra. Mais do que tocar um instrumento sozinho, o que te realiza é unir pessoas, departamentos e recursos para alcançar grandes metas e ver a organização inteira vencer.',
+      'Você funciona como o maestro da orquestra. Mais do que executar uma tarefa sozinho, o que traz realização é unir pessoas, áreas e recursos para alcançar grandes metas e ver toda a equipe vencer.',
     responsibility:
-      'Dar direção, liderar pessoas, tomar decisões difíceis sob pressão, mediar conflitos e garantir que a empresa dê lucro, resultados e tenha um futuro sólido.',
+      'Dar direção, formar e liderar pessoas, tomar decisões difíceis sob pressão, mediar conflitos e garantir que a organização tenha bons resultados e futuro sustentável.',
     howToAcquire: [
-      'Desenvolva visão 360° do negócio: aprenda o básico de finanças, vendas, marketing, operações e gestão de pessoas.',
-      'Pratique a escuta ativa e a comunicação executiva: um líder de verdade sabe ouvir antes de comandar.',
-      'Aprenda a delegar: resista ao impulso de fazer tudo com as próprias mãos e confie tarefas à sua equipe.',
-      'Ofereça-se para liderar projetos transversais ou comitês na empresa para treinar sua habilidade de coordenação.',
+      'Construa uma visão ampla do negócio aprendendo o essencial de finanças, vendas, operações e gestão de pessoas.',
+      'Pratique a escuta atenta e a comunicação clara: um bom líder ouve antes de decidir.',
+      'Aprenda a delegar e resista ao impulso de fazer tudo sozinho, confiando responsabilidades à equipe.',
+      'Peça para coordenar projetos que envolvam várias áreas para treinar sua capacidade de integração.',
     ],
     realLifeExample:
-      'O Diretor de Operações que alinha logística, vendas e atendimento; o Gerente Geral que coordena uma fábrica inteira; o Diretor Executivo (CEO) que define a estratégia da empresa com os sócios.',
+      'O diretor de operações que alinha logística, vendas e atendimento, o gerente que coordena uma unidade inteira ou o presidente que define o rumo da empresa com os sócios.',
     warningSign:
-      'Ficar confinado em uma tarefa técnica isolada, sem autoridade formal para mudar processos ou liderar pessoas.',
+      'Ficar preso em uma tarefa técnica isolada, sem espaço nem autoridade para melhorar processos ou orientar pessoas.',
   },
   C: {
     letter: 'C',
     title: 'Autonomia e Independência',
     badge: 'Dono do Próprio Destino',
     simpleMeaning:
-      'Você valoriza fazer as coisas do seu jeito, no seu ritmo e com as suas próprias regras. Para você, liberdade de escolha e ausência de microgerenciamento valem muito mais do que status ou regras engessadas.',
+      'Você valoriza fazer as coisas do seu jeito, no seu ritmo e com regras claras. Poder escolher como trabalhar e evitar supervisão constante pesa muito mais do que cargos formais ou protocolos rígidos.',
     responsibility:
-      'Inovar em métodos de trabalho, simplificar burocracias inúteis e provar que confiança e foco no resultado geram mais produtividade do que controle obsessivo de ponto.',
+      'Simplificar processos engessados, buscar caminhos mais inteligentes de execução e mostrar que confiança e foco em resultados funcionam melhor do que controle excessivo.',
     howToAcquire: [
-      'Desenvolva autodisciplina de ferro: para conquistar liberdade, você precisa entregar resultados impecáveis nos prazos combinados.',
-      'Aprenda a negociar contratos e rotinas orientadas a entregas concretas, e não a horas sentado na cadeira.',
-      'Domine ferramentas de autogestão do tempo e organização pessoal (como blocos de foco e listas de prioridades).',
-      'Considere modelos como trabalho remoto flexível, consultoria independente, freelancing ou cargos com gestão por resultados.',
+      'Fortaleça a autodisciplina: para ganhar liberdade no trabalho, você precisa cumprir combinados com pontualidade e qualidade.',
+      'Negocie rotinas baseadas em entregas concretas, e não apenas em horas parado diante da tela.',
+      'Domine formas simples de organizar seu tempo e suas prioridades diárias.',
+      'Considere formatos como trabalho remoto flexível, consultoria independente, projetos autônomos ou áreas com gestão por metas.',
     ],
     realLifeExample:
-      'O consultor autônomo que define sua própria agenda e atende clientes pelo mundo; o redator que produz melhor de madrugada no seu quarto; o analista que trabalha 100% focado em metas.',
+      'O consultor independente que organiza a própria agenda, o redator que produz no horário em que rende melhor ou o analista que trabalha guiado por metas claras.',
     warningSign:
-      'Sensação de sufoco e revolta com chefes controladores ("microgerentes"), relógios de ponto rígidos e relatórios burocráticos sem valor real.',
+      'Sensação constante de aperto e irritação diante de chefias controladoras, controles rígidos de horário e relatórios burocráticos sem utilidade.',
   },
   D: {
     letter: 'D',
     title: 'Segurança e Estabilidade',
     badge: 'Alicerce Seguro & Previsibilidade',
     simpleMeaning:
-      'Você valoriza saber onde pisa. Dormir em paz sabendo que o salário está garantido, que a empresa é sólida e que o amanhã é previsível traz a tranquilidade que você precisa para render o seu melhor.',
+      'Você precisa saber onde pisa. Ter tranquilidade sabendo que o salário é previsível, que a instituição é firme e que o futuro está protegido traz a calma necessária para render bem no trabalho.',
     responsibility:
-      'Trazer consistência, zelar pelo patrimônio, criar procedimentos seguros e proteger a família e a organização contra riscos desnecessários e volatilidades irresponsáveis.',
+      'Garantir constância, cuidar dos recursos, criar rotinas confiáveis e proteger a família e a empresa contra riscos desnecessários e mudanças precipitadas.',
     howToAcquire: [
-      'Construa uma reputação de alta lealdade e pontualidade: torne-se o profissional em quem todos confiam cegamente.',
-      'Monte uma reserva de emergência financeira sólida (6 a 12 meses de despesas pagas) para manter sua paz mental inabalável.',
-      'Busque carreiras em setores essenciais e consolidados: setor público, grandes multinacionais tradicionais, cooperativas ou saúde.',
-      'Aprofunde-se em processos de governança, conformidade (compliance) e gestão de riscos.',
+      'Construa fama de profissional confiável, leal e pontual, em quem a equipe sabe que pode contar.',
+      'Monte uma reserva financeira sólida, equivalente a vários meses de despesas, para preservar sua tranquilidade.',
+      'Busque setores estáveis e essenciais, como setor público, grandes empresas consolidadas, cooperativas ou saúde.',
+      'Aprofunde-se em organização de processos, cumprimento de regras e prevenção de riscos.',
     ],
     realLifeExample:
-      'O servidor público concursado; o bancário de instituição centenária com plano de saúde e previdência estruturados; o engenheiro de segurança que garante a proteção das instalações.',
+      'O servidor público concursado, o profissional de uma instituição financeira tradicional com plano de saúde e previdência, ou o especialista de segurança que garante proteção no dia a dia.',
     warningSign:
-      'Crises de ansiedade em empresas que vivem trocando de rumo, com boatos constantes de demissão em massa ou em startups instáveis que podem quebrar no mês seguinte.',
+      'Ansiedade frequente em empresas que mudam de direção toda hora, vivem sob boatos de cortes ou correm risco constante de fechar as portas.',
   },
   E: {
     letter: 'E',
     title: 'Criatividade Empreendedora',
     badge: 'Criador & Construtor de Negócios',
     simpleMeaning:
-      'Você tem comichão para criar coisas do zero! Sua paixão não é seguir uma trilha pronta, mas sim abrir uma nova estrada: criar produtos, abrir empresas, inventar negócios e ver suas ideias gerando riqueza.',
+      'Você sente vontade constante de criar coisas do zero. Sua realização não está em seguir caminhos prontos, mas em abrir novas frentes, criar produtos, montar empresas e ver ideias ganhando vida e retorno.',
     responsibility:
-      'Gerar novos postos de trabalho, trazer inovação ao mercado, transformar problemas em soluções lucrativas e fazer a economia se movimentar.',
+      'Gerar trabalho e oportunidades, trazer novidades ao mercado, transformar problemas reais em soluções úteis e movimentar novos projetos.',
     howToAcquire: [
-      'Acostume-se a calcular riscos: comece testando pequenos projetos ou negócios paralelos ("side projects") com pouco investimento.',
-      'Aprenda a ouvir clientes reais: descubra dores que as pessoas estão dispostas a pagar para resolver antes de criar o produto.',
-      'Desenvolva resistência a frustrações: no empreendedorismo, você vai ouvir dezenas de "não" até encontrar o primeiro cliente fiel.',
-      'Monte parcerias complementares: se você é o criativo das ideias, una-se a quem gosta de cuidar das finanças e da operação diária.',
+      'Aprenda a correr riscos calculados testando projetos paralelos pequenos antes de investir grande parte do seu tempo e dinheiro.',
+      'Converse com clientes reais para entender o que realmente estão dispostos a pagar antes de criar o produto.',
+      'Desenvolva fôlego diante de recusas, pois quem empreende ouve muitos nãos até acertar o caminho.',
+      'Una-se a pessoas com habilidades complementares: se você é forte nas ideias, trabalhe perto de quem gosta de finanças e rotina.',
     ],
     realLifeExample:
-      'O fundador de uma startup de tecnologia; o dono de uma rede de franquias; o profissional que cria uma nova área de novos negócios dentro da empresa onde trabalha (intraempreendedor).',
+      'O fundador de uma empresa de tecnologia, o dono de uma rede de serviços ou o profissional que cria uma nova linha de negócios dentro da própria empresa onde trabalha.',
     warningSign:
-      'Sentir-se desvitalizado e desanimado em empresas onde qualquer ideia nova precisa de 10 carimbos e 6 meses de espera para ser testada.',
+      'Perda rápida de energia em ambientes onde qualquer ideia nova demora meses para ser analisada e quase nada sai do papel.',
   },
   F: {
     letter: 'F',
     title: 'Dedicação a uma Causa',
     badge: 'Propósito & Impacto Social',
     simpleMeaning:
-      'Você trabalha com o coração. Para você, trabalhar não é só pagar boletos: é uma oportunidade sagrada de tornar a sociedade mais justa, salvar vidas, proteger o planeta ou ajudar quem mais precisa.',
+      'Você coloca o coração no que faz. Trabalhar, para você, não serve apenas para pagar contas: precisa ajudar pessoas, proteger o meio ambiente ou tornar a sociedade mais justa.',
     responsibility:
-      'Manter os valores éticos vivos no mercado, combater injustiças, defender o bem comum e lembrar a todos que as pessoas e a natureza importam mais do que números frios.',
+      'Manter valores éticos vivos no trabalho, defender quem precisa, cuidar do bem comum e lembrar que pessoas e natureza valem mais do que números isolados.',
     howToAcquire: [
-      'Mapeie com clareza quais causas movem a sua alma: infância, educação, meio ambiente, saúde, direitos humanos ou inclusão.',
-      'Procure organizações sérias do Terceiro Setor, empresas com certificação B-Corp ou negócios sociais de impacto comprovado.',
-      'Adquira habilidades profissionais de gestão e dados: causas nobres precisam de gestão profissional de alta performance para gerar impacto real.',
-      'Participe de trabalhos voluntários e comitês de responsabilidade social para exercitar sua vocação desde já.',
+      'Defina com clareza quais causas mais falam com você, como educação, saúde, infância, meio ambiente ou inclusão.',
+      'Procure instituições sérias do Terceiro Setor, empresas com certificação socioambiental ou negócios de impacto real.',
+      'Desenvolva habilidades práticas de gestão e planejamento, porque boas causas precisam de boa organização para crescer.',
+      'Participe de projetos voluntários e ações sociais para colocar seus valores em movimento desde já.',
     ],
     realLifeExample:
-      'A médica que atende em regiões isoladas; o professor que transforma a vida de jovens vulneráveis; o advogado pro-bono que defende comunidades; o diretor de sustentabilidade que reduz a poluição.',
+      'A médica que atende regiões carentes, o professor que muda o futuro de jovens, o advogado que faz atendimentos sociais ou quem lidera projetos de preservação ambiental.',
     warningSign:
-      'Decepção amarga ao descobrir que a empresa para a qual trabalha tem discursos lindos de marketing ("greenwashing"), mas adota práticas predatórias e antiéticas por trás dos panos.',
+      'Decepção profunda ao perceber que a empresa usa discurso bonito de propaganda social ou ambiental apenas na vitrine, sem mudar suas práticas reais.',
   },
   G: {
     letter: 'G',
     title: 'Desafio Puro',
-    badge: 'Conquistador de Obstáculos Impossíveis',
+    badge: 'Superação de Grandes Obstáculos',
     simpleMeaning:
-      'Você é movido a adrenalina e superação. Se a tarefa é fácil, você se entedia e perde a energia; mas se alguém disser "ninguém conseguiu resolver isso até hoje", seus olhos brilham e você não descansa até vencer.',
+      'Você ganha energia diante de problemas difíceis. Se o trabalho fica fácil demais, o desânimo aparece rápido; quando alguém diz que algo parece sem solução, você sente vontade de ir lá e resolver.',
     responsibility:
-      'Desatar nós que parecem impossíveis, tirar empresas da falência, resolver crises graves e levar equipes a quebrar recordes que ninguém acreditava possíveis.',
+      'Desatar nós complicados, tirar projetos de situações críticas, resolver impasses e mostrar à equipe que é possível avançar mesmo em cenários adversos.',
     howToAcquire: [
-      'Aprenda a ver erros como dados: encare cada obstáculo como um quebra-cabeça desafiador, e não como uma derrota pessoal.',
-      'Candidate-se voluntariamente para liderar os projetos mais complexos e as tarefas mais espinhosas da sua equipe.',
-      'Defina metas audaciosas e desafie a si mesmo constantemente contra os seus próprios recordes anteriores.',
-      'Crie momentos obrigatórios de descanso e recuperação para evitar o esgotamento físico e mental (burnout).',
+      'Encare erros como pistas de ajuste, tratando cada dificuldade como um quebra-cabeça a resolver e não como derrota pessoal.',
+      'Ofereça-se para assumir as demandas mais espinhosas e complexas da sua área.',
+      'Estabeleça metas exigentes e compare seu desempenho com seus próprios resultados anteriores.',
+      'Reserve períodos claros de descanso após entregas pesadas para não cair em exaustão.',
     ],
     realLifeExample:
-      'O consultor de "turnaround" que assume empresas falidas para salvá-las; o negociador de crises diplomáticas; o atleta de alta performance; o engenheiro convocado para apagar o fogo de um servidor em colapso.',
+      'O especialista chamado para salvar uma empresa em crise, o negociador de acordos difíceis ou o técnico acionado quando um sistema crítico para de funcionar.',
     warningSign:
-      'Tédio profundo e perda de rendimento quando o trabalho entra em rotina fácil, sem novidades, sem concorrência e sem problemas de alta complexidade.',
+      'Tédio intenso e queda de rendimento quando a rotina fica repetitiva, sem novidades nem problemas complexos para enfrentar.',
   },
   H: {
     letter: 'H',
     title: 'Estilo de Vida',
-    badge: 'Equilíbrio Integral de Vida & Carreira',
+    badge: 'Equilíbrio entre Vida e Carreira',
     simpleMeaning:
-      'Você quer ter sucesso profissional, mas sem sacrificar sua saúde mental, sua família, seus hobbies e sua paz. O trabalho deve se encaixar na sua vida com harmonia, e não engolir quem você é.',
+      'Você quer crescer profissionalmente sem abrir mão da sua saúde, da sua família, dos seus gostos pessoais e da sua paz. O trabalho precisa caber bem na sua vida, e não engolir todo o seu tempo.',
     responsibility:
-      'Lembrar que o ser humano é completo, prevenir o estresse crônico, criar culturas corporativas humanizadas e provar que pessoas descansadas e felizes produzem com muito mais qualidade.',
+      'Lembrar que as pessoas têm vida além do emprego, evitar o estresse crônico, incentivar ambientes saudáveis e mostrar que gente descansada trabalha melhor.',
     howToAcquire: [
-      'Estabeleça limites sagrados: termine o expediente na hora certa e desligue notificações de trabalho fora do horário.',
-      'Priorize empresas que ofereçam jornadas flexíveis, modelo híbrido/remoto de verdade e respeito real às férias e licenças.',
-      'Trate a sua saúde física, sono de qualidade e tempo com pessoas queridas como compromissos inegociáveis na sua agenda.',
-      'Negocie sempre com base em produtividade e metas cumpridas, e nunca em horas de presença física sem propósito.',
+      'Defina limites claros de horário e desligue mensagens de trabalho quando encerrar o expediente.',
+      'Priorize empresas com flexibilidade real de horário ou trabalho híbrido e respeito verdadeiro às férias.',
+      'Trate sono, atividade física e convivência familiar como compromissos fixos na sua agenda.',
+      'Busque acordos baseados no resultado do seu trabalho, e não em horas extras sem necessidade.',
     ],
     realLifeExample:
-      'O profissional que recusa promoção com viagens semanais para poder jantar com os filhos todas as noites; o desenvolvedor remoto que organiza sua rotina para praticar esportes de dia; quem sabe a hora de fechar a tampa do notebook.',
+      'O profissional que recusa uma promoção com viagens semanais para jantar com os filhos, quem organiza o dia para praticar esporte ou quem sabe desligar o computador no horário certo.',
     warningSign:
-      'Esgotamento físico e mental ao cair em culturas tóxicas que glorificam a exaustão ("viva para trabalhar") e onde pedir folga é visto como falta de comprometimento.',
+      'Cansaço acumulado e desgaste emocional em culturas que tratam exaustão como troféu e enxergam pedidos de descanso como falta de dedicação.',
   },
 };
 

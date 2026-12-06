@@ -54,7 +54,7 @@ export const ProfileResults: React.FC<ProfileResultsProps> = ({
       orderLabel: '01',
       label: 'Meu Perfil & Radar TCI',
       title: 'Meu Perfil Psicobiológico & Radar TCI (7 Dimensões)',
-      subtitle: 'Gráfico de 7 fatores, forças do arquétipo e retrato comportamental personalizado',
+      subtitle: 'Gráfico com os 7 fatores, forças do seu estilo e leitura prática do perfil',
       icon: <UserCheck className="w-4 h-4" />,
       accentColor: '#059669',
       render: () => (
@@ -125,7 +125,7 @@ export const ProfileResults: React.FC<ProfileResultsProps> = ({
 
                   <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs">
                     <span className="text-slate-500 dark:text-slate-400">
-                      Sinergia Complementar Ideal:
+                      Perfil que Mais Complementa:
                     </span>
                     <span className="font-bold text-slate-900 dark:text-white">
                       {matchedArchetype.idealMatch}
@@ -140,16 +140,16 @@ export const ProfileResults: React.FC<ProfileResultsProps> = ({
             <div className="pb-4 border-b border-slate-100 dark:border-slate-800">
               <div className="flex items-center gap-2 text-emerald-700 dark:text-emerald-400 text-xs font-semibold mb-1">
                 <Sparkles className="w-4 h-4" />
-                <span>Síntese Psicobiológica · Temperamento &amp; Caráter (Cloninger)</span>
+                <span>Leitura TCI · Temperamento e Caráter (Cloninger)</span>
               </div>
               <h2 className="text-xl font-bold text-slate-900 dark:text-white">
-                Retrato Comportamental Personalizado
+                Seu Perfil em Detalhes
               </h2>
             </div>
 
             <div>
               <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">
-                Análise Integrada do Perfil
+                Como as Dimensões se Combinam
               </h3>
               <p className="text-slate-700 dark:text-slate-300 text-sm leading-relaxed whitespace-pre-line bg-slate-50 dark:bg-slate-800/60 p-4 rounded-xl border border-slate-100 dark:border-slate-700/60">
                 {analysis.perfilPsicologico}
@@ -159,7 +159,7 @@ export const ProfileResults: React.FC<ProfileResultsProps> = ({
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
                 <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">
-                  Fortalezas Principais
+                  Principais Forças
                 </h3>
                 <ul className="space-y-2">
                   {analysis.pontosFortes.map((pt, i) => (
@@ -176,7 +176,7 @@ export const ProfileResults: React.FC<ProfileResultsProps> = ({
 
               <div>
                 <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">
-                  Áreas de Crescimento
+                  Pontos de Desenvolvimento
                 </h3>
                 <ul className="space-y-2">
                   {analysis.desafiosCrescimento.map((ch, i) => (
@@ -194,7 +194,7 @@ export const ProfileResults: React.FC<ProfileResultsProps> = ({
 
             <div>
               <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">
-                Diretrizes para Carreira &amp; Relacionamentos
+                Orientações para Trabalho e Relações
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {analysis.dicasCarreiraRelacionamentos.map((dica, i) => (
@@ -220,7 +220,7 @@ export const ProfileResults: React.FC<ProfileResultsProps> = ({
       orderLabel: '02',
       label: 'Compatibilidade & Afinidade',
       title: 'Compatibilidade & Afinidade Interpessoal',
-      subtitle: 'Análise comparativa de temperamento e caráter entre arquétipos',
+      subtitle: 'Comparação entre o seu perfil e outros estilos de temperamento e caráter',
       icon: <HeartHandshake className="w-4 h-4" />,
       accentColor: '#0EA5E9',
       render: () => <CompatibilityMatch userProfile={profile} />,
@@ -230,7 +230,7 @@ export const ProfileResults: React.FC<ProfileResultsProps> = ({
       orderLabel: '03',
       label: 'Biblioteca de Arquétipos',
       title: 'Biblioteca de Arquétipos TCI',
-      subtitle: 'Referência completa dos arquétipos do Inventário de Temperamento e Caráter',
+      subtitle: 'Guia dos perfis do Inventário de Temperamento e Caráter',
       icon: <BookOpen className="w-4 h-4" />,
       accentColor: '#8B5CF6',
       render: () => <ArchetypeLibrary />,
@@ -294,7 +294,23 @@ export const ProfileResults: React.FC<ProfileResultsProps> = ({
           }
           summarySubtitle="SÍNTESE EXECUTIVA · ARQUÉTIPO PREDOMINANTE"
           summaryQuote={`"${analysis.reflexaoInspiradora}"`}
-          summaryText={matchedArchetype.description}
+          summaryText={(() => {
+            const sorted = [...TCI_DIMENSION_META].sort(
+              (a, b) => profile.scores[b.key] - profile.scores[a.key]
+            );
+            const top1 = sorted[0];
+            const top2 = sorted[1];
+            const tciAction: Record<string, string> = {
+              NS: 'alta curiosidade por novidades, aprendizado rápido e impulso exploratório',
+              HA: 'cautela elevada, prevenção cuidadosa de riscos e sensibilidade a erros',
+              RD: 'forte valorização de aprovação social, empatia e proximidade emocional',
+              P: 'obstinação firme para concluir metas longas mesmo diante de cansaço',
+              SD: 'autonomia, responsabilidade pessoal e clareza de propósito próprio',
+              C: 'cooperação generosa, tolerância e foco em relações justas',
+              ST: 'visão ampla de sentido, valores e conexão com algo maior',
+            };
+            return `No inventário TCI de Cloninger, seu perfil aproxima-se de ${matchedArchetype.name}, com destaque em ${top1.label} (${profile.scores[top1.key]}%) e ${top2.label} (${profile.scores[top2.key]}%). Na prática, você combina ${tciAction[top1.key]} com ${tciAction[top2.key]}.`;
+          })()}
           isCompleteMode={ctx.isCompleteMode}
         />
       )}

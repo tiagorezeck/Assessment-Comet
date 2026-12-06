@@ -19,7 +19,6 @@ import {
   User,
   LogOut,
   Info,
-  Layers,
   RotateCcw,
   Building2,
   ChevronRight,
@@ -38,7 +37,6 @@ import {
 } from 'lucide-react';
 import { InstrumentModal } from './InstrumentModal';
 import { MyResultsModal } from './MyResultsModal';
-import { IntegratedReportModal } from './IntegratedReportModal';
 import { TestEmblem, EmblemState } from './TestEmblem';
 import { PhaseDetailModal } from './PhaseDetailModal';
 import { PersonalStoreModal } from './PersonalStoreModal';
@@ -67,12 +65,17 @@ import { EneagramaModule, deriveFallbackEnneagramFromScores } from '../eneagrama
 import { OrigemDiscModule } from '../origem_disc';
 import {
   BonusTestRunner,
+  BonusMultiBlockRunner,
   BonusReportView,
   ProfessionalGateModal,
+  getBatteryById,
+  getBonusInstrumentById,
   getBonusInstrumentByCometId,
   getProfessionalAccessState,
+  getUnifiedBonusDisplayItems,
   saveProfessionalAccessState,
   toCometBonusTestId,
+  type BonusBlockBatterySpec,
   type InstrumentCatalogEntry,
 } from '../bonus';
 
@@ -117,7 +120,6 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
   const [tests, setTests] = useState<CompletedTestRecord[]>(() => getStoredTests());
   const [activeInstrumentId, setActiveInstrumentId] = useState<string | null>(null);
   const [showMyResultsModal, setShowMyResultsModal] = useState(false);
-  const [showIntegratedModal, setShowIntegratedModal] = useState(false);
   const [showProfileModal, setShowProfileModal] = useState(false);
   const [showAchievementsModal, setShowAchievementsModal] = useState(false);
   const [showStoreModal, setShowStoreModal] = useState(false);
@@ -167,8 +169,10 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
   const [viewingOrigemDiscRecord, setViewingOrigemDiscRecord] = useState<CompletedTestRecord | null>(null);
   const [showOrigemDiscRunner, setShowOrigemDiscRunner] = useState(false);
   const [activeBonusInstrument, setActiveBonusInstrument] = useState<InstrumentCatalogEntry | null>(null);
+  const [activeBonusBattery, setActiveBonusBattery] = useState<BonusBlockBatterySpec | null>(null);
   const [viewingBonusRecord, setViewingBonusRecord] = useState<CompletedTestRecord | null>(null);
   const [bonusGateEntry, setBonusGateEntry] = useState<InstrumentCatalogEntry | null>(null);
+  const [bonusBatteryGate, setBonusBatteryGate] = useState<BonusBlockBatterySpec | null>(null);
   const [licensingTick, setLicensingTick] = useState(0);
 
   useEffect(() => {
@@ -185,7 +189,6 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
   const hasOpenOverlay = Boolean(
     activeInstrumentId ||
       showMyResultsModal ||
-      showIntegratedModal ||
       showProfileModal ||
       showAchievementsModal ||
       activeInfoModal ||
@@ -232,8 +235,10 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
       viewingOrigemDiscRecord ||
       showOrigemDiscRunner ||
       activeBonusInstrument ||
+      activeBonusBattery ||
       viewingBonusRecord ||
-      bonusGateEntry
+      bonusGateEntry ||
+      bonusBatteryGate
   );
 
   useEffect(() => {
@@ -252,6 +257,9 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
 
   // Mapeia o teste mais recente por tipo de instrumento com suporte a aliases
   const testsByType: Record<string, CompletedTestRecord> = {};
+  const visibleBonusInstrumentIds = new Set(
+    getUnifiedBonusDisplayItems().flatMap((u) => u.instrumentIds)
+  );
   myTests.forEach((t) => {
     const primaryType = t.testType || 'disc';
     const assignType = (k: string) => {
@@ -291,8 +299,29 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
     if (t.id.includes('sei')) assignType('sei');
     if (t.id.includes('temperamento')) assignType('temperamento');
     if (t.id.includes('apego')) assignType('apego');
+    if (
+      primaryType === 'mbti_integrado' ||
+      t.bonusResult?.instrumentId === 'inst:mbti40:v1' ||
+      t.bonusResult?.instrumentId === 'inst:oejts12:v1'
+    ) {
+      assignType('mbti_integrado');
+    }
+    if (primaryType === 'ipip_via_r' || t.bonusResult?.instrumentId === 'inst:ipip_via_r:v1') {
+      assignType('ipip_via_r');
+    }
+    if (
+      primaryType === 'neurotemperamento' ||
+      t.bonusResult?.instrumentId === 'inst:ipip_bis_bas:v1' ||
+      t.bonusResult?.instrumentId === 'inst:comet_impulso:v1' ||
+      t.bonusResult?.instrumentId === 'inst:comet_sensibilidade:v1'
+    ) {
+      assignType('neurotemperamento');
+    }
     if (t.bonusResult?.instrumentId) {
       assignType(toCometBonusTestId(t.bonusResult.instrumentId));
+      if (visibleBonusInstrumentIds.has(t.bonusResult.instrumentId)) {
+        assignType('bonus_hub');
+      }
     }
   });
 
@@ -391,22 +420,22 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
     ...(showBonusArea
       ? [
           {
-            id: 'eneagrama',
+            id: 'bonus_hub',
             trackId: 'bonus',
-            trackName: 'Área Bônus',
+            trackName: 'Bônus',
             phaseNumber: 'Fase Bônus',
             stepIndex: 6,
-            trackDesc: '7 áreas psicométricas complementares + Eneagrama e ORIGEM DISC.',
-            badgeLabel: 'Biblioteca Bônus',
+            trackDesc: 'Autoconhecimento complementar (7) e aplicação profissional CRP/CRM (13).',
+            badgeLabel: '20 Módulos Bônus',
             icon: <Sparkles className="w-4 h-4" />,
             accentColor: '#D97706',
             accentBg: 'bg-amber-500/10 text-amber-500 border-amber-500/30',
             accentGlow: 'rgba(217, 119, 6, 0.35)',
-            testName: '7 Áreas Bônus, Eneagrama & ORIGEM DISC',
-            estimatedMinutes: 12,
-            testDesc: 'OEJTS, VIA 24 Forças, BIS/BAS, Eneagrama, ORIGEM DISC e 21 instrumentos profissionais.',
+            testName: 'Autoconhecimento (7) & Aplicação Profissional (13)',
+            estimatedMinutes: 10,
+            testDesc: 'Brief COPE, Resiliência, Propósito, Lócus, Autoestima, Conexão e 13 protocolos CRP/CRM.',
             methodologyInfo:
-              'Integra 7 áreas complementares de autoconhecimento, força pessoal, motivação, cognição, bem-estar, relacionamentos e aplicação profissional ao Eneagrama e ao ORIGEM DISC COMET.',
+              '20 módulos funcionais sem duplicações com os 25 testes centrais, organizados entre Autoconhecimento Complementar (7) e Aplicação Profissional CRP/CRM (13).',
           },
         ]
       : []),
@@ -431,8 +460,8 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
       setShowMentalidadeRunner(true);
     } else if (track.id === 'ie') {
       setShowIERunner(true);
-    } else if (track.id === 'eneagrama') {
-      setShowEneagramaRunner(true);
+    } else if (track.id === 'bonus_hub') {
+      setSelectedPhaseForModal('bonus_hub');
     } else {
       setActiveInstrumentId(track.id);
     }
@@ -453,8 +482,12 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
         setViewingMentalidadeRecord(record);
       } else if (track.id === 'ie') {
         setViewingIERecord(record);
-      } else if (track.id === 'eneagrama') {
-        setViewingEneagramaRecord(record);
+      } else if (track.id === 'bonus_hub') {
+        if (record.bonusResult) {
+          setViewingBonusRecord(record);
+        } else {
+          setSelectedPhaseForModal('bonus_hub');
+        }
       } else {
         onViewReport(record);
       }
@@ -470,7 +503,10 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
     else if (id === 'scarf') setShowScarfRunner(true);
     else if (id === 'tki') setShowTKIRunner(true);
     else if (id === 'sei') setShowSEIRunner(true);
-    else if (id === 'bigfive') setShowBigFiveRunner(true);
+    else if (id === 'mbti_integrado') {
+      const bat = getBatteryById('bat:typology_72');
+      if (bat) setActiveBonusBattery(bat);
+    } else if (id === 'bigfive') setShowBigFiveRunner(true);
     else if (id === 'ysq') setShowYSQRunner(true);
     else if (id === 'apego') setShowApegoRunner(true);
     else if (id === 'triade') setShowTriadeRunner(true);
@@ -478,7 +514,10 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
     else if (id === 'mindset_top') setShowMindsetTopRunner(true);
     else if (id === 'sabotadores') setShowSabotadoresRunner(true);
     else if (id === 'ancoras') setShowAncorasRunner(true);
-    else if (id === 'ie') setShowIERunner(true);
+    else if (id === 'ipip_via_r') {
+      const inst = getBonusInstrumentById('inst:ipip_via_r:v1');
+      if (inst) setActiveBonusInstrument(inst);
+    } else if (id === 'ie') setShowIERunner(true);
     else if (id === 'ders') setShowDERSRunner(true);
     else if (id === 'peap') setShowPEAPRunner(true);
     else if (id === 'perma') setShowPERMARunner(true);
@@ -486,8 +525,12 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
     else if (id === 'tci') setShowTCIRunner(true);
     else if (id === 'kts') setShowKTSRunner(true);
     else if (id === 'reacao') setShowReacaoRunner(true);
-    else if (id === 'eneagrama') setShowEneagramaRunner(true);
+    else if (id === 'neurotemperamento') {
+      const bat = getBatteryById('bat:neurotemperamento_84');
+      if (bat) setActiveBonusBattery(bat);
+    } else if (id === 'eneagrama') setShowEneagramaRunner(true);
     else if (id === 'origem_disc' || id === 'origem-disc') setShowOrigemDiscRunner(true);
+    else if (id === 'bonus_hub') setSelectedPhaseForModal('bonus_hub');
     else if (id.startsWith('bonus_')) {
       const entry = getBonusInstrumentByCometId(id);
       if (entry && entry.activeConfig) {
@@ -607,28 +650,64 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
       unlocked: !!testsByType['reacao'],
       icon: <Compass className="w-4 h-4 text-teal-500" />,
     },
-    ...(showBonusArea || !!testsByType['eneagrama'] || !!testsByType['origem_disc']
+    {
+      id: 'mbti_integrado_master',
+      title: 'MBTI Integrado 72 (OEJTS + MBTI-40)',
+      desc: 'Completou a bateria dupla de tipologia junguiana na dimensão Comportamento.',
+      unlocked: !!(
+        testsByType['mbti_integrado'] ||
+        (testsByType['bonus_oejts12'] && testsByType['bonus_mbti40'])
+      ),
+      icon: <Users className="w-4 h-4 text-orange-500" />,
+    },
+    {
+      id: 'origem_disc_master',
+      title: 'ORIGEM DISC — Formação & Referências',
+      desc: 'Investigou referências familiares até os 18 anos em diálogo com o seu DISC na dimensão Origem.',
+      unlocked: !!testsByType['origem_disc'],
+      icon: <Sparkles className="w-4 h-4 text-indigo-500" />,
+    },
+    {
+      id: 'via_master',
+      title: '24 Forças de Caráter (VIA-R)',
+      desc: 'Mapeou suas 24 forças e 6 virtudes essenciais na dimensão Mentalidade.',
+      unlocked: !!(testsByType['ipip_via_r'] || testsByType['bonus_ipip_via_r']),
+      icon: <Brain className="w-4 h-4 text-sky-500" />,
+    },
+    {
+      id: 'eneagrama_master',
+      title: 'Eneagrama das Personalidades',
+      desc: 'Mapeou os 9 Tipos, Asa dominante e Centros de Inteligência na dimensão Emocional.',
+      unlocked: !!testsByType['eneagrama'],
+      icon: <HeartPulse className="w-4 h-4 text-amber-500" />,
+    },
+    {
+      id: 'neurotemperamento_master',
+      title: 'Neurotemperamento 84 (3 Blocos)',
+      desc: 'Completou BIS/BAS, Controle de Impulso e Sensibilidade na dimensão Temperamento.',
+      unlocked: !!(
+        testsByType['neurotemperamento'] ||
+        (testsByType['bonus_ipip_bis_bas'] &&
+          testsByType['bonus_comet_impulso'] &&
+          testsByType['bonus_comet_sensibilidade'])
+      ),
+      icon: <Compass className="w-4 h-4 text-teal-600" />,
+    },
+    ...(showBonusArea || !!testsByType['bonus_hub']
       ? [
           {
-            id: 'eneagrama_master',
-            title: 'Eneagrama das Personalidades (Bônus)',
-            desc: 'Mapeou os 9 Tipos, Asa dominante e Centros de Inteligência na Área Bônus.',
-            unlocked: !!testsByType['eneagrama'],
+            id: 'bonus_hub_master',
+            title: 'Explorador da Área Bônus',
+            desc: 'Concluiu módulos de autoconhecimento complementar ou aplicação profissional na Área Bônus.',
+            unlocked: !!testsByType['bonus_hub'],
             icon: <Sparkles className="w-4 h-4 text-amber-500" />,
-          },
-          {
-            id: 'origem_disc_master',
-            title: 'ORIGEM DISC — Formação & Referências (Bônus)',
-            desc: 'Investigou referências familiares até os 18 anos em diálogo com o seu DISC.',
-            unlocked: !!testsByType['origem_disc'],
-            icon: <Sparkles className="w-4 h-4 text-indigo-500" />,
           },
         ]
       : []),
     {
       id: 'integral_master',
       title: 'Avaliação Integral COMET',
-      desc: 'Completou todas as 5 dimensões e desbloqueou a síntese integral.',
+      desc: 'Completou todas as 5 dimensões principais e desbloqueou a síntese integral.',
       unlocked: completedTracksCount === totalTracks,
       icon: <Award className="w-4 h-4 text-amber-400" />,
     },
@@ -835,8 +914,8 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
             </h2>
             <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-0.5 max-w-xl">
               {completedTracksCount === totalTracks
-                ? `Todas as ${totalTracks} dimensões foram avaliadas com sucesso. Seu Relatório Integrado COMET está totalmente consolidado.`
-                : `Você pode realizar os ${totalTracks} testes em qualquer ordem. Clique em qualquer fase para abrir seus testes, relatórios individuais ou o relatório integrado.`}
+                ? `Todas as ${totalTracks} dimensões foram avaliadas com sucesso. Todos os seus relatórios individuais estão disponíveis abaixo.`
+                : `Você pode realizar os ${totalTracks} testes em qualquer ordem. Clique em qualquer fase para abrir seus testes e relatórios individuais.`}
             </p>
           </div>
 
@@ -855,16 +934,6 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
                   {myTests.length}
                 </span>
               )}
-            </button>
-
-            {/* Relatório Integrado COMET */}
-            <button
-              onClick={() => setShowIntegratedModal(true)}
-              className="flex-1 sm:flex-none px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#F26522] to-amber-500 hover:from-[#e55919] hover:to-amber-600 text-white font-extrabold text-xs transition-all cursor-pointer flex items-center justify-center gap-2 shadow-lg shadow-orange-500/20 active:scale-95"
-              title="Acessar síntese integrada do assessment COMET"
-            >
-              <Layers className="w-4 h-4 text-white" />
-              <span>Relatório Integrado</span>
             </button>
           </div>
         </div>
@@ -1484,21 +1553,6 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
         />
       )}
 
-      {/* ── MODAL RELATÓRIO INTEGRADO COMET (5 ÁREAS) ── */}
-      {showIntegratedModal && (
-        <IntegratedReportModal
-          tests={myTests}
-          userName={currentUser.name}
-          companyName={companyDisplay}
-          currentUser={currentUser}
-          onClose={() => setShowIntegratedModal(false)}
-          onOpenDiscReport={(rec) => {
-            setShowIntegratedModal(false);
-            onViewReport(rec);
-          }}
-        />
-      )}
-
       {/* ── MODAL TESTE TKI (ÁREA COMPORTAMENTO) ── */}
       {showTKIRunner && (
         <TKIModule
@@ -1711,7 +1765,6 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
               onViewReport(rec);
             }
           }}
-          onOpenIntegratedReport={() => setShowIntegratedModal(true)}
           onStartScarfTest={() => {
             setSelectedPhaseForModal(null);
             setShowScarfRunner(true);
@@ -1802,6 +1855,14 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
               setBonusGateEntry(entry);
             } else {
               setActiveBonusInstrument(entry);
+            }
+          }}
+          onStartBonusBattery={(battery) => {
+            setSelectedPhaseForModal(null);
+            if (battery.requiresProfessional && !getProfessionalAccessState(currentUser.id).unlocked) {
+              setBonusBatteryGate(battery);
+            } else {
+              setActiveBonusBattery(battery);
             }
           }}
           onViewBonusReport={(rec) => {
@@ -2311,11 +2372,38 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
         </div>
       )}
 
+      {/* ── MODAL BATERIA MULTI-BLOCOS BÔNUS ── */}
+      {activeBonusBattery && (
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-50 dark:bg-slate-950 transition-colors">
+          <BonusMultiBlockRunner
+            battery={activeBonusBattery}
+            participantName={currentUser.name}
+            participantEmail={currentUser.email}
+            participantId={currentUser.id}
+            companyId={currentUser.companyId}
+            companyName={companyDisplay}
+            professionalAccess={getProfessionalAccessState(currentUser.id)}
+            onCancel={() => setActiveBonusBattery(null)}
+            onCompleteBattery={(savedRecords) => {
+              setActiveBonusBattery(null);
+              setTests(getStoredTests());
+              const preferred =
+                savedRecords[savedRecords.length - 1] || savedRecords[0];
+              if (preferred) {
+                setViewingBonusRecord(preferred);
+              }
+            }}
+          />
+        </div>
+      )}
+
       {/* ── MODAL VISUALIZAÇÃO DE RELATÓRIO BÔNUS ── */}
       {viewingBonusRecord && viewingBonusRecord.bonusResult && (
         <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-50 dark:bg-slate-950 transition-colors">
           <BonusReportView
             result={viewingBonusRecord.bonusResult}
+            allTestsByType={testsByType}
+            onSelectBonusRecord={(rec) => setViewingBonusRecord(rec)}
             onClose={() => {
               setViewingBonusRecord(null);
               setTests(getStoredTests());
@@ -2337,12 +2425,21 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
 
       {/* ── MODAL REGISTRO PROFISSIONAL (ÁREA 07 BÔNUS) ── */}
       <ProfessionalGateModal
-        isOpen={Boolean(bonusGateEntry)}
+        isOpen={Boolean(bonusGateEntry || bonusBatteryGate)}
         initialState={getProfessionalAccessState(currentUser.id)}
         defaultProfessionalName={currentUser.name}
-        onClose={() => setBonusGateEntry(null)}
+        onClose={() => {
+          setBonusGateEntry(null);
+          setBonusBatteryGate(null);
+        }}
         onConfirm={(next) => {
           saveProfessionalAccessState(currentUser.id, next);
+          if (bonusBatteryGate) {
+            const bat = bonusBatteryGate;
+            setBonusBatteryGate(null);
+            setActiveBonusBattery(bat);
+            return;
+          }
           const target = bonusGateEntry;
           setBonusGateEntry(null);
           if (target) {

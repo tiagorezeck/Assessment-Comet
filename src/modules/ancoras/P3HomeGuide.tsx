@@ -161,10 +161,10 @@ const INTERRELATION_ITEMS: InterrelationCardItem[] = [
     title: 'Tensões saudáveis: quando há exigências opostas',
     shortDesc: 'Às vezes o que você gosta de fazer pede algo que entra em atrito com o seu estilo de vida ou segurança.',
     plainExplanation:
-      'Nem sempre os três resultados combinam sem esforço. Identificar essas diferenças antes de escolher um emprego evita frustrações silenciosas — quando você até gosta da tarefa, mas detesta a pressão, a rotina ou a falta de liberdade da vaga.',
+      'Nem sempre os três resultados combinam sem esforço. Identificar essas diferenças antes de escolher um emprego evita frustrações silenciosas, como gostar das tarefas, mas se desgastar com a pressão, a rotina ou a falta de liberdade da vaga.',
     practicalExampleTitle: 'Exemplo na prática',
     practicalExample:
-      'Alguém pode ter alto interesse em Empreendedorismo e Vendas (RIASEC Empreendedor + CABIN Influência), mas ter Âncora forte de Segurança e Estabilidade ou Estilo de Vida. Abrir uma startup arriscada trabalhando 12h por dia geraria ansiedade. A solução equilibrada é atuar com novos negócios dentro de uma empresa sólida (intraempreendedorismo).',
+      'Alguém pode ter alto interesse em Empreendedorismo e Vendas (RIASEC Empreendedor e CABIN Influência), mas ter Âncora forte de Segurança e Estabilidade ou Estilo de Vida. Abrir uma empresa própria arriscada trabalhando 12h por dia geraria ansiedade. A solução equilibrada é atuar com novos negócios dentro de uma organização sólida.',
     takeaway: 'Conflito não significa erro: significa que você precisa ajustar o formato da vaga, não abandonar o que gosta.',
   },
   {
@@ -178,7 +178,7 @@ const INTERRELATION_ITEMS: InterrelationCardItem[] = [
       'Você não precisa fazer contas nem tentar interpretar gráficos sozinho. Assim que os 3 testes são concluídos, o sistema gera o Resumo dos 3 e Interrelações na aba Histórico, preservando também os três relatórios completos separados.',
     practicalExampleTitle: 'O que você ganha ao concluir os 3',
     practicalExample:
-      'No Histórico você vê em um só lugar: 1) Suas principais convergências entre os 3 testes; 2) Alertas práticos sobre o que evitar em vagas; 3) Áreas profissionais e ambientes mais compatíveis com o seu conjunto completo; 4) Cada relatório completo (RIASEC, CABIN e Âncoras) para consultar quando quiser.',
+      'No Histórico você vê em um só lugar suas principais convergências entre os três testes, alertas práticos sobre o que evitar em vagas, áreas e ambientes mais compatíveis com o seu conjunto completo, além de cada relatório completo (RIASEC, CABIN e Âncoras) para consultar quando quiser.',
     takeaway: 'Use os três resultados juntos como filtro na hora de escolher curso, transição de carreira ou nova vaga.',
   },
 ];
@@ -307,10 +307,10 @@ export const P3HomeGuide: React.FC<P3HomeGuideProps> = ({
       <section className="space-y-5">
         <div className="space-y-1.5">
           <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-slate-900 dark:text-white">
-            P³ — PERFIL PROFISSIONAL POTENCIAL
+            P³: Perfil Profissional Potencial
           </h1>
           <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 font-medium">
-            Sistema de Avaliação, Autoconhecimento e Direcionamento Profissional.
+            Avaliação, autoconhecimento e direcionamento profissional em três etapas.
           </p>
         </div>
 
@@ -479,7 +479,7 @@ export const P3HomeGuide: React.FC<P3HomeGuideProps> = ({
               Como os 3 Testes se Interrelacionam
             </h2>
             <p className="mt-3 max-w-3xl text-sm sm:text-base leading-relaxed text-slate-600 dark:text-slate-300">
-              Nenhum teste sozinho conta toda a história da sua carreira. No P³, cada avaliação responde a uma pergunta simples — <strong>Onde</strong> você rende melhor, <strong>O quê</strong> gosta de fazer no dia a dia e <strong>Por quê</strong> escolhe um caminho — para que suas decisões sejam coerentes na prática.
+              Nenhum teste sozinho conta toda a história da sua carreira. No P³, cada avaliação responde a uma pergunta simples: <strong>onde</strong> você rende melhor, <strong>o quê</strong> gosta de fazer no dia a dia e <strong>por quê</strong> escolhe um caminho. Juntas, essas respostas ajudam você a tomar decisões mais coerentes na prática.
             </p>
 
             <div className="mt-6 flex flex-wrap items-center gap-3">
@@ -496,7 +496,7 @@ export const P3HomeGuide: React.FC<P3HomeGuideProps> = ({
                 onClick={() => setActiveGuideTab('riasec')}
                 className="px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
               >
-                Explorar cada teste individualmente →
+                Explorar cada teste individualmente
               </button>
             </div>
           </div>
@@ -576,7 +576,7 @@ export const P3HomeGuide: React.FC<P3HomeGuideProps> = ({
                   1
                 </span>
                 <p className="font-bold text-slate-900 dark:text-white">
-                  RIASEC — Onde você se encaixa?
+                  RIASEC: Onde você se encaixa?
                 </p>
                 <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
                   Mostra o tipo de ambiente e estilo de trabalho em que você rende melhor (prático, analítico, criativo, humano, liderança ou organizado).
@@ -591,7 +591,7 @@ export const P3HomeGuide: React.FC<P3HomeGuideProps> = ({
                   2
                 </span>
                 <p className="font-bold text-slate-900 dark:text-white">
-                  CABIN — O que gosta de fazer?
+                  CABIN: O que gosta de fazer?
                 </p>
                 <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
                   Detalha as 41 atividades reais do dia a dia para apontar exatamente quais campos e tarefas despertam sua energia.
@@ -606,7 +606,7 @@ export const P3HomeGuide: React.FC<P3HomeGuideProps> = ({
                   3
                 </span>
                 <p className="font-bold text-slate-900 dark:text-white">
-                  Âncoras — O que é inegociável?
+                  Âncoras: O que é inegociável?
                 </p>
                 <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
                   Revela seus valores de carreira (estabilidade, liberdade, especialização, propósito, liderança ou equilíbrio) para você acertar na vaga e na empresa.
@@ -632,7 +632,7 @@ export const P3HomeGuide: React.FC<P3HomeGuideProps> = ({
               1º Instrumento · Ambientes e Tipologias Vocacionais · 12 Blocos · 72 Itens · Código Holland
             </div>
             <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-              Teste RIASEC <span className="font-light text-indigo-600 dark:text-indigo-400">— Teoria de John Holland</span>
+              Teste RIASEC <span className="font-light text-indigo-600 dark:text-indigo-400">· Teoria de John Holland</span>
             </h2>
             <p className="mt-3 max-w-3xl text-sm sm:text-base leading-relaxed text-slate-600 dark:text-slate-300">
               O modelo RIASEC é um dos instrumentos de orientação vocacional mais usados no mundo. Ele identifica em quais das 6 dimensões você tem maior afinidade, gerando seu <strong>Código Holland de 3 letras</strong> para indicar ambientes de trabalho e caminhos profissionais mais compatíveis com seu jeito de ser.
@@ -775,7 +775,7 @@ export const P3HomeGuide: React.FC<P3HomeGuideProps> = ({
               2º Instrumento · Interesses Básicos (Su et al., 2019) · 164 Atividades · 41 Interesses · 8 Dimensões SETPOINT
             </div>
             <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-              Teste CABIN <span className="font-light text-teal-600 dark:text-teal-400">— Exploração de Interesses Reais</span>
+              Teste CABIN <span className="font-light text-teal-600 dark:text-teal-400">· Exploração de Interesses Reais</span>
             </h2>
             <p className="mt-3 max-w-3xl text-sm sm:text-base leading-relaxed text-slate-600 dark:text-slate-300">
               Enquanto o RIASEC olha para 6 grandes perfis gerais, o <strong>CABIN</strong> vai muito mais fundo: ele avalia o quanto você gosta de <strong>164 atividades práticas do dia a dia</strong>, agrupadas em <strong>41 interesses específicos</strong> (como Finanças, Programação, Cuidados Médicos, Gastronomia ou Ensino) e organizados em <strong>8 grandes áreas (modelo SETPOINT)</strong>.
@@ -918,10 +918,10 @@ export const P3HomeGuide: React.FC<P3HomeGuideProps> = ({
               3º Instrumento · Edgar Schein (MIT) · 40 Afirmações · 8 Pilares · Bônus de Priorização
             </div>
             <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-              Âncoras de Carreira <span className="font-light text-purple-600 dark:text-purple-400">— O Que Você Não Abre Mão</span>
+              Âncoras de Carreira <span className="font-light text-purple-600 dark:text-purple-400">· O Que Você Não Abre Mão</span>
             </h2>
             <p className="mt-3 max-w-3xl text-sm sm:text-base leading-relaxed text-slate-600 dark:text-slate-300">
-              Criada por Edgar Schein no MIT, esta avaliação descobre qual é o seu <strong>valor central de carreira</strong> — aquilo que você jamais abriria mão em uma mudança de emprego (como estabilidade, liberdade, especialização técnica, liderança ou equilíbrio de vida). É a bússola que evita arrependimentos ao escolher uma empresa ou cargo.
+              Criada por Edgar Schein no MIT, esta avaliação descobre qual é o seu <strong>valor central de carreira</strong>, aquilo de que você jamais abriria mão em uma mudança de emprego (como estabilidade, liberdade, especialização técnica, liderança ou equilíbrio de vida). É a bússola que evita arrependimentos ao escolher uma empresa ou cargo.
             </p>
 
             <div className="mt-6">

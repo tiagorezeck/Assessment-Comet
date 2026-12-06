@@ -103,92 +103,92 @@ export function calculateAssessmentResults(answers: Record<string, number>): Ass
   const developmentArea = sortedByAvg[sortedByAvg.length - 1] || dimensions[dimensions.length - 1];
 
   let classification = 'Mentalidade Mista em Desenvolvimento';
-  let classificationSubtitle = 'Você possui traços marcantes de crescimento em várias áreas, mas ainda mantém crenças fixas em momentos de forte pressão ou crítica.';
+  let classificationSubtitle = 'Você já demonstra abertura ao crescimento em várias áreas, mas ainda recorre a crenças mais rígidas quando enfrenta forte pressão ou críticas.';
 
   if (overallAverage >= 4.3) {
     classification = 'Mindset de Crescimento Altamente Consistente';
-    classificationSubtitle = 'Você consistentemente enxerga suas capacidades como maleáveis e em expansão. Desafios, falhas e feedbacks são absorvidos como degraus para o aprendizado, e não como ameaças.';
+    classificationSubtitle = 'Você costuma enxergar suas habilidades como algo que pode evoluir sempre. Desafios, erros e críticas são vistos como etapas normais para aprender e melhorar.';
   } else if (overallAverage >= 3.7) {
     classification = 'Forte Mentalidade de Crescimento';
-    classificationSubtitle = 'Demonstra excelente predisposição para encarar desafios como oportunidades, valorizar o esforço contínuo e aprender com o feedback.';
+    classificationSubtitle = 'Mostra ótima disposição para encarar desafios como oportunidades, valorizar o esforço diário e aprender com opiniões sinceras.';
   } else if (overallAverage >= 2.8) {
     classification = 'Mentalidade Mista em Transição';
-    classificationSubtitle = 'Equilíbrio entre abertura ao aprendizado em novas áreas e cautela defensiva diante de falhas complexas ou julgamento alheio.';
+    classificationSubtitle = 'Mostra equilíbrio entre vontade de aprender em situações novas e certa postura defensiva diante de erros difíceis ou julgamento alheio.';
   } else {
     classification = 'Crenças Fortemente Fixas';
-    classificationSubtitle = 'Tendência atual a considerar talentos e capacidades como traços imutáveis. Este é o ponto ideal para iniciar pequenas evoluções conscientes.';
+    classificationSubtitle = 'Tendência atual a enxergar talentos e limites como algo já definido. Este é um ótimo ponto de partida para dar os primeiros passos de evolução consciente.';
   }
 
   // Plano de Ação Recomendado
   const actionPlan = [
-    `Compartilhe sua jornada: ajude outras pessoas a adotarem o poder do "ainda" mentorando colegas na dimensão de ${strongestDimension.dimensionName}.`,
-    `Mantenha um diário de aprendizado focado em ${developmentArea.dimensionName}: registre semanalmente novos erros superados e lições extraídas.`,
-    'Pratique a reestruturação cognitiva: transforme automaticamente pensamentos de julgamento ("eu não sei fazer") em perguntas de maestria ("o que preciso aprender para dominar isto?").',
+    `Compartilhe o que você sabe: ajude outras pessoas a usarem o poder do "ainda" orientando colegas na área de ${strongestDimension.dimensionName}.`,
+    `Mantenha um registro simples de aprendizado em ${developmentArea.dimensionName}: anote toda semana um erro superado e o que você tirou dele.`,
+    'Pratique mudar a forma como conversa consigo mesmo: troque frases fechadas ("não sei fazer") por perguntas abertas ("o que preciso aprender para conseguir?").',
   ];
 
-  const reflectionQuestion = `"Como você pode usar sua mentalidade atual (${classification}) para liderar, inspirar e apoiar equipes em ambientes altamente desafiadores?"`;
+  const reflectionQuestion = `"Como você pode usar seu jeito atual de pensar (${classification}) para orientar, inspirar e apoiar outras pessoas mesmo em situações difíceis?"`;
 
-  // Guia do Líder (Baseado nas pesquisas de Dweck e liderança neurocompatível)
+  // Guia do Líder (Baseado nas pesquisas de Dweck e liderança que estimula o desenvolvimento)
   const isHighGrowth = overallAverage >= 4.0;
   const isMixed = overallAverage >= 2.8 && overallAverage < 4.0;
 
   const leaderGuide: LeaderGuidance = {
     dailyOperation: isHighGrowth
-      ? 'Opera com alto senso de agência, proatividade e tolerância ao erro. Procura naturalmente soluções não lineares e prefere autonomia para explorar abordagens inovadoras.'
+      ? 'Age com bastante iniciativa, autonomia e tranquilidade para lidar com erros. Costuma buscar saídas criativas e prefere ter liberdade para testar novos caminhos.'
       : isMixed
-      ? 'Apresenta boa produtividade em cenários estruturados, mas pode adotar comportamento protetor ou defensivo quando exposto(a) a avaliações surpresa ou metas desproporcionais.'
-      : 'Funciona melhor com diretrizes explícitas, validações frequentes e papéis onde o risco de erro público seja minimizado, necessitando de previsibilidade de processos.',
+      ? 'Produz bem quando sabe o que é esperado, mas pode ficar mais fechado ou na defensiva diante de avaliações surpresa ou metas que parecem fora de alcance.'
+      : 'Rende melhor com orientações claras, retornos frequentes e tarefas em que o risco de errar em público seja menor, precisando de previsibilidade na rotina.',
     
     motivationStrategy: isHighGrowth
-      ? 'Desafie com problemas complexos sem script prévio. Conceda projetos estratégicos de inovação e valorize a experimentação e as lições do processo, e não apenas números finais.'
+      ? 'Proponha problemas difíceis e sem um roteiro pronto. Confie projetos importantes de melhoria e valorize os testes e aprendizados do caminho, não só o número final.'
       : isMixed
-      ? 'Alinhe expectativas definindo "metas de aprendizado" em vez de meras "metas de performance". Elogie especificamente o esforço, as estratégias e o processo de adaptação.'
-      : 'Ofereça reforço positivo imediato e construa pequenos passos graduais de sucesso. Evite comparações diretas com outros membros da equipe para desarmar a paralisia.',
+      ? 'Combine metas focadas em aprendizado junto com as metas de entrega. Elogie o esforço, as escolhas de método e os avanços durante o processo.'
+      : 'Reconheça pequenos progressos logo no início e construa vitórias passo a passo. Evite comparações diretas com outros colegas para que a pessoa não trave por medo de errar.',
 
-    leverageStrengths: `Alavanque a força destacada em "${strongestDimension.dimensionName}". Posicione este profissional como referência técnica ou mentor de pares nesse aspecto, permitindo que ele lidere workshops ou projetos piloto.`,
+    leverageStrengths: `Aproveite o ponto forte em "${strongestDimension.dimensionName}". Coloque essa pessoa como referência prática ou apoio aos colegas nesse tema, conduzindo encontros rápidos ou projetos piloto.`,
 
-    trainWeaknesses: `Para desenvolver a área de atenção em "${developmentArea.dimensionName}", crie um ambiente seguro de testes. Realize sessões de feedback com foco puramente formativo (o que ajustar na próxima iteração) antes de avaliações formais de desempenho.`,
+    trainWeaknesses: `Para ajudar na evolução em "${developmentArea.dimensionName}", crie um espaço seguro para testar sem punição. Faça conversas focadas apenas no que ajustar na próxima tentativa antes de qualquer avaliação formal.`,
 
-    psychologicalSafetyTip: 'Garanta segurança psicológica: celebre publicamente as tentativas ousadas que falharam, demonstrando que o erro é matéria-prima de aprendizado organizacional.',
+    psychologicalSafetyTip: 'Construa um ambiente seguro: valorize quem tentou algo novo e não deu certo de primeira, mostrando que errar faz parte natural do aprendizado da equipe.',
   };
 
   // Trilha de Autoconhecimento & PDI
   const selfKnowledge: SelfKnowledgePDI = {
     fixedMindsetTriggers: [
-      'Gatilho da Crítica Inesperada: Sensação de que o feedback sobre o trabalho é um veredito sobre sua inteligência pessoal.',
-      'Gatilho da Comparação Social: Ver colegas brilhando e acionar internamente um sentimento de inferioridade ou ameaça de status.',
-      'Gatilho da Curva Difícil: Defrontar-se com uma nova tecnologia ou tarefa complexa e concluir rapidamente "eu não tenho dom para isso".',
-      'Gatilho do Erro em Público: Vontade de esconder falhas ou terceirizar culpas para preservar uma imagem de competência absoluta.',
+      'Gatilho da Crítica Inesperada: Sensação de que um comentário sobre o trabalho é um julgamento sobre sua capacidade como pessoa.',
+      'Gatilho da Comparação com Outros: Ver colegas se destacando e sentir por dentro inferioridade ou medo de perder espaço.',
+      'Gatilho do Começo Difícil: Diante de uma ferramenta nova ou tarefa difícil, concluir rápido demais que não tem dom para aquilo.',
+      'Gatilho do Erro em Público: Vontade de esconder falhas ou transferir a culpa para manter a imagem de quem nunca erra.',
     ],
     cognitiveReframing: [
       {
         limitingThought: '"Eu não sou bom nisso e nunca vou conseguir."',
-        growthReframe: '"Eu ainda não domino essa habilidade, mas com método, repetição e mentoria eu posso progredir."',
+        growthReframe: '"Eu ainda não domino essa habilidade, mas com método, prática e orientação eu consigo evoluir."',
       },
       {
         limitingThought: '"Essa crítica do meu líder prova que meu trabalho é ruim."',
-        growthReframe: '"Esse feedback me deu um mapa gratuito dos pontos cegos que eu não estava enxergando."',
+        growthReframe: '"Esse retorno me mostrou pontos importantes que eu não estava conseguindo enxergar sozinho."',
       },
       {
         limitingThought: '"Se eu tiver que me esforçar demais, é porque me falta talento."',
-        growthReframe: '"O esforço intenso é exatamente o processo físico pelo qual o cérebro cria novas conexões sinápticas."',
+        growthReframe: '"O esforço bem direcionado é justamente o que cria novos caminhos de aprendizado no cérebro."',
       },
     ],
     weeklyMicroHabits: [
       {
         habit: 'O Diário do "Ainda"',
         timeInvestment: '5 min nas sextas-feiras',
-        rationale: 'Anote 1 coisa que você falhou ou não conseguiu resolver nesta semana e acrescente a palavra "AINDA", listando 1 próximo passo.',
+        rationale: 'Anote algo que não saiu como você queria nesta semana, acrescente a palavra "AINDA" e escreva um próximo passo simples.',
       },
       {
-        habit: 'Busca Ativa por 1 Ponto Cego',
+        habit: 'Busca Ativa por 1 Ponto de Melhoria',
         timeInvestment: '10 min a cada 15 dias',
-        rationale: 'Peça a um par ou líder: "Qual é 1 ajuste simples que tornaria minha última entrega 10% melhor?". Escute sem justificar.',
+        rationale: 'Pergunte a um colega ou líder: "Qual é 1 ajuste simples que deixaria minha última entrega um pouco melhor?". Ouça sem se justificar.',
       },
       {
-        habit: 'Micro-laboratório de Nova Ferramenta',
+        habit: 'Treino Rápido de Nova Ferramenta',
         timeInvestment: '20 min semanais',
-        rationale: 'Abra um software, IA ou método novo e permita-se brincar e errar sem a obrigação de produzir um resultado comercial perfeito.',
+        rationale: 'Abra um programa, recurso digital ou método novo e permita-se testar e errar sem a pressão de acertar na hora.',
       },
     ],
   };

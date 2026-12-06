@@ -30,7 +30,7 @@ export const TemperamentsGuide: React.FC<TemperamentsGuideProps> = ({
     <div className="space-y-8">
       <div className="space-y-2 text-center max-w-2xl mx-auto">
         <div className="flex items-center justify-center gap-2 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-          <span>Enciclopédia Comportamental</span>
+          <span>Guia Comparativo</span>
           <span aria-hidden="true">·</span>
           <span>Teoria dos Temperamentos de Keirsey</span>
         </div>
@@ -38,7 +38,7 @@ export const TemperamentsGuide: React.FC<TemperamentsGuideProps> = ({
           Os Quatro Temperamentos e os 16 Papéis
         </h2>
         <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300">
-          Explore como cada temperamento percebe a realidade, toma decisões, comunica-se em sociedade e expressa suas vocações naturais.
+          Veja como cada temperamento percebe as situações, toma decisões, se comunica no dia a dia e escolhe seus caminhos profissionais.
         </p>
       </div>
 
@@ -108,7 +108,7 @@ export const TemperamentsGuide: React.FC<TemperamentsGuideProps> = ({
           <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800 space-y-2">
             <span className="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
               <Lightbulb className="w-4 h-4 text-amber-500" />
-              <span>Motivação Existencial &amp; Crescimento</span>
+              <span>O que Move este Perfil e Pontos de Atenção</span>
             </span>
             <p className="text-xs text-slate-700 dark:text-slate-200 font-medium">
               {currentTemp.coreDrive}
@@ -128,7 +128,7 @@ export const TemperamentsGuide: React.FC<TemperamentsGuideProps> = ({
       {/* 4 Roles of the Selected Temperament */}
       <section className="space-y-4">
         <h3 className="text-lg font-bold text-slate-900 dark:text-white">
-          Os 4 Papéis de Caráter dos {currentTemp.name}
+          Os 4 Perfis dentro de {currentTemp.name}
         </h3>
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">

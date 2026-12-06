@@ -430,8 +430,7 @@ export const CabinApp: React.FC<CabinAppProps> = ({
               CABIN <span className="text-teal-400 font-light">| Interesses Básicos</span>
             </h1>
             <p className="text-slate-300 text-base sm:text-lg max-w-2xl leading-relaxed mb-6">
-              *Comprehensive Assessment of Basic Interests* (Su et al., 2019). O instrumento científico mais completo
-              para mapear suas afinidades vocacionais em <strong>41 interesses básicos</strong> agrupados nas <strong>8 macrodimensões SETPOINT</strong>.
+              <em>Comprehensive Assessment of Basic Interests</em> (Su et al., 2019). Um instrumento completo para mapear suas afinidades profissionais em <strong>41 interesses básicos</strong>, organizados nas <strong>8 áreas principais do modelo SETPOINT</strong>.
             </p>
 
             <div className="flex flex-wrap gap-4 pt-2">
@@ -493,7 +492,7 @@ export const CabinApp: React.FC<CabinAppProps> = ({
             </div>
             <h3 className="text-lg font-bold text-slate-900 dark:text-slate-100 mb-2">41 Interesses Básicos</h3>
             <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-              Supera os 6 tipos genéricos do modelo RIASEC tradicional, oferecendo precisão analítica cirúrgica em 41 áreas vocacionais específicas.
+              Vai além dos 6 perfis gerais do RIASEC, detalhando com precisão 41 áreas específicas de interesse no dia a dia.
             </p>
           </div>
 
@@ -503,7 +502,7 @@ export const CabinApp: React.FC<CabinAppProps> = ({
             </div>
             <h3 className="text-lg font-bold text-slate-900 dark:text-slate-100 mb-2">8 Dimensões SETPOINT</h3>
             <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-              Organização taxonômica superior: <em>Health Science, Creative Expression, Technology, People, Organization, Influence, Nature</em> e <em>Things</em>.
+              Organiza os interesses em 8 grandes grupos: Saúde, Expressão Criativa, Tecnologia, Pessoas, Organização, Influência, Natureza e Atividades Práticas.
             </p>
           </div>
 
@@ -511,9 +510,9 @@ export const CabinApp: React.FC<CabinAppProps> = ({
             <div className="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center mb-4">
               <Award className="w-5 h-5" />
             </div>
-            <h3 className="text-lg font-bold text-slate-900 dark:text-slate-100 mb-2">Rigor Psicométrico</h3>
+            <h3 className="text-lg font-bold text-slate-900 dark:text-slate-100 mb-2">Base Científica Sólida</h3>
             <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-              164 atividades balanceadas (4 itens por interesse) com validação empírica publicada no <em>Journal of Applied Psychology</em> (2019).
+              164 atividades equilibradas (4 itens por interesse), com validação publicada no <em>Journal of Applied Psychology</em> (2019).
             </p>
           </div>
         </div>
@@ -1142,7 +1141,7 @@ export const CabinApp: React.FC<CabinAppProps> = ({
             <div className="p-6 rounded-3xl bg-emerald-500/5 border border-emerald-500/20">
               <div className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400 font-bold text-sm mb-2">
                 <Sparkles className="w-4 h-4" />
-                <span>Interesses Mais Elevados (Top)</span>
+                <span>Interesses Mais Elevados (Principais)</span>
               </div>
               <p className="text-xs text-slate-600 dark:text-slate-400 mb-4">
                 Pontuações acima de 3.75. Representam suas maiores fontes de energia e satisfação intrínseca.
@@ -1207,7 +1206,7 @@ export const CabinApp: React.FC<CabinAppProps> = ({
                 <span>Menor Presença Vocacional</span>
               </div>
               <p className="text-xs text-slate-600 dark:text-slate-400 mb-4">
-                Pontuações abaixo de 2.25. Áreas que tendem a gerar desmotivação ou esgotamento contínuo.
+                Pontuações abaixo de 2.25. Áreas que tendem a gerar desânimo rápido ou falta de motivação na rotina.
               </p>
 
               <div className="space-y-2">
@@ -1245,37 +1244,37 @@ export const CabinApp: React.FC<CabinAppProps> = ({
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
                 <div className="font-bold text-sm text-indigo-600 dark:text-indigo-400 mb-1">
-                  Ponte Tecnologia + Negócios (Inovação Digital)
+                  Ponte Tecnologia e Negócios (Inovação Digital)
                 </div>
                 <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                  Quando escalas de TI/Engenharia se associam a Iniciativas de Negócios e Gestão, surge o perfil ideal para Product Management e liderança de transformação digital.
+                  Quando interesses de tecnologia e engenharia se juntam à iniciativa de negócios e gestão, surge um perfil forte para liderar produtos digitais e projetos de modernização.
                 </p>
               </div>
 
               <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
                 <div className="font-bold text-sm text-teal-600 dark:text-teal-400 mb-1">
-                  Ponte Saúde + Educação (Promoção Humana)
+                  Ponte Saúde e Educação (Cuidado Humano)
                 </div>
                 <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                  A união de Ciências Médicas e Cuidados com Ensino/Apoio Social capacita para docência em saúde, liderança comunitária e programas preventivos.
+                  A união de ciências médicas e cuidados com ensino e apoio social prepara bem para formação em saúde, liderança comunitária e programas de prevenção.
                 </p>
               </div>
 
               <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
                 <div className="font-bold text-sm text-purple-600 dark:text-purple-400 mb-1">
-                  Ponte Criação + Oratória (Comunicação e Mídia)
+                  Ponte Criação e Oratória (Comunicação e Mídia)
                 </div>
                 <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                  Conexão entre Escrita, Audiovisual e Comunicação Pública viabiliza carreiras de porta-voz institucional, jornalismo e direção criativa.
+                  A ligação entre escrita, vídeo e comunicação em público abre caminhos para atuar como porta-voz, jornalista ou na direção criativa de projetos.
                 </p>
               </div>
 
               <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
                 <div className="font-bold text-sm text-amber-600 dark:text-amber-400 mb-1">
-                  Ponte Organização + Direito (Governança & Compliance)
+                  Ponte Organização e Direito (Governança e Regras)
                 </div>
                 <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                  Finanças e Contabilidade associadas a Direito e Política formam a espinha dorsal de órgãos reguladores, M&A e controladorias.
+                  Finanças e contabilidade combinadas com direito e política formam uma base sólida para órgãos reguladores, operações empresariais e controle financeiro.
                 </p>
               </div>
             </div>
@@ -1402,7 +1401,7 @@ export const CabinApp: React.FC<CabinAppProps> = ({
           rightVisual={
             <div className="w-full p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-white/15 space-y-2.5">
               <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-300">
-                Top 4 Dimensões SETPOINT
+                4 Principais Dimensões SETPOINT
               </div>
               <div className="space-y-2">
                 {sortedDimensions.slice(0, 4).map((d) => {
@@ -1430,7 +1429,23 @@ export const CabinApp: React.FC<CabinAppProps> = ({
           }
           summarySubtitle="PERFIL DE INTERESSES BÁSICOS (41 ESCALAS)"
           summaryQuote={topScale ? `Maior Interesse: ${topScale.namePt} (${(scores.scales[topScale.id] || 0).toFixed(2)}/5)` : undefined}
-          summaryText={topDim.description}
+          summaryText={(() => {
+            const topDimScore = (scores.dimensions[topDim.code] || 1).toFixed(2);
+            const secondDim = sortedDimensions[1];
+            const setpointEveryday: Record<string, string> = {
+              Social: 'ensinar, orientar, cuidar ou colaborar diretamente com pessoas',
+              Empreendedor: 'liderar iniciativas, negociar oportunidades e assumir metas de negócio',
+              Tradicional: 'organizar processos, seguir padrões claros e manter controle confiável',
+              Pratico: 'construir, operar ferramentas ou produzir resultados concretos visíveis',
+              Investigativo: 'pesquisar causas, analisar dados e resolver problemas complexos',
+              Artistico: 'criar formatos originais, trabalhar estética e expressar ideias próprias',
+              Natureza: 'atuar em contato com campo, ambiente natural, biologia ou sustentabilidade',
+              Tecnologia: 'explorar sistemas digitais, ferramentas técnicas e soluções tecnológicas',
+            };
+            const dimClean = topDim.namePt.split('(')[0].trim();
+            const matchedKey = Object.keys(setpointEveryday).find((k) => dimClean.toLowerCase().includes(k.toLowerCase().slice(0, 5))) || 'Investigativo';
+            return `No inventário CABIN, seu maior interesse está na dimensão ${dimClean} (${topDimScore}/5)${secondDim ? ` e em ${secondDim.namePt.split('(')[0].trim()} (${(scores.dimensions[secondDim.code] || 1).toFixed(2)}/5)` : ''}${topScale ? `, liderado pela escala ${topScale.namePt} (${(scores.scales[topScale.id] || 0).toFixed(2)}/5)` : ''}. Na rotina, você sente mais entusiasmo quando pode ${setpointEveryday[matchedKey]}.`;
+          })()}
           summaryBody={
             integratedInfo?.onProceedNext ? (
               <div className="mt-2 p-4 rounded-xl bg-gradient-to-r from-teal-500/15 via-indigo-500/15 to-teal-500/15 border border-teal-500/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3 print:hidden">

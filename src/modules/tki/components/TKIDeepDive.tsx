@@ -188,9 +188,8 @@ export const TKIConflictsSection: React.FC<{ result: TKIAssessmentResult }> = ({
               <strong>Estilo em superutilização (&gt;75%):</strong>{' '}
               <span className="text-amber-700 dark:text-amber-400 font-semibold">
                 {overusedModes.map((m) => TKI_PROFILES[m].portugueseName).join(', ')}
-              </span>{' '}
-              — Você tende a acionar este modo como um reflexo automático sob forte estresse ou
-              pressão.
+              </span>
+              : você tende a acionar este estilo no automático quando está sob forte estresse ou pressão.
             </p>
           )}
           {underusedModes.length > 0 && (
@@ -198,9 +197,8 @@ export const TKIConflictsSection: React.FC<{ result: TKIAssessmentResult }> = ({
               <strong>Estilo em subutilização (&lt;25%):</strong>{' '}
               <span className="text-cyan-700 dark:text-cyan-400 font-semibold">
                 {underusedModes.map((m) => TKI_PROFILES[m].portugueseName).join(', ')}
-              </span>{' '}
-              — Pode haver bloqueios emocionais, crenças limitantes ou receio de desagradar ao
-              ativar este modo.
+              </span>
+              : pode haver receio de atrito, crenças que travam ou medo de desagradar ao usar este estilo.
             </p>
           )}
         </div>
@@ -249,8 +247,8 @@ export const TKIConflictsSection: React.FC<{ result: TKIAssessmentResult }> = ({
                   Exercício 1: Pausa dos 3 Segundos
                 </div>
                 <p className="text-slate-700 dark:text-slate-300 text-[11px] leading-relaxed">
-                  Ao notar o ímpeto de responder de imediato, conte <strong>3, 2, 1</strong>{' '}
-                  mentalmente inflando o diafragma. Isso reduz a reatividade impulsiva antes da fala.
+                  Ao sentir o impulso de responder na hora, conte <strong>3, 2, 1</strong>{' '}
+                  mentalmente e respire fundo. Essa pequena pausa reduz a reação no calor do momento antes de falar.
                 </p>
 
                 <div className="font-bold text-amber-800 dark:text-amber-300 text-xs">
@@ -339,11 +337,10 @@ export const TKIConflictsSection: React.FC<{ result: TKIAssessmentResult }> = ({
 
               <div className="pt-2 border-t border-emerald-200/70 dark:border-slate-800/80 space-y-2">
                 <div className="font-bold text-emerald-800 dark:text-emerald-300 text-xs">
-                  Exercício 1: Checklist de Viabilidade
+                  Exercício 1: Conferência Rápida de Viabilidade
                 </div>
                 <p className="text-slate-700 dark:text-slate-300 text-[11px] leading-relaxed">
-                  Valide: (a) Há tempo para diálogo? (b) Há confiança mínima entre as partes? (c) O
-                  tema é estratégico para ambos?
+                  Confirme: (a) Há tempo para conversar? (b) Existe confiança mínima entre as partes? (c) O assunto é importante para ambos os lados?
                 </p>
 
                 <div className="font-bold text-emerald-800 dark:text-emerald-300 text-xs">
@@ -391,12 +388,12 @@ export const TKIConflictsSection: React.FC<{ result: TKIAssessmentResult }> = ({
             <div className="px-2 py-0.5 rounded bg-purple-100 dark:bg-purple-500/20 text-purple-700 dark:text-purple-300 font-bold w-max text-[10px]">
               PASSO 2: SENTIMENTOS
             </div>
-            <div className="font-bold text-slate-900 dark:text-slate-100">
+              <div className="font-bold text-slate-900 dark:text-slate-100">
               Nomear com Autenticidade
             </div>
             <p className="text-slate-600 dark:text-slate-400 leading-relaxed">
-              Assuma suas próprias emoções (ansiedade, insegurança, sobrecarga), em vez de
-              transformá-las em ataques acusatórios.
+              Assuma o que você está sentindo (preocupação, insegurança, cansaço), em vez de
+              transformar isso em ataques ou acusações ao outro.
             </p>
           </div>
 
@@ -408,8 +405,8 @@ export const TKIConflictsSection: React.FC<{ result: TKIAssessmentResult }> = ({
               Necessidades Humanas Universais
             </div>
             <p className="text-slate-600 dark:text-slate-400 leading-relaxed">
-              Identifique a necessidade essencial subjacente: clareza, respeito mútuo,
-              previsibilidade, segurança ou conexão.
+              Identifique o que realmente importa por trás da conversa: clareza, respeito mútuo,
+              previsibilidade, segurança ou vínculo.
             </p>
           </div>
 
@@ -418,11 +415,11 @@ export const TKIConflictsSection: React.FC<{ result: TKIAssessmentResult }> = ({
               PASSO 4: PEDIDOS
             </div>
             <div className="font-bold text-slate-900 dark:text-slate-100">
-              Ações Claras e Exequíveis
+              Ações Claras e Possíveis
             </div>
             <p className="text-slate-600 dark:text-slate-400 leading-relaxed">
-              Apresente uma proposta prática, delimitada no tempo e em tom colaborativo, aberta a
-              um diálogo construtivo.
+              Apresente uma proposta prática, com prazo claro e em tom aberto, convidando para
+              um acordo que funcione para os dois lados.
             </p>
           </div>
         </div>

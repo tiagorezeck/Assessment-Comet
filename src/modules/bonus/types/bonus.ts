@@ -19,8 +19,13 @@ export type InstrumentStatus =
 
 export type ChartType =
   | 'oejts_bipolar'
+  | 'mbti40_profile'
   | 'via_ranking'
   | 'bis_bas_bars'
+  | 'neuro_quadrant'
+  | 'mean_zones'
+  | 'locus_triad'
+  | 'cope_clusters'
   | 'scale_gauge'
   | 'severity_bar'
   | 'dass_subscales'
@@ -93,9 +98,11 @@ export interface ActiveQuestionnaireConfig {
   dimensions: DimensionDefinition[];
   scoringMode:
     | 'oejts12'
+    | 'mbti40'
     | 'via24'
     | 'subscales'
     | 'sum'
+    | 'mean100'
     | 'asrs6'
     | 'pc_ptsd_5'
     | 'pcl5';
@@ -138,6 +145,55 @@ export interface InstrumentCatalogEntry {
   cometNativeTestId?: string;
   cometNativeLabel?: string;
   subGroupLabel?: string;
+  /** Controls whether this standalone instrument appears directly in Bonus Hub (vs. only inside a unified battery or Core phase) */
+  visibleInBonus?: boolean;
+  /** Marks instruments promoted to the 25 Core tests */
+  isCorePromoted?: boolean;
+}
+
+export type ViaVirtueId =
+  | 'wisdom'
+  | 'courage'
+  | 'humanity'
+  | 'justice'
+  | 'temperance'
+  | 'transcendence';
+
+export interface ComputedViaVirtueSummary {
+  virtueId: ViaVirtueId;
+  name: string;
+  shortName: string;
+  description: string;
+  accentHex: string;
+  strengthCount: number;
+  meanScore: number;
+  meanPercentage: number;
+  rank: number;
+  topStrengthCount: number;
+  roleLabel:
+    | 'Virtude Dominante'
+    | 'Virtude Secundária'
+    | 'Eixo Intermediário'
+    | 'Menor Ativação';
+  strengthIds: string[];
+}
+
+export interface ViaProfileBalanceSummary {
+  dominantVirtue: ComputedViaVirtueSummary;
+  secondaryVirtue: ComputedViaVirtueSummary;
+  lowestVirtue: ComputedViaVirtueSummary;
+  spreadPct: number;
+  spreadScale: number;
+  balanceClassification:
+    | 'Equilíbrio Amplo'
+    | 'Diferenciação Moderada'
+    | 'Foco Acentuado';
+  top5VirtueDistribution: string;
+  synergyPairs: Array<{
+    title: string;
+    virtuesLabel: string;
+    explanation: string;
+  }>;
 }
 
 export interface ComputedDimensionScore {
@@ -159,6 +215,8 @@ export interface ComputedDimensionScore {
     clarity?: 'Clara' | 'Moderada' | 'Equilibrada';
     clusterPositiveCount?: number;
     rank?: number;
+    virtueId?: ViaVirtueId;
+    virtueName?: string;
   };
 }
 
@@ -169,7 +227,14 @@ export interface PracticalContextItem {
     | 'Trabalho'
     | 'Tomada de decisões'
     | 'Aprendizagem'
-    | 'Forma de lidar com desafios';
+    | 'Forma de lidar com desafios'
+    | 'No trabalho e na carreira'
+    | 'Nos relacionamentos afetivos'
+    | 'Vida social e amizades'
+    | 'Vida emocional'
+    | 'Como você decide'
+    | 'Sob pressão e estresse'
+    | 'Caminhos de desenvolvimento';
   text: string;
 }
 
@@ -231,6 +296,43 @@ export interface PersonalizedReport8Sections {
   methodologyFooter: string;
 }
 
+export interface BonusBlockBatterySpec {
+  id: string;
+  title: string;
+  subtitle: string;
+  category: CategoryId;
+  instrumentIds: string[];
+  description: string;
+  estimatedMinutes: number;
+  totalItems: number;
+  crossBenefit: string;
+  requiresProfessional: boolean;
+}
+
+export interface CrossMethodAxisComparison {
+  label: string;
+  methodALabel: string;
+  methodAValue: string;
+  methodAPercent: number;
+  methodBLabel: string;
+  methodBValue: string;
+  methodBPercent: number;
+  agreementStatus: 'convergent' | 'complementary' | 'divergent';
+}
+
+export interface CrossMethodInsightCard {
+  id: string;
+  clusterTitle: string;
+  subtitle: string;
+  instrumentIds: string[];
+  convergenceLevel: 'alta' | 'moderada' | 'divergente';
+  convergenceLabel: string;
+  summary: string;
+  findings: string[];
+  axisComparisons?: CrossMethodAxisComparison[];
+  practicalTakeaway: string;
+}
+
 export interface BonusAssessmentResult {
   sessionId: string;
   instrumentId: string;
@@ -254,8 +356,16 @@ export interface BonusAssessmentResult {
   oejtsType?: string;
   oejtsConsistencyNote?: string;
   dimensions: ComputedDimensionScore[];
+  viaVirtues?: ComputedViaVirtueSummary[];
   report: PersonalizedReport8Sections;
   isSimulatedExample?: boolean;
+  blockBatteryMeta?: {
+    batteryId: string;
+    batteryTitle: string;
+    blockOrder: number;
+    totalBlocks: number;
+    peerInstrumentIds: string[];
+  };
 }
 
 export interface ProfessionalAccessState {

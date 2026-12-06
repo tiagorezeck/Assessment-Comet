@@ -21,29 +21,29 @@ export const TKI_PROFILES: Record<TKIMode, ModeProfile> = {
       winLoseRatio: 'Ganha - Perde (Win - Lose)',
     },
     overview:
-      'Estilo fortemente orientado a metas e resultados imediatos, com elevada assertividade e proteção convicta de seus interesses. Você mobiliza lógica firme, autoridade e persuasão para tomar decisões rápidas e garantir que o resultado mais eficiente seja alcançado.',
+      'Estilo voltado para metas e resultados rápidos, com firmeza alta e defesa direta das próprias prioridades. Você usa argumentos claros, autoridade e rapidez para destravar decisões e garantir que a meta principal seja cumprida.',
     whenToUse: [
-      'Em situações de crise, urgência operacional ou ameaças de segurança que exigem ações instantâneas e sem hesitação.',
-      'Na implementação de decisões difíceis, porém indispensáveis (reestruturações, cortes de custos, diretrizes de conformidade).',
-      'Para proteger a equipe ou a integridade do projeto contra oportunismo ou abusos de terceiros.',
-      'Em assuntos técnicos vitais em que você detém o conhecimento comprovado e a sobrevivência do negócio depende dessa direção.',
+      'Em situações de crise, urgência prática ou risco imediato que pedem decisão rápida e sem hesitação.',
+      'Ao colocar em prática mudanças difíceis, mas necessárias, como ajustes de equipe, cortes de custos ou regras de segurança.',
+      'Para proteger o time ou o projeto contra abusos e pressões injustas de terceiros.',
+      'Em temas técnicos críticos nos quais você domina o assunto e o resultado depende de seguir essa direção.',
     ],
     strengths: [
-      'Capacidade notável de decidir e liderar sob forte pressão.',
-      'Defesa intransigente de padrões de excelência e metas estratégicas cruciais.',
-      'Destravamento rápido de impasses quando a equipe se encontra paralisada por dúvidas.',
-      'Coragem para assumir a responsabilidade por decisões impopulares e resolver atritos espinhosos.',
+      'Capacidade firme de decidir e conduzir o grupo mesmo sob forte pressão.',
+      'Defesa clara de padrões de qualidade e objetivos importantes.',
+      'Agilidade para destravar impasses quando o time fica parado em dúvidas.',
+      'Coragem para assumir decisões difíceis e lidar com conversas delicadas.',
     ],
     overuseRisks: [
-      'Risco de centralização autoritária: os colegas podem se sentir desconsiderados e silenciar contribuições inovadoras.',
-      'Redução da segurança psicológica: surgimento de concordâncias passivas ("Yes-men") que ocultam riscos operacionais.',
-      'Desgaste acumulado nas relações interpessoais com ressentimentos sutis.',
-      'Falta de visão sistêmica ao desconsiderar impactos colaterais percebidos por outras áreas.',
+      'Risco de centralizar demais: os colegas podem se sentir deixados de lado e parar de sugerir boas ideias.',
+      'Queda na confiança aberta: parte do time passa a concordar apenas para evitar conflito, escondendo riscos reais.',
+      'Desgaste acumulado nas relações e ressentimentos que aparecem depois.',
+      'Perda de visão do conjunto ao ignorar efeitos colaterais percebidos por outras áreas.',
     ],
     underuseRisks: [
-      'Vulnerabilidade a pressões e dificuldade em impor limites e defender direitos legítimos.',
-      'Procrastinação de decisões duras, permitindo que problemas se agravem.',
-      'Dificuldade de dizer "não", culminando em sobrecarga e perda de autoridade perante o grupo.',
+      'Dificuldade para sustentar limites e defender direitos legítimos diante de pressão.',
+      'Adiamento de decisões duras, permitindo que problemas pequenos cresçam.',
+      'Dificuldade para dizer "não", gerando sobrecarga e perda de autoridade no grupo.',
     ],
     levelInterpretations: {
       low: {
@@ -98,9 +98,9 @@ export const TKI_PROFILES: Record<TKIMode, ModeProfile> = {
       'Passo 4 (Pedido): Faça solicitações específicas, realizáveis e com prazo fixado, em vez de comandos unilaterais arbitrários.',
     ],
     communicationTips: [
-      'Module o volume de voz e adote uma postura aberta para não ativar mecanismos defensivos de luta-ou-fuga nos outros.',
-      'Incentive ativamente o contraditório: "Gostaria de ouvir que falhas você identifica nessa rota antes de decidirmos".',
-      'Separe as pessoas dos problemas: critique os processos e premissas, nunca a competência pessoal do colega.',
+      'Controle o tom de voz e mantenha uma postura aberta para não colocar a outra pessoa na defensiva.',
+      'Convide o time a apontar falhas logo cedo: "Quero ouvir que riscos vocês enxergam nesse caminho antes de fecharmos".',
+      'Separe a pessoa do problema: critique processos e premissas, nunca o valor pessoal do colega.',
     ],
     collaborationTips: [
       {
@@ -159,15 +159,15 @@ export const TKI_PROFILES: Record<TKIMode, ModeProfile> = {
       'Compreensão profunda das motivações e dinâmicas ocultas do negócio.',
     ],
     overuseRisks: [
-      'Consumo excessivo de tempo e energia cognitiva discutindo detalhes de menor relevância.',
-      'Paralisia por excesso de consenso quando uma decisão rápida e simples seria suficiente.',
-      'Risco de esgotamento e desilusão quando a outra parte não tem interesse ou postura cooperativa.',
-      'Dificuldade em fechar acordos pontuais em cenários de alta escassez de tempo.',
+      'Gastar tempo e energia demais discutindo detalhes de menor importância.',
+      'Demorar para agir por tentar chegar a um consenso total quando uma decisão rápida bastava.',
+      'Risco de desgaste e frustração quando o outro lado não quer ou não está aberto a cooperar.',
+      'Dificuldade para fechar acordos práticos quando o prazo é muito curto.',
     ],
     underuseRisks: [
-      'Perda recorrente de oportunidades de inovar e criar soluções conjuntas superiores.',
-      'Soluções frágeis e superficiais que voltam a gerar atrito poucos dias depois.',
-      'Baixo sentimento de pertencimento e distanciamento entre liderança e liderados.',
+      'Perda frequente de oportunidades de criar soluções melhores em conjunto.',
+      'Acordos rasos e frágeis que voltam a gerar atrito poucos dias depois.',
+      'Baixo senso de parceria e distanciamento entre liderança e equipe.',
     ],
     levelInterpretations: {
       low: {
@@ -201,25 +201,25 @@ export const TKI_PROFILES: Record<TKIMode, ModeProfile> = {
         meaning:
           'Você tem uma crença apaixonada na cooperação e tenta integrar todas as visões em absolutamente qualquer tema. Porém, isso pode gerar sobrecarga severa, lentidão no cronograma e exaustão por excesso de reuniões.',
         behaviorSigns: [
-          'Inquietação com decisões rápidas que não tiveram a participação extensiva de todos.',
-          'Dificuldade de aceitar soluções intermediárias práticas, buscando sempre o "ótimo inatingível".',
-          'Frustração profunda quando a contraparte joga de forma estritamente competitiva.',
-          'Risco de sobrecarregar a agenda própria e da equipe com encontros reflexivos em demasia.',
+          'Inquietação com decisões rápidas que não tiveram a participação ampla de todos.',
+          'Dificuldade para aceitar soluções práticas intermediárias, buscando sempre a opção ideal.',
+          'Frustração profunda quando o outro lado age de forma puramente competitiva.',
+          'Risco de sobrecarregar a própria agenda e a da equipe com reuniões longas demais.',
         ],
         calibrationTip:
-          'Use o "timeboxing" (limite rígido de tempo): defina um prazo final para cocriar; se a solução ótima não surgir até a data limite, adote um compromisso provisório funcional.',
+          'Defina um tempo limite para discutir: combine um prazo para construir a solução juntos; se o modelo ideal não sair até lá, adote um acordo provisório que funcione.',
       },
     },
     eiReflectionQuestions: [
-      'Estou exigindo consenso absoluto até em temas triviais que poderiam ser resolvidos com um compromisso ágil?',
-      'Sei discernir quando o outro está jogando de forma competitiva ou quando há abertura real para colaboração?',
-      'Tenho paciência para acolher visões divergentes sem tentar enquadrá-las à força no meu modelo mental?',
+      'Estou exigindo consenso total até em assuntos simples que poderiam ser resolvidos com um acordo rápido?',
+      'Consigo perceber quando o outro está apenas competindo ou quando há abertura real para construir juntos?',
+      'Tenho paciência para acolher visões diferentes sem tentar encaixá-las à força no meu jeito de pensar?',
     ],
     nvcActionSteps: [
-      'Passo 1 (Observação): Registre o cenário sem filtros interpretativos ("Ambos queremos garantir estabilidade, mas temos duas arquiteturas diferentes propostas...").',
-      'Passo 2 (Sentimento): Compartilhe seu entusiasmo e eventuais receios com serenidade.',
-      'Passo 3 (Necessidade): Mapeie a necessidade oculta de cada lado (ex: robustez de infraestrutura vs velocidade de go-to-market).',
-      'Passo 4 (Pedido): Co-crie um experimento ou teste-piloto que satisfaça aos dois critérios antes do rollout final.',
+      'Passo 1 (Observação): Descreva o cenário sem julgamentos ("Queremos garantir estabilidade, mas temos duas propostas diferentes...").',
+      'Passo 2 (Sentimento): Compartilhe seu interesse em resolver e eventuais preocupações com calma.',
+      'Passo 3 (Necessidade): Identifique o que é essencial para cada lado (por exemplo: segurança técnica e agilidade para lançar).',
+      'Passo 4 (Pedido): Construam juntos um teste menor que atenda aos dois pontos antes da implantação final.',
     ],
     communicationTips: [
       'Pratique escuta ativa profunda: sintetize com suas próprias palavras o que a outra parte disse antes de expor seu ponto.',
@@ -299,67 +299,67 @@ export const TKI_PROFILES: Record<TKIMode, ModeProfile> = {
         meaning:
           'Você tem resistência em fazer concessões intermediárias ou dividir a diferença. Tende a enxergar as situações de forma dicotômica ("ou é feito do jeito ideal, ou não vale a pena"), o que pode emperrar o andamento de projetos.',
         behaviorSigns: [
-          'Desconforto em abrir mão de qualquer especificação técnica em prol de cumprir um prazo.',
-          'Dificuldade em aceitar a política e a barganha natural do ambiente organizacional.',
-          'Risco de gerar impasses prolongados que paralisam a entrega de outras equipes.',
-          'Pode ser rotulado por colegas como intransigente, teimoso ou perfeccionista.',
+          'Desconforto em abrir mão de algum detalhe técnico para conseguir cumprir um prazo.',
+          'Dificuldade para lidar com negociações e trocas comuns do ambiente de trabalho.',
+          'Risco de gerar impasses demorados que travam a entrega de outras equipes.',
+          'Pode ser visto por colegas como inflexível, teimoso ou perfeccionista.',
         ],
         calibrationTip:
-          'Identifique previamente seus 2 pontos inegociáveis. Nos demais itens, pratique oferecer concessões intencionais para manter o fluxo de trabalho em movimento.',
+          'Defina antes seus 2 pontos inegociáveis. No restante, exercite fazer concessões claras para manter o trabalho andando.',
       },
       medium: {
         levelTitle: 'Compromisso Equilibrado (Percentil 25% - 75% | Pontos 5 a 9)',
         meaning:
-          'Você demonstra pragmatismo e equilíbrio notáveis. Sabe que um bom acordo funcional onde ambas as partes cedem um pouco é frequentemente a saída mais inteligente para destravar a esteira operacional.',
+          'Você mostra senso prático e equilíbrio. Entende que um acordo funcional em que os dois lados cedem um pouco costuma ser a saída mais inteligente para destravar o dia a dia.',
         behaviorSigns: [
-          'Habilidade para propor alternativas do tipo "cada um dá um passo atrás" com justiça.',
-          'Mantém a cadência das entregas sem comprometer o clima ou travar a equipe.',
-          'Sensatez para reconhecer quando o tempo escasso não justifica mais discussões teóricas.',
-          'Percebido como um profissional razoável, flexível e orientado a soluções.',
+          'Facilidade para propor acordos justos em que cada lado dá um passo ao encontro do outro.',
+          'Mantém o ritmo das entregas sem desgaste no clima nem paralisações.',
+          'Sabe perceber quando o tempo curto não comporta longas discussões teóricas.',
+          'Costuma ser visto como razoável, flexível e focado em soluções.',
         ],
         calibrationTip:
-          'Ao pactuar um meio-termo, estabeleça marcos formais de acompanhamento para avaliar se o acordo temporário atingiu a qualidade pretendida.',
+          'Sempre que fechar um acordo intermediário, combine uma data de revisão para conferir se o resultado ficou bom na prática.',
       },
       high: {
         levelTitle: 'Alto Compromisso (Percentil 75% - 100% | Pontos 10 a 12)',
         meaning:
-          'Seu primeiro impulso perante qualquer atrito é negociar a média pela metade. Embora destrave impasses com extrema rapidez, você pode estar produzindo soluções medíocres ("nem carne, nem peixe") que não resolvem as causas estruturais.',
+          'Seu primeiro impulso diante de qualquer divergência é propor um meio-termo imediato. Embora isso destrave impasses depressa, há risco de fechar soluções medianas que não atacam a raiz do problema.',
         behaviorSigns: [
-          'Pressa em dividir concessões apenas para fugir da tensão do debate.',
-          'Perda da oportunidade de questionar premissas e descobrir soluções criativas ganha-ganha.',
-          'Estímulo indireto para que outros inflacionem pedidos sabendo que você negociará pela metade.',
-          'Sensação posterior de frustração de ambos os lados por não terem seus reais desejos atendidos.',
+          'Pressa para dividir concessões apenas para encerrar o desconforto da discussão.',
+          'Perda de chances de questionar premissas e encontrar soluções mais criativas para ambos.',
+          'Risco de outros pedirem mais do que precisam sabendo que você vai negociar pela metade.',
+          'Sensação posterior nos dois lados de que ninguém ficou totalmente atendido.',
         ],
         calibrationTip:
-          'Antes de propor dividir a diferença, pergunte: "Se tivermos 10 minutos para explorar uma terceira alternativa superior, o que poderíamos tentar antes de abrir mão?".',
+          'Antes de propor dividir a diferença, pergunte: "Se tivermos 10 minutos para buscar uma terceira saída melhor, o que podemos tentar antes de ceder?".',
       },
     },
     eiReflectionQuestions: [
-      'Estou cedendo cedo demais apenas pelo desconforto de tolerar a tensão de um debate produtivo?',
-      'O meio-termo acordado realmente resolve o problema ou apenas "chuta a lata para a frente"?',
-      'Consigo identificar se esse assunto exigia a busca de uma solução win-win ou se um acordo médio é suficiente?',
+      'Estou cedendo cedo demais só para evitar o desconforto de uma boa conversa difícil?',
+      'O meio-termo combinado resolve mesmo o problema ou apenas empurra a questão para depois?',
+      'Consigo perceber quando o assunto pede uma solução ganha-ganha e quando um acordo rápido basta?',
     ],
     nvcActionSteps: [
-      'Passo 1 (Observação): Declare o ponto de impasse e o tempo disponível restante com clareza.',
-      'Passo 2 (Sentimento): Expresse sua disposição pragmática e respeito mútuo.',
-      'Passo 3 (Necessidade): Delimite a necessidade de cadência operacional e equilíbrio recíproco.',
-      'Passo 4 (Pedido): Proponha uma permuta transparente: "Se eu ceder no requisito A, você concorda em atender ao requisito B?".',
+      'Passo 1 (Observação): Apresente o ponto de impasse e o tempo disponível com clareza.',
+      'Passo 2 (Sentimento): Mostre disposição prática e respeito mútuo.',
+      'Passo 3 (Necessidade): Deixe clara a necessidade de ritmo de entrega e equilíbrio entre os dois lados.',
+      'Passo 4 (Pedido): Proponha uma troca direta: "Se eu flexibilizar o ponto A, você consegue atender ao ponto B?".',
     ],
     communicationTips: [
-      'Proponha acordos com cláusulas de revisão periódica (ex: "Vamos adotar esse meio-termo por 30 dias e reavaliar métricas").',
-      'Evite a tentação de focar unicamente em posições numéricas; considere valores qualitativos na troca.',
-      'Reconheça e valorize verbalmente a concessão feita pela outra parte.',
+      'Proponha acordos com data de revisão combinada (por exemplo: testar por 30 dias e avaliar juntos).',
+      'Evite olhar apenas para números ou porcentagens; considere também prioridades qualitativas na troca.',
+      'Reconheça em voz alta quando a outra pessoa fizer uma concessão importante.',
     ],
     collaborationTips: [
       {
         targetMode: 'competing',
         advice:
-          'Proponha uma vitória parcial tangível para o lado dele para que ele possa aceitar uma concessão equilibrada.',
+          'Mostre um ganho claro e concreto para o outro lado, facilitando que aceite um acordo equilibrado.',
       },
       {
         targetMode: 'collaborating',
         advice:
-          'Estabeleça um timebox (limite de tempo): se a solução ótima não surgir até a data X, acione o plano de compromisso.',
+          'Combine um limite de tempo: se a solução ideal não aparecer até a data definida, sigam com o acordo intermediário.',
       },
       {
         targetMode: 'avoiding',
@@ -402,21 +402,21 @@ export const TKI_PROFILES: Record<TKIMode, ModeProfile> = {
       'Quando outros indivíduos estão mais bem posicionados ou capacitados para resolver a discórdia.',
     ],
     strengths: [
-      'Capacidade de preservar energia e não se desgastar com polêmicas infrutíferas.',
-      'Habilidade de esfriar discussões incendiárias através da pausa reflexiva e da paciência.',
-      'Prudência na gestão do tempo e seleção inteligente das batalhas que valem a pena lutar.',
-      'Neutralidade que evita contágio emocional e desestabilização de ambientes tensos.',
+      'Capacidade de poupar energia e não se desgastar com discussões sem resultado.',
+      'Habilidade para esfriar conversas tensas por meio da pausa e da paciência.',
+      'Prudência para administrar o tempo e escolher as conversas que realmente valem a pena.',
+      'Postura serena que evita contágio emocional e ajuda a manter o ambiente estável.',
     ],
     overuseRisks: [
-      'Acúmulo de conflitos não resolvidos que fermentam no subsolo e explodem em crises maiores mais tarde.',
-      'Percepção de omissão, falta de liderança ou covardia moral perante os liderados.',
-      'Decisões tomadas à sua revelia por falta de posicionamento claro no momento propício.',
-      'Comunicação passivo-agressiva e bloqueios no fluxo de feedbacks sinceros.',
+      'Acúmulo de conflitos mal resolvidos que ficam guardados e explodem em crises maiores depois.',
+      'Impressão de omissão, falta de posicionamento ou recuo excessivo diante do time.',
+      'Decisões tomadas sem a sua participação por falta de posicionamento no momento certo.',
+      'Comunicação indireta e dificuldade para dar retornos francos e necessários.',
     ],
     underuseRisks: [
-      'Desgaste contínuo por entrar em todas as disputas, inclusive discussões menores sem relevância.',
-      'Reações imediatistas desmedidas antes de colher informações suficientes.',
-      'Cansaço mental por incapacidade de delegar ou deixar a poeira assentar.',
+      'Desgaste constante por entrar em todas as disputas, inclusive em assuntos pequenos.',
+      'Reações rápidas demais antes de reunir fatos e ouvir o contexto completo.',
+      'Cansaço mental por não conseguir delegar ou deixar a poeira baixar antes de responder.',
     ],
     levelInterpretations: {
       low: {
@@ -527,27 +527,27 @@ export const TKI_PROFILES: Record<TKIMode, ModeProfile> = {
       'Para permitir que liderados aprendam com as próprias experiências e erros dentro de um ambiente seguro.',
     ],
     strengths: [
-      'Sensibilidade empática aguçada e habilidade de gerar acolhimento e escuta.',
-      'Capacidade de desarmar conflitos explosivos através da gentileza e da concessão generosa.',
-      'Forte espírito de equipe e desapego do próprio ego em prol da coletividade.',
-      'Construção de relações de longo prazo baseadas em confiança e consideração mútua.',
+      'Sensibilidade e empatia aguçadas, facilitando o acolhimento e a escuta.',
+      'Habilidade para acalmar conflitos tensos por meio da gentileza e da flexibilidade.',
+      'Espírito de equipe forte, colocando o bem do grupo acima do orgulho pessoal.',
+      'Construção de parcerias duradouras baseadas em confiança e respeito mútuo.',
     ],
     overuseRisks: [
-      'Sensação recorrente de ressentimento e amargura silenciosa por sentir que suas opiniões nunca contam.',
-      'Perda de influência e respeito na equipe quando a generosidade é percebida como falta de convicção.',
-      'Privar o time de ideias brilhantes que poderiam corrigir rumos importantes do projeto.',
-      'Criação de dependência e complacência com comportamentos abusivos ou desleixados de terceiros.',
+      'Acúmulo silencioso de mágoa e frustração por sentir que sua opinião acaba ficando em segundo plano.',
+      'Perda de peso e autoridade no grupo quando a gentileza é confundida com falta de firmeza.',
+      'Deixar de compartilhar boas ideias que poderiam evitar erros no projeto.',
+      'Aceitar sobrecargas ou comportamentos abusivos sem impor limites claros.',
     ],
     underuseRisks: [
-      'Dificuldade em reconhecer os próprios erros e pouca flexibilidade para valorizar o outro.',
-      'Percepção de frieza, inflexibilidade e pouca preocupação com o bem-estar da equipe.',
-      'Atritos constantes por apego a detalhes irrelevantes que desgastam o clima.',
+      'Dificuldade para reconhecer erros próprios e pouca abertura para aceitar o ponto de vista do outro.',
+      'Impressão de frieza, rigidez e pouco cuidado com o bem-estar da equipe.',
+      'Desgastes frequentes por insistência em detalhes secundários que cansam o ambiente.',
     ],
     levelInterpretations: {
       low: {
         levelTitle: 'Baixa Acomodação (Percentil 0% - 25% | Pontos 0 a 2)',
         meaning:
-          'Você raramente abre mão de suas preferências ou pontos de vista em prol do bem-estar ou da harmonia com a outra pessoa. Tem grande dificuldade em ceder, podendo transparecer frieza, inflexibilidade ou apego excessivo ao ego.',
+          'Você raramente abre mão das suas preferências ou opiniões apenas para preservar a harmonia com a outra pessoa. Ceder costuma ser difícil, o que às vezes transmite rigidez ou apego excessivo à própria razão.',
         behaviorSigns: [
           'Sensação de "derrota" ou perda de autoridade toda vez que precisa acolher a sugestão alheia.',
           'Resistência em admitir que o colega tem uma solução melhor ou mais adequada para o momento.',

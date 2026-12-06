@@ -369,7 +369,7 @@ export const CamadasComportamentoAdaptacao: React.FC<CamadasComportamentoAdaptac
                         Fator {item.factor}
                       </span>
                       <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200/70 dark:bg-slate-700 text-slate-700 dark:text-slate-300">
-                        {item.direction === 'mais' ? 'Ambiente solicita expansão' : 'Ambiente solicita modulação'}
+                        {item.direction === 'mais' ? 'Ambiente pede mais intensidade' : 'Ambiente pede redução de intensidade'}
                       </span>
                     </div>
                     <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">

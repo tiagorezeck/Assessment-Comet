@@ -1,12 +1,19 @@
 import type {
   BandDefinition,
   ComputedDimensionScore,
+  ComputedViaVirtueSummary,
   InstrumentCatalogEntry,
   QuestionDefinition,
 } from '../types/bonus';
+import {
+  STRENGTH_TO_VIRTUE_MAP,
+  computeViaVirtueSummaries,
+} from '../data/viaVirtues';
+import { MBTI40_QUESTIONS } from '../data/mbti40Data';
 
 export interface ScoringOutput {
   dimensions: ComputedDimensionScore[];
+  viaVirtues?: ComputedViaVirtueSummary[];
   overallScore?: number;
   overallLabel?: string;
   oejtsType?: string;
@@ -148,6 +155,148 @@ export function evaluateInstrument(
       dimensions,
       overallLabel: `Perfil Tipológico ${oejtsType}`,
       oejtsType,
+      oejtsConsistencyNote,
+      sentinelAlerts,
+    };
+  }
+
+  // MBTI-40 (teste-mbti · Giuliano Stravini · 40 itens Likert -3..+3)
+  if (cfg.scoringMode === 'mbti40') {
+    for (const q of cfg.questions) {
+      if (answers[q.id] === undefined) {
+        throw new Error(`Responda todas as 40 afirmações antes de finalizar (falta questão ${q.order}).`);
+      }
+    }
+
+    const sums: Record<'EI' | 'SN' | 'TF' | 'JP', number> = {
+      EI: 0,
+      SN: 0,
+      TF: 0,
+      JP: 0,
+    };
+
+    for (const mq of MBTI40_QUESTIONS) {
+      const val = answers[`mbti40-${mq.id}`] ?? 0;
+      sums[mq.eixo] += val * mq.direcao;
+    }
+
+    const eixoSpecs: Array<{
+      eixo: 'EI' | 'SN' | 'TF' | 'JP';
+      id: string;
+      name: string;
+      shortName: string;
+      primeiraLetra: string;
+      primeiraNome: string;
+      segundaLetra: string;
+      segundaNome: string;
+      // Align left/right orientation identically to OEJTS 1.2 (I/E, S/N, F/T, J/P)
+      leftIsPrimeira: boolean;
+    }> = [
+      {
+        eixo: 'EI',
+        id: 'ei',
+        name: 'Introversão (I) vs. Extroversão (E)',
+        shortName: 'I / E',
+        primeiraLetra: 'E',
+        primeiraNome: 'Extroversão (E)',
+        segundaLetra: 'I',
+        segundaNome: 'Introversão (I)',
+        leftIsPrimeira: false,
+      },
+      {
+        eixo: 'SN',
+        id: 'sn',
+        name: 'Sensação (S) vs. Intuição (N)',
+        shortName: 'S / N',
+        primeiraLetra: 'S',
+        primeiraNome: 'Sensação (S)',
+        segundaLetra: 'N',
+        segundaNome: 'Intuição (N)',
+        leftIsPrimeira: true,
+      },
+      {
+        eixo: 'TF',
+        id: 'tf',
+        name: 'Sentimento (F) vs. Pensamento (T)',
+        shortName: 'F / T',
+        primeiraLetra: 'T',
+        primeiraNome: 'Pensamento (T)',
+        segundaLetra: 'F',
+        segundaNome: 'Sentimento (F)',
+        leftIsPrimeira: false,
+      },
+      {
+        eixo: 'JP',
+        id: 'jp',
+        name: 'Julgamento (J) vs. Percepção (P)',
+        shortName: 'J / P',
+        primeiraLetra: 'J',
+        primeiraNome: 'Julgamento (J)',
+        segundaLetra: 'P',
+        segundaNome: 'Percepção (P)',
+        leftIsPrimeira: true,
+      },
+    ];
+
+    let typeCode = '';
+    const dimensions: ComputedDimensionScore[] = eixoSpecs.map((spec) => {
+      const soma = Math.max(-30, Math.min(30, sums[spec.eixo]));
+      const pctPrimeira = Math.round(((soma + 30) / 60) * 100);
+      const pctSegunda = 100 - pctPrimeira;
+      const domIsPrimeira = soma >= 0;
+      const domLetter = domIsPrimeira ? spec.primeiraLetra : spec.segundaLetra;
+      const domName = domIsPrimeira ? spec.primeiraNome : spec.segundaNome;
+      const domPct = domIsPrimeira ? pctPrimeira : pctSegunda;
+      typeCode += domLetter;
+
+      const leftPole = spec.leftIsPrimeira ? spec.primeiraNome : spec.segundaNome;
+      const rightPole = spec.leftIsPrimeira ? spec.segundaNome : spec.primeiraNome;
+      const leftPct = spec.leftIsPrimeira ? pctPrimeira : pctSegunda;
+      const rightPct = spec.leftIsPrimeira ? pctSegunda : pctPrimeira;
+      const dist = Math.abs(pctPrimeira - 50);
+      const clarity: 'Clara' | 'Moderada' | 'Equilibrada' =
+        dist >= 20 ? 'Clara' : dist >= 9 ? 'Moderada' : 'Equilibrada';
+
+      return {
+        dimensionId: spec.id,
+        name: spec.name,
+        shortName: spec.shortName,
+        rawScore: soma,
+        score: domPct,
+        minScore: 0,
+        maxScore: 100,
+        percentage: rightPct,
+        bandLabel:
+          dist <= 5
+            ? `${domName} (${domPct}%) · Tendência equilibrada`
+            : `${domName} (${domPct}%) · Tendência ${clarity.toLowerCase()}`,
+        bandTone: 'neutral',
+        extra: {
+          leftPole,
+          rightPole,
+          leftPct,
+          rightPct,
+          clarity,
+        },
+      };
+    });
+
+    const vals = Object.values(answers);
+    const neutralCount = vals.filter((v) => v === 0).length;
+    const uniqueVals = new Set(vals).size;
+    let oejtsConsistencyNote = 'Padrão de respostas distribuído com boa diferenciação entre polos.';
+    if (uniqueVals <= 1) {
+      oejtsConsistencyNote =
+        'Todas as respostas foram marcadas no mesmo nível; a distinção entre polos está reduzida.';
+    } else if (neutralCount >= 24) {
+      oejtsConsistencyNote =
+        'Muitas afirmações ficaram no ponto neutro (0); alguns eixos refletem preferência intermediária ou flexível.';
+    }
+
+    return {
+      dimensions,
+      overallLabel: `Perfil Tipológico ${typeCode} (MBTI-40)`,
+      oejtsType: typeCode,
       oejtsConsistencyNote,
       sentinelAlerts,
     };
@@ -333,20 +482,33 @@ export function evaluateInstrument(
       }
     }
 
-    let baseSum = rawSum;
-    if (
-      cfg.missingPolicy.strategy === 'prorate' &&
-      answeredCount > 0 &&
-      answeredCount < dim.questionIds.length
-    ) {
-      baseSum = Math.round((rawSum / answeredCount) * dim.questionIds.length);
+    let finalScore: number;
+    let percentage: number;
+
+    if (cfg.scoringMode === 'mean100') {
+      const mean = answeredCount > 0 ? rawSum / answeredCount : 0;
+      if (instrument.id === 'inst:whoqol_bref:v1') {
+        finalScore = Math.max(0, Math.min(100, Math.round((mean - 1) * 25)));
+      } else {
+        finalScore = Math.max(0, Math.min(100, Math.round(mean)));
+      }
+      percentage = finalScore;
+    } else {
+      let baseSum = rawSum;
+      if (
+        cfg.missingPolicy.strategy === 'prorate' &&
+        answeredCount > 0 &&
+        answeredCount < dim.questionIds.length
+      ) {
+        baseSum = Math.round((rawSum / answeredCount) * dim.questionIds.length);
+      }
+      const mult = dim.multiplier ?? 1;
+      finalScore = baseSum * mult;
+      const span = dim.maxScore - dim.minScore;
+      percentage = span > 0 ? Math.round(((finalScore - dim.minScore) / span) * 100) : 0;
     }
 
-    const mult = dim.multiplier ?? 1;
-    const finalScore = baseSum * mult;
     const band = matchBand(finalScore, dim.bands);
-    const span = dim.maxScore - dim.minScore;
-    const percentage = span > 0 ? Math.round(((finalScore - dim.minScore) / span) * 100) : 0;
 
     return {
       dimensionId: dim.id,
@@ -365,7 +527,13 @@ export function evaluateInstrument(
   if (cfg.scoringMode === 'via24') {
     const ranked = [...dimensions].sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
     ranked.forEach((d, idx) => {
-      d.extra = { ...(d.extra ?? {}), rank: idx + 1 };
+      const virtue = STRENGTH_TO_VIRTUE_MAP[d.dimensionId];
+      d.extra = {
+        ...(d.extra ?? {}),
+        rank: idx + 1,
+        virtueId: virtue?.id,
+        virtueName: virtue?.name,
+      };
       if (idx < 5) {
         d.bandLabel = `${idx + 1}ª Força · Predominante`;
         d.bandTone = 'positive';
@@ -377,13 +545,52 @@ export function evaluateInstrument(
         d.bandTone = 'neutral';
       }
     });
+    const viaVirtues = computeViaVirtueSummaries(ranked);
+    const dominantVirtue = viaVirtues[0];
     const topNames = ranked
       .slice(0, 5)
       .map((r) => r.shortName)
       .join(', ');
     return {
       dimensions: ranked,
-      overallLabel: `5 Forças Predominantes: ${topNames}`,
+      viaVirtues,
+      overallLabel: dominantVirtue
+        ? `Virtude Dominante: ${dominantVirtue.shortName} (${dominantVirtue.meanScore.toFixed(
+            1
+          )}/20 · ${dominantVirtue.meanPercentage}%) · Top 5: ${topNames}`
+        : `5 Forças Predominantes: ${topNames}`,
+      sentinelAlerts,
+    };
+  }
+
+  if (cfg.scoringMode === 'mean100') {
+    if (instrument.id === 'inst:whoqol_bref:v1') {
+      const mainDomainIds = new Set([
+        'whoqol-fisico',
+        'whoqol-psicologico',
+        'whoqol-social',
+        'whoqol-ambiente',
+      ]);
+      const mainDomains = dimensions.filter((d) => mainDomainIds.has(d.dimensionId));
+      const pool = mainDomains.length > 0 ? mainDomains : dimensions;
+      const avgScore = Math.round(pool.reduce((acc, d) => acc + d.score, 0) / Math.max(1, pool.length));
+      const sorted = [...pool].sort((a, b) => a.score - b.score);
+      const lowest = sorted[0];
+      const highest = sorted[sorted.length - 1];
+      return {
+        dimensions,
+        overallScore: avgScore,
+        overallLabel: `Média 4 Domínios: ${avgScore}/100 · Maior: ${highest?.shortName} (${highest?.score}) · Atenção: ${lowest?.shortName} (${lowest?.score})`,
+        sentinelAlerts,
+      };
+    }
+
+    const sortedCbi = [...dimensions].sort((a, b) => b.score - a.score);
+    const topCbi = sortedCbi[0];
+    return {
+      dimensions,
+      overallScore: topCbi?.score ?? 0,
+      overallLabel: `Maior Índice: ${topCbi?.shortName} (${topCbi?.score}/100 · ${topCbi?.bandLabel ?? ''})`,
       sentinelAlerts,
     };
   }
@@ -397,7 +604,7 @@ export function evaluateInstrument(
     };
   }
 
-  // Multi-subscale instruments (BIS/BAS, DASS-21, PHQ-4)
+  // Multi-subscale instruments
   if (instrument.id === 'inst:dass21:v1') {
     const summary = dimensions.map((d) => `${d.shortName}: ${d.score} (${d.bandLabel?.split(' (')[0] ?? ''})`).join(' · ');
     return {
@@ -419,13 +626,42 @@ export function evaluateInstrument(
     };
   }
 
-  // BIS/BAS
-  const bis = dimensions.find((d) => d.dimensionId === 'bis-anxiety');
-  const basDims = dimensions.filter((d) => d.dimensionId !== 'bis-anxiety');
-  const topBas = [...basDims].sort((a, b) => b.percentage - a.percentage)[0];
+  if (instrument.id === 'inst:ipip_bis_bas:v1') {
+    const bis = dimensions.find((d) => d.dimensionId === 'bis-anxiety');
+    const basDims = dimensions.filter((d) => d.dimensionId !== 'bis-anxiety');
+    const topBas = [...basDims].sort((a, b) => b.percentage - a.percentage)[0];
+    return {
+      dimensions,
+      overallLabel: `BIS (Cautela): ${bis?.percentage}% · Maior ativação BAS: ${topBas?.shortName} (${topBas?.percentage}%)`,
+      sentinelAlerts,
+    };
+  }
+
+  if (instrument.id === 'inst:brief_cope:v1') {
+    const sorted = [...dimensions].sort((a, b) => b.percentage - a.percentage);
+    const evit = dimensions.find((d) => d.dimensionId === 'cope-evitacao');
+    return {
+      dimensions,
+      overallLabel: `Estratégia Líder: ${sorted[0]?.shortName} (${sorted[0]?.percentage}%) · Esquiva: ${evit?.percentage ?? 0}%`,
+      sentinelAlerts,
+    };
+  }
+
+  if (instrument.id === 'inst:ipip_locus:v1') {
+    const sorted = [...dimensions].sort((a, b) => b.percentage - a.percentage);
+    const top = sorted[0];
+    return {
+      dimensions,
+      overallLabel: `Eixo Predominante: ${top?.shortName} (${top?.score}/40 · ${top?.percentage}%)`,
+      sentinelAlerts,
+    };
+  }
+
+  const sortedMulti = [...dimensions].sort((a, b) => b.percentage - a.percentage);
+  const topMulti = sortedMulti[0];
   return {
     dimensions,
-    overallLabel: `BIS (Cautela): ${bis?.percentage}% · Maior ativação BAS: ${topBas?.shortName} (${topBas?.percentage}%)`,
+    overallLabel: `Eixo Predominante: ${topMulti?.shortName} (${topMulti?.score}/${topMulti?.maxScore} · ${topMulti?.percentage}%)`,
     sentinelAlerts,
   };
 }

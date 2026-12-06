@@ -1065,7 +1065,7 @@ function buildDynamicTexts(ctx: {
   const lowPai = paiSummary.lowestFactors[0];
   const lowMae = maeSummary.lowestFactors[0];
 
-  const sec1IntroNote = `Esta análise utiliza como referência externa seu perfil DISC original (${discSnapshot.blendKey} — ${DISC_FACTOR_META[discSnapshot.primaryStyle].name}), concluído em ${new Date(
+  const sec1IntroNote = `Esta análise utiliza como referência externa seu perfil DISC original (${discSnapshot.blendKey}, ${DISC_FACTOR_META[discSnapshot.primaryStyle].name}), concluído em ${new Date(
     discSnapshot.completedAt
   ).toLocaleDateString(
     'pt-BR'
@@ -1137,16 +1137,16 @@ function buildDynamicTexts(ctx: {
   const secB = historicalReactions.secondaryFactor;
   const sec4HistoricalAnalysis =
     historicalReactions.validCount < 4 || !domB
-      ? 'Não foram encontradas evidências suficientes nas respostas de infância e adolescência devido ao número reduzido de itens lembrados. Recomenda-se ler esta etapa apenas como apontamento preliminar.'
+      ? 'Não há respostas suficientes na infância e adolescência por conta do número reduzido de itens lembrados. Vale ler esta etapa apenas como um apontamento inicial.'
       : `Os resultados sugerem que, durante a infância e a adolescência, você recorria com mais frequência a reações orientadas à ${
           DISC_FACTOR_META[domB].name
-        } (${historicalReactions.percentages[domB]}% — ${
+        } (${historicalReactions.percentages[domB]}%, ligadas a ${
           DISC_FACTOR_META[domB].behavioralVerb
         })${
           secB
             ? `, alternando com respostas de ${DISC_FACTOR_META[secB].name} (${historicalReactions.percentages[secB]}%)`
             : ''
-        }. Essas reações refletem formas possíveis de lidar com regras, críticas e conflitos da época, não definindo obrigatoriamente quem você é hoje.`;
+        }. Essas reações refletem formas possíveis de lidar com regras, críticas e conflitos da época, e não definem obrigatoriamente quem você é hoje.`;
 
   const domC = currentBehavior.dominantFactor;
   const discNatTop = (['D', 'I', 'S', 'C'] as DiscFactor[]).sort(
@@ -1159,15 +1159,15 @@ function buildDynamicTexts(ctx: {
   const sec5CurrentVsDiscAnalysis = domC
     ? `No Bloco C, suas respostas atuais apontam predominância prática em ${
         DISC_FACTOR_META[domC].name
-      } (${currentBehavior.percentages[domC]}%). Em comparação com seu DISC original — cujo perfil Natural destaca ${
+      } (${currentBehavior.percentages[domC]}%). Em comparação com seu DISC original (cujo perfil Natural destaca ${
         DISC_FACTOR_META[discNatTop].name
-      } (${discSnapshot.natural[discNatTop]}%) e o Adaptado evidencia ${
+      } com ${discSnapshot.natural[discNatTop]}% e o Adaptado mostra ${
         DISC_FACTOR_META[discAdpTop].name
-      } (${discSnapshot.adapted[discAdpTop]}%) — ${
+      } com ${discSnapshot.adapted[discAdpTop]}%), ${
         domC === discNatTop || domC === discAdpTop
-          ? 'observa-se coerência geral entre o autorrelato cotidiano e os indicadores do seu DISC oficial'
-          : 'percebem-se nuances situacionais entre o contexto pessoal relatado aqui e a modulação capturada no DISC oficial'
-      }. Ressalta-se que o ORIGEM DISC não altera nem substitui seu resultado DISC original.`
+          ? 'nota-se coerência geral entre o que você relata no dia a dia e os indicadores do seu DISC oficial'
+          : 'percebem-se diferenças de contexto entre o ambiente pessoal relatado aqui e os ajustes capturados no DISC oficial'
+      }. O ORIGEM DISC não altera nem substitui seu resultado DISC original.`
     : 'Não há respostas suficientes no bloco atual para comparação com o DISC.';
 
   let sec6MirroringNarrative = '';
@@ -1188,10 +1188,10 @@ function buildDynamicTexts(ctx: {
       ? `Foram identificadas possíveis correspondências moderadas em ${
           DISC_FACTOR_META[first.factor].name
         } (${first.dominantSourceLabel}: ${first.familyMaxPct}%), sugerindo que parte das referências observadas pode ter sido assimilada seletivamente junto com outras experiências.`
-      : 'Suas respostas indicam sinais parciais de semelhança entre comportamentos observados nos responsáveis e hábitos atuais, sem configurar reprodução ampla.';
+      : 'Suas respostas indicam alguns pontos em comum entre comportamentos vistos nos responsáveis e hábitos atuais, sem sugerir repetição ampla.';
   } else {
     sec6MirroringNarrative =
-      'Foram encontradas apenas evidências limitadas de espelhamento direto nas respostas válidas, sugerindo que sua maneira atual de agir se construiu com baixa dependência de reprodução automática dos padrões familiares investigados.';
+      'Há poucos sinais de espelhamento direto nas respostas válidas, o que sugere que sua maneira atual de agir se formou sem depender tanto da repetição dos padrões familiares investigados.';
   }
 
   let sec7OppositionNarrative = '';
@@ -1228,13 +1228,13 @@ function buildDynamicTexts(ctx: {
 
   const sec9IntegratedSynthesis = !hasSufficientHistory
     ? 'A síntese integrada entre passado familiar e comportamento atual permanece parcial devido à quantidade limitada de lembranças válidas. Ainda assim, os dados atuais e seu DISC oferecem uma base sólida para refletir sobre suas escolhas presentes.'
-    : `Espelhamento (${EVIDENCE_LEVEL_META[mirroringLevel].label.toLowerCase()}) e contrariedade (${EVIDENCE_LEVEL_META[oppositionLevel].label.toLowerCase()}) coexistem na leitura da sua trajetória. Os resultados sugerem que sua identidade comportamental hoje — expressa no DISC ${discSnapshot.blendKey} — combina possíveis referências assimiladas, diferenciações pessoais${
+    : `Espelhamento (${EVIDENCE_LEVEL_META[mirroringLevel].label.toLowerCase()}) e contrariedade (${EVIDENCE_LEVEL_META[oppositionLevel].label.toLowerCase()}) caminham juntos na leitura da sua trajetória. Os resultados sugerem que sua maneira de agir hoje, refletida no DISC ${discSnapshot.blendKey}, combina referências aprendidas por observação, diferenciações pessoais${
         autonomousFactors.length > 0
-          ? ` (com traços autorais em ${autonomousFactors
+          ? ` (com traços próprios em ${autonomousFactors
               .map((f) => DISC_FACTOR_META[f].name)
               .join(' e ')})`
           : ''
-      } e estratégias adaptativas funcionais (${EVIDENCE_LEVEL_META[adaptationLevel].label.toLowerCase()}).`;
+      } e estratégias adaptativas práticas (${EVIDENCE_LEVEL_META[adaptationLevel].label.toLowerCase()}).`;
 
   const sec10WhatObserved =
     topPai || topMae
@@ -1255,7 +1255,7 @@ function buildDynamicTexts(ctx: {
 
   const sec10WhatAppearsToday = `Hoje, seu comportamento relatado destaca ${
     domC ? DISC_FACTOR_META[domC].name : DISC_FACTOR_META[discSnapshot.primaryStyle].name
-  } em diálogo com seu DISC original (${discSnapshot.blendKey} — Natural em ${
+  } em diálogo com seu DISC original (${discSnapshot.blendKey}: Natural em ${
     DISC_FACTOR_META[discNatTop].name
   } e Adaptado em ${DISC_FACTOR_META[discAdpTop].name}), revelando uma composição única entre o que foi observado, o que foi adaptado e o que você escolheu cultivar.`;
 
@@ -1264,7 +1264,7 @@ function buildDynamicTexts(ctx: {
       ? `Quando você manifesta comportamentos ligados à ${DISC_FACTOR_META[mirroringCandidates[0].factor].name} hoje, o que percebe ser uma escolha consciente sua e o que lembra o exemplo de ${mirroringCandidates[0].dominantSourceLabel}?`
       : 'Quais comportamentos você reconhece em si mesmo que também estavam presentes em seus responsáveis?',
     sustainedOppositionFactors[0]
-      ? `Ao evitar padrões associados à ${DISC_FACTOR_META[sustainedOppositionFactors[0]].name}, de que forma essa decisão protege seus relacionamentos hoje — e há momentos em que dosar esse extremo poderia trazer mais leveza?`
+      ? `Ao evitar padrões associados à ${DISC_FACTOR_META[sustainedOppositionFactors[0]].name}, de que forma essa decisão protege seus relacionamentos hoje, e há momentos em que dosar esse extremo poderia trazer mais leveza?`
       : 'Existe algum comportamento que você decidiu conscientemente não repetir?',
     'Quais características familiares você deseja preservar?',
     topStrats[0]

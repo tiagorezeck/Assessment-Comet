@@ -50,91 +50,91 @@ export function calculatePositivity(answers: Record<number, number>): Positivity
     level = 'BAIXO';
     levelLabel = 'Positividade Baixa';
     description =
-      'Indica uma orientação geral menos favorável em relação a si mesmo, à vida e ao futuro. Há uma tendência a avaliar experiências com tom autocrítico acentuado ou ceticismo existencial.';
+      'Indica uma visão mais exigente e menos otimista em relação a si mesmo, à vida e ao futuro. Há tendência a avaliar as experiências com forte autocrítica e desconfiança.';
     characteristics = [
-      'Visão predominantemente sóbria e por vezes desencantada do cotidiano',
-      'Maior probabilidade de focalizar frustrações passadas ou incertezas do porvir',
-      'Percepção atenuada do apoio social disponível e da própria autoeficácia',
+      'Olhar mais reservado e pouco entusiasmado diante da rotina',
+      'Maior tendência a focar frustrações passadas ou incertezas sobre o que está por vir',
+      'Percepção reduzida do apoio das pessoas ao redor e da própria capacidade de resolver problemas',
     ];
     strengths = [
-      'Ausência de ilusões ingênuas ou otimismo tóxico descolado da realidade',
-      'Olhar analítico agudo para inconsistências e fragilidades em processos e relações',
+      'Visão realista, sem ilusões ingênuas ou otimismo desligado dos fatos',
+      'Atenção aguçada para identificar falhas e pontos frágeis em processos e relações',
     ];
     cautions = [
-      'Risco de desgaste emocional diante de adversidades prolongadas',
-      'Possível tendência ao isolamento afetivo ou desvalorização de conquistas alcançadas',
+      'Risco de desgaste emocional quando os desafios se prolongam',
+      'Tendência a se isolar afetivamente ou a dar pouco valor às próprias conquistas',
     ];
     personalProfessionalReflections = [
-      'No ambiente de trabalho, pode transmitir excesso de severidade ou desânimo à equipe.',
-      'Exercitar o reconhecimento intencional de progressos diários auxilia na preservação da energia vital.',
+      'No ambiente de trabalho, essa postura pode soar severa ou desanimada para a equipe.',
+      'Reconhecer os avanços do dia a dia de forma intencional ajuda a preservar a energia e o ânimo.',
     ];
   } else if (meanScore < 3.75) {
     level = 'MODERADO_BAIXO';
     levelLabel = 'Positividade Moderada Baixa';
     description =
-      'Apresenta uma atitude oscilante entre o realismo cauteloso e momentos de autoconfiança. A visão positiva tende a depender fortemente da estabilidade de circunstâncias externas favoráveis.';
+      'Mostra uma postura que oscila entre o realismo cauteloso e momentos de autoconfiança. O nível de ânimo tende a depender bastante da estabilidade do ambiente ao redor.';
     characteristics = [
-      'Equilíbrio tênue entre satisfação pessoal e receios sobre o futuro',
-      'Confiança situacional que oscila conforme o ambiente imediato de suporte',
-      'Capacidade de recuperação após impactos, ainda que com certa hesitação inicial',
+      'Equilíbrio delicado entre satisfação pessoal e receios sobre o futuro',
+      'Confiança que varia de acordo com o apoio recebido no momento',
+      'Capacidade de se recuperar após dificuldades, ainda que com certa hesitação inicial',
     ];
     strengths = [
-      'Capacidade de avaliar situações sem extremos de euforia ou pessimismo absoluto',
-      'Sensibilidade para reconhecer quando o cenário requer prudência ou reajuste de rota',
+      'Avalia situações sem cair em euforia exagerada nem em pessimismo extremo',
+      'Sensibilidade para perceber quando o cenário pede prudência ou ajuste de rota',
     ];
     cautions = [
-      'Vulnerabilidade ao desânimo quando múltiplos desafios ocorrem simultaneamente',
-      'Pode adiar iniciativas de expansão por excesso de cautela quanto ao futuro',
+      'Maior vulnerabilidade ao desânimo quando vários problemas acontecem ao mesmo tempo',
+      'Pode adiar novos projetos por excesso de cautela quanto ao resultado',
     ];
     personalProfessionalReflections = [
-      'Em liderança, tende a manter operações estáveis, mas pode demorar a celebrar avanços com seus liderados.',
-      'Construir rituais conscientes de autoapreciação fortalece a estabilidade da postura positiva.',
+      'Na liderança, costuma manter a rotina estável, mas pode demorar a comemorar avanços com o time.',
+      'Criar o hábito de reconhecer as próprias qualidades fortalece uma postura positiva mais firme.',
     ];
   } else if (meanScore < 4.5) {
     level = 'MODERADO_ALTO';
     levelLabel = 'Positividade Moderada Alta';
     description =
-      'Reflete uma sólida e equilibrada orientação positiva em relação à própria identidade, trajetória de vida e perspectivas de futuro, ancorada em boa percepção de suporte interpessoal.';
+      'Reflete uma postura positiva sólida e equilibrada sobre quem você é, sua história e suas perspectivas para o futuro, sustentada por uma boa percepção de apoio nas relações.';
     characteristics = [
-      'Autoconceito estável e saudável com capacidade genuína de valorizar as próprias conquistas',
-      'Postura construtiva perante impasses e abertura para pedir e oferecer colaboração',
-      'Expectativa consistente de que o futuro guarda oportunidades realizáveis',
+      'Autoestima estável e saudável, com facilidade para reconhecer as próprias conquistas',
+      'Atitude construtiva diante de impasses e abertura para pedir e oferecer ajuda',
+      'Expectativa consistente de que o futuro reserva boas oportunidades',
     ];
     strengths = [
-      'Resiliência psicológica madura diante de reveses e cobranças profissionais',
-      'Influência catalisadora no clima organizacional, promovendo cooperação e ânimo',
-      'Disposição para enfrentar transformações mantendo a estabilidade emocional interna',
+      'Boa resistência emocional diante de contratempos e pressões no trabalho',
+      'Influência positiva no clima da equipe, estimulando cooperação e ânimo',
+      'Disposição para enfrentar mudanças mantendo a calma interna',
     ];
     cautions = [
-      'Manter atenção para não desconsiderar incertezas pontuais legítimas em projetos complexos',
-      'Garantir que a boa relação com os outros não gere complacência excessiva em cobranças necessárias',
+      'Atenção para não deixar de lado riscos reais em projetos mais complexos',
+      'Cuidado para que a boa convivência não impeça cobranças necessárias no trabalho',
     ];
     personalProfessionalReflections = [
-      'Inspira segurança e credibilidade em posições de liderança e gestão de pessoas.',
-      'Sua estabilidade interna atua como âncora de serenidade em períodos de reestruturação organizacional.',
+      'Transmite segurança e credibilidade em papéis de liderança e gestão de pessoas.',
+      'Sua estabilidade ajuda a acalmar o ambiente em momentos de mudança na organização.',
     ];
   } else {
     level = 'ALTO';
     levelLabel = 'Positividade Alta';
     description =
-      'Expressa uma elevada predisposição disposicional para enxergar a si mesmo, a própria história, o futuro e as redes humanas com profunda confiança, entusiasmo e gratidão.';
+      'Indica uma forte tendência natural a enxergar a si mesmo, a própria história, o futuro e as relações humanas com confiança, entusiasmo e gratidão.';
     characteristics = [
-      'Forte convicção na própria capacidade de superação e orgulho saudável da trajetória percorrida',
-      'Crença vívida nas possibilidades do porvir e ampla confiança no valor da cooperação humana',
-      'Sensação consistente de plenitude e propósito no cotidiano',
+      'Forte confiança na própria capacidade de superar obstáculos e orgulho saudável do caminho percorrido',
+      'Crença viva nas possibilidades do futuro e confiança no trabalho em grupo',
+      'Sensação frequente de satisfação e sentido no dia a dia',
     ];
     strengths = [
-      'Notável vitalidade anímica que mobiliza indivíduos e times em direção a metas ambiciosas',
-      'Alta tolerância ao estresse e extraordinária capacidade de regeneração emocional',
-      'Propensão a inspirar coragem e solidariedade nos ambientes em que atua',
+      'Energia emocional contagiante, que mobiliza pessoas e equipes rumo a metas ambiciosas',
+      'Alta tolerância ao estresse e facilidade para recuperar o ânimo após dificuldades',
+      'Tendência a inspirar coragem e solidariedade nos ambientes onde atua',
     ];
     cautions = [
-      'Importância de exercitar escuta atenta a alertas críticos trazidos por colegas mais céticos',
-      'Evitar a suposição de que todas as pessoas possuem a mesma facilidade natural para manter o ânimo',
+      'Importante ouvir com atenção os alertas de colegas mais cautelosos ou céticos',
+      'Evitar achar que todas as pessoas mantêm o ânimo com a mesma facilidade natural',
     ];
     personalProfessionalReflections = [
-      'Atua como um potente motor motivacional em posições executivas e estratégicas.',
-      'O desafio gerencial é assegurar que a energia positiva seja acompanhada de disciplina analítica rigorosa.',
+      'Funciona como um forte motor de motivação em cargos de liderança e estratégia.',
+      'O desafio na gestão é garantir que todo esse entusiasmo venha acompanhado de análise prática.',
     ];
   }
 
@@ -179,58 +179,58 @@ export function calculateOptimism(answers: Record<number, number>): OptimismResu
     level = 'BAIXO';
     levelLabel = 'Otimismo Baixo';
     description =
-      'Indica pouca tendência espontânea a antecipar desfechos favoráveis. Há reticência em presumir que iniciativas inéditas darão certo sem garantias imediatas e tangíveis.';
+      'Indica pouca tendência espontânea a esperar resultados favoráveis. Há cautela em acreditar que ideias novas darão certo sem garantias claras e imediatas.';
     strengths = [
-      'Prudência na alocação de recursos antes de dar novos passos',
-      'Postura ancorada em fatos comprovados, evitando expectativas infundadas',
+      'Prudência ao investir tempo e recursos antes de dar novos passos',
+      'Postura apoiada em fatos comprovados, evitando expectativas sem base',
     ];
     cautions = [
-      'Risco de hesitação em capturar janelas de oportunidade que exijam ousadia rápida',
-      'Tendência a subestimar as probabilidades reais de sucesso em cenários incertos',
+      'Risco de hesitar demais e perder boas oportunidades que pedem ação rápida',
+      'Tendência a subestimar as chances reais de sucesso em cenários incertos',
     ];
     decisionMakingReflections = [
-      'Nas decisões de negócios, exige evidências exaustivas, o que protege contra precipitações mas pode retardar a entrada em novos mercados.',
+      'Nas decisões de trabalho, exige muitas provas antes de avançar. Isso protege contra erros apressados, mas pode atrasar a entrada em novos projetos.',
     ];
     opportunityReflections = [
-      'Pode enxergar propostas inovadoras inicialmente sob o prisma da desconfiança, necessitando de estímulo estruturado para mapear potenciais ganhos.',
+      'Pode olhar para propostas inovadoras com desconfiança inicial, precisando de apoio estruturado para enxergar os ganhos possíveis.',
     ];
   } else if (meanScore < 4.0) {
     level = 'MODERADO';
     levelLabel = 'Otimismo Moderado';
     description =
-      'Demonstra expectativa equilibrada em relação ao futuro. Consegue vislumbrar o sucesso de projetos sem ignorar os requisitos práticos necessários para que ocorram.';
+      'Mostra uma expectativa equilibrada sobre o futuro. Consegue enxergar o sucesso dos projetos sem deixar de considerar o esforço prático necessário para chegar lá.';
     strengths = [
-      'Otimismo funcional: espera o melhor, mas condiciona os resultados à competência e ao esforço',
-      'Capacidade de manter equipes mobilizadas sem criar expectativas fantasiosas',
+      'Otimismo realista: espera bons resultados, mas sabe que eles dependem de preparo e dedicação',
+      'Capacidade de manter a equipe animada sem criar promessas irreais',
     ];
     cautions = [
-      'Em momentos de alta pressão, pode pender para a paralisia se o horizonte parecer nebuloso',
+      'Em momentos de muita pressão, pode travar se o cenário à frente parecer confuso',
     ];
     decisionMakingReflections = [
-      'Tomada de decisão equilibrada, buscando calibrar ambição com validação empírica e planos de contingência realistas.',
+      'Toma decisões equilibradas, unindo ambição com verificação prática dos fatos e planos alternativos.',
     ];
     opportunityReflections = [
-      'Filtra oportunidades com critério lúcido, avançando com passos consistentes e mensuráveis.',
+      'Avalia oportunidades com clareza, avançando com passos consistentes e bem medidos.',
     ];
   } else {
     level = 'ELEVADO';
     levelLabel = 'Otimismo Elevado';
     description =
-      'Expressa uma forte expectativa de que os eventos futuros tenderão a desfechos positivos. Caracteriza-se por alta disposição para empreender, experimentar novidades e liderar movimentos transformadores.';
+      'Expressa uma forte confiança de que as situações futuras terão bons resultados. Caracteriza-se por alta disposição para empreender, testar novidades e conduzir mudanças.';
     strengths = [
-      'Coragem executiva para abrir frentes pioneiras e enfrentar cenários de volatilidade',
-      'Capacidade magnética de engajar pessoas em visões de futuro estimulantes',
-      'Persistência acima da média diante de recuos temporários em projetos estratégicos',
+      'Coragem para abrir novas frentes e enfrentar cenários instáveis',
+      'Capacidade natural de envolver pessoas em planos de futuro estimulantes',
+      'Persistência acima da média diante de atrasos ou recuos temporários',
     ];
     cautions = [
-      'Vulnerabilidade ao viés de confirmação e à subestimação do tempo ou custo exigido para implementação',
-      'Risco de interpretar alertas legítimos da equipe como simples resistência à mudança',
+      'Risco de enxergar apenas sinais que confirmam sua torcida, subestimando prazos ou custos',
+      'Possibilidade de interpretar alertas válidos da equipe como simples resistência a mudanças',
     ];
     decisionMakingReflections = [
-      'Tende a decidir com agilidade e foco na recompensa futura; beneficia-se imensamente de contrapesos analíticos e auditorias prévias.',
+      'Tende a decidir rápido, olhando para os ganhos futuros; beneficia-se muito de revisões práticas e opiniões mais cautelosas antes de fechar acordos.',
     ];
     opportunityReflections = [
-      'Enxerga oportunidades mesmo em contextos de turbulência, funcionando como catalisador de inovação e disrupção.',
+      'Enxerga oportunidades mesmo em períodos turbulentos, atuando como um forte impulso para inovação.',
     ];
   }
 
@@ -275,58 +275,58 @@ export function calculatePessimism(answers: Record<number, number>): PessimismRe
     level = 'BAIXO';
     levelLabel = 'Pessimismo Baixo';
     description =
-      'Indica pouca inclinação espontânea a antecipar cenários de fracasso ou percalços. Há confiança de que as coisas encontrarão naturalmente um desfecho favorável, raramente pressupondo desastres.';
+      'Indica pouca tendência a antecipar fracassos ou contratempos. Há confiança de que as coisas seguirão um bom caminho, raramente esperando que algo dê errado.';
     strengths = [
-      'Leveza emocional no trabalho e ausência de preocupações desgastantes ou ruminações improdutivas',
-      'Agilidade em manter projetos fluindo sem travas causadas pelo medo do erro',
+      'Leveza no trabalho, sem preocupações excessivas ou pensamentos repetitivos sobre problemas',
+      'Agilidade para tocar projetos sem travar por medo de errar',
     ];
     cautions = [
-      'Possível vulnerabilidade a riscos operacionais não mapeados ou surpresas desfavoráveis',
-      'Pode desconsiderar planos B e matrizes de contingência por considerá-los burocracia desnecessária',
+      'Pode ficar exposto a riscos do dia a dia que não foram previstos ou a surpresas desagradáveis',
+      'Tende a deixar planos B de lado por achá-los excesso de burocracia',
     ];
     riskAnticipationReflections = [
-      'Beneficia-se de instituir processos formais de auditoria de risco e pré-mortem em projetos críticos para suprir pontos cegos defensivos.',
+      'Vale criar o hábito de revisar riscos antes de projetos importantes, imaginando o que poderia dar errado para evitar pontos cegos.',
     ];
     difficultyPerceptionReflections = [
-      'Tende a encarar dificuldades como meros detalhes superficiais, o que é ótimo para o ânimo, mas exige cuidado para não subestimar gargalos estruturais.',
+      'Encara dificuldades como detalhes fáceis de resolver, o que ajuda no ânimo, mas pede atenção para não subestimar problemas estruturais.',
     ];
   } else if (meanScore < 3.33) {
     level = 'MODERADO';
     levelLabel = 'Pessimismo Moderado';
     description =
-      'Expressa uma cautela atenta e construtiva. O participante reconhece que adversidades e falhas são inevitáveis na vida e nos negócios, utilizando essa percepção para se blindar e prever defesas.';
+      'Mostra uma cautela atenta e útil. Você reconhece que falhas e imprevistos acontecem na vida e no trabalho, e usa essa percepção para se preparar melhor e prevenir problemas.';
     strengths = [
-      'Prudência estratégica sem derrotismo: antecipa o que pode dar errado para prevenir com antecedência',
-      'Excelente equilíbrio para funções de gestão de riscos, governança e alocação orçamentária',
+      'Prudência sem desânimo: antecipa o que pode dar errado para se prevenir com antecedência',
+      'Bom equilíbrio para funções ligadas a controle de riscos, finanças e qualidade',
     ];
     cautions = [
-      'Sob estresse contínuo, a atenção preventiva pode se transformar em preocupação desproporcional',
+      'Sob pressão contínua, essa atenção preventiva pode virar preocupação exagerada',
     ];
     riskAnticipationReflections = [
-      'Excelente capacidade de prever contingências e desenhar alternativas viáveis antes de se comprometer com caminhos irreversíveis.',
+      'Boa capacidade de prever saídas alternativas e se proteger antes de assumir compromissos difíceis de reverter.',
     ];
     difficultyPerceptionReflections = [
-      'Enxerga obstáculos com sobriedade técnica, sem desespero e sem ingenuidade, focando no saneamento de fragilidades.',
+      'Enxerga os obstáculos com clareza, sem desespero e sem ingenuidade, buscando corrigir pontos frágeis.',
     ];
   } else {
     level = 'ELEVADO';
     levelLabel = 'Pessimismo Elevado';
     description =
-      'Demonstra elevada e sistemática antecipação de resultados negativos e falhas potenciais. Essa postura pode funcionar como uma poderosa blindagem crítica (pessimismo defensivo) ou, se descalibrada, gerar sobrecarga de apreensão.';
+      'Mostra uma forte tendência a esperar resultados negativos e falhas possíveis. Essa postura funciona como uma proteção crítica (pessimismo defensivo) quando bem usada, mas pode gerar apreensão excessiva se passar da medida.';
     strengths = [
-      'Faro aguçado para detecção de vulnerabilidades ocultas, falhas de compliance e riscos regulatórios',
-      'Rigor analítico exemplar em auditorias, revisão de contratos e testes de estresse de sistemas complexos',
-      'Raramente é pego de surpresa por crises, pois tende a manter defesas ativas de prontidão',
+      'Olhar atento para encontrar falhas escondidas, descumprimento de regras e riscos legais',
+      'Alto rigor em revisões, leitura de contratos e análise de projetos complexos',
+      'Raramente é pego de surpresa por crises, pois costuma manter planos de defesa prontos',
     ];
     cautions = [
-      'Risco de ceticismo excessivo que desmotive equipes e gere atrito com perfis mais arrojados',
-      'Perigo de paralisia por análise: protelar decisões importantes na busca de uma segurança absoluta inexistente',
+      'Risco de ceticismo em excesso, que pode desanimar colegas e gerar atrito com perfis mais arrojados',
+      'Perigo de adiar decisões importantes por buscar uma segurança total que nem sempre existe',
     ];
     riskAnticipationReflections = [
-      'Sua mente mapeia cenários catastróficos quase instantaneamente; o segredo de ouro é traduzir essa capacidade em checklists e soluções preventivas, e não em bloqueios de iniciativa.',
+      'Sua mente enxerga cenários ruins com rapidez. O segredo é transformar essa percepção em listas de verificação e ações preventivas, em vez de travar novas iniciativas.',
     ];
     difficultyPerceptionReflections = [
-      'Pode sentir que as cartas estão marcadas contra si ou que Murphy sempre vence; separar fatos objetivos de profecias autorrealizáveis é essencial para a produtividade.',
+      'Às vezes pode sentir que tudo conspira contra o plano. Separar fatos concretos de receios antecipados ajuda a manter a produtividade.',
     ];
   }
 
@@ -364,94 +364,94 @@ export function calculateCometCrossAnalysis(
     quadrantTitle = 'Otimismo Disposicional Puro (Foco na Recompensa)';
     quadrantSubtitle = 'Alta expectativa de sucesso combinada com baixa aversão ao risco.';
     summary =
-      'Seu modelo mental é impulsionado prioritariamente pelas oportunidades e pela visão de conquista futura. Você acredita na fluidez dos desfechos positivos e tende a se desvencilhar rapidamente de ideias derrotistas.';
+      'Seu jeito de pensar é movido principalmente pelas oportunidades e pela confiança no que deseja conquistar. Você acredita que as coisas tendem a dar certo e se livra rápido de pensamentos derrotistas.';
   } else if (isHighOpt && isHighPess) {
     quadrantKey = 'OTIMISMO_ESTRATEGICO';
-    quadrantTitle = 'Otimismo Estratégico / Vigilante (Bipolaridade Construtiva)';
-    quadrantSubtitle = 'Visão arrojada de futuro aliada a uma rigorosa antecipação de falhas.';
+    quadrantTitle = 'Otimismo Estratégico / Vigilante (Visão e Cautela)';
+    quadrantSubtitle = 'Visão arrojada de futuro aliada a uma análise rigorosa de possíveis falhas.';
     summary =
-      'Combinação de alta sofisticação executiva: você possui ambição e coragem para sonhar alto, mas concomitantemente aciona radares defensivos para mapear tudo o que pode dar errado no percurso.';
+      'Combinação muito equilibrada para quem toma decisões: você tem coragem para sonhar alto e, ao mesmo tempo, mantém um radar ligado para mapear o que pode dar errado no caminho.';
   } else if (!isHighOpt && isHighPess) {
     quadrantKey = 'PESSIMISMO_DEFENSIVO';
-    quadrantTitle = 'Pessimismo Defensivo / Blindagem Analítica';
-    quadrantSubtitle = 'Foco preponderante na mitigação de perdas e detecção de riscos.';
+    quadrantTitle = 'Pessimismo Defensivo / Proteção Analítica';
+    quadrantSubtitle = 'Foco principal em evitar perdas e identificar riscos antes de agir.';
     summary =
-      'Sua orientação cognitiva prioriza a segurança, a preservação do terreno conquistado e a eliminação de vulnerabilidades. Não se seduz por promessas fáceis e opera como um rigoroso auditor de viabilidade.';
+      'Sua atenção prioriza a segurança, a proteção do que já foi conquistado e a redução de falhas. Você não se convence por promessas fáceis e avalia com rigor se um plano realmente se sustenta.';
   } else {
     quadrantKey = 'PRAGMATISMO_NEUTRO';
     quadrantTitle = 'Pragmatismo Factual / Realismo Neutro';
-    quadrantSubtitle = 'Postura ponderada, imune tanto à euforia quanto ao alarme prematuro.';
+    quadrantSubtitle = 'Postura equilibrada, distante tanto da euforia quanto do alarme antecipado.';
     summary =
-      'Você tende a manter um posicionamento centrado nos fatos objetivos do presente. Não gasta energia fantasiando desfechos miraculosos nem se desgasta prevendo desastres imaginários.';
+      'Você costuma se manter focado nos fatos concretos do presente. Não gasta energia esperando milagres nem se desgasta imaginando desastres sem motivo.';
   }
 
   let positivityCrossInsight: string;
   if (pos.meanScore >= 3.75 && quadrantKey === 'OTIMISMO_PURO') {
     positivityCrossInsight =
-      'Existe profunda coerência anímica: sua sólida autoestima e satisfação existencial (P-Scale) nutrem diretamente sua crença firme em vitórias futuras (Otimismo ELOT), com rara interferência de temores (Baixo Pessimismo).';
+      'Há forte coerência no seu perfil: sua boa autoestima e satisfação com a vida (P-Scale) alimentam diretamente sua confiança em conquistas futuras (Otimismo ELOT), com pouca interferência de medos (Baixo Pessimismo).';
   } else if (pos.meanScore >= 3.75 && quadrantKey === 'OTIMISMO_ESTRATEGICO') {
     positivityCrossInsight =
-      'Configuração de alta resiliência executiva: sua base interna de segurança e valorização pessoal (P-Scale) impede que o pessimismo elevado se converta em angústia, mantendo-o como uma ferramenta meramente técnica de planejamento e blindagem.';
+      'Configuração de grande equilíbrio emocional: sua segurança pessoal (P-Scale) impede que o pessimismo elevado vire angústia, mantendo-o apenas como uma ferramenta prática para planejar e prevenir falhas.';
   } else if (pos.meanScore < 3.5 && quadrantKey === 'OTIMISMO_PURO') {
     positivityCrossInsight =
-      'Divergência intrigante a investigar: você demonstra expectativas futuras promissoras (Otimismo Alto), porém avalia sua situação de vida atual ou suporte imediato de forma mais restritiva (Positividade Baixa). O futuro é visto como refúgio de emancipação.';
+      'Um contraste que vale observar: você espera um futuro muito positivo (Otimismo Alto), mas avalia seu momento atual ou o apoio que recebe hoje de forma mais dura (Positividade Baixa). O futuro acaba sendo visto como saída para melhorar o presente.';
   } else if (pos.meanScore >= 3.75 && quadrantKey === 'PESSIMISMO_DEFENSIVO') {
     positivityCrossInsight =
-      'Combinação paradoxal fértil: você se sente bem consigo mesmo e confia em sua capacidade pessoal (P-Scale Alta), mas desconfia do ambiente e das variáveis externas (Pessimismo Alto). Você confia no seu braço, mas desconfia da sorte.';
+      'Combinação curiosa e produtiva: você confia em si mesmo e no próprio trabalho (P-Scale Alta), mas desconfia do cenário externo e das variáveis que não controla (Pessimismo Alto). Confia na sua dedicação, mas não conta com a sorte.';
   } else {
     positivityCrossInsight =
-      'Relação equilibrada entre a autoavaliação pessoal e a interpretação de possibilidades futuras, apontando para uma governança psicológica estável e ajustada à realidade.';
+      'Boa sintonia entre a forma como você se avalia hoje e o modo como enxerga o futuro, mostrando controle emocional estável e pé no chão.';
   }
 
   const convergences = [
-    `Abertura para desfechos ${opt.level === 'ELEVADO' ? 'muito promissores' : 'comedidos e graduais'}.`,
-    `Filtro de cautela posicionado em nível ${pess.levelLabel.toLowerCase()}, calibrando o nível de salvaguardas exigidas.`,
-    `A base de Positividade Geral (${pos.levelLabel}) atua como plataforma afetiva de sustentação para a tomada de decisões.`,
+    `Abertura para esperar resultados ${opt.level === 'ELEVADO' ? 'muito promissores' : 'moderados e graduais'}.`,
+    `Filtro de cautela em nível ${pess.levelLabel.toLowerCase()}, ajustando o cuidado exigido antes de agir.`,
+    `Sua base de Positividade Geral (${pos.levelLabel}) funciona como apoio emocional para sustentar suas decisões.`,
   ];
 
   const divergences = [
     opt.level === 'ELEVADO' && pess.level === 'ELEVADO'
-      ? 'Tensão criativa entre o ímpeto de avançar aceleradamente e a urgência de checar checklists de contingência.'
-      : 'Ausência de divergências radicais; as expectativas operam em harmonia com a leitura de riscos.',
+      ? 'Tensão produtiva entre a vontade de avançar rápido e a necessidade de checar etapas de segurança.'
+      : 'Sem grandes contradições: suas expectativas caminham junto com sua leitura dos riscos.',
     pos.meanScore >= 4.0 && pess.meanScore >= 3.3
-      ? 'Contraste entre a sensação de autoeficácia calorosa e a antecipação gélida de percalços operacionais.'
-      : 'Fluidez equilibrada entre o olhar para dentro de si e o olhar para o horizonte corporativo.',
+      ? 'Contraste entre a confiança calorosa no próprio valor e a análise fria de possíveis falhas na rotina.'
+      : 'Boa harmonia entre a confiança pessoal e a visão sobre os objetivos no trabalho.',
   ];
 
   const hypothesesToInvestigate = [
-    'Como seu padrão de expectativa afeta o ritmo em que você autoriza investimentos ou novas contratações?',
-    'Até que ponto sua tolerância ao ceticismo alheio é afetada quando você lidera projetos desafiadores?',
-    'Em momentos de crise repentina, você tende a buscar saídas criativas imediatamente ou se recolhe para contabilizar estragos?',
-    'Sua equipe percebe sua postura como inspiradora, desafiadora, prudente ou exigente demais?',
+    'Como seu jeito de esperar o futuro influencia a velocidade com que você aprova gastos ou novas contratações?',
+    'Como você reage quando pessoas mais céticas questionam projetos que o entusiasmam?',
+    'Em crises repentinas, você parte logo para buscar saídas criativas ou para primeiro medir os prejuízos?',
+    'As pessoas ao seu redor percebem sua postura como inspiradora, exigente, prudente ou dura demais?',
   ];
 
   const businessImpacts = {
     leadership:
       opt.meanScore >= 3.8
-        ? 'Liderança inspiradora e focada na visão de expansão; o cuidado é não soar desconectado das dificuldades reais do time de base.'
-        : 'Liderança estruturada e realista; orienta os liderados com metas sólidas e pés no chão, evitando falsas esperanças.',
+        ? 'Liderança inspiradora e voltada ao crescimento; o cuidado é não parecer distante das dificuldades práticas da equipe.'
+        : 'Liderança firme e realista, que orienta o time com metas claras e possíveis, evitando promessas vazias.',
     management:
       pess.meanScore >= 3.0
-        ? 'Gestão voltada para estabilidade, processos robustos e zero surpresas desfavoráveis na operação.'
-        : 'Gestão ágil e dinâmica, com pouca burocracia preventiva e tolerância pragmática a desvios toleráveis.',
+        ? 'Gestão focada em estabilidade, processos bem definidos e controle para evitar surpresas ruins.'
+        : 'Gestão ágil e prática, com menos burocracia preventiva e maior tolerância a pequenos desvios no caminho.',
     planning:
-      'Capacidade de projetar cenários futuros levando em consideração tanto as curvas ideais de crescimento quanto os testes de estresse necessários.',
+      'Consegue desenhar planos considerando tanto o cenário ideal de crescimento quanto os testes necessários para situações difíceis.',
     decisionMaking:
       opt.meanScore >= 3.5 && pess.meanScore < 2.5
-        ? 'Decisão veloz orientada a ganhos; risco de subestimar cláusulas de saída ou planos de redundância.'
+        ? 'Decide rápido pensando nos ganhos; vale cuidar para não deixar de lado planos alternativos e garantias de saída.'
         : opt.meanScore >= 3.5 && pess.meanScore >= 2.8
-        ? 'Decisão cirúrgica e bem fundamentada, avaliando o upside com atenção plena às armadilhas do downside.'
-        : 'Decisão cuidadosa e sequencial, condicionada à validação de evidências e minimização de riscos patrimoniais.',
+        ? 'Decide com precisão e bom senso, olhando para os ganhos potenciais sem perder de vista os riscos envolvidos.'
+        : 'Decide passo a passo e com cuidado, buscando provas concretas e proteção contra perdas.',
     changeManagement:
-      'Capacidade de conduzir transições organizacionais preservando a motivação e antecipando resistências comportamentais no ecossistema.',
+      'Capacidade de conduzir mudanças na equipe mantendo o ânimo e prevendo possíveis resistências das pessoas.',
     opportunityPerception:
       opt.meanScore >= 3.5
-        ? 'Radar de oportunidades aguçado e ávido por identificar tendências e pioneirismo no mercado.'
-        : 'Percepção de oportunidades focada em eficiência interna, otimização de custos e consolidação de vantagens existentes.',
+        ? 'Olhar atento para identificar tendências, novidades e boas chances de crescimento no mercado.'
+        : 'Olhar voltado para melhorar o que já existe, reduzir custos e consolidar vantagens seguras.',
     riskAnticipation:
       pess.meanScore >= 3.0
-        ? 'Vigilância contínua para proteger a organização contra vulnerabilidades fiscais, operacionais e de reputação.'
-        : 'Abordagem descontraída em relação ao risco; beneficia-se de parceiros complementares que façam a auditoria técnica.',
+        ? 'Vigilância constante para proteger o trabalho e a empresa contra falhas financeiras, operacionais e de imagem.'
+        : 'Relação mais tranquila com o risco; ganha muito ao contar com colegas mais detalhistas para revisar pontos técnicos.',
   };
 
   return {
@@ -486,64 +486,64 @@ export function generateDevelopmentPlan(
 
   if (opt.meanScore >= 3.5 && pess.meanScore < 2.5) {
     mainStrength =
-      'Elevada capacidade de iniciativa e contágio positivo, mobilizando pessoas em torno de metas arrojadas sem hesitação improdutiva.';
+      'Grande capacidade de iniciativa e entusiasmo que anima a equipe em torno de metas ousadas, sem hesitação desnecessária.';
     mainAttentionPoint =
-      'Tendência a subestimar atritos operacionais, atrasos de cronograma e custos ocultos em novos empreendimentos.';
+      'Tendência a subestimar atritos do dia a dia, atrasos de prazo e custos imprevistos em projetos novos.';
     developmentAspect =
-      'Desenvolver a disciplina metodológica de "Advocacia do Diabo" ou "Pré-Mortem" antes de homologar decisões críticas.';
+      'Criar o hábito de testar a própria ideia pensando no que pode dar errado antes de fechar decisões importantes.';
     practicalRecommendation =
-      'Antes de fechar qualquer contrato ou lançar um projeto, reserve 30 minutos com sua equipe mais cética com a pergunta: "Supondo que este projeto fracassou daqui a um ano, quais foram exatamente as causas?".';
+      'Antes de fechar um contrato ou lançar um projeto, separe 30 minutos com quem costuma ser mais cético no time e pergunte: "Se esse projeto der errado daqui a um ano, quais terão sido os motivos?".';
     reflectionExercise =
-      'Em que momentos recentes minha empolgação com uma oportunidade me levou a ignorar avisos fundamentados de parceiros ou subordinados?';
+      'Em que momentos recentes minha empolgação com uma ideia me fez ignorar alertas importantes de colegas ou parceiros?';
     professionalAction =
-      'Instituir formalmente uma matriz de riscos (probabilidade x impacto) para todo projeto com investimento acima de valor relevante.';
+      'Montar um quadro simples de riscos (chance de acontecer x tamanho do impacto) para todo projeto que exija investimento alto.';
     behavioralIndicator =
-      'Redução de surpresas e retrabalhos em projetos estratégicos nos próximos 60 dias, atestada pelo feedback da equipe técnica.';
+      'Menos surpresas e retrabalhos nos projetos principais nos próximos 60 dias, confirmados pelo retorno da equipe técnica.';
   } else if (opt.meanScore >= 3.5 && pess.meanScore >= 2.8) {
     mainStrength =
-      'Excepcional acuidade estratégica combinando visão ampla de oportunidade (Otimismo Alto) com blindagem detalhada contra falhas (Pessimismo Alto).';
+      'Ótima visão estratégica, unindo coragem para buscar oportunidades (Otimismo Alto) com cuidado detalhado para evitar falhas (Pessimismo Alto).';
     mainAttentionPoint =
-      'Risco de sobrecarga mental por hipervigilância, alternando entre a euforia criativa e o estresse da antecipação contínua de perigos.';
+      'Risco de cansaço mental por estar sempre em alerta, alternando entre a empolgação com ideias novas e a tensão de prever problemas.';
     developmentAspect =
-      'Aprender a delegar o monitoramento dos riscos secundários para evitar o esgotamento por controle centralizado.';
+      'Aprender a delegar o acompanhamento dos riscos menores para não se sobrecarregar tentando controlar tudo sozinho.';
     practicalRecommendation =
-      'Classifique os riscos em "Críticos" (que você monitora pessoalmente) e "Operacionais" (que você delega integralmente com alçada definida para a equipe).';
+      'Divida os riscos entre "Críticos" (que você acompanha de perto) e "Rotineiros" (que você passa para a equipe acompanhar com autonomia clara).';
     reflectionExercise =
-      'Estou conseguindo desfrutar das vitórias alcançadas ou imediatamente salto para a próxima preocupação e ameaça no horizonte?';
+      'Consigo aproveitar as vitórias que já alcancei ou pulo logo para a próxima preocupação no horizonte?';
     professionalAction =
-      'Realizar uma reunião mensal de celebração de entregas antes de abrir a pauta de novos desafios e auditorias.';
+      'Fazer uma reunião mensal só para reconhecer e comemorar entregas concluídas antes de abrir a lista de novos problemas e cobranças.';
     behavioralIndicator =
-      'Aumento perceptível do tempo dedicado à estratégia e redução de reuniões de crise de última hora nos próximos 90 dias.';
+      'Mais tempo livre para pensar na estratégia e menos reuniões de emergência nos próximos 90 dias.';
   } else if (opt.meanScore < 3.0 && pess.meanScore >= 3.0) {
     mainStrength =
-      'Capacidade ímpar de auditoria, diagnóstico de falhas e proteção patrimonial contra aventuras arriscadas no negócio.';
+      'Forte capacidade de revisar processos, diagnosticar falhas e proteger os recursos contra decisões arriscadas.';
     mainAttentionPoint =
-      'Risco de ceticismo paralisante que iniba a criatividade da equipe e postergue decisões que exigiriam algum apetite ao risco.';
+      'Risco de um ceticismo tão forte que desestimule a criatividade do time e atrase decisões que pedem um pouco de ousadia.';
     developmentAspect =
-      'Desenvolver flexibilidade para autorizar projetos em fase piloto (testes em pequena escala) mesmo sem certeza total de sucesso.';
+      'Ganhar flexibilidade para autorizar testes pequenos e controlados, mesmo quando não houver 100% de certeza do sucesso.';
     practicalRecommendation =
-      'Substitua a pergunta "Por que isso pode dar errado?" pela pergunta sequencial: "Qual é o custo máximo suportável para testarmos isso em escala reduzida por 30 dias?".';
+      'Troque a pergunta "Por que isso pode dar errado?" por: "Qual é o valor máximo que podemos arriscar para testar essa ideia em pequena escala por 30 dias?".';
     reflectionExercise =
-      'Quantas oportunidades valiosas deixei de aproveitar nos últimos dois anos exclusivamente pelo medo de um resultado imperfeito?';
+      'Quantas boas oportunidades deixei passar nos últimos dois anos apenas pelo receio de um resultado imperfeito?';
     professionalAction =
-      'Aprovar e patrocinar 2 iniciativas de inovação ou melhoria com orçamento controlado propostas por liderados nos próximos 45 dias.';
+      'Aprovar e apoiar 2 pequenas ideias de melhoria propostas pela equipe, com orçamento limitado, nos próximos 45 dias.';
     behavioralIndicator =
-      'Percepção dos liderados de que o líder está mais receptivo a ideias inovadoras, avaliada em pesquisa de clima ou 1-on-1s.';
+      'Feedback da equipe mostrando que você está mais aberto a ideias novas nas próximas conversas individuais.';
   } else {
     mainStrength =
-      'Solidez factual e clareza analítica, atuando com discernimento desprovido de exageros emocionais ou afobação.';
+      'Clareza de análise e foco nos fatos, agindo com bom senso e sem exageros emocionais ou pressa.';
     mainAttentionPoint =
-      'Risco de manter-se em zona de conforto pelo apego ao pragmatismo estrito, deixando de inspirar a equipe com visões desafiadoras.';
+      'Risco de ficar na zona de conforto por se apegar demais ao que já funciona, deixando de inspirar a equipe com metas mais desafiadoras.';
     developmentAspect =
-      'Ampliar a capacidade de projetar cenários aspiracionais de médio e longo prazo que engajem o time além da rotina imediata.';
+      'Ampliar a visão de médio e longo prazo para propor caminhos novos que motivem o time além da rotina.';
     practicalRecommendation =
-      'Dedique 1 hora por semana para ler sobre tendências tecnológicas e novos modelos de negócios fora do seu segmento habitual.';
+      'Reserve 1 hora por semana para ler sobre novidades e modelos de trabalho fora da sua área habitual.';
     reflectionExercise =
-      'Se eu não estivesse condicionado aos processos cotidianos, qual salto transformador proporia para minha área hoje?';
+      'Se eu não estivesse preso à rotina de hoje, que grande mudança proporia para a minha área?';
     professionalAction =
-      'Construir e apresentar à diretoria ou à equipe um plano de visão para os próximos 3 anos focado em novas fronteiras de atuação.';
+      'Montar e apresentar para a equipe ou diretoria um plano de visão para os próximos 3 anos com novas metas de crescimento.';
     behavioralIndicator =
-      'Participação proativa em pelo menos um fórum ou comitê de inovação e novos negócios no próximo trimestre.';
+      'Participação ativa em pelo menos um grupo ou projeto de inovação e melhoria no próximo trimestre.';
   }
 
   return {

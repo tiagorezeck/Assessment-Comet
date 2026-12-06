@@ -52,7 +52,7 @@ const INITIAL_CONTRACTS: ContractRecord[] = [
     dueDay: 5,
     status: 'renovacao',
     autoRenew: true,
-    notes: 'Em negociação para upgrade para plano completo 20 testes.',
+    notes: 'Em negociação para upgrade para plano completo 25 testes.',
   },
   {
     id: 'ct_acme_03',

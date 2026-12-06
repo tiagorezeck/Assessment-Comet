@@ -294,7 +294,7 @@ export const AdminLicensingPanel: React.FC<AdminLicensingPanelProps> = ({
       name: planName.trim(),
       contentSummary:
         planContentSummary.trim() ||
-        `${testCount >= CORE_TESTS.length ? 'Todos os 20 testes' : `${testCount} testes`}${
+        `${testCount >= CORE_TESTS.length ? `Todos os ${CORE_TESTS.length} testes` : `${testCount} testes`}${
           planIncludesBonus ? ' + testes bônus' : ''
         }`,
       description: planDesc.trim() || 'Plano corporativo com créditos por teste.',
@@ -896,7 +896,7 @@ export const AdminLicensingPanel: React.FC<AdminLicensingPanelProps> = ({
                           </div>
                           <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
                             {testCount >= CORE_TESTS.length
-                              ? (plan.includesBonusTests ? 'Catálogo completo (20 + Bônus)' : 'Catálogo completo (20 testes)')
+                              ? (plan.includesBonusTests ? `Catálogo completo (${CORE_TESTS.length} + Bônus)` : `Catálogo completo (${CORE_TESTS.length} testes)`)
                               : Object.keys(plan.quotas)
                                   .slice(0, 5)
                                   .map((tId) => getTestDefinition(tId)?.shortName || tId)
@@ -1754,7 +1754,7 @@ export const AdminLicensingPanel: React.FC<AdminLicensingPanelProps> = ({
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
                 <div className="sm:col-span-2">
                   <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
-                    Conteúdo (Ex: 5 testes / Todos os 20 testes + bônus)
+                    Conteúdo (Ex: 5 testes / Todos os 25 testes + bônus)
                   </label>
                   <input
                     type="text"
@@ -1914,7 +1914,7 @@ export const AdminLicensingPanel: React.FC<AdminLicensingPanelProps> = ({
                       }}
                       className="font-bold text-emerald-600 dark:text-emerald-400 cursor-pointer"
                     >
-                      {planIncludesBonus ? `Aplicar limite a todos (${AVAILABLE_TESTS.length} testes)` : 'Aplicar limite aos 20 testes core'}
+                      {planIncludesBonus ? `Aplicar limite a todos (${AVAILABLE_TESTS.length} testes)` : `Aplicar limite aos ${CORE_TESTS.length} testes core`}
                     </button>
                     <span className="text-slate-300">·</span>
                     <button

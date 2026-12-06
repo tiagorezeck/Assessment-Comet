@@ -9,11 +9,11 @@ export const DIMENSIONS_METADATA: Record<DimensionKey, DimensionMetadata> = {
   T: {
     key: 'T',
     name: 'Tarefa',
-    quadrantName: 'T — Tarefa',
-    discTag: 'D — Dominante',
+    quadrantName: 'T: Tarefa',
+    discTag: 'D: Dominante',
     color: '#ef4444', // Red (Dominante / Ação / Foco em Resultados)
     accentBg: 'rgba(239, 68, 68, 0.12)',
-    description: 'Orientado a resultados tangíveis, foco inabalável, determinação, velocidade de entrega e competitividade sadia.',
+    description: 'Foco em resultados concretos, determinação, agilidade nas entregas e disposição para vencer desafios.',
     keywords: [
       'Focado',
       'Determinado',
@@ -23,20 +23,20 @@ export const DIMENSIONS_METADATA: Record<DimensionKey, DimensionMetadata> = {
       'Orientado a resultados',
       'Direcionado à ação'
     ],
-    cognitiveStyle: 'Pensamento lógico, pragmático, objetivo e direto ao ponto. Prioriza a relação causal entre esforço empregado e meta atingida.',
-    problemSolving: 'Atua com pragmatismo cirúrgico, elimina distrações e gargalos operacionais, tomando a iniciativa rápida para fazer as coisas acontecerem.',
-    decisionMaking: 'Decide com rapidez e assertividade, avaliando custos, benefícios imediatos e vantagens competitivas para assegurar a vitória do projeto.',
-    workStyle: 'Estimulado por metas ambiciosas, indicadores claros, autonomia para executar e reconhecimento baseado em entregas concretas.',
+    cognitiveStyle: 'Pensamento lógico, prático e direto ao ponto. Costuma ligar rapidamente o esforço que precisa fazer ao resultado que deseja alcançar.',
+    problemSolving: 'Vai direto ao que resolve o problema, corta distrações e destrava etapas paradas para fazer as coisas acontecerem.',
+    decisionMaking: 'Decide com rapidez e firmeza, avaliando custos, ganhos imediatos e o que traz mais vantagem prática para o objetivo.',
+    workStyle: 'Ganha energia com metas desafiadoras, critérios claros, autonomia para agir e reconhecimento pelo que entrega.',
     position: 'Superior Esquerdo'
   },
   L: {
     key: 'L',
     name: 'Liberdade',
-    quadrantName: 'L — Liberdade',
-    discTag: 'I — Influente',
+    quadrantName: 'L: Liberdade',
+    discTag: 'I: Influente',
     color: '#eab308', // Yellow (Influente / Visão / Inovação / Otimismo)
     accentBg: 'rgba(234, 179, 8, 0.12)',
-    description: 'Orientado à inovação, visão de futuro, exploração de novas fronteiras e flexibilidade diante do desconhecido.',
+    description: 'Foco em ideias novas, visão de futuro, busca por caminhos diferentes e facilidade para lidar com mudanças.',
     keywords: [
       'Idealista',
       'Criativo',
@@ -46,20 +46,20 @@ export const DIMENSIONS_METADATA: Record<DimensionKey, DimensionMetadata> = {
       'Flexível',
       'Aberto a possibilidades'
     ],
-    cognitiveStyle: 'Pensamento holístico, conceitual, intuitivo e espacial. Conecta ideias aparentemente desconexas e projeta cenários futuros.',
-    problemSolving: 'Busca soluções fora dos padrões convencionais, questiona premissas vigentes e acolhe riscos controlados como motor de descoberta.',
-    decisionMaking: 'Tende a decidir com base em intuição, originalidade e potencial de transformação a longo prazo, preferindo alternativas com ampla margem de manobra.',
-    workStyle: 'Prefere autonomia, ambientes dinâmicos e desafiadores, com variedade de estímulos e pouca rigidez burocrática.',
+    cognitiveStyle: 'Pensamento amplo, intuitivo e visual. Enxerga conexões entre assuntos diferentes e imagina cenários que ainda não existem.',
+    problemSolving: 'Procura saídas fora do padrão comum, questiona hábitos antigos e aceita testar novidades mesmo sem garantia total.',
+    decisionMaking: 'Costuma decidir pela intuição, pela originalidade da ideia e pelo potencial de mudança no longo prazo, preferindo caminhos com mais liberdade.',
+    workStyle: 'Prefere autonomia, ambientes dinâmicos e variados, com espaço para criar e pouca burocracia.',
     position: 'Superior Direito'
   },
   E: {
     key: 'E',
     name: 'Estrutura',
-    quadrantName: 'E — Estrutura',
-    discTag: 'C — Conforme',
+    quadrantName: 'E: Estrutura',
+    discTag: 'C: Conforme',
     color: '#3b82f6', // Blue (Conforme / Análise / Meticulosidade / Processos)
     accentBg: 'rgba(59, 130, 246, 0.12)',
-    description: 'Orientado ao planejamento meticuloso, consistência, processos bem definidos, organização e previsibilidade.',
+    description: 'Foco em planejamento cuidadoso, constância, processos bem organizados e segurança no que faz.',
     keywords: [
       'Confiável',
       'Meticuloso',
@@ -69,20 +69,20 @@ export const DIMENSIONS_METADATA: Record<DimensionKey, DimensionMetadata> = {
       'Cauteloso',
       'Orientado a processos'
     ],
-    cognitiveStyle: 'Pensamento sequencial, linear, detalhista e procedimental. Mapeia etapas, antecipa contingências e valoriza a ordem lógica.',
-    problemSolving: 'Analisa dados com rigor, estabelece cronogramas e procedimentos padronizados, minimizando erros e prevenindo surpresas desagradáveis.',
-    decisionMaking: 'Fundamenta suas escolhas em evidências comprovadas, regulamentos, conformidade e análise de risco minuciosa antes de qualquer ação.',
-    workStyle: 'Prefere estabilidade, clareza de papéis e diretrizes, rotinas previsíveis e padrões de qualidade consistentes.',
+    cognitiveStyle: 'Pensamento passo a passo, organizado e atento aos detalhes. Mapeia etapas, prevê possíveis falhas e valoriza a ordem.',
+    problemSolving: 'Analisa informações com cuidado, organiza prazos e cria rotinas claras para evitar erros e imprevistos.',
+    decisionMaking: 'Baseia suas escolhas em fatos verificados, normas claras e análise cuidadosa dos riscos antes de agir.',
+    workStyle: 'Rende melhor em ambientes estáveis, com papéis definidos, orientações claras e bom padrão de qualidade.',
     position: 'Inferior Esquerdo'
   },
   R: {
     key: 'R',
     name: 'Relacionamento',
-    quadrantName: 'R — Relacionamento',
-    discTag: 'S — Estável',
+    quadrantName: 'R: Relacionamento',
+    discTag: 'S: Estável',
     color: '#22c55e', // Green (Estável / Empatia / Cooperação / Harmonia)
     accentBg: 'rgba(34, 197, 94, 0.12)',
-    description: 'Orientado às conexões humanas, empatia, espírito de equipe, cooperação mútua e atmosfera harmoniosa.',
+    description: 'Foco nas relações humanas, empatia, espírito de equipe, cooperação e clima harmonioso.',
     keywords: [
       'Divertido',
       'Espiritual',
@@ -92,10 +92,10 @@ export const DIMENSIONS_METADATA: Record<DimensionKey, DimensionMetadata> = {
       'Acolhedor',
       'Orientado às pessoas'
     ],
-    cognitiveStyle: 'Pensamento interpessoal, empático, integrador e sensorial. Percebe nuances emocionais e o impacto das ações nas relações.',
-    problemSolving: 'Prioriza o diálogo participativo, a construção de consenso e o alinhamento das expectativas do grupo para alcançar soluções sustentáveis.',
-    decisionMaking: 'Pondera o impacto sobre as pessoas, o clima do time e os valores compartilhados, buscando decisões que integrem e fortaleçam os laços coletivos.',
-    workStyle: 'Desenvolve-se em ambientes colaborativos, acolhedores e com forte senso de comunidade, valorizando o feedback recíproco e a celebração conjunta.',
+    cognitiveStyle: 'Pensamento voltado às pessoas e sensível ao clima ao redor. Percebe com facilidade como os outros estão se sentindo e como cada ação afeta o grupo.',
+    problemSolving: 'Busca conversar, ouvir todos os lados e construir acordos para chegar a soluções que funcionem bem para quem está envolvido.',
+    decisionMaking: 'Leva em conta o impacto sobre as pessoas, o clima da equipe e os valores em comum, buscando unir o time.',
+    workStyle: 'Cresce em ambientes colaborativos e acolhedores, onde há troca sincera de opiniões e valorização das conquistas em grupo.',
     position: 'Inferior Direito'
   }
 };
@@ -105,41 +105,41 @@ export const COMBINATIONS_METADATA: Record<CombinationKey, CombinationMetadata> 
     key: 'anterior',
     name: 'Anterior',
     components: ['T', 'L'],
-    positionLabel: 'T + L — Anterior',
+    positionLabel: 'T + L: Anterior',
     color: '#f97316', // Laranja (Vermelho T + Amarelo L)
     graphPosition: 'Superior Central',
-    description: 'Integração entre Tarefa e Liberdade. Representa a capacidade de direcionar a imaginação visionária e a criatividade inovadora para a conquista de metas práticas de alto impacto.',
-    characteristics: 'Empreendedorismo e inovação de rápida execução. Combina a audácia exploratória com o ímpeto determinado para transformar visões em resultados tangíveis.'
+    description: 'Combinação entre Tarefa e Liberdade. Mostra capacidade de unir criatividade e visão de futuro com atitude prática para alcançar metas relevantes.',
+    characteristics: 'Iniciativa empreendedora e rapidez para tirar ideias do papel. Mistura coragem para testar o novo com firmeza para gerar resultados concretos.'
   },
   direito: {
     key: 'direito',
     name: 'Direito',
     components: ['L', 'R'],
-    positionLabel: 'L + R — Direito',
+    positionLabel: 'L + R: Direito',
     color: '#84cc16', // Verde-Lima (Amarelo L + Verde R)
     graphPosition: 'Centro Direito',
-    description: 'Integração entre Liberdade e Relacionamento. Reflete o dinamismo interpessoal, a inovação humanizada e a capacidade de inspirar e engajar pessoas com entusiasmo.',
-    characteristics: 'Expressividade, calor humano, abertura a novas ideias compartilhadas e habilidade natural para criar ambientes acolhedores, estimulantes e colaborativos.'
+    description: 'Combinação entre Liberdade e Relacionamento. Reflete boa energia nas relações, abertura ao novo com foco humano e facilidade para motivar pessoas.',
+    characteristics: 'Expressividade, calor humano, gosto por trocar ideias e talento natural para criar ambientes acolhedores e participativos.'
   },
   posterior: {
     key: 'posterior',
     name: 'Posterior',
     components: ['E', 'R'],
-    positionLabel: 'E + R — Posterior',
+    positionLabel: 'E + R: Posterior',
     color: '#06b6d4', // Turquesa/Ciano (Azul E + Verde R)
     graphPosition: 'Inferior Central',
-    description: 'Integração entre Estrutura e Relacionamento. Harmoniza a consistência procedimental e a estabilidade com o acolhimento, empatia e sustentação dos laços interpessoais.',
-    characteristics: 'Lealdade, confiabilidade interpessoal e método com sensibilidade. Constrói processos seguros e rotinas organizadas que respeitam as pessoas envolvidas.'
+    description: 'Combinação entre Estrutura e Relacionamento. Une organização e constância com cuidado, empatia e respeito às pessoas.',
+    characteristics: 'Lealdade, confiança no convívio e método com sensibilidade. Ajuda a criar rotinas seguras que protegem o bem-estar do grupo.'
   },
   esquerdo: {
     key: 'esquerdo',
     name: 'Esquerdo',
     components: ['T', 'E'],
-    positionLabel: 'T + E — Esquerdo',
+    positionLabel: 'T + E: Esquerdo',
     color: '#8b5cf6', // Roxo/Violeta (Vermelho T + Azul E)
     graphPosition: 'Centro Esquerdo',
-    description: 'Integração entre Tarefa e Estrutura. Define a disciplina técnica, a eficiência operacional e a precisão meticulosa na execução de planos estratégicos.',
-    characteristics: 'Elevada produtividade prática e rigor operacional. Alia a confiabilidade de processos e padrões de qualidade à velocidade e determinação nas entregas.'
+    description: 'Combinação entre Tarefa e Estrutura. Representa disciplina prática, eficiência no trabalho do dia a dia e cuidado para executar bem o que foi planejado.',
+    characteristics: 'Alta produtividade com atenção aos detalhes. Une organização e qualidade na execução com velocidade para cumprir o que foi combinado.'
   }
 };
 
@@ -152,70 +152,70 @@ export interface ForceChallengeItem {
 export const FORCES_CHALLENGES_MATRIX: Record<DimensionKey, ForceChallengeItem[]> = {
   L: [
     {
-      force: 'Capacidade de inovar e propor caminhos pioneiros',
-      counterpoint: 'Pode perder o interesse pela fase de sustentação e execução rotineira',
-      developmentTip: 'Exercitar o compromisso de consolidar projetos antes de migrar para a próxima novidade.'
+      force: 'Facilidade para criar ideias novas e enxergar caminhos diferentes',
+      counterpoint: 'Pode perder o interesse quando o projeto entra na fase de rotina e manutenção',
+      developmentTip: 'Criar o hábito de concluir e consolidar o que começou antes de partir para a próxima novidade.'
     },
     {
-      force: 'Visão global e facilidade em lidar com incertezas',
-      counterpoint: 'Risco de dispersão ao abrir frentes simultâneas sem fechamento',
-      developmentTip: 'Definir marcos temporais e entregáveis intermediários para manter o foco realizador.'
+      force: 'Visão ampla e tranquilidade para lidar com situações incertas',
+      counterpoint: 'Risco de se espalhar em muitas frentes ao mesmo tempo sem fechar nenhuma',
+      developmentTip: 'Definir prazos simples e pequenas entregas ao longo do caminho para manter o ritmo até o fim.'
     },
     {
-      force: 'Flexibilidade e desapego a modelos rígidos',
-      counterpoint: 'Pode subestimar a relevância de processos e controles essenciais',
-      developmentTip: 'Reconhecer que estruturas sólidas conferem estabilidade para que a criatividade floresça com segurança.'
+      force: 'Flexibilidade e facilidade para sair de modelos engessados',
+      counterpoint: 'Pode deixar de lado processos e controles importantes por achá-los chatos',
+      developmentTip: 'Enxergar que um mínimo de organização dá segurança para a criatividade render mais.'
     }
   ],
   R: [
     {
-      force: 'Habilidade empática de unir o grupo e acolher pessoas',
-      counterpoint: 'Dificuldade ocasional em emitir feedbacks corretivos duros ou dizer "não"',
-      developmentTip: 'Diferenciar empatia de permissividade; a clareza sobre expectativas também é uma forma de cuidado com o time.'
+      force: 'Capacidade de acolher pessoas e manter o grupo unido',
+      counterpoint: 'Pode ter dificuldade para dar retornos mais firmes ou dizer "não" quando necessário',
+      developmentTip: 'Lembrar que ser claro sobre o que precisa melhorar também é uma forma de cuidar da equipe.'
     },
     {
-      force: 'Construção de ambientes de colaboração e confiança',
-      counterpoint: 'Tolerância excessiva a ritmos lentos por receio de gerar atritos',
-      developmentTip: 'Combinar acordos claros de pontualidade e entrega conjunta com o clima de celebração.'
+      force: 'Criação de ambientes baseados em confiança e colaboração',
+      counterpoint: 'Pode aceitar atrasos ou ritmos lentos demais para evitar conflitos',
+      developmentTip: 'Combinar acordos claros de prazo e responsabilidade junto com o bom clima de trabalho.'
     },
     {
-      force: 'Sensibilidade para o clima emocional da equipe',
-      counterpoint: 'Possibilidade de absorver desgastes emocionais alheios com facilidade',
-      developmentTip: 'Estabelecer limites saudáveis entre o suporte solidário e a responsabilidade individual de cada colega.'
+      force: 'Atenção natural ao clima emocional do time',
+      counterpoint: 'Pode absorver problemas e desgastes dos outros com muita facilidade',
+      developmentTip: 'Separar o apoio amigo do peso que pertence à responsabilidade de cada pessoa.'
     }
   ],
   E: [
     {
-      force: 'Elevada organização, previsibilidade e rigor com a qualidade',
-      counterpoint: 'Possível resistência a mudanças imprevistas ou a ambientes voláteis',
-      developmentTip: 'Treinar a tolerância a soluções imperfeitas que exijam validações rápidas no mercado.'
+      force: 'Boa organização, constância e cuidado com a qualidade',
+      counterpoint: 'Pode sentir desconforto quando surgem mudanças rápidas ou de última hora',
+      developmentTip: 'Treinar a abertura para soluções que ainda não estão perfeitas, mas podem ser testadas e ajustadas aos poucos.'
     },
     {
-      force: 'Planejamento antecipado e prevenção contínua de riscos',
-      counterpoint: 'Risco de paralisia por análise ao aguardar certezas absolutas',
-      developmentTip: 'Praticar tomadas de decisão com informações suficientes (regra dos 70%), ajustando a rota no percurso.'
+      force: 'Planejamento antecipado e cuidado para evitar problemas',
+      counterpoint: 'Risco de demorar para decidir por querer ter 100% de certeza antes de agir',
+      developmentTip: 'Praticar decisões com um nível bom de informação, sabendo que ajustes fazem parte do caminho.'
     },
     {
-      force: 'Fidelidade a métodos testados e padrões de excelência',
-      counterpoint: 'Tendência a julgar novas abordagens como imprudentes antes de testá-las',
-      developmentTip: 'Manter um espaço deliberado para experimentação de novos métodos sem pré-julgamentos.'
+      force: 'Apego a métodos que funcionam bem e alto padrão de entrega',
+      counterpoint: 'Tendência a desconfiar rápido de ideias novas antes de vê-las na prática',
+      developmentTip: 'Separar um espaço seguro para testar novas formas de fazer as coisas sem julgar antes da hora.'
     }
   ],
   T: [
     {
-      force: 'Foco incansável no resultado, agilidade e persistência',
-      counterpoint: 'Impaciência diante de reuniões longas, discussões relacionais ou ritmos mais lentos',
-      developmentTip: 'Compreender que o tempo investido no alinhamento de pessoas reduz retrabalhos operacionais.'
+      force: 'Foco forte no resultado, agilidade e persistência',
+      counterpoint: 'Impaciência em reuniões longas, conversas mais lentas ou discussões muito teóricas',
+      developmentTip: 'Perceber que alguns minutos para alinhar as pessoas evitam muito retrabalho lá na frente.'
     },
     {
-      force: 'Objetividade cirúrgica e determinação para superar obstáculos',
-      counterpoint: 'Risco de parecer excessivamente direto ou insensível na comunicação',
-      developmentTip: 'Calibrar a comunicação com escuta ativa e reconhecimento genuíno dos esforços do time.'
+      force: 'Clareza direta e firmeza para superar obstáculos',
+      counterpoint: 'Risco de soar duro ou pouco sensível na hora de falar com os outros',
+      developmentTip: 'Equilibrar a franqueza com escuta atenta e reconhecimento sincero pelo esforço da equipe.'
     },
     {
-      force: 'Competitividade sadia e direcionamento para a vitória',
-      counterpoint: 'Sobrecarga de estresse por assumir o controle total das entregas',
-      developmentTip: 'Aprender a delegar tarefas com confiança e valorizar as etapas do processo, não apenas o destino.'
+      force: 'Vontade saudável de competir e vencer metas difíceis',
+      counterpoint: 'Cansaço excessivo por querer controlar tudo sozinho para garantir o resultado',
+      developmentTip: 'Delegar tarefas com confiança e valorizar o caminho construído em equipe, não só a linha de chegada.'
     }
   ]
 };
@@ -230,40 +230,40 @@ export const PROFESSIONAL_APPLICATIONS: Record<DimensionKey, {
   changeManagement: string;
 }> = {
   L: {
-    activityExecution: 'Prefere atividades que envolvam concepção, prototipagem, criação de novas estratégias e desbravamento de novas oportunidades.',
-    organizationPreference: 'Organização visual e espacial, orientada por temas e conceitos, com liberdade para rearranjar prioridades conforme surgem estímulos inovadores.',
-    communicationStyle: 'Expressivo, metafórico e entusiasta. Compartilha visões de futuro e estimula o pensamento lateral.',
-    projectParticipation: 'Atua com brilho nas fases iniciais de ideação, descoberta e reformulação de produtos ou estratégias.',
-    peerRelationships: 'Inspirador e estimulante; convida colegas a pensarem fora da caixa e a desafiarem o status quo.',
-    decisionMakingStyle: 'Rápido na percepção intuitiva de tendências, buscando caminhos com maior potencial disruptivo.',
-    changeManagement: 'Propulsor natural da transformação; abraça a novidade com entusiasmo e incentiva a renovação.'
+    activityExecution: 'Rende melhor em tarefas que envolvem criar conceitos, desenhar novas estratégias e testar caminhos ainda pouco explorados.',
+    organizationPreference: 'Organiza tudo por grandes temas ou de forma visual, com liberdade para mudar prioridades conforme surgem boas ideias.',
+    communicationStyle: 'Expressivo, cheio de exemplos e entusiasmado. Gosta de falar sobre possibilidades futuras e estimular novas formas de pensar.',
+    projectParticipation: 'Brilha bastante no início dos projetos, na fase de ter ideias, descobrir oportunidades e repensar produtos ou serviços.',
+    peerRelationships: 'Costuma animar o grupo; convida os colegas a saírem do automático e testarem soluções diferentes.',
+    decisionMakingStyle: 'Percebe rápido as tendências pela intuição e procura caminhos com maior chance de renovar ou transformar o cenário.',
+    changeManagement: 'Lida bem com novidades e costuma puxar mudanças com entusiasmo e vontade de experimentar.'
   },
   R: {
-    activityExecution: 'Destaca-se em atividades que dependem de engajamento humano, desenvolvimento de pessoas, mediação de conflitos e atendimento a clientes.',
-    organizationPreference: 'Organização centrada no contato interpessoal, agendas compartilhadas e alinhamentos frequentes em equipe.',
-    communicationStyle: 'Caloroso, empático, acolhedor e atencioso. Pratica escuta ativa e busca compreender o que não é dito explicitamente.',
-    projectParticipation: 'Fundamental na coesão do grupo, garantindo que todos sejam ouvidos e que os talentos individuais sejam aproveitados harmonicamente.',
-    peerRelationships: 'Parceiro solidário e leal; gera ambiente de segurança psicológica onde as pessoas se sentem à vontade para cooperar.',
-    decisionMakingStyle: 'Decide consultando as partes interessadas e zelando pela sustentabilidade dos vínculos humanos.',
-    changeManagement: 'Preocupa-se em apoiar as pessoas durante transições, mitigando a ansiedade e reforçando a união do grupo.'
+    activityExecution: 'Destaca-se em atividades ligadas a lidar com pessoas, apoiar o desenvolvimento da equipe, resolver atritos e atender clientes.',
+    organizationPreference: 'Organiza o trabalho em torno do contato direto, de agendas compartilhadas e de conversas frequentes com o grupo.',
+    communicationStyle: 'Caloroso, atencioso e acolhedor. Ouve com atenção genuína e costuma perceber o que a pessoa sente além das palavras.',
+    projectParticipation: 'Ajuda o time a caminhar junto, cuidando para que todos tenham voz e possam contribuir com o que fazem de melhor.',
+    peerRelationships: 'Parceiro leal e próximo; cria um clima seguro em que as pessoas se sentem à vontade para pedir ajuda e colaborar.',
+    decisionMakingStyle: 'Decide ouvindo quem será impactado e cuidando para manter boas relações mesmo em momentos delicados.',
+    changeManagement: 'Preocupa-se em apoiar as pessoas durante fases de transição, ajudando a reduzir inseguranças e manter o time unido.'
   },
   E: {
-    activityExecution: 'Excelente em tarefas que exigem conformidade regulatória, auditoria, detalhamento técnico, gestão orçamentária e padronização.',
-    organizationPreference: 'Sistemática, sequencial e documentada. Utiliza cronogramas, listas de checagem e fluxogramas precisos.',
-    communicationStyle: 'Claro, estruturado, formal e fundamentado em fatos, datas e procedimentos concretos.',
-    projectParticipation: 'Pilar de sustentação operacional; garante que os prazos sejam honrados, os custos monitorados e a qualidade técnica preservada.',
-    peerRelationships: 'Confiável e ético; cumpre exatamente o que promete e espera reciprocidade no cumprimento de acordos.',
-    decisionMakingStyle: 'Ponderado, analítico e respaldado em dados consolidados, evitando decisões precipitadas sob pressão emocional.',
-    changeManagement: 'Demanda compreensão lógica das razões da mudança, um plano de transição estruturado e tempo para adaptação aos novos processos.'
+    activityExecution: 'Vai muito bem em tarefas que pedem atenção às regras, revisão técnica, controle de orçamento, detalhamento e padronização.',
+    organizationPreference: 'Organização clara, por etapas e bem registrada. Gosta de cronogramas, listas de verificação e fluxos bem definidos.',
+    communicationStyle: 'Claro, organizado, direto e apoiado em fatos, datas e informações concretas.',
+    projectParticipation: 'Dá firmeza à execução; acompanha prazos, controla custos e ajuda a manter a qualidade técnica do começo ao fim.',
+    peerRelationships: 'Confiável e correto; cumpre o que combina e espera o mesmo respeito aos acordos por parte dos colegas.',
+    decisionMakingStyle: 'Analisa com calma e apoia suas escolhas em dados bem conferidos, evitando decidir no calor do momento.',
+    changeManagement: 'Prefere entender primeiro os motivos lógicos da mudança, ter um plano claro de transição e tempo para adaptar a rotina.'
   },
   T: {
-    activityExecution: 'Destaca-se em ambientes de alta pressão, metas arrojadas, negociações comerciais e resolução rápida de impasses críticos.',
-    organizationPreference: 'Direta e funcional. Painéis de metas, indicadores-chave de desempenho (KPIs) e listas de prioridades diárias.',
-    communicationStyle: 'Sucinto, assertivo, pragmático e focado nos próximos passos concretos.',
-    projectParticipation: 'Motor de propulsão; destrava impedimentos, cobra resultados e garante tração para que o projeto chegue à conclusão.',
-    peerRelationships: 'Desafiador e estimulante; puxa a régua de excelência do grupo para cima e valoriza parceiros competentes e comprometidos.',
-    decisionMakingStyle: 'Rápido, focado na relação custo-benefício e orientado a obter vantagens imediatas para a meta estipulada.',
-    changeManagement: 'Vê a mudança como uma oportunidade tática para superar concorrentes, acelerar resultados e alcançar novas vitórias.'
+    activityExecution: 'Destaca-se em situações com prazos curtos, metas ambiciosas, negociações difíceis e problemas que precisam de solução rápida.',
+    organizationPreference: 'Prática e direta ao ponto. Prefere acompanhar painéis simples com metas, números claros e prioridades do dia.',
+    communicationStyle: 'Objetivo, firme e prático, sempre focado no que precisa ser feito em seguida.',
+    projectParticipation: 'Dá ritmo e tração ao projeto; ajuda a tirar travas do caminho, cobra entregas e mantém o foco em terminar o que começou.',
+    peerRelationships: 'Estimula o time a buscar mais resultado; eleva o nível de exigência e valoriza colegas ágeis e comprometidos.',
+    decisionMakingStyle: 'Decide rápido, comparando custo e benefício para escolher o caminho que traz resultado mais depressa.',
+    changeManagement: 'Enxerga mudanças como chance de ganhar espaço, acelerar entregas e superar novos desafios.'
   }
 };
 
@@ -275,75 +275,75 @@ export const PROFILE_SYNERGIES: Record<string, {
 }> = {
   'L-R': {
     title: 'Inovador Humanizado',
-    combinationConcept: 'Liberdade (Criatividade & Visão) + Relacionamento (Empatia & Integração)',
-    synergyDescription: 'A mente visionária de Liberdade é profundamente enriquecida pela sensibilidade interpessoal de Relacionamento. Essa combinação transforma ideias disruptivas em movimentos humanos inspiradores, garantindo que a inovação sempre considere o bem-estar e o engajamento das pessoas.',
-    workplaceAdvantage: 'Excepcional em liderança inspiradora, design centrado no ser humano, comunicação empática e engajamento comunitário.'
+    combinationConcept: 'Liberdade (Criatividade e Visão) + Relacionamento (Empatia e Conexão)',
+    synergyDescription: 'Sua mente cheia de ideias ganha ainda mais força com a sensibilidade para entender pessoas. Essa mistura ajuda a transformar boas ideias em projetos que engajam, inspiram e fazem sentido na vida real.',
+    workplaceAdvantage: 'Excelente em liderar inspirando pessoas, criar soluções centradas em quem usa e manter o grupo animado em torno de um propósito.'
   },
   'L-E': {
     title: 'Arquiteto Visionário',
-    combinationConcept: 'Liberdade (Criatividade & Visão) + Estrutura (Organização & Processos)',
-    synergyDescription: 'Alia a capacidade de imaginar futuros ousados à disciplina de desenhar o roteiro técnico para construí-los. A Estrutura confere ancoragem e viabilidade à imaginação irrestrita da Liberdade, evitando a dispersão.',
-    workplaceAdvantage: 'Brilhante na transformação de conceitos abstratos em projetos viáveis, estruturação de novas metodologias e inovação planejada.'
+    combinationConcept: 'Liberdade (Criatividade e Visão) + Estrutura (Organização e Método)',
+    synergyDescription: 'Une a capacidade de imaginar novos caminhos com o cuidado de montar o passo a passo para tirá-los do papel. A Estrutura dá base firme para a criatividade não se perder.',
+    workplaceAdvantage: 'Muito bom para transformar ideias abstratas em projetos reais, organizar novos métodos e inovar com os pés no chão.'
   },
   'L-T': {
     title: 'Empreendedor Realizador',
-    combinationConcept: 'Liberdade (Criatividade & Visão) + Tarefa (Foco & Direcionamento à Ação)',
-    synergyDescription: 'União potente entre a criação de caminhos originais e a obstinação por resultados tangíveis. A Tarefa confere velocidade de execução e sentido de urgência à visão da Liberdade, criando pioneirismo produtivo.',
-    workplaceAdvantage: 'Forte propensão intraempreendedora, agilidade para abrir novos mercados e capacidade de transformar crises em oportunidades de vitória.'
+    combinationConcept: 'Liberdade (Criatividade e Visão) + Tarefa (Foco e Ação)',
+    synergyDescription: 'Mistura forte entre enxergar oportunidades novas e agir com rapidez para gerar resultados concretos. A Tarefa dá ritmo e foco para que suas ideias virem entregas reais.',
+    workplaceAdvantage: 'Grande iniciativa para abrir novas frentes, resolver problemas com criatividade e transformar mudanças em boas oportunidades.'
   },
   'R-L': {
     title: 'Facilitador Criativo',
-    combinationConcept: 'Relacionamento (Empatia & Conexão) + Liberdade (Flexibilidade & Imaginação)',
-    synergyDescription: 'A calorosa dedicação ao time de Relacionamento ganha frescor, leveza e entusiasmo contagiante com a Liberdade. Facilita diálogos complexos com criatividade, quebrando barreiras com informalidade acolhedora.',
-    workplaceAdvantage: 'Habilidade superior para conduzir dinâmicas de ideação em grupo, gerir o clima organizacional e mediar conflitos de forma inovadora.'
+    combinationConcept: 'Relacionamento (Empatia e Conexão) + Liberdade (Flexibilidade e Imaginação)',
+    synergyDescription: 'O cuidado com as pessoas ganha leveza, bom humor e criatividade. Isso ajuda a conduzir conversas difíceis de um jeito mais aberto e envolvente.',
+    workplaceAdvantage: 'Facilidade para guiar conversas em grupo, melhorar o clima de trabalho e ajudar pessoas diferentes a encontrarem soluções criativas.'
   },
   'R-E': {
     title: 'Mediador Confiável',
-    combinationConcept: 'Relacionamento (Empatia & Conexão) + Estrutura (Previsibilidade & Método)',
-    synergyDescription: 'A preocupação com o grupo é fundamentada em acordos claros, processos justos e rotinas seguras. A Estrutura protege os vínculos interpessoais da imprevisibilidade, criando segurança psicológica consistente.',
-    workplaceAdvantage: 'Excelente na construção de alianças duradouras, gestão de recursos humanos com rigor ético e consolidação de acordos colaborativos.'
+    combinationConcept: 'Relacionamento (Empatia e Conexão) + Estrutura (Organização e Constância)',
+    synergyDescription: 'O cuidado com o grupo vem acompanhado de combinados claros, regras justas e rotinas seguras. A Estrutura ajuda a proteger as relações e evitar ruídos.',
+    workplaceAdvantage: 'Ótimo para construir parcerias duradouras, cuidar de pessoas com justiça e manter acordos claros no dia a dia.'
   },
   'R-T': {
     title: 'Líder Servidor Realizador',
-    combinationConcept: 'Relacionamento (Empatia & Conexão) + Tarefa (Foco & Conquista)',
-    synergyDescription: 'Equilíbrio notável entre cuidar das pessoas e cobrar metas com assertividade. Consegue elevar a régua de entrega da equipe sem romper os laços de confiança e respeito mútuo.',
-    workplaceAdvantage: 'Liderança participativa de alta performance, facilidade para mobilizar equipes em prol de metas desafiadoras e celebração conjunta de vitórias.'
+    combinationConcept: 'Relacionamento (Empatia e Conexão) + Tarefa (Foco e Conquista)',
+    synergyDescription: 'Bom equilíbrio entre cuidar das pessoas e cobrar metas com clareza. Consegue elevar os resultados da equipe sem perder o respeito e a confiança do time.',
+    workplaceAdvantage: 'Liderança próxima e firme ao mesmo tempo, com facilidade para unir o grupo em torno de metas desafiadoras.'
   },
   'E-L': {
     title: 'Planejador Estratégico',
-    combinationConcept: 'Estrutura (Método & Controle) + Liberdade (Flexibilidade & Inovação)',
-    synergyDescription: 'O rigor com processos, cronogramas e conformidade da Estrutura é flexibilizado pela abertura a possibilidades da Liberdade. Constrói processos que acomodam melhorias e evoluções sem perder o controle.',
-    workplaceAdvantage: 'Arquitetura de sistemas flexíveis, gestão de risco com visão prospectiva e modernização segura de processos operacionais.'
+    combinationConcept: 'Estrutura (Método e Organização) + Liberdade (Flexibilidade e Inovação)',
+    synergyDescription: 'O cuidado com prazos e qualidade se combina com abertura para melhorar o que já existe. Consegue criar processos organizados que aceitam ajustes sem perder a firmeza.',
+    workplaceAdvantage: 'Muito bom para modernizar rotinas antigas, planejar olhando para frente e reduzir riscos sem travar a equipe.'
   },
   'E-R': {
     title: 'Guardião da Harmonia Organizacional',
-    combinationConcept: 'Estrutura (Método & Controle) + Relacionamento (Empatia & Acolhimento)',
-    synergyDescription: 'A sistematicidade e a confiabilidade da Estrutura operam a serviço da clareza relacional e do respeito entre as partes. Proporciona um ambiente ordenado onde todos sabem o que esperar, reduzindo ansiedades.',
-    workplaceAdvantage: 'Governança corporativa, conformidade ética com foco em pessoas e sustentação de processos colaborativos transparentes.'
+    combinationConcept: 'Estrutura (Método e Organização) + Relacionamento (Empatia e Acolhimento)',
+    synergyDescription: 'A organização e a constância trabalham a favor da clareza e do respeito entre as pessoas. Cria um ambiente estável em que cada um sabe o que esperar.',
+    workplaceAdvantage: 'Excelente para manter rotinas saudáveis, cuidar de regras com respeito às pessoas e sustentar relações transparentes.'
   },
   'E-T': {
     title: 'Gestor Operacional de Alta Eficiência',
-    combinationConcept: 'Estrutura (Método & Controle) + Tarefa (Ação & Resultados)',
-    synergyDescription: 'Pilar clássico da produtividade técnica e operacional. Alia a precisão de métricas e métodos à velocidade e assertividade da entrega, minimizando desperdícios e garantindo alta qualidade com pontualidade.',
-    workplaceAdvantage: 'Gestão de projetos complexos, controle orçamentário rigoroso, otimização de fluxos operacionais e garantia de metas sob pressão.'
+    combinationConcept: 'Estrutura (Método e Organização) + Tarefa (Ação e Resultados)',
+    synergyDescription: 'União clássica de eficiência prática. Junta atenção a números e detalhes com velocidade para entregar, reduzindo erros e desperdícios.',
+    workplaceAdvantage: 'Ótimo para tocar projetos complexos, controlar orçamentos, melhorar rotinas de trabalho e cumprir metas mesmo sob pressão.'
   },
   'T-L': {
     title: 'Conquistador Inovador',
-    combinationConcept: 'Tarefa (Foco & Determinação) + Liberdade (Originalidade & Visão)',
-    synergyDescription: 'A determinação agressiva por resultados é potencializada pela busca de atalhos e abordagens táticas inovadoras. Não se contenta em cumprir a meta do modo tradicional; busca superá-la inventando novas maneiras.',
-    workplaceAdvantage: 'Superação de metas em cenários competitivos, negociações estratégicas de alto impacto e liderança de viradas comerciais.'
+    combinationConcept: 'Tarefa (Foco e Determinação) + Liberdade (Originalidade e Visão)',
+    synergyDescription: 'A vontade forte de bater metas se junta à busca por caminhos novos e inteligentes. Não se contenta em repetir o mesmo jeito de sempre quando vê uma forma melhor de vencer.',
+    workplaceAdvantage: 'Muito forte para superar metas difíceis, conduzir negociações importantes e encontrar soluções rápidas em momentos decisivos.'
   },
   'T-R': {
     title: 'Construtor de Resultados Coletivos',
-    combinationConcept: 'Tarefa (Foco & Determinação) + Relacionamento (Empatia & Trabalho em Equipe)',
-    synergyDescription: 'A obstinação por metas é temperada pela sabedoria de que grandes conquistas dependem da coesão do grupo. Sabe inspirar e conduzir pessoas, mantendo a equipe mobilizada sem esgotar o clima relacional.',
-    workplaceAdvantage: 'Liderança de times multidisciplinares, engajamento focado em objetivos comuns e resolução ágil de atritos operacionais.'
+    combinationConcept: 'Tarefa (Foco e Determinação) + Relacionamento (Empatia e Trabalho em Equipe)',
+    synergyDescription: 'A busca por resultados anda junto com a consciência de que grandes metas dependem do time unido. Sabe motivar pessoas e cobrar entregas sem desgastar as relações.',
+    workplaceAdvantage: 'Liderança firme de equipes com perfis variados, unindo as pessoas em torno de objetivos comuns e resolvendo atritos rapidamente.'
   },
   'T-E': {
     title: 'Comandante Disciplinado',
-    combinationConcept: 'Tarefa (Foco & Determinação) + Estrutura (Método & Organização)',
-    synergyDescription: 'Combina velocidade de ação e combatividade com planejamento minucioso e antecipação de riscos. Avança com determinação, mas sempre respaldado por dados, indicadores precisos e rotas de fuga mapeadas.',
-    workplaceAdvantage: 'Gestão de crises, execução de operações críticas sem margem para erro e liderança orientada por métricas quantitativas estritas.'
+    combinationConcept: 'Tarefa (Foco e Determinação) + Estrutura (Método e Organização)',
+    synergyDescription: 'Combina rapidez para agir com planejamento cuidadoso e prevenção de falhas. Avança com firmeza, mas sempre apoiado em dados claros e planos bem montados.',
+    workplaceAdvantage: 'Muito eficiente em momentos de crise, tarefas críticas que não permitem erro e gestão orientada por metas bem medidas.'
   }
 };
 

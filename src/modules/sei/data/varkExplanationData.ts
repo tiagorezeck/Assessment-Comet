@@ -72,22 +72,22 @@ export const VARK_MODALITIES_INFO: Record<'V' | 'A' | 'R' | 'K', ModalityDetail>
     tagline: 'Aprende ouvindo, verbalizando e debatendo ideias em voz alta',
     definition: 'O canal Auditivo representa a preferência por receber e processar informações por meio da linguagem falada, palestras, conversas, gravações de áudio e debates.',
     howItWorks: 'O estudante auditivo internaliza os conceitos escutando a cadência, tom e ritmo da fala. Ao explicar um assunto para outra pessoa (ou para si mesmo), ele organiza a lógica na sua própria mente.',
-    brainProcessing: 'Processamento sequencial e fonológico: decodifica frequências sonoras, modulações de voz e constrói redes de memória associadas à audição e fala.',
+    brainProcessing: 'Processamento sequencial e auditivo: capta o som das palavras, mudanças de entonação e cria memórias fortes ligadas à fala e à escuta.',
     strengths: [
-      'Grande facilidade para captar nuances em explicações orais e aulas expostas',
-      'Excelente oratória e habilidade para explicar conceitos em voz alta',
-      'Retenção de detalhes de conversas, podcasts e podcasts educativos'
+      'Grande facilidade para captar detalhes em explicações orais e aulas faladas',
+      'Boa oratória e facilidade para explicar ideias em voz alta',
+      'Boa memória para conversas, palestras e podcasts educativos'
     ],
     bestTools: [
       'Audiobooks, podcasts e videoaulas narradas',
       'Gravações de voz com resumos próprios',
-      'Discussões em grupo e dinâmicas de "Ensine alguém" (Técnica Feynman)',
-      'Repetição ritmada e rimas para memorização'
+      'Discussões em grupo e a prática de ensinar alguém para aprender melhor',
+      'Repetição com ritmo e rimas para memorizar conteúdos'
     ],
-    idealEnvironment: 'Espaço com acústica agradável, fones de ouvido para áudios educativos ou um local privativo onde possa falar em voz alta sem interrupções.',
+    idealEnvironment: 'Espaço com boa acústica, fones de ouvido para áudios educativos ou um lugar reservado onde possa falar em voz alta sem interrupções.',
     commonHabits: [
       'Mexe os lábios ou lê em voz baixa para assimilar o conteúdo',
-      'Prefere perguntar diretamente a um especialista em vez de ler o manual',
+      'Prefere perguntar diretamente a quem entende do assunto em vez de ler o manual',
       'Grava áudios de lembretes para si mesmo ao longo do dia'
     ]
   },
@@ -95,34 +95,34 @@ export const VARK_MODALITIES_INFO: Record<'V' | 'A' | 'R' | 'K', ModalityDetail>
     code: 'R',
     name: 'Leitura / Escrita (R)',
     tagline: 'Aprende lendo textos bem estruturados e redigindo anotações',
-    definition: 'O canal Reading/Writing (R) é caracterizado pela forte afinidade por informações apresentadas sob forma de palavras escritas, textos, livros, manuais, resumos e listas enumeradas.',
-    howItWorks: 'O estudante de Leitura/Escrita traduz o mundo em símbolos textuais. Ele precisa ler definições precisas, reler artigos e reescrever os aprendizados em suas próprias palavras para fixá-los.',
-    brainProcessing: 'Processamento analítico-linguístico: decodifica sintaxe, gramática e estrutura lógica das palavras, convertendo o texto em memórias semânticas sólidas.',
+    definition: 'O canal Leitura/Escrita (R) marca quem aprende melhor quando recebe a informação por meio de palavras escritas, livros, manuais, resumos e listas organizadas.',
+    howItWorks: 'Quem prefere leitura e escrita organiza as ideias transformando tudo em texto. Precisa ler definições claras, reler pontos importantes e reescrever o conteúdo com suas próprias palavras para fixar.',
+    brainProcessing: 'Processamento analítico por palavras: organiza o sentido das frases e transforma o texto lido em memória estruturada.',
     strengths: [
-      'Rigor conceitual, precisão vocabular e apreensão de detalhes teóricos',
-      'Capacidade de produzir documentações, ensaios e resumos de alto nível',
-      'Independência nos estudos através da leitura de livros e artigos'
+      'Clareza conceitual, bom vocabulário e atenção a detalhes escritos',
+      'Facilidade para produzir documentações, textos e resumos bem organizados',
+      'Autonomia nos estudos por meio de livros, manuais e artigos'
     ],
     bestTools: [
-      'Resumos estruturados em tópicos e fichamentos',
-      'Listas de verificação (checklists) e glossários de termos',
-      'Leitura de artigos científicos, livros didáticos e e-books',
-      'Anotações digitais estruturadas (Notion, Obsidian, Google Docs)'
+      'Resumos organizados em tópicos e fichamentos',
+      'Listas de verificação e glossários de termos',
+      'Leitura de artigos, livros didáticos e materiais digitais',
+      'Anotações digitais organizadas (Notion, Obsidian, Google Docs)'
     ],
-    idealEnvironment: 'Ambiente silencioso, mesa de estudos organizada com caderno, caneta e acesso a bibliotecas ou acervos digitais de texto.',
+    idealEnvironment: 'Ambiente silencioso, mesa organizada com caderno, caneta e acesso fácil a textos e livros.',
     commonHabits: [
       'Escreve resumos detalhados à mão ou digitados para fixar a matéria',
-      'Procura dicionários e termos exatos quando surge uma dúvida',
-      'Prefere receber instruções por e-mail ou documento do que oralmente'
+      'Procura o significado exato das palavras quando surge uma dúvida',
+      'Prefere receber instruções por e-mail ou texto do que apenas faladas'
     ]
   },
   K: {
     code: 'K',
     name: 'Cinestésico (K)',
     tagline: 'Aprende pela prática, experiência direta, simulações e movimento',
-    definition: 'O canal Cinestésico relaciona-se com a aprendizagem orientada à experiência: o uso da percepção tátil, movimento corporal, exemplos práticos, simuladores e atividades hands-on.',
-    howItWorks: 'O aprendiz cinestésico precisa conectar o conceito abstrato a uma aplicação real no mundo físico. Ele aprende "fazendo", testando hipóteses e sentindo o efeito prático das decisões.',
-    brainProcessing: 'Processamento motor e somatossensorial: a memória de longo prazo é ancorada na execução física, propriocepção e resolução de problemas na prática.',
+    definition: 'O canal Cinestésico está ligado à aprendizagem pela experiência: usar o tato, o movimento do corpo, exemplos reais, simulações e atividades práticas.',
+    howItWorks: 'Quem aprende pelo canal cinestésico precisa ligar a teoria a uma aplicação concreta. Aprende colocando a mão na massa, testando na prática e observando o resultado das ações.',
+    brainProcessing: 'Processamento pela ação e movimento: a memória se fixa melhor quando envolve fazer na prática, sentir pelo tato e resolver problemas reais.',
     strengths: [
       'Rápida aplicação prática de teorias em cenários reais do dia a dia',
       'Alta intuição para solução de problemas práticos e experimentação',
@@ -207,8 +207,8 @@ export const VARK_COMBINATIONS_INFO: Record<string, CombinationDetail> = {
     summary: 'Aprende seguindo roteiros escritos passo a passo e executando na prática. Perfil ideal para seguir manuais de bancada, guias de laboratório e receitas.',
     howTheyLearn: 'O aprendiz R+K precisa do texto para ter clareza das etapas e da prática para vivenciar a teoria. Ele lê uma instrução e a executa em seguida.',
     practicalExample: 'Ao aprender programação, lê a documentação técnica (R) em uma tela e escreve o código no editor de texto executando o programa (K).',
-    studyStrategy: 'Crie listas de verificação (checklists) de tarefas e marque com um "check" físico conforme conclui cada passo prático.',
-    synergyTip: 'Mantenha um diário de bordo ou diário de bordo prático: escreva em poucas linhas o que tentou, o que deu certo e o que aprendeu.'
+    studyStrategy: 'Crie listas simples de etapas e vá marcando cada passo concluído na prática.',
+    synergyTip: 'Mantenha um diário de bordo prático: anote em poucas linhas o que testou, o que funcionou e o que aprendeu.'
   },
   'BALANCED': {
     code: 'BALANCED',
@@ -238,50 +238,50 @@ export const DEEP_PROFILE_GUIDES: Record<string, DeepLearningGuide> = {
   },
   A: {
     resultKey: 'A',
-    cognitiveProfile: 'Sua memória é fortemente ancorada em registros fonológicos e audição ativa. Ouvir a explicação de um professor ou falar sobre o tema ativa suas conexões neurais com máxima eficiência.',
-    optimalRoutine: 'Comece a sessão de estudo ouvindo uma introdução em áudio ou explicando em voz alta o que você já sabe sobre o tema.',
-    memoryStrategy: 'Método Feynman Falado: Gravadores de voz são seus maiores aliados. Grave resumos de 1 minuto em áudio e escute-os no dia seguinte.',
-    blindspotWarning: 'Aulas silenciosas puramente textuais podem parecer arrastadas. Resolva isso verbalizando o texto em sussurro ou lendo em voz alta.',
+    cognitiveProfile: 'Sua memória se apoia muito no que você ouve e fala. Escutar boas explicações ou conversar sobre o assunto ativa seu raciocínio com mais facilidade.',
+    optimalRoutine: 'Comece o estudo ouvindo uma introdução em áudio ou dizendo em voz alta o que você já sabe sobre o tema.',
+    memoryStrategy: 'Explicação falada: gravadores de voz são ótimos aliados. Grave resumos de 1 minuto e escute no dia seguinte para revisar.',
+    blindspotWarning: 'Estudar apenas lendo em silêncio pode cansar rápido. Resolva isso lendo em voz baixa ou explicando o texto para si mesmo.',
     actionPlan: [
       'Grave seus resumos em áudio no celular e ouça durante caminhadas',
-      'Crie um grupo de estudos para debater e tirar dúvidas oralmente',
-      'Utilize a técnica de repetimento ritmado para memorizar fórmulas e conceitos'
+      'Crie um grupo de estudos para debater e tirar dúvidas conversando',
+      'Use a repetição com ritmo para memorizar termos e conceitos'
     ]
   },
   R: {
     resultKey: 'R',
-    cognitiveProfile: 'Sua cognição opera no nível dos símbolos linguísticos e da organização lógica de ideias. Ler definições formais e escrever sínteses é o motor da sua aprendizagem.',
-    optimalRoutine: 'Organize suas sessões de estudo com um bloco de notas (físico ou digital) ao lado. Leia o material e faça fichamentos imediatos.',
-    memoryStrategy: 'Sintaxe Reflexiva: Reescreva cada parágrafo difícil em uma única frase simples usando suas próprias palavras sem olhar para o original.',
-    blindspotWarning: 'Risco de cópia passiva: não se limite a reescrever o texto idêntico. O segredo é REESTRUTURAR o texto com suas próprias análises.',
+    cognitiveProfile: 'Você aprende melhor organizando ideias em palavras, definições claras e resumos escritos.',
+    optimalRoutine: 'Estude sempre com um bloco de notas (físico ou digital) ao lado. Leia o material e faça anotações logo em seguida.',
+    memoryStrategy: 'Reescrita com suas palavras: resuma cada parágrafo difícil em uma frase simples sua, sem olhar para o texto original.',
+    blindspotWarning: 'Evite apenas copiar o texto igual ao original. O ganho real vem quando você reorganiza a ideia com suas próprias palavras.',
     actionPlan: [
-      'Construa um glossário pessoal organizado com definições claras',
-      'Escreva resumos em tópicos numerados ao final de cada módulo',
-      'Utilize listas de verificação (checklists) para acompanhar seus avanços'
+      'Monte um glossário pessoal com definições simples e diretas',
+      'Escreva resumos em tópicos numerados ao final de cada parte',
+      'Use listas de tarefas para acompanhar o que já estudou'
     ]
   },
   K: {
     resultKey: 'K',
-    cognitiveProfile: 'Sua aprendizagem é fundamentada na memória motora, tátil e na resolução prática de problemas. O conceito abstrato ganha vida quando você o aplica.',
-    optimalRoutine: 'Reduza o tempo de leitura pura e aumente o tempo de prática. Use a regra 30/70: 30% absorção teórica e 70% aplicação prática.',
-    memoryStrategy: 'Ancoragem por Ação: Resolva exercícios reais, construa protótipos ou simule situações reais para fixar a teoria na prática.',
-    blindspotWarning: 'Fadiga por imobilidade: assistir a palestras longas sem interação física reduz drasticamente sua atenção. Use pausas ativas a cada 25 minutos.',
+    cognitiveProfile: 'Sua memória funciona melhor por meio da ação, do tato e da resolução de situações práticas. A teoria ganha sentido quando você aplica.',
+    optimalRoutine: 'Diminua o tempo só de leitura e aumente o tempo de prática. Tente algo próximo de 30% de teoria e 70% de aplicação.',
+    memoryStrategy: 'Aprender fazendo: resolva exercícios reais, monte protótipos ou simule situações do dia a dia para fixar o conteúdo.',
+    blindspotWarning: 'Ficar parado muito tempo em aulas expositivas derruba sua atenção. Faça pequenas pausas ativas a cada 25 minutos.',
     actionPlan: [
-      'Faça simulados e resolva questões práticas logo após ler a teoria',
-      'Estude em pé ou utilizando flashcards físicos com movimento corporal',
-      'Aplique o conhecimento em projetos pessoais ou estudos de caso reais'
+      'Faça simulados e exercícios práticos logo após ler a teoria',
+      'Estude em pé em alguns momentos ou use cartões físicos em movimento',
+      'Aplique o conteúdo em projetos pessoais ou casos reais do trabalho'
     ]
   },
   'V+A': {
     resultKey: 'V+A',
-    cognitiveProfile: 'Sua aprendizagem atinge o ápice quando visual e audição trabalham em sintonia. Você é extremamente estimulado por narrativas audiovisuais e explicações acompanhadas de apresentações visuais.',
-    optimalRoutine: 'Assista a aulas gravadas observando os slides e ouvindo a explicação. Pause no meio para sintetizar o que viu e ouviu em um esboço rápido.',
-    memoryStrategy: 'Recodificação Audiovisual: Assista ao gráfico e explique-o em voz alta simultaneamente para selar a informação nos dois córtex.',
-    blindspotWarning: 'Materiais que oferecem apenas áudio (como podcasts sem slides) ou apenas texto corrido exigem mais esforço. Crie o elemento visual que falta!',
+    cognitiveProfile: 'Seu aprendizado rende mais quando visão e audição trabalham juntas. Videoaulas claras e explicações com apoio visual costumam funcionar muito bem para você.',
+    optimalRoutine: 'Assista às aulas observando os slides enquanto escuta a explicação. Faça pequenas pausas para desenhar um resumo rápido do que viu e ouviu.',
+    memoryStrategy: 'Associação visual e falada: olhe para o esquema ou gráfico e explique em voz alta para fixar melhor na memória.',
+    blindspotWarning: 'Materiais apenas em áudio ou apenas texto corrido pedem mais esforço. Sempre que acontecer, desenhe um esquema rápido para apoiar.',
     actionPlan: [
       'Prefira videoaulas dinâmicas com ilustrações na tela',
       'Crie mapas mentais e apresente-os em voz alta para si mesmo',
-      'Grave telas explicando esquemas gráficos com sua própria voz'
+      'Grave pequenas explicações comentando seus próprios esquemas visuais'
     ]
   },
   'V+R': {
@@ -335,13 +335,13 @@ export const DEEP_PROFILE_GUIDES: Record<string, DeepLearningGuide> = {
   'R+K': {
     resultKey: 'R+K',
     cognitiveProfile: 'Sua aprendizagem é metódica e orientada à aplicação. Você lê procedimentos, manuais e teorias com atenção e os traduz imediatamente em prática.',
-    optimalRoutine: 'Tenha o manual ou checklist ao lado e vá executando cada passo prático no mundo real conforme conclui a leitura.',
-    memoryStrategy: 'Diário de Execução: Anote em um bloco de notas o resultado de cada teste prático que realizou (O que funcionou x O que falhou).',
-    blindspotWarning: 'Evite pular a leitura das instruções por ansiedade de praticar; sua leitura garante a precisão do que você vai executar.',
+    optimalRoutine: 'Tenha o manual ou roteiro ao lado e vá executando cada passo na prática conforme avança na leitura.',
+    memoryStrategy: 'Diário de Execução: Anote em um bloco o resultado de cada teste prático que fez (o que funcionou e o que falhou).',
+    blindspotWarning: 'Evite pular a leitura das instruções por pressa de praticar; ler antes garante a precisão do que você vai fazer.',
     actionPlan: [
-      'Crie manuais de procedimentos e checklists para suas rotinas de estudo',
-      'Aprenda resolvendo exercícios de fixação com a teoria aberta ao lado',
-      'Documente seus projetos práticos em um diário de bordo textual'
+      'Crie guias passo a passo e listas de conferência para suas rotinas de estudo',
+      'Aprenda resolvendo exercícios práticos com a teoria aberta ao lado',
+      'Registre seus projetos práticos em um diário de anotações'
     ]
   },
   BALANCED: {
@@ -420,21 +420,21 @@ export const FIVE_TRAITS_MAP: Record<string, string[]> = {
     'Prefere ser orientado verbalmente durante a execução de uma tarefa a ler extensos manuais.',
     'Gosta de escutar podcasts e audiobooks educativos enquanto realiza caminhadas ou exercícios.',
     'Memoriza procedimentos quando narra em voz alta cada etapa prática que está realizando.',
-    'Rende melhor em dinâmicas de treinamento prático (role-playing) com feedback falado imediato.'
+    'Rende melhor em dinâmicas de treinamento prático com feedback falado imediato.'
   ],
   'R+K': [
     'Lê guias, manuais e listas de verificação com atenção e executa cada passo prático em seguida.',
     'Necessita do suporte escrito para garantir a precisão antes de iniciar um experimento prático.',
     'Documenta seus projetos e testes práticos em diários de bordo com anotações de erros e acertos.',
     'Consolida teorias resolvendo listas de exercícios práticos com a documentação aberta ao lado.',
-    'Sente-se seguro quando possui um roteiro claro por escrito e a liberdade de aplicá-lo fisicamente.'
+    'Sente-se seguro quando possui um roteiro claro por escrito e a liberdade de aplicá-lo na prática.'
   ],
   BALANCED: [
-    'Demonstra alta flexibilidade cognitiva para aprender através de vídeos, áudios, textos ou oficinas.',
-    'Transita entre múltiplos canais sensoriais sem perda de rendimento ou desgaste excessivo.',
-    'Retém o conhecimento de forma holística quando o conteúdo é exposto de variadas maneiras.',
-    'Atua com destaque em equipes heterogêneas por compreender as preferências de diferentes colegas.',
-    'Beneficia-se de rotinas de estudo dinâmicas que alternam mídias visuais, auditivas, lidas e práticas.'
+    'Demonstra boa flexibilidade para aprender através de vídeos, áudios, textos ou oficinas práticas.',
+    'Transita entre diferentes formatos sem perda de rendimento ou desgaste excessivo.',
+    'Absorve o conhecimento de forma completa quando o assunto é apresentado de várias maneiras.',
+    'Atua bem em grupos variados por entender o jeito preferido de diferentes colegas.',
+    'Rende melhor em rotinas de estudo dinâmicas que alternam recursos visuais, auditivos, leitura e prática.'
   ]
 };
 

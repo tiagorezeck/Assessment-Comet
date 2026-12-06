@@ -201,15 +201,15 @@ export const EneagramaResultComponent: React.FC<EneagramaResultComponentProps> =
       id: 'dinamica',
       orderLabel: '03',
       label: 'Motivações & Traços',
-      title: `Motivações Nucleares & Traços do Tipo ${result.dominant}`,
-      subtitle: 'Impulso central, ponto sensível e características estruturais do eneatipo',
+      title: `Motivações Centrais & Traços do Tipo ${result.dominant}`,
+      subtitle: 'Impulso principal, ponto sensível e características mais marcantes deste tipo',
       icon: <Sparkles className="w-4 h-4" />,
       accentColor: '#10B981',
       render: () => (
         <div className="p-6 sm:p-8 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-5 shadow-xs">
           <div>
             <div className="text-xs font-black uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
-              Motivação Nuclear · Tipo {result.dominant}
+              Motivação Central · Tipo {result.dominant}
             </div>
             <p className="text-sm font-medium text-slate-800 dark:text-slate-200 mt-1 leading-relaxed">
               {domMeta.motivation}
@@ -375,7 +375,7 @@ export const EneagramaResultComponent: React.FC<EneagramaResultComponentProps> =
           }
           summarySubtitle={`SÍNTESE EXECUTIVA · ${domMeta.subtitle}`}
           summaryQuote={`Linha de Crescimento: Tipo ${result.growthTarget} (${growthMeta.shortName})`}
-          summaryText={domMeta.motivation}
+          summaryText={`Seu tipo central no Eneagrama é ${result.dominant} (${domMeta.name}, ${result.percentages[result.dominant]}%) com asa ${result.wing} (${wingMeta.shortName}), no centro ${centreMeta.label.toLowerCase()}. Na prática, você busca ${domMeta.motivation.charAt(0).toLowerCase() + domMeta.motivation.slice(1)} e costuma agir de forma ${domMeta.traits.slice(0, 2).join(' e ').toLowerCase()}, evoluindo quando incorpora ${growthMeta.traits[0]?.toLowerCase() || `qualidades do Tipo ${result.growthTarget}`} (Tipo ${result.growthTarget}).`}
           isCompleteMode={ctx.isCompleteMode}
         />
       )}

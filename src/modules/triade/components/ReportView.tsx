@@ -64,21 +64,21 @@ export const ReportView: React.FC<ReportViewProps> = ({
               <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800/60 space-y-2">
                 <p className="font-semibold text-slate-900 dark:text-slate-200">1. Maquiavelismo (Machiavellianism)</p>
                 <p className="text-slate-600 dark:text-slate-400 leading-relaxed">
-                  Avalia tendências ao pragmatismo estratégico, cálculo em relações interpessoais, utilização instrumental de vínculos e foco em fins pretendidos.
+                  Avalia a tendência ao planejamento estratégico, ao cálculo nas relações e ao uso prático dos vínculos para atingir objetivos definidos.
                 </p>
               </div>
 
               <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800/60 space-y-2">
                 <p className="font-semibold text-slate-900 dark:text-slate-200">2. Narcisismo (Narcissism)</p>
                 <p className="text-slate-600 dark:text-slate-400 leading-relaxed">
-                  Avalia a busca por prestígio e admiração, necessidade de validação externa, autoconfiança expressiva e centralidade da autoimagem no protagonismo.
+                  Avalia a busca por prestígio e admiração, a necessidade de reconhecimento externo, a autoconfiança e o peso da autoimagem no protagonismo.
                 </p>
               </div>
 
               <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800/60 space-y-2">
                 <p className="font-semibold text-slate-900 dark:text-slate-200">3. Psicopatia Subclínica (Psychopathy)</p>
                 <p className="text-slate-600 dark:text-slate-400 leading-relaxed">
-                  Avalia a serenidade sob pressão extrema, baixa reatividade empática afetiva, impulsividade e disposição para assumir riscos operacionais ou de confronto.
+                  Avalia a calma sob pressão forte, menor sensibilidade emocional imediata, impulsividade e disposição para assumir riscos ou confrontos.
                 </p>
               </div>
             </div>
@@ -86,7 +86,7 @@ export const ReportView: React.FC<ReportViewProps> = ({
             <div className="mt-6 p-4 rounded-xl bg-amber-50/70 dark:bg-slate-950 border border-amber-200 dark:border-amber-900/40 text-amber-900 dark:text-amber-300/90 text-xs flex items-start gap-3">
               <ShieldAlert className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
               <p className="leading-relaxed">
-                <strong className="font-semibold">Nota Metodológica e Ética:</strong> O SD3 (Jones & Paulhus, 2014) é uma medida breve de autorrelato orientada exclusivamente ao autoconhecimento, desenvolvimento de liderança e consultoria organizacional. Os resultados expressam tendências comportamentais e não constituem diagnóstico clínico ou psiquiátrico.
+                <strong className="font-semibold">Nota Metodológica e Ética:</strong> O SD3 (Jones &amp; Paulhus, 2014) é um questionário breve voltado exclusivamente ao autoconhecimento, desenvolvimento de liderança e consultoria organizacional. Os resultados mostram tendências de comportamento e não substituem avaliação clínica ou psiquiátrica.
               </p>
             </div>
           </section>
@@ -317,7 +317,7 @@ export const ReportView: React.FC<ReportViewProps> = ({
                 <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">{pattern.patternLabel}</h3>
               </div>
               <div className="text-xs text-slate-600 dark:text-slate-400 font-mono">
-                Dispersão Interna (Spread): <span className="text-orange-600 dark:text-orange-400 font-bold">{pattern.scoreSpread.toFixed(2)}</span> pts
+                Diferença entre extremos: <span className="text-orange-600 dark:text-orange-400 font-bold">{pattern.scoreSpread.toFixed(2)}</span> pts
               </div>
             </div>
             <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed font-medium">{pattern.patternSummary}</p>
@@ -762,7 +762,20 @@ export const ReportView: React.FC<ReportViewProps> = ({
           ]}
           summarySubtitle="Síntese do Padrão Sistêmico"
           summaryQuote={`${report.formattedDate}${report.organization ? ` · ${report.organization}` : ''}`}
-          summaryText={pattern.patternSummary}
+          summaryText={(() => {
+            const dims = [scores.machiavellianism, scores.narcissism, scores.psychopathy].sort(
+              (a, b) => b.mean - a.mean
+            );
+            const top = dims[0];
+            const low = dims[dims.length - 1];
+            const behaviorMap: Record<string, string> = {
+              machiavellianism: 'planejamento estratégico calculado, leitura cautelosa das intenções alheias e negociação voltada ao longo prazo',
+              narcissism: 'busca ativa por reconhecimento, protagonismo social e alta autoconfiança ao defender ideias',
+              psychopathy: 'impulsividade prática, baixa aversão ao risco e distanciamento emocional em situações tensas',
+            };
+            const topKey = top === scores.machiavellianism ? 'machiavellianism' : top === scores.narcissism ? 'narcissism' : 'psychopathy';
+            return `Na Tríade Obscura (SD3), seu padrão geral é "${pattern.patternLabel}", com maior pontuação em ${top.titlePt} (${top.mean.toFixed(2)}/5, nível ${top.intensityLevel}) e menor em ${low.titlePt} (${low.mean.toFixed(2)}/5). Na prática, isso se traduz em ${behaviorMap[topKey]}, dentro de traços normais da personalidade sem caráter clínico.`;
+          })()}
           isCompleteMode={ctx.isCompleteMode}
           rightVisual={
             <div className="w-full bg-slate-50/90 dark:bg-slate-950/70 rounded-2xl p-4 sm:px-8 border border-slate-200 dark:border-white/15 flex flex-col items-center">

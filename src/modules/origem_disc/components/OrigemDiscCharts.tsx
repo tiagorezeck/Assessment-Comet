@@ -994,13 +994,13 @@ export const IntegratedFormationMapChart: React.FC<{ result: OrigemDiscResult }>
               <p>
                 <strong>Principal reação:</strong>{' '}
                 {historicalReactions.dominantFactor
-                  ? `${historicalReactions.dominantFactor} (${DISC_FACTOR_META[historicalReactions.dominantFactor].name}) — ${historicalReactions.percentages[historicalReactions.dominantFactor]}%`
+                  ? `${historicalReactions.dominantFactor} (${DISC_FACTOR_META[historicalReactions.dominantFactor].name}, ${historicalReactions.percentages[historicalReactions.dominantFactor]}%)`
                   : 'Evidência insuficiente'}
               </p>
               <p>
                 <strong>Secundária:</strong>{' '}
                 {historicalReactions.secondaryFactor
-                  ? `${historicalReactions.secondaryFactor} (${DISC_FACTOR_META[historicalReactions.secondaryFactor].name}) — ${historicalReactions.percentages[historicalReactions.secondaryFactor]}%`
+                  ? `${historicalReactions.secondaryFactor} (${DISC_FACTOR_META[historicalReactions.secondaryFactor].name}, ${historicalReactions.percentages[historicalReactions.secondaryFactor]}%)`
                   : 'Não destacada'}
               </p>
               <p className="text-[11px] text-slate-500 dark:text-slate-400">
@@ -1017,7 +1017,7 @@ export const IntegratedFormationMapChart: React.FC<{ result: OrigemDiscResult }>
               <p>
                 <strong>Bloco C (Hoje):</strong>{' '}
                 {currentBehavior.dominantFactor
-                  ? `${currentBehavior.dominantFactor} (${DISC_FACTOR_META[currentBehavior.dominantFactor].name}) — ${currentBehavior.percentages[currentBehavior.dominantFactor]}%`
+                  ? `${currentBehavior.dominantFactor} (${DISC_FACTOR_META[currentBehavior.dominantFactor].name}, ${currentBehavior.percentages[currentBehavior.dominantFactor]}%)`
                   : 'N/A'}
               </p>
               <p>

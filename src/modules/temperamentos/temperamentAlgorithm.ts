@@ -266,7 +266,7 @@ export function classifyTemperament(
       hasSecondThirdTie: false,
       summaryTitle: 'Perfil Equilibrado entre os 4 Temperamentos',
       summaryDescription:
-        'Apresenta distribuição uniforme de 25% em todos os temperamentos, sem predominância de uma dupla específica.',
+        'Distribuição uniforme de 25% em cada um dos quatro temperamentos, sem que uma dupla apareça muito acima das outras.',
     };
   }
 
@@ -279,7 +279,7 @@ export function classifyTemperament(
       globalPercentages: percentages,
       hasSecondThirdTie: Math.abs(top2[1] - top3[1]) < tolerance && top2[1] > 0,
       summaryTitle: `${top1[0].toUpperCase()} Predominante`,
-      summaryDescription: `Apresenta forte predominância do temperamento ${top1[0]} (${top1[1]}%).`,
+      summaryDescription: `Forte presença do temperamento ${top1[0]} (${top1[1]}%), que concentra a maior parte do seu jeito natural de agir.`,
     };
   }
 
@@ -310,12 +310,12 @@ export function classifyTemperament(
     : 'dupla_predominante';
 
   const titleStr = isBalancedPair
-    ? `${top1[0].toUpperCase()}–${top2[0].toUpperCase()} Equilibrado`
-    : `Combinação ${top1[0].toUpperCase()}–${top2[0].toUpperCase()}`;
+    ? `${top1[0].toUpperCase()} e ${top2[0].toUpperCase()} em Equilíbrio`
+    : `Combinação ${top1[0].toUpperCase()} e ${top2[0].toUpperCase()}`;
 
   const descStr = isBalancedPair
-    ? `Perfil com participação equilibrada de 50%–50% na dupla predominante (${top1[0]} ${p1}% e ${top2[0]} ${p2}% globais).`
-    : `Predominância ${top1[0]} (${rel1}% relativo), com influência relevante de ${top2[0]} (${rel2}% relativo).`;
+    ? `Os dois temperamentos principais aparecem com a mesma força (50% cada na dupla, sendo ${top1[0]} ${p1}% e ${top2[0]} ${p2}% no resultado geral).`
+    : `O estilo ${top1[0]} aparece na frente (${rel1}% dentro da dupla principal), acompanhado de perto pelo ${top2[0]} (${rel2}%).`;
 
   return {
     type: classificationType,
@@ -325,7 +325,7 @@ export function classifyTemperament(
     relativePair,
     hasSecondThirdTie,
     tieNotes: hasSecondThirdTie
-      ? `Atenção: Houve proximidade entre o segundo (${top2[0]}: ${top2[1]}%) e o terceiro colocado (${top3[0]}: ${top3[1]}%).`
+      ? `Observação: o segundo (${top2[0]}: ${top2[1]}%) e o terceiro temperamento (${top3[0]}: ${top3[1]}%) ficaram muito próximos na pontuação.`
       : undefined,
     summaryTitle: titleStr,
     summaryDescription: descStr,

@@ -67,91 +67,91 @@ export function buildTciPsychometricAnalysis(
 
   const nsDesc =
     scores.NS >= 65
-      ? 'elevada abertura exploratória e apetite por novos estímulos (NS alto)'
+      ? 'gosto por novidade, curiosidade e abertura para testar coisas diferentes (Busca de Novidade alta)'
       : scores.NS <= 40
-      ? 'preferência por estabilidade, previsibilidade e método consolidado (NS baixo)'
-      : 'equilíbrio adaptativo entre inovação e preservação de rotinas (NS moderado)';
+      ? 'preferência por rotina conhecida, estabilidade e passo a passo previsível (Busca de Novidade baixa)'
+      : 'equilíbrio entre buscar novidades e manter o que já funciona bem (Busca de Novidade moderada)';
 
   const haDesc =
     scores.HA >= 65
-      ? 'forte radar preventivo diante de riscos e incertezas (HA alto)'
+      ? 'cuidado grande para evitar riscos, erros e imprevistos (Evitação de Danos alta)'
       : scores.HA <= 40
-      ? 'elevada autoconfiança operacional e baixa reatividade ansiosa sob pressão (HA baixo)'
-      : 'prudência situacional equilibrada entre cautela e ousadia (HA moderado)';
+      ? 'segurança para enfrentar riscos e pouca preocupação excessiva sob pressão (Evitação de Danos baixa)'
+      : 'equilíbrio entre prudência diante de riscos e disposição para avançar (Evitação de Danos moderada)';
 
   const rdDesc =
     scores.RD >= 65
-      ? 'alta ressonância afetiva e sensibilidade a vínculos interpessoais (RD alto)'
+      ? 'sensibilidade forte às relações e valorização de retorno afetivo das pessoas (Dependência de Recompensa alta)'
       : scores.RD <= 40
-      ? 'autonomia emocional e baixa dependência de validação externa (RD baixo)'
-      : 'reciprocidade social dosada com independência de critério (RD moderado)';
+      ? 'autonomia emocional e baixa necessidade de aprovação externa para decidir (Dependência de Recompensa baixa)'
+      : 'boa troca com as pessoas, mantendo critério próprio nas decisões (Dependência de Recompensa moderada)';
 
   const pDesc =
     scores.P >= 65
-      ? 'tenacidade consistente e sustentação do esforço diante de obstáculos (P alto)'
-      : 'ritmo de dedicação orientado por retorno perceptível e foco de curto/médio prazo';
+      ? 'firmeza para insistir e continuar mesmo quando o caminho fica difícil (Persistência alta)'
+      : 'dedicação ligada a resultados visíveis e metas de curto ou médio prazo';
 
   const sdDesc =
     scores.SD >= 65
-      ? 'amadurecimento executivo e alto senso de protagonismo e autorresponsabilidade (SD alto)'
-      : 'autonomia em construção, beneficiando-se de metas claras e rotinas de prestação de contas';
+      ? 'boa autonomia, clareza de objetivos e senso de responsabilidade pelas próprias escolhas (Autodireção alta)'
+      : 'autonomia em desenvolvimento, que ganha força com metas claras e rotina acompanhada';
 
   const cDesc =
     scores.C >= 65
-      ? 'elevada empatia, tolerância e orientação genuína para cooperação social (C alto)'
-      : 'postura seletiva e pragmática na construção de acordos interpessoais';
+      ? 'empatia, respeito às diferenças e facilidade para cooperar em grupo (Cooperatividade alta)'
+      : 'postura mais seletiva e prática na hora de construir acordos com outras pessoas';
 
   const stDesc =
     scores.ST >= 65
-      ? 'ampla percepção de sentido transcendente, inspiração e conexão com o todo (ST alto)'
-      : 'visão ancorada na realidade concreta, objetividade empírica e aplicabilidade prática';
+      ? 'busca por sentido maior, inspiração e conexão com valores que vão além da rotina (Autotranscendência alta)'
+      : 'visão com os pés no chão, voltada para o que é concreto e útil no dia a dia';
 
-  const perfilPsicologico = `No eixo temperamental hereditário (índice de vitalidade ${tempAvg}/100), seu sistema neuropsicobiológico combina ${nsDesc}, acompanhada por ${haDesc}. Na dimensão relacional e volitiva, observa-se ${rdDesc} e ${pDesc}, configurando a assinatura central do arquétipo "${archetype.name}".\n\nNo eixo do caráter maduro (índice integrado ${charAvg}/100), destaca-se ${sdDesc}, somada a ${cDesc} e ${stDesc}. Na teoria psicobiológica de C. Robert Cloninger, essa arquitetura indica como suas tendências automáticas de temperamento são reguladas e direcionadas por valores conscientes e propósito de vida.`;
+  const perfilPsicologico = `Na parte do temperamento, que reúne as tendências mais espontâneas e automáticas (índice geral ${tempAvg}/100), o seu perfil combina ${nsDesc}, junto com ${haDesc}. No jeito de se relacionar e sustentar esforços, aparecem ${rdDesc} e ${pDesc}, formando o retrato do arquétipo "${archetype.name}".\n\nNa parte do caráter, que reflete escolhas, maturidade e valores construídos ao longo da vida (índice geral ${charAvg}/100), destacam-se ${sdDesc}, além de ${cDesc} e ${stDesc}. No modelo de C. Robert Cloninger, essa combinação mostra como você conduz seus impulsos naturais de acordo com o que considera importante.`;
 
   const pontosFortes: string[] = [
     ...archetype.strengths.slice(0, 2),
     scores.SD >= 65
-      ? `Autodireção sólida (${scores.SD}/100): clareza de propósito e assunção plena de responsabilidade.`
+      ? `Autodireção alta (${scores.SD}/100): clareza do que quer e responsabilidade sobre os próprios passos.`
       : scores.C >= 65
-      ? `Cooperatividade elevada (${scores.C}/100): habilidade natural para mediar grupos com empatia.`
+      ? `Cooperatividade alta (${scores.C}/100): facilidade para ouvir, mediar conversas e trabalhar em grupo.`
       : scores.P >= 65
-      ? `Persistência notável (${scores.P}/100): capacidade de manter foco consistente em metas exigentes.`
-      : `Equilíbrio dimensional (${charAvg}/100 no eixo do caráter): flexibilidade para transitar entre diferentes demandas.`,
+      ? `Persistência forte (${scores.P}/100): capacidade de manter o foco mesmo em tarefas longas ou exigentes.`
+      : `Equilíbrio entre fatores (${charAvg}/100 no caráter): flexibilidade para se ajustar a contextos diferentes.`,
   ];
 
   const desafiosCrescimento: string[] = [
-    archetype.challenges[0] || 'Equilibrar energia exploratória com constância operacional.',
+    archetype.challenges[0] || 'Equilibrar a vontade de explorar ideias novas com constância nas entregas.',
     scores.HA >= 65
-      ? `Calibrar a Evitação de Danos (${scores.HA}/100) para transformar antecipação excessiva em ação experimental gradual.`
+      ? `Dosar a Evitação de Danos (${scores.HA}/100) para que a cautela ajude a planejar sem travar a ação.`
       : scores.NS >= 75 && scores.P < 60
-      ? `Converter o alto impulso por novidade (NS ${scores.NS}/100) em ciclos fechados de entrega e persistência.`
-      : archetype.challenges[1] || 'Aprofundar o alinhamento entre metas pessoais e escuta ativa em equipe.',
+      ? `Transformar o gosto por novidade (NS ${scores.NS}/100) em entregas concluídas até o fim.`
+      : archetype.challenges[1] || 'Alinhar seus objetivos pessoais com uma escuta clara das pessoas ao redor.',
   ];
 
   const dicasCarreiraRelacionamentos: string[] = [
     scores.NS >= 60
-      ? 'Carreira: busque ambientes dinâmicos com autonomia criativa e projetos de fronteira onde sua curiosidade gere valor real.'
-      : 'Carreira: prospere em funções estruturadas de longo horizonte onde planejamento, consistência e confiabilidade são diferenciais.',
+      ? 'Carreira: você tende a render melhor em ambientes dinâmicos, com autonomia para criar e espaço para aprender coisas novas.'
+      : 'Carreira: você costuma ir bem em funções estruturadas, de médio e longo prazo, onde planejamento e constância fazem diferença.',
     scores.C >= 65 && scores.RD >= 60
-      ? 'Relacionamentos: sua escuta acolhedora é um imã de confiança; lembre-se apenas de preservar limites claros de energia emocional.'
-      : 'Relacionamentos: exercite a comunicação explícita de expectativas e valorize perfis complementares (como ' +
+      ? 'Relacionamentos: seu jeito acolhedor gera confiança rápido; lembre apenas de respeitar seu próprio limite de energia.'
+      : 'Relacionamentos: falar com clareza o que espera da relação ajuda muito, especialmente na convivência com perfis complementares como "' +
         archetype.idealMatch +
-        ').',
-    `Desenvolvimento TCI: utilize sua ${scores.SD >= 65 ? 'Autodireção elevada' : 'Persistência prática'} como alavanca diária para harmonizar impulsos automáticos com escolhas conscientes.`,
-    `Sinergia Complementar: parcerias com perfis próximos a "${archetype.idealMatch}" ampliam seus pontos cegos naturais.`,
+        '".',
+    `Desenvolvimento no TCI: use sua ${scores.SD >= 65 ? 'Autodireção alta' : 'Persistência prática'} no dia a dia para equilibrar reações rápidas com decisões pensadas.`,
+    `Troca complementar: conviver e trabalhar com pessoas próximas de "${archetype.idealMatch}" ajuda a enxergar ângulos que você normalmente não nota.`,
   ];
 
   const reflections: Record<string, string> = {
     visionario:
-      'A verdadeira liberdade nasce quando a curiosidade que explora novos horizontes caminha de mãos dadas com a autodireção que constrói legados duradouros.',
+      'A liberdade rende mais frutos quando a curiosidade por novos caminhos caminha junto com disciplina para concluir o que importa.',
     empata:
-      'Cuidar do outro com profundidade só se torna sustentável quando você reserva o mesmo respeito e cuidado aos seus próprios limites internos.',
+      'Cuidar bem das pessoas fica muito mais leve quando você também respeita os seus próprios limites.',
     estrategista:
-      'A excelência silenciosa de cada passo planejado transforma grandes ambições em conquistas sólidas e inabaláveis no tempo.',
+      'Cada passo bem planejado transforma metas distantes em resultados reais e consistentes ao longo do tempo.',
     idealista:
-      'Quando a profundidade contemplativa encontra os pés firmes no cotidiano, a inspiração deixa de ser refúgio e passa a transformar a realidade.',
+      'Quando a sensibilidade e os valores profundos encontram espaço na rotina prática, boas ideias viram atitudes concretas.',
     pragmatico:
-      'A serenidade diante da tempestade é uma força rara; somada à empatia deliberada, converte coragem individual em liderança admirável.',
+      'Manter a calma nos dias difíceis é uma força valiosa; somada à escuta atenta das pessoas, torna sua liderança ainda mais sólida.',
   };
 
   return {
@@ -161,7 +161,7 @@ export function buildTciPsychometricAnalysis(
     dicasCarreiraRelacionamentos,
     reflexaoInspiradora:
       reflections[archetype.id] ||
-      'Temperamento é o ponto de partida biológico; caráter é a obra consciente que escolhemos esculpir todos os dias.',
+      'O temperamento mostra de onde partimos de forma natural; o caráter é o que escolhemos construir todos os dias.',
   };
 }
 
@@ -206,16 +206,16 @@ export function calculateTciCompatibility(
   const sortedWidest = [...diffs].sort((a, b) => b.diff - a.diff);
 
   const pontosFortes: string[] = [
-    `Alta sintonia em ${sortedClosest[0].label} (${sortedClosest[0].uVal} vs ${sortedClosest[0].tVal}): base natural de entendimento mútuo.`,
-    `Convergência em ${sortedClosest[1].label} (${sortedClosest[1].uVal} vs ${sortedClosest[1].tVal}): facilita alinhamento de ritmo e expectativas.`,
+    `Boa sintonia em ${sortedClosest[0].label} (${sortedClosest[0].uVal} vs ${sortedClosest[0].tVal}), criando entendimento fácil nessa área.`,
+    `Proximidade em ${sortedClosest[1].label} (${sortedClosest[1].uVal} vs ${sortedClosest[1].tVal}), o que ajuda a alinhar ritmo e expectativas.`,
     compatibilidadeGeral >= 70
-      ? 'Maturidade complementar entre Autodireção e Cooperatividade favorece resolução construtiva de impasses.'
-      : 'Contrastes temperamentais oferecem complementaridade estratégica quando há diálogo transparente.',
+      ? 'Bons níveis de Autodireção e Cooperatividade ajudam a resolver divergências com conversa aberta.'
+      : 'As diferenças de temperamento podem se completar bem quando os dois conversam com clareza.',
   ];
 
   const pontosAtencao: string[] = [
-    `Diferença acentuada em ${sortedWidest[0].label} (${sortedWidest[0].uVal} vs ${sortedWidest[0].tVal}): exige calibragem de expectativas sobre ritmo e reação emocional.`,
-    `Divergência em ${sortedWidest[1].label} (${sortedWidest[1].uVal} vs ${sortedWidest[1].tVal}): pode gerar ruídos caso cada lado interprete o estilo do outro como rigidez ou impulsividade.`,
+    `Diferença maior em ${sortedWidest[0].label} (${sortedWidest[0].uVal} vs ${sortedWidest[0].tVal}): vale alinhar expectativas sobre ritmo e jeito de reagir.`,
+    `Distância em ${sortedWidest[1].label} (${sortedWidest[1].uVal} vs ${sortedWidest[1].tVal}): pode gerar ruído se um achar o outro lento ou apressado demais.`,
   ];
 
   const targetName = target.name;
@@ -223,14 +223,14 @@ export function calculateTciCompatibility(
 
   const conselhoComunicacao =
     sortedWidest[0].key === 'NS'
-      ? `Equilibre inovação e previsibilidade ao dialogar com ${targetName}: apresente novas ideias acompanhadas de passos concretos de segurança.`
+      ? `Ao conversar com ${targetName}, junte ideias novas com passos concretos e seguros para ninguém se sentir solto ou travado.`
       : sortedWidest[0].key === 'HA'
-      ? `Ao interagir com ${targetName}, valide percepções de risco antes de propor decisões rápidas, criando um clima psicologicamente seguro.`
+      ? `Com ${targetName}, escute primeiro os cuidados e riscos apontados antes de propor decisões rápidas.`
       : sortedWidest[0].key === 'RD' || sortedWidest[0].key === 'C'
-      ? `Pratique escuta ativa explícita e dê retornos claros e afetivos para manter a confiança alinhada com ${targetName}.`
-      : `Estabeleça objetivos compartilhados e critérios objetivos de acompanhamento para potencializar a parceria com ${targetName}.`;
+      ? `Ouça com atenção e dê retornos claros e respeitosos para manter a confiança com ${targetName}.`
+      : `Combinem objetivos claros e pontos simples de acompanhamento para trabalhar bem com ${targetName}.`;
 
-  const resumoNarrativo = `A relação entre ${userProfile.name} (${userProfile.archetype}) e ${targetName} (${targetArch}) alcança um índice global de afinidade TCI de ${compatibilidadeGeral}%. Enquanto o eixo de maior convergência em ${sortedClosest[0].label} cria fluidez imediata de diálogo, a diferença em ${sortedWidest[0].label} atua como polo complementar de aprendizagem mútua.\n\nNo modelo psicobiológico de Cloninger, duplas sustentadas por Autodireção e Cooperatividade transformam contrastes de temperamento em força criativa, evitando que diferenças naturais de energia ou cautela se convertam em atritos recorrentes.`;
+  const resumoNarrativo = `A combinação entre ${userProfile.name} (${userProfile.archetype}) e ${targetName} (${targetArch}) marca ${compatibilidadeGeral}% de afinidade no TCI. O ponto mais próximo em ${sortedClosest[0].label} facilita a conversa no dia a dia, enquanto a diferença em ${sortedWidest[0].label} mostra onde um pode aprender com o jeito do outro.\n\nNo modelo de Cloninger, quando há boa base de Autodireção e Cooperatividade, até perfis bem diferentes conseguem transformar contrastes de ritmo ou cautela em parceria produtiva.`;
 
   return {
     compatibilidadeGeral,

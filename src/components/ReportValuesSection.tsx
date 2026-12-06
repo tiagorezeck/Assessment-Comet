@@ -38,11 +38,11 @@ export const ReportValuesSection: React.FC<ReportValuesSectionProps> = ({ scores
         </p>
       </div>
 
-      {/* Bloco 1 — Top 5 */}
+      {/* Bloco 1: Top 5 */}
       <div className="space-y-3">
         <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
           <Sparkles className="w-4 h-4" />
-          <span>Bloco 1 — Top 5 Valores Prioritários</span>
+          <span>Bloco 1: Top 5 Valores Prioritários</span>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           {top5.map((val, idx) => (
@@ -69,11 +69,11 @@ export const ReportValuesSection: React.FC<ReportValuesSectionProps> = ({ scores
         </div>
       </div>
 
-      {/* Bloco 2 — Top 10 */}
+      {/* Bloco 2: Top 10 */}
       <div className="space-y-3 pt-2">
         <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-200">
           <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-          <span>Bloco 2 — Top 10 Valores Prioritários (Ranking Geral)</span>
+          <span>Bloco 2: Top 10 Valores Prioritários (Ranking Geral)</span>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           {top10.map((val, idx) => (
@@ -97,11 +97,11 @@ export const ReportValuesSection: React.FC<ReportValuesSectionProps> = ({ scores
         </div>
       </div>
 
-      {/* Bloco 3 — Riscos de desequilíbrio */}
+      {/* Bloco 3: Riscos de desequilíbrio */}
       <div className="space-y-3 pt-2">
         <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-rose-700 dark:text-rose-400">
           <AlertTriangle className="w-4 h-4" />
-          <span>Bloco 3 — Riscos de Desequilíbrio Comportamental</span>
+          <span>Bloco 3: Riscos de Desequilíbrio Comportamental</span>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           {risks.map((risk) => (

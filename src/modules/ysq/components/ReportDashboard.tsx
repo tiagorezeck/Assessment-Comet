@@ -79,7 +79,7 @@ export const ReportDashboard: React.FC<ReportDashboardProps> = ({
       orderLabel: '1',
       label: 'Síntese & Guia',
       title: 'Síntese do Perfil, Guia Rápido e Impactos',
-      subtitle: 'Leitura acessível do padrão esquematológico, estilo de enfrentamento e reflexos relacionais',
+      subtitle: 'Leitura clara dos seus padrões emocionais, do jeito de reagir sob pressão e dos reflexos nas relações',
       icon: <FileText className="w-4 h-4" />,
       accentColor: '#EC4899',
       render: (ctx) => (
@@ -214,8 +214,8 @@ export const ReportDashboard: React.FC<ReportDashboardProps> = ({
       id: 'radar',
       orderLabel: '2',
       label: 'Radar (18 Esquemas)',
-      title: 'Mapeamento Psicométrico — Gráfico Radial dos 18 Esquemas',
-      subtitle: 'Visualização integrada da intensidade esquematológica comparada ao limiar clínico',
+      title: 'Mapeamento Psicométrico: Gráfico em Radar dos 18 Esquemas',
+      subtitle: 'Visão comparativa da força de cada esquema em relação à faixa clínica de atenção',
       icon: <Brain className="w-4 h-4" />,
       accentColor: '#EC4899',
       render: () => (
@@ -520,7 +520,7 @@ export const ReportDashboard: React.FC<ReportDashboardProps> = ({
               </h3>
             </div>
             <p className="text-xs sm:text-sm text-indigo-200">
-              Recomendações estratégicas para intervenções em psicoterapia, coaching ou autogestão emocional:
+              Orientações práticas para processos de psicoterapia, mentoria ou desenvolvimento emocional:
             </p>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2 text-xs sm:text-sm">
               {therapeuticPriorities.map((prio, idx) => (
@@ -576,14 +576,21 @@ export const ReportDashboard: React.FC<ReportDashboardProps> = ({
             { label: 'Latentes', value: `${moderateSchemas.length}`, colorHex: '#D97706' },
             { label: 'Silenciosos', value: `${silentSchemas.length}`, colorHex: '#059669' },
           ]}
-          summarySubtitle="Síntese Executiva do Padrão Esquematológico"
+          summarySubtitle="Resumo Geral dos seus Padrões Emocionais"
           summaryQuote={`Aplicação em ${participant.completedAt} · 90 Itens`}
-          summaryText={executiveSummary}
+          summaryText={(() => {
+            if (activeSchemas.length === 0) {
+              return `Seu Índice Geral dos Esquemas ficou em ${overallBurdenIndex}% (faixa equilibrada), com nenhum esquema ativado e ${moderateSchemas.length} em nível latente. Na prática, você tende a lidar bem com frustrações, críticas e limites nos relacionamentos, sem acionar autocrítica pesada nem medo constante de rejeição.`;
+            }
+            const top1 = activeSchemas[0];
+            const top2 = activeSchemas[1];
+            return `Seu resultado identificou ${activeSchemas.length} ${activeSchemas.length === 1 ? 'esquema ativado' : 'esquemas ativados'} (carga geral de ${overallBurdenIndex}%), liderados por ${top1.schema.name} (${top1.averageScore.toFixed(1)}/6)${top2 ? ` e ${top2.schema.name} (${top2.averageScore.toFixed(1)}/6)` : ''}. Na prática, ${top1.schema.shortDescription.charAt(0).toLowerCase() + top1.schema.shortDescription.slice(1).replace(/\.$/, '')}, exigindo cuidado especial sob estresse ou em vínculos próximos.`;
+          })()}
           isCompleteMode={ctx.isCompleteMode}
           rightVisual={
             <div className="w-full bg-slate-50/90 dark:bg-slate-950/70 rounded-2xl p-5 border border-slate-200 dark:border-white/15 text-center">
               <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
-                Carga Esquematológica
+                Índice Geral dos Esquemas
               </span>
               <span
                 className="text-4xl font-black tabular-nums block mt-1"

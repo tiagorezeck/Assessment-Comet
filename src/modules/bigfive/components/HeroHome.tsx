@@ -125,7 +125,7 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
                 Teste Completo (136 Questões)
               </h3>
               <p className="text-sm text-slate-600 dark:text-slate-300 mt-2 leading-relaxed">
-                Mapeamento psicométrico profundo dos 6 grandes domínios e das <strong>34 sub-facetas individuais</strong>. É a versão completa que integra o IPIP-NEO-120 ao fator Honestidade-Humildade.
+                Avaliação completa dos 6 grandes domínios da personalidade e de suas <strong>34 sub-facetas individuais</strong>, unindo o IPIP-NEO-120 ao fator Honestidade-Humildade.
               </p>
 
               <ul className="mt-4 space-y-2 text-xs text-slate-600 dark:text-slate-300">
@@ -226,7 +226,7 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
             Os Seis Grandes Fatores (OCEAN-H)
           </h2>
           <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 mt-2">
-            Ao contrário de testes tipológicos populares (como o MBTI), o Big Six avalia sua personalidade em espectros contínuos validados por décadas de pesquisas científicas.
+            Ao contrário de testes que colocam você em rótulos fixos (como o MBTI), o Big Six avalia sua personalidade em escalas contínuas apoiadas por décadas de pesquisas científicas.
           </p>
         </div>
 
@@ -330,19 +330,19 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
             <div className="p-4 rounded-xl bg-slate-50 border border-slate-100">
               <h4 className="font-bold text-slate-900">Base Empírica Real</h4>
               <p className="text-xs text-slate-600 mt-1.5 leading-relaxed">
-                Desenvolvido através de análise fatorial lexical por Goldberg, Costa, McCrae, John Johnson e Ashton & Lee.
+                Construído a partir de estudos estatísticos e análise de linguagem por Goldberg, Costa, McCrae, John Johnson e Ashton &amp; Lee.
               </p>
             </div>
             <div className="p-4 rounded-xl bg-slate-50 border border-slate-100">
               <h4 className="font-bold text-slate-900">Sem Rótulos Fixos</h4>
               <p className="text-xs text-slate-600 mt-1.5 leading-relaxed">
-                Você não é colocado em uma "caixinha" estática de 4 letras. Os traços são medidos em uma escala contínua com nuances.
+                Você não é colocado em uma "caixinha" estática de 4 letras. Cada traço é medido de forma contínua, respeitando suas nuances.
               </p>
             </div>
             <div className="p-4 rounded-xl bg-slate-50 border border-slate-100">
-              <h4 className="font-bold text-slate-900">Alta Reprodutibilidade</h4>
+              <h4 className="font-bold text-slate-900">Alta Consistência</h4>
               <p className="text-xs text-slate-600 mt-1.5 leading-relaxed">
-                Apresenta a maior consistência teste-reteste da psicologia, com validade preditiva comprovada em mais de 50 países.
+                Apresenta uma das maiores estabilidades da psicologia moderna, com resultados comprovados em mais de 50 países.
               </p>
             </div>
           </div>

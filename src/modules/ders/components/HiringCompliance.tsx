@@ -22,27 +22,27 @@ export const HiringCompliance: React.FC<HiringComplianceProps> = ({ embedded = f
   const getRiskStatus = () => {
     if (riskPoints >= 70) {
       return {
-        level: 'CRÍTICO — Alto Risco Jurídico e Trabalhista',
+        level: 'CRÍTICO: Alto Risco Jurídico e Trabalhista',
         color: 'bg-rose-50 dark:bg-rose-950/80 border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-300',
         badge: 'bg-rose-600 text-white',
         summary:
-          'Sua arquitetura de seleção atual viola múltiplas leis trabalhistas e de proteção de dados. Uma pontuação clínica usada secretamente como filtro de contratação é indefensável perante auditoria.',
+          'Esse modelo de seleção contraria leis trabalhistas e normas de proteção de dados. Usar uma escala clínica em segredo para cortar candidatos é indefensável em qualquer auditoria.',
       };
     } else if (riskPoints >= 35) {
       return {
-        level: 'ALTO — Vulnerabilidade Legal Expressiva',
+        level: 'ALTO: Vulnerabilidade Legal Expressiva',
         color: 'bg-amber-50 dark:bg-amber-950/80 border-amber-200 dark:border-amber-800 text-amber-900 dark:text-amber-300',
         badge: 'bg-amber-500 text-slate-950',
         summary:
-          'Existem lacunas graves de validade e transparência. Sem validação de cargo ou consentimento informado, a decisão de eliminação pode ser questionada.',
+          'Há falhas sérias de transparência e de relação com o cargo. Sem validação para a função nem consentimento claro, a decisão de corte pode ser contestada.',
       };
     } else {
       return {
-        level: 'BAIXO — Modelo Alinhado às Boas Práticas',
+        level: 'BAIXO: Modelo Alinhado às Boas Práticas',
         color: 'bg-emerald-50 dark:bg-emerald-950/80 border-emerald-200 dark:border-emerald-800 text-emerald-900 dark:text-emerald-300',
         badge: 'bg-emerald-500 text-slate-950',
         summary:
-          'Seu processo mantém instrumentos clínicos fora da seleção e prioriza métodos defensáveis e transparentes.',
+          'O processo mantém escalas clínicas fora da triagem de seleção e prioriza critérios claros, éticos e ligados ao trabalho.',
       };
     }
   };
@@ -60,9 +60,9 @@ export const HiringCompliance: React.FC<HiringComplianceProps> = ({ embedded = f
           Por que NUNCA usar o DERS-36 como Filtro Oculto de Seleção
         </h2>
         <p className="text-slate-600 dark:text-slate-300 text-sm sm:text-base leading-relaxed max-w-3xl">
-          Integrar cálculos psicométricos clínicos em uma lógica oculta de rejeição gera uma
-          vulnerabilidade jurídica severa. O DERS-36 mede dificuldade autorregulatória — devendo
-          ser aplicado exclusivamente para desenvolvimento e autoconhecimento.
+          Usar pontuações clínicas em um critério oculto de reprovação cria um risco jurídico alto.
+          O DERS-36 avalia dificuldades de regulação emocional e deve servir apenas para
+          desenvolvimento pessoal e autoconhecimento.
         </p>
       </div>
 
@@ -242,8 +242,8 @@ export const HiringCompliance: React.FC<HiringComplianceProps> = ({ embedded = f
             <span>3. Validade de Critério</span>
           </div>
           <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-            A literatura acadêmica não valida o DERS-36 como preditor direto de produtividade em
-            cargos específicos, diferentemente de entrevistas estruturadas e SJTs.
+            A literatura acadêmica não valida o DERS-36 como medida direta de desempenho em cargos
+            específicos, ao contrário de entrevistas estruturadas e testes situacionais.
           </p>
         </div>
 

@@ -60,7 +60,7 @@ export const ReflectionStep: React.FC<ReflectionStepProps> = ({
       <div className="bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200/70 dark:border-amber-900/40 rounded-xl p-2.5 sm:p-3 text-xs text-amber-900 dark:text-amber-300 flex items-start gap-2">
         <Shield className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
         <p className="leading-snug">
-          <strong>Separação de Hipóteses:</strong> As reflexões abaixo são estritamente exploratórias e não alteram suas pontuações das 31 situações anteriores.
+          <strong>Nota:</strong> As reflexões abaixo são apenas para ampliar sua leitura pessoal e não alteram suas pontuações das 31 situações anteriores.
         </p>
       </div>
 

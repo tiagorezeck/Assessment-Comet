@@ -8,7 +8,6 @@ import {
   ArrowRight,
   ExternalLink,
   Sparkles,
-  Layers,
   FileText,
   Award,
   Flame,
@@ -24,7 +23,8 @@ import { TrackPhase } from './PersonalDashboard';
 import { ChallengeMap } from './challenge-map/ChallengeMap';
 import { ChallengeEmblem } from './challenge-map/ChallengeEmblem';
 import { isTestUnlockedForUser } from '../auth/licensingStore';
-import { InstrumentCatalogEntry } from '../bonus/types/bonus';
+import { getBatteryById, getBonusInstrumentById } from '../bonus';
+import { InstrumentCatalogEntry, BonusBlockBatterySpec } from '../bonus/types/bonus';
 
 interface PhaseDetailModalProps {
   currentUser: AuthUser;
@@ -35,7 +35,6 @@ interface PhaseDetailModalProps {
   onClose: () => void;
   onStartPhase: (phase: TrackPhase) => void;
   onViewReport: (record: CompletedTestRecord) => void;
-  onOpenIntegratedReport: () => void;
   onStartScarfTest?: () => void;
   onStartTKITest?: () => void;
   onStartSEITest?: () => void;
@@ -58,6 +57,7 @@ interface PhaseDetailModalProps {
   onStartOrigemDiscTest?: () => void;
   onRequestUnlockTest?: (testId: string) => void;
   onStartBonusInstrument?: (entry: InstrumentCatalogEntry) => void;
+  onStartBonusBattery?: (battery: BonusBlockBatterySpec) => void;
   onViewBonusReport?: (record: CompletedTestRecord) => void;
 }
 
@@ -70,7 +70,6 @@ export const PhaseDetailModal: React.FC<PhaseDetailModalProps> = ({
   onClose,
   onStartPhase,
   onViewReport,
-  onOpenIntegratedReport,
   onStartScarfTest,
   onStartTKITest,
   onStartSEITest,
@@ -93,6 +92,7 @@ export const PhaseDetailModal: React.FC<PhaseDetailModalProps> = ({
   onStartOrigemDiscTest,
   onRequestUnlockTest,
   onStartBonusInstrument,
+  onStartBonusBattery,
   onViewBonusReport,
 }) => {
   // Resolve a dimensão selecionada inicialmente
@@ -177,16 +177,20 @@ export const PhaseDetailModal: React.FC<PhaseDetailModalProps> = ({
       phaseNumber: 'Dimensão 05',
     },
     bonus: {
-      name: 'Área Bônus & Biblioteca',
+      name: 'Bônus',
       color: '#D97706',
-      tagline: '7 Áreas Psicométricas Complementares (Identidade, Potencial, Motivação, Cognição, Autoimagem, Relacionamentos e Aplicação Profissional) + Eneagrama.',
+      tagline:
+        '20 Módulos Prontos divididos em Autoconhecimento Complementar (7) e Aplicação Profissional CRP/CRM (13), sem duplicações com o núcleo de 25 testes.',
       phaseNumber: 'Fase Bônus',
     },
   };
 
   const currentDimMeta =
-    dimensionsMeta[selectedTrackId === 'bonus' || selectedTrackId === 'eneagrama' ? 'bonus' : selectedTrack.trackId] ||
-    dimensionsMeta['comportamento'];
+    dimensionsMeta[
+      selectedTrackId === 'bonus' || selectedTrackId === 'bonus_hub' || selectedTrack.trackId === 'bonus'
+        ? 'bonus'
+        : selectedTrack.trackId
+    ] || dimensionsMeta['comportamento'];
 
   // Manipulador para início de teste disparado pelo mapa
   const handleStartTestFromMap = (testId: string) => {
@@ -325,6 +329,27 @@ export const PhaseDetailModal: React.FC<PhaseDetailModalProps> = ({
         const track = tracks.find((t) => t.id === 'temperamento' || t.trackId === 'temperamento') || selectedTrack;
         onStartPhase(track);
       }
+    } else if (testId === 'mbti_integrado') {
+      const bat = getBatteryById('bat:typology_72');
+      if (bat && onStartBonusBattery) {
+        onStartBonusBattery(bat);
+      } else {
+        onStartPhase(selectedTrack);
+      }
+    } else if (testId === 'ipip_via_r') {
+      const inst = getBonusInstrumentById('inst:ipip_via_r:v1');
+      if (inst && onStartBonusInstrument) {
+        onStartBonusInstrument(inst);
+      } else {
+        onStartPhase(selectedTrack);
+      }
+    } else if (testId === 'neurotemperamento') {
+      const bat = getBatteryById('bat:neurotemperamento_84');
+      if (bat && onStartBonusBattery) {
+        onStartBonusBattery(bat);
+      } else {
+        onStartPhase(selectedTrack);
+      }
     } else if (testId === 'eneagrama' || testId === 'enneagram') {
       if (onStartEneagramaTest) {
         onStartEneagramaTest();
@@ -373,7 +398,11 @@ export const PhaseDetailModal: React.FC<PhaseDetailModalProps> = ({
                   style={{ fontFamily: FONT }}
                   className="text-base sm:text-lg font-black text-slate-900 dark:text-white leading-tight flex items-center gap-2"
                 >
-                  <span>{currentDimMeta.phaseNumber}: {currentDimMeta.name}</span>
+                  <span>
+                    {currentDimMeta.name === 'Bônus'
+                      ? 'Fase Bônus'
+                      : `${currentDimMeta.phaseNumber}: ${currentDimMeta.name}`}
+                  </span>
                 </h2>
               </div>
             </div>
@@ -472,7 +501,7 @@ export const PhaseDetailModal: React.FC<PhaseDetailModalProps> = ({
             <ChallengeMap
               currentUser={currentUser}
               dimensionId={
-                selectedTrackId === 'bonus' || selectedTrackId === 'eneagrama'
+                selectedTrackId === 'bonus' || selectedTrackId === 'bonus_hub' || selectedTrack.trackId === 'bonus'
                   ? 'bonus'
                   : selectedTrack.trackId
               }
@@ -483,7 +512,6 @@ export const PhaseDetailModal: React.FC<PhaseDetailModalProps> = ({
               allUserTests={allUserTests}
               onStartTest={handleStartTestFromMap}
               onViewReport={onViewReport}
-              onOpenIntegratedReport={onOpenIntegratedReport}
               onRequestUnlockTest={(testId) => {
                 onClose();
                 if (onRequestUnlockTest) onRequestUnlockTest(testId);
@@ -491,6 +519,10 @@ export const PhaseDetailModal: React.FC<PhaseDetailModalProps> = ({
               onStartBonusInstrument={(entry) => {
                 onClose();
                 if (onStartBonusInstrument) onStartBonusInstrument(entry);
+              }}
+              onStartBonusBattery={(battery) => {
+                onClose();
+                if (onStartBonusBattery) onStartBonusBattery(battery);
               }}
               onViewBonusReport={(rec) => {
                 onClose();
@@ -517,7 +549,7 @@ export const PhaseDetailModal: React.FC<PhaseDetailModalProps> = ({
                     Progresso nas {totalTracks} Dimensões Humanas
                   </h3>
                   <p className="text-xs text-slate-600 dark:text-slate-300 max-w-xl leading-relaxed">
-                    Cada teste realizado amplia seu autoconhecimento e desbloqueia camadas no Relatório Integrado COMET. Escolha qualquer nível para conquistar.
+                    Cada teste realizado amplia seu autoconhecimento e gera um relatório individual completo. Escolha qualquer nível para conquistar.
                   </p>
                 </div>
 
@@ -576,7 +608,7 @@ export const PhaseDetailModal: React.FC<PhaseDetailModalProps> = ({
                             className="text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full border bg-white dark:bg-slate-900"
                           >
                             {track.trackId === 'bonus'
-                              ? `${track.phaseNumber} · ${meta.name}`
+                              ? track.phaseNumber
                               : `Nível ${String(idx + 1).padStart(2, '0')} · ${meta.name}`}
                           </span>
 
@@ -670,26 +702,16 @@ export const PhaseDetailModal: React.FC<PhaseDetailModalProps> = ({
           )}
         </div>
 
-        {/* ── RODAPÉ COM RESUMO DO PRÊMIO FINAL ── */}
+        {/* ── RODAPÉ COM RESUMO DA JORNADA ── */}
         <div className="px-5 sm:px-6 py-3.5 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/80 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs shrink-0">
           <div className="flex items-center gap-2">
             <Award className="w-4 h-4 text-amber-500" />
             <span className="text-slate-600 dark:text-slate-300">
-              Conquista Master: <strong>Relatório Integrado COMET</strong> ({progressPercent}% desbloqueado)
+              Progresso da Jornada: <strong className="tabular-nums">{completedTracksCount} de {totalTracks}</strong> dimensões concluídas ({progressPercent}%)
             </span>
           </div>
 
           <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
-            <button
-              onClick={() => {
-                onClose();
-                onOpenIntegratedReport();
-              }}
-              className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-750 text-slate-800 dark:text-white font-bold text-xs cursor-pointer flex items-center gap-1.5 transition-colors border border-slate-300 dark:border-slate-700"
-            >
-              <Layers className="w-3.5 h-3.5 text-[#F26522]" />
-              <span>Abrir Relatório Integrado</span>
-            </button>
             <button
               onClick={onClose}
               className="px-4 py-2 rounded-xl bg-white hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white font-bold transition-colors cursor-pointer border border-slate-300 dark:border-slate-700"

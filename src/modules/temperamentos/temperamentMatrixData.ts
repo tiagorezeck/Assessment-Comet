@@ -89,7 +89,7 @@ export function getPredominanceBand(relativePercent: number): PredominanceBand {
       minPercent: 50,
       maxPercent: 54.9,
       description:
-        'Ambos os temperamentos participam com forças quase idênticas na dupla, gerando uma integração contínua de forças e ritmos.',
+        'Os dois temperamentos aparecem com força quase igual, misturando ritmos e qualidades no dia a dia.',
     };
   }
   if (p < 65) {
@@ -100,7 +100,7 @@ export function getPredominanceBand(relativePercent: number): PredominanceBand {
       minPercent: 55,
       maxPercent: 64.9,
       description:
-        'O temperamento principal orienta as decisões primárias, mantendo o temperamento secundário como um moderador ativo.',
+        'O temperamento principal guia a maioria das decisões, enquanto o segundo ajuda a equilibrar as reações.',
     };
   }
   if (p < 75) {
@@ -111,7 +111,7 @@ export function getPredominanceBand(relativePercent: number): PredominanceBand {
       minPercent: 65,
       maxPercent: 74.9,
       description:
-        'O temperamento principal dita com clareza a postura dominante, enquanto o secundário atua como recurso complementar secundário.',
+        'O temperamento principal aparece com bastante clareza no jeito de agir, e o segundo entra como apoio.',
     };
   }
   if (p < 90) {
@@ -122,7 +122,7 @@ export function getPredominanceBand(relativePercent: number): PredominanceBand {
       minPercent: 75,
       maxPercent: 89.9,
       description:
-        'O temperamento principal rege quase a totalidade das respostas comportamentais, com o secundário manifestando-se apenas pontualmente.',
+        'O temperamento principal comanda quase todas as respostas, e o segundo aparece apenas em situações específicas.',
     };
   }
   return {
@@ -132,7 +132,7 @@ export function getPredominanceBand(relativePercent: number): PredominanceBand {
     minPercent: 90,
     maxPercent: 100,
     description:
-      'O temperamento principal domina praticamente a totalidade da dupla, aproximando o comportamento de um perfil puro.',
+      'O temperamento principal domina quase toda a dupla, deixando o comportamento muito próximo de um perfil único.',
   };
 }
 
@@ -162,58 +162,58 @@ export const OFFICIAL_PAIR_MATRICES: Record<string, TemperamentCombinationMatrix
     temp2: 'sanguineo',
     metaphor: 'A CHAMA QUE GANHA MOVIMENTO',
     complementarities: [
-      'Iniciativa aliada à comunicação expressiva.',
-      'Liderança arrojada aliada à capacidade de mobilizar e motivar pessoas.',
-      'Coragem, entusiasmo, persuasão e energia contagiante para iniciar projetos.',
-      'Facilidade potencial para transformar ideias em ação imediata e envolver a equipe.',
+      'Iniciativa forte somada a uma fala aberta e expressiva.',
+      'Liderança direta junto com facilidade para animar e envolver pessoas.',
+      'Coragem, entusiasmo e boa capacidade de convencer para tirar projetos do papel.',
+      'Rapidez para transformar ideias em ação e trazer o grupo junto.',
     ],
     tensions: [
       {
         category: 'TENSÃO DE EXECUÇÃO',
         title: 'Começar vs Concluir',
         description:
-          'O fogo impulsiona para a ação imediata, enquanto o ar busca constantemente novas alternativas, podendo levar ao início de muitos projetos sem a finalização de todos.',
+          'O Fogo empurra para começar logo, enquanto o Ar vive enxergando novas possibilidades. Isso pode fazer você abrir várias frentes sem terminar todas.',
       },
       {
         category: 'TENSÃO DE CONTROLE',
         title: 'Direção vs Aprovação Social',
         description:
-          'A necessidade colérica de comandar com autonomia entra em fricção com o desejo sanguíneo de interagir, agradar e receber validação.',
+          'A vontade do Colérico de mandar e resolver sozinho pode bater de frente com o desejo do Sanguíneo de agradar e ser bem aceito.',
       },
       {
         category: 'TENSÃO DE DECISÃO',
         title: 'Ação Precipitada vs Planejamento',
         description:
-          'O entusiasmo contagiante e a autoconfiança elevada podem atropelar o planejamento detalhado e levar à subestimação de riscos operacionais.',
+          'Muita animação somada a excesso de confiança pode fazer você pular o planejamento e perceber riscos tarde demais.',
       },
       {
         category: 'TENSÃO DE RELACIONAMENTO',
         title: 'Intensidade Verbal vs Escuta Ativa',
         description:
-          'A combinação de diretividade com alta expressividade verbal pode provocar atritos quando falta escuta paciente diante do interlocutor.',
+          'Falar de modo muito direto e sem parar pode gerar atrito quando falta paciência para ouvir o outro lado.',
       },
     ],
     latentBehaviors: [
-      'Início veloz de projetos de alta visibilidade.',
-      'Comunicação enérgica, persuasiva e inspiradora.',
-      'Capacidade de mover grupos e engajar aliados sob pressão.',
+      'Facilidade para colocar projetos novos de pé em pouco tempo.',
+      'Comunicação viva, convincente e capaz de motivar quem está por perto.',
+      'Jeito firme para mobilizar colegas mesmo quando o prazo aperta.',
     ],
     risks: [
-      'Impaciência com processos lentos ou rotineiros.',
-      'Superposição de prioridades por excesso de ideias simultâneas.',
-      'Desconforto ao receber críticas à sua liderança.',
+      'Impaciência com tarefas lentas ou muito repetitivas.',
+      'Acúmulo de prioridades por querer abraçar ideias demais ao mesmo tempo.',
+      'Desconforto quando alguém questiona suas decisões.',
     ],
     primaryDominantInterpretation:
-      'Com o Colérico (Fogo) predominando sobre o Sanguíneo (Ar), a ação, a tomada de decisão rápida e a liderança direta conduzem a comunicação. O principal risco é utilizar a comunicação de forma excessivamente imperativa, impaciente ou centralizadora.',
+      'Com o Colérico (Fogo) mais forte que o Sanguíneo (Ar), a pressa em decidir e comandar puxa a conversa. O cuidado aqui é não usar a fala de um jeito duro, apressado ou centralizador demais.',
     secondaryDominantInterpretation:
-      'Com o Sanguíneo (Ar) predominando sobre o Colérico (Fogo), a sociabilidade, o entusiasmo contagiante e o carisma persuasivo conduzem a iniciativa. O principal risco é dispersar energia em interações sociais excessivas e adiar decisões mais rígidas.',
+      'Com o Sanguíneo (Ar) mais forte que o Colérico (Fogo), a conversa, o carisma e a busca por contato vêm na frente. O cuidado é não espalhar energia em socializações demais e acabar adiando decisões importantes.',
     balancedInterpretation:
-      'Com a dupla Colérico–Sanguíneo equilibrada, há excelente sinergia entre mobilização e comunicação. O maior desafio consiste em cultivar foco sustentado, disciplina de acompanhamento e continuidade até a conclusão.',
+      'Com Colérico e Sanguíneo equilibrados, há boa soma entre ação e comunicação. O maior desafio é manter foco e constância até concluir o que foi aberto.',
     developmentGuidance: [
-      'Priorizar rigorosamente os projetos abertos antes de iniciar novas ideias.',
-      'Praticar a escuta ativa atenta antes de tomar decisões finais.',
-      'Mapear e verificar consequências práticas antes de agir por impulso.',
-      'Delegar a execução detalhada a perfis mais analíticos ou constantes.',
+      'Escolher bem as prioridades e concluir o que já está aberto antes de puxar outra ideia.',
+      'Ouvir com atenção o ponto de vista dos outros antes de fechar a decisão.',
+      'Checar consequências práticas antes de agir no impulso.',
+      'Dividir as etapas mais detalhadas com pessoas que tenham perfil mais metódico.',
     ],
   },
 
@@ -222,60 +222,60 @@ export const OFFICIAL_PAIR_MATRICES: Record<string, TemperamentCombinationMatrix
     pairKey: 'colerico_fleumatico',
     temp1: 'colerico',
     temp2: 'fleumatico',
-    metaphor: 'A INTENSIDADE QUE ENCONTRA RESISTÊNCIA E CONTROLE',
+    metaphor: 'A INTENSIDADE QUE ENCONTRA CONTROLE',
     complementarities: [
-      'Decisão firme combinada com serenidade emocional.',
-      'Coragem de enfrentamento associada à capacidade de manter a estabilidade.',
-      'Potencial elevado para agir sob forte pressão sem perder a prudência.',
-      'Capacidade estratégica de equilibrar a urgência de entrega com a continuidade do ritmo.',
+      'Decisão firme combinada com serenidade nos momentos tensos.',
+      'Coragem para enfrentar problemas sem perder o equilíbrio.',
+      'Capacidade de agir sob pressão mantendo a cabeça fria.',
+      'Equilíbrio entre urgência para entregar e constância para sustentar o ritmo.',
     ],
     tensions: [
       {
         category: 'TENSÃO DE RITMO',
         title: 'Urgência vs Estabilidade',
         description:
-          'O fogo exige rapidez e resposta imediata, enquanto a água busca preservar a tranquilidade e a constância gradual.',
+          'O Fogo pede resposta imediata, enquanto a Água prefere calma, passo firme e tranquilidade.',
       },
       {
         category: 'TENSÃO EMOCIONAL',
-        title: 'Pressão Dera vs Contenção Silenciosa',
+        title: 'Cobrança Forte vs Silêncio Interno',
         description:
-          'A pessoa pode alternar entre momentos de cobrança intensa e períodos de afastamento silencioso.',
+          'Você pode alternar entre momentos de cobrança firme e fases em que prefere se afastar e ficar quieto.',
       },
       {
         category: 'TENSÃO DE CONTROLE',
-        title: 'Comando Directo vs Evitação de Conflitos',
+        title: 'Comando Direto vs Evitar Conflitos',
         description:
-          'O impulso de controlar os acontecimentos colide com o desejo fleumático de evitar confrontos e manter a paz.',
+          'A vontade de tomar a frente e resolver bate com o desejo do Fleumático de manter a paz e evitar discussões.',
       },
       {
         category: 'TENSÃO DE RELACIONAMENTO',
-        title: 'Frustração Acumulada vs Explosão',
+        title: 'Frustração Acumulada vs Reação Forte',
         description:
-          'A contenção prolongada de incômodos pelo lado fleumático pode acumular tensão interna e resultar em reações coléricas desmedidas.',
+          'Guardar incômodos por muito tempo por causa do lado Fleumático pode acumular tensão até gerar uma reação ríspida do lado Colérico.',
       },
     ],
     latentBehaviors: [
-      'Habilidade para liderar crises preservando a calma da equipe.',
-      'Resistência física e mental para suportar jornadas longas.',
-      'Postura pragmática e focado na resolução rápida de problemas.',
+      'Capacidade de conduzir crises mantendo o grupo calmo.',
+      'Fôlego físico e mental para segurar rotinas longas.',
+      'Jeito prático e direto de resolver problemas sem dramatizar.',
     ],
     risks: [
-      'Passividade aparente seguida de momentos de rigor excessivo.',
-      'Dificuldade para negociar ritmos intermediários com a equipe.',
-      'Acúmulo insustentável de estresse por não expressar discordâncias a tempo.',
+      'Parecer passivo por fora e, de repente, reagir com dureza.',
+      'Dificuldade para combinar um ritmo meio-termo com a equipe.',
+      'Guardar estresse por não falar na hora quando algo incomoda.',
     ],
     primaryDominantInterpretation:
-      'Com o Colérico (Fogo) em predominância sobre o Fleumático (Água), a pessoa tende a pressionar com intensidade por ação e resultados. A serenidade fleumática atua como um freio útil, desde que não seja ignorada ou sufocada.',
+      'Com o Colérico (Fogo) na frente do Fleumático (Água), você tende a cobrar ação e resultado com força. A calma fleumática funciona como um bom freio, desde que você dê espaço para ela aparecer.',
     secondaryDominantInterpretation:
-      'Com o Fleumático (Água) em predominância sobre o Colérico (Fogo), a pessoa prioriza a preservação da estabilidade e da harmonia, mas precisará desenvolver maior assertividade voluntária para transformar decisões em ação concreta.',
+      'Com o Fleumático (Água) na frente do Colérico (Fogo), você prioriza a paz e a estabilidade, mas precisa treinar se posicionar com mais firmeza para transformar boas decisões em ação.',
     balancedInterpretation:
-      'Com a dupla Colérico–Fleumático equilibrada, há notável integração entre iniciativa e autocontrole. O desafio central é negociar ritmos de trabalho e alinhar discordâncias sem acumular ressentimentos silenciosos.',
+      'Com Colérico e Fleumático equilibrados, você une iniciativa e autocontrole. O principal cuidado é alinhar o ritmo com quem trabalha perto e conversar sobre discordâncias antes que virem peso.',
     developmentGuidance: [
-      'Estabelecer prazos claros e realistas tanto para o início quanto para o término das tarefas.',
-      'Comunicar insatisfações ou incômodos em estágio inicial para evitar acúmulos.',
-      'Evitar reações emotivas bruscas canalizando a energia para soluções organizadas.',
-      'Respeitar a necessidade de tempo de digestão das informações antes de cobranças.',
+      'Definir prazos realistas tanto para começar quanto para terminar cada tarefa.',
+      'Falar o que incomoda logo no começo, com calma e respeito.',
+      'Direcionar a irritação para ajustar o processo, em vez de descontar nas pessoas.',
+      'Dar um tempo curto para digerir informações antes de fazer cobranças.',
     ],
   },
 
@@ -286,58 +286,58 @@ export const OFFICIAL_PAIR_MATRICES: Record<string, TemperamentCombinationMatrix
     temp2: 'melancolico',
     metaphor: 'A FORÇA QUE GANHA ESTRUTURA',
     complementarities: [
-      'Iniciativa ousada combinada com planejamento estratégico meticuloso.',
-      'Forte orientação a resultados expressivos associada à capacidade analítica profunda.',
-      'Elevada disciplina, rigor conceitual, precisão de detalhes e capacidade de execução impecável.',
-      'Potencial para transformar visão ambiciosa em processos operacionais altamente consistentes.',
+      'Iniciativa corajosa somada a planejamento bem pensado.',
+      'Vontade de entregar resultados fortes junto com olhar atento à análise.',
+      'Disciplina, cuidado com detalhes e capacidade de executar com qualidade.',
+      'Facilidade para transformar metas ambiciosas em rotinas que funcionam.',
     ],
     tensions: [
       {
         category: 'TENSÃO DE RITMO',
         title: 'Rapidez de Execução vs Análise Detalhada',
         description:
-          'O fogo busca velocidade nos resultados, enquanto a terra exige rigorosa verificação e checagem prévia de variáveis.',
+          'O Fogo quer fazer logo, enquanto a Terra pede calma para conferir tudo antes de avançar.',
       },
       {
         category: 'TENSÃO DE EXECUÇÃO',
-        title: 'Cobrança por Resultados vs Perfeccionismo',
+        title: 'Cobrança por Prazo vs Perfeccionismo',
         description:
-          'A exigência por entregas rápidas pode entrar em choque com o padrão melancólico de qualidade e perfeição.',
+          'A pressa para entregar pode entrar em choque com a exigência do Melancólico de deixar tudo sem falhas.',
       },
       {
         category: 'TENSÃO DE CONTROLE',
-        title: 'Centralização vs Dificuldade de Delegação',
+        title: 'Centralização vs Dificuldade para Delegar',
         description:
-          'A necessidade de controle aliada à desconfiança quanto ao padrão de terceiros dificulta a delegação eficaz.',
+          'A vontade de controlar tudo somada à dúvida se os outros vão fazer no mesmo padrão dificulta dividir tarefas.',
       },
       {
         category: 'TENSÃO DE MUDANÇA',
-        title: 'Ação Precipitada vs Excesso de Análise',
+        title: 'Agir Rápido vs Travar na Análise',
         description:
-          'A pessoa pode oscilar entre agir impulsivamente antes de analisar e travar em excesso de análise antes de dar o primeiro passo.',
+          'Às vezes você age rápido antes de checar tudo; em outras horas, analisa tanto que demora para dar o primeiro passo.',
       },
     ],
     latentBehaviors: [
-      'Capacidade excepcional de estruturação de processos exigentes.',
-      'Determinação inflexível voltada à alta qualidade de entregas.',
-      'Visão crítica apurada para detectar falhas e otimizar rotinas.',
+      'Habilidade para organizar rotinas e projetos exigentes.',
+      'Persistência forte voltada para qualidade de entrega.',
+      'Olhar atento para encontrar falhas e melhorar processos.',
     ],
     risks: [
-      'Rigor e crítica excessivos com colaboradores e consigo mesmo.',
-      'Dificuldade de flexibilização diante de mudanças de rota involuntárias.',
-      'Sobrecarregar-se ao assumir responsabilidades que poderiam ser distribuídas.',
+      'Cobrança e crítica pesada consigo mesmo e com colegas.',
+      'Desconforto quando os planos mudam de última hora.',
+      'Sobrecarga por puxar responsabilidades que poderiam ser divididas.',
     ],
     primaryDominantInterpretation:
-      'Com o Colérico (Fogo) em predominância sobre o Melancólico (Terra), a pessoa tende a focar na execução rápida, decisão autônoma e cobrança de metas. O maior risco é avançar velozmente sem considerar detalhes técnicos cruciais.',
+      'Com o Colérico (Fogo) mais forte que o Melancólico (Terra), você foca em velocidade, decisão rápida e cobrança de metas. O cuidado é não passar por cima de detalhes importantes na pressa.',
     secondaryDominantInterpretation:
-      'Com o Melancólico (Terra) em predominância sobre o Colérico (Fogo), a pessoa prioriza o planejamento profundo, a análise de dados e o perfeccionismo. O risco é retardar decisões estratégicas por hiper-análise.',
+      'Com o Melancólico (Terra) mais forte que o Colérico (Fogo), você prioriza planejamento, dados e acabamento. O risco é segurar decisões importantes por querer certeza absoluta.',
     balancedInterpretation:
-      'Com a dupla Colérico–Melancólico equilibrada, há notável potência para unir planejamento de alto nível à execução firme. O desafio principal é definir o limiar entre o excelente necessário e o perfeito inatingível.',
+      'Com Colérico e Melancólico equilibrados, há ótima força para planejar bem e executar com firmeza. O maior desafio é saber a hora de parar de ajustar e colocar o trabalho na rua.',
     developmentGuidance: [
-      'Estabelecer critérios objetivos de "concluído com qualidade" para conter o perfeccionismo.',
-      'Fixar um tempo-limite rígido para fase de análise antes da tomada de decisão.',
-      'Praticar a delegação gradual acompanhada de rotinas de suporte claras.',
-      'Celebrar conquistas intermediárias em vez de focar exclusivamente nas falhas.',
+      'Combinar critérios claros do que é uma entrega bem feita, sem buscar perfeição impossível.',
+      'Definir um prazo limite para analisar antes de bater o martelo.',
+      'Delegar aos poucos, explicando bem o que espera em cada etapa.',
+      'Reconhecer o que já avançou, em vez de olhar só para o que faltou.',
     ],
   },
 
@@ -348,58 +348,58 @@ export const OFFICIAL_PAIR_MATRICES: Record<string, TemperamentCombinationMatrix
     temp2: 'fleumatico',
     metaphor: 'A COMUNICAÇÃO QUE CRIA CONEXÃO',
     complementarities: [
-      'Expressividade calorosa associada a uma escuta atenta e empática.',
-      'Sociabilidade destacada aliada à diplomacia conciliadora.',
-      'Capacidade natural para acolher pessoas, integrar equipes e promover o ambiente cooperativo.',
-      'Facilidade de relacionamento interpessoal com redução de tensões ambientais.',
+      'Jeito caloroso de falar combinado com escuta paciente e atenta.',
+      'Simpatia natural junto com habilidade para conciliar pessoas.',
+      'Facilidade para acolher colegas, unir grupos e manter um clima agradável.',
+      'Bom trânsito nas relações, diminuindo tensões do ambiente.',
     ],
     tensions: [
       {
         category: 'TENSÃO SOCIAL',
-        title: 'Expansão Social vs Necessidade de Tranquilidade',
+        title: 'Movimento Social vs Vontade de Sossego',
         description:
-          'O desejo sanguíneo por agitação e novidades sociais colide com a preferência fleumática por paz e recolhimento.',
+          'O gosto do Sanguíneo por gente e novidades bate de frente com a necessidade do Fleumático de paz e descanso.',
       },
       {
         category: 'TENSÃO DE DECISÃO',
-        title: 'Aprovação Social vs Assertividade',
+        title: 'Agradar a Todos vs Firmeza',
         description:
-          'A busca intensa por manter o bom clima interpessoal pode dificultar a tomada de posicionamentos impopulares.',
+          'A vontade de manter todo mundo bem pode dificultar decisões que desagradem alguém.',
       },
       {
         category: 'TENSÃO DE EXECUÇÃO',
-        title: 'Conversa sem Ação vs Resolução Efetiva',
+        title: 'Muita Conversa vs Ação Prática',
         description:
-          'Existe a tendência de dialogar prolongadamente sobre os problemas sem avançar para medidas práticas de solução.',
+          'Às vezes a conversa sobre o problema se estende bastante sem virar um passo prático de solução.',
       },
       {
         category: 'TENSÃO DE RELACIONAMENTO',
-        title: 'Harmonia a Todo Custo vs Confronto Necessário',
+        title: 'Paz a Qualquer Preço vs Conversa Necessária',
         description:
-          'A evitação de conflitos pode levar a pessoa a engolir discordâncias essenciais para o crescimento.',
+          'Evitar qualquer atrito pode fazer você engolir coisas importantes que precisavam ser alinhadas.',
       },
     ],
     latentBehaviors: [
-      'Mediação pacífica de conflitos em grupos.',
-      'Ambiente de trabalho acolhedor e com baixa tensão.',
-      'Comunicação leve, agradável e altamente empática.',
+      'Capacidade de acalmar discussões em grupo sem tomar partido duro.',
+      'Ambiente de trabalho leve e acolhedor ao redor.',
+      'Comunicação gentil, agradável e fácil de acompanhar.',
     ],
     risks: [
-      'Procrastinação de decisões duras ou conversas difíceis.',
-      'Indecisão provocada pelo receio de desagradar envolvidos.',
-      'Falta de firmeza ao estabelecer limites com terceiros.',
+      'Adiar conversas difíceis ou decisões mais duras.',
+      'Ficar em cima do muro por medo de chatear alguém.',
+      'Falta de firmeza ao dizer não ou colocar limites.',
     ],
     primaryDominantInterpretation:
-      'Com o Sanguíneo (Ar) predominando sobre o Fleumático (Água), a pessoa busca proativamente interagir, expressar ideias e movimentar relacionamentos. O risco é falar mais do que escutar ou desviar-se de conversas estruturadas.',
+      'Com o Sanguíneo (Ar) mais forte que o Fleumático (Água), você toma iniciativa para conversar, puxar assunto e movimentar as relações. O cuidado é ouvir na mesma medida em que fala e manter foco no objetivo.',
     secondaryDominantInterpretation:
-      'Com o Fleumático (Água) predominando sobre o Sanguíneo (Ar), a pessoa tende a escutar mais, acolher e preservar a estabilidade. O risco é acomodar-se na zona de conforto ou adiar posicionamentos indispensáveis.',
+      'Com o Fleumático (Água) mais forte que o Sanguíneo (Ar), você prefere ouvir, acolher e preservar a calma. O risco é se acomodar na rotina ou adiar posicionamentos necessários.',
     balancedInterpretation:
-      'Com a dupla Sanguíneo–Fleumático equilibrada, ocorre harmoniosa integração entre expressão e escuta. O grande desafio é cultivar a firmeza assertiva sem medo de quebrar momentaneamente a harmonia interpessoal.',
+      'Com Sanguíneo e Fleumático equilibrados, você conversa bem e sabe ouvir. O maior aprendizado é sustentar a firmeza quando for preciso, mesmo que gere um pequeno desconforto no momento.',
     developmentGuidance: [
-      'Estabelecer limites claros em relações profissionais e pessoais.',
-      'Treinar a comunicação de discordâncias com respeito e firmeza.',
-      'Mapear reuniões de modo a converter diálogos informais em decisões e planos de ação.',
-      'Definir metas pessoais com prazos inegociáveis.',
+      'Deixar claros seus limites no trabalho e na vida pessoal.',
+      'Treinar falar discordâncias com respeito e objetividade.',
+      'Fechar reuniões e conversas sempre com quem faz o quê e até quando.',
+      'Colocar datas claras para metas pessoais e cumprir o combinado.',
     ],
   },
 
@@ -410,58 +410,58 @@ export const OFFICIAL_PAIR_MATRICES: Record<string, TemperamentCombinationMatrix
     temp2: 'melancolico',
     metaphor: 'AS IDEIAS QUE GANHAM FORMA',
     complementarities: [
-      'Criatividade aberta e expansiva associada à análise crítica minuciosa.',
-      'Comunicação atraente e persuasiva combinada com profundidade de conteúdo.',
-      'Capacidade de concepção de ideias com boa estruturação técnica e documental.',
-      'Equilíbrio entre exploração de soluções inovadoras e atenção aos detalhes práticos.',
+      'Criatividade aberta somada a olhar crítico e cuidadoso.',
+      'Fala atraente e envolvente junto com conteúdo bem pensado.',
+      'Capacidade de criar ideias novas e dar estrutura prática para elas.',
+      'Equilíbrio entre explorar caminhos diferentes e cuidar dos detalhes.',
     ],
     tensions: [
       {
         category: 'TENSÃO DE EXECUÇÃO',
-        title: 'Geração de Novas Ideias vs Aperfeiçoamento',
+        title: 'Ideias Novas vs Refinar o Que Existe',
         description:
-          'O ar tende a pular para novos conceitos enquanto a terra permanece focada em refinar e corrigir os projetos anteriores.',
+          'O Ar quer pular logo para o próximo projeto, enquanto a Terra quer melhorar e terminar o que já começou.',
       },
       {
         category: 'TENSÃO DE RITMO',
-        title: 'Espontaneidade vs Planejamento Rigoroso',
+        title: 'Espontaneidade vs Planejamento',
         description:
-          'O impulso de agir de forma improvisada entra em atrito com a necessidade melancólica de regras e ordem prévia.',
+          'A vontade de improvisar entra em atrito com a necessidade melancólica de ter regras e ordem antes de começar.',
       },
       {
         category: 'TENSÃO EMOCIONAL',
-        title: 'Desejo de Palco vs Autocrítica Severa',
+        title: 'Vontade de Aparecer vs Autocrítica',
         description:
-          'A necessidade sanguínea de reconhecimento contrasta com a voz interna melancólica altamente crítica.',
+          'O gosto do Sanguíneo por reconhecimento bate com uma voz interna muito exigente do Melancólico.',
       },
       {
         category: 'TENSÃO DE DECISÃO',
-        title: 'Entusiasmo Inicial vs Dúvidas Posteriores',
+        title: 'Animação Inicial vs Dúvida Depois',
         description:
-          'A pessoa pode passar rapidamente do otimismo contagiante para a hesitação sobre a viabilidade da ideia.',
+          'Você pode começar muito animado com uma ideia e logo depois ficar em dúvida se ela vai dar certo.',
       },
     ],
     latentBehaviors: [
-      'Capacidade de traduzir teorias complexas em apresentações envolventes.',
-      'Inovação aliada ao rigor de qualidade.',
-      'Sensibilidade para entender públicos e criar conceitos marcantes.',
+      'Facilidade para explicar assuntos difíceis de um jeito vivo e claro.',
+      'Criatividade somada a cuidado com qualidade.',
+      'Boa leitura do público para criar projetos que marcam as pessoas.',
     ],
     risks: [
-      'Oscilações de ânimo e engajamento durante a jornada.',
-      'Abandonar iniciativas no meio do caminho ao surgirem dificuldades técnicas.',
-      'Excesso de retórica sem a devida comprovação dos dados.',
+      'Altos e baixos de ânimo ao longo de um projeto.',
+      'Desanimar no meio do caminho quando surgem problemas técnicos.',
+      'Falar muito bem da ideia antes de conferir se os dados sustentam.',
     ],
     primaryDominantInterpretation:
-      'Com o Sanguíneo (Ar) predominando sobre o Melancólico (Terra), a pessoa se destaca na exploração de ideias, comunicação e experimentação social. O risco é perder profundidade durante o processo de execução.',
+      'Com o Sanguíneo (Ar) mais forte que o Melancólico (Terra), você brilha ao criar ideias, conversar e testar novidades. O cuidado é manter profundidade e constância na hora de executar.',
     secondaryDominantInterpretation:
-      'Com o Melancólico (Terra) predominando sobre o Sanguíneo (Ar), a pessoa foca na análise detalhada, organização e busca por perfeição. O risco é restringir a inovação por receio da exposição antes da hora.',
+      'Com o Melancólico (Terra) mais forte que o Sanguíneo (Ar), você foca mais na análise, na organização e no capricho. O risco é segurar boas ideias por medo de se expor antes da hora.',
     balancedInterpretation:
-      'Com a dupla Sanguíneo–Melancólico equilibrada, combina-se de forma única a criatividade à capacidade analítica. O maior desafio é manter constância na escolha e finalização dos projetos.',
+      'Com Sanguíneo e Melancólico equilibrados, você une criatividade e senso crítico. O maior desafio é escolher menos projetos e levar cada um até o fim.',
     developmentGuidance: [
-      'Definir critérios objetivos para selecionar quais ideias realmente merecem ser desenvolvidas.',
-      'Fixar datas para apresentação de versões preliminares (MPVs).',
-      'Aceitar que a imperfeição faz parte do processo de aprendizado prático.',
-      'Concluir os compromissos vigentes antes de abrir novas frentes de trabalho.',
+      'Usar critérios simples para escolher quais ideias realmente valem seu tempo.',
+      'Definir datas para testar versões iniciais na prática, sem esperar tudo ficar pronto.',
+      'Aceitar que errar faz parte do aprendizado e não invalida o projeto.',
+      'Terminar o que está em andamento antes de abrir uma nova frente.',
     ],
   },
 
@@ -472,58 +472,58 @@ export const OFFICIAL_PAIR_MATRICES: Record<string, TemperamentCombinationMatrix
     temp2: 'melancolico',
     metaphor: 'A ESTABILIDADE QUE SUSTENTA O CRESCIMENTO',
     complementarities: [
-      'Paciência inabalável combinada com análise profunda das situações.',
-      'Estabilidade emocional aliada à capacidade de organização e planejamento.',
-      'Elevada confiabilidade, lealdade, cuidado constante e constância operacional.',
-      'Potencial excepcional para preservar padrões de excelência e conduzir processos de longo prazo.',
+      'Paciência tranquila combinada com análise cuidadosa das situações.',
+      'Equilíbrio emocional junto com facilidade para organizar e planejar.',
+      'Lealdade, cuidado constante e firmeza nas entregas de longo prazo.',
+      'Capacidade rara de manter padrões altos com constância e sem alarde.',
     ],
     tensions: [
       {
         category: 'TENSÃO DE MUDANÇA',
-        title: 'Busca por Segurança vs Resistência à Mudança',
+        title: 'Segurança vs Resistência ao Novo',
         description:
-          'A junção da cautela fleumática com a rigidez melancólica pode intensificar fortemente a hesitação diante de transformações.',
+          'A cautela do Fleumático somada ao cuidado do Melancólico pode aumentar bastante a resistência a mudanças.',
       },
       {
         category: 'TENSÃO DE DECISÃO',
-        title: 'Prudência Excessiva vs Adiamento de Decisões',
+        title: 'Prudência Demais vs Adiamento',
         description:
-          'A constante avaliação de riscos e reflexão prolongada pode estagnar a tomada de decisão crítica.',
+          'Pensar demais em cada risco possível pode atrasar decisões importantes.',
       },
       {
         category: 'TENSÃO EMOCIONAL',
-        title: 'Contenção Interna vs Dificuldade de Expressão',
+        title: 'Guardar Tudo vs Falar o Que Sente',
         description:
-          'A tendência de internalizar preocupações em vez de comunicá-las pode gerar isolamento e sobrecarga silenciosa.',
+          'Segurar preocupações por dentro em vez de conversar sobre elas pode gerar cansaço silencioso.',
       },
       {
         category: 'TENSÃO SOCIAL',
-        title: 'Reserva vs Falta de Assertividade Externa',
+        title: 'Discrição vs Posicionamento Firme',
         description:
-          'A preferência por evitar atritos aliada ao recolhimento pode diminuir a proatividade em novas situações ou redes de contato.',
+          'Preferir evitar atrito e ficar mais reservado pode diminuir sua presença em ambientes novos.',
       },
     ],
     latentBehaviors: [
-      'Trabalho minucioso de alta precisão e baixo índice de erros.',
-      'Constância e perseverança silenciosa em ambientes desafiadores.',
-      'Sensatez, lealdade e confiabilidade em parcerias de longo prazo.',
+      'Trabalho cuidadoso, preciso e com poucos erros.',
+      'Constância silenciosa mesmo em fases difíceis.',
+      'Bom senso, lealdade e confiança em relações duradouras.',
     ],
     risks: [
-      'Acomodação em rotinas obsoletas por aversão ao risco.',
-      'Dificuldade para expor conquistas e opiniões publicamente.',
-      'Acumular estresse por excesso de autocrítica sem válvula de escape.',
+      'Permanecer em rotinas desgastadas só para não correr risco.',
+      'Dificuldade para mostrar suas conquistas e opiniões em público.',
+      'Acumular cansaço por excesso de autocrítica sem conversar com ninguém.',
     ],
     primaryDominantInterpretation:
-      'Com o Fleumático (Água) em predominância sobre o Melancólico (Terra), a pessoa tende a priorizar a paz, a estabilidade e a adaptação serena. O maior risco é evitar mudanças necessárias por comodismo.',
+      'Com o Fleumático (Água) mais forte que o Melancólico (Terra), você busca paz, estabilidade e adaptação calma. O cuidado é não deixar a zona de conforto impedir mudanças necessárias.',
     secondaryDominantInterpretation:
-      'Com o Melancólico (Terra) em predominância sobre o Fleumático (Água), a pessoa foca no planejamento detalhado, na análise crítica e no perfeccionismo. O risco é adiar decisões por excesso de cautela.',
+      'Com o Melancólico (Terra) mais forte que o Fleumático (Água), você foca em planejamento, análise e qualidade. O risco é adiar escolhas importantes por excesso de cautela.',
     balancedInterpretation:
-      'Com a dupla Fleumático–Melancólico equilibrada, há notável solidez, profundidade e constância. O grande desafio é impedir que o desejo de segurança e organização resulte em estagnação comportamental.',
+      'Com Fleumático e Melancólico equilibrados, há muita solidez, profundidade e constância. O desafio é evitar que a busca por segurança acabe virando imobilidade.',
     developmentGuidance: [
-      'Estabelecer prazos inegociáveis para tomada de decisões diante da incerteza.',
-      'Introduzir pequenas mudanças e experimentos graduais na rotina diária.',
-      'Praticar a comunicação aberta e tempestiva de preocupações e sentimentos.',
-      'Distinguir com clareza entre riscos reais baseados em fatos e receios hipotéticos.',
+      'Definir prazos claros para decidir, mesmo sem ter 100% de garantia.',
+      'Fazer pequenos ajustes e testes novos na rotina aos poucos.',
+      'Conversar com pessoas de confiança sobre suas preocupações em vez de guardar tudo.',
+      'Separar riscos reais, baseados em fatos, de medos imaginados.',
     ],
   },
 };

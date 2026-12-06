@@ -10,7 +10,7 @@ export const PDIPlan: React.FC<PDIPlanProps> = ({ items, onUpdatePDIItem }) => {
   return (
     <div className="space-y-6">
       <div className="p-4 rounded-xl bg-orange-50 dark:bg-orange-500/10 border border-orange-200 dark:border-orange-500/20 text-xs text-neutral-800 dark:text-neutral-300 leading-relaxed shadow-xs dark:shadow-none transition-colors">
-        <span className="font-semibold text-orange-600 dark:text-orange-400">Diretriz do PDI:</span> As ações abaixo foram priorizadas a partir dos comportamentos com menor pontuação relativa na sua avaliação. Utilize o campo de evidências e reflexões para registrar seu progresso prático na rotina.
+        <span className="font-semibold text-orange-600 dark:text-orange-400">Como usar este plano:</span> As ações abaixo foram escolhidas com base nos comportamentos que tiveram menor pontuação no seu teste. Use o espaço de anotações para registrar o que você tentou e o que observou na prática.
       </div>
 
       <div className="grid grid-cols-1 gap-6">
@@ -54,7 +54,7 @@ export const PDIPlan: React.FC<PDIPlanProps> = ({ items, onUpdatePDIItem }) => {
             {/* Target Behavior */}
             <div className="mb-4">
               <span className="text-[11px] font-mono uppercase tracking-wider text-neutral-500 dark:text-neutral-400 block mb-1">
-                Comportamento-Alvo (Item Avaliado)
+                Comportamento para desenvolver
               </span>
               <p className="text-sm text-neutral-800 dark:text-neutral-200 font-medium italic">
                 “{item.comportamento}”

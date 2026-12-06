@@ -14,22 +14,22 @@ export const PILLARS_INFO: Record<TipsCategoryKey, PillarInfo> = {
     textColor: 'text-amber-700 dark:text-amber-400',
     iconName: 'Smile',
     description:
-      'As emoções positivas vão além do prazer imediato: segundo a teoria Broaden-and-Build de Barbara Fredrickson, elas ampliam a flexibilidade cognitiva, reduzem os efeitos fisiológicos do estresse e constroem recursos psicológicos duradouros.',
+      'As emoções positivas vão além do prazer imediato: segundo a teoria de Barbara Fredrickson, elas ampliam a flexibilidade de pensamento, reduzem os efeitos do estresse no corpo e fortalecem recursos psicológicos duradouros.',
     tips: [
       {
-        title: 'Savoring (Saborear o Presente)',
+        title: 'Saborear o Presente',
         points: [
-          'Pratique desacelerar intencionalmente durante experiências agradáveis simples (um café, uma caminhada, uma música), notando detalhes sensoriais sem checar o celular.',
-          'Adote o exercício "Três Coisas Boas" (Seligman): antes de dormir, registre 3 fatos positivos do dia e o porquê de eles terem acontecido.',
-          'Crie micro-pausas de 5 minutos entre blocos de trabalho para respirar e resetar o tônus emocional.',
+          'Pratique desacelerar intencionalmente durante prazeres simples (um café, uma caminhada, uma música), prestando atenção nas sensações sem olhar o celular.',
+          'Adote o exercício "Três Coisas Boas" (Seligman): antes de dormir, anote 3 acontecimentos positivos do dia e o que ajudou a torná-los possíveis.',
+          'Crie pausas curtas de 5 minutos entre blocos de trabalho para respirar fundo e recuperar a calma emocional.',
         ],
       },
       {
-        title: 'Gratidão & Otimismo Aterrado',
+        title: 'Gratidão e Otimismo Pé no Chão',
         points: [
-          'Envie uma mensagem específica de agradecimento a alguém cujo gesto muitas vezes passa despercebido.',
-          'Ao enfrentar contratempos, distinga o que está sob seu controle imediato do que não está, evitando generalizações catastróficas.',
-          'Reduza a exposição passiva a fluxos de notícias e redes sociais logo ao acordar ou antes de dormir.',
+          'Envie uma mensagem específica de agradecimento a alguém cujo esforço muitas vezes passa despercebido.',
+          'Ao enfrentar contratempos, separe o que depende de você agora do que não está ao seu alcance, evitando conclusões catastróficas.',
+          'Reduza a exposição automática a notícias e redes sociais logo ao acordar ou antes de dormir.',
         ],
       },
     ],
@@ -47,20 +47,20 @@ export const PILLARS_INFO: Record<TipsCategoryKey, PillarInfo> = {
     textColor: 'text-cyan-700 dark:text-cyan-400',
     iconName: 'Flame',
     description:
-      'O engajamento psicológico (estado de Flow, descrito por Mihaly Csikszentmihalyi) surge quando nossas competências encontram um desafio estimulante na medida certa — gerando foco absoluto, curiosidade e perda da noção do tempo.',
+      'O engajamento psicológico (estado de Flow, descrito por Mihaly Csikszentmihalyi) surge quando nossas habilidades encontram um desafio estimulante na medida certa, gerando foco total, curiosidade e a sensação de que o tempo passou rápido.',
     tips: [
       {
-        title: 'Calibragem entre Desafio e Habilidade',
+        title: 'Equilíbrio entre Desafio e Habilidade',
         points: [
-          'Se uma tarefa parece entediante, adicione um elemento de novidade, prazo curto ou melhoria de método; se gera ansiedade, quebre-a em subtarefas menores.',
-          'Mapeie suas 5 principais forças de caráter (curiosidade, criatividade, análise, perseverança, empatia) e aplique uma delas de forma nova nesta semana.',
+          'Se uma tarefa parece entediante, traga um elemento novo, um prazo curto ou um jeito melhor de fazer; se gera ansiedade, divida a tarefa em passos menores.',
+          'Identifique suas 5 principais forças pessoais (curiosidade, criatividade, análise, persistência, empatia) e use uma delas de um jeito diferente nesta semana.',
         ],
       },
       {
-        title: 'Arquitetura de Foco Profundo',
+        title: 'Rotina de Foco Profundo',
         points: [
-          'Reserve blocos protegidos de 45 a 60 minutos sem notificações ou alternância de abas para tarefas que exigem concentração plena.',
-          'Recupere hobbies analógicos ou práticos (música, culinária, esporte, escrita, jardinagem) que exijam coordenação e presença ativa, não apenas consumo passivo de telas.',
+          'Reserve blocos protegidos de 45 a 60 minutos sem notificações ou trocas constantes de tela para tarefas que exigem concentração.',
+          'Retome atividades manuais ou práticas (música, culinária, esporte, escrita, jardinagem) que pedem presença ativa, e não apenas consumo passivo de telas.',
         ],
       },
     ],
@@ -78,20 +78,20 @@ export const PILLARS_INFO: Record<TipsCategoryKey, PillarInfo> = {
     textColor: 'text-rose-700 dark:text-rose-400',
     iconName: 'Users',
     description:
-      'Estudos longitudinais de décadas demonstram que a qualidade dos relacionamentos íntimos, familiares e comunitários é o preditor mais consistente de longevidade física, saúde cognitiva e satisfação vital.',
+      'Pesquisas que acompanham pessoas ao longo de décadas mostram que a qualidade das relações com família, amigos e comunidade é um dos fatores mais fortes para a saúde física, a clareza mental e a satisfação com a vida.',
     tips: [
       {
-        title: 'Resposta Ativo-Construtiva',
+        title: 'Escuta Ativa e Celebração Conjunta',
         points: [
-          'Quando alguém próximo compartilhar uma boa notícia, reaja com entusiasmo autêntico e faça perguntas sobre a conquista — isso fortalece o vínculo mais do que apenas consolar em momentos difíceis.',
-          'Pratique presença sem telas em jantares, cafés ou conversas importantes.',
+          'Quando alguém próximo contar uma boa notícia, demonstre entusiasmo verdadeiro e faça perguntas sobre a conquista. Esse cuidado fortalece o vínculo tanto quanto apoiar nos dias difíceis.',
+          'Pratique estar presente, sem celular por perto, em jantares, cafés ou conversas importantes.',
         ],
       },
       {
-        title: 'Construção Ativa de Rede de Apoio',
+        title: 'Cuidado Contínuo com Sua Rede de Apoio',
         points: [
-          'Não espere uma crise para retomar contatos importantes: envie uma mensagem genuína para um amigo ou familiar com quem não conversa há semanas.',
-          'Compartilhe dificuldades de forma honesta com pessoas de confiança; pedir ajuda fortalece a intimidade e reduz o isolamento percebido.',
+          'Não espere uma crise para retomar contatos importantes: mande uma mensagem sincera para um amigo ou familiar com quem não conversa há semanas.',
+          'Compartilhe dificuldades de forma honesta com pessoas de confiança. Pedir ajuda aproxima quem gosta de você e diminui a sensação de estar sozinho.',
         ],
       },
     ],
@@ -109,20 +109,20 @@ export const PILLARS_INFO: Record<TipsCategoryKey, PillarInfo> = {
     textColor: 'text-purple-700 dark:text-purple-400',
     iconName: 'Compass',
     description:
-      'O sentido de vida nasce do sentimento de pertencimento e serviço a algo que transcende o interesse puramente individual — seja uma causa, família, conhecimento, criação artística ou impacto comunitário.',
+      'O sentido de vida nasce da percepção de pertencer e contribuir para algo maior do que o próprio interesse imediato, seja por meio de uma causa, da família, do conhecimento, da arte ou do apoio à comunidade.',
     tips: [
       {
-        title: 'Alinhamento de Valores e Rotina',
+        title: 'Alinhamento entre Valores e Rotina',
         points: [
-          'Defina 3 valores centrais inegociáveis e observe quanto tempo da sua semana atual realmente reflete esses valores.',
-          'Pratique o "Job Crafting": reformule parte das suas responsabilidades profissionais ou de estudo para enfatizar quem é beneficiado pelo seu trabalho.',
+          'Escolha 3 valores pessoais essenciais para você e observe quanto tempo da sua semana atual realmente reflete esses valores.',
+          'Reajuste parte das suas tarefas no trabalho ou nos estudos para deixar mais visível quem é beneficiado pelo que você faz.',
         ],
       },
       {
-        title: 'Serviço & Contribuição Concreta',
+        title: 'Serviço e Contribuição Concreta',
         points: [
-          'Envolva-se em atos regulares de mentoria, voluntariado ou suporte prático a colegas e comunidade — ajudar outros é uma das vias mais rápidas para restaurar o senso de propósito.',
-          'Substitua horas de comparação social passiva por projetos pessoais alinhados ao legado que deseja construir.',
+          'Participe de ações regulares de orientação, trabalho voluntário ou ajuda prática a colegas e vizinhos. Apoiar outras pessoas é uma das formas mais diretas de renovar o senso de propósito.',
+          'Troque horas de comparação em redes sociais por projetos pessoais alinhados ao que você valoriza construir.',
         ],
       },
     ],
@@ -140,20 +140,20 @@ export const PILLARS_INFO: Record<TipsCategoryKey, PillarInfo> = {
     textColor: 'text-emerald-700 dark:text-emerald-400',
     iconName: 'Award',
     description:
-      'A dimensão de realização reflete a busca intrínseca por competência, autonomia e conclusão de metas desafiadoras. Ela sustenta a autoeficácia e a confiança na própria capacidade de lidar com responsabilidades.',
+      'A dimensão de realização mostra a busca natural por competência, autonomia e conclusão de metas desafiadoras. Ela sustenta a confiança na própria capacidade de lidar com responsabilidades.',
     tips: [
       {
-        title: 'Visibilidade de Progresso',
+        title: 'Tornar o Progresso Visível',
         points: [
-          'Divida objetivos grandes em entregas semanais mensuráveis e registre cada marco concluído — o cérebro precisa enxergar movimento para manter motivação.',
-          'Combata o perfeccionismo paralisante priorizando consistência sustentável em vez de picos exaustivos seguidos de abandono.',
+          'Divida objetivos grandes em entregas semanais claras e anote cada etapa concluída. Enxergar o próprio avanço ajuda a manter a motivação.',
+          'Evite o perfeccionismo que trava a ação: dê preferência a um ritmo constante em vez de picos exaustivos seguidos de desânimo.',
         ],
       },
       {
-        title: 'Autocompaixão na Execução',
+        title: 'Autocompaixão na Prática',
         points: [
-          'Reconheça suas vitórias passadas sem minimizá-las automaticamente.',
-          'Ao falhar em uma meta, faça revisão objetiva de processo (horário, ambiente, clareza do passo) em vez de rotular sua capacidade pessoal.',
+          'Reconheça suas conquistas anteriores sem diminuir o próprio mérito.',
+          'Quando não atingir uma meta, revise o método (horário, ambiente, clareza do plano) em vez de rotular a própria capacidade.',
         ],
       },
     ],
@@ -171,21 +171,21 @@ export const PILLARS_INFO: Record<TipsCategoryKey, PillarInfo> = {
     textColor: 'text-rose-700 dark:text-rose-400',
     iconName: 'HeartPulse',
     description:
-      'No PERMA-Profiler oficial, emoções negativas, solidão e saúde física são medidas em paralelo aos 5 pilares positivos. Mesmo pessoas com boa realização ou propósito podem enfrentar sobrecarga ansiosa, exaustão corporal ou isolamento subjetivo.',
+      'No PERMA-Profiler oficial, emoções negativas, solidão e saúde física são medidas junto aos 5 pilares positivos. Mesmo quem tem boas conquistas ou propósito pode enfrentar ansiedade alta, cansaço físico ou sensação de isolamento.',
     tips: [
       {
-        title: 'Descompressão de Ansiedade, Raiva e Tristeza',
+        title: 'Alívio de Ansiedade, Raiva e Tristeza',
         points: [
-          'Nomeie a emoção com precisão ("estou me sentindo sobrecarregado e tenso agora") — a rotulagem afetiva reduz a reatividade da amígdala cerebral.',
-          'Adote técnicas fisiológicas rápidas (respiração com expiração prolongada 4-6 segundos, caminhada ao ar livre sem áudio) antes de decisões difíceis.',
-          'Se emoções negativas intensas (tristeza ou ansiedade) persistirem acima de 6,0 por semanas, considere conversar com um psicólogo ou médico de confiança.',
+          'Dê nome exato ao que está sentindo ("estou sobrecarregado e tenso agora"). Reconhecer a emoção com clareza ajuda a acalmar a reação de alerta do cérebro.',
+          'Use pausas rápidas no corpo (soltar o ar devagar por 4 a 6 segundos, ou caminhar ao ar livre sem celular) antes de tomar decisões difíceis.',
+          'Se emoções negativas intensas (tristeza ou ansiedade) continuarem acima de 6,0 por semanas, vale conversar com um psicólogo ou médico de confiança.',
         ],
       },
       {
-        title: 'Base Física & Combate à Solidão',
+        title: 'Cuidado Físico e Combate à Solidão',
         points: [
-          'Proteja os três pilares biológicos da estabilidade emocional: regularidade do sono, movimento físico moderado semanal e exposição à luz solar pela manhã.',
-          'Contra a solidão, priorize interações síncronas com pertencimento real (grupos de interesse, atividades presenciais ou ligações com voz) em vez de apenas rolar feeds digitais.',
+          'Proteja os três pilares básicos do equilíbrio emocional: sono regular, movimento físico moderado na semana e luz natural pela manhã.',
+          'Para aliviar a solidão, dê prioridade a encontros reais ou conversas por voz em grupos de interesse, em vez de apenas rolar redes sociais.',
         ],
       },
     ],

@@ -2285,310 +2285,310 @@ export const AGREE_BANK: AgreeQuestion[] = [
 
 export const PROFILES: Record<DiscStyle, DiscProfile> = {
   "D": {
-    "summary": "Você é focado em resultados, decisivo e direto. Prospera diante de desafios, age com velocidade e não hesita em tomar decisões difíceis. Lidera pelo exemplo na linha de frente e espera comprometimento e ritmo elevado de todos.",
+    "summary": "Você vai direto ao ponto, decide com firmeza e busca resultados concretos. Diante de desafios, prefere agir rápido a ficar esperando o cenário perfeito. Costuma puxar o ritmo na linha de frente e espera comprometimento e agilidade de quem trabalha ao seu lado.",
     "strengths": [
-      "Toma decisões rápidas e corajosas sob pressão",
-      "Conduz projetos até a linha de chegada com determinação",
-      "Estabelece metas ambiciosas e planos de alto impacto",
-      "Combate o comodismo e questiona a inércia",
-      "Assume total responsabilidade e prestação de contas"
+      "Toma decisões rápidas e firmes mesmo sob pressão",
+      "Conduz projetos até a entrega final com determinação",
+      "Define metas ambiciosas e planos de impacto real",
+      "Questiona o comodismo e tira iniciativas da inércia",
+      "Assume responsabilidade direta pelos resultados"
     ],
     "comms": [
-      "Seja direto — vá ao ponto principal sem rodeios",
-      "Concentre-se nos resultados e impactos estratégicos",
-      "Evite mensagens longas ou excessivamente suavizadas",
-      "Apresente opções com autonomia, e não ordens impositivas",
-      "Respeite o tempo — mantenha reuniões ágeis e focadas"
+      "Seja direto e vá ao ponto principal sem rodeios",
+      "Mostre os resultados esperados e os impactos práticos",
+      "Evite mensagens longas ou cheias de voltas",
+      "Apresente opções com espaço para decisão, sem impor ordens rígidas",
+      "Respeite o tempo com reuniões objetivas e bem conduzidas"
     ],
     "commsDo": [
-      "Seja conciso, assertivo e foque na 'foto geral' (bottom line)",
-      "Apresente soluções e alternativas prontas em vez de problemas abertos",
-      "Destaque prazos, metas atingíveis e impacto no negócio",
-      "Permita que ele participe da tomada de decisões-chave",
-      "Seja profissional e objetivo nas interações"
+      "Seja claro, assertivo e mostre logo a visão geral do assunto",
+      "Traga soluções e caminhos possíveis em vez de apenas apontar problemas",
+      "Destaque prazos, metas alcançáveis e impacto prático no trabalho",
+      "Inclua a pessoa nas decisões que afetam sua área de atuação",
+      "Mantenha uma postura profissional e objetiva nas conversas"
     ],
     "commsDont": [
-      "Não faça introduções intermináveis ou detalhes irrelevantes",
-      "Não imponha regras sem justificativa lógica e de negócios",
-      "Não hesite ou demonstre insegurança excessiva ao apresentar ideias",
-      "Não tome decisões por ele sobre sua área de responsabilidade",
-      "Não leve a franqueza dele para o lado pessoal"
+      "Não faça introduções longas nem se perca em detalhes sem importância",
+      "Não imponha regras sem explicar o sentido prático por trás delas",
+      "Não demonstre hesitação excessiva ao defender uma ideia",
+      "Não passe por cima da autonomia dela dentro da própria área",
+      "Não leve a franqueza direta desse perfil para o lado pessoal"
     ],
-    "stress": "Sob estresse intenso, pessoas com alto D podem se tornar excessivamente controladoras, impacientes e ríspidas, atropelando colegas e tomando decisões precipitadas.",
-    "underPressure": "Torna-se impaciente, foca exclusivamente na velocidade da execução e pode soar agressivo ou insensível aos sentimentos dos outros.",
-    "leadership": "Comando e direcionamento. Estabelece expectativas elevadas, delega resultados em vez de métodos e imprime forte senso de urgência. Precisa exercitar a paciência e a escuta ativa.",
+    "stress": "Sob forte pressão, quem tem D elevado pode ficar mais impaciente, centralizador e ríspido, atropelando colegas e tomando decisões antes de ouvir o grupo.",
+    "underPressure": "Tende a perder a paciência com facilidade, olhar apenas para a velocidade da entrega e soar duro ou pouco atento ao impacto emocional nos outros.",
+    "leadership": "Lidera pelo comando e pela direção clara. Cobra metas altas, prefere cobrar o resultado em vez de ditar cada etapa e imprime senso de urgência. Ganha muito ao exercitar a paciência e a escuta.",
     "motivation": "Autonomia, poder de decisão, metas desafiadoras e resultados visíveis.",
     "motivators": [
-      "Alcançar metas desafiadoras e tangíveis",
-      "Ter autonomia total para conduzir projetos e equipes",
-      "Ambientes dinâmicos com ritmo acelerado de entrega",
-      "Oportunidades constantes de crescimento e liderança",
-      "Competição saudável e superação de obstáculos complexos"
+      "Alcançar metas desafiadoras e concretas",
+      "Ter autonomia real para conduzir projetos e equipes",
+      "Trabalhar em ambientes dinâmicos e de ritmo ágil",
+      "Contar com espaço contínuo de crescimento e liderança",
+      "Superar obstáculos difíceis e competir de forma saudável"
     ],
     "demotivators": [
-      "Microgerenciamento e falta de autoridade para decidir",
-      "Processos burocráticos lentos e reuniões sem objetivo claro",
-      "Falta de desafios ou tarefas puramente repetitivas",
-      "Pessoas procrastinadoras ou indecisas na equipe",
-      "Sensação de perda de controle sobre os rumos do projeto"
+      "Controle excessivo sobre cada passo e pouca autonomia para decidir",
+      "Processos lentos, burocráticos e reuniões sem objetivo definido",
+      "Rotinas repetitivas e sem novos desafios",
+      "Conviver com indecisão constante ou demora para agir no time",
+      "Perder controle sobre os rumos do próprio trabalho"
     ],
-    "environment": "Competitivo, dinâmico, com autoridade real e metas claras.",
-    "teamRole": "Condutor — dita o ritmo, impulsiona a execução e cobra responsabilidade de todos.",
-    "conflict": "Enfrenta diretamente e busca resolução ágil.",
-    "change": "Impulsiona a mudança — frequentemente é quem toma a iniciativa.",
-    "decision": "Rápida e ousada — age pelo instinto e foco inabalável no objetivo.",
+    "environment": "Dinâmico, objetivo, com autonomia real para decidir e metas bem definidas.",
+    "teamRole": "Condutor: dita o ritmo, tira as ideias do papel e cobra responsabilidade do grupo.",
+    "conflict": "Encara de frente e busca resolver o quanto antes.",
+    "change": "Impulsiona a mudança e quase sempre toma a iniciativa de começar.",
+    "decision": "Rápida e corajosa: confia no próprio critério e mantém o foco no objetivo.",
     "fears": [
       "Perder o controle sobre situações e resultados",
-      "Ser manipulado ou enganado",
-      "Aparecer fraco ou vulnerável perante outros",
-      "Falhar em atingir metas ou ser visto como ineficiente"
+      "Ser enganado ou passado para trás",
+      "Parecer fraco ou vulnerável diante dos outros",
+      "Falhar em metas importantes ou ser visto como ineficiente"
     ],
     "valueToTeam": [
-      "Inicia ações imediatas e supera paralisias de análise",
-      "Mantém o time focado no resultado final",
-      "Enfrenta conversas e decisões difíceis sem hesitar",
-      "Protege e defende as entregas da equipe com vigor"
+      "Coloca ações em marcha e evita que o grupo fique travado analisando demais",
+      "Mantém a equipe concentrada na entrega final",
+      "Encara conversas e decisões difíceis sem fugir do assunto",
+      "Defende com firmeza os interesses e resultados do time"
     ],
     "develop": [
-      "Praticar a escuta ativa antes de formular respostas imediatas",
-      "Ouvir as perspectivas dos estilos S e C antes de decisões críticas",
-      "Refletir sobre o impacto das decisões nas pessoas da equipe antes de agir",
-      "Reconhecer o esforço do time, e não apenas o resultado numérico",
-      "Aceitar que certos processos exigem tempo e maturação coletiva"
+      "Ouvir até o fim antes de já formular a resposta",
+      "Considerar os pontos de vista dos perfis S e C antes de decisões importantes",
+      "Avaliar como uma decisão afeta o ritmo e o clima das pessoas antes de agir",
+      "Reconhecer o esforço da equipe ao longo do caminho, não apenas o número final",
+      "Aceitar que certas mudanças e processos precisam de tempo para amadurecer"
     ]
   },
   "I": {
-    "summary": "Você é entusiasmado, focado em pessoas e altamente persuasivo. Energiza equipes, constrói pontes e relacionamentos com facilidade e irradia um otimismo contagiante que mobiliza as pessoas para a ação.",
+    "summary": "Você é entusiasmado, voltado para pessoas e muito persuasivo. Costuma animar a equipe, criar pontes com facilidade e contagiar o ambiente com otimismo, puxando as pessoas para a ação.",
     "strengths": [
-      "Cria empatia, conexão e confiança com naturalidade",
-      "Inspira e motiva outras pessoas com facilidade",
-      "Traz energia criativa e ideias inovadoras para os desafios",
-      "Comunica-se com calor humano, carisma e convicção",
-      "Mantém o moral e o ânimo elevados mesmo sob pressão"
+      "Cria empatia, proximidade e confiança com naturalidade",
+      "Inspira e motiva quem está ao redor",
+      "Traz energia criativa e boas ideias para resolver desafios",
+      "Comunica-se com calor humano, carisma e poder de convencimento",
+      "Ajuda a manter o ânimo do grupo alto mesmo em dias difíceis"
     ],
     "comms": [
-      "Seja caloroso, entusiasmado e próximo",
-      "Reserve espaço para conexão e interação interpessoal",
-      "Reconhece e celebre ideias e conquistas publicamente",
-      "Evite comunicações frias ou focadas apenas em números",
-      "Ofereça reconhecimento genuíno e frequente"
+      "Seja caloroso, próximo e demonstre entusiasmo genuíno",
+      "Reserve alguns minutos para conversa e conexão pessoal",
+      "Reconheça e valorize ideias e conquistas diante do grupo",
+      "Evite mensagens frias ou reduzidas apenas a números soltos",
+      "Ofereça reconhecimento sincero com frequência"
     ],
     "commsDo": [
-      "Seja amigável, receptivo e reserve tempo para rapport social",
-      "Permita espaço para brainstorm de ideias e visão de futuro",
-      "Elogie em público e valorize sua capacidade criativa",
-      "Use narrativas envolventes e linguagem positiva",
-      "Formalize combinações por escrito após a conversa verbal"
+      "Seja amigável, aberto e dê espaço para construir sintonia na conversa",
+      "Abra espaço para troca de ideias e visão de futuro",
+      "Elogie em público e valorize sua criatividade",
+      "Use histórias reais, exemplos vivos e linguagem positiva",
+      "Registre por escrito o que foi combinado ao final da conversa"
     ],
     "commsDont": [
-      "Não seja excessivamente formal, frio ou impessoal",
-      "Não o bombardeie com planilhas densas de imediato sem contexto",
-      "Não ignore seu entusiasmo ou corte ideias abruptamente",
-      "Não faça críticas destrutivas em público",
-      "Não o force a trabalhar isolado por longos períodos"
+      "Não adote um tom excessivamente formal, frio ou distante",
+      "Não despeje planilhas densas logo de início sem explicar o contexto",
+      "Não corte seu entusiasmo nem descarte ideias no impulso",
+      "Não faça críticas duras na frente de outras pessoas",
+      "Não o deixe trabalhando isolado por longos períodos"
     ],
-    "stress": "Sob estresse, pessoas com alto I tendem a ficar desorganizadas, dispersas ou excessivamente emotivas, evitando conversas difíceis ou confrontos necessários.",
-    "underPressure": "Pode se tornar impulsivo, perder a objetividade, prometer mais do que consegue cumprir e dispersar o foco do essencial.",
-    "leadership": "Inspiradora. Motiva pela visão compartilhada e pelo carisma contagiante. Pode apresentar desafios com rotinas de acompanhamento e atenção a minúcias técnicas.",
-    "motivation": "Reconhecimento, aprovação, relacionamento humano e liberdade criativa.",
+    "stress": "Sob estresse, quem tem I elevado tende a perder a organização, se dispersar em várias frentes ou reagir de forma muito emotiva, evitando conversas tensas ou confrontos necessários.",
+    "underPressure": "Pode prometer mais do que consegue entregar, perder a objetividade e desviar a atenção do que é prioridade.",
+    "leadership": "Lidera pela inspiração. Motiva o time pela visão compartilhada e pelo carisma. Costuma precisar de apoio em rotinas de acompanhamento e atenção a detalhes técnicos.",
+    "motivation": "Reconhecimento, boas relações, aceitação no grupo e liberdade para criar.",
     "motivators": [
-      "Reconhecimento público de conquistas e talentos",
-      "Ambientes colaborativos, participativos e divertidos",
-      "Liberdade para inovar e propor novas abordagens",
-      "Interação constante com clientes, parceiros e colegas",
-      "Trabalhos que permitam influenciar e encantar pessoas"
+      "Ter suas conquistas e talentos reconhecidos diante das pessoas",
+      "Atuar em ambientes leves, participativos e colaborativos",
+      "Ter liberdade para inventar e testar novos caminhos",
+      "Manter contato frequente com clientes, parceiros e colegas",
+      "Trabalhar em atividades que envolvam influenciar e encantar pessoas"
     ],
     "demotivators": [
-      "Ambientes burocráticos, isolados e sem interação humana",
-      "Trabalhos estritamente técnicos, mecânicos ou de rotina rígida",
-      "Rejeição social, desprezo ou falta de aprovação da equipe",
-      "Regras engessadas que cerceiam a espontaneidade",
-      "Cobranças frias baseadas apenas em checklists sem contexto"
+      "Ambientes burocráticos, solitários e sem troca humana",
+      "Tarefas puramente mecânicas ou de rotina rígida",
+      "Sensação de rejeição, frieza ou falta de apoio da equipe",
+      "Regras engessadas que tiram espaço para espontaneidade",
+      "Cobranças secas baseadas apenas em listas de controle sem contexto"
     ],
-    "environment": "Colaborativo, social e dinâmico, com rica troca de ideias e flexibilidade.",
-    "teamRole": "Influenciador — molda opiniões, engaja a equipe e vende com paixão a visão do projeto.",
-    "conflict": "Suaviza o clima — busca harmonia e tende a evitar atritos diretos.",
-    "change": "Abraça com entusiasmo — muitas vezes torna-se o maior promotor da mudança.",
-    "decision": "Otimista e rápida — guiada pelas pessoas, intuição e impacto interpessoal.",
+    "environment": "Colaborativo, social e dinâmico, com espaço para diálogo, troca de ideias e flexibilidade.",
+    "teamRole": "Influenciador: mobiliza opiniões, anima o grupo e defende com entusiasmo a visão do projeto.",
+    "conflict": "Busca aliviar a tensão, preservar a harmonia e evitar atritos diretos.",
+    "change": "Acolhe novidades com entusiasmo e muitas vezes se torna o principal divulgador da mudança.",
+    "decision": "Otimista e rápida: guiada pela intuição, pelo envolvimento e pelo efeito nas pessoas.",
     "fears": [
-      "Rejeição social e exclusão da equipe",
-      "Perder a aprovação, o carinho e o respeito dos colegas",
-      "Trabalhos rotineiros que gerem tédio e invisibilidade",
-      "Ambientes tensos e com animosidade entre pessoas"
+      "Ser rejeitado ou deixado de lado pelo grupo",
+      "Perder a admiração, a simpatia e a confiança dos colegas",
+      "Ficar preso a rotinas entediantes e sem visibilidade",
+      "Conviver em ambientes pesados e cheios de hostilidade"
     ],
     "valueToTeam": [
-      "Mantém o moral e a união elevados mesmo em momentos difíceis",
-      "Facilita conexões e quebra o gelo com novos membros",
-      "Gera ideias inovadoras fora da caixa",
-      "Comunica visões e engaja clientes e parceiros externos"
+      "Mantém o ânimo e a união da equipe mesmo nos momentos difíceis",
+      "Facilita conexões e integra rapidamente quem acaba de chegar",
+      "Gera alternativas criativas quando o time está sem saída",
+      "Comunica projetos com brilho e engaja clientes e parceiros"
     ],
     "develop": [
-      "Desenvolver disciplina na entrega e cumprimento rigoroso de prazos",
-      "Praticar o fornecimento de feedbacks difíceis de forma direta e construtiva",
-      "Fundamentar ideias com dados e fatos ao dialogar com perfis analíticos (C)",
-      "Evitar assumir compromissos impulsivos sem checar a agenda real",
-      "Criar rotinas e métodos organizacionais para tarefas de acompanhamento"
+      "Criar disciplina para acompanhar entregas e cumprir prazos com rigor",
+      "Aprender a dar feedbacks difíceis de modo direto e respeitoso",
+      "Apoiar boas ideias com dados e fatos ao conversar com perfis analíticos (C)",
+      "Conferir a agenda real antes de assumir novos compromissos no entusiasmo",
+      "Manter métodos simples de organização para não perder detalhes pelo caminho"
     ]
   },
   "S": {
-    "summary": "Você é confiável, paciente e genuinamente acolhedor. É a âncora em que todos confiam — constante, leal e cuidadoso. Constrói confiança sólida através da consistência diária, e não pelo barulho.",
+    "summary": "Você é confiável, paciente e acolhedor. Costuma ser o ponto de apoio em quem todos confiam: constante, leal e cuidadoso. Constrói credibilidade no dia a dia pela consistência do que faz, sem precisar chamar atenção.",
     "strengths": [
-      "Profundamente confiável, leal e consistente",
-      "Excelente ouvinte e facilitador do trabalho em equipe",
-      "Gera tranquilidade e estabilidade em ambientes turbulentos",
-      "Mantém a qualidade por meio de uma execução metódica e contínua",
-      "Constrói relações duradouras de confiança mútua"
+      "Profundamente confiável, leal e estável nas entregas",
+      "Sabe ouvir com atenção e facilita o trabalho em grupo",
+      "Transmite calma e segurança quando o ambiente fica agitado",
+      "Mantém a qualidade por meio de uma execução contínua e cuidadosa",
+      "Constrói relações duradouras baseadas em confiança mútua"
     ],
     "comms": [
-      "Seja atencioso, sincero e demonstre empatia genuína",
-      "Não pressione por decisões imediatas ou repentinas",
-      "Avise sobre mudanças com antecedência e clareza",
-      "Demonstre apreço genuíno pela dedicação e esforço",
-      "Comunique-se com paciência, clareza e respeito ao ritmo"
+      "Seja atencioso, sincero e demonstre empatia verdadeira",
+      "Evite pressionar por respostas imediatas em cima da hora",
+      "Avise sobre mudanças com antecedência e explique os motivos",
+      "Reconheça de forma genuína o esforço e a dedicação",
+      "Converse com paciência, clareza e respeito ao ritmo do outro"
     ],
     "commsDo": [
-      "Seja caloroso, paciente e dê tempo para ele assimilar as mensagens",
-      "Apresente planos passo a passo e explique o 'como' das coisas",
-      "Valorize sua lealdade e confiabilidade nas entregas",
-      "Dê aviso prévio sempre que houver mudanças na rotina",
-      "Pergunte com gentileza sua opinião genuína em reuniões menores"
+      "Seja cordial, paciente e dê tempo para que a pessoa processe a mensagem",
+      "Apresente o passo a passo e explique como a mudança vai funcionar",
+      "Valorize sua lealdade e constância no trabalho",
+      "Dê aviso prévio sempre que houver alteração na rotina",
+      "Peça sua opinião com tranquilidade em conversas menores ou individuais"
     ],
     "commsDont": [
-      "Não seja brusco, agressivo ou impaciente na comunicação",
-      "Não imponha mudanças repentinas de última hora sem aviso",
-      "Não gere clima de confronto aberto ou hostilidade",
-      "Não o force a tomar decisões sob pressão extrema ou gritos",
-      "Não minimize a importância da harmonia e do bem-estar do grupo"
+      "Não seja brusco, ríspido ou impaciente ao conversar",
+      "Não imponha mudanças repentinas de última hora sem explicação",
+      "Não crie climas de ataque aberto ou hostilidade",
+      "Não pressione por decisões sob tensão extrema ou cobrança ríspida",
+      "Não ignore a importância da harmonia e do bem-estar da equipe"
     ],
-    "stress": "Sob estresse, pessoas com alto S tendem a se retrair, demonstrar resistência passiva ou guardar ressentimento, absorvendo a tensão em vez de verbalizá-la abertamente.",
-    "underPressure": "Tende a se calar, hesitar, acumular sobrecarga para não incomodar os outros e resistir silenciosamente a mudanças forçadas.",
-    "leadership": "Liderança servidora. Coloca o time em primeiro lugar e desenvolve confiança contínua. Pode adiar conflitos necessários por tempo demais.",
-    "motivation": "Segurança, previsibilidade, sentimento de pertencimento e contribuição com propósito.",
+    "stress": "Sob forte pressão, quem tem S elevado tende a se fechar, resistir em silêncio ou guardar mágoas, absorvendo o peso do ambiente em vez de falar o que incomoda.",
+    "underPressure": "Costuma se calar, hesitar na decisão, aceitar trabalho demais para não desagradar e demonstrar resistência silenciosa diante de mudanças impostas.",
+    "leadership": "Liderança servidora. Coloca o time em primeiro lugar e constrói confiança sólida. Precisa tomar cuidado para não adiar conversas e correções necessárias.",
+    "motivation": "Segurança, previsibilidade, senso de pertencimento e ajudar as pessoas de forma concreta.",
     "motivators": [
-      "Ambientes pacíficos, previsíveis e cooperativos",
-      "Relações interpessoais profundas e de confiança duradoura",
-      "Clareza de papéis, processos e expectativas de entrega",
-      "Segurança e estabilidade profissional no longo prazo",
-      "Poder ajudar o time e fazer a diferença na vida dos outros"
+      "Ambientes pacíficos, previsíveis e colaborativos",
+      "Relações profissionais sinceras e de longo prazo",
+      "Clareza sobre papéis, processos e o que se espera do seu trabalho",
+      "Estabilidade e segurança para planejar o futuro",
+      "Sentir que seu esforço apoia a equipe e melhora o trabalho dos outros"
     ],
     "demotivators": [
-      "Conflitos constantes, competitividade predatória ou fofocas",
-      "Mudanças bruscas e frequentes de prioridades sem explicação",
-      "Falta de empatia da liderança e pressão desmedida",
-      "Insegurança quanto ao futuro da equipe ou da empresa",
-      "Pressão para ser agressivo ou confrontar colegas injustamente"
+      "Conflitos frequentes, disputa interna e fofocas",
+      "Mudanças bruscas de prioridade sem explicação clara",
+      "Liderança fria e cobrança desmedida",
+      "Insegurança constante sobre os rumos da equipe ou da empresa",
+      "Pressão para adotar uma postura dura ou confrontar colegas sem necessidade"
     ],
-    "environment": "Estável, previsível, com papéis definidos e processos claros.",
-    "teamRole": "Estabilizador — sustenta a coesão da equipe, executa com constância e apoia a todos.",
-    "conflict": "Evita o confronto — prioriza a harmonia e tende a absorver a tensão.",
-    "change": "Resiste no início — precisa de tempo, clareza e segurança para se adaptar.",
-    "decision": "Ponderada e prudente — prioriza a harmonia, a segurança e a certeza.",
+    "environment": "Estável, previsível, com funções claras e processos bem combinados.",
+    "teamRole": "Estabilizador: sustenta a união da equipe, entrega com constância e apoia quem precisa.",
+    "conflict": "Evita o embate direto, busca preservar a paz e muitas vezes absorve a tensão.",
+    "change": "Resiste no primeiro momento e precisa de tempo, clareza e segurança para se adaptar.",
+    "decision": "Cuidadosa e ponderada: considera o impacto nas pessoas e busca segurança antes de fechar.",
     "fears": [
-      "Perda de estabilidade, segurança ou harmonia do grupo",
-      "Confrontos diretos, agressividade ou climas tensos",
-      "Mudanças abruptas sem tempo de preparação",
-      "Decepcionar as pessoas com quem tem laços de lealdade"
+      "Perder a estabilidade, a segurança ou a paz do grupo",
+      "Enfrentar brigas diretas, agressividade ou climas pesados",
+      "Mudanças repentinas sem tempo para se preparar",
+      "Decepcionar pessoas com quem mantém laços de confiança"
     ],
     "valueToTeam": [
-      "Garante que o trabalho seja finalizado de ponta a ponta com constância",
-      "Age como mediador empático e apaziguador nas tensões do grupo",
-      "Oferece suporte leal e silencioso nos bastidores",
-      "Cria um senso profundo de pertencimento e família na equipe"
+      "Garante que o trabalho começado seja concluído com constância",
+      "Atua como mediador calmo quando surgem atritos no grupo",
+      "Oferece apoio leal e discreto nos bastidores",
+      "Ajuda a criar um clima de união e acolhimento na equipe"
     ],
     "develop": [
-      "Praticar expressar preocupações e divergências no momento em que surgem",
-      "Desenvolver segurança para se comunicar de maneira mais assertiva",
-      "Estabelecer prazos claros para si mesmo para evitar adiar decisões",
-      "Aprender a dizer 'não' para evitar sobrecarga emocional e de tarefas",
-      "Enxergar mudanças não como ameaças, mas como oportunidades de aperfeiçoamento"
+      "Expressar desconfortos e divergências logo que surgem, antes que virem mágoa",
+      "Ganhar segurança para se posicionar com mais firmeza nas conversas",
+      "Definir prazos próprios para não adiar escolhas importantes",
+      "Aprender a dizer não quando a carga de trabalho passa do limite saudável",
+      "Enxergar mudanças bem planejadas como chances de crescimento, não só risco"
     ]
   },
   "C": {
-    "summary": "Você é sistemático, preciso e guiado por princípios elevados. Exige altos padrões de si e dos outros, decide com base em evidências e traz rigor, qualidade e segurança a tudo o que realiza.",
+    "summary": "Você é organizado, preciso e guiado por critérios elevados. Cobra qualidade de si e dos outros, prefere decidir com base em fatos e leva método, cuidado e segurança para tudo o que faz.",
     "strengths": [
-      "Entrega trabalho de altíssima precisão e qualidade técnica",
-      "Identifica riscos e inconsistências que passam despercebidos",
-      "Faz as perguntas certas e críticas antes de assumir compromissos",
-      "Estrutura processos e métodos robustos e escaláveis",
-      "Traz objetividade e racionalidade para discussões subjetivas"
+      "Entrega trabalhos com alto nível de exatidão e qualidade técnica",
+      "Enxerga falhas e riscos que costumam passar despercebidos",
+      "Faz perguntas bem pensadas antes de assumir compromissos",
+      "Estrutura processos sólidos, claros e fáceis de auditar",
+      "Traz objetividade e lógica para discussões confusas"
     ],
     "comms": [
-      "Forneça informações estruturadas, detalhadas e claras",
-      "Fundamente argumentos com dados, fatos e evidências",
-      "Evite apelos puramente emocionais ou orientações vagas",
-      "Dê tempo para análise antes de exigir um posicionamento",
-      "Respeite a necessidade de precisão, pesquisa e preparação"
+      "Apresente informações organizadas, completas e claras",
+      "Apoie seus argumentos em dados, fatos e exemplos concretos",
+      "Evite promessas vagas ou apelos puramente emocionais",
+      "Dê tempo para análise antes de cobrar uma resposta final",
+      "Respeite a necessidade de conferir detalhes e se preparar bem"
     ],
     "commsDo": [
-      "Apresente fatos, dados, parâmetros técnicos e lógica estruturada",
-      "Respeite seu método de trabalho e dê tempo para análise profunda",
-      "Seja pontual, organizado e claro nos requisitos",
-      "Foque na qualidade, conformidade e redução de riscos",
-      "Reconheça sua competência técnica e exatidão nas entregas"
+      "Traga fatos, números, critérios técnicos e raciocínio bem encadeado",
+      "Respeite o método da pessoa e dê espaço para ela analisar os detalhes",
+      "Seja pontual, organizado e específico sobre o que precisa",
+      "Mostre como a proposta protege a qualidade e reduz erros",
+      "Reconheça o cuidado técnico e a precisão do trabalho entregue"
     ],
     "commsDont": [
-      "Não use argumentos vagos, genéricos ou apenas emocionais",
-      "Não mude padrões de qualidade sem justificativa técnica válida",
-      "Não pressione por respostas precipitadas sem base documental",
-      "Não critique seu trabalho sem apresentar evidências objetivas",
-      "Não desorganize seus métodos ou ignore procedimentos estabelecidos"
+      "Não use argumentos soltos, genéricos ou baseados só em empolgação",
+      "Não altere critérios de qualidade sem explicar a razão prática",
+      "Não cobre respostas definitivas na hora sem dar acesso aos dados",
+      "Não critique o trabalho sem apontar fatos objetivos",
+      "Não bagunce seus processos nem ignore combinados claros"
     ],
-    "stress": "Sob estresse, pessoas com alto C tornam-se excessivamente críticas, perfeccionistas ou paralisadas por análises, atrasando decisões.",
-    "underPressure": "Fica paralisado pelo excesso de análise (overthinking), apega-se rigidamente a detalhes menores e pode demonstrar frieza ou ceticismo extremo.",
-    "leadership": "Estratégica e orientada a padrões. Constrói processos rigorosos. Precisa desenvolver calor interpessoal e tolerância a pequenas imperfeições.",
-    "motivation": "Precisão, excelência técnica, domínio profissional e rigor na execução.",
+    "stress": "Sob estresse, quem tem C elevado tende a ficar exigente demais, preso ao perfeccionismo ou travado na análise, o que atrasa decisões.",
+    "underPressure": "Pode ficar girando em torno dos detalhes sem concluir, se apegar a regras menores e parecer frio ou desconfiado demais.",
+    "leadership": "Liderança técnica e criteriosa. Constrói padrões firmes e processos confiáveis. Ganha muito ao cultivar proximidade humana e aceitar que nem tudo precisa estar perfeito para andar.",
+    "motivation": "Precisão, qualidade bem-feita, domínio técnico e clareza de critérios.",
     "motivators": [
-      "Oportunidades de demonstrar excelência técnica e precisão",
-      "Ambientes organizados, profissionais e livres de ruídos desnecessários",
-      "Processos bem desenhados e padrões claros de qualidade",
-      "Autonomia para analisar dados e encontrar soluções lógicas",
-      "Projetos complexos que exijam profundidade intelectual e rigor"
+      "Ter espaço para mostrar domínio técnico e entregar com qualidade",
+      "Atuar em ambientes organizados, tranquilos e sem improviso constante",
+      "Contar com processos bem desenhados e critérios claros de avaliação",
+      "Ter autonomia para analisar dados e chegar a conclusões consistentes",
+      "Assumir projetos complexos que pedem profundidade e rigor"
     ],
     "demotivators": [
-      "Falta de clareza, orientações vagas e ambiguidade nos processos",
-      "Trabalho apressado ou de baixa qualidade ('fazer nas coxas')",
-      "Decisões tomadas com base em achismos ou impulsos sem dados",
-      "Ambientes caóticos, barulhentos e sem critérios objetivos",
-      "Críticas injustas ao seu trabalho ou desrespeito aos fatos"
+      "Falta de clareza, instruções vagas e regras que mudam sem critério",
+      "Pressão para entregar trabalho apressado ou mal acabado",
+      "Decisões tomadas no palpite, ignorando dados disponíveis",
+      "Ambientes caóticos, barulhentos e sem padrão",
+      "Críticas injustas sem base nos fatos"
     ],
-    "environment": "Organizado, silencioso e estruturado, onde a qualidade é valorizada e a competência técnica é respeitada.",
-    "teamRole": "Garantidor de Qualidade — assegura padrões, previne erros e valida os sistemas corretos.",
-    "conflict": "Baseia-se em dados — apresenta argumentos factuais e espera resoluções lógicas.",
-    "change": "Analisa a fundo — pesquisa criteriosamente antes de aderir.",
-    "decision": "Criteriosa e orientada por evidências — evita assumir riscos sem dados suficientes.",
+    "environment": "Organizado, silencioso e estruturado, onde qualidade e preparo técnico têm valor real.",
+    "teamRole": "Guardião da Qualidade: protege padrões, evita erros caros e confere se o sistema funciona bem.",
+    "conflict": "Apoia-se em fatos, mostra os dados e espera uma saída lógica.",
+    "change": "Examina com cuidado e pesquisa bem antes de concordar com o novo caminho.",
+    "decision": "Ponderada e baseada em evidências: evita assumir riscos sem informações suficientes.",
     "fears": [
-      "Cometer erros, falhas técnicas ou imperfeições públicas",
-      "Receber críticas infundadas sobre sua competência profissional",
-      "Trabalhar sob parâmetros ambíguos ou subjetivos",
-      "Desordem, improviso generalizado e descontrole de processos"
+      "Cometer erros técnicos ou falhas visíveis em público",
+      "Receber críticas infundadas sobre sua competência",
+      "Trabalhar com metas confusas ou critérios subjetivos demais",
+      "Conviver com desordem, improviso constante e falta de controle"
     ],
     "valueToTeam": [
-      "Eleva a régua de excelência e conformidade de todo o projeto",
-      "Antecipa falhas e riscos antes que gerem prejuízos reais",
-      "Documenta e cria bases sólidas de conhecimento técnico",
-      "Fornece análises e diagnósticos lógicos e imparciais"
+      "Eleva o padrão de qualidade e cuidado do projeto inteiro",
+      "Prevê problemas e riscos antes que gerem prejuízo",
+      "Registra processos e constrói base técnica confiável",
+      "Entrega diagnósticos claros, lógicos e imparciais"
     ],
     "develop": [
-      "Comprometer-se com decisões com 80% de certeza em vez de buscar 100%",
-      "Cultivar momentos de conexão interpessoal com colegas além do aspecto técnico",
-      "Diferenciar 'suficientemente bom para agora' de 'perfeito para sempre'",
-      "Aprender a dar feedbacks focando nos acertos, e não apenas nas falhas",
-      "Desenvolver tolerância para a ambiguidade em fases iniciais de inovação"
+      "Avançar nas decisões quando já houver cerca de 80% de segurança, sem esperar 100%",
+      "Reservar momentos de conversa informal com colegas para além das tarefas",
+      "Diferenciar o que já resolve bem o problema agora do perfeccionismo que atrasa",
+      "Equilibrar correções apontando também o que a equipe acertou",
+      "Ganhar conforto com cenários abertos no início de projetos inovadores"
     ]
   }
 };
 
 export const BLENDS: Record<string, string> = {
-  "DI": "Você combina determinação assertiva com habilidade natural para lidar com pessoas — uma liderança carismática que alcança resultados expressivos engajando todos ao redor.",
-  "DC": "Você persegue padrões elevados com ritmo implacável — altamente orientado a detalhes e, ao mesmo tempo, decisivo e resoluto.",
-  "DS": "Você impulsiona resultados enquanto cuida com sinceridade da sua equipe — exigente na entrega, mas profundamente leal às pessoas.",
-  "IS": "Caloroso, entusiasta e fortemente orientado a relações humanas — cria ambientes acolhedores onde todos se sentem ouvidos e valorizados.",
-  "IC": "Persuasivo e meticuloso — combina inteligência interpessoal refinada com rigor analítico e precisão técnica.",
-  "SC": "Metódico, paciente e confiável — une consistência inabalável à precisão nos detalhes e processos.",
-  "ID": "Energético e audacioso — inspira ação por meio do entusiasmo e lidera pelo próprio exemplo dinâmico.",
-  "CD": "Analítico com forte senso de execução — reúne os dados certos, toma decisões firmes e executa com rigor.",
-  "CI": "Sistemático e envolvente — transmite conhecimento e rigor técnico de uma forma cativante que as pessoas gostam de ouvir.",
-  "SD": "Abordagem paciente combinada com firmeza nas metas — constrói confiança sólida primeiro e depois garante resultados consistentes.",
-  "SI": "Acolhedor e integrador — representa o suporte emocional e a harmonia de qualquer equipe.",
-  "CS": "Preciso, paciente e fiel aos princípios — faz as coisas certas sem comprometer os relacionamentos."
+  "DI": "Você une firmeza para decidir com facilidade para lidar com pessoas. É uma liderança envolvente que alcança grandes resultados engajando quem está ao redor.",
+  "DC": "Você persegue padrões altos em ritmo forte, unindo atenção técnica aos detalhes com coragem para decidir rápido.",
+  "DS": "Você cobra resultado com firmeza enquanto cuida de perto da equipe: exigente com a entrega, mas leal às pessoas.",
+  "IS": "Caloroso, comunicativo e muito voltado às relações humanas, cria ambientes acolhedores em que as pessoas se sentem ouvidas e valorizadas.",
+  "IC": "Persuasivo e atento aos detalhes, junta facilidade de comunicação com cuidado analítico e boa base técnica.",
+  "SC": "Metódico, paciente e confiável, combina constância no trabalho com precisão nos detalhes e respeito aos processos.",
+  "ID": "Cheio de energia e iniciativa, inspira ação pelo entusiasmo e lidera pelo exemplo no dia a dia.",
+  "CD": "Analítico e com forte senso prático: reúne os dados certos, decide com firmeza e executa com qualidade.",
+  "CI": "Organizado e envolvente, consegue explicar temas técnicos com leveza e clareza que prendem a atenção.",
+  "SD": "Combina paciência no trato com firmeza nas metas: constrói confiança primeiro e depois garante entregas consistentes.",
+  "SI": "Acolhedor e agregador, costuma ser a base emocional e o ponto de harmonia de qualquer equipe.",
+  "CS": "Preciso, sereno e fiel aos seus princípios, faz o que é certo com cuidado sem descuidar dos relacionamentos."
 };

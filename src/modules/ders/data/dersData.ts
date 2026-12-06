@@ -51,7 +51,7 @@ export const SUBSCALE_METADATA: Record<
     min: 6,
     max: 30,
     description:
-      'Tendência a prestar atenção e valorizar as próprias emoções (Itens invertidos: maior pontuação indica desatenção/negligência afetiva).',
+      'Mede o quanto você costuma prestar atenção e dar importância ao que sente (nos itens invertidos, pontuações maiores indicam que essas emoções passam mais despercebidas).',
     nonClinicalAvg: 12.8,
     clinicalAvg: 19.5,
   },
@@ -61,7 +61,7 @@ export const SUBSCALE_METADATA: Record<
     min: 6,
     max: 30,
     description:
-      'Capacidade de compreender e identificar exatamente qual emoção se está vivenciando.',
+      'Capacidade de perceber e saber exatamente qual emoção está sentindo no momento.',
     nonClinicalAvg: 12.2,
     clinicalAvg: 21.3,
   },
@@ -71,7 +71,7 @@ export const SUBSCALE_METADATA: Record<
     min: 5,
     max: 25,
     description:
-      'Dificuldade em manter o foco e executar condutas direcionadas a objetivos quando chateado(a).',
+      'Dificuldade de manter a concentração e continuar realizando suas tarefas quando está aborrecido ou chateado.',
     nonClinicalAvg: 12.4,
     clinicalAvg: 19.2,
   },
@@ -81,7 +81,7 @@ export const SUBSCALE_METADATA: Record<
     min: 6,
     max: 30,
     description:
-      'Dificuldade em manter o controle comportamental e conter reações impulsivas sob forte angústia.',
+      'Dificuldade para segurar reações impulsivas e manter o controle das atitudes em momentos de forte tensão.',
     nonClinicalAvg: 10.6,
     clinicalAvg: 18.9,
   },
@@ -91,7 +91,7 @@ export const SUBSCALE_METADATA: Record<
     min: 8,
     max: 40,
     description:
-      'Crença de que pouco pode ser feito para regular eficazmente as emoções depois de estar chateado(a).',
+      'Sensação de que há pouco a fazer para se acalmar e recuperar o equilíbrio depois de ficar chateado.',
     nonClinicalAvg: 15.8,
     clinicalAvg: 28.4,
   },
@@ -101,7 +101,7 @@ export const SUBSCALE_METADATA: Record<
     min: 5,
     max: 25,
     description:
-      'Reações negativas e autocríticas secundárias (vergonha, culpa, raiva de si) em relação ao próprio sofrimento.',
+      'Reações duras contra si mesmo, como vergonha, culpa ou raiva de si, quando passa por um momento difícil.',
     nonClinicalAvg: 10.8,
     clinicalAvg: 20.1,
   },

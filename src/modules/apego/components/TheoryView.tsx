@@ -18,7 +18,7 @@ export const TheoryView: React.FC<TheoryViewProps> = ({ onStartTest }) => {
           A Ciência por Trás do Inventário de Apego (36 Itens)
         </h1>
         <p className="text-base text-slate-600 dark:text-slate-400 mt-2 max-w-2xl">
-          Como os padrões de cuidado recebidos na infância se cristalizam em modelos operacionais internos que governam seus relacionamentos na vida adulta.
+          Como o cuidado recebido na infância cria hábitos emocionais que influenciam a forma como você confia, se aproxima e se relaciona na vida adulta.
         </p>
       </div>
 
@@ -40,7 +40,7 @@ export const TheoryView: React.FC<TheoryViewProps> = ({ onStartTest }) => {
               Confiabilidade e Raiz Protetora
             </h3>
             <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-              Mede se o indivíduo acredita que os outros estarão disponíveis quando solicitado socorro. Itens analisam se a infância ofereceu pais seguros ou se forçou a criança a se virar sozinha prematuramente.
+              Mede o quanto você acredita que pode contar com as pessoas quando precisa de apoio, avaliando se na infância houve proteção segura ou se você precisou se virar sozinho cedo demais.
             </p>
           </div>
 
@@ -49,10 +49,10 @@ export const TheoryView: React.FC<TheoryViewProps> = ({ onStartTest }) => {
               02. Ansiedade de Abandono
             </span>
             <h3 className="text-sm font-bold text-slate-900 dark:text-white mb-2">
-              Medo de Rejeição e Hipervigilância
+              Medo de Rejeição e Alerta Constante
             </h3>
             <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-              Mede a hipersensibilidade ao distanciamento do parceiro e a necessidade crônica de validação. Raiz em lares com pais imprevisíveis, alternando calor com frieza ou ausência.
+              Mede a sensibilidade ao distanciamento do outro e a necessidade frequente de garantias de afeto, algo comum em infâncias com cuidadores imprevisíveis.
             </p>
           </div>
 
@@ -61,10 +61,10 @@ export const TheoryView: React.FC<TheoryViewProps> = ({ onStartTest }) => {
               03. Conforto com Intimidade
             </span>
             <h3 className="text-sm font-bold text-slate-900 dark:text-white mb-2">
-              Vulnerabilidade & Proximidade Afetiva
+              Vulnerabilidade &amp; Proximidade Afetiva
             </h3>
             <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-              Avalia a facilidade em expressar sentimentos genuínos e sustentar contato emocional profundo sem sensação de asfixia ou perda de identidade pessoal.
+              Avalia o conforto para falar sobre sentimentos reais e viver proximidade emocional sem sensação de sufocamento ou perda de liberdade.
             </p>
           </div>
         </div>
@@ -136,7 +136,7 @@ export const TheoryView: React.FC<TheoryViewProps> = ({ onStartTest }) => {
           O Conceito de "Segurança Adquirida"
         </h2>
         <p className="text-xs sm:text-sm text-slate-300 leading-relaxed mb-4">
-          A neurociência e a psicologia moderna comprovam que o estilo de apego não é uma condenação imutável. Adultos com históricos de apego inseguro (ansioso, evitativo ou desorganizado) podem desenvolver <strong>Apego Seguro Adquirido</strong> através de psicoterapia, reflexão autoconsciente e vínculos afetivos estáveis e reparadores.
+          A psicologia moderna mostra que o estilo de apego não é uma sentença definitiva. Mesmo quem teve experiências inseguras na infância pode desenvolver o chamado <strong>Apego Seguro Adquirido</strong> por meio de terapia, autoconhecimento e relações estáveis e respeitosas.
         </p>
         {onStartTest && (
           <button

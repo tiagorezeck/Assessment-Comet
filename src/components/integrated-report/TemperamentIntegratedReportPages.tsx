@@ -277,7 +277,7 @@ export const TemperamentIntegratedReportPages: React.FC<TemperamentIntegratedRep
                   </div>
                   <div className="flex justify-between p-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800">
                     <span className="text-slate-500">Comportamento em Grupo:</span>
-                    <strong className="text-emerald-600 dark:text-emerald-400">Alta Coesão e Fidelidade</strong>
+                    <strong className="text-emerald-600 dark:text-emerald-400">Tendência ao vínculo e lealdade</strong>
                   </div>
                 </div>
               </div>
@@ -529,12 +529,12 @@ export const TemperamentIntegratedReportPages: React.FC<TemperamentIntegratedRep
       </A4PageWrapper>
 
       {/* ══════════════════════════════════════════════════════════════════════ */}
-      {/* PÁGINA 5: RELATÓRIO CROMÁTICO — RODA DEGRADÊ & 4 TEMPERAMENTOS         */}
+      {/* PÁGINA 5: RELATÓRIO CROMÁTICO · RODA DEGRADÊ & 4 TEMPERAMENTOS         */}
       {/* ══════════════════════════════════════════════════════════════════════ */}
       <A4PageWrapper
         pageNumber={startPage + 4}
         areaName="DIMENSÃO TEMPERAMENTO"
-        testName="RELATÓRIO CROMÁTICO — RODA DEGRADÊ & 4 TEMPERAMENTOS"
+        testName="RELATÓRIO CROMÁTICO · RODA DEGRADÊ & 4 TEMPERAMENTOS"
         participantName={personName}
       >
         <TypixChromaticReportTab
@@ -546,12 +546,12 @@ export const TemperamentIntegratedReportPages: React.FC<TemperamentIntegratedRep
       </A4PageWrapper>
 
       {/* ══════════════════════════════════════════════════════════════════════ */}
-      {/* PÁGINA 6: RELATÓRIO CROMÁTICO — MATRIZ 5×5 & PERFIL                    */}
+      {/* PÁGINA 6: RELATÓRIO CROMÁTICO · MATRIZ 5×5 & PERFIL                    */}
       {/* ══════════════════════════════════════════════════════════════════════ */}
       <A4PageWrapper
         pageNumber={startPage + 5}
         areaName="DIMENSÃO TEMPERAMENTO"
-        testName="RELATÓRIO CROMÁTICO — MATRIZ 5×5 & PERFIL"
+        testName="RELATÓRIO CROMÁTICO · MATRIZ 5×5 & PERFIL"
         participantName={personName}
       >
         <TypixChromaticReportTab

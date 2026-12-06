@@ -96,7 +96,7 @@ export const TypixDiscoveryWheelSvg: React.FC<{
       style={{ width: '100%', maxWidth: `${size}px`, height: 'auto' }}
       className="mx-auto select-none"
       role="img"
-      aria-label={`Roda Cromática em Degradê — Arquétipo ${unified.archetype.label}`}
+      aria-label={`Roda Cromática em Degradê: Arquétipo ${unified.archetype.label}`}
     >
       <defs>
         {/* Suavização radial do centro para a borda, espelhando o centro equilibrado da Matriz */}
@@ -273,7 +273,7 @@ export const TypixChromaticReportTab: React.FC<TypixChromaticReportTabProps> = (
         <div className="p-3 rounded-2xl border border-amber-300 dark:border-amber-700/60 bg-amber-50/80 dark:bg-amber-950/30 text-xs text-amber-900 dark:text-amber-200 flex items-start gap-2.5">
           <Info className="w-4 h-4 shrink-0 text-amber-600 dark:text-amber-400 mt-0.5" />
           <span>
-            Este registro foi realizado antes da unificação do questionário cromático (50 questões). Os percentuais abaixo exibem uma projeção calibrada a partir dos 4 Temperamentos; ao refazer a avaliação, o inventário completo será aplicado.
+            Este registro foi feito antes da unificação com o questionário cromático de 50 questões. Por isso, os percentuais abaixo são estimados a partir dos seus 4 Temperamentos. Ao refazer o teste completo, todas as 50 questões cromáticas serão aplicadas.
           </span>
         </div>
       )}
@@ -292,7 +292,7 @@ export const TypixChromaticReportTab: React.FC<TypixChromaticReportTabProps> = (
                 <span>{unified.axesLabel}</span>
               </div>
               <h3 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
-                {unified.archetype.label} — {archetypeColorMeta.temperamentLabel} ({archetypeColorMeta.label})
+                {unified.archetype.label}: {archetypeColorMeta.temperamentLabel} ({archetypeColorMeta.label})
               </h3>
               <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 max-w-3xl leading-relaxed">
                 {unified.archetype.description} {dominantMeta.description}
@@ -450,8 +450,8 @@ export const TypixChromaticReportTab: React.FC<TypixChromaticReportTabProps> = (
                     <div className="font-semibold text-slate-800 dark:text-slate-200">{unified.axesLabel}</div>
                   </div>
                   <div className="text-right">
-                    <span className="text-[10px] uppercase font-bold text-slate-400">Nitidez do Arquétipo:</span>
-                    <div className="font-semibold text-slate-800 dark:text-slate-200">{Math.round(unified.radius * 100)}% de Coerência Vetorial</div>
+                    <span className="text-[10px] uppercase font-bold text-slate-400">Definição do Arquétipo:</span>
+                    <div className="font-semibold text-slate-800 dark:text-slate-200">{Math.round(unified.radius * 100)}% de clareza de posição</div>
                   </div>
                 </div>
 

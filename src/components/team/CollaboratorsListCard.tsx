@@ -13,7 +13,6 @@ import {
   ExternalLink,
   Trash2,
   UserPlus,
-  Sparkles,
   FileText,
   Calendar,
   ChevronRight,
@@ -22,7 +21,6 @@ import {
 interface CollaboratorsListCardProps {
   members: CompletedTestRecord[];
   onViewReport: (record: CompletedTestRecord) => void;
-  onViewIntegratedReport?: (record: CompletedTestRecord) => void;
   onDeleteMember?: (memberId: string) => void;
   onAddMember?: () => void;
 }
@@ -42,7 +40,6 @@ interface EmployeeGroup {
 export const CollaboratorsListCard: React.FC<CollaboratorsListCardProps> = ({
   members,
   onViewReport,
-  onViewIntegratedReport,
   onDeleteMember,
   onAddMember,
 }) => {
@@ -341,18 +338,6 @@ export const CollaboratorsListCard: React.FC<CollaboratorsListCardProps> = ({
                       <FileText className="w-3.5 h-3.5" />
                       <span>Abrir Testes ({emp.records.length})</span>
                     </button>
-
-                    {onViewIntegratedReport && (
-                      <button
-                        type="button"
-                        onClick={() => onViewIntegratedReport(member)}
-                        className="inline-flex items-center gap-1 text-xs font-bold text-[#F26522] hover:opacity-85 cursor-pointer"
-                        title="Gerar Relatório Integrado do Assessment COMET"
-                      >
-                        <Sparkles className="w-3.5 h-3.5" />
-                        <span>Integrado</span>
-                      </button>
-                    )}
                   </div>
                 </div>
               );
@@ -451,17 +436,6 @@ export const CollaboratorsListCard: React.FC<CollaboratorsListCardProps> = ({
                         onClick={(e) => e.stopPropagation()}
                       >
                         <div className="flex items-center justify-end gap-1.5">
-                          {onViewIntegratedReport && (
-                            <button
-                              type="button"
-                              onClick={() => onViewIntegratedReport(member)}
-                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-orange-50 dark:bg-orange-950/60 text-[#F26522] border border-orange-200 dark:border-orange-800 hover:bg-orange-100 dark:hover:bg-orange-900/60 font-bold text-xs transition-colors cursor-pointer shrink-0"
-                              title="Gerar Relatório Integrado COMET"
-                            >
-                              <Sparkles className="w-3 h-3" />
-                              <span>Integrado</span>
-                            </button>
-                          )}
                           <button
                             type="button"
                             onClick={() => setSelectedEmployeeKey(emp.key)}
@@ -518,20 +492,6 @@ export const CollaboratorsListCard: React.FC<CollaboratorsListCardProps> = ({
                     ? 'avaliação executada por este colaborador'
                     : 'avaliações executadas por este colaborador'}
                 </span>
-                {onViewIntegratedReport && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const refRec = selectedEmployee.discRecord || selectedEmployee.primaryRecord;
-                      setSelectedEmployeeKey(null);
-                      onViewIntegratedReport(refRec);
-                    }}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#F26522] hover:bg-[#d95517] text-white font-bold text-xs cursor-pointer"
-                  >
-                    <Sparkles className="w-3.5 h-3.5" />
-                    <span>Relatório Integrado COMET</span>
-                  </button>
-                )}
               </div>
 
               {selectedEmployee.records.map((rec) => {

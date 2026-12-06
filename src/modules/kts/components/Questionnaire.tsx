@@ -184,7 +184,7 @@ export const Questionnaire: React.FC<QuestionnaireProps> = ({
 
   return (
     <QuestionnaireShell
-      title="KTS-II — Temperamentos de Keirsey"
+      title="KTS-II · Temperamentos de Keirsey"
       subtitle="ESCALA GRADUAL (1 A 5) · 1 QUESTÃO POR TELA"
       currentIndex={currentIndex + 1}
       totalItems={totalQuestions}

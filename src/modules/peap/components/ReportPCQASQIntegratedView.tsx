@@ -362,10 +362,10 @@ export const ReportPCQASQIntegratedView: React.FC<ReportPCQASQIntegratedViewProp
             <div className="lg:col-span-2 p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col items-center justify-center shadow-xs">
               <div className="w-full text-center mb-2">
                 <span className="text-xs font-bold uppercase text-indigo-600 dark:text-indigo-400 tracking-wider block">
-                  Gráfico de Radar — PsyCap 4D
+                  Gráfico de Radar: PsyCap 4D
                 </span>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                  Perfil de amplitude das 4 forças psicológicas
+                  Equilíbrio entre as 4 forças psicológicas
                 </p>
               </div>
               <RadarChartSVG
@@ -386,7 +386,7 @@ export const ReportPCQASQIntegratedView: React.FC<ReportPCQASQIntegratedViewProp
                   </h4>
                 </div>
                 <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                  O gráfico de radar acima desenha a sua <strong>"muralha psicológica"</strong>. Quanto mais expandida e simétrica for a área preenchida, mais equilibrados e abundantes são os seus recursos mentais para enfrentar desafios corporativos.
+                  O gráfico de radar acima mostra a sua <strong>base de recursos psicológicos</strong>. Quanto mais ampla e equilibrada for a área preenchida, mais preparados estão os seus recursos mentais para lidar com os desafios do trabalho.
                 </p>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4 text-xs">
@@ -433,7 +433,7 @@ export const ReportPCQASQIntegratedView: React.FC<ReportPCQASQIntegratedViewProp
                   Diagnóstico do Seu Perfil:
                 </span>
                 <p className="text-slate-600 dark:text-slate-400">
-                  Sua maior alavanca no radar é <strong>{highestDim.title.split(' ')[0]}</strong> ({highestDim.score.toFixed(2)}/6.0), atuando como pilar principal de sustentação. Seu ponto com maior oportunidade de desenvolvimento é <strong>{lowestDim.title.split(' ')[0]}</strong> ({lowestDim.score.toFixed(2)}/6.0).
+                  Seu ponto mais forte no radar é <strong>{highestDim.title.split(' ')[0]}</strong> ({highestDim.score.toFixed(2)}/6.0), que funciona como principal apoio. O ponto com maior espaço para crescer é <strong>{lowestDim.title.split(' ')[0]}</strong> ({lowestDim.score.toFixed(2)}/6.0).
                 </p>
               </div>
             </div>

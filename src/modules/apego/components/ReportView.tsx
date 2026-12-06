@@ -236,7 +236,7 @@ export const ReportView: React.FC<ReportViewProps> = ({
             <span>Estratégias Terapêuticas para o Apego Seguro Adquirido</span>
           </div>
           <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mb-5">
-            O estilo de apego é um modelo operacional interno plástico que pode ser reconfigurado com intervenções conscientes e novas experiências de segurança relacional.
+            O estilo de apego não é fixo para sempre. Ele é um padrão emocional flexível que pode ser transformado ao longo do tempo com escolhas conscientes e relações mais seguras.
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             {estilo.caminhosCrescimento.map((rec, i) => (
@@ -270,8 +270,8 @@ export const ReportView: React.FC<ReportViewProps> = ({
             id: 'auditoria',
             orderLabel: '6',
             label: '36 Itens',
-            title: 'Detalhamento dos 36 Itens e Correção Algorítmica',
-            subtitle: 'Auditoria completa das respostas brutas, lógica de inversão e pontuação final',
+            title: 'Detalhamento dos 36 Itens e Cálculo dos Resultados',
+            subtitle: 'Conferência completa das respostas, inversão de escala e pontuação final',
             icon: <FileText className="w-4 h-4" />,
             accentColor: '#3B82F6',
             render: (ctx) => {
@@ -280,10 +280,10 @@ export const ReportView: React.FC<ReportViewProps> = ({
           <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 sm:p-8 shadow-xs">
             <div className="mb-4">
               <h3 className="text-base font-bold text-slate-900 dark:text-white">
-                Detalhamento dos 36 Itens e Correção Algorítmica
+                Detalhamento dos 36 Itens e Cálculo dos Resultados
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Audite cada resposta bruta, a lógica de itens invertidos e a pontuação final de cada pergunta.
+                Confira cada resposta original, a regra de itens invertidos e a nota final de cada pergunta.
               </p>
             </div>
 
@@ -406,7 +406,7 @@ export const ReportView: React.FC<ReportViewProps> = ({
           ]}
           summarySubtitle={estilo.subtitulo}
           summaryQuote={`${totalRespondidas}/36 itens · Evasão ${coordenadas.evasaoX.toFixed(2)} | Ansiedade ${coordenadas.ansiedadeY.toFixed(2)}`}
-          summaryText={estilo.resumoClinico}
+          summaryText={`Seu perfil no teste de Apego Adulto é ${estilo.nome} (${estilo.cartesianZone}), com média ${medias.DEPEND.toFixed(2)}/5 em Confiança no Suporte, ${medias.ANXIETY.toFixed(2)}/5 em Ansiedade de Abandono e ${medias.CLOSE.toFixed(2)}/5 em Conforto com Intimidade. ${estilo.resumoClinico}`}
           isCompleteMode={ctx.isCompleteMode}
           rightVisual={
             <div className="w-full bg-slate-50/90 dark:bg-slate-950/70 rounded-2xl p-4 border border-slate-200 dark:border-white/15 flex justify-center">

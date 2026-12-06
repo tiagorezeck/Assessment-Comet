@@ -202,51 +202,51 @@ function generateActionPlan(
   const planMap: Record<DimensionId, { title: string; behavior: string; context: string; metric: string }> = {
     confrontacao_reativa: {
       title: 'Espaço de Desaceleração Prévia',
-      behavior: 'Antes de contra-argumentar uma contrariedade ou crítica, fazer uma pausa respiratória de 5 segundos e formular uma pergunta para confirmar o que foi dito.',
-      context: 'Reuniões de alinhamento com divergência de opiniões ou feedbacks recebidos.',
-      metric: 'Conseguir fazer pelo menos uma pergunta clarificadora antes de emitir julgamento em 3 situações consecutivas.'
+      behavior: 'Antes de rebater uma crítica ou contrariedade, fazer uma pausa de 5 segundos, respirar e fazer uma pergunta para confirmar o que foi dito.',
+      context: 'Reuniões com divergência de opiniões ou feedbacks recebidos.',
+      metric: 'Fazer pelo menos uma pergunta para entender melhor antes de responder em 3 situações seguidas.'
     },
     externalizacao_responsabilidade: {
-      title: 'Mapeamento de Círculo de Controle',
-      behavior: 'Ao constatar um atraso ou falha em um projeto compartilhado, listar primeiro 1 ação concreta que depende exclusivamente de você antes de apontar os erros alheios.',
-      context: 'Momentos em que prazos de equipe forem comprometidos por terceiros.',
-      metric: 'Registrar por escrito uma iniciativa própria de contenção antes de enviar cobrança a parceiros.'
+      title: 'Mapeamento do que Está ao Seu Alcance',
+      behavior: 'Quando notar um atraso ou falha em um projeto em grupo, listar primeiro 1 ação concreta que depende de você antes de cobrar os outros.',
+      context: 'Momentos em que prazos da equipe forem prejudicados por terceiros.',
+      metric: 'Anotar uma iniciativa própria para resolver ou conter o problema antes de enviar cobrança aos colegas.'
     },
     retraimento_evitacao: {
       title: 'Posicionamento Gradual Seguro',
-      behavior: 'Expressar seu ponto de vista ou limite em pelo menos uma frase objetiva antes de se calar ou concordar apenas por conveniência.',
-      context: 'Conversas em que um acordo pessoal ou profissional estiver sendo violado.',
-      metric: 'Verbalizar um desacordo de forma educada em vez de silenciar completamente em 2 ocasiões nesta quinzena.'
+      behavior: 'Expressar seu ponto de vista ou limite em pelo menos uma frase objetiva antes de se calar ou concordar só para encerrar o assunto.',
+      context: 'Conversas em que um combinado pessoal ou profissional estiver sendo desrespeitado.',
+      metric: 'Colocar um desacordo de forma educada em vez de ficar totalmente em silêncio em 2 ocasiões nesta quinzena.'
     },
     autodirecionamento_reacao: {
-      title: 'Separação entre Fato e Identidade',
-      behavior: 'Ao cometer um erro, anotar o fato ocorrido em uma coluna e a correção necessária em outra, interrompendo questionamentos sobre seu valor pessoal.',
-      context: 'Após correções públicas ou métricas abaixo da expectativa.',
-      metric: 'Substituir pensamentos de desqualificação por uma ação corretiva imediata em até 10 minutos após o erro.'
+      title: 'Separar o Erro do Seu Valor Pessoal',
+      behavior: 'Quando errar, anotar de um lado o que aconteceu e, do outro, o que precisa ser corrigido, interrompendo cobranças pesadas sobre quem você é.',
+      context: 'Após correções públicas ou resultados abaixo do esperado.',
+      metric: 'Trocar pensamentos de autocrítica por uma ação prática de ajuste em até 10 minutos após o erro.'
     },
     foco_obstaculo: {
-      title: 'Transição Temporal para Contingência',
-      behavior: 'Permitir-se no máximo 5 minutos para dimensionar a frustração e, em seguida, disparar a pergunta: "Qual é o menor passo viável que posso dar agora?".',
-      context: 'Falhas de sistemas, cancelamentos imprevistos ou perdas de oportunidades.',
-      metric: 'Reduzir o tempo de ruminação do impedimento, iniciando uma ação de contorno em menos de 15 minutos.'
+      title: 'Mudar o Foco para o Próximo Passo',
+      behavior: 'Dar a si mesmo no máximo 5 minutos para digerir a frustração e depois fazer a pergunta: "Qual é o menor passo possível que eu posso dar agora?".',
+      context: 'Falhas de sistema, cancelamentos inesperados ou perda de uma oportunidade.',
+      metric: 'Reduzir o tempo preso ao problema, começando uma ação de contorno em menos de 15 minutos.'
     },
     reorganizacao_solucao: {
-      title: 'Acolhimento Antes da Ação',
-      behavior: 'Dar espaço para reconhecer o impacto emocional do grupo antes de impor imediatamente novas tarefas e cronogramas acelerados.',
-      context: 'Momentos em que a equipe estiver abalada com um imprevisto.',
-      metric: 'Checar como as pessoas envolvidas estão se sentindo antes de propor a lista de novas providências.'
+      title: 'Escutar Antes de Acelerar',
+      behavior: 'Dar um espaço breve para ouvir como o grupo está diante do imprevisto antes de distribuir novas tarefas e prazos apertados.',
+      context: 'Momentos em que a equipe estiver abalada por alguma mudança brusca.',
+      metric: 'Perguntar como as pessoas envolvidas estão lidando com a situação antes de apresentar a lista de providências.'
     },
     regulacao_antes_resposta: {
-      title: 'Consolidação de Clareza Assertiva',
-      behavior: 'Alinhar a pausa reguladora com firmeza verbal, evitando que a compostura seja confundida com passividade ou indiferença.',
-      context: 'Situações de cobrança ríspida ou limites desrespeitados.',
-      metric: 'Manifestar um posicionamento firme com tom de voz calmo e sem recuar em seus limites essenciais.'
+      title: 'Unir Calma com Firmeza',
+      behavior: 'Combinar sua pausa antes de responder com uma fala firme e clara, evitando que o autocontrole pareça aceitação passiva.',
+      context: 'Situações de cobrança ríspida ou limites ultrapassados.',
+      metric: 'Colocar um limite com voz tranquila, sem recuar no que considera essencial.'
     },
     flexibilidade_resposta: {
-      title: 'Demarcação de Linhas Inegociáveis',
-      behavior: 'Definir claramente quais são os princípios e entregas essenciais inegociáveis antes de entrar em negociações ou concessões adaptativas.',
-      context: 'Discussões com múltiplas demandas concorrentes.',
-      metric: 'Manter seus 2 critérios prioritários inalterados mesmo ao realizar adaptações no plano geral.'
+      title: 'Definir o que Não Abre Mão',
+      behavior: 'Deixar claro para si mesmo quais são os princípios e entregas inegociáveis antes de entrar em negociações ou ceder em pontos menores.',
+      context: 'Conversas com muitos interesses diferentes ao mesmo tempo.',
+      metric: 'Manter seus 2 critérios principais preservados mesmo ao ajustar o plano geral.'
     }
   };
 
@@ -256,7 +256,7 @@ function generateActionPlan(
   return [
     {
       id: 'plan_1',
-      priorityTitle: `1. Regular o Gatilho: ${primaryPlan.title}`,
+      priorityTitle: `1. Cuidar do Gatilho: ${primaryPlan.title}`,
       targetBehavior: primaryPlan.behavior,
       practiceContext: primaryPlan.context,
       observableIndicator: primaryPlan.metric,
@@ -272,10 +272,10 @@ function generateActionPlan(
     },
     {
       id: 'plan_3',
-      priorityTitle: '3. Revisão Pós-Fricção (Debriefing Pessoal)',
-      targetBehavior: 'Após enfrentar uma contrariedade significativa, dedicar 3 minutos para anotar: (a) Qual foi o gatilho? (b) Qual foi minha primeira reação? (c) O que funcionou e o que ajustarei na próxima?',
-      practiceContext: 'Final do dia ou logo após encerramento de um conflito relevante.',
-      observableIndicator: 'Completar 3 anotações de debriefing em um caderno ou aplicativo ao longo do mês.',
+      priorityTitle: '3. Revisão Rápida Após Situações Difíceis',
+      targetBehavior: 'Depois de passar por uma situação desgastante, tirar 3 minutos para anotar: (a) O que disparou a reação? (b) Como reagi na hora? (c) O que funcionou e o que quero fazer diferente na próxima?',
+      practiceContext: 'Final do dia ou logo após o encerramento de uma conversa tensa.',
+      observableIndicator: 'Completar 3 anotações rápidas em um caderno ou aplicativo ao longo do mês.',
       userNotes: ''
     }
   ];

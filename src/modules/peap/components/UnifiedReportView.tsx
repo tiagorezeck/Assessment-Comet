@@ -310,10 +310,10 @@ export const UnifiedReportView: React.FC<UnifiedReportViewProps> = ({
                 <div className="lg:col-span-2 p-5 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex flex-col items-center justify-center shadow-xs">
                   <div className="w-full text-center mb-2">
                     <span className="text-xs font-bold uppercase text-orange-600 dark:text-orange-400 tracking-wider block">
-                      Gráfico de Radar — PsyCap 4D
+                      Gráfico de Radar: PsyCap 4D
                     </span>
                     <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                      Perfil de amplitude das 4 forças psicológicas
+                      Equilíbrio entre as 4 forças psicológicas
                     </p>
                   </div>
                   <RadarChartSVG
@@ -334,7 +334,7 @@ export const UnifiedReportView: React.FC<UnifiedReportViewProps> = ({
                       </h4>
                     </div>
                     <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                      O gráfico de radar acima desenha a sua <strong>"muralha psicológica"</strong>. Quanto mais expandida e simétrica for a área preenchida, mais equilibrados e abundantes são os seus recursos mentais para enfrentar desafios corporativos.
+                      O gráfico de radar acima mostra a sua <strong>base de recursos psicológicos</strong>. Quanto mais ampla e equilibrada for a área preenchida, mais preparados estão os seus recursos mentais para lidar com os desafios do trabalho.
                     </p>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4 text-xs">
@@ -381,7 +381,7 @@ export const UnifiedReportView: React.FC<UnifiedReportViewProps> = ({
                       Diagnóstico do Seu Perfil:
                     </span>
                     <p className="text-slate-600 dark:text-slate-400">
-                      Sua maior alavanca no radar é <strong>{highestDim.title}</strong> ({highestDim.score.toFixed(2)}/6.0). Seu ponto com maior oportunidade de desenvolvimento é <strong>{lowestDim.title}</strong> ({lowestDim.score.toFixed(2)}/6.0).
+                      Seu ponto mais forte no radar é <strong>{highestDim.title}</strong> ({highestDim.score.toFixed(2)}/6.0). O ponto com maior espaço para evoluir é <strong>{lowestDim.title}</strong> ({lowestDim.score.toFixed(2)}/6.0).
                     </p>
                   </div>
                 </div>
@@ -605,7 +605,7 @@ export const UnifiedReportView: React.FC<UnifiedReportViewProps> = ({
         <StandardReportExecutiveHero
           accentHex="#F97316"
           participantName={participant.name || 'Participante'}
-          badgeText="PEAP — Positividade, Expectativa, Atribuições e Psicológico"
+          badgeText="PEAP · Positividade, Expectativa, Atribuições e Psicológico"
           profileCode={`Escore Global: ${unifiedAnalysis.globalMindsetIndex}`}
           profileTitle={unifiedAnalysis.globalMindsetLabel}
           scoreBadges={[
@@ -656,7 +656,17 @@ export const UnifiedReportView: React.FC<UnifiedReportViewProps> = ({
           }
           summarySubtitle="SÍNTESE EXECUTIVA · VISÃO INTEGRADA PEAP"
           summaryQuote={[participant.role, participant.organization, formattedDate].filter(Boolean).join(' · ')}
-          summaryText={unifiedAnalysis.globalProfileSummary}
+          summaryText={(() => {
+            const psycapMap: Record<string, string> = {
+              Autoeficácia: 'confiança firme para assumir tarefas desafiadoras e sustentar a execução',
+              Esperança: 'capacidade de traçar metas claras e achar rotas alternativas quando surge um bloqueio',
+              Resiliência: 'rapidez para se recompor emocionalmente após falhas, críticas ou imprevistos',
+              Otimismo: 'leitura construtiva dos fatos atribuindo sucessos a esforço real e enxergando futuro viável',
+            };
+            const highDesc = psycapMap[highestDim.title] || 'firmeza prática diante de metas';
+            const lowDesc = psycapMap[lowestDim.title] || 'fôlego diante de obstáculos';
+            return `Seu Índice Global PEAP ficou em ${unifiedAnalysis.globalMindsetIndex}/100 (${unifiedAnalysis.globalMindsetLabel}), com Positividade ${module1Report.positivity.levelLabel.toLowerCase()}. Na prática, seu maior recurso é ${highestDim.title} (${highestDim.score.toFixed(1)}/6) — dando ${highDesc} —, enquanto fortalecer ${lowestDim.title} (${lowestDim.score.toFixed(1)}/6) amplia sua ${lowDesc}.`;
+          })()}
           isCompleteMode={ctx.isCompleteMode}
         />
       )}

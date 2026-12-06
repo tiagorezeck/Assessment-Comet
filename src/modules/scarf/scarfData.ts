@@ -40,47 +40,47 @@ export const SCARF_DOMAINS: Record<ScarfDomain, ScarfDomainMeta> = {
     color: '#E11D48',
     summary: 'Importância relativa, respeito, visibilidade e valorização.',
     description: [
-      'Status refere-se à necessidade social de importância comparativa, significado, respeito e estima. Não está restrito à hierarquia formal, mas à percepção de competência, visibilidade e relevância dentro de um grupo.',
-      'Quando o Status é elevado, a pessoa busca desafios intelectuais ou estratégicos de impacto e gosta de sentir que suas ideias moldam os rumos do negócio. A falta de feedback ou ser desconsiderado em decisões gera forte retração neural.',
-      'No cérebro, uma ameaça ao Status ativa as mesmas redes neurais de dor física (córtex cingulado anterior dorsal). Já o reconhecimento sincero e a atribuição de projetos nobres ativam o circuito de recompensa no estriado.',
+      'Status tem a ver com o quanto nos sentimos respeitados, valorizados e reconhecidos pelos outros. Não se trata apenas de cargo ou hierarquia, mas da sensação de que nossa competência e nossas ideias realmente contam no grupo.',
+      'Quem tem o Status como prioridade costuma buscar desafios relevantes e gosta de perceber que seu trabalho faz diferença nos resultados. Quando falta retorno sobre o que fez ou quando sua opinião é ignorada em decisões importantes, a pessoa tende a se fechar ou perder o ânimo rapidamente.',
+      'Na prática, ser deixado de lado ou criticado gera um desconforto tão real quanto uma dor física, colocando o cérebro em alerta. Por outro lado, um elogio sincero e um projeto de destaque trazem motivação imediata.',
     ],
-    tip: 'Busque projetos que ampliem sua maestria técnica e reputação; assuma a liderança de frentes desafiadoras.',
+    tip: 'Busque projetos que ampliem sua experiência e reputação e assuma frentes em que sua entrega gere impacto visível.',
     situations: {
       feedback: {
         context: 'Devolutivas de Desempenho e Críticas',
-        reward: 'Elogio individualizado que valorize o diferencial e a maestria entregue.',
-        threat: 'Críticas públicas ou comparações depreciativas com pares da equipe.',
-        recommendation: 'Realize feedbacks sempre em particular e convide o profissional a autoavaliar suas entregas antes de apontar pontos de ajuste.',
+        reward: 'Elogio específico que valorize o esforço e a qualidade do que foi entregue.',
+        threat: 'Críticas em público ou comparações que diminuam o trabalho frente aos colegas.',
+        recommendation: 'Faça conversas de feedback sempre em particular e convide a pessoa a avaliar a própria entrega antes de apontar ajustes.',
       },
       meetings: {
         context: 'Reuniões e Tomadas de Decisão',
-        reward: 'Ter sua opinião solicitada nominalmente antes da batida do martelo.',
-        threat: 'Ser ignorado, interrompido frequentemente ou desconsiderado na pauta.',
-        recommendation: 'Destaque o protagonismo de suas análises e conceda espaço formal para exposição de ideias.',
+        reward: 'Ter sua opinião pedida diretamente antes que a decisão seja fechada.',
+        threat: 'Ser ignorado, interrompido com frequência ou deixado de fora da discussão.',
+        recommendation: 'Valorize a participação nas análises e garanta espaço claro para que exponha suas ideias.',
       },
       changes: {
         context: 'Reestruturações e Novas Diretrizes',
-        reward: 'Ser envolvido como embaixador ou ponto focal da nova fase.',
-        threat: 'Sentir que a mudança diminuiu seu escopo, prestígio ou influência.',
-        recommendation: 'Deixe evidente como o novo desenho organizacional expande seu impacto e relevância estratégica.',
+        reward: 'Ser convidado para atuar como referência ou apoio direto na nova fase.',
+        threat: 'Sentir que a mudança reduziu suas responsabilidades, seu espaço ou sua influência.',
+        recommendation: 'Mostre com clareza como o novo cenário valoriza sua contribuição e amplia o alcance do seu trabalho.',
       },
       collaboration: {
         context: 'Trabalho em Equipe e Divisão de Tarefas',
-        reward: 'Liderar frentes estratégicas ou atuar como referência técnica consultiva.',
-        threat: 'Receber apenas atividades operacionais sem visibilidade ou poder de voz.',
-        recommendation: 'Combine entregas de alta visibilidade com mentoria de membros mais novos da equipe.',
+        reward: 'Conduzir frentes importantes ou orientar o time em temas que domina.',
+        threat: 'Ficar apenas com tarefas mecânicas, sem visibilidade nem voz nas decisões.',
+        recommendation: 'Equilibre tarefas de rotina com entregas de maior destaque ou momentos em que possa ensinar colegas.',
       },
     },
     guideForPeersAndLeaders: {
       do: [
-        'Reconheça publicamente as contribuições exclusivas e o mérito das conquistas.',
-        'Peça seus conselhos e opiniões em tópicos estratégicos de alta complexidade.',
-        'Ofereça oportunidades de aprendizado que elevem suas credenciais e maestria.',
+        'Reconheça em público as contribuições específicas e o mérito das conquistas.',
+        'Peça a opinião da pessoa em temas importantes ou mais complexos.',
+        'Ofereça chances de aprendizado que fortaleçam sua autonomia e reputação.',
       ],
       dont: [
-        'Nunca o corrija ou desautorize na frente de colegas ou clientes.',
-        'Evite dar feedbacks genéricos que ignorem o esforço e a dedicação dedicados.',
-        'Não retire projetos de sua responsabilidade sem uma conversa franca e fundamentada.',
+        'Não a corrija nem a desautorize na frente de colegas ou clientes.',
+        'Evite elogios vagos que ignorem o esforço real por trás da entrega.',
+        'Não retire responsabilidades sem uma conversa franca explicando o motivo.',
       ],
     },
   },
@@ -90,47 +90,47 @@ export const SCARF_DOMAINS: Record<ScarfDomain, ScarfDomainMeta> = {
     color: '#2563EB',
     summary: 'Previsibilidade, clareza, processos e planejamento.',
     description: [
-      'O cérebro é uma máquina de previsão de padrões. Para quem tem Certeza alta, ambiguidades geram sobrecarga metabólica e ativam o circuito de erro no córtex pré-frontal, resultando em estresse elevado.',
-      'Pessoas guiadas pela Certeza destacam-se pelo rigor metodológico, organização de fluxos, cumprimento de prazos e minimização de riscos operacionais. São os guardiões da solidez em qualquer operação.',
-      'Gatilhos de recompensa surgem com pautas antecipadas, acordos explícitos, métricas transparentes e transparência sobre os próximos passos da equipe.',
+      'Nosso cérebro está o tempo todo tentando prever o que vem pela frente para economizar energia e evitar surpresas ruins. Para quem tem a Certeza elevada, cenários confusos ou sem regras claras causam desgaste rápido e aumentam a ansiedade.',
+      'Pessoas guiadas pela Certeza costumam se destacar pela organização, pelo cuidado com prazos, pela atenção aos detalhes e pela prevenção de falhas. Elas trazem segurança e estabilidade para a rotina do time.',
+      'Elas se sentem muito mais tranquilas e produtivas quando recebem pautas com antecedência, combinados claros, metas objetivas e transparência sobre os próximos passos.',
     ],
-    tip: 'Antecipe alinhamentos, faça perguntas de clareza e estabeleça planos de contingência estruturados.',
+    tip: 'Antecipe alinhamentos, faça perguntas para tirar dúvidas logo no início e monte planos alternativos para imprevistos.',
     situations: {
       feedback: {
         context: 'Devolutivas de Desempenho e Críticas',
-        reward: 'Critérios objetivos com fatos, dados e cronograma claro para reavaliação.',
-        threat: 'Feedbacks vagos como "você precisa melhorar sua postura" sem parâmetros definidos.',
-        recommendation: 'Estruture o feedback com plano de ação detalhado: o que foi feito, o desvio e o marco temporal esperado.',
+        reward: 'Critérios objetivos baseados em fatos e um prazo claro para acompanhar a evolução.',
+        threat: 'Comentários vagos como "precisa melhorar sua postura" sem exemplos concretos.',
+        recommendation: 'Organize a conversa de forma objetiva: o que aconteceu, o que precisa mudar e em quanto tempo.',
       },
       meetings: {
         context: 'Reuniões e Tomadas de Decisão',
-        reward: 'Pauta enviada previamente com objetivo e duração delimitados.',
-        threat: 'Reuniões improvisadas de última hora sem foco ou sem fechamento claro.',
-        recommendation: 'Compartilhe materiais com 24h de antecedência e encerre registrando responsáveis e prazos.',
+        reward: 'Pauta enviada antes da reunião, com objetivo e horário definidos.',
+        threat: 'Reuniões de última hora, sem foco claro e que terminam sem nenhuma definição.',
+        recommendation: 'Envie o assunto com antecedência e feche a reunião confirmando responsáveis e prazos.',
       },
       changes: {
         context: 'Reestruturações e Novas Diretrizes',
-        reward: 'Cronograma de transição por fases com clareza dos impactos imediatos.',
-        threat: 'Rumores de corredores e avisos repentinos de mudança de rumo sem contexto.',
-        recommendation: 'Comunique o "porquê", o "o quê" e o "quando" da mudança, mesmo que o plano ainda esteja em construção.',
+        reward: 'Cronograma dividido por etapas, explicando o que muda no dia a dia.',
+        threat: 'Boatos de corredor e mudanças repentinas de rumo sem nenhuma explicação.',
+        recommendation: 'Explique o porquê, o que vai mudar e quando, mesmo que alguns detalhes ainda estejam sendo definidos.',
       },
       collaboration: {
         context: 'Trabalho em Equipe e Divisão de Tarefas',
-        reward: 'Matriz de responsabilidades transparente (RACI) e papéis delimitados.',
-        threat: 'Fronteiras difusas de atribuições e sobreposições confusas de papéis.',
-        recommendation: 'Defina quem faz o quê e qual o padrão de entrega esperado para cada etapa.',
+        reward: 'Divisão transparente de responsabilidades e papéis bem definidos.',
+        threat: 'Tarefas sem dono claro e sobreposição confusa de funções.',
+        recommendation: 'Deixe combinado quem faz o quê e o que se espera em cada etapa do trabalho.',
       },
     },
     guideForPeersAndLeaders: {
       do: [
-        'Compartilhe agendas, cronogramas e objetivos com antecedência.',
-        'Explique o racional e a lógica das decisões antes de solicitar a execução.',
-        'Cumpra os prazos e acordos firmados ou avise com margem se houver desvio.',
+        'Compartilhe agendas, prazos e objetivos com antecedência.',
+        'Explique a lógica por trás das decisões antes de pedir a execução.',
+        'Cumpra o que foi combinado ou avise com tempo quando houver mudança de planos.',
       ],
       dont: [
-        'Não mude prioridades subitamente sem explicar o motivo operacional.',
-        'Evite deixar mensagens enigmáticas como "precisamos conversar depois" sem assunto.',
-        'Não tolere ambiguidades nos requisitos de um projeto.',
+        'Não mude prioridades de repente sem explicar o motivo prático.',
+        'Evite mensagens misteriosas como "depois precisamos conversar" sem dizer o assunto.',
+        'Não deixe pedidos importantes cheios de pontas soltas ou instruções vagas.',
       ],
     },
   },
@@ -140,47 +140,47 @@ export const SCARF_DOMAINS: Record<ScarfDomain, ScarfDomainMeta> = {
     color: '#7C3AED',
     summary: 'Liberdade de escolha, protagonismo e controle sobre o trabalho.',
     description: [
-      'A percepção de escolha e controle pessoal tem impacto comprovado na saúde mental e cardiovascular. Ter responsabilidade sem poder decisório correspondente é uma das maiores causas de burnout corporativo.',
-      'Profissionais com Autonomia dominante prosperam quando recebem o objetivo final ("o quê") e têm liberdade total para desenhar os meios ("como"). Detestam controle minucioso e rotinas rígidas sem sentido.',
-      'Quando sentem que estão no controle do seu ritmo e estratégias, seu nível de engajamento intrínseco atinge o patamar máximo de produtividade.',
+      'Sentir que temos algum controle sobre nossas próprias escolhas faz diferença direta no bem-estar e na disposição para o trabalho. Ter muita responsabilidade sem liberdade para decidir é uma das principais fontes de esgotamento profissional.',
+      'Quem tem a Autonomia em alta rende muito mais quando recebe o objetivo final ("o quê" precisa ser entregue) e fica livre para escolher o caminho ("como" fazer). Controle minucioso e regras rígidas sem sentido costumam gerar incômodo imediato.',
+      'Quando percebe confiança para organizar seu ritmo e testar soluções próprias, a pessoa se envolve de forma genuína e entrega seu melhor desempenho.',
     ],
-    tip: 'Negocie escopos baseados em resultados e entregáveis, preservando sua flexibilidade de execução.',
+    tip: 'Combine metas baseadas em entregas e prazos, preservando seu espaço para escolher a melhor forma de executar.',
     situations: {
       feedback: {
         context: 'Devolutivas de Desempenho e Críticas',
-        reward: 'Espaço para diagnosticar seus próprios pontos fortes e definir seu plano de evolução.',
-        threat: 'Imposição de receitas prontas ou prescrição detalhada de como deve se comportar.',
-        recommendation: 'Faça perguntas reflexivas: "Como você avalia essa entrega e como prefere abordar na próxima?".',
+        reward: 'Espaço para analisar os próprios resultados e propor seu plano de melhoria.',
+        threat: 'Receber fórmulas prontas ou ordens detalhadas de como deve agir em cada passo.',
+        recommendation: 'Use perguntas que estimulem a reflexão: "Como você avalia essa entrega e o que faria diferente na próxima?".',
       },
       meetings: {
         context: 'Reuniões e Tomadas de Decisão',
-        reward: 'Ter autoridade para deliberar sobre sua frente sem necessitar de aprovações em cascata.',
-        threat: 'Microgerenciamento com exigência de prestação de contas diária detalhada.',
-        recommendation: 'Estabeleça pontos de checagem quinzenais focados no resultado final, não nas microetapas.',
+        reward: 'Ter autonomia para decidir sobre sua frente sem depender de várias aprovações.',
+        threat: 'Cobrança excessiva de detalhes e prestação de contas diária passo a passo.',
+        recommendation: 'Defina momentos periódicos para acompanhar o resultado final, sem vigiar cada etapa.',
       },
       changes: {
         context: 'Reestruturações e Novas Diretrizes',
-        reward: 'Poder escolher como adaptar sua rotina e ferramentas ao novo cenário.',
-        threat: 'Regras inflexíveis de procedimento que eliminem o poder de manobra individual.',
-        recommendation: 'Apresente os objetivos globais da mudança e convide-o a desenhar sua própria metodologia de transição.',
+        reward: 'Poder escolher como adaptar sua rotina e suas ferramentas ao novo momento.',
+        threat: 'Regras engessadas que tiram qualquer margem de escolha individual.',
+        recommendation: 'Apresente os objetivos da mudança e convide a pessoa a desenhar sua forma de adaptação.',
       },
       collaboration: {
         context: 'Trabalho em Equipe e Divisão de Tarefas',
-        reward: 'Responsabilidade ponta a ponta por um bloco de entrega independente.',
-        threat: 'Trabalho com dependências excessivas onde cada passo requer validação de terceiros.',
-        recommendation: 'Delegue a posse integral de subsistemas ou frentes autônomas do projeto.',
+        reward: 'Cuidar de uma entrega do início ao fim com independência.',
+        threat: 'Processos travados em que cada pequeno passo depende da aprovação de outras pessoas.',
+        recommendation: 'Entregue a responsabilidade completa de uma frente ou parte autônoma do projeto.',
       },
     },
     guideForPeersAndLeaders: {
       do: [
-        'Defina as metas e expectativas com clareza e saia do caminho da execução.',
-        'Ofereça opções de escolha sempre que possível (ex: "Você prefere A ou B?").',
-        'Confie na sua capacidade de encontrar as melhores soluções técnicas.',
+        'Alinhe metas e expectativas com clareza e dê espaço para a execução.',
+        'Ofereça opções de caminho sempre que possível (por exemplo: "Você prefere seguir pela opção A ou B?").',
+        'Confie na capacidade da pessoa de encontrar boas soluções práticas.',
       ],
       dont: [
-        'Evite microgerenciamento ou cobranças frequentes sobre métodos de trabalho.',
-        'Não tome decisões sobre o dia a dia dele sem consultá-lo previamente.',
-        'Não imponha restrições burocráticas sem uma justificativa sólida.',
+        'Evite controlar cada detalhe ou cobrar relatórios constantes sobre o método de trabalho.',
+        'Não decida mudanças na rotina dela sem conversar antes.',
+        'Não crie burocracias sem uma necessidade prática bem explicada.',
       ],
     },
   },
@@ -190,47 +190,47 @@ export const SCARF_DOMAINS: Record<ScarfDomain, ScarfDomainMeta> = {
     color: '#059669',
     summary: 'Pertencimento, conexão humana, confiança e sinergia de equipe.',
     description: [
-      'Evolutivamente, estar fora do grupo significava morte. Para o cérebro social, conexões interpessoais seguras ativam liberação de ocitocina, gerando confiança mútua e resiliência emocional.',
-      'Quem tem Relacionamento dominante coloca as pessoas no centro: valoriza o clima psicológico, a camaradagem, a escuta ativa e o espírito de comunidade. Sofre em ambientes frios, transacionais ou hipercompetitivos.',
-      'Gatilhos de recompensa incluem momentos informais de bate-papo, apoio mútuo em momentos de sobrecarga e a sensação genuína de que "estamos juntos nessa jornada".',
+      'O ser humano precisa se sentir parte de um grupo seguro para relaxar e confiar. Relações de trabalho acolhedoras reduzem a desconfiança, fortalecem a parceria e ajudam a equipe a lidar melhor com momentos de pressão.',
+      'Quem tem Relacionamento elevado coloca as pessoas no centro das decisões: valoriza o bom clima, a escuta verdadeira e o espírito de time. Ambientes frios, distantes ou muito competitivos costumam drenar sua energia rapidamente.',
+      'Pequenas conversas sinceras, apoio mútuo em dias difíceis e a sensação real de parceria funcionam como combustível direto para o engajamento.',
     ],
-    tip: 'Cultive conexões genuínas e promova momentos de integração; evite o isolamento em tarefas solitárias.',
+    tip: 'Cultive conexões verdadeiras no dia a dia e evite ficar isolado por muito tempo em tarefas solitárias.',
     situations: {
       feedback: {
         context: 'Devolutivas de Desempenho e Críticas',
-        reward: 'Conversa afetuosa e empática que reafirme o valor do vínculo profissional.',
-        threat: 'Feedbacks mecânicos, frios ou desprovidos de conexão emocional.',
-        recommendation: 'Inicie criando uma ponte pessoal genuína e mostre que o feedback é um ato de cuidado com seu crescimento.',
+        reward: 'Conversa empática e respeitosa que demonstre cuidado com o vínculo profissional.',
+        threat: 'Retornos frios, mecânicos ou sem nenhuma consideração pelo lado humano.',
+        recommendation: 'Comece com uma conversa acolhedora e deixe claro que o objetivo é apoiar o crescimento.',
       },
       meetings: {
         context: 'Reuniões e Tomadas de Decisão',
-        reward: 'Check-in humano inicial ("Como você está?") e incentivo à cocriação coletiva.',
-        threat: 'Interações estritamente tecnicistas onde os sentimentos são desconsiderados.',
-        recommendation: 'Reserve 5 minutos iniciais para acolhimento e escuta antes de entrar nas pautas duras.',
+        reward: 'Um breve momento inicial de conexão ("Como vocês estão?") e espaço para construir em conjunto.',
+        threat: 'Reuniões secas e apressadas em que não há abertura para ouvir como as pessoas estão.',
+        recommendation: 'Reserve alguns minutos no começo para uma troca humana antes de ir direto às cobranças.',
       },
       changes: {
         context: 'Reestruturações e Novas Diretrizes',
-        reward: 'Espaço seguro para desabafar e expressar inseguranças sem medo de julgamento.',
-        threat: 'Ruptura repentina de equipes e perda súbita do convívio com parceiros de confiança.',
-        recommendation: 'Dê tempo para a equipe processar a transição junta e planeje rituais de despedida e integração.',
+        reward: 'Espaço seguro para falar sobre dúvidas e receios sem medo de julgamento.',
+        threat: 'Quebra repentina de equipes e afastamento abrupto de colegas de confiança.',
+        recommendation: 'Dê tempo para o grupo absorver a mudança junto e cuide da transição entre equipes.',
       },
       collaboration: {
         context: 'Trabalho em Equipe e Divisão de Tarefas',
-        reward: 'Projetos em pares ou grupos colaborativos orientados ao bem comum.',
-        threat: 'Competição interna, silos departamentais ou isolamento prolongado.',
-        recommendation: 'Aloque-o em frentes que exijam facilitação de grupos e articulação entre pessoas.',
+        reward: 'Projetos em dupla ou equipe voltados para um objetivo comum.',
+        threat: 'Disputa interna, áreas isoladas que não conversam ou solidão prolongada.',
+        recommendation: 'Envolva a pessoa em frentes que peçam diálogo, integração e apoio entre colegas.',
       },
     },
     guideForPeersAndLeaders: {
       do: [
-        'Dedique tempo para conversar sobre como ele está além das tarefas profissionais.',
-        'Estimule o espírito de time e valorize o trabalho colaborativo.',
-        'Seja transparente e construa uma relação pautada na vulnerabilidade e na lealdade.',
+        'Separe um tempo para saber como a pessoa está além das entregas.',
+        'Incentive o espírito de equipe e valorize o esforço conjunto.',
+        'Construa uma relação franca, baseada em lealdade e confiança mútua.',
       ],
       dont: [
-        'Evite tratamentos puramente transacionais ("só me mande o relatório").',
-        'Não o isole em funções 100% solitárias por longos períodos.',
-        'Não minimize conflitos emocionais ou a dor de rompimento de vínculos na equipe.',
+        'Evite tratar a pessoa apenas de forma seca e utilitária ("só me mande o relatório").',
+        'Não a deixe isolada em atividades totalmente solitárias por longos períodos.',
+        'Não ignore conflitos emocionais nem o impacto de mudanças nos vínculos do time.',
       ],
     },
   },
@@ -240,47 +240,47 @@ export const SCARF_DOMAINS: Record<ScarfDomain, ScarfDomainMeta> = {
     color: '#D97706',
     summary: 'Equidade, regras claras, transparência e imparcialidade.',
     description: [
-      'A percepção de injustiça ativa a ínsula anterior (a mesma área cerebral que reage a odores repugnantes e repugnância física). Injustiça corporativa gera repulsa visceral, quebrando a lealdade institucional.',
-      'Profissionais movidos por Justiça são defensores incansáveis da transparência: exigem regras uniformes para todos, repudiam privilégios velados e protegem colegas que estejam em desvantagem injusta.',
-      'A recompensa por equidade é sentida quando há meritocracia real, transparência nos critérios de promoção e distribuição equilibrada de cobranças e oportunidades.',
+      'A sensação de injustiça provoca uma reação imediata de incômodo e rejeição no cérebro. Quando percebe privilégios escondidos ou regras que mudam conforme a conveniência, a pessoa perde rapidamente a confiança no ambiente.',
+      'Profissionais movidos pela Justiça defendem transparência e coerência no dia a dia: esperam critérios iguais para todos, rejeitam favoritismos e costumam tomar partido quando veem alguém sendo prejudicado sem razão.',
+      'Eles se sentem motivados quando percebem reconhecimento merecido, transparência em promoções e divisão equilibrada de responsabilidades.',
     ],
-    tip: 'Busque compreender o contexto das decisões antes de interpretá-las como injustiça deliberada.',
+    tip: 'Procure entender todo o contexto por trás de uma decisão antes de concluir que houve injustiça.',
     situations: {
       feedback: {
         context: 'Devolutivas de Desempenho e Críticas',
-        reward: 'Demonstração de que a mesma régua e critérios foram aplicados a todos os colaboradores.',
-        threat: 'Tratamentos discrepantes ou percepção de protecionismo a terceiros.',
-        recommendation: 'Apresente os referenciais globais de avaliação para comprovar a imparcialidade do processo.',
+        reward: 'Mostrar com clareza que os mesmos critérios são usados para avaliar toda a equipe.',
+        threat: 'Cobranças diferentes para situações parecidas ou sensação de proteção a terceiros.',
+        recommendation: 'Apresente os critérios de avaliação de forma transparente para deixar clara a imparcialidade.',
       },
       meetings: {
         context: 'Reuniões e Tomadas de Decisão',
-        reward: 'Debates francos com regras claras de tempo e fala para todos os presentes.',
-        threat: 'Decisões tomadas "por baixo dos panos" antes da reunião formal.',
-        recommendation: 'Mantenha total transparência sobre premissas e variáveis consideradas na decisão.',
+        reward: 'Discussões abertas com tempo e espaço iguais para todos opinarem.',
+        threat: 'Decisões fechadas nos bastidores antes mesmo da reunião acontecer.',
+        recommendation: 'Explique abertamente os critérios e os dados que levaram à decisão final.',
       },
       changes: {
         context: 'Reestruturações e Novas Diretrizes',
-        reward: 'Sacrifícios ou bônus compartilhados proporcionalmente por todos os níveis.',
-        threat: 'Medidas em que a equipe operacional arca com custos enquanto a liderança é poupada.',
-        recommendation: 'Demonstre a proporcionalidade e a razoabilidade da mudança para todos os envolvidos.',
+        reward: 'Esforços ou benefícios divididos de forma proporcional entre todos os níveis.',
+        threat: 'Mudanças em que apenas parte do time arca com o peso enquanto outros ficam protegidos.',
+        recommendation: 'Mostre o equilíbrio e o critério justo aplicados na mudança para todos os envolvidos.',
       },
       collaboration: {
         context: 'Trabalho em Equipe e Divisão de Tarefas',
-        reward: 'Carga de trabalho balanceada e reconhecimento justo do esforço de cada um.',
-        threat: 'Membros da equipe que se escoram no trabalho alheio sem consequências.',
-        recommendation: 'Monitore o balanceamento de demandas para evitar que os mais produtivos fiquem sobrecarregados.',
+        reward: 'Carga de trabalho bem distribuída e reconhecimento justo pelo esforço de cada um.',
+        threat: 'Colegas que deixam o peso do trabalho nos outros sem nenhuma consequência.',
+        recommendation: 'Acompanhe a divisão de tarefas para evitar que quem entrega mais acabe sobrecarregado.',
       },
     },
     guideForPeersAndLeaders: {
       do: [
-        'Seja transparente em relação a critérios de avaliação, bônus e promoções.',
-        'Pratique o que prega e cumpra as regras institucionais com rigor ético.',
-        'Ouça os dois lados de uma controvérsia antes de emitir qualquer veredito.',
+        'Seja claro sobre os critérios de avaliação, premiações e promoções.',
+        'Cumpra os combinados e siga as mesmas regras que exige do time.',
+        'Ouça todos os lados de um desacordo antes de tomar partido.',
       ],
       dont: [
-        'Nunca tolere favoritismo, concessões veladas ou protecionismo corporativo.',
-        'Não prometa nada que não possa cumprir de forma justa para todos.',
-        'Não esconda informações cruciais sob o manto de falsos pretextos.',
+        'Não alimente favoritismos, exceções escondidas ou privilégios sem critério.',
+        'Não prometa algo que não possa oferecer de maneira justa aos demais.',
+        'Não oculte informações importantes usando justificativas pouco claras.',
       ],
     },
   },
@@ -322,46 +322,46 @@ export const DOMAIN_TIERS: Record<ScarfDomain, Record<DomainTierLevel, DomainTie
     alto: {
       level: 'alto',
       rangeLabel: 'Acima de 70%',
-      tierName: 'Alta Sensibilidade — Gatilho Primário de Engajamento',
+      tierName: 'Alta Sensibilidade: Gatilho Principal de Engajamento',
       neuroAnalysis:
-        'Seu cérebro processa o reconhecimento e o prestígio como estímulos de altíssima recompensa dopaminérgica no estriado ventral. Em contrapartida, qualquer desconsideração pública, desautorização ou sensação de desvalorização ativa prontamente o córtex cingulado anterior dorsal, provocando dor social equiparável ao desconforto físico e imediata retração neural.',
+        'Para você, reconhecimento e respeito têm peso imediato na motivação. Quando seu esforço é notado de forma sincera, o engajamento dispara. Em contrapartida, qualquer comentário que o diminua em público ou a falta de retorno sobre seu trabalho gera desconforto forte e faz você se retrair rapidamente.',
       dailyBehavior:
-        'Você é intensamente movido pela busca da excelência, maestria técnica e relevância. Destaca-se por assumir projetos desafiadores de alto impacto e gosta de sentir que suas ideias moldam os rumos do negócio. Sua produtividade atinge o ápice quando seu mérito exclusivo é validado de forma autêntica.',
+        'Você busca fazer um trabalho bem-feito, ganhar relevância e conquistar seu espaço pelo mérito. Gosta de assumir projetos de impacto e de sentir que suas ideias ajudam a definir os caminhos do time. Seu rendimento cresce muito quando há reconhecimento genuíno.',
       blindspotOrRisk:
-        'Risco de interpretar divergências técnicas como ataques pessoais à sua credibilidade profissional, ou sentir frustração desproporcional em culturas corporativas com baixa tradição de devolutiva e elogio.',
+        'Risco de levar divergências técnicas para o lado pessoal ou de sentir frustração intensa em ambientes que quase nunca elogiam ou dão retorno sobre as entregas.',
       leadershipAction: {
-        forSelf: 'Fortaleça sua autoeficácia interna e ancore sua autoestima nos resultados entregues, mitigando a dependência de validações externas contínuas.',
-        forLeaderAndPeers: 'Reconheça nominalmente suas contribuições singulares, peça suas opiniões em tópicos estratégicos e nunca o corrija ou desautorize diante de terceiros.',
+        forSelf: 'Fortaleça a confiança no valor das suas próprias entregas, sem depender apenas da aprovação constante dos outros.',
+        forLeaderAndPeers: 'Reconheça suas contribuições pelo nome, peça sua opinião em decisões importantes e nunca o corrija na frente de outras pessoas.',
       },
     },
     medio: {
       level: 'medio',
       rangeLabel: '50% a 69%',
-      tierName: 'Sensibilidade Moderada — Equilíbrio Situacional',
+      tierName: 'Sensibilidade Moderada: Equilíbrio no Dia a Dia',
       neuroAnalysis:
-        'O Status opera em uma zona de estabilidade adaptativa. Seu circuito neural aprecia o respeito e a consideração profissional, mas não há hiper-reatividade ou sofrimento quando você precisa trabalhar nos bastidores ou quando o mérito é compartilhado difusamente por todo o grupo.',
+        'O Status funciona de maneira equilibrada para você. Gosta de ser respeitado e reconhecido pelo que faz, mas não se desestabiliza quando precisa atuar nos bastidores ou quando o mérito é dividido com todo o grupo.',
       dailyBehavior:
-        'Você transita com maturidade tanto na linha de frente quanto no suporte operacional. Valoriza o reconhecimento justo, mas não faz dele a condição indispensável para entregar excelência. Reage com serenidade e postura reflexiva mesmo em cenários de pouca visibilidade política.',
+        'Você transita bem tanto à frente de projetos quanto apoiando o time de forma mais discreta. Valoriza o reconhecimento justo, mas consegue manter a dedicação e a serenidade mesmo em fases de menor visibilidade.',
       blindspotOrRisk:
-        'Pode eventualmente acomodar-se em posições coadjuvantes e esquecer-se de reivindicar a visibilidade e as oportunidades que legitimamente merece.',
+        'Pode acabar se acomodando em papéis de apoio e deixar de mostrar conquistas importantes quando surgir uma oportunidade de crescimento.',
       leadershipAction: {
-        forSelf: 'Não hesite em posicionar estrategicamente suas vitórias e defender seu espaço de protagonismo em momentos-chave de evolução na carreira.',
-        forLeaderAndPeers: 'Forneça feedbacks objetivos de progresso e mantenha um canal aberto de escuta técnica, sem a necessidade de cerimônias pomposas.',
+        forSelf: 'Não deixe de dar visibilidade às suas entregas e de defender seu espaço em momentos decisivos da carreira.',
+        forLeaderAndPeers: 'Ofereça retornos objetivos sobre o progresso do trabalho e mantenha espaço aberto para ouvir suas ideias.',
       },
     },
     baixo: {
       level: 'baixo',
       rangeLabel: 'Abaixo de 50%',
-      tierName: 'Baixa Sensibilidade — Ponto Cego na Convivência',
+      tierName: 'Baixa Sensibilidade: Ponto de Atenção na Convivência',
       neuroAnalysis:
-        'Hierarquias formais, títulos de cargo e visibilidade comparativa exercem baixíssimo impacto sobre o seu circuito de ameaça ou recompensa. Você possui altíssima resiliência à ausência de elogios e uma imunidade natural contra politicagens corporativas.',
+        'Cargos, títulos e comparações de prestígio pesam muito pouco na sua motivação. Você lida bem com a falta de elogios frequentes e dificilmente se envolve em disputas por destaque.',
       dailyBehavior:
-        'Você é genuinamente focado na entrega prática, descomplicado e imune a vaidades organizacionais. Sente-se confortável atuando nos bastidores e prefere a resolução concreta de problemas a disputas por holofotes.',
+        'Você é prático, focado na entrega real e livre de vaidades no trabalho. Sente-se confortável atuando nos bastidores e prefere resolver problemas concretos a disputar atenção.',
       blindspotOrRisk:
-        'ALERTA DE PONTO CEGO: Como você não necessita de elogios frequentes para produzir, tende a achar dispensável elogiar liderados ou colegas que têm Status elevado. Essa postura pode ser lida pelos outros como frieza, descaso ou falta de consideração pelo esforço dedicado.',
+        'Ponto cego importante: como você não precisa de elogios frequentes para trabalhar bem, pode esquecer que outras pessoas dependem desse reconhecimento. Quem tem Status alto pode interpretar seu silêncio como frieza ou falta de apreço.',
       leadershipAction: {
-        forSelf: 'Exercite intencionalmente a prática do elogio nominal aos seus colegas e liderados. Lembre-se de que para quem tem Status alto, o reconhecimento é o combustível principal da motivação.',
-        forLeaderAndPeers: 'Alinhe expectativas diretas, foque nos resultados práticos e dispense bajulações artificiais.',
+        forSelf: 'Crie o hábito consciente de elogiar colegas e liderados de forma direta. Para quem tem Status elevado, o reconhecimento é combustível diário.',
+        forLeaderAndPeers: 'Alinhe expectativas objetivas, foque nos resultados práticos e evite elogios artificiais.',
       },
     },
   },
@@ -369,46 +369,46 @@ export const DOMAIN_TIERS: Record<ScarfDomain, Record<DomainTierLevel, DomainTie
     alto: {
       level: 'alto',
       rangeLabel: 'Acima de 70%',
-      tierName: 'Alta Sensibilidade — Necessidade Primária de Previsibilidade',
+      tierName: 'Alta Sensibilidade: Necessidade Forte de Previsibilidade',
       neuroAnalysis:
-        'Seu córtex pré-frontal funciona como um meticuloso decodificador de padrões. A ausência de clareza ou diretrizes ambíguas gera sobrecarga metabólica e ativa o circuito de erro neural, elevando os níveis de cortisol e provocando ansiedade, ruminação e perda de foco cognitivo.',
+        'Sua mente trabalha melhor quando consegue enxergar o caminho à frente. Orientações vagas, regras mal explicadas ou falta de informações geram cansaço rápido, aumentam a tensão e dificultam a concentração no que precisa ser feito.',
       dailyBehavior:
-        'Você é o alicerce de solidez e previsibilidade de qualquer time: planeja com antecipação, documenta processos, mapeia riscos com precisão cirúrgica e cumpre cronogramas à risca. Transmite extrema segurança e estabilidade operacional.',
+        'Você é uma referência de organização e segurança para o time: planeja antes de agir, organiza processos, identifica riscos com facilidade e cumpre prazos com rigor. Transmite confiança pela consistência.',
       blindspotOrRisk:
-        'Risco de lentidão na tomada de decisões em cenários de alta volatilidade ("paralisia por análise") e desconforto acentuado diante de mudanças bruscas de prioridades de última hora.',
+        'Risco de demorar para decidir quando o cenário muda rápido demais, travando por querer garantias absolutas ou sofrendo em excesso com mudanças de última hora.',
       leadershipAction: {
-        forSelf: 'Pratique a aceitação de que a incerteza é inerente ao ambiente de negócios; desenhe planos de contingência em vez de exigir garantias absolutas antes de agir.',
-        forLeaderAndPeers: 'Compartilhe pautas prévias, cronogramas detalhados e o racional estruturado de qualquer mudança antes de cobrar a execução.',
+        forSelf: 'Aceite que nem todo cenário oferece 100% de certeza antes de agir; monte um plano B simples em vez de esperar condições perfeitas.',
+        forLeaderAndPeers: 'Envie pautas antes das reuniões, alinhe cronogramas claros e explique o motivo de qualquer mudança antes de cobrar resultados.',
       },
     },
     medio: {
       level: 'medio',
       rangeLabel: '50% a 69%',
-      tierName: 'Sensibilidade Moderada — Equilíbrio Situacional',
+      tierName: 'Sensibilidade Moderada: Equilíbrio no Dia a Dia',
       neuroAnalysis:
-        'Seu cérebro prefere orientações claras e metas definidas, mas possui excelente plasticidade cognitiva para conviver com desvios de rota e incertezas moderadas sem entrar em estado de estresse reativo.',
+        'Você prefere trabalhar com metas definidas e orientações claras, mas consegue lidar bem com ajustes de rota e imprevistos moderados sem perder o controle emocional.',
       dailyBehavior:
-        'Combina rigor com maleabilidade: organiza fluxos e define parâmetros básicos, mas consegue pivotar e criar soluções de contorno com rapidez quando o planejamento inicial não sobrevive ao contato com a realidade.',
+        'Une organização e flexibilidade: estrutura o básico antes de começar, mas consegue adaptar o plano com rapidez quando a prática pede um caminho diferente.',
       blindspotOrRisk:
-        'Pode alternar entre rigor excessivo em projetos favoritos e flexibilização arriscada de controles em momentos de correria.',
+        'Pode oscilar entre cobrar rigor excessivo em projetos que domina e deixar controles de lado quando a rotina fica corrida.',
       leadershipAction: {
-        forSelf: 'Estabeleça marcos de controle apenas para os pontos críticos do projeto, preservando margens para inovação e adaptação espontânea.',
-        forLeaderAndPeers: 'Defina o objetivo macro e as premissas essenciais, mantendo transparência sem sobrecarregar com excesso de minúcias burocráticas.',
+        forSelf: 'Mantenha controles firmes nos pontos mais críticos do projeto e deixe margem para ajustes naturais no restante.',
+        forLeaderAndPeers: 'Deixe claro o objetivo principal e as regras essenciais, evitando burocracia exagerada nos detalhes.',
       },
     },
     baixo: {
       level: 'baixo',
       rangeLabel: 'Abaixo de 50%',
-      tierName: 'Baixa Sensibilidade — Ponto Cego na Convivência',
+      tierName: 'Baixa Sensibilidade: Ponto de Atenção na Convivência',
       neuroAnalysis:
-        'Você possui um limiar extraordinariamente alto para navegar na ambiguidade. Cenários abertos, indefinidos ou de experimentação contínua não ativam seu alarme de ameaça; ao contrário, despertam curiosidade e agilidade mental.',
+        'Você tem grande facilidade para lidar com cenários incertos e em constante mudança. Situações abertas ou pouco definidas não o travam; pelo contrário, costumam despertar sua curiosidade e rapidez de resposta.',
       dailyBehavior:
-        'Você é extremamente adaptável, destemido diante do desconhecido e excelente em momentos de crise repentina. Age com desenvoltura mesmo dispondo de apenas uma fração das informações necessárias.',
+        'Você se adapta depressa, age com segurança mesmo diante do novo e costuma se sair muito bem em crises ou imprevistos, tomando decisões mesmo sem ter todas as informações.',
       blindspotOrRisk:
-        'ALERTA DE PONTO CEGO: Por se sentir em casa no improviso, você pode alterar planos e prioridades de última hora sem comunicar formalmente a equipe, provocando desorientação e estresse paralisante em liderados e pares que dependem de Certeza.',
+        'Ponto cego importante: por lidar tão bem com o improviso, você pode mudar planos e prioridades sem avisar com clareza, causando desorientação e ansiedade forte em colegas que dependem de previsibilidade.',
       leadershipAction: {
-        forSelf: 'Antes de mudar de direção, documente o novo caminho e avise seus pares com antecedência. O que para você parece dinamismo inovador, para os outros soa como desgoverno desorganizado.',
-        forLeaderAndPeers: 'Aproveite sua vocação para desbravar frentes novas e projetos exploratórios de alta ambiguidade.',
+        forSelf: 'Antes de mudar a direção, registre o novo caminho e avise quem está envolvido. O que para você é agilidade, para outros pode parecer falta de rumo.',
+        forLeaderAndPeers: 'Aproveite sua facilidade para abrir frentes novas e conduzir projetos exploratórios.',
       },
     },
   },
@@ -416,46 +416,46 @@ export const DOMAIN_TIERS: Record<ScarfDomain, Record<DomainTierLevel, DomainTie
     alto: {
       level: 'alto',
       rangeLabel: 'Acima de 70%',
-      tierName: 'Alta Sensibilidade — Necessidade Primária de Liberdade e Controle',
+      tierName: 'Alta Sensibilidade: Necessidade Forte de Liberdade e Escolha',
       neuroAnalysis:
-        'A percepção de livre arbítrio e poder de decisão ativa profundamente os centros de recompensa intrínseca do seu cérebro. Por outro lado, o microgerenciamento ou ordens excessivamente prescritivas ativam uma resposta de asfixia e aversão neural, derrubando imediatamente sua motivação.',
+        'Ter espaço para decidir e conduzir o próprio trabalho alimenta diretamente sua motivação. Por outro lado, ordens excessivamente detalhadas ou vigilância constante causam sensação de sufocamento e derrubam seu interesse na tarefa.',
       dailyBehavior:
-        'Você é altamente proativo, autodirigido e empreendedor. Produz em estado de fluxo quando recebe o resultado esperado e tem ampla liberdade para conceber suas próprias soluções. Destesta amarras burocráticas sem propósito.',
+        'Você toma iniciativa, trabalha bem por conta própria e tem espírito empreendedor. Entra no ritmo ideal quando sabe o resultado esperado e tem liberdade para criar sua forma de chegar lá. Regras burocráticas sem propósito geram desgaste.',
       blindspotOrRisk:
-        'Tendência a resistir a rotinas corporativas padronizadas, relutância em prestar contas com frequência e propensão a ser visto como excessivamente independente ou isolado da equipe.',
+        'Tendência a resistir a controles da equipe, adiar prestações de contas ou passar a impressão de querer trabalhar isolado do restante do grupo.',
       leadershipAction: {
-        forSelf: 'Compreenda que alinhamentos e prestações de contas são instrumentos de governança e confiança mútua, não instrumentos de vigilância pessoal.',
-        forLeaderAndPeers: 'Adote a liderança por contexto: acorde as metas e limites orçamentários ("o quê") e conceda total liberdade de escolha na metodologia ("como").',
+        forSelf: 'Veja os alinhamentos e atualizações para o time como formas de construir confiança e evitar retrabalho, não como vigilância.',
+        forLeaderAndPeers: 'Combine claramente as metas e limites ("o quê") e deixe a pessoa livre para escolher o caminho de execução ("como").',
       },
     },
     medio: {
       level: 'medio',
       rangeLabel: '50% a 69%',
-      tierName: 'Sensibilidade Moderada — Equilíbrio Situacional',
+      tierName: 'Sensibilidade Moderada: Equilíbrio no Dia a Dia',
       neuroAnalysis:
-        'Você valoriza a autonomia em suas entregas cotidianas, mas compreende com naturalidade que o trabalho em equipe exige sincronismo e obediência a diretrizes corporativas, adaptando-se sem conflito interno.',
+        'Você valoriza ter liberdade no trabalho cotidiano, mas entende com naturalidade que atuar em grupo pede alinhamento e respeito a diretrizes comuns.',
       dailyBehavior:
-        'Sabe atuar com independência quando o escopo é delegado, mas opera com igual disciplina dentro de processos já consolidados. Não encara feedbacks ou acompanhamentos da gestão como invasão indevida de território.',
+        'Trabalha com independência quando recebe uma responsabilidade e também segue bem processos já definidos, sem enxergar acompanhamentos da liderança como invasão de espaço.',
       blindspotOrRisk:
-        'Em ambientes muito centralizadores, pode demorar para reivindicar autonomia adicional por comodidade ou respeito reverencial à hierarquia.',
+        'Em ambientes muito centralizadores, pode esperar demais por autorização antes de reivindicar mais autonomia.',
       leadershipAction: {
-        forSelf: 'Negocie ativamente espaços de criação nos projetos onde suas escolhas técnicas façam a diferença.',
-        forLeaderAndPeers: 'Ofereça opções de caminhos ("Prefere estruturar pela opção A ou B?") para elevar seu nível de protagonismo e satisfação.',
+        forSelf: 'Negocie espaço para propor e testar suas ideias nos projetos em que sua experiência faz diferença.',
+        forLeaderAndPeers: 'Ofereça opções de escolha sempre que possível para fortalecer o protagonismo e o envolvimento.',
       },
     },
     baixo: {
       level: 'baixo',
       rangeLabel: 'Abaixo de 50%',
-      tierName: 'Baixa Sensibilidade — Ponto Cego na Convivência',
+      tierName: 'Baixa Sensibilidade: Ponto de Atenção na Convivência',
       neuroAnalysis:
-        'Receber diretrizes minuciosas, manuais rígidos ou supervisão direta continuada não gera estresse ou incômodo neural. Você opera com conforto e serenidade em estruturas organizacionais prescritivas e bem balizadas.',
+        'Receber orientações detalhadas, seguir manuais ou contar com supervisão próxima não gera incômodo para você. Pelo contrário, trabalhar dentro de estruturas bem definidas traz conforto e tranquilidade.',
       dailyBehavior:
-        'Você é um executor leal e consistente de diretrizes consolidadas. Segue padrões com fidelidade, respeita decisões superiores e sente-se mais seguro quando o rumo está explicitamente traçado por outrem.',
+        'Você executa diretrizes com fidelidade e constância, respeita decisões superiores e rende melhor quando sabe exatamente qual caminho seguir.',
       blindspotOrRisk:
-        'ALERTA DE PONTO CEGO: Como líder ou colega, você tende a dizer minuciosamente como as coisas devem ser feitas, monitorando cada passo alheio. Para colaboradores com alta Autonomia, essa postura soa como sufocante microgerenciamento e desconfiança destrutiva.',
+        'Ponto cego importante: ao liderar ou trabalhar com colegas, você pode acabar dizendo nos mínimos detalhes como tudo deve ser feito. Para quem tem alta Autonomia, isso soa como controle excessivo e falta de confiança.',
       leadershipAction: {
-        forSelf: 'Ao delegar uma tarefa, resista à vontade de prescrever cada microetapa. Pergunte ao outro: "Como você prefere executar essa meta?" e dê espaço para sua autoria.',
-        forLeaderAndPeers: 'Forneça instruções claras de partida, suporte de retaguarda e validação estruturada dos resultados intermediários.',
+        forSelf: 'Ao delegar, segure a vontade de ditar cada etapa. Pergunte: "Como você prefere conduzir essa entrega?" e dê espaço para a autoria do outro.',
+        forLeaderAndPeers: 'Ofereça orientações iniciais claras, apoio próximo e revisões combinadas ao longo do processo.',
       },
     },
   },
@@ -463,46 +463,46 @@ export const DOMAIN_TIERS: Record<ScarfDomain, Record<DomainTierLevel, DomainTie
     alto: {
       level: 'alto',
       rangeLabel: 'Acima de 70%',
-      tierName: 'Alta Sensibilidade — Necessidade Primária de Conexão e Confiança',
+      tierName: 'Alta Sensibilidade: Necessidade Forte de Conexão e Confiança',
       neuroAnalysis:
-        'Seu cérebro social é altamente sintonizado com os laços interpessoais e a segurança do grupo. Vínculos autênticos e atmosfera acolhedora liberam ocitocina e serotonina, maximizando sua cooperação e resiliência. A indiferença, a frieza ou a rivalidade interna acionam o alarme visceral de isolamento.',
+        'A qualidade dos vínculos humanos influencia diretamente sua segurança e disposição. Ambientes acolhedores e de confiança mútua despertam seu espírito de cooperação. Frieza, indiferença ou competição interna geram alerta e desgaste emocional.',
       dailyBehavior:
-        'Você coloca o fator humano no coração de qualquer iniciativa. Constrói pontes duradouras, promove a sinergia da equipe, escuta ativamente e cuida do clima psicológico. Transforma grupos de trabalho dispersos em verdadeiras comunidades de apoio mútuo.',
+        'Você coloca as pessoas no centro de tudo o que faz. Constrói relações duradouras, aproxima o time, pratica escuta atenta e cuida do clima de trabalho, transformando grupos dispersos em equipes unidas.',
       blindspotOrRisk:
-        'Dificuldade para conduzir conversas difíceis ou aplicar cobranças rigorosas por medo de romper laços afetivos; risco de absorver em excesso os problemas e tensões emocionais de colegas.',
+        'Dificuldade para ter conversas duras ou cobrar resultados com firmeza por medo de abalar a relação, além do risco de absorver problemas emocionais dos colegas.',
       leadershipAction: {
-        forSelf: 'Lembre-se de que a clareza e o feedback sincero sobre problemas são demonstrações profundas de respeito e cuidado com a evolução do outro.',
-        forLeaderAndPeers: 'Dedique tempo para conexões humanas autênticas no início de reuniões ("Como você está?") antes de entrar nos temas técnicos e demandas formais.',
+        forSelf: 'Lembre-se de que clareza e feedback sincero também são formas de respeito e cuidado com o crescimento do outro.',
+        forLeaderAndPeers: 'Reserve alguns minutos de troca humana genuína no início das reuniões antes de entrar nos assuntos técnicos.',
       },
     },
     medio: {
       level: 'medio',
       rangeLabel: '50% a 69%',
-      tierName: 'Sensibilidade Moderada — Equilíbrio Situacional',
+      tierName: 'Sensibilidade Moderada: Equilíbrio no Dia a Dia',
       neuroAnalysis:
-        'Você valoriza o bom convívio, a camaradagem e o respeito coletivo, mas sua capacidade de concentração e entrega profissional não é refém do nível de proximidade afetiva imediata dos membros do time.',
+        'Você preza pela boa convivência, pelo respeito e pela camaradagem, mas sua concentração e entrega não ficam presas ao nível de intimidade com quem trabalha ao seu lado.',
       dailyBehavior:
-        'Mantém postura empática e cordial, porém com boundaries profissionais sólidos. Trabalha em harmonia com perfis variados sem necessitar de envolvimento íntimo pessoal para cooperar com produtividade.',
+        'Mantém postura cordial e empática, com limites profissionais claros. Trabalha bem com perfis diferentes sem precisar de laços pessoais muito próximos para cooperar.',
       blindspotOrRisk:
-        'Pode por vezes esquecer de alimentar pequenos rituais de aproximação interpessoal durante períodos de sobrecarga operacional intensa.',
+        'Em fases de muita correria, pode acabar deixando de lado pequenos gestos de aproximação e conversa com a equipe.',
       leadershipAction: {
-        forSelf: 'Mantenha pequenos momentos de escuta e contato com os pares, mesmo nas semanas mais atribuladas da rotina corporativa.',
-        forLeaderAndPeers: 'Cultive um ambiente profissional colaborativo e saudável, sem forçar interações sociais fora do escopo funcional.',
+        forSelf: 'Preserve pequenos momentos de escuta e contato com os colegas, mesmo nas semanas mais corridas.',
+        forLeaderAndPeers: 'Promova um clima respeitoso e colaborativo sem forçar interações sociais fora do ritmo natural de trabalho.',
       },
     },
     baixo: {
       level: 'baixo',
       rangeLabel: 'Abaixo de 50%',
-      tierName: 'Baixa Sensibilidade — Ponto Cego na Convivência',
+      tierName: 'Baixa Sensibilidade: Ponto de Atenção na Convivência',
       neuroAnalysis:
-        'A necessidade de validação afetiva ou pertencimento gregário não influencia seus circuitos motivacionais. Seu cérebro separa com facilidade as relações afetivas da esfera funcional e dos objetivos do trabalho.',
+        'A busca por proximidade afetiva no trabalho pesa pouco na sua motivação. Você separa com facilidade os laços pessoais das metas e tarefas profissionais.',
       dailyBehavior:
-        'Você é prático, direto, orientado a entregas objetivas e imune a dramas ou melindres interpessoais. Trabalha de forma autossuficiente e solitária por longos períodos sem acusar sentimento de isolamento.',
+        'Você é prático, direto, voltado para resultados e pouco afetado por conflitos emocionais do ambiente. Consegue trabalhar sozinho por longos períodos sem sentir falta de convivência constante.',
       blindspotOrRisk:
-        'ALERTA DE PONTO CEGO: Sua postura pode ser interpretada por colegas como excessivamente fria, transacional ou desprovida de empatia ("só me manda o relatório e pronto"). Pessoas com Relacionamento alto podem se sentir invisíveis ou rejeitadas na sua presença.',
+        'Ponto cego importante: seu jeito direto pode soar frio ou distante para colegas que precisam de acolhimento. Pessoas com Relacionamento alto podem se sentir ignoradas quando você vai direto ao assunto sem nenhum contato prévio.',
       leadershipAction: {
-        forSelf: 'Faça o esforço consciente de investir dois minutos em cumprimentos e trocas humanas antes de iniciar cobranças operacionais. A empatia ativa alavancará sua liderança.',
-        forLeaderAndPeers: 'Valorize sua objetividade e pragmatismo para resolver impasses lógicos e demandas sem ruído emocional.',
+        forSelf: 'Reserve dois minutos para cumprimentar e perguntar como a pessoa está antes de iniciar cobranças práticas. Isso melhora muito sua influência.',
+        forLeaderAndPeers: 'Aproveite sua objetividade para destravar problemas complexos sem desgaste emocional.',
       },
     },
   },
@@ -510,46 +510,46 @@ export const DOMAIN_TIERS: Record<ScarfDomain, Record<DomainTierLevel, DomainTie
     alto: {
       level: 'alto',
       rangeLabel: 'Acima de 70%',
-      tierName: 'Alta Sensibilidade — Necessidade Primária de Equidade e Ética',
+      tierName: 'Alta Sensibilidade: Necessidade Forte de Equidade e Ética',
       neuroAnalysis:
-        'A percepção de injustiça ou tratamento discrepante ativa intensamente a ínsula anterior (a mesma rede neural ligada à repulsa física e ao nojo). Privilégios velados, promessas descumpridas ou falta de transparência em critérios causam indignação visceral e quebra imediata da lealdade institucional.',
+        'Perceber tratamentos desiguais ou quebra de combinados gera uma rejeição imediata e intensa em você. Privilégios escondidos, promessas não cumpridas e critérios obscuros abalam profundamente sua confiança no ambiente.',
       dailyBehavior:
-        'Você é a bússola ética da organização: defende a meritocracia transparente, combate favoritismos velados e luta para que as mesmas regras e cobranças sejam aplicadas de maneira igualitária a todos os integrantes do ecossistema.',
+        'Você atua como referência ética no grupo: defende critérios transparentes, combate favoritismos e faz questão de que regras e cobranças valham igualmente para todos.',
       blindspotOrRisk:
-        'Risco de comprar batalhas desgastantes por desequilíbrios pontuais ou adotar uma intransigência excessiva diante de exceções contextuais legítimas.',
+        'Risco de entrar em desgastes cansativos por pequenas diferenças pontuais ou de ser duro demais diante de exceções que tinham justificativa válida.',
       leadershipAction: {
-        forSelf: 'Investigue o contexto completo e os dados subjacentes antes de classificar uma situação como injustiça deliberada ou favorecimento indevido.',
-        forLeaderAndPeers: 'Mantenha absoluta transparência em critérios de promoção, bonificação e distribuição de tarefas, explicando abertamente o racional de cada deliberação.',
+        forSelf: 'Antes de concluir que houve injustiça, busque entender todo o cenário e os motivos que levaram àquela decisão.',
+        forLeaderAndPeers: 'Mantenha total clareza nos critérios de avaliação, promoção e divisão de tarefas, explicando o porquê de cada escolha.',
       },
     },
     medio: {
       level: 'medio',
       rangeLabel: '50% a 69%',
-      tierName: 'Sensibilidade Moderada — Equilíbrio Situacional',
+      tierName: 'Sensibilidade Moderada: Equilíbrio no Dia a Dia',
       neuroAnalysis:
-        'Você zela pela ética e pelo respeito mútuo, mas possui o pragmatismo cognitivo necessário para entender que as circunstâncias corporativas são dinâmicas e que exceções podem ser requeridas para viabilizar soluções estratégicas.',
+        'Você valoriza a ética e o tratamento justo, mas entende com bom senso que o dia a dia muda rápido e que algumas exceções pontuais são necessárias para viabilizar soluções.',
       dailyBehavior:
-        'Pratica a integridade com bom senso: valoriza a equidade, mas sabe navegar em negociações e consensos viáveis sem paralisar projetos por preciosismo moral ou formalismos desnecessários.',
+        'Age com integridade e equilíbrio: defende regras claras, mas consegue negociar acordos viáveis sem travar projetos por apego exagerado a formalidades.',
       blindspotOrRisk:
-        'Pode tolerar pequenos desníveis na distribuição de demandas por tempo demasiado antes de manifestar seu descontentamento aos gestores.',
+        'Pode tolerar pequenos desequilíbrios na divisão de tarefas por tempo demais antes de conversar abertamente com a equipe ou liderança.',
       leadershipAction: {
-        forSelf: 'Manifeste seus questionamentos sobre equilíbrio de demandas de forma precoce e construtiva, evitando o acúmulo de incômodos silenciosos.',
-        forLeaderAndPeers: 'Assegure coerência constante entre o discurso ético institucional e as atitudes práticas tomadas na rotina da equipe.',
+        forSelf: 'Sinalize desconfortos sobre divisão de trabalho logo no início, evitando acumular incômodos em silêncio.',
+        forLeaderAndPeers: 'Garanta coerência entre o discurso da empresa e as decisões tomadas na prática.',
       },
     },
     baixo: {
       level: 'baixo',
       rangeLabel: 'Abaixo de 50%',
-      tierName: 'Baixa Sensibilidade — Ponto Cego na Convivência',
+      tierName: 'Baixa Sensibilidade: Ponto de Atenção na Convivência',
       neuroAnalysis:
-        'Você possui uma mentalidade altamente pragmática e utilitarista. Assimetrias na distribuição de benefícios ou esforços não acionam sua ínsula anterior, desde que o resultado global estratégico seja alcançado com sucesso.',
+        'Você olha para as situações de forma bastante prática e voltada para o resultado. Diferenças na distribuição de esforços ou benefícios não o incomodam tanto, desde que o objetivo principal seja atingido.',
       dailyBehavior:
-        'Você é flexível, focado na resolução prática de problemas e confortável com tratamentos diferenciados, exceções negociadas e decisões táticas que acelerem os resultados do negócio.',
+        'Você é flexível, focado em resolver problemas e lida bem com exceções negociadas ou acordos diferenciados para acelerar entregas.',
       blindspotOrRisk:
-        'ALERTA DE PONTO CEGO: Você corre o risco de criar tratamentos privilegiados, mudar regras no meio do jogo ou sobrecarregar os mais eficientes sem perceber a profunda revolta e desmotivação que isso engendra naqueles que valorizam a Justiça.',
+        'Ponto cego importante: sem perceber, você pode conceder privilégios, mudar combinados no meio do caminho ou sobrecarregar os mais eficientes, causando revolta silenciosa em quem tem Justiça elevada.',
       leadershipAction: {
-        forSelf: 'Antes de aplicar exceções ou alterar critérios acordados, explique a lógica com clareza para toda a equipe para evitar a impressão de protecionismo ou arbitrariedade.',
-        forLeaderAndPeers: 'Envolva-o em negociações estratégicas de alta complexidade onde a flexibilidade tática seja uma vantagem competitiva.',
+        forSelf: 'Sempre que abrir uma exceção ou alterar uma regra combinada, explique os motivos com clareza para evitar impressão de favorecimento.',
+        forLeaderAndPeers: 'Envolva a pessoa em negociações complexas em que a flexibilidade prática ajuda a destravar acordos.',
       },
     },
   },
@@ -598,25 +598,25 @@ export const SOCIAL_SENSITIVITY_MAP: Record<
     subtitle: 'Valorização, importância e reconhecimento social.',
     levels: {
       alta: {
-        interpretacao: 'Forte direcionamento para a excelência, o destaque profissional e a validação do mérito.',
+        interpretacao: 'Forte impulso para fazer bem-feito, conquistar destaque e ter o mérito reconhecido.',
         potencialPositivo:
-          'Pode apresentar forte ambição, desejo de crescimento, busca por excelência e motivação para conquistar reconhecimento por seus resultados. Tende a valorizar suas conquistas, buscar evolução profissional e empenhar-se para alcançar posições de destaque.',
+          'Você demonstra ambição saudável, desejo de crescer e cuidado com a qualidade das entregas. Valoriza suas conquistas e se dedica para alcançar espaço de destaque por mérito próprio.',
         possivelLimitacao:
-          'Pode apresentar sensibilidade a críticas desfavoráveis, frustração quando o mérito não é destacado publicamente ou tendência a priorizar o reconhecimento individual sobre o coletivo.',
+          'Críticas mal colocadas ou falta de reconhecimento público tendem a machucar com mais facilidade. Às vezes, a busca por destaque individual pode pesar mais do que o reconhecimento do grupo.',
       },
       moderada: {
-        interpretacao: 'Equilíbrio entre valorização do mérito pessoal e satisfação em contribuir nos bastidores.',
+        interpretacao: 'Equilíbrio entre valorizar o próprio mérito e contribuir bem nos bastidores.',
         potencialPositivo:
-          'Aprecia o reconhecimento sincero e a evolução profissional, mas não depende de aplausos constantes para se manter engajado. Sabe compartilhar méritos e atua com maturidade em funções de suporte.',
+          'Você gosta de receber retorno positivo quando faz um bom trabalho, mas não depende de aplausos o tempo todo para seguir motivado. Divide conquistas com naturalidade e apoia bem o grupo.',
         possivelLimitacao:
-          'Pode por vezes não reivindicar o espaço ou a visibilidade que legitimamente merece, aceitando ficar em segundo plano em momentos decisivos de promoção.',
+          'Em momentos de promoção ou escolha de liderança, pode acabar ficando discreto demais e deixar de mostrar tudo o que construiu.',
       },
       baixa: {
-        interpretacao: 'Foco integral na entrega prática, simplicidade e desapego a títulos ou hierarquias formais.',
+        interpretacao: 'Foco direto na entrega prática, simplicidade e pouco apego a títulos ou cargos.',
         potencialPositivo:
-          'Alta resiliência e imunidade a vaidades organizacionais. Trabalha confortavelmente sem necessidade de elogios frequentes e prioriza o resultado sobre o prestígio pessoal.',
+          'Você não se prende a vaidades nem perde energia com disputas de prestígio. Trabalha com naturalidade sem depender de elogios frequentes e prioriza o resultado concreto.',
         possivelLimitacao:
-          'Pode achar dispensável elogiar ou valorizar os outros, gerando sensação de frieza ou indiferença em liderados e colegas que dependem de reconhecimento.',
+          'Por não sentir falta de elogios, pode deixar de reconhecer o esforço dos colegas, passando impressão de frieza para quem precisa desse incentivo.',
       },
     },
   },
@@ -626,25 +626,25 @@ export const SOCIAL_SENSITIVITY_MAP: Record<
     subtitle: 'Clareza, segurança e previsibilidade.',
     levels: {
       alta: {
-        interpretacao: 'Busca contínua por clareza estruturada, controle de riscos e antecipação de cenários.',
+        interpretacao: 'Busca constante por clareza, redução de riscos e visão antecipada do caminho.',
         potencialPositivo:
-          'Excelente capacidade de organização, rigor metodológico, planejamento e prevenção de falhas. Garante que compromissos sejam cumpridos com consistência e segurança operacional.',
+          'Você organiza rotinas com facilidade, segue métodos confiáveis e previne falhas antes que aconteçam. O time sabe que pode contar com sua consistência e cumprimento de prazos.',
         possivelLimitacao:
-          'Pode demonstrar ansiedade excessiva diante do improviso, lentidão para decidir sem todos os dados disponíveis e resistência a mudanças súbitas de diretriz.',
+          'Imprevistos ou mudanças repentinas de rumo geram ansiedade elevada. Também há risco de adiar decisões por querer reunir todas as garantias antes de dar o próximo passo.',
       },
       moderada: {
-        interpretacao: 'Equilíbrio entre método estruturado e maleabilidade para lidar com imprevistos cotidianos.',
+        interpretacao: 'Equilíbrio entre organização planejada e jogo de cintura diante de imprevistos.',
         potencialPositivo:
-          'Organiza bem suas rotinas e fluxos, mas consegue recalcular a rota sem sofrimento quando surgem mudanças de prioridade. Une estabilidade com flexibilidade.',
+          'Você estrutura seus processos com clareza, mas consegue ajustar a rota sem grande desgaste quando as prioridades mudam. Une estabilidade e flexibilidade.',
         possivelLimitacao:
-          'Pode oscilar entre rigor em projetos estratégicos e informalidade excessiva em controles cotidianos em períodos de correria.',
+          'Em fases mais corridas, pode alternar entre excesso de rigor em alguns projetos e descuido com registros básicos no dia a dia.',
       },
       baixa: {
-        interpretacao: 'Naturalidade e adaptabilidade para agir em cenários incertos, voláteis ou pouco definidos.',
+        interpretacao: 'Conforto e rapidez para agir em cenários incertos, abertos ou pouco definidos.',
         potencialPositivo:
-          'Pode lidar com situações incertas, mudanças inesperadas e cenários pouco definidos com maior naturalidade. Tende a demonstrar flexibilidade, espontaneidade e disposição para experimentar caminhos novos, mesmo sem ter todas as informações disponíveis.',
+          'Você lida bem com mudanças inesperadas e situações sem manual pronto. Adapta-se com facilidade, improvisa soluções e aceita testar novos caminhos mesmo sem todas as respostas.',
         possivelLimitacao:
-          'Pode negligenciar a necessidade de planejamento estruturado, mudar diretrizes sem avisar a equipe ou subestimar a importância de processos claros para colegas que necessitam de estabilidade.',
+          'Pode pular etapas de planejamento, alterar combinados sem avisar a tempo ou subestimar o quanto os colegas precisam de instruções claras para trabalhar com segurança.',
       },
     },
   },
@@ -654,25 +654,25 @@ export const SOCIAL_SENSITIVITY_MAP: Record<
     subtitle: 'Liberdade de escolha e controle sobre as próprias ações.',
     levels: {
       alta: {
-        interpretacao: 'Protagonismo, necessidade de liberdade decisória e espaço para conceber e executar.',
+        interpretacao: 'Forte iniciativa, busca por independência para decidir e espaço para criar.',
         potencialPositivo:
-          'Valoriza liberdade de escolha, independência e participação nas decisões. Pode demonstrar iniciativa, protagonismo, responsabilidade e disposição para assumir desafios sem depender constantemente de orientações. Tende a buscar ambientes que ofereçam espaço para criar, decidir e executar.',
+          'Você gosta de assumir responsabilidades e de escolher como executar seu trabalho. Toma a dianteira com naturalidade e rende melhor em ambientes que confiam no seu critério.',
         possivelLimitacao:
-          'Pode apresentar resistência a controles, regras e direcionamentos, mesmo quando necessários. Em determinadas situações, pode ter dificuldade para delegar, aceitar decisões superiores, trabalhar sob supervisão ou reconhecer que a autonomia individual precisa respeitar os limites e objetivos coletivos.',
+          'Tende a resistir a regras rígidas e supervisão próxima, mesmo quando são necessárias. Às vezes, custa a delegar ou a adaptar escolhas pessoais aos limites do time.',
       },
       moderada: {
-        interpretacao: 'Equilíbrio entre iniciativa individual e respeito aos processos e alinhamentos de time.',
+        interpretacao: 'Equilíbrio entre iniciativa própria e respeito aos combinados da equipe.',
         potencialPositivo:
-          'Produz com boa independência quando delegado, mas colabora de forma disciplinada dentro de diretrizes coletivas. Aceita feedbacks e acompanhamentos sem atrito.',
+          'Você age com independência quando recebe uma tarefa, mas colabora sem atrito dentro das regras coletivas e recebe orientações com tranquilidade.',
         possivelLimitacao:
-          'Pode hesitar em tomar decisões autônomas ousadas em cenários de vácuo de liderança se esperar validação formal.',
+          'Quando falta direcionamento claro da liderança, pode esperar um pouco mais antes de tomar decisões ousadas por conta própria.',
       },
       baixa: {
-        interpretacao: 'Segurança em operar sob diretrizes consolidadas, processos detalhados e supervisão clara.',
+        interpretacao: 'Tranquilidade para atuar com orientações claras, processos definidos e apoio próximo.',
         potencialPositivo:
-          'Lealdade e disciplina na execução de padrões corporativos. Sente-se confortável recebendo instruções passo a passo e seguindo métodos testados com fidelidade.',
+          'Você segue padrões combinados com disciplina e lealdade. Sente-se seguro quando recebe o passo a passo e prefere métodos já validados a ter de inventar tudo do zero.',
         possivelLimitacao:
-          'Como gestor ou colega, pode tender a microgerenciar os outros ditando exatamente como fazer cada tarefa, sufocando pessoas que valorizam a autonomia.',
+          'Ao coordenar outras pessoas, corre o risco de controlar cada etapa do trabalho alheio, tirando o fôlego de colegas que precisam de liberdade.',
       },
     },
   },
@@ -682,25 +682,25 @@ export const SOCIAL_SENSITIVITY_MAP: Record<
     subtitle: 'Confiança, vínculos e pertencimento.',
     levels: {
       alta: {
-        interpretacao: 'Prioridade absoluta às pessoas, clima de confiança mútua e pertencimento coletivo.',
+        interpretacao: 'Prioridade genuína às pessoas, à confiança mútua e ao espírito de equipe.',
         potencialPositivo:
-          'Constrói pontes interpessoais sólidas, promove a harmonia, cuida do bem-estar dos colegas e transforma ambientes de trabalho em equipes coesas e acolhedoras.',
+          'Você aproxima colegas, cria um clima acolhedor e fortalece a colaboração. Ajuda grupos distantes a funcionarem como um time de verdade.',
         possivelLimitacao:
-          'Dificuldade para conduzir confrontos necessários ou dar feedbacks duros por medo de estremecer a relação; risco de sobrecarga emocional ao absorver dores alheias.',
+          'Pode evitar conversas difíceis ou cobranças firmes para não desgastar a relação, além de carregar para si problemas emocionais das pessoas ao redor.',
       },
       moderada: {
-        interpretacao: 'Profissionalismo empático com limites saudáveis entre trabalho e vida pessoal.',
+        interpretacao: 'Convivência empática com limites saudáveis entre vínculos e tarefas.',
         potencialPositivo:
-          'Mantém excelente relacionamento e coleguismo com todos, preservando a objetividade funcional. Trabalha em equipe com naturalidade sem demandar intimidade.',
+          'Você mantém ótimas relações no trabalho sem perder o foco nas entregas. Colabora bem com qualquer perfil sem depender de grande intimidade.',
         possivelLimitacao:
-          'Pode em períodos de alta pressão técnica negligenciar rituais de aproximação e conversa com a equipe.',
+          'Quando o volume de trabalho aperta, pode esquecer pequenos momentos de escuta e aproximação com os colegas.',
       },
       baixa: {
-        interpretacao: 'Foco pragmático nas tarefas e independência de proximidade interpessoal frequente.',
+        interpretacao: 'Foco prático nas entregas e baixa dependência de convivência próxima constante.',
         potencialPositivo:
-          'Pode demonstrar independência nas relações, facilidade para trabalhar individualmente e menor necessidade de integração social constante. Tende a manter o foco nas atividades e objetivos sem depender tanto de proximidade pessoal, aprovação ou pertencimento a grupos.',
+          'Você mantém o foco nas metas e trabalha muito bem de forma independente, sem precisar de aprovação social ou contato constante para produzir.',
         possivelLimitacao:
-          'Pode demonstrar distanciamento nas relações, investir pouco na construção de vínculos e não perceber quando outras pessoas precisam de acolhimento, proximidade ou integração. Em determinadas situações, pode transmitir frieza, reduzir a colaboração ou subestimar a importância da confiança nas relações profissionais.',
+          'Pode parecer distante ou seco demais no trato diário, deixando de notar quando alguém da equipe precisa de apoio, conversa ou acolhimento.',
       },
     },
   },
@@ -710,25 +710,25 @@ export const SOCIAL_SENSITIVITY_MAP: Record<
     subtitle: 'Imparcialidade, transparência e tratamento justo.',
     levels: {
       alta: {
-        interpretacao: 'Compromisso intransigente com a equidade, meritocracia clara e regras uniformes.',
+        interpretacao: 'Compromisso firme com regras iguais, transparência e coerência nas decisões.',
         potencialPositivo:
-          'Defende a transparência absoluta, combate privilégios indevidos e luta para que todos recebam tratamento equilibrado e ético. Gera alto senso de confiança e retidão.',
+          'Você defende critérios claros, combate privilégios e ajuda a construir relações de confiança. As pessoas sabem que podem contar com sua retidão.',
         possivelLimitacao:
-          'Pode ser excessivamente rígido ao julgar exceções contextuais ou comprar desgastes desproporcionais por pequenas divergências processuais.',
+          'Tende a ser duro ao avaliar exceções necessárias ou a gastar energia demais em brigas por pequenas diferenças de processo.',
       },
       moderada: {
-        interpretacao: 'Ponderação entre imparcialidade ética e compreensão de particularidades contextuais.',
+        interpretacao: 'Equilíbrio entre imparcialidade nos critérios e compreensão de cada situação.',
         potencialPositivo:
-          'Valoriza justiça e transparência, mas consegue considerar circunstâncias, diferenças individuais e necessidades específicas. Pode equilibrar imparcialidade e flexibilidade, compreendendo que tratar todos de maneira justa nem sempre significa oferecer exatamente as mesmas condições.',
+          'Você valoriza a transparência e a justiça, mas entende que casos diferentes às vezes pedem soluções adaptadas, unindo critério e bom senso.',
         possivelLimitacao:
-          'Pode apresentar dúvidas quando precisa decidir entre manter critérios iguais ou considerar situações particulares. Em determinados contextos, pode tolerar incoerências para evitar conflitos ou demonstrar insatisfação quando percebe diferenças de tratamento que não consegue compreender.',
+          'Pode ficar dividido entre manter uma regra rígida e abrir uma exceção justa, ou tolerar pequenas incoerências por tempo demais para evitar atrito.',
       },
       baixa: {
-        interpretacao: 'Pragmatismo utilitarista focado na viabilidade tática e resultados práticos.',
+        interpretacao: 'Visão prática e flexível voltada para o que faz o trabalho andar.',
         potencialPositivo:
-          'Alta flexibilidade para negociar exceções, adaptar acordos e tomar decisões pragmáticas que destravem resultados sem se prender a formalidades excessivas.',
+          'Você negocia exceções com facilidade, adapta acordos rapidamente e evita travar decisões por apego a formalidades.',
         possivelLimitacao:
-          'Pode criar tratamentos diferenciados ou alterar regras sem perceber a forte sensação de injustiça ou favoritismo que isso gera na equipe.',
+          'Pode adotar tratamentos diferentes ou mudar regras no meio do caminho sem perceber o mal-estar que isso provoca em quem valoriza a igualdade de critérios.',
       },
     },
   },
@@ -769,83 +769,83 @@ const PAIRING_KEY = (d1: ScarfDomain, d2: ScarfDomain) => [d1, d2].sort().join('
 export const SCARF_PAIRINGS: Record<string, ScarfPairing> = {
   'autonomia-status': {
     archetype: 'O Empreendedor Protagonista',
-    tagline: 'Movido por maestria, autoridade e liberdade para liderar suas próprias vitórias.',
-    dynamics: 'Combina a necessidade de destaque e valorização (Status) com o desejo irrefreável de comandar a execução à sua própria maneira (Autonomia). Não tolera amarras burocráticas nem liderança por imposição.',
-    strengths: ['Capacidade de assumir grandes riscos e responsabilidades', 'Proatividade e liderança executiva natural', 'Alto foco em conquistas expressivas e maestria'],
-    blindspots: ['Pode ser visto como individualista ou resistente a conselhos', 'Dificuldade em delegar ou aceitar supervisão'],
-    workPreference: 'Projetos especiais de alta visibilidade com autonomia total para desenhar a estratégia.',
+    tagline: 'Movido por reconhecimento, autoridade e liberdade para conduzir suas próprias conquistas.',
+    dynamics: 'Combina a vontade de ser valorizado e fazer diferença (Status) com o desejo de conduzir o trabalho do seu jeito (Autonomia). Não se adapta bem a burocracias excessivas nem a chefias muito controladoras.',
+    strengths: ['Coragem para assumir grandes responsabilidades e desafios', 'Iniciativa e liderança natural', 'Foco alto em resultados expressivos e domínio técnico'],
+    blindspots: ['Pode parecer individualista ou resistente a opiniões alheias', 'Dificuldade para delegar ou aceitar supervisão próxima'],
+    workPreference: 'Projetos especiais de grande impacto, com liberdade para desenhar a estratégia.',
   },
   'autonomia-certeza': {
     archetype: 'O Arquiteto Independente',
-    tagline: 'Liberdade para projetar com rigor, controle metodológico e previsibilidade.',
-    dynamics: 'Une a aversão ao improviso desordenado (Certeza) com a necessidade de governar seu próprio processo (Autonomia). Gosta de criar seus próprios sistemas operacionais e segui-los com disciplina.',
-    strengths: ['Excelência em planejamento estratégico e estruturação de processos', 'Alta auto-organização sem necessidade de acompanhamento', 'Confiabilidade extrema nas entregas'],
-    blindspots: ['Pode resistir a métodos impostos por outros departamentos', 'Pode se fechar em seus próprios sistemas perfeitos'],
-    workPreference: 'Funções de planejamento, arquitetura técnica ou gestão de processos com liberdade de desenho.',
+    tagline: 'Liberdade para planejar com método, controle e previsibilidade.',
+    dynamics: 'Une o desconforto com o improviso desorganizado (Certeza) à necessidade de conduzir o próprio processo (Autonomia). Gosta de montar seus próprios métodos de trabalho e segui-los com disciplina.',
+    strengths: ['Facilidade para planejar estratégias e estruturar processos', 'Boa organização própria sem precisar de cobrança', 'Alta confiabilidade na qualidade das entregas'],
+    blindspots: ['Pode resistir a métodos criados por outras áreas', 'Tendência a se fechar em seus próprios padrões de organização'],
+    workPreference: 'Funções de planejamento, organização técnica ou gestão de processos com liberdade de criação.',
   },
   'autonomia-relacionamento': {
     archetype: 'O Articulador Confiável',
-    tagline: 'Parceria humana genuína combinada com liberdade de movimento e ação.',
-    dynamics: 'Busca criar conexões baseadas na confiança mútua e respeito, sem dependência ou controle sufocante. Valoriza amizades sinceras no trabalho, mas precisa do seu próprio espaço para pensar e produzir.',
-    strengths: ['Facilidade para engajar pessoas através da confiança e não da coerção', 'Excelente ouvinte e parceiro de projetos', 'Empatia equilibrada com independência'],
-    blindspots: ['Pode se isolar quando se sente sobrecarregado pelas demandas afetivas do grupo', 'Dificuldade de confronto direto com parceiros próximos'],
-    workPreference: 'Ambientes cooperativos onde tenha sua própria área de responsabilidade claramente delimitada.',
+    tagline: 'Parceria humana verdadeira combinada com liberdade de movimento e ação.',
+    dynamics: 'Busca construir relações baseadas em respeito e confiança mútua, sem dependência nem controle sufocante. Valoriza amizades sinceras no trabalho, mas precisa do seu próprio espaço para pensar e produzir.',
+    strengths: ['Facilidade para engajar pessoas pela confiança, não pela pressão', 'Bom ouvinte e parceiro de projetos', 'Equilíbrio entre empatia e independência'],
+    blindspots: ['Pode se afastar quando sente peso excessivo das demandas emocionais do grupo', 'Dificuldade para confrontar diretamente parceiros próximos'],
+    workPreference: 'Ambientes colaborativos em que tenha sua própria frente de trabalho bem definida.',
   },
   'autonomia-justica': {
     archetype: 'O Defensor Meritocrático',
-    tagline: 'Liberdade individual fundada na ética, respeito mútuo e regras transparentes.',
-    dynamics: 'Acredita que cada um deve ser livre para buscar seus resultados, desde que as condições sejam iguais e justas para todos. Repudia controles opressores tanto quanto privilégios ilícitos.',
-    strengths: ['Integridade inegociável e defesa da transparência', 'Não aceita protecionismo nem arbitrariedades', 'Autonomia orientada a resultados éticos'],
-    blindspots: ['Pode se tornar inflexível quando identifica incoerências éticas na gestão', 'Tendência a comprar batalhas difíceis contra injustiças institucionais'],
-    workPreference: 'Ambientes com governança clara, mérito auditável e sem politicagem de bastidores.',
+    tagline: 'Liberdade individual apoiada em ética, respeito mútuo e regras claras.',
+    dynamics: 'Acredita que cada pessoa deve ter liberdade para buscar seus resultados, desde que as condições sejam justas e iguais para todos. Rejeita tanto o controle sufocante quanto os privilégios sem mérito.',
+    strengths: ['Integridade firme e defesa da transparência', 'Não aceita favoritismos nem decisões arbitrárias', 'Autonomia guiada por responsabilidade ética'],
+    blindspots: ['Pode se tornar inflexível ao perceber incoerências na gestão', 'Tendência a entrar em desgastes difíceis contra injustiças internas'],
+    workPreference: 'Ambientes com regras claras, reconhecimento por mérito real e sem jogos de bastidores.',
   },
   'certeza-status': {
     archetype: 'O Especialista Rigoroso',
-    tagline: 'Reconhecimento baseado em conhecimento técnico sólido, precisão e credibilidade.',
-    dynamics: 'Almeja respeito e autoridade (Status) construídos através do domínio profundo de metodologias e fatos inquestionáveis (Certeza). Orgulha-se de nunca errar dados ou previsões.',
-    strengths: ['Extrema precisão analítica e embasamento teórico', 'Capacidade de antecipar gargalos e blindar a equipe contra riscos', 'Credibilidade técnica indiscutível'],
-    blindspots: ['Ansiedade intensa diante de mudanças repentinas de escopo', 'Dificuldade para agir com dados incompletos ou incerteza'],
-    workPreference: 'Análise de risco, auditoria, consultoria especializada e projetos de alta exigência de precisão.',
+    tagline: 'Reconhecimento construído com conhecimento sólido, precisão e credibilidade.',
+    dynamics: 'Busca respeito e autoridade (Status) pelo domínio profundo de métodos, dados e fatos confiáveis (Certeza). Preza pela exatidão nas análises e previsões.',
+    strengths: ['Alta precisão analítica e base técnica consistente', 'Capacidade de antecipar gargalos e reduzir riscos da equipe', 'Forte credibilidade técnica'],
+    blindspots: ['Ansiedade elevada diante de mudanças repentinas no escopo', 'Dificuldade para agir com dados incompletos ou incerteza'],
+    workPreference: 'Análise de risco, auditoria, consultoria especializada e projetos que exigem alta precisão.',
   },
   'certeza-relacionamento': {
     archetype: 'O Guardião do Time',
-    tagline: 'Segurança psicológica, processos confiáveis e estabilidade para as pessoas.',
-    dynamics: 'Dedica-se a criar um ambiente harmonioso, seguro e previsível para o grupo. A incerteza nas relações ou conflitos não resolvidos drenam sua energia, pois busca estabilidade relacional.',
-    strengths: ['Criação de fortes laços de lealdade e segurança na equipe', 'Excelente organizador de rituais e alinhamentos de time', 'Previsibilidade e acolhimento contínuo'],
-    blindspots: ['Resistência a desligamentos ou mudanças de membros na equipe', 'Pode tolerar baixa performance para evitar desconforto na relação'],
-    workPreference: 'Gestão de pessoas em operações consolidadas, áreas de suporte humanizado e operações contínuas.',
+    tagline: 'Ambiente seguro, processos confiáveis e estabilidade para as pessoas.',
+    dynamics: 'Dedica-se a construir um clima harmonioso, estável e previsível para o grupo. Instabilidades nas relações ou conflitos mal resolvidos drenam sua energia, pois valoriza a segurança do time.',
+    strengths: ['Criação de laços fortes de lealdade e confiança na equipe', 'Ótima organização de rotinas e alinhamentos do grupo', 'Previsibilidade e acolhimento constantes'],
+    blindspots: ['Resistência a mudanças de equipe ou desligamentos necessários', 'Pode relevar baixo desempenho para evitar desgaste pessoal'],
+    workPreference: 'Gestão de pessoas em operações estáveis, áreas de apoio humanizado e trabalho contínuo.',
   },
   'certeza-justica': {
-    archetype: 'O Compliance Ético',
-    tagline: 'Normas claras, imparcialidade estrita e governança consistente.',
-    dynamics: 'A incerteza e a injustiça são os dois maiores gatilhos de estresse. Quando os critérios são explícitos e aplicados igualmente a todos, seu cérebro opera em calma e máxima produtividade.',
-    strengths: ['Capacidade de auditar e desenhar políticas corporativas impecáveis', 'Senso apurado de equidade e dever', 'Eliminação de vieses e privilégios'],
-    blindspots: ['Pode parecer burocrático ou inflexível em situações que exigem flexibilidade de exceção', 'Dificuldade em aceitar zonas cinzentas'],
-    workPreference: 'Governança, compliance, assessoria jurídica, gestão de qualidade e controles regulatórios.',
+    archetype: 'O Guardião de Normas e Ética',
+    tagline: 'Regras claras, imparcialidade firme e organização consistente.',
+    dynamics: 'Falta de clareza e injustiça são seus maiores gatilhos de tensão. Quando os critérios são claros e valem igualmente para todos, você trabalha com tranquilidade e rendimento máximo.',
+    strengths: ['Habilidade para revisar e estruturar normas bem equilibradas', 'Forte senso de dever e tratamento igualitário', 'Combate a privilégios e vieses'],
+    blindspots: ['Pode parecer burocrático ou rígido quando a situação pede flexibilidade', 'Dificuldade para lidar com zonas cinzentas sem regra escrita'],
+    workPreference: 'Auditoria, qualidade, área jurídica, governança e controles regulatórios.',
   },
   'relacionamento-status': {
     archetype: 'O Líder Inspirador',
-    tagline: 'Influência carismática, prestígio social e conexão autêntica com as pessoas.',
-    dynamics: 'O status aqui é conquistado através do afeto e da admiração do grupo. Gosta de ser querido, respeitado e visto como uma liderança inspiradora e agregadora de talentos.',
-    strengths: ['Carisma, comunicação envolvente e capacidade de mobilização', 'Facilidade para construir alianças estratégicas e networking', 'Motivação de equipes em momentos desafiadores'],
-    blindspots: ['Vulnerável à rejeição social ou à falta de aprovação da equipe', 'Pode demorar para dar feedbacks duros por receio de perder admiração'],
-    workPreference: 'Liderança de times, desenvolvimento de negócios, relações institucionais e porta-voz de causas.',
+    tagline: 'Influência carismática, reconhecimento social e conexão real com as pessoas.',
+    dynamics: 'Aqui o reconhecimento nasce da admiração e do vínculo com o grupo. Você gosta de ser querido, respeitado e lembrado como alguém que inspira e reúne pessoas.',
+    strengths: ['Carisma, comunicação envolvente e poder de mobilização', 'Facilidade para criar alianças e ampliar contatos', 'Capacidade de manter a equipe animada em momentos difíceis'],
+    blindspots: ['Sensibilidade alta à rejeição ou falta de aprovação do time', 'Pode adiar conversas duras com medo de perder admiração'],
+    workPreference: 'Liderança de equipes, desenvolvimento de negócios, parcerias institucionais e representação de projetos.',
   },
   'justica-status': {
     archetype: 'O Líder de Princípios',
-    tagline: 'Autoridade moral e valorização conquistada pelo exemplo e pela retidão.',
-    dynamics: 'Quer ser reconhecido não pelo poder formal, mas pela nobreza de suas atitudes e pela lealdade aos princípios. Exige respeito proporcional ao esforço justo que dedica ao coletivo.',
-    strengths: ['Senso de liderança exemplar baseado na coerência entre fala e prática', 'Coragem moral para questionar decisões incorretas', 'Respeito genuíno conquistado por merecimento'],
-    blindspots: ['Pode se indignar rapidamente com politicagem corporativa', 'Risco de parecer moralista quando discorda de estratégias utilitaristas'],
-    workPreference: 'Cargos de direção ética, ouvidoria, mediação de conflitos e liderança transformacional.',
+    tagline: 'Autoridade moral e respeito conquistados pelo exemplo e pela retidão.',
+    dynamics: 'Busca ser respeitado não pelo cargo, mas pela coerência das atitudes e fidelidade aos valores. Espera consideração proporcional à dedicação justa que entrega ao time.',
+    strengths: ['Liderança pelo exemplo e coerência entre fala e prática', 'Coragem para questionar decisões equivocadas', 'Respeito genuíno conquistado pela conduta'],
+    blindspots: ['Pode se irritar rapidamente com jogos políticos internos', 'Risco de soar rígido demais ao discordar de decisões apenas pragmáticas'],
+    workPreference: 'Direção ética, ouvidoria, mediação de conflitos e liderança voltada a propósito.',
   },
   'justica-relacionamento': {
-    archetype: 'O Mediador Humanitário',
-    tagline: 'Cuidado genuíno com o bem-estar coletivo, harmonia e inclusão ética.',
-    dynamics: 'Acredita que o sucesso de uma equipe só é legítimo se todos forem tratados com dignidade, empatia e equidade. É o elo de coesão que não tolera que ninguém seja deixado para trás.',
-    strengths: ['Mediação sensível de desavenças e pacificação de conflitos', 'Cultura de segurança psicológica profunda', 'Combate ativo a assédio ou exclusão'],
-    blindspots: ['Tende a absorver o sofrimento ou as dores da equipe', 'Pode desgastar sua energia tentando agradar e equilibrar todos os lados'],
-    workPreference: 'Gestão de cultura, mediação de conflitos, sustentabilidade e liderança humanizada.',
+    archetype: 'O Mediador Humano',
+    tagline: 'Cuidado verdadeiro com o bem-estar coletivo, harmonia e inclusão justa.',
+    dynamics: 'Acredita que o resultado de uma equipe só tem valor quando todos são tratados com dignidade, respeito e justiça. É quem une o grupo e não aceita que ninguém fique para trás.',
+    strengths: ['Mediação cuidadosa de conflitos e pacificação do clima', 'Criação de ambiente seguro para todos se expressarem', 'Combate ativo a exclusões e tratamentos desiguais'],
+    blindspots: ['Tende a absorver o cansaço e as dores emocionais da equipe', 'Pode gastar muita energia tentando equilibrar e agradar todos os lados'],
+    workPreference: 'Gestão de cultura, mediação de conflitos, projetos sociais e liderança humanizada.',
   },
 }
 
@@ -854,11 +854,11 @@ export function getScarfPairing(d1: ScarfDomain, d2: ScarfDomain): ScarfPairing 
   return (
     SCARF_PAIRINGS[key] ?? {
       archetype: 'Perfil Dinâmico Multifacetado',
-      tagline: 'Equilíbrio flexível entre domínios neurossociais complementares.',
-      dynamics: `Integra elementos fortes de ${SCARF_DOMAINS[d1].label} e ${SCARF_DOMAINS[d2].label}, adaptando suas reações de acordo com o contexto situacional.`,
-      strengths: ['Versatilidade e adaptabilidade a diferentes culturas de trabalho', 'Visão ampla dos gatilhos de engajamento da equipe'],
-      blindspots: ['Pode alternar prioridades de acordo com o nível de estresse da fase'],
-      workPreference: 'Projetos multidisciplinares com interação dinâmica.',
+      tagline: 'Equilíbrio flexível entre prioridades sociais complementares.',
+      dynamics: `Combina elementos fortes de ${SCARF_DOMAINS[d1].label} e ${SCARF_DOMAINS[d2].label}, ajustando suas reações conforme o momento e o ambiente.`,
+      strengths: ['Versatilidade e boa adaptação a diferentes culturas de trabalho', 'Visão ampla do que motiva diferentes perfis na equipe'],
+      blindspots: ['Pode alternar prioridades conforme a pressão do momento'],
+      workPreference: 'Projetos variados com troca dinâmica entre áreas.',
     }
   )
 }

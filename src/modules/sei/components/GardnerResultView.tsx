@@ -121,7 +121,7 @@ const SYNERGY_MAP: Record<string, { pt: SynergyInfo; en: SynergyInfo }> = {
   'LIN+SPA': {
     pt: {
       title: 'Linguística + Espacial',
-      synergy: 'Comunicação visual e storytelling ilustrado. Facilidade para transformar relatórios e livros em infográficos, design editorial e apresentações visualmente marcantes.',
+      synergy: 'Comunicação visual e narrativa ilustrada. Facilidade para transformar relatórios e livros em infográficos, design editorial e apresentações visualmente marcantes.',
     },
     en: {
       title: 'Linguistic + Spatial',
@@ -379,7 +379,7 @@ const ALL_INTELLIGENCES_DETAILS: Record<
       en: 'Processes and consolidates learning through dialogue, collaborative teamwork, debates, and idea exchange.',
     },
     thinkingStyle: {
-      pt: 'Empatia aguçada, escuta ativa, liderança cooperativa e facilidade para aprender ensinando a colegas (teach-back).',
+      pt: 'Empatia aguçada, escuta ativa, liderança cooperativa e facilidade para aprender ensinando outras pessoas.',
       en: 'Deep empathy, active listening, cooperative leadership, and learning fast by teaching peers (teach-back).',
     },
     bestApplications: {
@@ -397,11 +397,11 @@ const ALL_INTELLIGENCES_DETAILS: Record<
       en: 'Processes knowledge via internal reflection, learning journals, self-evaluation, and distraction-free solo study.',
     },
     thinkingStyle: {
-      pt: 'Metacognição elevada, autodisciplina, independença e necessidade de alinhar o estudo a objetivos pessoais de vida.',
+      pt: 'Boa consciência sobre como aprende, autodisciplina, independência e necessidade de ligar os estudos a objetivos pessoais.',
       en: 'High metacognition, self-discipline, independence, and aligning study with personal life goals.',
     },
     bestApplications: {
-      pt: ['Estudo autônomo individual', 'Diários de bordo e autoavaliação', 'Planejamento de metas (OKRs)', 'Cursos no próprio ritmo'],
+      pt: ['Estudo autônomo individual', 'Diários de bordo e autoavaliação', 'Planejamento de metas pessoais', 'Cursos no próprio ritmo'],
       en: ['Individual self-study', 'Learning journals & self-review', 'Personal goal setting (OKRs)', 'Self-paced courses'],
     },
   },

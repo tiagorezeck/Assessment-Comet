@@ -55,7 +55,7 @@ export function calculatePCQ24(
 
   const efficacy: PCQ24DimensionResult = {
     dimensionKey: 'EFFICACY',
-    dimensionTitle: 'Autoeficácia (Confidence)',
+    dimensionTitle: 'Autoeficácia (Confiança na Ação)',
     rawScore: effRaw,
     meanScore: effMean,
     levelLabel:
@@ -67,26 +67,26 @@ export function calculatePCQ24(
         ? 'Autoeficácia Moderada'
         : 'Autoeficácia Baixa',
     description:
-      'Avalia a convicção do indivíduo em sua própria capacidade de mobilizar motivação, recursos cognitivos e cursos de ação necessários para executar tarefas complexas.',
+      'Mede o quanto você confia na própria capacidade de reunir motivação, clareza e ações práticas para realizar tarefas difíceis.',
     strengths: [
-      'Segurança em assumir responsabilidade por decisões estratégicas e liderança de projetos.',
-      'Iniciativa em articular ideias e propor soluções em fóruns corporativos de alta visibilidade.',
+      'Segurança para assumir responsabilidade por decisões importantes e liderar projetos.',
+      'Iniciativa para expor ideias e propor soluções em reuniões de peso.',
     ],
     cautions: [
-      'Cuidado para que a alta autoconfiança não gere centralização de decisões na equipe.',
-      'Atenção para manter a receptividade a feedbacks de melhoria técnica fornecidos por terceiros.',
+      'Cuidado para que a alta autoconfiança não leve você a centralizar demais as decisões.',
+      'Atenção para continuar aberto a sugestões técnicas vindas de outras pessoas.',
     ],
     professionalImpacts: [
-      'Alta propensão a aceitar desafios arrojados e impulsionar inovações no negócio.',
+      'Grande disposição para aceitar desafios complexos e impulsionar melhorias no trabalho.',
     ],
     developmentRecommendations: [
-      'Praticar o compartilhamento de conhecimento e o mentorar liderados em suas competências de destaque.',
+      'Compartilhar o que sabe e orientar colegas mais jovens nas áreas em que você se destaca.',
     ],
   };
 
   const hope: PCQ24DimensionResult = {
     dimensionKey: 'HOPE',
-    dimensionTitle: 'Esperança (Willpower & Pathways)',
+    dimensionTitle: 'Esperança (Determinação e Caminhos)',
     rawScore: hopeRaw,
     meanScore: hopeMean,
     levelLabel:
@@ -98,26 +98,26 @@ export function calculatePCQ24(
         ? 'Esperança Moderada'
         : 'Esperança Baixa',
     description:
-      'Avalia o estado motivacional positivo baseado na determinação orientada a metas (Willpower) e no planejamento de caminhos alternativos para contornar obstáculos (Pathways).',
+      'Mede sua força de vontade para perseguir objetivos (determinação) junto com a habilidade de criar caminhos alternativos quando surgem obstáculos.',
     strengths: [
-      'Alta determinação e persistência em manter o foco nos objetivos estratégicos de longo prazo.',
-      'Flexibilidade cognitiva para reconfigurar rotas e encontrar saídas criativas em bloqueios.',
+      'Determinação e persistência para manter o foco em metas de longo prazo.',
+      'Flexibilidade para mudar a rota e encontrar saídas criativas diante de bloqueios.',
     ],
     cautions: [
-      'Garantir que a persistência não se converta em insistência em estratégias já obsoletas.',
-      'Assegurar que os caminhos alternativos sejam alinhados com a capacidade operacional do time.',
+      'Garantir que a persistência não vire teimosia em estratégias que já não funcionam.',
+      'Confirmar se os caminhos alternativos escolhidos cabem na capacidade real da equipe.',
     ],
     professionalImpacts: [
-      'Excelente capacidade de manter o alinhamento com a visão de futuro mesmo sob turbulência.',
+      'Ótima capacidade de manter o rumo definido mesmo quando o ambiente está instável.',
     ],
     developmentRecommendations: [
-      'Mapear e documentar antecipadamente planos B para projetos que possuam alto risco de interrupção.',
+      'Desenhar planos B com antecedência para projetos que tenham maior chance de imprevistos.',
     ],
   };
 
   const resilience: PCQ24DimensionResult = {
     dimensionKey: 'RESILIENCE',
-    dimensionTitle: 'Resiliência (Bouncing Back)',
+    dimensionTitle: 'Resiliência (Capacidade de Recuperação)',
     rawScore: resRaw,
     meanScore: resMean,
     levelLabel:
@@ -129,26 +129,26 @@ export function calculatePCQ24(
         ? 'Resiliência Moderada'
         : 'Resiliência Baixa',
     description:
-      'Avalia a capacidade de suportar e recuperar-se rapidamente de adversidades, conflitos, incertezas e fracassos temporários, emergindo fortalecido das dificuldades.',
+      'Mede a capacidade de suportar dificuldades, conflitos ou falhas temporárias e se recompor rapidamente, saindo mais preparado da experiência.',
     strengths: [
-      'Rápida recomposição emocional e foco imediato no aprendizado pós-crise.',
-      'Tolerância ao estresse e estabilidade comportamental sob alta pressão operacional.',
+      'Rápida recuperação emocional e foco imediato no que pode ser aprendido após uma crise.',
+      'Tolerância ao estresse e firmeza de comportamento mesmo sob forte pressão.',
     ],
     cautions: [
-      'Evitar naturalizar ambientes cronicamente estressantes ou relevar problemas estruturais.',
-      'Sensibilidade com membros da equipe que necessitam de mais tempo para processar frustrações.',
+      'Evitar achar normal trabalhar sempre no limite ou relevar problemas graves da estrutura.',
+      'Ter paciência com colegas que precisam de mais tempo para absorver frustrações.',
     ],
     professionalImpacts: [
-      'Insubstituível para conduzir reestruturações corporativas e ambientes de alta volatilidade.',
+      'Recurso muito valioso para conduzir mudanças e lidar com períodos de incerteza no trabalho.',
     ],
     developmentRecommendations: [
-      'Desenvolver rituais formais de "Post-Mortem" após crises para extrair aprendizado organizacional.',
+      'Criar o hábito de fazer breves conversas de aprendizado após cada crise para melhorar os processos da equipe.',
     ],
   };
 
   const optimism: PCQ24DimensionResult = {
     dimensionKey: 'OPTIMISM',
-    dimensionTitle: 'Otimismo (Positive Expectancies)',
+    dimensionTitle: 'Otimismo (Expectativas Positivas)',
     rawScore: optRaw,
     meanScore: optMean,
     levelLabel:
@@ -160,20 +160,20 @@ export function calculatePCQ24(
         ? 'Otimismo Moderado'
         : 'Otimismo Baixo',
     description:
-      'Avalia a tendência de construir atribuições positivas sobre o sucesso presente e futuro, combinando entusiasmo com um realismo flexível e adaptativo.',
+      'Mede a tendência a explicar os acontecimentos de forma construtiva e esperar bons resultados no presente e no futuro, unindo entusiasmo com senso prático.',
     strengths: [
-      'Foco espontâneo nas oportunidades e no lado construtivo de transições organizacionais.',
-      'Capacidade de contagiar positivamente o clima de trabalho e estimular a inovação.',
+      'Atenção voltada para oportunidades e para o lado positivo das mudanças no trabalho.',
+      'Capacidade de melhorar o clima da equipe e estimular novas ideias.',
     ],
     cautions: [
-      'Proteger-se contra o viés de confirmação e a subestimação de riscos técnicos ou prazos.',
-      'Validar hipóteses com dados empíricos antes de assumir compromissos orçamentários rígidos.',
+      'Tomar cuidado para não subestimar prazos, custos ou dificuldades técnicas.',
+      'Conferir as premissas com dados reais antes de assumir compromissos rígidos de orçamento.',
     ],
     professionalImpacts: [
-      'Atua como motor de engajamento em momentos de expansão e transformação cultural.',
+      'Ajuda a manter o engajamento da equipe em fases de crescimento e renovação.',
     ],
     developmentRecommendations: [
-      'Aliar o otimismo a simulações de cenários pessimistas para garantir a solidez das entregas.',
+      'Combinar a visão positiva com testes de cenários mais difíceis para garantir entregas seguras.',
     ],
   };
 
@@ -187,7 +187,7 @@ export function calculatePCQ24(
       : 'Capital Psicológico a Desenvolver';
 
   const overallDescription =
-    'O Capital Psicológico (PsyCap) representa um recurso psicológico de ordem superior composto por Autoeficácia, Esperança, Resiliência e Otimismo. Seus componentes funcionam de forma sinérgica para impulsionar a performance, a satisfação profissional e a adaptabilidade do indivíduo no ambiente organizacional.';
+    'O Capital Psicológico (PsyCap) reúne quatro forças internas que se apoiam entre si: Autoeficácia, Esperança, Resiliência e Otimismo. Juntas, elas ajudam você a sustentar um bom desempenho, lidar com pressões e manter a satisfação no trabalho.';
 
   return {
     id: `pcq_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
@@ -264,53 +264,53 @@ export function calculateASQ(
   let posTitle = 'Atribuição Construtiva de Sucesso';
   let posLevel = 'Elevado';
   let posDesc =
-    'Você tende a atribuir seus sucessos a fatores internos (suas habilidades e empenho), estáveis (características duradouras) e globais (que geram impactos em várias áreas da vida). Isso fortalece a autoestima e a autoconfiança executiva.';
+    'Você tende a enxergar seus sucessos como resultado de fatores internos (suas habilidades e esforço), duradouros e capazes de gerar bons efeitos em outras áreas da vida. Isso fortalece sua autoconfiança.';
 
   if (coPos < 4.2) {
     posTitle = 'Atribuição Cautelosa de Sucesso';
     posLevel = 'Moderado/Baixo';
     posDesc =
-      'Você tende a atribuir acontecimentos positivos a causas circunstanciais, temporárias ou fatores externos (sorte, ajuda de terceiros), podendo subestimar o papel direto de sua competência na conquista.';
+      'Você tende a explicar suas conquistas como fruto de sorte, momento favorável ou ajuda de outras pessoas, correndo o risco de dar menos valor à sua própria competência.';
   }
 
-  let negTitle = 'Atribuição Protetora e Ponderada de Fracassos';
+  let negTitle = 'Atribuição Protetora e Equilibrada de Fracassos';
   let negLevel = 'Otimista / Protetor';
   let negDesc =
-    'Diante de dificuldades, você enxerga as causas como específicas e temporárias, evitando culpar-se excessivamente de forma global. Essa postura protege contra o desânimo e facilita a recuperação.';
+    'Diante de dificuldades, você enxerga as causas como pontuais e passageiras, evitando se culpar por tudo de forma generalizada. Essa postura protege contra o desânimo e facilita a recuperação.';
 
   if (coNeg >= 4.5) {
     negTitle = 'Atribuição Vulnerável ao Desânimo (Estilo Pessimista)';
     negLevel = 'Pessimista / Vulnerável';
     negDesc =
-      'Quando surgem problemas, há uma tendência de percebê-los como pessoais (internos), permanentes (estáveis) e abrangentes (globais). Essa combinação pode gerar sobrecarga emocional e sensação de desamparo.';
+      'Quando surgem problemas, há uma tendência de vê-los como falha pessoal, algo permanente e que compromete toda a sua vida. Essa forma de interpretar erros aumenta o desgaste emocional e o desânimo.';
   }
 
   const strengths = [
     coPos >= 4.5
-      ? 'Apropriação saudável de suas vitórias profissionais, reconhecendo seu próprio mérito e esforço.'
-      : 'Humildade e abertura para reconhecer a contribuição da equipe nos resultados alcançados.',
+      ? 'Reconhece com segurança o próprio mérito e esforço quando alcança bons resultados.'
+      : 'Humildade e abertura para reconhecer a participação da equipe nas conquistas.',
     coNeg < 4.2
-      ? 'Resiliência cognitiva ao interpretar falhas como eventos pontuais, contornáveis e restritos no tempo.'
-      : 'Elevado senso de responsabilidade pessoal diante de problemas e empenho em corrigir rumos.',
+      ? 'Facilidade para interpretar erros como fatos pontuais, passageiros e possíveis de corrigir.'
+      : 'Alto senso de responsabilidade pessoal diante de falhas e vontade de corrigir os rumos.',
   ];
 
   const cautions = [
     coNeg >= 4.5
-      ? 'Atenção para não generalizar um erro pontual como se afetasse toda a sua capacidade ou carreira.'
-      : 'Cuidado para não desconsiderar a necessidade de autoanálise crítica quando um problema exigir mudança de atitude.',
+      ? 'Cuidado para não transformar um erro isolado na sensação de que toda a sua carreira está comprometida.'
+      : 'Atenção para não deixar de fazer uma autoavaliação sincera quando um problema pedir mudança de postura.',
     coPos < 4.2
-      ? 'Aprender a celebrar e internalizar suas conquistas sem atribuí-las exclusivamente ao acaso.'
-      : 'Manter a consciência de que o ambiente externo e os parceiros também influenciam o sucesso sustentável.',
+      ? 'Praticar o reconhecimento das próprias vitórias sem atribuí-las apenas ao acaso.'
+      : 'Lembrar que o ambiente e as parcerias também contam muito para manter os resultados no longo prazo.',
   ];
 
   const professionalImpacts = [
-    'O estilo explicativo molda a velocidade de recuperação diante de perdas e a disposição para aceitar novas metas.',
-    'A forma como você justifica sucessos e erros impacta diretamente a maturidade emocional no clima da equipe.',
+    'A forma como você explica seus resultados define a rapidez com que se recupera de perdas e sua disposição para novos desafios.',
+    'O jeito como você lida com acertos e erros influencia diretamente a segurança emocional no clima da equipe.',
   ];
 
   const developmentRecommendations = [
-    'Praticar o reenquadramento cognitivo (Reframing): diante de um fracasso, listar causas específicas e mutáveis em vez de frases generalistas.',
-    'Registrar sistematicamente suas conquistas diárias e os comportamentos específicos que as tornaram possíveis.',
+    'Praticar o reenquadramento de pensamentos: quando algo der errado, liste causas específicas e que podem ser mudadas, evitando generalizações.',
+    'Anotar com regularidade suas conquistas da semana e o que você fez na prática para alcançá-las.',
   ];
 
   return {
@@ -368,134 +368,134 @@ export function calculatePsyCapASQIntegration(
   const intPosVal = asq.scores.internalityPos;
 
   let efficacyXInternality =
-    `Você apresenta Autoeficácia ${pcq.efficacy.levelLabel} (Média ${effVal}) combinada com Internalidade Positiva de ${intPosVal}/7. `;
+    `Você apresenta ${pcq.efficacy.levelLabel} (média ${effVal}) junto com Internalidade Positiva de ${intPosVal}/7. `;
   if (effVal >= 4.5 && intPosVal >= 4.5) {
     efficacyXInternality +=
-      'Sinergia altamente positiva: você possui forte convicção em suas capacidades e assume com clareza o protagonismo de suas vitórias.';
+      'Ótima sintonia: você confia firme em suas habilidades e assume com clareza o papel que teve em suas vitórias.';
   } else if (effVal >= 4.5 && intPosVal < 4.0) {
     efficacyXInternality +=
-      'Configuração interessante: você se sente seguro para realizar tarefas, porém tende a atribuir o crédito final a variáveis de contexto ou do time.';
+      'Combinação interessante: você se sente seguro para realizar o trabalho, mas tende a dar o crédito final dos sucessos mais às circunstâncias ou à equipe.';
   } else {
     efficacyXInternality +=
-      'O fortalecimento da autoeficácia será acelerado à medida que você internalizar os fatores específicos que geram seus bons resultados.';
+      'Sua confiança pessoal cresce mais rápido à medida que você passa a reconhecer suas próprias ações como causa dos seus bons resultados.';
   }
 
   const hopeVal = pcq.hope.meanScore;
   const staNegVal = asq.scores.stabilityNeg;
 
   let hopeXStability =
-    `Sua Esperança no PCQ-24 é ${pcq.hope.levelLabel} (Média ${hopeVal}), enquanto a Estabilidade em Eventos Negativos no ASQ é ${staNegVal}/7. `;
+    `Sua Esperança no PCQ-24 é ${pcq.hope.levelLabel} (média ${hopeVal}), enquanto a estabilidade atribuída a eventos negativos no ASQ é ${staNegVal}/7. `;
   if (hopeVal >= 4.5 && staNegVal <= 4.0) {
     hopeXStability +=
-      'Combinação de alta fluidez: você vislumbra múltiplos caminhos para os objetivos e enxerga os percalços como passageiros e contornáveis.';
+      'Boa fluidez na ação: você encontra diferentes caminhos para suas metas e entende os tropeços como passageiros.';
   } else if (hopeVal >= 4.5 && staNegVal > 4.5) {
     hopeXStability +=
-      'Tensão produtiva: você possui grande força de vontade e gera alternativas para metas, mas precisa de esforço extra para não perceber os obstáculos como permanentes.';
+      'Tensão produtiva: você tem muita força de vontade e cria alternativas, mas precisa se esforçar para não enxergar os obstáculos como definitivos.';
   } else {
     hopeXStability +=
-      'Trabalhar a estabilidade temporária das dificuldades apoiará a construção contínua de rotas para alcance de objetivos.';
+      'Perceber que as dificuldades são temporárias ajuda muito a construir novos caminhos para atingir suas metas.';
   }
 
   const resVal = pcq.resilience.meanScore;
   const coNegVal = asq.scores.compositeNeg;
 
   let resilienceXNegativeAttributions =
-    `Resiliência ${pcq.resilience.levelLabel} (Média ${resVal}) frente a um Composto de Atribuição Negativa de ${coNegVal}/7 no ASQ. `;
+    `Resiliência em nível ${pcq.resilience.levelLabel} (média ${resVal}) frente a um índice de atribuição negativa de ${coNegVal}/7 no ASQ. `;
   if (resVal >= 4.5 && coNegVal < 4.2) {
     resilienceXNegativeAttributions +=
-      'Excelente blindagem cognitiva: você se recupera velozmente das adversidades porque interpreta falhas como eventos específicos e transitórios.';
+      'Excelente proteção emocional: você se recupera rápido de contratempos porque enxerga os erros como fatos pontuais e passageiros.';
   } else if (resVal >= 4.5 && coNegVal >= 4.5) {
     resilienceXNegativeAttributions +=
-      'Sua alta resiliência atua como um escudo vital: mesmo quando você tende a personalizar um erro, sua força interna o impulsiona a superar a dor e seguir em frente.';
+      'Sua resiliência funciona como um escudo forte: mesmo quando tende a se culpar por um erro, você reúne forças para superar o baque e seguir em frente.';
   } else {
     resilienceXNegativeAttributions +=
-      'Sua capacidade de recuperação será potencializada dividindo problemas complexos em causas específicas e gerenciáveis.';
+      'Sua recuperação ganha fôlego quando você divide problemas grandes em causas menores e possíveis de resolver.';
   }
 
   const optVal = pcq.optimism.meanScore;
   const coPosVal = asq.scores.compositePos;
 
   let optimismXPositiveAttributions =
-    `Otimismo no PCQ-24 de ${optVal}/6 associado a um Composto de Atribuição Positiva de ${coPosVal}/7 no ASQ. `;
+    `Otimismo de ${optVal}/6 no PCQ-24 ligado a um índice de atribuição positiva de ${coPosVal}/7 no ASQ. `;
   if (optVal >= 4.5 && coPosVal >= 4.5) {
     optimismXPositiveAttributions +=
-      'Coerência plena de futuro e passado: a confiança em conquistas anteriores nutre uma visão vibrante e promissora sobre o porvir.';
+      'Coerência entre passado e futuro: a confiança no que já conquistou alimenta uma visão animada e realista do que ainda vem pela frente.';
   } else {
     optimismXPositiveAttributions +=
-      'Equilíbrio entre a expectativa de boas ocorrências futuras e a avaliação criteriosa das realizações passadas.';
+      'Equilíbrio entre esperar bons acontecimentos no futuro e avaliar com critério as conquistas do passado.';
   }
 
   const totalPsyCap = pcq.meanScoreTotal;
   const compTotal = asq.scores.compositeTotal;
 
   let overallPsyCapXExplanatoryStyle =
-    `Capital Psicológico Geral de ${totalPsyCap}/6 (${pcq.overallLevelLabel}) e Saldo de Atribuição de ${compTotal} no ASQ. `;
+    `Capital Psicológico Geral de ${totalPsyCap}/6 (${pcq.overallLevelLabel}) e saldo atribucional de ${compTotal} no ASQ. `;
   if (totalPsyCap >= 4.5 && compTotal > 0) {
     overallPsyCapXExplanatoryStyle +=
-      'Perfil de alto dinamismo executivo e maturidade anímica: recursos psicológicos abundantes aliados a um estilo explicativo saudável e protetor.';
+      'Perfil com boa energia de realização e maturidade emocional: bons recursos internos aliados a uma forma saudável de interpretar os fatos.';
   } else {
     overallPsyCapXExplanatoryStyle +=
-      'Maturidade em consolidação: bom reservatório de recursos emocionais com oportunidade de otimizar a leitura cognitiva das experiências.';
+      'Base emocional em construção: bom conjunto de recursos internos, com espaço para ajustar a forma como interpreta acertos e erros.';
   }
 
   const convergences = [
-    `Consistência entre a prontidão para ação (PsyCap ${pcq.meanScoreTotal}/6) e o padrão de interpretação causal.`,
-    `Capacidade de manter o foco no desenvolvimento profissional sustentável e de longo prazo.`,
-    `Alinhamento entre o reservatório de resiliência e a interpretação de contingências de mercado.`,
+    `Sintonia entre a disposição para agir (PsyCap ${pcq.meanScoreTotal}/6) e a forma como você explica os acontecimentos.`,
+    `Capacidade de manter o foco no crescimento profissional no médio e longo prazo.`,
+    `Equilíbrio entre sua reserva de resiliência e a leitura prática das mudanças do mercado.`,
   ];
 
   const divergences = [
     asq.scores.compositeNeg > 4.5 && pcq.resilience.meanScore >= 4.5
-      ? 'Contraste entre a tendência de personalizar erros e a alta capacidade prática de dar a volta por cima.'
-      : 'Interpretação causal bem ajustada ao nível de recursos psicológicos declarados.',
+      ? 'Contraste entre a tendência a se cobrar demais pelos erros e a grande capacidade prática de dar a volta por cima.'
+      : 'Sua forma de explicar os acontecimentos está alinhada aos recursos psicológicos avaliados.',
   ];
 
   const tensions = [
     pcq.efficacy.meanScore >= 5.0 && asq.scores.internalityPos < 4.0
-      ? 'Autoeficácia alta em tarefas, mas relutância em reivindicar o crédito pessoal pelos sucessos obtidos.'
-      : 'Harmonia entre a percepção de competência e a atribuição de causalidade.',
+      ? 'Alta confiança para executar tarefas, mas certa reserva na hora de assumir o mérito pessoal pelos bons resultados.'
+      : 'Boa harmonia entre a confiança nas próprias habilidades e o reconhecimento das conquistas.',
   ];
 
   const businessImpacts = {
     leadership:
       pcq.meanScoreTotal >= 4.5
-        ? 'Liderança mobilizadora e inspiradora, capaz de guiar equipes em momentos de volatilidade com firmeza e empatia.'
-        : 'Liderança sóbria e pautada no exemplo prático e no cumprimento rigoroso de etapas.',
+        ? 'Liderança que mobiliza e inspira, capaz de guiar equipes em momentos turbulentos com firmeza e empatia.'
+        : 'Liderança tranquila e pautada pelo exemplo prático e pelo cumprimento cuidadoso de cada etapa.',
     peopleManagement:
-      'Capacidade de acolher falhas operacionais do time como oportunidades de aprendizado sem gerar clima de caça às bruxas.',
+      'Capacidade de tratar erros da equipe como aprendizado, sem criar um clima de medo ou busca por culpados.',
     decisionMaking:
-      'Decisões fundamentadas em planejamento estratégico (Hope Pathways) com rápida absorção de correções de rota.',
+      'Decisões apoiadas em planejamento e criação de rotas alternativas, ajustando o rumo com rapidez quando preciso.',
     execution:
-      'Elevada disciplina na entrega e perseverança até a conclusão de projetos complexos.',
+      'Disciplina na entrega e persistência para concluir projetos longos ou difíceis.',
     persistence:
-      'Resistência acima da média diante de negociações arrastadas ou recusas de clientes e parceiros.',
+      'Fôlego acima da média para atravessar negociações demoradas ou lidar com recusas de clientes e parceiros.',
     adversityHandling:
-      'Superação madura de crises mantendo a estabilidade do clima e a coesão das equipes.',
+      'Firmeza para atravessar crises mantendo o clima calmo e a equipe unida.',
     learningFromErrors:
-      'Habilidade em desconstruir problemas em causas específicas sem paralisia por culpa ou busca de bodes expiatórios.',
+      'Facilidade para dividir problemas em causas concretas, sem ficar preso à culpa nem transferir responsabilidade para os outros.',
     changeAdaptation:
-      'Abertura flexível a transformações tecnológicas, de processos ou reestruturações societárias.',
+      'Abertura flexível para mudanças de tecnologia, rotina de trabalho ou estrutura da empresa.',
     autonomy:
-      'Genuína independência operacional para propor inovações e gerenciar o próprio tempo com responsabilidade.',
+      'Boa independência no trabalho para propor melhorias e organizar o próprio tempo com responsabilidade.',
   };
 
   const developmentPlan = {
     strengthsToFortify:
-      'Aproveitar seu elevado reservatório de Capital Psicológico para atuar como patrocinador(a) de projetos de inovação e mentor(a) de novos talentos.',
+      'Usar sua boa base de Capital Psicológico para apoiar projetos de melhoria e orientar colegas em desenvolvimento.',
     attentionPoints:
-      'Monitorar a tendência de sobrecarregar-se quando erros ocorrerem, praticando a atribuição causal objetiva e fundamentada em dados.',
+      'Observar a tendência de se sobrecarregar quando algo falha, buscando analisar as causas reais com calma e base nos fatos.',
     competenciesToDevelop:
-      'Desenvolver a habilidade de Reframing Cognitivo e a construção sistemática de planos B (Hope Pathways) para cenários de incerteza.',
+      'Praticar o reenquadramento de pensamentos diante de imprevistos e montar planos B claros para momentos de dúvida.',
     practicalRecommendations:
-      'Realizar mensalmente uma sessão de revisão de conquistas e aprendizados com a equipe, catalogando o que deu certo e quais causas específicas foram determinantes.',
+      'Fazer uma conversa mensal com a equipe para revisar o que deu certo e identificar exatamente quais atitudes garantiram os bons resultados.',
     individualExercises:
-      'Exercício do Diário de Conquistas: ao final da semana, listar 3 realizações marcantes e descrever explicitamente o seu papel direto em cada uma delas.',
+      'Diário de Conquistas: ao fim da semana, anote 3 avanços importantes e descreva qual foi a sua participação direta em cada um deles.',
     workplaceActions:
-      'Implementar a prática de Análise Causal Objetiva em reuniões de pós-projeto, focando em processos e melhorias estruturais.',
+      'Adotar uma análise objetiva ao final de cada projeto, focando no que melhorar nos processos e nas rotinas de trabalho.',
     behavioralIndicators:
-      'Redução do tempo de recomposição do time após falhas em projetos e aumento no índice de alcance das metas trimestrais.',
+      'Recuperação mais rápida do ritmo da equipe após contratempos e maior constância no alcance das metas do trimestre.',
     followUpSuggestions:
-      'Reaplicação deste módulo em 6 meses para avaliar a evolução do Capital Psicológico e a consolidação do Estilo Explicativo Otimista.',
+      'Refazer esta avaliação em 6 meses para acompanhar o ganho de confiança e a consolidação de uma leitura mais equilibrada dos resultados.',
   };
 
   return {

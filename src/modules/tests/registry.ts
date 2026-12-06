@@ -83,6 +83,21 @@ export const AVAILABLE_TESTS: TestDefinition[] = [
     badgeColor: '#EC4899',
     defaultPrice: 119,
   },
+  {
+    id: 'mbti_integrado',
+    name: 'MBTI Integrado (OEJTS 1.2 + MBTI-40)',
+    shortName: 'MBTI Integrado',
+    category: 'Comportamento',
+    dimensionId: 'comportamento',
+    dimensionName: 'Comportamento',
+    description:
+      'Bateria dupla em 2 blocos (72 itens) que cruza OEJTS 1.2 e MBTI-40 para validar seu tipo de 4 letras em 7 dimensões práticas.',
+    status: 'active',
+    questionCount: 72,
+    estimatedMinutes: 14,
+    badgeColor: '#6366F1',
+    defaultPrice: 119,
+  },
 
   // ── DIMENSÃO 2: ORIGEM ──
   {
@@ -143,6 +158,21 @@ export const AVAILABLE_TESTS: TestDefinition[] = [
     questionCount: 27,
     estimatedMinutes: 8,
     badgeColor: '#EA580C',
+    defaultPrice: 89,
+  },
+  {
+    id: 'origem_disc',
+    name: 'ORIGEM DISC — Influências Familiares & Formação',
+    shortName: 'ORIGEM DISC',
+    category: 'Origem',
+    dimensionId: 'origem',
+    dimensionName: 'Origem',
+    description:
+      'Investiga referências familiares até os 18 anos, espelhamento, contrariedade e adaptações em diálogo com o seu DISC (32 questões).',
+    status: 'active',
+    questionCount: 32,
+    estimatedMinutes: 15,
+    badgeColor: '#6366F1',
     defaultPrice: 89,
   },
 
@@ -207,6 +237,21 @@ export const AVAILABLE_TESTS: TestDefinition[] = [
     badgeColor: '#6366F1',
     defaultPrice: 149,
   },
+  {
+    id: 'ipip_via_r',
+    name: 'VIA 24 Forças de Caráter & 6 Virtudes (IPIP-VIA-R)',
+    shortName: 'VIA 24 Forças',
+    category: 'Mentalidade',
+    dimensionId: 'mentalidade',
+    dimensionName: 'Mentalidade',
+    description:
+      'Mapeia as 24 forças assinatura de caráter e as 6 virtudes universais em 96 itens balanceados de domínio público.',
+    status: 'active',
+    questionCount: 96,
+    estimatedMinutes: 12,
+    badgeColor: '#0EA5E9',
+    defaultPrice: 97,
+  },
 
   // ── DIMENSÃO 4: EMOCIONAL ──
   {
@@ -268,6 +313,21 @@ export const AVAILABLE_TESTS: TestDefinition[] = [
     estimatedMinutes: 8,
     badgeColor: '#8B5CF6',
     defaultPrice: 69,
+  },
+  {
+    id: 'eneagrama',
+    name: 'Eneagrama das Personalidades',
+    shortName: 'Eneagrama',
+    category: 'Emocional',
+    dimensionId: 'emocional',
+    dimensionName: 'Emocional',
+    description:
+      'Mapeia os 9 Tipos do Eneagrama, Asa dominante (XwY), Centros de Inteligência e setas de Integração e Estresse em 50 questões.',
+    status: 'active',
+    questionCount: 50,
+    estimatedMinutes: 12,
+    badgeColor: '#D97706',
+    defaultPrice: 89,
   },
 
   // ── DIMENSÃO 5: TEMPERAMENTO ──
@@ -331,52 +391,39 @@ export const AVAILABLE_TESTS: TestDefinition[] = [
     badgeColor: '#14B8A6',
     defaultPrice: 89,
   },
+  {
+    id: 'neurotemperamento',
+    name: 'Perfil Neurotemperamental COMET (BIS/BAS, Impulso & Sensibilidade)',
+    shortName: 'Neurotemperamento',
+    category: 'Temperamento',
+    dimensionId: 'temperamento',
+    dimensionName: 'Temperamento',
+    description:
+      'Bateria neurotemperamental em 3 blocos (84 itens) integrando IPIP BIS/BAS, Controle de Impulso e Sensibilidade Neurosensorial.',
+    status: 'active',
+    questionCount: 84,
+    estimatedMinutes: 16,
+    badgeColor: '#10B981',
+    defaultPrice: 119,
+  },
 
-  // ── ÁREA BÔNUS ──
-  {
-    id: 'eneagrama',
-    name: 'Eneagrama das Personalidades',
-    shortName: 'Eneagrama',
-    category: 'Bônus',
-    dimensionId: 'bonus',
-    dimensionName: 'Bônus',
-    description:
-      'Mapeia os 9 Tipos do Eneagrama, Asa dominante (XwY), Centros de Inteligência e setas de Integração e Estresse em 50 questões.',
-    status: 'active',
-    questionCount: 50,
-    estimatedMinutes: 12,
-    badgeColor: '#D97706',
-    defaultPrice: 89,
-  },
-  {
-    id: 'origem_disc',
-    name: 'ORIGEM DISC — Influências Familiares & Formação',
-    shortName: 'ORIGEM DISC',
-    category: 'Bônus',
-    dimensionId: 'bonus',
-    dimensionName: 'Bônus',
-    description:
-      'Investiga referências familiares até os 18 anos, espelhamento, contrariedade e adaptações em diálogo somente leitura com o seu DISC (32 questões).',
-    status: 'active',
-    questionCount: 32,
-    estimatedMinutes: 15,
-    badgeColor: '#6366F1',
-    defaultPrice: 89,
-  },
-  ...getRunnableBonusCatalogEntries().map((item): TestDefinition => ({
-    id: toCometBonusTestId(item.id),
-    name: `${item.code} — ${item.title}`,
-    shortName: item.code,
-    category: 'Bônus',
-    dimensionId: 'bonus',
-    dimensionName: 'Bônus',
-    description: item.shortDescription,
-    status: 'active',
-    questionCount: item.activeConfig?.questions.length ?? item.dossier.questionCount,
-    estimatedMinutes: Math.max(2, item.estimatedMinutes || 3),
-    badgeColor: item.library === 'professional' ? '#0F766E' : '#D97706',
-    defaultPrice: 89,
-  })),
+  // ── ÁREA BÔNUS (20 MÓDULOS COMPLEMENTARES & PROFISSIONAIS CRP/CRM) ──
+  ...getRunnableBonusCatalogEntries()
+    .filter((item) => !item.isCorePromoted)
+    .map((item): TestDefinition => ({
+      id: toCometBonusTestId(item.id),
+      name: `${item.code} — ${item.title}`,
+      shortName: item.code,
+      category: 'Bônus',
+      dimensionId: 'bonus',
+      dimensionName: 'Bônus',
+      description: item.shortDescription,
+      status: 'active',
+      questionCount: item.activeConfig?.questions.length ?? item.dossier.questionCount,
+      estimatedMinutes: Math.max(2, item.estimatedMinutes || 3),
+      badgeColor: item.library === 'professional' ? '#0F766E' : '#D97706',
+      defaultPrice: 89,
+    })),
 ];
 
 export const CORE_TESTS = AVAILABLE_TESTS.filter((t) => t.dimensionId !== 'bonus');
@@ -391,6 +438,10 @@ export function getTestDefinition(testId: string): TestDefinition | undefined {
       ? 'mapamental'
       : testId === 'enneagram'
       ? 'eneagrama'
+      : testId === 'mbti'
+      ? 'mbti_integrado'
+      : testId === 'via' || testId === 'forcas'
+      ? 'ipip_via_r'
       : testId;
   return AVAILABLE_TESTS.find((t) => t.id === normalized);
 }

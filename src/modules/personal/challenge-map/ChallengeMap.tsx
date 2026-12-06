@@ -4,12 +4,12 @@ import { ChallengeEmblem } from './ChallengeEmblem';
 import { LevelDetailModal, ChallengeLevelItem } from './LevelDetailModal';
 import { isBonusAreaVisibleForUser, isTestUnlockedForUser, LICENSING_EVENT } from '../../auth/licensingStore';
 import {
-  CATEGORY_META,
-  INSTRUMENT_CATALOG,
+  getUnifiedBonusDisplayItems,
   toCometBonusTestId,
-  type CategoryId,
+  getBonusInstrumentById,
+  analyzeCrossMethodResults,
 } from '../../bonus';
-import type { InstrumentCatalogEntry } from '../../bonus/types/bonus';
+import type { InstrumentCatalogEntry, BonusBlockBatterySpec } from '../../bonus/types/bonus';
 import { FONT } from '../../../data/discData';
 import {
   Trophy,
@@ -17,16 +17,17 @@ import {
   CheckCircle2,
   Clock,
   ArrowRight,
+  ArrowLeft,
   Shield,
   Layers,
   ChevronRight,
+  ChevronDown,
+  ChevronUp,
   Zap,
-  RotateCcw,
-  ExternalLink,
-  Flame,
-  Award,
   Lock,
   ShoppingBag,
+  FileText,
+  GitCompareArrows,
 } from 'lucide-react';
 
 interface ChallengeMapProps {
@@ -39,9 +40,9 @@ interface ChallengeMapProps {
   allUserTests: CompletedTestRecord[];
   onStartTest: (testId: string) => void;
   onViewReport: (record: CompletedTestRecord) => void;
-  onOpenIntegratedReport?: () => void;
   onRequestUnlockTest?: (testId: string) => void;
   onStartBonusInstrument?: (entry: InstrumentCatalogEntry) => void;
+  onStartBonusBattery?: (battery: BonusBlockBatterySpec) => void;
   onViewBonusReport?: (record: CompletedTestRecord) => void;
 }
 
@@ -55,13 +56,20 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
   allUserTests,
   onStartTest,
   onViewReport,
-  onOpenIntegratedReport,
   onRequestUnlockTest,
   onStartBonusInstrument,
+  onStartBonusBattery,
   onViewBonusReport,
 }) => {
   const [selectedCompletedLevel, setSelectedCompletedLevel] = useState<ChallengeLevelItem | null>(null);
+  const [activeBonusAreaId, setActiveBonusAreaId] = useState<string | null>(null);
+  const [showBonusReportsDrawer, setShowBonusReportsDrawer] = useState(false);
   const [, setLicenseTick] = useState(0);
+
+  useEffect(() => {
+    setActiveBonusAreaId(null);
+    setShowBonusReportsDrawer(false);
+  }, [dimensionId]);
 
   useEffect(() => {
     const handler = () => setLicenseTick((t) => t + 1);
@@ -176,6 +184,47 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
             isInProgress: false,
             resultBadge: testsByType['sei'] ? 'SEI 360° Mapeado' : undefined,
           },
+          {
+            id: 'mbti_integrado',
+            levelNumber: 5,
+            testName: 'MBTI Integrado 72 (OEJTS 1.2 + MBTI-40)',
+            shortName: 'MBTI 72',
+            dimensionId: 'comportamento',
+            dimensionName: 'Comportamento',
+            accentColor: '#EA580C',
+            estimatedMinutes: 16,
+            description:
+              'Bateria unificada de Tipologia Junguiana em 2 blocos: eixos bipolares OEJTS 1.2 (32 itens) e preferência prática MBTI-40 (40 itens).',
+            objective:
+              'Mapear os 4 eixos tipológicos (E/I, S/N, T/F, J/P), funções cognitivas dominantes, perfil de carreira e comunicação.',
+            investigates:
+              'Bloco 1: OEJTS 1.2 (32 escalas bipolares) e Bloco 2: MBTI-40 (40 situações de decisão, atenção, organização e energia).',
+            reveals:
+              'Código tipológico de 4 letras validado por dupla metodologia, grau de nitidez em cada dicotomia e síntese comportamental COMET.',
+            structure: [
+              { title: 'Bloco 1: OEJTS 1.2 (32 itens)', desc: 'Escala bipolar validada para medir tendências de energia, percepção, julgamento e estilo.' },
+              { title: 'Bloco 2: MBTI-40 (40 itens)', desc: 'Dimensões práticas de comunicação, rotina, liderança e tomada de decisão.' },
+              { title: 'Síntese Tipológica 72 Itens', desc: 'Consolidação das 4 letras com gráficos de polaridade e direcionamento de carreira.' },
+            ],
+            record:
+              testsByType['mbti_integrado'] ||
+              testsByType['bonus_mbti40'] ||
+              testsByType['bonus_oejts12'],
+            isCompleted:
+              Boolean(testsByType['bonus_oejts12'] && testsByType['bonus_mbti40']) ||
+              Boolean(testsByType['mbti_integrado']),
+            isInProgress:
+              !Boolean(testsByType['mbti_integrado']) &&
+              Boolean(testsByType['bonus_oejts12']) !== Boolean(testsByType['bonus_mbti40']),
+            resultBadge:
+              testsByType['bonus_oejts12'] && testsByType['bonus_mbti40']
+                ? 'MBTI 72 Mapeado'
+                : testsByType['mbti_integrado']
+                ? testsByType['mbti_integrado'].blendKey || 'MBTI 72'
+                : testsByType['bonus_oejts12'] || testsByType['bonus_mbti40']
+                ? '1/2 Blocos'
+                : undefined,
+          },
         ];
 
       case 'origem':
@@ -272,6 +321,35 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
             isInProgress: false,
             resultBadge: testsByType['triade']
               ? testsByType['triade'].blendKey || 'Tríade Mapeada'
+              : undefined,
+          },
+          {
+            id: 'origem_disc',
+            levelNumber: 5,
+            testName: 'ORIGEM DISC — Formação & Referências',
+            shortName: 'ORIGEM DISC',
+            dimensionId: 'origem',
+            dimensionName: 'Origem',
+            accentColor: '#6366F1',
+            estimatedMinutes: 14,
+            description:
+              'Investiga suas referências familiares e ambientais até os 18 anos em diálogo direto com o seu perfil comportamental DISC atual.',
+            objective:
+              'Identificar o que em seu comportamento atual é essência natural versus herança aprendida de figuras de autoridade e ambiente familiar.',
+            investigates:
+              '32 afirmativas sobre modelos de firmeza, influência, acolhimento e regra na infância e adolescência comparadas aos vetores DISC.',
+            reveals:
+              'Convergência entre perfil aprendido e natural, áreas de emancipação comportamental e dossiê de autonomia adulta.',
+            structure: [
+              { title: '32 Itens de Origem Comportamental', desc: 'Mapeamento retrospectivo das referências parentais e escolares até os 18 anos.' },
+              { title: 'Cruzamento ORIGEM × DISC', desc: 'Comparação matemática entre o padrão herdado e seu comportamento presente.' },
+              { title: 'Relatório de Emancipação', desc: 'Diretrizes para integrar forças familiares e neutralizar adaptações inconscientes.' },
+            ],
+            record: testsByType['origem_disc'],
+            isCompleted: !!testsByType['origem_disc'],
+            isInProgress: false,
+            resultBadge: testsByType['origem_disc']
+              ? testsByType['origem_disc'].blendKey || 'ORIGEM DISC'
               : undefined,
           },
         ];
@@ -375,6 +453,36 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
             resultBadge: testsByType['ancoras']
               ? testsByType['ancoras'].blendKey || 'P³ Mapeado'
               : undefined,
+          },
+          {
+            id: 'ipip_via_r',
+            levelNumber: 5,
+            testName: '24 Forças de Caráter & 6 Virtudes (VIA-R)',
+            shortName: 'VIA 24 Forças',
+            dimensionId: 'mentalidade',
+            dimensionName: 'Mentalidade',
+            accentColor: '#0EA5E9',
+            estimatedMinutes: 18,
+            description:
+              'Mapeamento completo das 24 Forças de Caráter organizadas nas 6 Virtudes Universais segundo a Psicologia Positiva (Peterson & Seligman).',
+            objective:
+              'Identificar suas Forças de Assinatura (Top 5), forças intermediárias e alavancas menos utilizadas para excelência sustentável.',
+            investigates:
+              '96 itens avaliando Sabedoria, Coragem, Humanidade, Justiça, Temperança e Transcendência em situações reais.',
+            reveals:
+              'Ranking integral das 24 forças (1º ao 24º), perfil das 6 virtudes e plano estratégico de uso consciente sem hiperexpressão.',
+            structure: [
+              { title: '96 Itens IPIP-VIA-R', desc: 'Avaliação de traços virtuosos com balanceamento psicométrico de itens reversos.' },
+              { title: '6 Virtudes & 24 Forças', desc: 'Visualização completa da arquitetura de valores e recursos pessoais.' },
+              { title: 'Top 5 Forças de Assinatura', desc: 'Guia prático de aplicação no trabalho, liderança e realização pessoal.' },
+            ],
+            record: testsByType['ipip_via_r'] || testsByType['bonus_ipip_via_r'],
+            isCompleted: !!(testsByType['ipip_via_r'] || testsByType['bonus_ipip_via_r']),
+            isInProgress: false,
+            resultBadge:
+              testsByType['ipip_via_r'] || testsByType['bonus_ipip_via_r']
+                ? 'VIA 24 Forças'
+                : undefined,
           },
         ];
 
@@ -504,6 +612,38 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
               ? testsByType['perma'].blendKey || 'PERMA Mapeado'
               : undefined,
           },
+          {
+            id: 'eneagrama',
+            levelNumber: 5,
+            testName: 'Eneagrama das Personalidades (9 Tipos)',
+            shortName: 'Eneagrama',
+            dimensionId: 'emocional',
+            dimensionName: 'Emocional',
+            accentColor: '#D97706',
+            estimatedMinutes: 15,
+            description:
+              'Mapeia os 9 Eneatipos de personalidade, Asa dominante, Centros de Inteligência (Instintivo, Emocional, Mental) e setas de integração.',
+            objective:
+              'Revelar a motivação central inconsciente, o medo básico, a paixão emocional e os caminhos de crescimento e alerta sob estresse.',
+            investigates:
+              '50 afirmativas psicométricas calibradas cobrindo os 9 tipos e as dinâmicas de equilíbrio entre agir, sentir e pensar.',
+            reveals:
+              'Eneatipo principal com Asa (ex.: 3w2), mandala dos 9 pontos, flechas de estresse/integração e plano de maturidade emocional.',
+            structure: [
+              { title: '50 Itens de Motivação Profunda', desc: 'Mapeamento dos 9 estilos motivacionais, defesas emocionais e desejos centrais.' },
+              { title: 'Mandala & Centros de Inteligência', desc: 'Distribuição entre centros Instintivo, Cardíaco/Emocional e Mental.' },
+              { title: 'Setas & Asa Dominante', desc: 'Caminhos concretos de desenvolvimento e regulação sob pressão.' },
+            ],
+            record: testsByType['eneagrama'] || testsByType['enneagram'],
+            isCompleted: !!(testsByType['eneagrama'] || testsByType['enneagram']),
+            isInProgress: false,
+            resultBadge:
+              testsByType['eneagrama'] || testsByType['enneagram']
+                ? (testsByType['eneagrama'] || testsByType['enneagram']).eneagramaResult?.wingCode
+                  ? `Tipo ${(testsByType['eneagrama'] || testsByType['enneagram']).eneagramaResult!.wingCode}`
+                  : (testsByType['eneagrama'] || testsByType['enneagram']).blendKey || 'Eneagrama'
+                : undefined,
+          },
         ];
 
       case 'temperamento':
@@ -617,229 +757,612 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
               ? testsByType['reacao'].blendKey || 'Reação Mapeada'
               : undefined,
           },
+          {
+            id: 'neurotemperamento',
+            levelNumber: 5,
+            testName: 'Neurotemperamento 84 (BIS/BAS + Impulso + Sensibilidade)',
+            shortName: 'Neurotemp. 84',
+            dimensionId: 'temperamento',
+            dimensionName: 'Temperamento',
+            accentColor: '#0F766E',
+            estimatedMinutes: 18,
+            description:
+              'Bateria integrativa de 3 blocos neurocomportamentais que une ativação/inibição (BIS/BAS), controle de impulso e sensibilidade de processamento.',
+            objective:
+              'Quantificar como seu sistema nervoso responde a recompensas, alertas, urgências decisórias e estímulos sensoriais/ambientais.',
+            investigates:
+              'Bloco 1: BIS/BAS (36 itens), Bloco 2: Controle de Impulso (24 itens) e Bloco 3: Sensibilidade Sensorial e Emocional (24 itens).',
+            reveals:
+              'Mapa neurotemperamental completo integrando energia de aproximação, cautela biológica, regulação de impulso e limiar sensorial.',
+            structure: [
+              { title: 'Bloco 1: BIS/BAS (36 itens)', desc: 'Sistemas de Ativação Comportamental (Impulso, Recompensa, Diversão) e Inibição.' },
+              { title: 'Bloco 2: Impulso COMET (24 itens)', desc: 'Planejamento motor, tolerância à espera e deliberação sob pressão.' },
+              { title: 'Bloco 3: Sensibilidade (24 itens)', desc: 'Profundidade de processamento sensorial, empatia ambiental e manejo de sobrecarga.' },
+            ],
+            record:
+              testsByType['neurotemperamento'] ||
+              testsByType['bonus_comet_sensibilidade'] ||
+              testsByType['bonus_comet_impulso'] ||
+              testsByType['bonus_ipip_bis_bas'],
+            isCompleted: (() => {
+              const done =
+                (testsByType['bonus_ipip_bis_bas'] ? 1 : 0) +
+                (testsByType['bonus_comet_impulso'] ? 1 : 0) +
+                (testsByType['bonus_comet_sensibilidade'] ? 1 : 0);
+              return done >= 3 || Boolean(testsByType['neurotemperamento']);
+            })(),
+            isInProgress: (() => {
+              const done =
+                (testsByType['bonus_ipip_bis_bas'] ? 1 : 0) +
+                (testsByType['bonus_comet_impulso'] ? 1 : 0) +
+                (testsByType['bonus_comet_sensibilidade'] ? 1 : 0);
+              return done > 0 && done < 3 && !Boolean(testsByType['neurotemperamento']);
+            })(),
+            resultBadge: (() => {
+              const done =
+                (testsByType['bonus_ipip_bis_bas'] ? 1 : 0) +
+                (testsByType['bonus_comet_impulso'] ? 1 : 0) +
+                (testsByType['bonus_comet_sensibilidade'] ? 1 : 0);
+              if (done >= 3 || testsByType['neurotemperamento']) return 'Neurotemp. 3/3';
+              if (done > 0) return `${done}/3 Blocos`;
+              return undefined;
+            })(),
+          },
         ];
 
       case 'bonus': {
-        const bonusSpecs: Array<{
-          category: CategoryId;
-          levelNumber: number;
-          accentColor: string;
-          crossNativeIds?: string[];
-          objective: string;
-          investigates: string;
-          reveals: string;
-        }> = [
-          {
-            category: '01_identidade',
-            levelNumber: 1,
-            accentColor: '#D97706',
-            objective:
-              'Explorar estrutura tipológica junguiana, motivações centrais, preferências pessoais e formação comportamental através dos instrumentos desta área.',
-            investigates:
-              'Eixos bipolares OEJTS 1.2 (E/I, S/N, T/F, J/P), os 9 eneatipos do Eneagrama (COMET), as referências familiares do ORIGEM DISC e referência tipológica MBTI.',
-            reveals:
-              'Tipo de quatro letras, mandala motivacional do Eneagrama, mapa familiar × DISC do ORIGEM DISC e dossiês de referência.',
-          },
-          {
-            category: '02_potencial',
-            levelNumber: 2,
-            accentColor: '#F59E0B',
-            objective:
-              'Mapear forças de caráter, talentos pessoais e traços de sensibilidade sensorial e emocional.',
-            investigates:
-              '24 Forças de Caráter (IPIP-VIA-R), dossiê de talentos CliftonStrengths e escala de alta sensibilidade (HSPS).',
-            reveals:
-              'Ranking completo das forças assinatura, virtudes dominantes e caminhos práticos de aplicação.',
-          },
-          {
-            category: '03_motivacao',
-            levelNumber: 3,
-            accentColor: '#EA580C',
-            objective:
-              'Analisar sistemas neurocomportamentais de aproximação por recompensa, inibição por cautela e controle de impulsos.',
-            investigates:
-              'Sistema de Inibição (BIS) e Ativação Comportamental (BAS), além de dossiês de impulsividade (BIS-11) e sensibilidade (SPSRQ).',
-            reveals:
-              'Equilíbrio entre impulso, busca por recompensa, sensibilidade a alertas e manejo de decisão.',
-          },
-          {
-            category: '04_cognicao',
-            levelNumber: 4,
-            accentColor: '#06B6D4',
-            crossNativeIds: ['mindset_top'],
-            objective:
-              'Integrar preferência pelo esforço cognitivo com os instrumentos cognitivos já ativos no ecossistema COMET sem duplicações.',
-            investigates:
-              'Need for Cognition (NFC-18 em dossiê), Mapa Mental / HBDI e Dominâncias Cognitivas (Mindset) nativos.',
-            reveals:
-              'Conexão direta com seus testes cognitivos principais do COMET e referencial técnico completo.',
-          },
-          {
-            category: '05_autoimagem',
-            levelNumber: 5,
-            accentColor: '#8B5CF6',
-            objective:
-              'Avaliar autoestima global, satisfação com a vida e bem-estar subjetivo recente integrado ao PERMA-Profiler.',
-            investigates:
-              'Índice WHO-5 integrado ao PERMA do COMET, autoestima de Rosenberg (RSES) e satisfação com a vida (SWLS).',
-            reveals:
-              'Visão integrada de florescimento + bem-estar recente (WHO-5) e dossiês de autoimagem.',
-          },
-          {
-            category: '06_relacionamentos',
-            levelNumber: 6,
-            accentColor: '#EC4899',
-            crossNativeIds: ['apego', 'ie'],
-            objective:
-              'Examinar satisfação em relacionamentos próximos, conexão social percebida e vínculos interpessoais.',
-            investigates:
-              'CSI-16, UCLA Loneliness Scale e acesso direto aos instrumentos nativos de Apego Adulto e Inteligência Emocional.',
-            reveals:
-              'Panorama relacional consolidado sem redundância entre a biblioteca Bônus e o núcleo COMET.',
-          },
-          {
-            category: '07_profissional',
-            levelNumber: 7,
-            accentColor: '#0F766E',
-            objective:
-              'Disponibilizar biblioteca técnica de 21 instrumentos clínicos e funcionais mediante validação de registro profissional (CRP/CRM).',
-            investigates:
-              'Saúde mental e indicadores clínicos (10), trauma e condições específicas (7) e saúde/qualidade de vida (4).',
-            reveals:
-              'Triagens padronizadas com gráficos de severidade, alertas éticos de acompanhamento e dossiês psicométricos.',
-          },
-        ];
+        const allBonusItems = getUnifiedBonusDisplayItems();
+        const buildBonusAreaState = (itemKeys: string[], isBatteryArea = false) => {
+          let completedModules = 0;
+          let anyDone = false;
+          let latestRecord: CompletedTestRecord | undefined;
 
-        return bonusSpecs.map((spec) => {
-          const meta = CATEGORY_META[spec.category];
-          const entries = INSTRUMENT_CATALOG.filter((e) => e.category === spec.category);
-          const crossIds = spec.crossNativeIds || [];
-          const totalOptions = entries.length + crossIds.length;
-
-          let completedCount = 0;
-          let firstCompletedRecord: CompletedTestRecord | undefined;
-
-          for (const entry of entries) {
-            const key = entry.cometNativeTestId || toCometBonusTestId(entry.id);
-            const rec =
-              entry.cometNativeTestId === 'eneagrama'
-                ? testsByType['eneagrama'] || testsByType['enneagram']
-                : testsByType[key];
-            if (rec) {
-              completedCount += 1;
-              if (!firstCompletedRecord) firstCompletedRecord = rec;
+          itemKeys.forEach((key) => {
+            const found = allBonusItems.find((item) => item.key === key);
+            const instIds = found ? found.instrumentIds : [key];
+            const recs = instIds
+              .map((instId) => testsByType[toCometBonusTestId(instId)])
+              .filter((r): r is CompletedTestRecord => Boolean(r));
+            if (recs.length > 0) anyDone = true;
+            if (recs.length === instIds.length && instIds.length > 0) {
+              completedModules += 1;
             }
-          }
-          for (const nativeId of crossIds) {
-            const rec = testsByType[nativeId];
-            if (rec) {
-              completedCount += 1;
-              if (!firstCompletedRecord) firstCompletedRecord = rec;
-            }
-          }
+            recs.forEach((rec) => {
+              if (
+                !latestRecord ||
+                new Date(rec.completedAt).getTime() > new Date(latestRecord.completedAt).getTime()
+              ) {
+                latestRecord = rec;
+              }
+            });
+          });
 
-          const timedEntries = entries.filter((e) => e.estimatedMinutes > 0);
-          const avgMinutes =
-            timedEntries.length > 0
-              ? Math.max(
-                  5,
-                  Math.round(
-                    timedEntries.reduce((sum, e) => sum + e.estimatedMinutes, 0) / timedEntries.length
-                  )
-                )
-              : 10;
-
-          const structure =
-            spec.category === '07_profissional'
-              ? [
-                  {
-                    title: 'Saúde mental e indicadores clínicos (10)',
-                    desc: 'PHQ-9, PHQ-8, PHQ-4, PHQ-15, GAD-7, DASS-21, CES-D, K10, K6 e GDS-15.',
-                  },
-                  {
-                    title: 'Trauma e condições específicas (7)',
-                    desc: 'PC-PTSD-5, PCL-5, ASRS-6, AQ-10, AUDIT, EAT-26 e SRS.',
-                  },
-                  {
-                    title: 'Saúde, qualidade de vida e desempenho (4)',
-                    desc: 'COPM, SF-12, SF-36 e STAI-Y1 mediante registro profissional.',
-                  },
-                ]
-              : entries.slice(0, 4).map((e) => ({
-                  title: `${e.code} — ${e.title}`,
-                  desc: e.shortDescription,
-                }));
+          const isCompleted = itemKeys.length > 0 && completedModules === itemKeys.length;
+          const isInProgress = !isCompleted && anyDone;
+          const badgeUnit = isBatteryArea
+            ? itemKeys.length === 1
+              ? 'bateria'
+              : 'baterias'
+            : 'feitos';
+          const resultBadge =
+            completedModules > 0
+              ? `${completedModules}/${itemKeys.length} ${badgeUnit}`
+              : anyDone
+              ? 'Em andamento'
+              : undefined;
 
           return {
-            id: `bonus_${spec.category}`,
-            levelNumber: spec.levelNumber,
-            testName: meta.title,
-            shortName: meta.title,
+            record: latestRecord,
+            isCompleted,
+            isInProgress,
+            resultBadge,
+          };
+        };
+
+        const area1 = buildBonusAreaState([
+          'inst:comet_resiliencia:v1',
+          'inst:comet_proposito:v1',
+        ]);
+        const area2 = buildBonusAreaState([
+          'inst:comet_engajamento_analitico:v1',
+          'inst:ipip_locus:v1',
+          'inst:brief_cope:v1',
+        ]);
+        const area3 = buildBonusAreaState(
+          ['bat:autoestima_vida_15', 'bat:conexao_afetiva_24'],
+          true
+        );
+        const area4 = buildBonusAreaState([
+          'inst:phq4:v1',
+          'bat:mood_dual_29',
+          'bat:anxiety_stress_28',
+          'bat:distress_somatic_25',
+          'bat:trauma_26',
+          'bat:adhd_diff_22',
+          'inst:gds15:v1',
+          'inst:comet_ansiedade_estado:v1',
+        ]);
+        const area5 = buildBonusAreaState([
+          'inst:cbi:v1',
+          'inst:whoqol_bref:v1',
+          'inst:audit:v1',
+          'inst:comet_alimentacao_sono:v1',
+          'inst:comet_comunicacao_social:v1',
+        ]);
+
+        return [
+          {
+            id: 'bonus_area_identidade',
+            levelNumber: 1,
+            testName: 'Propósito & Resiliência',
+            shortName: 'Propósito & Resiliência',
             dimensionId: 'bonus',
             dimensionName: 'Bônus',
-            accentColor: spec.accentColor,
-            estimatedMinutes: avgMinutes,
-            description: meta.subtitle,
-            objective: spec.objective,
-            investigates: spec.investigates,
-            reveals: spec.reveals,
-            structure,
-            record: firstCompletedRecord,
-            isCompleted: completedCount > 0,
-            isInProgress: false,
-            resultBadge:
-              completedCount > 0 ? `${completedCount}/${totalOptions} feitos` : `${totalOptions} opções`,
-            bonusCategory: spec.category,
-            bonusOptionCount: totalOptions,
-          };
-        });
+            accentColor: '#D97706',
+            estimatedMinutes: 10,
+            description:
+              'Reúne COMET Resiliência (18 itens) e COMET Propósito (12 itens) em trilha livre de autoconhecimento.',
+            objective:
+              'Avaliar sua capacidade de recuperação diante de adversidades e a clareza de sentido e direção de vida.',
+            investigates:
+              'Estratégias de adaptação emocional sob pressão e alinhamento prático com propósito e objetivos significativos.',
+            reveals:
+              'Relatórios gráficos individuais de Resiliência e Propósito com pontos fortes, alertas e recomendações.',
+            structure: [
+              { title: 'COMET Resiliência (18 itens)', desc: 'Adaptação, firmeza sob pressão e recuperação após contratempos.' },
+              { title: 'COMET Propósito (12 itens)', desc: 'Senso de significado, valores e clareza de rumo cotidiano.' },
+              { title: 'Acesso Livre Bônus', desc: 'Clique no ícone para iniciar qualquer teste, ler o dossiê ou abrir relatórios.' },
+            ],
+            bonusCategory: '01_identidade',
+            bonusItemKeys: ['inst:comet_resiliencia:v1', 'inst:comet_proposito:v1'],
+            bonusOptionCount: 2,
+            ...area1,
+          },
+          {
+            id: 'bonus_area_cognicao',
+            levelNumber: 2,
+            testName: 'Cognição, Lócus & Enfrentamento',
+            shortName: 'Cognição & Coping',
+            dimensionId: 'bonus',
+            dimensionName: 'Bônus',
+            accentColor: '#EA580C',
+            estimatedMinutes: 20,
+            description:
+              'Integra Engajamento Analítico (18), Lócus de Controle IPIP (24) e Brief COPE (28 itens em 14 estratégias).',
+            objective:
+              'Mapear curiosidade intelectual, percepção de controle interno/externo e respostas reais de enfrentamento sob estresse.',
+            investigates:
+              'Profundidade analítica, tríade de controle (Interno × Outros × Acaso) e 14 estratégias do Brief COPE.',
+            reveals:
+              'Equilíbrio entre coping ativo, adaptativo e evitativo, autonomia decisória e estilo investigativo.',
+            structure: [
+              { title: 'COMET Analítico (18 itens)', desc: 'Abertura para investigação profunda e raciocínio complexo.' },
+              { title: 'Lócus de Controle (24 itens)', desc: 'Percepção de agência pessoal vs. fatores externos e acaso.' },
+              { title: 'Brief COPE (28 itens)', desc: '14 estratégias clássicas de enfrentamento agrupadas em 3 grandes eixos.' },
+            ],
+            bonusCategory: '04_cognicao',
+            bonusItemKeys: [
+              'inst:comet_engajamento_analitico:v1',
+              'inst:ipip_locus:v1',
+              'inst:brief_cope:v1',
+            ],
+            bonusOptionCount: 3,
+            ...area2,
+          },
+          {
+            id: 'bonus_area_autoestima_vinculos',
+            levelNumber: 3,
+            testName: 'Autoestima, Conexão & Vínculos',
+            shortName: 'Autoestima & Vínculos',
+            dimensionId: 'bonus',
+            dimensionName: 'Bônus',
+            accentColor: '#E11D48',
+            estimatedMinutes: 12,
+            description:
+              '2 baterias integradas: Autoestima & Satisfação com a Vida (15 itens) e Conexão Social & Relação Afetiva (24 itens).',
+            objective:
+              'Cruzar autovalorização e satisfação com a fase atual junto ao pertencimento social e sintonia afetiva.',
+            investigates:
+              'Autoestima (10), Satisfação com a Vida (5), Conexão Social (14) e Relação Afetiva (10) em blocos sequenciais.',
+            reveals:
+              'Análise cruzada diferenciando autocrítica interna de desgaste prático e mapeando suporte relacional.',
+            structure: [
+              { title: 'Autoestima & Satisfação (15 itens)', desc: '2 blocos integrando autovalorização e satisfação global.' },
+              { title: 'Conexão & Relação Afetiva (24 itens)', desc: '2 blocos avaliando pertencimento social e vínculo próximo.' },
+              { title: 'Síntese Cruzada Automática', desc: 'Comparativo direto entre os blocos ao concluir cada bateria.' },
+            ],
+            bonusCategory: '05_autoimagem',
+            bonusItemKeys: ['bat:autoestima_vida_15', 'bat:conexao_afetiva_24'],
+            bonusOptionCount: 2,
+            ...area3,
+          },
+          {
+            id: 'bonus_area_clinica',
+            levelNumber: 4,
+            testName: 'Saúde Mental & Triagem Clínica (CRP/CRM)',
+            shortName: 'Saúde Mental CRP/CRM',
+            dimensionId: 'bonus',
+            dimensionName: 'Bônus',
+            accentColor: '#0D9488',
+            estimatedMinutes: 35,
+            description:
+              '8 protocolos clínicos (PHQ-4, GDS-15, COMET Estado e 5 baterias diferenciais de humor, ansiedade, trauma e TDAH).',
+            objective:
+              'Oferecer rastreamento clínico estruturado e leitura cruzada entre escalas internacionais sob registro CRP/CRM.',
+            investigates:
+              'PHQ-9 + CES-D, GAD-7 + DASS-21, K10 + PHQ-15, PC-PTSD-5 + PCL-5, ASRS-6 + diferencial, PHQ-4, GDS-15 e Estado.',
+            reveals:
+              'Faixas oficiais, alertas de segurança automáticos, quadrantes clínicos e relatórios vinculados a registro profissional.',
+            structure: [
+              { title: '5 Baterias Clínicas Diferenciais', desc: 'Humor, Ansiedade/Estresse, Somatização, Trauma e TDAH adulto.' },
+              { title: '3 Triagens Diretas (PHQ-4, GDS-15, Estado)', desc: 'Rastreio rápido (1 min), geriátrico (60+) e ansiedade situacional.' },
+              { title: 'Validação CRP / CRM', desc: 'Acesso protegido por registro profissional ativo antes da aplicação.' },
+            ],
+            bonusCategory: '07_profissional',
+            bonusRequiresProfessional: true,
+            bonusItemKeys: [
+              'inst:phq4:v1',
+              'bat:mood_dual_29',
+              'bat:anxiety_stress_28',
+              'bat:distress_somatic_25',
+              'bat:trauma_26',
+              'bat:adhd_diff_22',
+              'inst:gds15:v1',
+              'inst:comet_ansiedade_estado:v1',
+            ],
+            bonusOptionCount: 8,
+            ...area4,
+          },
+          {
+            id: 'bonus_area_ocupacional',
+            levelNumber: 5,
+            testName: 'Burnout, Saúde & Qualidade de Vida (CRP/CRM)',
+            shortName: 'Burnout & Saúde CRP/CRM',
+            dimensionId: 'bonus',
+            dimensionName: 'Bônus',
+            accentColor: '#0F766E',
+            estimatedMinutes: 23,
+            description:
+              '5 protocolos ocupacionais e de saúde integral: CBI Burnout, WHOQOL-BREF OMS, AUDIT, Corpo & Sono e Comunicação Social.',
+            objective:
+              'Mapear desgaste profissional, qualidade de vida em 4 domínios, comportamento alimentar/sono, álcool e comunicação.',
+            investigates:
+              'CBI (19), WHOQOL-BREF (26), AUDIT OMS (10), COMET Corpo & Sono (16) e COMET Comunicação Social (12).',
+            reveals:
+              'Perfis por domínio (0–100), zonas de risco OMS, impacto funcional e critérios de encaminhamento sob CRP/CRM.',
+            structure: [
+              { title: 'CBI & WHOQOL-BREF OMS', desc: 'Burnout Pessoal/Trabalho/Pessoas e 4 domínios de qualidade de vida.' },
+              { title: 'AUDIT & COMET Corpo & Sono', desc: 'Zonas de risco OMS e relação com alimentação, imagem corporal e sono.' },
+              { title: 'COMET Comunicação Social', desc: 'Esforço de leitura social e flexibilidade de rotina sob supervisão CRP/CRM.' },
+            ],
+            bonusCategory: '07_profissional',
+            bonusRequiresProfessional: true,
+            bonusItemKeys: [
+              'inst:cbi:v1',
+              'inst:whoqol_bref:v1',
+              'inst:audit:v1',
+              'inst:comet_alimentacao_sono:v1',
+              'inst:comet_comunicacao_social:v1',
+            ],
+            bonusOptionCount: 5,
+            ...area5,
+          },
+        ];
       }
     }
   };
 
-  const levels = getLevelsForDimension(dimensionId);
+  const baseLevels = getLevelsForDimension(dimensionId);
+  const allBonusItems = React.useMemo(() => getUnifiedBonusDisplayItems(), []);
+
+  const activeBonusArea = React.useMemo(() => {
+    if (dimensionId !== 'bonus' || !activeBonusAreaId) return null;
+    return baseLevels.find((l) => l.id === activeBonusAreaId) || null;
+  }, [dimensionId, activeBonusAreaId, baseLevels]);
+
+  const levels = React.useMemo<ChallengeLevelItem[]>(() => {
+    if (!activeBonusArea || !activeBonusArea.bonusItemKeys) return baseLevels;
+
+    return activeBonusArea.bonusItemKeys
+      .map((itemKey, idx): ChallengeLevelItem | null => {
+        const unified = allBonusItems.find((u) => u.key === itemKey);
+        if (!unified) return null;
+
+        if (unified.kind === 'battery' && unified.battery) {
+          const bat = unified.battery;
+          const records = unified.instrumentIds
+            .map((instId) => testsByType[toCometBonusTestId(instId)])
+            .filter((r): r is CompletedTestRecord => Boolean(r));
+          const isDone = records.length === unified.instrumentIds.length && unified.instrumentIds.length > 0;
+          const isPartial = records.length > 0 && !isDone;
+          const preferredRec = records[records.length - 1] || records[0];
+
+          return {
+            id: unified.key,
+            levelNumber: idx + 1,
+            testName: bat.title,
+            shortName: unified.codeBadge,
+            dimensionId: 'bonus',
+            dimensionName: activeBonusArea.shortName,
+            accentColor: activeBonusArea.accentColor,
+            estimatedMinutes: bat.estimatedMinutes,
+            description: bat.description,
+            objective: bat.crossBenefit,
+            investigates: `${bat.subtitle} · ${bat.instrumentIds
+              .map((id) => getBonusInstrumentById(id)?.title || id)
+              .join(' + ')}`,
+            reveals: bat.crossBenefit,
+            structure: bat.instrumentIds.map((instId, bIdx) => {
+              const entry = getBonusInstrumentById(instId);
+              return {
+                title: `Bloco ${bIdx + 1}: ${entry?.code || instId}`,
+                desc: entry?.shortDescription || 'Escala validada integrada em sequência.',
+              };
+            }),
+            record: preferredRec,
+            isCompleted: isDone,
+            isInProgress: isPartial,
+            resultBadge: isDone
+              ? `${records.length}/${unified.instrumentIds.length} Blocos`
+              : isPartial
+              ? `${records.length}/${unified.instrumentIds.length} Parcial`
+              : undefined,
+            bonusCategory: bat.category,
+            bonusRequiresProfessional: bat.requiresProfessional,
+            bonusSingleItem: unified,
+          };
+        }
+
+        if (unified.kind === 'instrument' && unified.instrument) {
+          const entry = unified.instrument;
+          const key = entry.cometNativeTestId || toCometBonusTestId(entry.id);
+          const rec = testsByType[key];
+          const isDone = Boolean(rec);
+          const shortBand = rec?.bonusResult?.overallLabel
+            ? rec.bonusResult.overallLabel.split('·')[0].trim().slice(0, 18)
+            : undefined;
+
+          return {
+            id: unified.key,
+            levelNumber: idx + 1,
+            testName: entry.title,
+            shortName: entry.code,
+            dimensionId: 'bonus',
+            dimensionName: activeBonusArea.shortName,
+            accentColor: activeBonusArea.accentColor,
+            estimatedMinutes: entry.estimatedMinutes,
+            description: entry.shortDescription,
+            objective: entry.purpose,
+            investigates: `${entry.dossier.evaluatedDimensions.slice(0, 5).join(', ')} (${entry.dossier.questionCount} itens).`,
+            reveals: `${entry.chartTitle}: ${entry.chartDescription}`,
+            structure: [
+              {
+                title: `${entry.activeConfig?.questions.length ?? entry.dossier.questionCount} Itens (${entry.dossier.responseScale})`,
+                desc: 'Aplicação fiel às afirmações e escala originais do instrumento.',
+              },
+              {
+                title: `Apuração ${entry.dossier.scoringMethod}`,
+                desc: 'Cálculo automático segundo critérios normativos e faixas oficiais.',
+              },
+              {
+                title: 'Relatório Estruturado em 4 Abas',
+                desc: 'Painel gráfico, traços explicados, forças práticas e conduta.',
+              },
+            ],
+            record: rec,
+            isCompleted: isDone,
+            isInProgress: false,
+            resultBadge: shortBand || (isDone ? entry.code : undefined),
+            bonusCategory: entry.category,
+            bonusRequiresProfessional: entry.library === 'professional',
+            bonusSingleItem: unified,
+          };
+        }
+
+        return null;
+      })
+      .filter((x): x is ChallengeLevelItem => Boolean(x));
+  }, [activeBonusArea, baseLevels, allBonusItems, testsByType]);
+
+  const completedBonusModulesCount = React.useMemo(() => {
+    if (dimensionId !== 'bonus') return 0;
+    return allBonusItems.filter((item) => {
+      const recs = item.instrumentIds
+        .map((id) => testsByType[toCometBonusTestId(id)])
+        .filter(Boolean);
+      return recs.length === item.instrumentIds.length && item.instrumentIds.length > 0;
+    }).length;
+  }, [dimensionId, allBonusItems, testsByType]);
+
+  const completedBonusRecordsList = React.useMemo(() => {
+    if (dimensionId !== 'bonus') return [];
+    const seen = new Set<string>();
+    const list: CompletedTestRecord[] = [];
+    allUserTests.forEach((rec) => {
+      if (rec.bonusResult && !seen.has(rec.testType)) {
+        seen.add(rec.testType);
+        list.push(rec);
+      }
+    });
+    return list;
+  }, [dimensionId, allUserTests]);
+
+  const crossInsights = React.useMemo(() => {
+    if (dimensionId !== 'bonus') return [];
+    return analyzeCrossMethodResults(testsByType);
+  }, [dimensionId, testsByType]);
+
   const totalLevels = levels.length;
   const completedLevels = levels.filter((l) => l.isCompleted).length;
   const isDimensionMastered = completedLevels === totalLevels && totalLevels > 0;
-  const dimensionProgressPercent = Math.round((completedLevels / totalLevels) * 100);
+  const dimensionProgressPercent = totalLevels > 0 ? Math.round((completedLevels / totalLevels) * 100) : 0;
 
-  // Clicar em qualquer fase abre o modal explicativo/resumo (LevelDetailModal)
+  // Na Fase Bônus Nível 1, clicar em uma das 5 Áreas entra na trilha de ícones daquela área;
+  // em qualquer teste individual (Nível 2 ou Dimensões 1..5), abre o LevelDetailModal.
   const handleLevelClick = (level: ChallengeLevelItem) => {
+    if (dimensionId === 'bonus' && !level.bonusSingleItem && level.bonusItemKeys) {
+      setActiveBonusAreaId(level.id);
+      return;
+    }
     setSelectedCompletedLevel(level);
   };
 
   return (
     <div className="space-y-4 sm:space-y-5">
-      
+
+      {/* ── CARD COMPACTO DE RELATÓRIOS INDIVIDUAIS NO TOPO DA FASE BÔNUS ── */}
+      {dimensionId === 'bonus' && (
+        <div className="space-y-3">
+          <div className="p-3.5 sm:p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center justify-between gap-3 shadow-xs">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-10 h-10 rounded-xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+                <GitCompareArrows className="w-5 h-5" />
+              </div>
+              <div className="min-w-0">
+                <div className="text-xs sm:text-sm font-black text-slate-900 dark:text-white truncate">
+                  Relatórios Bônus Individuais
+                </div>
+                <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate tabular-nums">
+                  {completedBonusModulesCount}/20 módulos concluídos · {crossInsights.length}{' '}
+                  {crossInsights.length === 1 ? 'análise relacionada' : 'análises relacionadas'}
+                </div>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowBonusReportsDrawer((prev) => !prev)}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold cursor-pointer transition-colors shrink-0 whitespace-nowrap"
+            >
+              <FileText className="w-3.5 h-3.5" />
+              <span>{showBonusReportsDrawer ? 'Fechar Lista' : 'Ver Relatórios'}</span>
+              {showBonusReportsDrawer ? (
+                <ChevronUp className="w-3.5 h-3.5" />
+              ) : (
+                <ChevronDown className="w-3.5 h-3.5" />
+              )}
+            </button>
+          </div>
+
+          {showBonusReportsDrawer && (
+            <div className="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-950/70 space-y-4">
+              {crossInsights.length > 0 && (
+                <div className="space-y-2">
+                  <div className="text-[11px] font-black uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
+                    Análises Cruzadas Disponíveis ({crossInsights.length})
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                    {crossInsights.map((ins) => {
+                      const targetId = ins.instrumentIds[0];
+                      const targetRec = targetId ? testsByType[toCometBonusTestId(targetId)] : undefined;
+                      return (
+                        <div
+                          key={ins.id}
+                          className="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3"
+                        >
+                          <div className="min-w-0">
+                            <div className="text-xs font-bold text-slate-900 dark:text-white truncate">
+                              {ins.clusterTitle}
+                            </div>
+                            <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                              {ins.convergenceLabel}
+                            </div>
+                          </div>
+                          {targetRec && onViewBonusReport && (
+                            <button
+                              type="button"
+                              onClick={() => onViewBonusReport(targetRec)}
+                              className="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-extrabold cursor-pointer shrink-0 whitespace-nowrap"
+                            >
+                              Abrir Análise
+                            </button>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              <div className="space-y-2">
+                <div className="text-[11px] font-black uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                  Relatórios Bônus Concluídos ({completedBonusRecordsList.length})
+                </div>
+                {completedBonusRecordsList.length === 0 ? (
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    Nenhum módulo Bônus foi concluído ainda. Clique em qualquer uma das 5 áreas abaixo para escolher um teste.
+                  </p>
+                ) : (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                    {completedBonusRecordsList.map((rec) => (
+                      <button
+                        key={rec.id}
+                        type="button"
+                        onClick={() => onViewBonusReport?.(rec)}
+                        className="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-amber-400 text-left flex items-center justify-between gap-2 cursor-pointer transition-colors"
+                      >
+                        <div className="min-w-0">
+                          <div className="text-xs font-bold text-slate-900 dark:text-white truncate">
+                            {rec.bonusResult?.instrumentTitle || rec.testType}
+                          </div>
+                          <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                            {rec.bonusResult?.overallLabel || rec.blendKey || 'Relatório pronto'}
+                          </div>
+                        </div>
+                        <ChevronRight className="w-4 h-4 text-slate-400 shrink-0" />
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
       {/* ── BANNER DA DIMENSÃO: IDENTIDADE, PROGRESSO E CONQUISTA ── */}
       <div className="p-3.5 sm:p-4.5 rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-gradient-to-r dark:from-slate-900 dark:via-slate-850 dark:to-slate-900 shadow-sm dark:shadow-md relative overflow-hidden text-slate-900 dark:text-white">
         {/* Barra superior de brilho sutil */}
         <div
-          style={{ backgroundColor: dimensionColor }}
+          style={{ backgroundColor: activeBonusArea?.accentColor || dimensionColor }}
           className="absolute top-0 left-0 right-0 h-1"
         />
 
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 relative z-10">
           <div className="space-y-1">
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              {activeBonusArea && (
+                <button
+                  type="button"
+                  onClick={() => setActiveBonusAreaId(null)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-extrabold bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 cursor-pointer transition-colors shrink-0 whitespace-nowrap"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5" />
+                  <span>Voltar às 5 Áreas</span>
+                </button>
+              )}
+
               <span
                 style={{
-                  borderColor: `${dimensionColor}60`,
-                  color: dimensionColor,
+                  borderColor: `${activeBonusArea?.accentColor || dimensionColor}60`,
+                  color: activeBonusArea?.accentColor || dimensionColor,
                 }}
                 className="text-[10px] font-black uppercase tracking-widest px-2.5 py-0.5 rounded-full border bg-slate-50 dark:bg-slate-950/80"
               >
-                Dimensão {dimensionName}
+                {activeBonusArea
+                  ? `Área ${String(activeBonusArea.levelNumber).padStart(2, '0')} · Fase Bônus`
+                  : dimensionId === 'bonus'
+                  ? 'Fase Bônus'
+                  : `Dimensão ${dimensionName}`}
               </span>
 
               {isDimensionMastered ? (
-                <span className="inline-flex items-center gap-1 text-[10px] font-extrabold text-emerald-700 dark:text-emerald-400 bg-emerald-100 dark:bg-emerald-950/70 border border-emerald-300 dark:border-emerald-800/60 px-2.5 py-0.5 rounded-full animate-pulse">
+                <span className="inline-flex items-center gap-1 text-[10px] font-extrabold text-emerald-700 dark:text-emerald-400 bg-emerald-100 dark:bg-emerald-950/70 border border-emerald-300 dark:border-emerald-800/60 px-2.5 py-0.5 rounded-full">
                   <Trophy className="w-3 h-3 text-amber-500" />
-                  <span>Dimensão Conquistada!</span>
+                  <span>{activeBonusArea ? 'Área Conquistada!' : 'Dimensão Conquistada!'}</span>
                 </span>
               ) : (
-                <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400">
-                  {completedLevels} de {totalLevels} níveis conquistados
+                <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 tabular-nums">
+                  {completedLevels} de {totalLevels} {activeBonusArea ? 'módulos conquistados' : 'níveis conquistados'}
                 </span>
               )}
             </div>
@@ -848,10 +1371,10 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
               style={{ fontFamily: FONT }}
               className="text-base sm:text-lg font-black text-slate-900 dark:text-white leading-tight"
             >
-              Mapa de Progressão & Missões
+              {activeBonusArea ? activeBonusArea.testName : 'Mapa de Progressão & Missões'}
             </h3>
             <p className="text-xs text-slate-600 dark:text-slate-300 max-w-2xl leading-relaxed">
-              {dimensionTagline}
+              {activeBonusArea ? activeBonusArea.description : dimensionTagline}
             </p>
           </div>
 
@@ -862,11 +1385,13 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
                 className="h-full rounded-full transition-all duration-500 shadow-xs"
                 style={{
                   width: `${Math.max(dimensionProgressPercent, 6)}%`,
-                  backgroundColor: isDimensionMastered ? '#10B981' : dimensionColor,
+                  backgroundColor: isDimensionMastered
+                    ? '#10B981'
+                    : activeBonusArea?.accentColor || dimensionColor,
                 }}
               />
             </div>
-            <span className="text-xs font-black text-slate-800 dark:text-slate-200">
+            <span className="text-xs font-black text-slate-800 dark:text-slate-200 tabular-nums">
               {dimensionProgressPercent}%
             </span>
           </div>
@@ -886,7 +1411,7 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
         />
 
         {/* Trilha Vetorial Conectando os Níveis (Quando há múltiplos testes em linha única) */}
-        {levels.length > 1 && levels.length <= 4 && (
+        {levels.length > 1 && levels.length <= 5 && (
           <div className="hidden lg:block absolute inset-x-16 top-14 h-1 pointer-events-none z-0">
             {/* Linha base pontilhada da trilha */}
             <div className="w-full h-0.5 border-t-2 border-dashed border-slate-300 dark:border-slate-700/60" />
@@ -895,7 +1420,7 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
             {completedLevels > 0 && (
               <div
                 style={{
-                  width: `${(completedLevels / (totalLevels - 1 || 1)) * 100}%`,
+                  width: `${Math.min(100, (completedLevels / (totalLevels - 1 || 1)) * 100)}%`,
                   borderColor: dimensionColor,
                 }}
                 className="absolute top-0 left-0 h-0.5 border-t-2 transition-all duration-700 shadow-sm"
@@ -913,6 +1438,8 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
               ? 'grid grid-cols-1 sm:grid-cols-2 gap-4 lg:gap-6 max-w-3xl mx-auto'
               : levels.length === 3
               ? 'grid grid-cols-1 md:grid-cols-3 gap-3.5 sm:gap-4 lg:gap-5 max-w-5xl mx-auto'
+              : levels.length === 5
+              ? 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-3.5'
               : 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-3.5 lg:gap-4'
           }`}
         >
@@ -970,11 +1497,18 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
                         Nível {String(level.levelNumber).padStart(2, '0')}
                       </span>
 
-                      <span className="text-[10px] text-slate-500 dark:text-slate-400 flex items-center gap-1 shrink-0">
+                      <span className="text-[10px] font-mono tabular-nums text-slate-500 dark:text-slate-400 flex items-center gap-1 shrink-0">
                         {level.bonusCategory && level.bonusOptionCount ? (
                           <>
                             <Layers className="w-3 h-3 text-slate-400 dark:text-slate-500" />
-                            <span>{level.bonusOptionCount} opções</span>
+                            <span>
+                              {level.bonusOptionCount}{' '}
+                              {level.bonusRequiresProfessional
+                                ? 'protocolos'
+                                : level.id === 'bonus_area_autoestima_vinculos'
+                                ? 'baterias'
+                                : 'testes'}
+                            </span>
                           </>
                         ) : (
                           <>
@@ -1012,10 +1546,29 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
                             e.stopPropagation();
                             handleLevelClick(level);
                           }}
-                          className="px-2 py-1 text-[11px] font-bold text-amber-600 dark:text-amber-400 hover:text-amber-700 dark:hover:text-amber-300 flex items-center gap-0.5 transition-colors cursor-pointer shrink-0"
+                          className="px-2 py-1 text-[11px] font-bold text-amber-600 dark:text-amber-400 hover:text-amber-700 dark:hover:text-amber-300 flex items-center gap-0.5 transition-colors cursor-pointer shrink-0 whitespace-nowrap"
                         >
-                          <span>{level.bonusCategory ? 'Ver Opções' : 'Ver Resumo'}</span>
+                          <span>{!level.bonusSingleItem && (level.bonusCategory || level.bonusItemKeys) ? 'Ver Testes' : 'Ver Resumo'}</span>
                           <ChevronRight className="w-3 h-3" />
+                        </button>
+                      </>
+                    ) : isInProgress ? (
+                      <>
+                        <span className="inline-flex items-center gap-1 text-[10px] font-black text-amber-700 dark:text-amber-400 bg-amber-100 dark:bg-amber-950/60 px-2 py-0.5 rounded-md border border-amber-200 dark:border-amber-800/60 shrink-0">
+                          <Zap className="w-3 h-3 fill-current" />
+                          <span>{level.resultBadge || 'Em Andamento'}</span>
+                        </span>
+
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleLevelClick(level);
+                          }}
+                          style={{ backgroundColor: level.accentColor }}
+                          className="px-2.5 py-1.5 rounded-xl font-black text-white text-[11px] flex items-center gap-1 shadow-xs hover:opacity-95 active:scale-95 cursor-pointer transition-all shrink-0 whitespace-nowrap"
+                        >
+                          <span>Continuar</span>
+                          <ArrowRight className="w-3 h-3" />
                         </button>
                       </>
                     ) : !isUnlocked ? (
@@ -1029,12 +1582,12 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
                           onClick={(e) => {
                             e.stopPropagation();
                             if (onRequestUnlockTest) {
-                              onRequestUnlockTest(level.bonusCategory ? 'eneagrama' : level.id);
+                              onRequestUnlockTest(level.bonusCategory || level.bonusItemKeys ? 'bonus_brief_cope' : level.id);
                             } else {
                               handleLevelClick(level);
                             }
                           }}
-                          className="px-2.5 py-1.5 rounded-xl font-black bg-[#F26522] hover:bg-[#d95517] text-white text-[11px] flex items-center gap-1 shadow-xs cursor-pointer transition-all shrink-0"
+                          className="px-2.5 py-1.5 rounded-xl font-black bg-[#F26522] hover:bg-[#d95517] text-white text-[11px] flex items-center gap-1 shadow-xs cursor-pointer transition-all shrink-0 whitespace-nowrap"
                         >
                           <ShoppingBag className="w-3 h-3" />
                           <span>Liberar</span>
@@ -1053,9 +1606,9 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
                             handleLevelClick(level);
                           }}
                           style={{ backgroundColor: level.accentColor }}
-                          className="px-2.5 py-1.5 rounded-xl font-black text-white text-[11px] flex items-center gap-1 shadow-xs hover:opacity-95 active:scale-95 cursor-pointer transition-all shrink-0"
+                          className="px-2.5 py-1.5 rounded-xl font-black text-white text-[11px] flex items-center gap-1 shadow-xs hover:opacity-95 active:scale-95 cursor-pointer transition-all shrink-0 whitespace-nowrap"
                         >
-                          <span>{level.bonusCategory ? 'Ver Opções' : 'Ver / Iniciar'}</span>
+                          <span>{!level.bonusSingleItem && (level.bonusCategory || level.bonusItemKeys) ? 'Ver Testes' : 'Ver / Iniciar'}</span>
                           <ArrowRight className="w-3 h-3" />
                         </button>
                       </>
@@ -1073,19 +1626,9 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
           <div className="flex items-center gap-2">
             <Shield className="w-4 h-4 text-slate-400 dark:text-slate-500 shrink-0" />
             <span className="leading-tight">
-              Todos os testes desta dimensão são integrados ao seu perfil e não impõem ordem obrigatória.
+              Cada teste desta dimensão é independente, gera seu próprio relatório completo e não impõe ordem obrigatória.
             </span>
           </div>
-
-          {onOpenIntegratedReport && (
-            <button
-              onClick={onOpenIntegratedReport}
-              className="font-bold text-[#F26522] hover:text-amber-600 dark:hover:text-amber-400 flex items-center gap-1 cursor-pointer transition-colors shrink-0"
-            >
-              <Layers className="w-3.5 h-3.5" />
-              <span>Ver no Relatório Integrado</span>
-            </button>
-          )}
         </div>
 
       </div>
@@ -1095,7 +1638,7 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
         <LevelDetailModal
           level={selectedCompletedLevel}
           isLocked={
-            selectedCompletedLevel.bonusCategory
+            selectedCompletedLevel.bonusCategory || selectedCompletedLevel.bonusItemKeys
               ? !isBonusAreaVisibleForUser(currentUser)
               : !isTestUnlockedForUser(currentUser, selectedCompletedLevel.id)
           }
@@ -1115,8 +1658,8 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
               onRequestUnlockTest(testId);
             }
           }}
-          onOpenIntegratedReport={onOpenIntegratedReport}
           onStartBonusInstrument={onStartBonusInstrument}
+          onStartBonusBattery={onStartBonusBattery}
           onViewBonusReport={onViewBonusReport}
           onStartNativeTest={(nativeId) => {
             setSelectedCompletedLevel(null);

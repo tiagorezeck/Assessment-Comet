@@ -35,83 +35,83 @@ interface TemperamentInteractionRulerProps {
   traitAnalysis?: TraitAnalysisResult;
 }
 
-// Explicações comportamentais diretas, simples e objetivas para qualidades do radar
+// Explicações diretas para qualidades do radar
 function getQualityBehaviorDescription(label: string, temperament: TemperamentKey): string {
   const map: Record<string, string> = {
-    Comunicativo: 'Facilidade natural para construir relacionamentos, se expressar com clareza e criar pontes interpessoais.',
-    Entusiasta: 'Capacidade de contagiar grupos com energia positiva, trazendo motivação para novos projetos.',
-    Afável: 'Postura acolhedora e acessível que transmite calor humano e gera empatia imediata.',
-    Simpático: 'Habilidade de agradar e criar clima harmonioso nas interações sociais.',
-    'Bom companheiro': 'Lealdade e presença constante na rotina, fortalecendo a união dos pares.',
-    Compreensivo: 'Sensibilidade para ouvir o outro sem julgamentos precoces, respeitando diferentes visões.',
-    Sociável: 'Desenvoltura para transitar em ambientes diversos e conectar pessoas.',
-    Destacado: 'Presença marcante e magnetismo pessoal em apresentações e grupos.',
-    Crédulo: 'Disposição para confiar nos outros de forma aberta e otimista.',
-    Líder: 'Capacidade nata de assumir a frente, dar direção e mobilizar equipes para metas.',
-    Decidido: 'Agilidade para tomar decisões sob incerteza sem protelar ações.',
-    Audacioso: 'Coragem para assumir riscos calculados e desafiar o status quo.',
-    Resoluto: 'Firmeza de propósito e determinação inabalável para ir até o fim.',
-    Independente: 'Autonomia para agir por conta própria sem depender de validação constante.',
-    Prático: 'Foco direto na resolução funcional dos problemas sem rodeios.',
-    Eficiente: 'Capacidade de otimizar tempo e recursos com alta produtividade.',
-    Energético: 'Vitalidade e ritmo acelerado de trabalho para colocar ideias em prática.',
-    Otimista: 'Visão orientada a soluções e oportunidade mesmo em cenários adversos.',
-    Calmo: 'Tranquilidade e controle emocional em situações de estresse ou crise.',
-    Tranquilo: 'Ritmo sereno e pacificado que desarmar tensões ao redor.',
-    Cumpridor: 'Pontualidade e responsabilidade rigorosa com compromissos assumidos.',
-    Diplomata: 'Habilidade para mediar conflitos e encontrar pontos de acordo neutros.',
-    'Bem-humorado': 'Leveza e bom humor que tornam a convivência diária agradável.',
-    Conservador: 'Prudência na preservação daquilo que já funciona com segurança.',
-    Minucioso: 'Atenção aos detalhes finos e busca por precisão em cada entrega.',
-    Sensível: 'Profundidade empática para perceber nuances emocionais e necessidades sutis.',
-    Idealista: 'Busca por altos padrões morais, propósito e excelência conceitual.',
-    Leal: 'Fidelidade e comprometimento profundo a causas, pessoas e valores.',
-    Dedicado: 'Esforço contínuo e esmero focado no aperfeiçoamento constante.',
-    Criativo: 'Capacidade de conceber soluções originais e visões inovadoras.',
-    Profundo: 'Reflexão analítica consistente antes de tirar conclusões precipitadas.',
-    Artístico: 'Sensibilidade estética e talento para dar forma harmoniosa às ideias.',
-    Habilidoso: 'Destreza e competência técnica aprimorada para executar tarefas complexas.',
+    Comunicativo: 'Facilidade para conversar, se expressar com clareza e criar boas conexões com as pessoas.',
+    Entusiasta: 'Jeito animado que contagia o grupo e traz energia para começar novos projetos.',
+    Afável: 'Postura acolhedora e acessível que deixa as pessoas à vontade logo nos primeiros contatos.',
+    Simpático: 'Facilidade para criar um clima leve e agradável nas conversas e na convivência.',
+    'Bom companheiro': 'Presença leal e parceria constante no dia a dia, ajudando o grupo a se manter unido.',
+    Compreensivo: 'Disposição para ouvir o outro sem julgar depressa, respeitando pontos de vista diferentes.',
+    Sociável: 'Desenvoltura para circular em ambientes variados e aproximar pessoas diferentes.',
+    Destacado: 'Presença marcante que chama atenção naturalmente ao falar ou apresentar ideias.',
+    Crédulo: 'Tendência a confiar nas pessoas com abertura e boa vontade.',
+    Líder: 'Iniciativa para tomar a frente, dar direção e organizar o grupo rumo a um objetivo.',
+    Decidido: 'Rapidez para escolher um caminho e agir sem ficar adiando o que precisa ser feito.',
+    Audacioso: 'Coragem para assumir riscos calculados e testar caminhos que outros evitam.',
+    Resoluto: 'Firmeza de propósito e disposição para seguir até concluir o que começou.',
+    Independente: 'Autonomia para agir por conta própria sem precisar de aprovação o tempo todo.',
+    Prático: 'Foco direto em resolver problemas de forma simples e funcional.',
+    Eficiente: 'Capacidade de organizar tempo e esforço para entregar bons resultados sem desperdício.',
+    Energético: 'Disposição e ritmo acelerado para tirar ideias do papel com agilidade.',
+    Otimista: 'Olhar voltado para soluções e oportunidades mesmo quando surgem dificuldades.',
+    Calmo: 'Serenidade e controle das reações em momentos de pressão ou imprevisto.',
+    Tranquilo: 'Ritmo pacífico que ajuda a acalmar os ânimos e aliviar tensões ao redor.',
+    Cumpridor: 'Pontualidade e compromisso sério com tudo o que promete entregar.',
+    Diplomata: 'Habilidade para conversar com lados opostos e encontrar acordos sem desgaste.',
+    'Bem-humorado': 'Leveza e bom humor que tornam a rotina e o convívio mais fáceis.',
+    Conservador: 'Cuidado em preservar o que já funciona bem antes de trocar tudo sem necessidade.',
+    Minucioso: 'Atenção aos detalhes e cuidado para garantir precisão em cada parte do trabalho.',
+    Sensível: 'Percepção aguçada para notar nuances emocionais e necessidades que passam despercebidas.',
+    Idealista: 'Busca por sentido, coerência ética e um padrão alto no que faz.',
+    Leal: 'Compromisso verdadeiro com pessoas, valores e projetos que considera importantes.',
+    Dedicado: 'Esforço contínuo e cuidado constante para fazer bem feito o que assume.',
+    Criativo: 'Facilidade para imaginar soluções originais e sair do óbvio.',
+    Profundo: 'Costume de refletir com calma e ir além da superfície antes de tirar conclusões.',
+    Artístico: 'Sensibilidade estética e talento para dar boa forma às ideias.',
+    Habilidoso: 'Destreza e domínio técnico para executar tarefas que exigem precisão.',
   };
-  return map[label] || `Comportamento positivo do temperamento ${temperament} que fortalece o perfil e gera resultados.`;
+  return map[label] || `Qualidade associada ao temperamento ${temperament} que fortalece seus resultados no dia a dia.`;
 }
 
-// Explicações comportamentais diretas, simples e objetivas para debilidades do radar
+// Explicações diretas para debilidades do radar
 function getDebilidadeBehaviorDescription(label: string, temperament: TemperamentKey): string {
   const map: Record<string, string> = {
-    Volúvel: 'Tendência a mudar de opinião ou foco com frequência diante de novidades.',
-    Impulsivo: 'Risco de reagir no calor do momento sem ponderar consequências futuras.',
-    Exagerado: 'Propensão a dramatizar ou amplificar fatos e emoções.',
-    Inseguro: 'Hesitação interna sobre a própria capacidade diante de desafios novos.',
-    Barulhento: 'Risco de dominar o espaço de conversa sem dar margem à escuta.',
-    Medroso: 'Cautela excessiva que pode paralisar a tomada de iniciativa.',
-    Egocêntrico: 'Foco excessivo nas próprias vontades em detrimento das necessidades alheias.',
-    Indisciplinado: 'Dificuldade para manter rotinas constantes e tarefas repetitivas.',
-    Iracundo: 'Irritabilidade rápida quando contrariado ou confrontado.',
-    Sarcástico: 'Uso de ironia afiada que pode machucar ou afastar parceiros.',
-    Impaciente: 'Tolerância baixa com processos lentos ou pessoas de ritmo calmo.',
-    Vaidoso: 'Busca excessiva por reconhecimento pessoal e destaque.',
-    Intolerante: 'Dificuldade para aceitar ritmos, erros ou perspectivas diferentes.',
-    Astucioso: 'Tendência a contornar regras de forma estratégica em benefício próprio.',
-    Insensível: 'Foco excessivo em metas podendo desconsiderar o impacto humano.',
-    Autossuficiente: 'Dificuldade de pedir ajuda ou delegar, sobrecarregando a si mesmo.',
-    Inflexível: 'Resistência a mudar de ideia depois de tomar uma posição rígida.',
-    Vingativo: 'Dificuldade em esquecer ofensas ou mágoas passadas.',
-    Crítico: 'Olhar hiper-focado em falhas ou imperfeições de pessoas e processos.',
-    Antissocial: 'Necessidade de isolamento que pode afastar conexões importantes.',
-    Confuso: 'Sobreposição de pensamentos que dificulta a clareza de prioridades.',
-    Pessimista: 'Antecipação do pior cenário antes mesmo de tentar executar.',
-    Amuado: 'Reação de fechamento e silêncio diante de frustrações.',
-    Egoísta: 'Priorização dos próprios interesses e conforto individual.',
-    Calculista: 'Análise excessivamente fria das vantagens de cada interação.',
-    Desmotivado: 'Falta de impulso para iniciar projetos sem um estímulo externo.',
-    Temeroso: 'Evitação de riscos e confrontos por receio de instabilidade.',
-    Introvertido: 'Tendência a guardar percepções sem se posicionar verbalmente.',
-    Desconfiado: 'Suspeita prévia sobre intenções de terceiros antes de criar vínculo.',
-    Contemplativo: 'Foco exagerado em pensar sem converter a reflexão em ação.',
-    Pretensioso: 'Postura velada de superioridade em relação às escolhas alheias.',
-    Indeciso: 'Paralisia por análise ao ponderar opções sem bater o martelo.',
+    Volúvel: 'Tendência a mudar de opinião ou de foco rápido demais quando surge uma novidade.',
+    Impulsivo: 'Risco de agir ou falar no calor do momento antes de pensar nas consequências.',
+    Exagerado: 'Propensão a aumentar fatos ou reações mais do que a situação pede.',
+    Inseguro: 'Dúvida interna sobre a própria capacidade diante de desafios novos.',
+    Barulhento: 'Risco de falar demais e ocupar o espaço da conversa sem deixar o outro falar.',
+    Medroso: 'Cautela excessiva que pode travar a iniciativa na hora de agir.',
+    Egocêntrico: 'Foco exagerado na própria vontade ou ponto de vista, esquecendo o que o outro precisa.',
+    Indisciplinado: 'Dificuldade para manter rotina constante e concluir tarefas mais repetitivas.',
+    Iracundo: 'Irritação rápida quando é contrariado ou quando algo sai do combinado.',
+    Sarcástico: 'Uso de ironia pesada que pode ferir ou afastar quem está por perto.',
+    Impaciente: 'Pouca tolerância com processos lentos ou pessoas que têm um ritmo mais calmo.',
+    Vaidoso: 'Busca exagerada por destaque, aplauso ou reconhecimento pessoal.',
+    Intolerante: 'Dificuldade para aceitar erros, ritmos ou jeitos de pensar diferentes do seu.',
+    Astucioso: 'Tendência a usar atalhos ou manobras para levar vantagem nas situações.',
+    Insensível: 'Foco tão grande na meta que acaba deixando de lado o impacto sobre as pessoas.',
+    Autossuficiente: 'Dificuldade para pedir ajuda ou dividir tarefas, acabando sobrecarregado.',
+    Inflexível: 'Resistência a rever uma decisão mesmo quando o cenário já mudou.',
+    Vingativo: 'Dificuldade para deixar mágoas para trás quando se sente injustiçado.',
+    Crítico: 'Olhar muito voltado para defeitos e falhas em pessoas, planos e entregas.',
+    Antissocial: 'Vontade de se isolar em excesso, perdendo contatos e trocas importantes.',
+    Confuso: 'Excesso de pensamentos ao mesmo tempo, dificultando definir o que vem primeiro.',
+    Pessimista: 'Tendência a esperar que dê errado antes mesmo de colocar a ideia em prática.',
+    Amuado: 'Costume de se fechar no silêncio quando fica frustrado ou chateado.',
+    Egoísta: 'Inclinação a priorizar apenas o próprio conforto ou interesse.',
+    Calculista: 'Postura fria demais ao avaliar o ganho pessoal em cada contato.',
+    Desmotivado: 'Falta de impulso para começar projetos sem um empurrão externo.',
+    Temeroso: 'Tendência a evitar riscos e conversas difíceis por medo de perder a calma ou a segurança.',
+    Introvertido: 'Costume de guardar o que pensa para si e deixar de se posicionar quando precisa.',
+    Desconfiado: 'Pé atrás constante sobre a intenção dos outros antes de construir confiança.',
+    Contemplativo: 'Excesso de análise e pouca ação prática na hora de decidir.',
+    Pretensioso: 'Postura discreta de achar que sua forma de ver as coisas é superior à dos outros.',
+    Indeciso: 'Dificuldade para fechar uma escolha por querer analisar todas as opções sem fim.',
   };
-  return map[label] || `Tendência de atenção do temperamento ${temperament} a ser dosada para evitar atritos.`;
+  return map[label] || `Ponto de atenção do temperamento ${temperament} que pede equilíbrio para evitar atritos.`;
 }
 
 export const TemperamentInteractionRuler: React.FC<TemperamentInteractionRulerProps> = ({
@@ -135,7 +135,7 @@ export const TemperamentInteractionRuler: React.FC<TemperamentInteractionRulerPr
           </div>
           <div>
             <span className="text-xs font-black uppercase tracking-wider text-cyan-600 dark:text-cyan-400 block">
-              Módulo Automático de Compatibilidade
+              Leitura Automática de Compatibilidade
             </span>
             <h3 className="text-xl font-black text-slate-900 dark:text-white font-serif">
               Compatibilidade entre Temperamentos e Elementos (Perfil Equilibrado)
@@ -144,7 +144,7 @@ export const TemperamentInteractionRuler: React.FC<TemperamentInteractionRulerPr
         </div>
 
         <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-          O teste identificou uma distribuição exatamente uniforme de <strong>25% para cada temperamento</strong>. Nenhuma dupla sobressai sobre as demais. O sistema preserva a neutralidade real sem inventar uma combinação artificial.
+          O teste mostrou uma divisão uniforme de <strong>25% para cada temperamento</strong>. Como nenhuma dupla aparece acima das outras, a análise mantém o equilíbrio real sem forçar uma combinação artificial.
         </p>
 
         {/* Barra Uniforme de 4 Cores */}
@@ -180,20 +180,20 @@ export const TemperamentInteractionRuler: React.FC<TemperamentInteractionRulerPr
             </div>
             <div>
               <span className="text-xs font-black uppercase tracking-wider text-rose-600 dark:text-rose-400 block">
-                Módulo Automático de Compatibilidade · Predominância Única
+                Leitura de Compatibilidade · Predominância Única
               </span>
               <h3 className="text-xl font-black text-slate-900 dark:text-white font-serif">
-                Compatibilidade {pElem.name.toUpperCase()} ({pElem.element.toUpperCase()}) — {pGlobal}% Global
+                Compatibilidade {pElem.name.toUpperCase()} ({pElem.element.toUpperCase()}, {pGlobal}% no resultado)
               </h3>
             </div>
           </div>
           <span className="px-3.5 py-1.5 rounded-full text-xs font-black bg-rose-100 dark:bg-rose-950/60 text-rose-800 dark:text-rose-300 border border-rose-300 dark:border-rose-800">
-            Intensidade Superior a 50%
+            Acima de 50% do perfil
           </span>
         </div>
 
         <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-          Seu perfil apresenta um temperamento estritamente dominante (<strong>{pGlobal}% global</strong>). O sistema exibe a compatibilidade focada na intensidade do temperamento principal, detalhando forças e desafios de forma direta.
+          Seu resultado mostra um temperamento principal bem marcado (<strong>{pGlobal}% do total</strong>). Por isso, a leitura foca diretamente nas forças e cuidados desse estilo dominante.
         </p>
 
         {/* Barra Adaptada de Intensidade do Temperamento Único */}
@@ -282,13 +282,13 @@ export const TemperamentInteractionRuler: React.FC<TemperamentInteractionRulerPr
         <div>
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 text-xs font-black uppercase tracking-wider mb-1.5">
             <Sliders className="w-3.5 h-3.5" />
-            <span>Módulo Automático de Compatibilidade</span>
+            <span>Compatibilidade da Dupla Principal</span>
           </div>
           <h3 className="text-2xl font-black text-slate-900 dark:text-white font-serif tracking-tight">
             Compatibilidade entre Temperamentos e Elementos
           </h3>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            Cálculo automático da complementaridade, forças, desafios e dinâmica comportamental da dupla
+            Como os seus dois temperamentos mais fortes se completam, geram força ou criam atrito
           </p>
         </div>
 
@@ -393,7 +393,7 @@ export const TemperamentInteractionRuler: React.FC<TemperamentInteractionRulerPr
         <div className="flex items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400 bg-white/60 dark:bg-slate-900/40 p-2.5 rounded-xl border border-slate-200/80 dark:border-slate-800">
           <Info className="w-3.5 h-3.5 text-amber-500 shrink-0" />
           <span>
-            <strong>Cálculo Automático de Compatibilidade:</strong> Os percentuais relativos refletem estritamente os resultados do teste ({p1Global}% e {p2Global}% globais). A régua é um indicador de leitura e não permite manipulação manual.
+            <strong>Base da régua:</strong> as porcentagens mostram o peso de cada um dentro da sua dupla principal (com base em {p1Global}% e {p2Global}% do total do teste).
           </span>
         </div>
       </div>
@@ -403,8 +403,8 @@ export const TemperamentInteractionRuler: React.FC<TemperamentInteractionRulerPr
         <div className="p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800/80 text-xs text-amber-800 dark:text-amber-300 flex items-center gap-3">
           <AlertTriangle className="w-5 h-5 shrink-0 text-amber-600" />
           <div>
-            <strong className="block font-black uppercase tracking-wide">Sinalização de Ambiguidade Técnica</strong>
-            <span>{tieNotes || 'Houve proximidade expressiva entre o segundo e o terceiro colocado nas pontuações brutas do teste.'}</span>
+            <strong className="block font-black uppercase tracking-wide">Observação sobre Pontuações Próximas</strong>
+            <span>{tieNotes || 'O segundo e o terceiro temperamento ficaram com pontuações muito próximas neste teste.'}</span>
           </div>
         </div>
       )}
@@ -415,10 +415,10 @@ export const TemperamentInteractionRuler: React.FC<TemperamentInteractionRulerPr
           <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2.5">
             <h4 className="text-sm font-black text-slate-900 dark:text-white uppercase tracking-wider font-serif flex items-center gap-2">
               <Sparkles className="w-4 h-4 text-amber-500" />
-              <span>Forças e Desafios (Análise dos Traços do Radar)</span>
+              <span>Forças e Desafios em Destaque no Radar</span>
             </h4>
             <span className="text-[11px] font-bold text-slate-400">
-              Explicação Simples, Objetiva e Clean
+              Leitura prática do dia a dia
             </span>
           </div>
 
@@ -523,7 +523,7 @@ export const TemperamentInteractionRuler: React.FC<TemperamentInteractionRulerPr
             </h4>
           </div>
           <span className="text-[11px] font-bold text-slate-400">
-            Hipóteses Comportamentais a Verificar
+            Pontos para observar na prática
           </span>
         </div>
 

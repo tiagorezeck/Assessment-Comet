@@ -99,7 +99,7 @@ Baseado no PERMA-Profiler (Butler & Kern, 2016) · Modelo de Martin Seligman.`;
             </div>
 
             <h1 className="text-xl font-black text-indigo-600 mb-1 tracking-tight">
-              PERMA — Bem-Estar & Florescimento
+              PERMA: Bem-Estar &amp; Florescimento
             </h1>
             <p className="text-xs text-slate-500 mb-5">
               Participante: <strong>{participantLabel}</strong> · Índice Geral:{' '}

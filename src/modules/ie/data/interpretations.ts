@@ -121,25 +121,25 @@ export const INTERPRETATIONS: Record<DimensionId, Record<ClassificationBand, Dim
       perguntaReflexao: 'Como transformar a sua clareza interior em um recurso ainda mais ativo para inspirar e orientar quem está ao seu redor?'
     },
     'Muito alto': {
-      oQueSugere: 'O resultado evidencia uma competência muito sólida de autoconsciência percebida. Você possui clareza lúcida e em tempo real sobre seus sentimentos, motivos e padrões de comportamento. Sua autoimagem é calibrada e você reconhece com serenidade seus pontos fortes e limitações.',
+      oQueSugere: 'O resultado mostra uma autoconsciência muito bem desenvolvida. Você percebe com clareza seus sentimentos, motivos e padrões de reação no momento em que acontecem, além de reconhecer com serenidade seus pontos fortes e limites.',
       oQuePreservar: [
-        'A soberania sobre seu diálogo interno e a capacidade de nomear estados com precisão cirúrgica.',
-        'A vigilância humilde, evitando o excesso de confiança ou a presunção de total imunidade ao estresse.'
+        'O domínio sobre sua conversa interna e a clareza para identificar o que está sentindo na hora.',
+        'A postura humilde de continuar atento ao estresse, sem achar que está imune a ele.'
       ],
       oQueDesenvolver: [
-        'Flexibilidade diante de situações ambíguas em que as próprias emoções se contradizem.',
-        'Mentoria e suporte para ajudar outras pessoas a desenvolverem sua própria bússola interior.'
+        'Flexibilidade em situações confusas em que sentimentos opostos aparecem ao mesmo tempo.',
+        'Apoio próximo para ajudar outras pessoas a desenvolverem essa mesma percepção sobre si.'
       ],
       aplicacoesPraticas: {
-        pessoal: 'Atuar como esteio sereno na família ou ciclo social, oferecendo clareza sem impor sua percepção aos outros.',
-        profissional: 'Liderar negociações complexas com autodomínio exemplar, servindo de termômetro e âncora emocional para o grupo.'
+        pessoal: 'Ajudar a manter o equilíbrio na família ou entre amigos, oferecendo clareza sem impor sua leitura aos outros.',
+        profissional: 'Conduzir conversas e negociações difíceis com autocontrole, trazendo calma para o grupo.'
       },
       recomendacoes: [
-        'Canalize essa acuidade para orientar colaboradores e pares no desenvolvimento de autopercepção.',
-        'Monitore se a consciência constante não está gerando autocobrança desmedida por manter-se sempre equilibrado.',
-        'Mantenha contato regular com novos contextos desafiadores para testar sua autoconsciência em cenários imprevistos.'
+        'Use essa clareza para orientar colegas ou pessoas próximas a reconhecerem seus próprios sinais emocionais.',
+        'Observe se a atenção constante às emoções não está virando cobrança exagerada para estar sempre equilibrado.',
+        'Teste sua calma em contextos novos e imprevisíveis para continuar aprendendo sobre si.'
       ],
-      perguntaReflexao: 'De que maneira você pode colocar sua bússola emocional a serviço do crescimento e da segurança psicológica dos ambientes que você integra?'
+      perguntaReflexao: 'Como você pode usar essa clareza sobre o que sente para ajudar as pessoas ao seu redor a se sentirem mais seguras?'
     }
   },
 
@@ -148,26 +148,26 @@ export const INTERPRETATIONS: Record<DimensionId, Record<ClassificationBand, Dim
   // ==========================================
   gestao: {
     'Muito baixo': {
-      oQueSugere: 'O resultado sugere dificuldade recorrente em regular impulsos e preservar a compostura diante de pressões ou frustrações. Situações adversas tendem a gerar reações desproporcionais, arrependimento posterior e sensação de sequestro emocional prolongado.',
+      oQueSugere: 'O resultado sugere dificuldade frequente para segurar impulsos e manter a calma diante de pressões ou frustrações. Situações difíceis tendem a gerar reações maiores do que você gostaria, arrependimento depois e a sensação de ficar tomado pela emoção por um bom tempo.',
       oQuePreservar: [
-        'A energia autêntica e a paixão colocada nas situações vividas.',
-        'O desejo genuíno de encontrar caminhos mais equilibrados para lidar com momentos de tensão.'
+        'A entrega autêntica e a energia que você coloca no que vive.',
+        'O desejo sincero de encontrar formas mais equilibradas de lidar com momentos tensos.'
       ],
       oQueDesenvolver: [
-        'Técnicas de pausa e respiração tática para interromper o impulso imediato de resposta.',
-        'Tolerância ao desconforto e à frustração sem recorrer a ataques verbais ou recolhimento abrupto.',
-        'Reenquadramento cognitivo para não tratar contratempos pontuais como catástrofes irremediáveis.'
+        'Técnicas simples de pausa e respiração para interromper o impulso imediato de resposta.',
+        'Mais tolerância ao desconforto e à frustração, sem partir para ataques verbais ou se fechar de forma brusca.',
+        'Aprender a reinterpretar a situação para não tratar contratempos pontuais como problemas sem solução.'
       ],
       aplicacoesPraticas: {
-        pessoal: 'Ao sentir raiva em casa, afastar-se fisicamente por 10 minutos comunicando: "estou irritado agora, vou dar uma volta e conversamos com calma".',
-        profissional: 'Diante de uma crítica dura ou cobrança injusta, esperar no mínimo 1 hora antes de redigir qualquer resposta escrita.'
+        pessoal: 'Ao sentir raiva em casa, afastar-se por 10 minutos avisando com respeito: "estou irritado agora, vou tomar um ar e já conversamos com calma".',
+        profissional: 'Diante de uma crítica dura ou cobrança que pareça injusta, esperar pelo menos 1 hora antes de escrever qualquer resposta.'
       },
       recomendacoes: [
-        'Implemente a regra de ouro dos 10 segundos: conte mentalmente respirando pelo diafragma antes de emitir qualquer resposta tensa.',
-        'Pratique atividade física regular como válvula essencial de descompressão hormonal do estresse acumulado.',
-        'Identifique o primeiro sinal físico da raiva (calor no peito, punhos cerrados) e utilize-o como comando mental para desacelerar.'
+        'Use a regra dos 10 segundos: respire fundo e devagar antes de responder em qualquer conversa tensa.',
+        'Pratique atividade física com regularidade como forma essencial de aliviar a tensão acumulada no corpo.',
+        'Identifique o primeiro sinal físico da raiva (calor no peito, mãos fechadas) e use esse aviso para desacelerar.'
       ],
-      perguntaReflexao: 'Qual preço você tem pago em seus relacionamentos pessoais e profissionais quando permite que a impulsividade assuma o controle?'
+      perguntaReflexao: 'Qual preço você tem pagado nas suas relações pessoais e no trabalho quando deixa o impulso falar mais alto?'
     },
     'Baixo': {
       oQueSugere: 'O resultado sugere que, embora você consiga manter a calma em cenários familiares, sua estabilidade emocional oscila sensivelmente sob pressão prolongada ou quando contrariado. Pode levar tempo considerável para recuperar o equilíbrio após um desentendimento.',
@@ -198,9 +198,9 @@ export const INTERPRETATIONS: Record<DimensionId, Record<ClassificationBand, Dim
         'A habilidade de reorientar a atenção para a resolução do problema após o primeiro impacto.'
       ],
       oQueDesenvolver: [
-        'Blindagem contra contágio emocional em ambientes com clima pesado ou negativista.',
-        'Regulação emocional interna profunda, sem apenas reprimir a raiva para fora (evitando somatização).',
-        'Capacidade de adaptar o tom de voz e o ritmo corporal no auge de divergências de opinião.'
+        'Proteção para não absorver o clima pesado ou o pessimismo do ambiente.',
+        'Equilíbrio emocional verdadeiro, evitando apenas engolir a raiva para não mostrar (o que acaba virando tensão física ou cansaço).',
+        'Atenção ao tom de voz e à postura corporal no meio de discussões difíceis.'
       ],
       aplicacoesPraticas: {
         pessoal: 'Manter a serenidade durante birras de filhos ou cobranças de familiares com base na escuta paciente.',
@@ -268,106 +268,106 @@ export const INTERPRETATIONS: Record<DimensionId, Record<ClassificationBand, Dim
         'O respeito aos próprios limites de estafa e descanso.'
       ],
       oQueDesenvolver: [
-        'Autodisciplina baseada em micro-hábitos e não na dependência de "inspiração" passageira.',
-        'Capacidade de quebrar metas grandes em etapas menores e imediatamente executáveis.',
-        'Construção de senso de propósito interno independente de elogios ou supervisão externa.'
+        'Disciplina apoiada em pequenos hábitos diários, sem depender de animação momentânea.',
+        'Capacidade de dividir metas grandes em passos menores que possam ser feitos logo.',
+        'Construção de motivação própria, sem precisar sempre de elogios ou cobrança de fora.'
       ],
       aplicacoesPraticas: {
-        pessoal: 'Iniciar uma rotina de autocuidado comprometendo-se com apenas 10 minutos diários em vez de metas inatingíveis.',
-        profissional: 'Adotar a técnica Pomodoro (25 minutos de foco total sem celular) para avançar nas tarefas que geram resistência.'
+        pessoal: 'Começar uma rotina de autocuidado com apenas 10 minutos por dia, em vez de metas difíceis de manter.',
+        profissional: 'Usar blocos de 25 minutos de foco sem celular (método Pomodoro) para destravar tarefas que geram resistência.'
       },
       recomendacoes: [
-        'Associe cada tarefa difícil a um ganho futuro concreto que faça sentido pessoal para você.',
-        'Elimine as três principais fontes de distração no seu espaço de trabalho durante a primeira hora da manhã.',
-        'Comemore pequenas vitórias diárias para estimular a dopamina ligada ao progresso contínuo.'
+        'Ligue cada tarefa difícil a um resultado concreto que faça sentido para você.',
+        'Afaste as três maiores distrações da sua mesa durante a primeira hora da manhã.',
+        'Reconheça pequenas vitórias do dia para manter a sensação de avanço contínuo.'
       ],
-      perguntaReflexao: 'O que você deixaria de adiar hoje se tivesse a certeza de que a disciplina supera qualquer falta passageira de vontade?'
+      perguntaReflexao: 'O que você deixaria de adiar hoje se confiasse mais na constância do que na vontade do momento?'
     },
     'Baixo': {
-      oQueSugere: 'O resultado indica que sua motivação oscila substancialmente em função do humor do dia ou do retorno imediato que recebe. Quando encontra barreiras iniciais, a tendência à procrastinação ou desânimo pode comprometer o fechamento de metas importantes.',
+      oQueSugere: 'O resultado indica que sua motivação oscila bastante conforme o humor do dia ou o retorno imediato que você recebe. Quando surgem barreiras logo no início, a tendência a adiar ou desanimar pode atrapalhar a conclusão de metas importantes.',
       oQuePreservar: [
-        'O entusiasmo genuíno que surge quando um projeto desperta seu interesse pessoal.',
-        'A busca por significado no que se propõe a realizar.'
+        'O entusiasmo sincero que aparece quando um projeto desperta seu interesse.',
+        'A busca por sentido no que você escolhe fazer.'
       ],
       oQueDesenvolver: [
-        'Tolerância ao esforço monótono que sustenta o sucesso no longo prazo.',
-        'Visão de longo alcance para aceitar adiar confortos instantâneos por conquistas consistentes.',
-        'Resiliência para tratar erros como feedback técnico e não como atestado de incompetência.'
+        'Fôlego para atravessar partes mais repetitivas que sustentam resultados de longo prazo.',
+        'Paciência para abrir mão de distrações imediatas por conquistas mais consistentes.',
+        'Lidar com erros como retorno prático para ajustar a rota, e não como sinal de incapacidade.'
       ],
       aplicacoesPraticas: {
-        pessoal: 'Manter a constância em planos de médio prazo (estudos, finanças) mesmo quando o progresso não for visível a cada semana.',
-        profissional: 'Entregar entregáveis com qualidade até o fim, resistindo à tentação de afrouxar o ritmo na reta final do projeto.'
+        pessoal: 'Manter a regularidade em planos de médio prazo (estudos, finanças) mesmo quando o resultado não aparece toda semana.',
+        profissional: 'Entregar projetos com capricho até o último detalhe, sem perder o ritmo na reta final.'
       },
       recomendacoes: [
-        'Defina a "prioridade inegociável do dia" na véspera e execute-a antes de abrir redes sociais ou caixas de entrada.',
-        'Crie um painel visual simples com seus objetivos centrais para o trimestre.',
-        'Procure um parceiro de prestação de contas (accountability buddy) para compartilhar compromissos semanais.'
+        'Escolha na véspera a tarefa mais importante do dia seguinte e comece por ela antes de abrir mensagens ou redes sociais.',
+        'Monte um quadro simples e visível com seus objetivos centrais para os próximos meses.',
+        'Compartilhe seus compromissos da semana com alguém de confiança para ajudar a manter a constância.'
       ],
-      perguntaReflexao: 'Quais desculpas você tem contado a si mesmo para justificar abandonar objetivos relevantes no primeiro sinal de dificuldade?'
+      perguntaReflexao: 'Quais justificativas você tem dado a si mesmo para abandonar planos importantes diante dos primeiros obstáculos?'
     },
     'Em desenvolvimento': {
-      oQueSugere: 'O resultado indica uma automotivação consistente na maioria das situações cotidianas. Você tem iniciativa própria, cumpre prazos e consegue focar no trabalho mesmo sem cobrança externa constante, embora contratempos severos ou projetos muito longos ainda demandem esforço extra para sustentar o ânimo.',
+      oQueSugere: 'O resultado indica uma automotivação firme na maior parte da rotina. Você toma iniciativa, cumpre prazos e mantém o foco mesmo sem cobrança externa o tempo todo, embora imprevistos mais duros ou projetos muito longos ainda exijam esforço extra para segurar o ânimo.',
       oQuePreservar: [
-        'A capacidade de persistir em objetivos mesmo após semanas desgastantes.',
-        'A atitude de buscar aprendizado com os percalços ao invés de buscar culpados.'
+        'A capacidade de seguir firme nos objetivos mesmo depois de semanas cansativas.',
+        'A atitude de procurar aprendizado nos erros em vez de ficar buscando culpados.'
       ],
       oQueDesenvolver: [
-        'Capacidade de manter a clareza de visão mesmo em períodos de seca de resultados.',
-        'Estabelecimento de metas pessoais autodesafiadoras que tirem você da zona de conforto seguro.',
-        'Proteção contra esgotamento, dosando a energia para uma maratona e não para um sprint.'
+        'Clareza de direção mesmo em fases em que os resultados demoram a aparecer.',
+        'Metas desafiadoras na medida certa para evitar acomodação.',
+        'Cuidado para não se esgotar, dosando a energia para uma jornada longa em vez de gastar tudo em arrancadas curtas.'
       ],
       aplicacoesPraticas: {
-        pessoal: 'Retomar com determinação projetos autorais ou hábitos saudáveis após uma semana de imprevistos.',
-        profissional: 'Liderar a execução de entregas mesmo quando a equipe ou o cliente demorarem a responder, mantendo o ritmo.'
+        pessoal: 'Retomar projetos pessoais ou hábitos saudáveis depois de uma semana corrida de imprevistos.',
+        profissional: 'Manter o ritmo das entregas mesmo quando colegas ou clientes demoram para dar retorno.'
       },
       recomendacoes: [
-        'Revise trimestralmente seu alinhamento entre as tarefas do cotidiano e seus objetivos de carreira de 3 anos.',
-        'Treine o reenquadramento: em vez de pensar "preciso fazer isso", formule "escolho fazer isso porque valorizo o resultado".',
-        'Incorpore desafios voluntários incrementais que ampliem sua autoconfiança realizadora.'
+        'Revise a cada três meses se suas tarefas diárias ainda conversam com o que você quer para os próximos anos.',
+        'Troque "tenho que fazer isso" por "escolho fazer isso porque valorizo onde quero chegar".',
+        'Inclua aos poucos desafios que ampliem sua confiança na própria capacidade de realizar.'
       ],
-      perguntaReflexao: 'Qual objetivo relevante para sua vida está adormecido simplesmente porque exige um esforço contínuo sem recompensa imediata?'
+      perguntaReflexao: 'Qual objetivo importante para sua vida está parado apenas porque exige constância antes de mostrar resultado?'
     },
     'Alto': {
-      oQueSugere: 'O resultado reflete alta automotivação percebida. Você é proativo, tem foco afiado em resultados, persiste com determinação perante reveses e mantém uma postura otimista orientada para soluções, impulsionando a si mesmo e contagiando o ambiente ao redor.',
+      oQueSugere: 'O resultado mostra alta automotivação. Você toma iniciativa, mantém foco nos resultados, persiste diante de contratempos e busca soluções práticas, o que movimenta seu próprio trabalho e costuma animar quem está por perto.',
       oQuePreservar: [
-        'A iniciativa autônoma e a persistência obstinada na busca de soluções.',
-        'A disciplina com que lida com o adiamento de gratificações em prol de objetivos estratégicos.'
+        'A iniciativa própria e a persistência para encontrar saídas.',
+        'A disciplina de esperar por resultados maiores no médio e longo prazo sem perder o rumo.'
       ],
       oQueDesenvolver: [
-        'Cuidado com a impaciência em relação a pessoas que possuem ritmo de execução mais compassado.',
-        'Atenção para não ignorar sinais de cansaço corporal sob pretexto de foco inabalável.'
+        'Cuidado com a impaciência diante de pessoas que têm um ritmo de trabalho mais lento.',
+        'Atenção para não ignorar sinais de cansaço físico em nome da produtividade.'
       ],
       aplicacoesPraticas: {
-        pessoal: 'Conquistar metas de desenvolvimento físico, financeiro ou acadêmico com autonomia admirável.',
-        profissional: 'Assumir projetos ambíguos do zero e transformá-los em entregas concretas sem precisar de supervisão.'
+        pessoal: 'Alcançar metas de saúde, finanças ou estudos com autonomia.',
+        profissional: 'Pegar projetos pouco definidos do zero e transformá-los em entregas concretas sem depender de cobrança.'
       },
       recomendacoes: [
-        'Pratique o repouso ativo planejado, tratando a recuperação como parte essencial da alta performance sustentável.',
-        'Adapte sua linguagem para engajar colegas sem fazê-los sentir cobrança sufocante.',
-        'Ajude a criar ambientes que favoreçam a autonomia e a motivação intrínseca das outras pessoas.'
+        'Reserve momentos planejados de descanso, tratando a recuperação como parte de um ritmo saudável e duradouro.',
+        'Ajuste o jeito de cobrar e engajar colegas para que se sintam motivados, e não pressionados demais.',
+        'Ajude a criar ambientes em que outras pessoas também tenham autonomia para propor e fazer.'
       ],
-      perguntaReflexao: 'A sua dedicação apaixonada às metas está deixando espaço suficiente para celebrar o presente e cultivar suas relações?'
+      perguntaReflexao: 'Sua dedicação intensa às metas está deixando espaço para aproveitar o presente e cuidar das suas relações?'
     },
     'Muito alto': {
-      oQueSugere: 'O resultado evidencia uma força motriz interna extraordinária. Sua capacidade de iniciativa, foco inabalável e resiliência diante de adversidades é um diferencial marcante. Você encontra significado e aprendizado contínuo até nos piores cenários, renovando constantemente suas metas.',
+      oQueSugere: 'O resultado mostra uma força interna muito acima da média. Sua iniciativa, foco firme e persistência diante de dificuldades chamam atenção. Mesmo em cenários difíceis, você costuma encontrar sentido para seguir aprendendo e ajustando suas metas.',
       oQuePreservar: [
-        'A inesgotável energia propositiva e a crença fundada no potencial de superação.',
-        'A integridade ética ao perseguir metas mesmo em conjunturas desfavoráveis.'
+        'A energia construtiva e a confiança na capacidade de superar obstáculos.',
+        'A retidão na forma de buscar resultados, mesmo quando o cenário não ajuda.'
       ],
       oQueDesenvolver: [
-        'Flexibilidade para saber quando recalibrar ou descontinuar uma meta que perdeu o sentido real.',
-        'Empatia com as vulnerabilidades alheias, sem impor aos outros sua própria régua de exigência.'
+        'Flexibilidade para saber a hora de mudar ou encerrar uma meta que perdeu o sentido.',
+        'Compreensão com os limites dos outros, sem exigir de todos o mesmo nível de cobrança que você faz consigo.'
       ],
       aplicacoesPraticas: {
-        pessoal: 'Inspirar familiares e amigos por meio do exemplo vivido de superação e perseverança generosa.',
-        profissional: 'Empreender iniciativas pioneiras, transformar times desmotivados e liderar jornadas de virada estratégica.'
+        pessoal: 'Inspirar familiares e amigos pelo exemplo concreto de dedicação e constância.',
+        profissional: 'Tirar projetos difíceis do papel, reanimar equipes desmotivadas e conduzir viradas importantes.'
       },
       recomendacoes: [
-        'Estabeleça auditorias periódicas de propósito para garantir que sua energia não esteja sendo gasta em causas estéreis.',
-        'Treine o desapego saudável da necessidade de estar sempre no ápice da produtividade.',
-        'Transmita metodologias de foco e resiliência para novas gerações de talentos.'
+        'Faça revisões periódicas dos seus objetivos para ter certeza de que sua energia está indo para o que realmente importa.',
+        'Permita-se desacelerar sem culpa quando não estiver produzindo no máximo.',
+        'Compartilhe seus métodos de organização e foco com profissionais mais novos.'
       ],
-      perguntaReflexao: 'Como utilizar sua excepcional energia realizadora não apenas para bater metas, mas para construir legados humanos duradouros?'
+      perguntaReflexao: 'Como usar sua energia realizadora não só para bater metas, mas para construir relações e resultados que façam bem às pessoas ao seu redor?'
     }
   },
 
@@ -378,8 +378,8 @@ export const INTERPRETATIONS: Record<DimensionId, Record<ClassificationBand, Dim
     'Muito baixo': {
       oQueSugere: 'O resultado sugere tendência a interpretar o mundo quase que exclusivamente a partir das próprias necessidades e referenciais lógicos. Há dificuldade em captar sinais não verbais de desconforto nos outros e em compreender pontos de vista divergentes dos seus.',
       oQuePreservar: [
-        'A objetividade e a objetiva capacidade analítica na análise de problemas.',
-        'A franqueza e a clareza quanto aos seus próprios posicionamentos.'
+        'A objetividade e a clareza lógica na análise de problemas.',
+        'A franqueza e a firmeza nos seus posicionamentos.'
       ],
       oQueDesenvolver: [
         'Escuta atenta e silenciosa antes de tirar conclusões precipitadas sobre o outro.',
@@ -469,8 +469,8 @@ export const INTERPRETATIONS: Record<DimensionId, Record<ClassificationBand, Dim
         'A visão compassiva e humanizadora dos processos organizacionais e sociais.'
       ],
       oQueDesenvolver: [
-        'Estabelecimento firme de fronteiras para não transformar sua empatia em autossacrifício sistemático.',
-        'Distinção lúcida entre ajudar alguém a crescer e assumir a responsabilidade pelas consequências das escolhas do outro.'
+        'Limites firmes para não transformar sua empatia em sacrifício constante das próprias necessidades.',
+        'Diferenciar claramente entre apoiar alguém e assumir a responsabilidade pelas escolhas do outro.'
       ],
       aplicacoesPraticas: {
         pessoal: 'Fortalecer relacionamentos para a vida inteira baseados em intimidade emocional autêntica e respeito mútuo.',
@@ -540,9 +540,7 @@ export const INTERPRETATIONS: Record<DimensionId, Record<ClassificationBand, Dim
         'A habilidade de integrar equipes com colaboração e boa vontade.'
       ],
       oQueDesenvolver: [
-        'Poder de influência e persuasão baseado em valores e visão compartilhada, não apenas autoridade.',
-        'Mediação construtiva de conflitos entre terceiros.',
-        'Refinamento do feedback corretivo, transformando momentos difíceis em impulsos de crescimento mútuo.'
+        'Retorno construtivo sobre erros e ajustes, transformando conversas difíceis em aprendizado mútuo.'
       ],
       aplicacoesPraticas: {
         pessoal: 'Atuar como facilitador pacífico em desavenças de grupos de amigos ou familiares.',
@@ -556,25 +554,25 @@ export const INTERPRETATIONS: Record<DimensionId, Record<ClassificationBand, Dim
       perguntaReflexao: 'Como elevar a sua comunicação do nível da mera cordialidade para o patamar da verdadeira influência e inspiração?'
     },
     'Alto': {
-      oQueSugere: 'O resultado reflete alta proficiência social percebida. Você se comunica com clareza e empatia, transita com naturalidade entre diferentes círculos sociais, administra conflitos com maturidade construtiva e contribui ativamente para atmosferas de confiança e cooperação produtiva.',
+      oQueSugere: 'O resultado reflete alta habilidade social. Você se comunica com clareza e empatia, transita bem entre diferentes grupos, lida com conflitos de forma construtiva e ajuda a criar ambientes de confiança e cooperação.',
       oQuePreservar: [
-        'A capacidade de mobilizar pessoas com entusiasmo e respeito genuíno.',
-        'A destreza na condução de conversas delicadas sem romper laços de afeto e respeito.'
+        'A capacidade de mobilizar pessoas com entusiasmo e respeito.',
+        'O cuidado ao conduzir conversas delicadas sem romper laços.'
       ],
       oQueDesenvolver: [
-        'Atenção para que a facilidade social não mascare a necessidade de aprofundamento ou posicionamentos firmes impopulares.',
-        'Desenvolvimento de liderança servidora em níveis mais amplos e estratégicos.'
+        'Atenção para que a facilidade social não atrapalhe posicionamentos firmes quando necessário.',
+        'Desenvolvimento de uma liderança que forma novas pessoas e amplia o alcance do grupo.'
       ],
       aplicacoesPraticas: {
         pessoal: 'Ser uma referência acolhedora e agregadora nos círculos de amigos e familiares.',
-        profissional: 'Liderar times multidisciplinares integrando culturas diversas e mantendo elevado engajamento e sinergia.'
+        profissional: 'Conduzir times multidisciplinares integrando perfis diversos e mantendo bom engajamento.'
       },
       recomendacoes: [
-        'Mantenha reuniões de alinhamento com foco em segurança psicológica e estímulo a vozes dissidentes.',
-        'Pratique o networking bidirecional contínuo, gerando valor para pessoas sem esperar retribuição imediata.',
-        'Sirva de mentor para profissionais técnicos que desejam desenvolver traquejo interpessoal e negociação.'
+        'Mantenha reuniões de alinhamento com espaço seguro para ouvir opiniões diferentes.',
+        'Cultive trocas genuínas e constantes com sua rede de contatos, oferecendo ajuda sem esperar retorno imediato.',
+        'Apoie profissionais mais técnicos que desejam melhorar a comunicação e o trato com pessoas.'
       ],
-      perguntaReflexao: 'Como você pode utilizar sua facilidade de articulação para dar voz e espaço a quem tem maior dificuldade de se fazer ouvir?'
+      perguntaReflexao: 'Como você pode usar sua facilidade para conectar pessoas para dar voz a quem costuma ter mais dificuldade de se colocar?'
     },
     'Muito alto': {
       oQueSugere: 'O resultado evidencia habilidades sociais de liderança e relacionamento em grau notável. Você é hábil em construir laços sólidos com os mais variados perfis, domina a arte da comunicação persuasiva e respeitosa, transforma conflitos em alavancas de aprendizado e mobiliza coletivos com carisma e integridade.',

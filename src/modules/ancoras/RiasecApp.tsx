@@ -678,7 +678,7 @@ export default function RiasecApp({
           >
             <div className="flex flex-wrap items-center gap-2 mb-4">
               <span className="px-3 py-1 rounded-full text-xs font-semibold bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 flex items-center gap-1.5">
-                <Compass className="w-3.5 h-3.5" /> Módulo 3 — Ambientes e Tipologias Vocacionais
+                <Compass className="w-3.5 h-3.5" /> Módulo 3: Ambientes e Perfis Profissionais
               </span>
               <span className="px-3 py-1 rounded-full text-xs font-medium bg-slate-800/60 text-slate-300 border border-slate-700/60">
                 12 Blocos • 72 Itens • Código Holland
@@ -696,10 +696,10 @@ export default function RiasecApp({
             </div>
 
             <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight">
-              Teste RIASEC <span className="text-indigo-400 font-light">— Teoria de John Holland</span>
+              Teste RIASEC <span className="text-indigo-400 font-light">· Teoria de John Holland</span>
             </h1>
             <p className={`mt-3 max-w-3xl text-sm sm:text-base leading-relaxed ${theme === 'dark' ? 'text-slate-300' : 'text-slate-600'}`}>
-              O modelo RIASEC é o instrumento psicométrico de orientação vocacional mais consagrado do mundo. Ele categoriza a afinidade humana e profissional em seis dimensões fundamentais, identificando seu <strong>Código Holland de 3 letras</strong> para orientar decisões de carreira, desenvolvimento de competências e satisfação no trabalho.
+              O modelo RIASEC é um dos instrumentos de orientação profissional mais usados no mundo. Ele organiza suas afinidades em seis dimensões principais e identifica seu <strong>Código Holland de 3 letras</strong> para orientar escolhas de carreira, desenvolvimento e satisfação no trabalho.
             </p>
 
             {/* Quick Actions */}
@@ -1236,9 +1236,9 @@ export default function RiasecApp({
                     Composição da sua Tríade Vocacional
                   </h3>
                   {[
-                    { type: computedResult.primaryType, label: '1º — Tipo Dominante' },
-                    { type: computedResult.secondaryType, label: '2º — Tipo Complementar' },
-                    { type: computedResult.tertiaryType, label: '3º — Tipo de Apoio' },
+                    { type: computedResult.primaryType, label: '1º Lugar: Tipo Dominante' },
+                    { type: computedResult.secondaryType, label: '2º Lugar: Tipo Complementar' },
+                    { type: computedResult.tertiaryType, label: '3º Lugar: Tipo de Apoio' },
                   ].map(({ type, label }) => {
                     const detail = PROFILES_DETAIL[type];
                     const color = RIASEC_COLORS[type];
@@ -1644,7 +1644,12 @@ export default function RiasecApp({
                 }
                 summarySubtitle="TRÍADE DE ORIENTAÇÃO OCUPACIONAL"
                 summaryQuote={`Código Holland ${computedResult.hollandCode}`}
-                summaryText={`Seu perfil vocacional combina predominantemente o foco ${primaryDetail.name} (${computedResult.scores[computedResult.primaryType].points} pts), seguido por ${secondaryDetail.name} (${computedResult.scores[computedResult.secondaryType].points} pts) e ${tertiaryDetail.name} (${computedResult.scores[computedResult.tertiaryType].points} pts).`}
+                summaryText={(() => {
+                  const p1 = computedResult.scores[computedResult.primaryType];
+                  const p2 = computedResult.scores[computedResult.secondaryType];
+                  const p3 = computedResult.scores[computedResult.tertiaryType];
+                  return `Seu código Holland é ${computedResult.hollandCode}: ${primaryDetail.name} (${p1.percentage}%), ${secondaryDetail.name} (${p2.percentage}%) e ${tertiaryDetail.name} (${p3.percentage}%). Na prática, você se sente mais motivado em atividades ligadas a ${p1.shortDesc.toLowerCase()}, combinadas com ${p2.shortDesc.toLowerCase()}.`;
+                })()}
                 summaryBody={
                   integratedInfo ? (
                     <div className="mt-2 p-4 rounded-xl bg-gradient-to-r from-emerald-500/15 via-indigo-500/15 to-emerald-500/15 border border-emerald-500/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3 print:hidden">

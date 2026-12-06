@@ -385,7 +385,7 @@ export const AncorasReportView: React.FC<AncorasReportViewProps> = ({
                             <div>
                               <div className="flex items-center gap-2 flex-wrap">
                                 <span className="font-bold text-base text-slate-900 dark:text-slate-100">
-                                  Âncora {letter} — {tutorial.title}
+                                  Âncora {letter}: {tutorial.title}
                                 </span>
                                 {isDominant && (
                                   <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 border border-indigo-500/30">
@@ -667,7 +667,7 @@ export const AncorasReportView: React.FC<AncorasReportViewProps> = ({
       orderLabel: '3',
       label: 'Sinergia & Carreira',
       title: 'Análise de Sinergia & Decisões de Carreira',
-      subtitle: 'Combinação dominante/secundária, recomendações estratégicas e checklist de proposta',
+      subtitle: 'Combinação entre âncora principal e secundária, orientações práticas e critérios para analisar uma vaga',
       icon: <Sparkles className="w-4 h-4" />,
       accentColor: '#10B981',
       render: () => (
@@ -704,7 +704,7 @@ export const AncorasReportView: React.FC<AncorasReportViewProps> = ({
           {/* Decision Checklist */}
           <div className="space-y-4 pt-4 border-t border-slate-200 dark:border-slate-800">
             <h3 className="text-base font-bold text-slate-900 dark:text-white">
-              Checklist: Como Avaliar uma Proposta de Emprego
+              Pontos Essenciais para Avaliar uma Proposta de Emprego
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
               <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30 flex items-start gap-2.5">
@@ -851,7 +851,7 @@ export const AncorasReportView: React.FC<AncorasReportViewProps> = ({
           rightVisual={
             <div className="w-full p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-white/15 space-y-2.5">
               <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-300">
-                Top 4 Âncoras (Escala 0–10)
+                4 Principais Âncoras (Escala 0 a 10)
               </div>
               <div className="space-y-2">
                 {sortedLetters.slice(0, 4).map((l) => {
@@ -878,7 +878,12 @@ export const AncorasReportView: React.FC<AncorasReportViewProps> = ({
           }
           summarySubtitle="PERFIL DE ÂNCORAS DE CARREIRA"
           summaryQuote={synergy.profileTitle}
-          summaryText={CAREER_ANCHORS[dominant].description}
+          summaryText={(() => {
+            const second = sortedLetters[1];
+            const firstSummary = CAREER_ANCHORS[dominant].summary.replace(/\.$/, '').charAt(0).toLowerCase() + CAREER_ANCHORS[dominant].summary.replace(/\.$/, '').slice(1);
+            const secondSummary = CAREER_ANCHORS[second].summary.replace(/\.$/, '').charAt(0).toLowerCase() + CAREER_ANCHORS[second].summary.replace(/\.$/, '').slice(1);
+            return `Sua âncora dominante é ${CAREER_ANCHORS[dominant].name} (${averages[dominant].toFixed(1)}/10), acompanhada por ${CAREER_ANCHORS[second].name} (${averages[second].toFixed(1)}/10) — combinação "${synergy.profileTitle}". Na prática, para se sentir realizado no trabalho você ${firstSummary} e também ${secondSummary}.`;
+          })()}
           summaryBody={summaryBanner}
           isCompleteMode={ctx.isCompleteMode}
         />

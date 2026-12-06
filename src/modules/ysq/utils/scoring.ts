@@ -164,44 +164,44 @@ export function calculateAssessmentReport(
   // Executive Summary Narrative
   let executiveSummary = '';
   if (activeSchemas.length === 0) {
-    executiveSummary = `Olá, ${participant.name}! O seu resultado no teste YSQ-S3 mostra um perfil emocional muito equilibrado e saudável (com uma carga esquematológica baixa, de apenas ${overallBurdenIndex}%). Isso significa que você consegue lidar com os desafios, frustrações e imprevistos normais da vida sem acionar reações automáticas exageradas ou autocríticas destrutivas. Suas necessidades básicas de afeto, autonomia e respeito foram bem desenvolvidas, permitindo que você mantenha uma boa autoconfiança e relações interpessoais saudáveis.`;
+    executiveSummary = `${participant.name}, o seu resultado no teste YSQ-S3 aponta um perfil emocional equilibrado e saudável, com um índice geral baixo de ativação dos esquemas (${overallBurdenIndex}%). Na prática, você tende a lidar com frustrações e imprevistos do dia a dia sem cair em reações exageradas ou em autocríticas severas. Suas necessidades básicas de acolhimento, autonomia e limites mostram boa base, favorecendo a autoconfiança e relações mais estáveis.`;
   } else {
     const activeCountText =
       activeSchemas.length === 1
-        ? '1 esquema desadaptativo principal em nível ativo'
-        : `${activeSchemas.length} esquemas com nível de ativação forte`;
+        ? '1 esquema principal em nível ativo'
+        : `${activeSchemas.length} esquemas com ativação mais forte`;
 
     const domainImpactText = domainResults
       .filter((d) => d.severity === 'high' || d.severity === 'very_high')
       .map((d) => `"${d.domain.name} (${d.domain.plainName || ''})"`)
       .join(', ');
 
-    executiveSummary = `Olá, ${participant.name}! Ao analisar suas respostas, identificamos ${activeCountText}, resultando em uma Carga Esquematológica Geral de ${overallBurdenIndex}%. Em palavras simples: todos nós temos "lentes emocionais" automáticas que se formaram na infância para nos proteger. No seu caso, o padrão mais forte que tende a se manifestar no dia a dia é o de "${primarySchema?.name}"${
+    executiveSummary = `${participant.name}, suas respostas indicam ${activeCountText}, com um índice geral de ${overallBurdenIndex}%. Em palavras simples, esquemas são como "lentes emocionais" aprendidas lá atrás para nos proteger. Hoje, o padrão que aparece com mais força no seu dia a dia é "${primarySchema?.name}"${
       secondarySchema ? `, seguido por "${secondarySchema.name}"` : ''
     }${tertiarySchema ? ` e "${tertiarySchema.name}"` : ''}. ${
       domainImpactText
-        ? `A área que mais pede o seu carinho e atenção é a de ${domainImpactText}.`
+        ? `A área que mais pede atenção e cuidado é ${domainImpactText}.`
         : ''
-    } Isso significa que, em dias de estresse, cansaço ou conflito, sua mente tende a disparar pensamentos automáticos como: "${primarySchema?.coreBelief || ''}". A boa notícia é que, ao reconhecer esses padrões, você ganha o poder de escolher agir de forma diferente e mais leve.`;
+    } Em momentos de estresse, cansaço ou conflito, sua mente pode repetir ideias automáticas como: "${primarySchema?.coreBelief || ''}". Perceber esse movimento é o primeiro passo para responder com mais calma e leveza.`;
   }
 
   // Coping Tendency Summary
   let copingTendencySummary = '';
   if (activeSchemas.length === 0) {
     copingTendencySummary =
-      'Como você costuma agir sob pressão: Predomínio do Modo Adulto Saudável. Você tende a conversar abertamente sobre o que sente, negocia prazos com calma e equilibra suas responsabilidades com pausas de descanso de forma natural.';
+      'Como você costuma agir sob pressão: predomínio do Modo Adulto Saudável. Você tende a conversar com franqueza sobre o que sente, negociar prazos com tranquilidade e equilibrar responsabilidades com pausas de descanso.';
   } else if (topSchemaIds.includes('pi') || topSchemaIds.includes('pp') || topSchemaIds.includes('gr')) {
     copingTendencySummary =
-      'Como você costuma agir sob pressão: Tendência à LUTA (Hipercompensação). Quando algo te causa medo, insegurança ou desconforto, sua reação automática é tentar controlar tudo e todos, exigir perfeição de si mesmo e acelerar o ritmo de trabalho para nunca parecer vulnerável ou incapaz.';
+      'Como você costuma agir sob pressão: tendência a reagir atacando ou controlando (hipercompensação). Quando surge insegurança ou medo de falhar, o impulso automático é tentar controlar tudo, cobrar perfeição de si mesmo e acelerar o ritmo para não parecer vulnerável.';
   } else if (topSchemaIds.includes('ie') || topSchemaIds.includes('is') || topSchemaIds.includes('da')) {
     copingTendencySummary =
-      'Como você costuma agir sob pressão: Tendência à FUGA (Evitação). Diante de conflitos, cobranças ou intimidade profunda, você tende a se fechar em uma concha, evitar conversas difíceis ou se refugiar em tarefas solitárias para não se expor ou não se machucar.';
+      'Como você costuma agir sob pressão: tendência ao afastamento (evitação). Diante de conflitos, cobranças ou conversas íntimas, você tende a se fechar, evitar o assunto ou buscar tarefas solitárias para se proteger de possíveis mágoas.';
   } else if (topSchemaIds.includes('sb') || topSchemaIds.includes('as') || topSchemaIds.includes('ab')) {
     copingTendencySummary =
-      'Como você costuma agir sob pressão: Tendência a CEDER (Rendição / Capitulação). Você tende a engolir o que quer e sente, dizendo "sim" para todo mundo mesmo quando está cansado, com medo de desagradar, gerar brigas ou ser abandonado.';
+      'Como você costuma agir sob pressão: tendência a ceder (rendição). Você costuma engolir o que sente e dizer "sim" mesmo cansado, tentando evitar brigas, desagrado ou o medo de perder alguém importante.';
   } else {
     copingTendencySummary =
-      'Como você costuma agir sob pressão: Estilo Misto. Você alterna momentos em que engole o desconforto e se cala com momentos em que tenta assumir o controle absoluto da situação para não se sentir ameaçado.';
+      'Como você costuma agir sob pressão: estilo misto. Você alterna momentos em que se cala e aceita o desconforto com momentos em que tenta assumir o controle de tudo para se sentir seguro.';
   }
 
   // Relational and Work Impact

@@ -1060,7 +1060,19 @@ export const ScarfResultComponent: React.FC<ScarfResultComponentProps> = ({
           isCompleteMode={ctx.isCompleteMode}
           summarySubtitle={`Dupla Predominante: ${SCARF_DOMAINS[top1].label} + ${SCARF_DOMAINS[top2].label}`}
           summaryQuote={createdAt}
-          summaryText={pairing.dynamics}
+          summaryText={(() => {
+            const pct1 = Math.round(((scores[top1] ?? 0) / SCARF_TOTAL) * 100);
+            const pct2 = Math.round(((scores[top2] ?? 0) / SCARF_TOTAL) * 100);
+            const pctLow = Math.round(((scores[bottom] ?? 0) / SCARF_TOTAL) * 100);
+            const scarfEveryday: Record<string, string> = {
+              status: 'ganhar energia com reconhecimento de mérito e sentir forte incômodo diante de críticas públicas ou desvalorização',
+              certainty: 'render melhor com regras e previsões claras e ficar tenso quando mudam planos sem aviso',
+              autonomy: 'produzir mais quando escolhe o próprio método e reagir mal a controle excessivo ou microgerenciamento',
+              relatedness: 'se engajar pela confiança da equipe e retrair-se em climas frios ou competitivos',
+              fairness: 'valorizar acordos transparentes e perder rapidamente a motivação diante de privilégios ou incoerências',
+            };
+            return `No modelo SCARF, suas maiores sensibilidades sociais estão em ${SCARF_DOMAINS[top1].label} (${pct1}%) e ${SCARF_DOMAINS[top2].label} (${pct2}%), arquétipo "${pairing.archetype}". Na prática, você tende a ${scarfEveryday[top1] || pairing.dynamics} e também a ${scarfEveryday[top2] || 'buscar segurança nas relações'}, enquanto ${SCARF_DOMAINS[bottom].label} (${pctLow}%) gera menos atrito automático nas suas reações.`;
+          })()}
           rightVisual={
             <div className="bg-slate-50 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-700/70 rounded-2xl p-4 w-full space-y-2.5 shadow-xs">
               <div className="text-[11px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-300 flex items-center justify-between">

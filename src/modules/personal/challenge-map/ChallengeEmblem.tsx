@@ -1,5 +1,5 @@
 import React from 'react';
-import { Check, Sparkles, Flame, Shield, Compass, Brain, HeartPulse, Anchor, Zap } from 'lucide-react';
+import { Check, Sparkles, Zap } from 'lucide-react';
 
 export type ChallengeLevelState = 'available' | 'in_progress' | 'completed';
 
@@ -57,7 +57,12 @@ export const ChallengeEmblem: React.FC<ChallengeEmblemProps> = ({
 
   // Imagem central heráldica da Fase
   const getEmblemImage = () => {
-    if (testId.startsWith('bonus_')) {
+    if (
+      testId.startsWith('bonus_') ||
+      testId.startsWith('inst:') ||
+      testId.startsWith('bat:') ||
+      testId === 'bonus_hub'
+    ) {
       return '/assets/aistudio/Emblema_Dourado_do_Autoconhecimento_9f5f9791.png';
     }
     switch (testId) {
@@ -68,6 +73,7 @@ export const ChallengeEmblem: React.FC<ChallengeEmblemProps> = ({
       case 'conflitos':
       case 'sei':
       case 'learnertype':
+      case 'mbti_integrado':
         return '/assets/aistudio/comportamento_6a7b0781.png';
       case 'bigfive':
       case 'ysq':
@@ -75,10 +81,8 @@ export const ChallengeEmblem: React.FC<ChallengeEmblemProps> = ({
       case 'triade':
       case 'sd3':
       case 'origem':
-        return '/assets/aistudio/origem_48e8a7c3.png';
-      case 'eneagrama':
-      case 'enneagram':
       case 'origem_disc':
+        return '/assets/aistudio/origem_48e8a7c3.png';
       case 'bonus':
       case 'autoconhecimento':
         return '/assets/aistudio/Emblema_Dourado_do_Autoconhecimento_9f5f9791.png';
@@ -88,17 +92,21 @@ export const ChallengeEmblem: React.FC<ChallengeEmblemProps> = ({
       case 'ancoras':
       case 'mindset':
       case 'mentalidade':
+      case 'ipip_via_r':
         return '/assets/aistudio/mentalidade_af444712.png';
       case 'ie':
       case 'ders':
       case 'peap':
       case 'perma':
       case 'emocional':
+      case 'eneagrama':
+      case 'enneagram':
         return '/assets/aistudio/emocional_2a09cb00.png';
       case 'kts':
       case 'tci':
       case 'reacao':
       case 'temperamento':
+      case 'neurotemperamento':
       default:
         return '/assets/aistudio/temperamento_6193d77c.png';
     }

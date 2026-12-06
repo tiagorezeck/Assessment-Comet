@@ -248,8 +248,8 @@ export const ResultScreen: React.FC<ResultScreenProps> = ({
                 Regra Prática da Psicologia Positiva
               </strong>
               <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">
-                Escolha apenas uma micro-ação desta seção para praticar nos próximos 7 dias
-                consecutivos. A consistência diária gera mudanças sustentáveis sem causar sobrecarga.
+                Escolha apenas uma pequena ação desta seção para praticar nos próximos 7 dias
+                seguidos. A constância diária gera mudanças duradouras sem causar sobrecarga.
               </p>
             </div>
           </div>
@@ -897,7 +897,18 @@ export const ResultScreen: React.FC<ResultScreenProps> = ({
           }
           summarySubtitle={`DIAGNÓSTICO CRUZADO · ${verdictData.title.toUpperCase()}`}
           summaryQuote={`Foco recomendado: ${guideMeta.name}`}
-          summaryText={verdictData.verdict}
+          summaryText={(() => {
+            const sortedPillars = [...pillarCards].sort((a, b) => b.score - a.score);
+            const topPillar = sortedPillars[0];
+            const pillarMeaning: Record<PillarKey, string> = {
+              pos: 'presença frequente de alegria, leveza e satisfação no cotidiano',
+              eng: 'absorção profunda e interesse real no que faz',
+              rel: 'vínculos próximos nos quais você se sente apoiado e valorizado',
+              mea: 'clareza de propósito e sensação de que suas ações têm valor',
+              acc: 'progresso concreto e orgulho por metas concluídas',
+            };
+            return `Seu Bem-Estar Geral no PERMA foi ${scores.overall.toFixed(1)}/10 (${overallClass.label}). Seu pilar mais alto hoje é ${PILLARS_INFO[topPillar.key].name} (${topPillar.score.toFixed(1)}/10) — refletindo ${pillarMeaning[topPillar.key]} —, enquanto cuidar de ${guideMeta.name} traz o maior ganho prático agora. ${verdictData.shortAdvice}`;
+          })()}
           isCompleteMode={ctx.isCompleteMode}
         />
       )}

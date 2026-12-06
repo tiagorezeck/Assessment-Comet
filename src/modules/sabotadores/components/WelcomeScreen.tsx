@@ -30,8 +30,8 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ onStart, onOpenGui
         </h1>
 
         <p className="text-base sm:text-lg text-stone-600 leading-relaxed max-w-2xl mx-auto mb-8">
-          Todos nós temos padrões automáticos inconscientes que sabotam nosso potencial, geram ansiedade e drenam nossas relações e realizações. 
-          Este teste mapeia quais dos <strong className="font-semibold text-stone-900">9 Sabotadores da Mente</strong> estão mais ativos em você — desmascarando as narrativas mentais limitantes para que você aja com clareza, serenidade e maestria.
+          Todos nós temos hábitos mentais automáticos que atrapalham nossos planos, aumentam a ansiedade e desgastam relações e entregas. 
+          Este teste identifica quais dos <strong className="font-semibold text-stone-900">9 Sabotadores da Mente</strong> estão mais ativos em você, revelando os pensamentos que limitam suas escolhas para que você aja com mais clareza, calma e equilíbrio.
         </p>
 
         {/* Unboxed Key Metrics */}
@@ -126,7 +126,7 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ onStart, onOpenGui
             Por que mapear seus sabotadores transforma seus resultados?
           </h2>
           <p className="text-sm text-stone-600 mt-2">
-            Baseado na ciência da Inteligência Positiva (Positive Intelligence) e neurociência comportamental.
+            Baseado na metodologia da Inteligência Positiva (Positive Intelligence) e em estudos sobre comportamento.
           </p>
         </div>
 
@@ -163,7 +163,7 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ onStart, onOpenGui
               03. Estratégias Customizadas de Neutralização
             </h3>
             <p className="text-xs sm:text-sm text-stone-600 leading-relaxed">
-              Receba diretrizes práticas e antídotos comportamentais específicos para seus dois sabotadores dominantes, fortalecendo sua mente sábia.
+              Receba orientações práticas e caminhos simples para lidar com seus dois sabotadores mais fortes e fortalecer sua calma interior.
             </p>
           </div>
         </div>

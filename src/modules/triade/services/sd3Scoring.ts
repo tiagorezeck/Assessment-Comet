@@ -128,63 +128,63 @@ export function analyzeTriadPattern(scores: Record<DimensionKey, DimensionScore>
 
   if (isAllElevated) {
     patternLabel = 'Tríade Concomitantemente Expressiva';
-    patternSummary = 'Manifestação conjunta e intensa de pensamento estratégico, busca por protagonismo e baixa inibição emocional.';
+    patternSummary = 'Presença forte e conjunta de pensamento estratégico, busca por protagonismo e calma elevada sob pressão.';
     detailedInteractionText =
-      'O perfil indica a coexistência de acentuada capacidade de leitura de cenários (Maquiavelismo), forte impulso por validação e destaque (Narcisismo) e desprendimento de convenções ou menor suscetibilidade a culpas (Psicopatia Subclínica). Em ambientes de alta pressão, essa configuração confere velocidade de deliberação incomparável, mas exige constante vigilância ética para não comprometer a sustentabilidade dos vínculos humanos e a segurança psicológica do entorno.';
-    riskHypotheses.push('Risco de instrumentalização severa de colaboradores sob pretexto de urgência de resultados.');
-    riskHypotheses.push('Dificuldade de reconhecer vulnerabilidades e limitações pessoais decorrente da autopercepção hipertrofiada.');
-    riskHypotheses.push('Possível desgaste relacional precoce em parcerias de longo prazo por aparente frieza ou personalismo.');
-    constructiveAvenues.push('Canalizar o apetite por liderança para metas institucionais complexas com conselho consultivo forte.');
-    constructiveAvenues.push('Adotar mecanismos transparentes de prestação de contas que restrinjam impulsos unilaterais.');
+      'O perfil reúne leitura estratégica de cenários (Maquiavelismo), forte impulso por reconhecimento e destaque (Narcisismo) e menor apego a regras ou culpa (Psicopatia Subclínica). Em momentos de pressão, essa combinação traz rapidez rara para decidir, mas pede atenção constante para não desgastar relações nem enfraquecer a confiança do grupo.';
+    riskHypotheses.push('Risco de tratar colegas apenas pelo resultado imediato sob a justificativa de urgência.');
+    riskHypotheses.push('Dificuldade em reconhecer próprios limites ou falhas por excesso de autoconfiança.');
+    riskHypotheses.push('Desgaste rápido em parcerias de longo prazo por frieza aparente ou centralização.');
+    constructiveAvenues.push('Direcionar a ambição de liderança para metas grandes da empresa, com conselheiros que tragam equilíbrio.');
+    constructiveAvenues.push('Manter regras claras de transparência e prestação de contas para evitar decisões unilaterais.');
   } else if (isAllLow) {
     patternLabel = 'Perfil de Moderação Universal da Tríade';
-    patternSummary = 'Baixa identificação com estratégias instrumentais, necessidade comedida de holofotes e expressiva sensibilidade interpessoal.';
+    patternSummary = 'Pouca identificação com manobras políticas, baixa necessidade de holofotes e forte sensibilidade às pessoas.';
     detailedInteractionText =
-      'O participante apresenta escores moderadamente reduzidos ou baixos em todas as três vertentes. Isto não autoriza classificar a pessoa automaticamente como altruísta perfeita ou desprovida de ambição, mas sugere uma postura espontaneamente orientada à cooperação sincera, franqueza nas relações e desconforto com manobras políticas de bastidores ou teatralização da autoimagem.';
-    riskHypotheses.push('Vulnerabilidade tática diante de interlocutores altamente manipuladores ou ambientes corporativos predatórios.');
-    riskHypotheses.push('Tendência a postergar confrontos necessários ou hesitar em assumir o protagonismo por aversão à autopromoção.');
-    constructiveAvenues.push('Fortalecer habilidades assertivas de negociação sem comprometer os valores éticos essenciais.');
-    constructiveAvenues.push('Desenvolver presença executiva consciente para dar visibilidade justa às próprias entregas.');
+      'Suas pontuações aparecem em níveis baixos nas três dimensões. Isso não define ninguém como perfeito ou sem ambição, mas aponta uma postura naturalmente aberta à cooperação sincera, à franqueza no contato e ao desconforto com jogos de bastidores ou autopromoção.';
+    riskHypotheses.push('Maior exposição diante de pessoas muito manipuladoras ou ambientes bastante competitivos.');
+    riskHypotheses.push('Tendência a adiar conversas difíceis ou evitar assumir o comando para não parecer impositivo.');
+    constructiveAvenues.push('Desenvolver firmeza para negociar sem abrir mão da própria ética.');
+    constructiveAvenues.push('Dar visibilidade justa ao próprio trabalho e assumir a frente quando o grupo precisar.');
   } else if (m > 3.4 && n > 3.4 && p <= 3.0) {
     patternLabel = 'Convergência Estratégico-Projetiva (Maquiavelismo + Narcisismo)';
-    patternSummary = 'Aliança entre raciocínio calculista/político e forte aspiração por reconhecimento e status.';
+    patternSummary = 'Combinação de raciocínio estratégico e político com forte desejo de reconhecimento e prestígio.';
     detailedInteractionText =
-      'Combinação típica de personalidades que constroem cuidadosamente sua ascensão profissional. O narcisismo fornece a energia, a autoconfiança e a necessidade de aplauso, enquanto o maquiavelismo oferece a prudência, o controle da fala e a leitura de jogo necessária para não queimar pontes desnecessariamente. A psicopatia moderada ou baixa atua como elemento moderador, impedindo impulsividades destrutivas e preservando o senso de preservação reputacional.';
-    riskHypotheses.push('Centralização da tomada de decisões e do reconhecimento dos méritos de projetos coletivos.');
-    riskHypotheses.push('Construção de relacionamentos baseados na utilidade futura que o interlocutor pode prover.');
-    constructiveAvenues.push('Direcionar a visão política para articulação institucional e expansão de mercado.');
-    constructiveAvenues.push('Praticar ativamente o reconhecimento público e honesto da equipe.');
+      'Combinação comum em profissionais que constroem a carreira de forma planejada. O narcisismo traz energia, confiança e desejo de destaque, enquanto o maquiavelismo acrescenta prudência, controle do que se fala e leitura do ambiente para não queimar pontes. A psicopatia moderada ou baixa funciona como freio contra atitudes impulsivas, preservando a reputação.';
+    riskHypotheses.push('Centralizar decisões importantes e puxar o crédito de projetos feitos em conjunto.');
+    riskHypotheses.push('Aproximar-se das pessoas principalmente pelo que elas podem agregar no futuro.');
+    constructiveAvenues.push('Usar a visão estratégica para abrir caminhos e fortalecer parcerias da organização.');
+    constructiveAvenues.push('Praticar o reconhecimento público e sincero do trabalho da equipe.');
   } else if (n > 3.4 && p > 3.4 && m <= 3.0) {
     patternLabel = 'Padrão Audaz-Inibido de Fricção (Narcisismo + Psicopatia)';
-    patternSummary = 'Forte impulso de autorrealização aliado a desinibição comportamental e audácia operacional.';
+    patternSummary = 'Forte impulso por destaque aliado a coragem elevada e menor preocupação com regras ou julgamentos.';
     detailedInteractionText =
-      'Indica propensão a perseguir metas ambiciosas com pouca hesitação ou medo do ridículo/reprimenda. A combinação de autoimagem valorizada com menor preocupação pelas convenções externas propicia movimentos arrojados, porém expõe o profissional a erros por subestimar riscos operacionais ou atropelar sensibilidades do time.';
-    riskHypotheses.push('Reações explosivas ou desdenhosas diante de críticas à sua performance.');
-    riskHypotheses.push('Assunção de riscos financeiros ou operacionais desproporcionais para provar superioridade.');
-    constructiveAvenues.push('Implantar rotinas de duplo-cheque antes de assinar compromissos de alta exposição.');
-    constructiveAvenues.push('Contratar ou nomear conselheiros seniores que tenham autonomia irrestrita para contraditá-lo.');
+      'Aponta tendência a buscar metas ousadas com pouca hesitação ou medo de errar em público. A mistura de autoconfiança alta com menor preocupação pelas normas favorece movimentos arrojados, mas aumenta o risco de subestimar perigos práticos ou passar por cima dos sentimentos da equipe.';
+    riskHypotheses.push('Reações fortes ou ríspidas diante de críticas ao próprio desempenho.');
+    riskHypotheses.push('Assumir riscos financeiros ou operacionais altos demais apenas para provar capacidade.');
+    constructiveAvenues.push('Criar o hábito de conferir duas vezes os riscos antes de assumir compromissos grandes.');
+    constructiveAvenues.push('Contar com pessoas experientes que tenham liberdade total para apontar falhas e frear excessos.');
   } else if (m > 3.4 && p > 3.4 && n <= 3.0) {
     patternLabel = 'Pragmatismo Incisivo e Frio (Maquiavelismo + Psicopatia)';
-    patternSummary = 'Inteligência tática focada estritamente em metas e resultados, com escassa necessidade de bajulação.';
+    patternSummary = 'Visão estratégica voltada diretamente para metas e resultados, sem necessidade de aplausos.';
     detailedInteractionText =
-      'Perfil caracterizado por pragmatismo implacável. Ao contrário do perfil narcisista, este participante não necessita ser o centro das atenções nem busca louros públicos vazios; interessa-lhe o controle dos recursos e a efetividade crua dos desfechos. Opera com frieza, compartimentação de informações e reduzida hesitação ética.';
-    riskHypotheses.push('Criação involuntária de clima de desconfiança e tensão silenciosa na equipe.');
-    riskHypotheses.push('Subestimação do fator humano e do bem-estar psicológico como motores de retenção de talentos.');
-    constructiveAvenues.push('Utilizar essa clareza mental em diagnósticos de reestruturação de crise severa (turnaround).');
-    constructiveAvenues.push('Exercitar a escuta ativa de impactos humanos antes da execução de cortes ou mudanças duras.');
+      'Perfil marcado por praticidade direta. Diferente de perfis mais vaidosos, você não precisa aparecer nem receber elogios em público: o foco está no controle dos meios e no resultado concreto. Age com calma fria, guarda informações estratégicas e decide sem muita hesitação emocional.';
+    riskHypotheses.push('Criar um clima de desconfiança ou tensão silenciosa na equipe sem perceber.');
+    riskHypotheses.push('Dar pouca atenção ao bem-estar e ao cansaço das pessoas como fatores importantes para manter bons profissionais.');
+    constructiveAvenues.push('Usar essa clareza e firmeza em situações de crise séria que exigem reorganização rápida.');
+    constructiveAvenues.push('Ouvir ativamente os impactos humanos antes de aplicar cortes ou mudanças duras.');
   } else if (isAllModerate) {
     patternLabel = 'Equilíbrio Dinâmico Funcional';
-    patternSummary = 'Traços distribuídos na faixa média, permitindo flexibilidade adaptativa dependendo das demandas do ambiente.';
+    patternSummary = 'Traços em faixa intermediária, permitindo adaptar a postura conforme o que cada situação pede.';
     detailedInteractionText =
-      'Os três fatores encontram-se em patamares medianos. Isso sugere que o profissional não adota uma postura rígida nem ingênua. Possui discernimento político para se proteger sem se tornar tóxico, possui ambição e amor-próprio sem descambar para o egocentrismo alienante, e consegue manter a cabeça fria sob tensão sem perder o respeito genuíno pelas pessoas.';
-    riskHypotheses.push('Oscilação comportamental caso submetido a pressões extremas sem governança clara.');
-    constructiveAvenues.push('Manter essa maturidade relacional como ancoradouro para mediar disputas na organização.');
+      'As três dimensões estão em níveis equilibrados. Isso mostra que você não age nem com rigidez fria nem com ingenuidade: tem noção estratégica para se proteger sem prejudicar os outros, possui ambição saudável sem egocentrismo e mantém a calma sob pressão sem perder o respeito pelas pessoas.';
+    riskHypotheses.push('Oscilar de postura quando submetido a pressões muito intensas sem regras claras.');
+    constructiveAvenues.push('Usar esse equilíbrio para mediar conflitos e dar estabilidade ao ambiente de trabalho.');
   } else {
     patternLabel = `Diferenciação com Predomínio de ${DIMENSION_META[dominantKey].titlePt}`;
-    patternSummary = `Apresenta o ${DIMENSION_META[dominantKey].titlePt} como vetor mais marcante, distanciando-se do ${DIMENSION_META[lowestKey].titlePt}.`;
-    detailedInteractionText = `A configuração evidencia que a dimensão de ${DIMENSION_META[dominantKey].titlePt} é a lente primária pela qual o participante pondera prioridades e interações, enquanto o menor índice em ${DIMENSION_META[lowestKey].titlePt} modera eventuais excessos característicos desta última.`;
-    riskHypotheses.push(`Tendência a superestimar abordagens ligadas a ${DIMENSION_META[dominantKey].titlePt} mesmo quando o contexto exigiria flexibilidade.`);
-    constructiveAvenues.push(`Alavancar a competência de ${DIMENSION_META[dominantKey].titlePt} garantindo que ela sirva a objetivos comuns e perenes.`);
+    patternSummary = `Mostra ${DIMENSION_META[dominantKey].titlePt} como o traço mais marcante, contrastando com menor presença de ${DIMENSION_META[lowestKey].titlePt}.`;
+    detailedInteractionText = `O resultado indica que ${DIMENSION_META[dominantKey].titlePt} é a principal lente pela qual você avalia prioridades e relações, enquanto o nível mais baixo em ${DIMENSION_META[lowestKey].titlePt} ajuda a moderar eventuais excessos desse padrão.`;
+    riskHypotheses.push(`Tendência a exagerar comportamentos ligados a ${DIMENSION_META[dominantKey].titlePt} mesmo quando a situação pediria mais jogo de cintura.`);
+    constructiveAvenues.push(`Usar o melhor de ${DIMENSION_META[dominantKey].titlePt} a favor de objetivos compartilhados e sustentáveis.`);
   }
 
   return {

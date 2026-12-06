@@ -23,7 +23,7 @@ export const PERMAHeader: React.FC<PERMAHeaderProps> = ({ onBackToComet }) => {
           )}
 
           <span className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100 tracking-tight block whitespace-nowrap">
-            PERMA — Bem-Estar & Florescimento
+            PERMA: Bem-Estar &amp; Florescimento
           </span>
         </div>
       </div>

@@ -260,13 +260,13 @@ export function calcularDiagnosticoEstresse(
   let nivelTexto = '';
   if (indice <= 8) {
     nivelClass = 'baixo';
-    nivelTexto = 'Baixa tensão (ambiente alinhado à natureza da pessoa, adaptação confortável).';
+    nivelTexto = 'Baixa tensão: o ambiente está bem alinhado ao seu jeito natural e pede pouco esforço de adaptação.';
   } else if (indice <= 18) {
     nivelClass = 'moderado';
-    nivelTexto = 'Tensão moderada (esforço adaptativo sustentável com atenção aos limites).';
+    nivelTexto = 'Tensão moderada: há um esforço de adaptação que funciona bem no dia a dia, desde que você respeite seus limites.';
   } else {
     nivelClass = 'alto';
-    nivelTexto = 'Alta tensão / Sobrecarga adaptativa (risco de desgaste contínuo e estafa).';
+    nivelTexto = 'Alta tensão: o momento está exigindo bastante ajuste além do seu padrão natural, o que pede atenção ao cansaço.';
   }
 
   // 2. Tendência de Adaptação
@@ -275,13 +275,13 @@ export function calcularDiagnosticoEstresse(
 
   if (sumPos > sumNeg + 5) {
     tendencia = 'positiva';
-    tendenciaTexto = 'Expansiva (+): O respondente está sendo demandado além da sua zona de conforto, esforçando-se ativamente para demonstrar mais competências.';
+    tendenciaTexto = 'Expansiva (+): você está precisando ir além do que faz naturalmente e se esforçar mais para entregar o que o papel pede.';
   } else if (sumNeg > sumPos + 5) {
     tendencia = 'negativa';
-    tendenciaTexto = 'Contida (−): O respondente precisa "se segurar" e inibir impulsos ou estilos naturais para atender a controles e exigências.';
+    tendenciaTexto = 'Contida (−): você está precisando segurar impulsos ou desacelerar traços naturais para se ajustar às regras e ao ritmo do ambiente.';
   } else {
     tendencia = 'equilibrada';
-    tendenciaTexto = 'Equilibrada: Adaptação mista compensada com harmonia e estabilidade global entre o perfil natural e as demandas do cargo.';
+    tendenciaTexto = 'Equilibrada: os ajustes entre o seu perfil natural e as exigências atuais se compensam bem ao longo da rotina.';
   }
 
   // 3. Ordenação por Esforço Real e por Delta

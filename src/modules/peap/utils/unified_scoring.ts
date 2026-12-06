@@ -117,49 +117,49 @@ export function calculateUnifiedCometReport(
     globalMindsetLabel = 'Mentalidade Cautelosa com Necessidade de Recomposição';
   }
 
-  const globalProfileSummary = `O participante ${participant.name} apresenta um Escore Global de Mentalidade de Realização de ${globalMindsetIndex}/100 (${globalMindsetLabel}). Integra uma Positividade Geral em nível ${module1Report.positivity.levelLabel.toLowerCase()}, um Capital Psicológico (PsyCap) ${module2Report.pcqReport.overallLevelLabel.toLowerCase()} (${module2Report.pcqReport.meanScoreTotal}/6), e um Estilo Explicativo com saldo de atribuição de ${module2Report.asqReport.scores.compositeTotal}.`;
+  const globalProfileSummary = `${participant.name} alcançou um Índice Global de Mentalidade de Realização de ${globalMindsetIndex}/100 (${globalMindsetLabel}). Esse resultado combina uma Positividade Geral em nível ${module1Report.positivity.levelLabel.toLowerCase()}, um Capital Psicológico (PsyCap) em nível ${module2Report.pcqReport.overallLevelLabel.toLowerCase()} (${module2Report.pcqReport.meanScoreTotal}/6) e um saldo de interpretação dos acontecimentos de ${module2Report.asqReport.scores.compositeTotal}.`;
 
   const positivityXPsyCap =
     module1Report.positivity.meanScore >= 3.8 && module2Report.pcqReport.meanScoreTotal >= 4.5
-      ? 'Alta Sinergia Emocional: A positividade disposicional (P-Scale) serve como catalisador direto para a autoeficácia e esperança do PsyCap, criando um motor de autorregulação sustentável.'
-      : 'Equilíbrio Funcional: Positividade e recursos do PsyCap operam de forma complementar, garantindo estabilidade no enfrentamento de metas cotidianas.';
+      ? 'Boa sintonia emocional: a visão positiva sobre a vida (P-Scale) alimenta diretamente a confiança e a esperança medidas no PsyCap, dando base firme para manter o equilíbrio.'
+      : 'Equilíbrio prático: a visão positiva e os recursos psicológicos do PsyCap trabalham juntos para sustentar a rotina de metas no dia a dia.';
 
   const optimismXExplanatoryStyle =
     module1Report.optimism.meanScore >= 3.5 && module2Report.asqReport.scores.compositePos >= 4.5
-      ? 'Sinergia de Expectativa e Atribuição: O otimismo disposicional (ELOT) é sustentado por atribuições internas e estáveis para eventos positivos (ASQ), permitindo converter chances em conquistas duradouras.'
-      : 'Alinhamento em Construção: As expectativas de futuro exigem reforço nas atribuições de responsabilidade pessoal para maximizar a autoria de sucessos.';
+      ? 'Alinhamento entre expectativa e leitura dos fatos: a confiança no futuro (ELOT) se apoia no reconhecimento das próprias habilidades nos sucessos passados (ASQ), transformando boas chances em resultados concretos.'
+      : 'Alinhamento em desenvolvimento: a confiança no futuro ganha força conforme você reconhece mais claramente sua participação direta nas conquistas.';
 
   const pessimismXResilience =
     module1Report.pessimism.meanScore >= 3.0 && module2Report.pcqReport.resilience.meanScore >= 4.5
-      ? 'Blindagem Estratégica de Elite: O pessimismo prudente antecipa ameaças operacionais, enquanto a elevada resiliência garante rápida recuperação sem perda de vigor decisório.'
-      : 'Filtro Defensivo Ativo: O pessimismo atua como auditoria de riscos sem comprometer a estabilidade do participante.';
+      ? 'Proteção bem equilibrada: o cuidado preventivo ajuda a enxergar riscos cedo, enquanto a alta resiliência permite se recuperar rápido sem travar as decisões.'
+      : 'Cuidado ativo: a atenção aos riscos funciona como revisão de segurança, sem tirar sua tranquilidade.';
 
   const overallExecutiveStance =
     globalMindsetIndex >= 70
-      ? 'Postura Executiva de Alta Performance: Capacidade diferenciada de liderar transformações, inspirar times e tomar decisões sob volatilidade mantendo lucidez e bem-estar.'
-      : 'Postura Executiva de Sustentação: Atuação focada em consolidação, segurança processual e gestão criteriosa de riscos.';
+      ? 'Postura de Alta Realização: facilidade para conduzir mudanças, motivar pessoas e decidir em cenários incertos mantendo clareza e bem-estar.'
+      : 'Postura de Sustentação: atuação voltada à estabilidade, segurança nos processos e controle cuidadoso dos riscos.';
 
   const coreStrengths: string[] = [
-    `Positividade: ${module1Report.positivity.strengths[0] || 'Boa estabilidade anímica'}`,
+    `Positividade: ${module1Report.positivity.strengths[0] || 'Boa estabilidade emocional'}`,
     `PsyCap: Pilar Autoeficácia (${module2Report.pcqReport.efficacy.meanScore}/6)`,
-    `Estilo Atribucional: Saldo CoPos vs CoNeg de ${module2Report.asqReport.scores.compositeTotal > 0 ? '+' : ''}${module2Report.asqReport.scores.compositeTotal}`,
-    `Gestão de Futuro: Quadrante ${module1Report.cometAnalysis.quadrantTitle}`,
+    `Estilo de Interpretação: Saldo entre acertos e erros de ${module2Report.asqReport.scores.compositeTotal > 0 ? '+' : ''}${module2Report.asqReport.scores.compositeTotal}`,
+    `Visão de Futuro: Quadrante ${module1Report.cometAnalysis.quadrantTitle}`,
   ];
 
   const keyVulnerabilities: string[] = [
     module1Report.pessimism.meanScore >= 3.3
-      ? 'Atenção ao risco de hipervigilância e ceticismo com novas iniciativas'
-      : 'Atenção para não ignorar contingências e testes de estresse em novos projetos',
+      ? 'Cuidado com o excesso de alerta e desconfiança diante de novas ideias'
+      : 'Atenção para não deixar passar riscos práticos e testes de segurança em projetos novos',
     module2Report.asqReport.scores.compositeNeg >= 4.5
-      ? 'Alerta para a tendência de internalizar ou perenizar a causa de falhas pontuais'
-      : 'Manter disciplina na execução contínua de metas de longo prazo',
+      ? 'Atenção para não se culpar de forma definitiva por erros pontuais'
+      : 'Manter a constância na execução das metas de longo prazo',
   ];
 
   const executiveActions: string[] = [
-    'Instituir rodadas formais de "Pré-Mortem" antes de aprovar investimentos estratégicos.',
-    'Desenvolver diário de atribuição de sucessos (reforçando a autoria interna em vitórias de equipe).',
-    'Estabelecer rituais de alinhamento com liderados que combinem visão otimista de futuro e auditoria criteriosa de riscos.',
-    'Revisar quinzenalmente as 4 alavancas do PsyCap (Autoeficácia, Esperança, Resiliência e Otimismo) aplicadas aos OKRs vigentes.',
+    'Fazer uma análise antecipada de possíveis falhas antes de aprovar investimentos importantes.',
+    'Manter um registro de conquistas reforçando o papel concreto das suas ações nos bons resultados da equipe.',
+    'Combinar, nas conversas com a equipe, uma visão animada de futuro com revisão honesta dos riscos.',
+    'Acompanhar a cada quinze dias como Autoeficácia, Esperança, Resiliência e Otimismo estão apoiando as metas atuais.',
   ];
 
   return {

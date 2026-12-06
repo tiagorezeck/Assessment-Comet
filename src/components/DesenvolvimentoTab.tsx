@@ -34,7 +34,7 @@ export const DesenvolvimentoTab: React.FC<DesenvolvimentoTabProps> = ({
         <div>
           <h2 className="text-lg font-black uppercase tracking-wider text-slate-900 dark:text-white flex items-center gap-2">
             <Target className="w-5 h-5 text-emerald-500" />
-            <span>Desenvolvimento — Plano de Ação & PDI</span>
+            <span>Desenvolvimento: Plano de Ação e PDI</span>
           </h2>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
             Plano de Desenvolvimento Individual (PDI) estruturado com Inteligência Artificial para evoluir suas competências.
@@ -57,7 +57,7 @@ export const DesenvolvimentoTab: React.FC<DesenvolvimentoTabProps> = ({
             Transformando o Perfil Comportamental em Metas Práticas de Crescimento
           </h3>
           <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-            O Plano de Desenvolvimento Individual (PDI) conecta os resultados da sua avaliação DISC (<strong className="text-slate-900 dark:text-white">{participantProfileTitle} — {arquetipo}</strong>) aos seus desafios de carreira reais. Utilize nossa inteligência artificial especializada para traçar metas trimestrais, hábitos diários e estratégias de comunicação sob medida.
+            O Plano de Desenvolvimento Individual (PDI) conecta os resultados da sua avaliação DISC (<strong className="text-slate-900 dark:text-white">{participantProfileTitle}: {arquetipo}</strong>) aos seus desafios reais de carreira. Utilize este roteiro para traçar metas trimestrais, hábitos diários e estratégias de comunicação sob medida.
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
             <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-700/80 flex items-start gap-3">
@@ -118,7 +118,7 @@ export const DesenvolvimentoTab: React.FC<DesenvolvimentoTabProps> = ({
                 <span>1. Assertividade & Decisão</span>
               </div>
               <p className="text-[10px] text-slate-600 dark:text-slate-300 leading-tight">
-                Calibrar a velocidade de entrega com a escuta qualificada dos envolvidos, mitigando atritos desnecessários em momentos de crise.
+                Equilibrar a rapidez nas entregas com a escuta das pessoas envolvidas, reduzindo atritos desnecessários em momentos de crise.
               </p>
             </div>
 
@@ -128,7 +128,7 @@ export const DesenvolvimentoTab: React.FC<DesenvolvimentoTabProps> = ({
                 <span>2. Influência & Conexão</span>
               </div>
               <p className="text-[10px] text-slate-600 dark:text-slate-300 leading-tight">
-                Consolidar pactos de trabalho claros e estruturar alinhamentos objetivos para transformar entusiasmo e networking em entregas mensuráveis.
+                Firmar combinados de trabalho claros e objetivos para transformar entusiasmo e bons contatos em entregas concretas.
               </p>
             </div>
 
@@ -138,7 +138,7 @@ export const DesenvolvimentoTab: React.FC<DesenvolvimentoTabProps> = ({
                 <span>3. Ritmo & Cooperação</span>
               </div>
               <p className="text-[10px] text-slate-600 dark:text-slate-300 leading-tight">
-                Sustentar estabilidade e suporte mútuo à equipe, equilibrando a rotina operacional com receptividade a inovações e mudanças rápidas.
+                Manter constância e apoio mútuo na equipe, equilibrando a rotina com abertura para novidades e mudanças rápidas.
               </p>
             </div>
 
@@ -148,7 +148,7 @@ export const DesenvolvimentoTab: React.FC<DesenvolvimentoTabProps> = ({
                 <span>4. Qualidade & Rigor</span>
               </div>
               <p className="text-[10px] text-slate-600 dark:text-slate-300 leading-tight">
-                Manter critérios elevados de conformidade técnica e precisão, evitando paralisia por excesso de análise em projetos ágeis.
+                Manter padrões altos de qualidade e precisão técnica, evitando travar as entregas por excesso de análise em projetos rápidos.
               </p>
             </div>
           </div>
@@ -202,7 +202,7 @@ export const DesenvolvimentoTab: React.FC<DesenvolvimentoTabProps> = ({
                 </div>
                 <strong className="text-[11px] text-white block">Maturidade Estratégica</strong>
                 <p className="text-[10px] text-slate-300 leading-tight">
-                  Revisar os 20 traços comportamentais, consolidar novos hábitos consolidados e atualizar metas para o próximo ciclo de carreira.
+                  Revisar os 20 traços comportamentais, consolidar os novos hábitos na rotina e atualizar metas para o próximo ciclo de carreira.
                 </p>
               </div>
             </div>

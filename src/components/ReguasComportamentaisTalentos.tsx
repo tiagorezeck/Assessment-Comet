@@ -64,7 +64,7 @@ export const REGUAS_COMPORTAMENTAIS: ReguaConfig[] = [
     description: "Mede a disposição para enfrentar obstáculos desafiadores e testar novos caminhos.",
     leftWeights: { D: 1.0, I: 0.0, S: 0.0, C: 0.0 },
     rightWeights: { D: 0.0, I: 0.0, S: 0.3, C: 0.7 },
-    leftExplanation: "Disposição para romper padrões, desafiar o status quo e avançar com audácia frente a cenários incertos.",
+    leftExplanation: "Disposição para romper padrões, questionar o que já vem pronto e avançar com coragem mesmo diante de incertezas.",
     equilibriumExplanation: "Equilíbrio entre ousadia para inovar e prudência para preservar a estabilidade da operação.",
     rightExplanation: "Cautela acentuada, preferência por caminhos seguros, planejamento minucioso e preservação de riscos.",
     deltaSaturacao: 40
@@ -91,8 +91,8 @@ export const REGUAS_COMPORTAMENTAIS: ReguaConfig[] = [
     leftWeights: { D: 0.0, I: 0.0, S: 1.0, C: 0.0 },
     rightWeights: { D: 1.0, I: 0.0, S: 0.0, C: 0.0 },
     leftExplanation: "Foco na coesão do grupo, suporte mútuo, construção de consenso e harmonia relacional.",
-    equilibriumExplanation: "Capacidade de colaborar intensamente com o time sem perder o drive por resultados de excelência.",
-    rightExplanation: "Alta orientação para metas, superação de recordes, protagonismo e estímulo saudável à performance.",
+    equilibriumExplanation: "Capacidade de colaborar com a equipe sem perder o impulso por bons resultados.",
+    rightExplanation: "Alta orientação para metas, superação de resultados, protagonismo e foco em desempenho.",
     deltaSaturacao: 40
   },
   {
@@ -100,7 +100,7 @@ export const REGUAS_COMPORTAMENTAIS: ReguaConfig[] = [
     name: "Corre riscos | Evita riscos",
     leftPole: "Corre riscos",
     rightPole: "Evita riscos",
-    description: "Apetite para tolerar incertezas e margens de erro em prol de resultados.",
+    description: "Disposição para lidar com incertezas e margem de erro em busca de resultados maiores.",
     leftWeights: { D: 1.0, I: 0.0, S: 0.0, C: 0.0 },
     rightWeights: { D: 0.0, I: 0.0, S: 0.3, C: 0.7 },
     leftExplanation: "Tolerância elevada a cenários de alta volatilidade, apostando em inovações de alto impacto.",
@@ -130,7 +130,7 @@ export const REGUAS_COMPORTAMENTAIS: ReguaConfig[] = [
     leftWeights: { D: 0.6, I: 0.4, S: 0.0, C: 0.0 },
     rightWeights: { D: 0.0, I: 0.0, S: 0.6, C: 0.4 },
     leftExplanation: "Iniciativa imediata, antecipação de cenários futuros e ação autônoma sem esperar comandos.",
-    equilibriumExplanation: "Agilidade para agir antecipadamente com a devida ponderação sobre o timing ideal.",
+    equilibriumExplanation: "Agilidade para agir de forma antecipada, escolhendo bem o momento certo de entrar em cena.",
     rightExplanation: "Postura receptiva, aguardando diretrizes claras, estabilização do cenário e comandos estruturados.",
     deltaSaturacao: 40
   },
@@ -274,7 +274,7 @@ export const REGUAS_COMPORTAMENTAIS: ReguaConfig[] = [
     rightWeights: { D: 0.0, I: 0.0, S: 0.4, C: 0.6 },
     leftExplanation: "Ampla perspectiva estratégica, enxergando o horizonte global e conexões de longo prazo.",
     equilibriumExplanation: "Visão estratégica clara com capacidade de mergulhar nos detalhes quando necessário.",
-    rightExplanation: "Atenção cirúrgica aos detalhes, rigor milimétrico na execução e acompanhamento minucioso.",
+    rightExplanation: "Atenção minuciosa aos detalhes, cuidado na execução diária e acompanhamento próximo de cada etapa.",
     deltaSaturacao: 50
   }
 ];
@@ -339,10 +339,10 @@ export const ReguasComportamentaisTalentos: React.FC<ReguasComportamentaisTalent
             </span>
             <div>
               <h3 className="text-xs sm:text-sm font-black uppercase tracking-wider text-slate-900 dark:text-white">
-                20 Réguas Comportamentais — Mapeamento de Tendências
+                20 Réguas Comportamentais: Mapeamento de Tendências
               </h3>
               <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">
-                Análise bipolar derivada da combinação e intensidade dos fatores comportamentais atuais (1 a 20).
+                Comparação entre polos opostos com base na combinação e na força dos seus fatores comportamentais atuais (1 a 20).
               </p>
             </div>
           </div>

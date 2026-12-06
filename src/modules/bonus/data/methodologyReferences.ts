@@ -7,6 +7,10 @@ import type {
   QuestionDefinition,
 } from '../types/bonus';
 import type { ScoringOutput } from '../engine/scoringEngine';
+import {
+  computeViaVirtueSummaries,
+  interpretVirtueInProfile,
+} from './viaVirtues';
 
 interface MethodologySpec {
   primaryAuthor: string;
@@ -33,7 +37,7 @@ const METHODOLOGY_SPECS: Record<string, MethodologySpec> = {
     scoringRule:
       '32 pares bipolares (1 a 5). Quatro equações lineares centradas em 24 pontos (amplitude 8–40), convertidas em equilíbrio percentual entre polos.',
     limitationsNote:
-      'Mede preferências de estilo — não competência nem traço clínico. Escores próximos a 50% indicam flexibilidade situacional e menor diferenciação do polo.',
+      'Mede preferências de estilo, não competência nem traço clínico. Pontuações próximas de 50% indicam flexibilidade conforme a situação e preferência menos rígida por um dos lados.',
     cutoffBands: [
       {
         range: '50% – 58%',
@@ -65,6 +69,45 @@ const METHODOLOGY_SPECS: Record<string, MethodologySpec> = {
       return `Tipo resultante ${s.oejtsType ?? '—'} com ${clearCount} de 4 eixos em clareza acentuada. Utilize como mapa não determinístico de preferências de comunicação, foco e organização.`;
     },
   },
+  'inst:mbti40:v1': {
+    primaryAuthor: 'Giuliano Stravini (teste-mbti · 40 afirmações Likert -3 a +3)',
+    construct: 'Preferências tipológicas junguianas em 4 eixos (I/E, S/N, F/T, J/P) e 16 tipos psicológicos',
+    timeframe: 'Tendências habituais de energia, atenção, decisão e organização',
+    scoringRule:
+      '40 afirmações balanceadas (10 por eixo) em escala Likert de 7 pontos (-3 a +3), somadas por direção teórica (amplitude -30 a +30 por eixo) e convertidas em equilíbrio percentual entre polos.',
+    limitationsNote:
+      'Mede preferências comportamentais e estilos cognitivos habituais, sem caráter diagnóstico clínico ou limite sobre competências aprendidas. Escores próximos de 50% sinalizam equilíbrio situacional.',
+    cutoffBands: [
+      {
+        range: '50% – 58%',
+        label: 'Tendência Equilibrada / Central',
+        meaning: 'Transita com flexibilidade entre os dois polos conforme o contexto e as pessoas envolvidas.',
+        action: 'Interpretar o eixo como versátil, adaptando a comunicação conforme a situação.',
+        tone: 'neutral',
+        matches: (s) => s.dimensions.some((d) => d.extra?.clarity === 'Equilibrada'),
+      },
+      {
+        range: '59% – 69%',
+        label: 'Preferência Moderada',
+        meaning: 'Apresenta inclinação consistente por um polo mantendo acesso prático ao polo oposto.',
+        action: 'Aproveitar o estilo natural como base e treinar ajustes pontuais sob demanda.',
+        tone: 'positive',
+        matches: (s) => s.dimensions.some((d) => d.extra?.clarity === 'Moderada'),
+      },
+      {
+        range: '70% – 100%',
+        label: 'Preferência Clara / Acentuada',
+        meaning: 'Tendência bem definida e recorrente por um polo na maioria das decisões cotidianas.',
+        action: 'Usar essa clareza como ponto forte observando possíveis pontos cegos do polo oposto.',
+        tone: 'positive',
+        matches: (s) => s.dimensions.some((d) => d.extra?.clarity === 'Clara'),
+      },
+    ],
+    getClinicalAction: (s) => {
+      const clearCount = s.dimensions.filter((d) => d.extra?.clarity === 'Clara').length;
+      return `Tipo MBTI-40 resultante: ${s.oejtsType ?? '—'} (${clearCount} de 4 eixos com preferência clara). Recomenda-se leitura conjunta com o OEJTS 1.2 para validar convergência entre escala Likert (-3 a +3) e diferencial bipolar (1 a 5).`;
+    },
+  },
   'inst:mbti:future': {
     primaryAuthor: 'Katharine Cook Briggs & Isabel Briggs Myers (1943/1962)',
     construct: 'Preferências tipológicas junguianas em 16 tipos psicológicos',
@@ -94,9 +137,9 @@ const METHODOLOGY_SPECS: Record<string, MethodologySpec> = {
     construct: '24 Forças de Caráter distribuídas em 6 Virtudes Universais',
     timeframe: 'Comportamento habitual recente',
     scoringRule:
-      '96 itens (4 por força: 2 diretos e 2 invertidos, escala 1–5; amplitude 4–20 por força) ranqueados em ordem decrescente de predominância.',
+      '96 itens (4 por força: 2 diretos e 2 invertidos, escala 1–5; amplitude 4–20 por força) ranqueados de 1º a 24º lugar. As 6 Virtudes Universais são agregadas exclusivamente por média simples das suas forças integrantes (média 4–20 e média 0–100%) para manter equivalência entre virtudes de 3, 4 ou 5 forças.',
     limitationsNote:
-      'Não existe ponto de corte patológico: posições 20ª–24ª representam forças menos acionadas atualmente, não fraquezas ou defeitos.',
+      'Não existe ponto de corte patológico: posições 20ª–24ª ou virtudes com menor média indicam apenas recursos menos acionados no momento. As médias das 6 virtudes preservam integralmente os pesos originais das 24 escalas IPIP-VIA-R.',
     cutoffBands: [
       {
         range: '1º – 5º Lugar',
@@ -132,7 +175,7 @@ const METHODOLOGY_SPECS: Record<string, MethodologySpec> = {
     construct: '34 Temas de Talento agrupados em 4 Domínios de Liderança',
     timeframe: 'Padrões naturais de pensamento, sentimento e comportamento',
     scoringRule: 'Itens pareados cronometrados com ranqueamento proprietário da Gallup (Execução, Influência, Relacionamento e Pensamento Estratégico).',
-    limitationsNote: 'Instrumento comercial estritamente proprietário da Gallup; relatório atual ilustra o formato demonstrativo dos 4 domínios.',
+    limitationsNote: 'Instrumento comercial de uso exclusivo da Gallup (proprietário); o relatório atual mostra apenas o formato demonstrativo dos 4 domínios.',
     cutoffBands: [
       {
         range: 'Top 5 Temas',
@@ -274,7 +317,7 @@ const METHODOLOGY_SPECS: Record<string, MethodologySpec> = {
   // =========================================================================
   'inst:nfc:pending': {
     primaryAuthor: 'Cacioppo, Petty & Kao (1984)',
-    construct: 'Necessidade de Cognição — tendência a engajar-se e apreciar esforço intelectual',
+    construct: 'Necessidade de Cognição: tendência a se envolver e gostar de atividades que exigem esforço intelectual',
     timeframe: 'Preferência cognitiva habitual',
     scoringRule: '18 itens (1–5; 9 invertidos), soma de 18 a 90 pontos (média típica adulta entre 55 e 63 pontos).',
     limitationsNote:
@@ -368,7 +411,7 @@ const METHODOLOGY_SPECS: Record<string, MethodologySpec> = {
     construct: 'Satisfação Conjugal / Relacional Percebida pelo Respondente',
     timeframe: 'Percepção atual sobre o relacionamento',
     scoringRule: '16 itens (item 1 de 0–6; demais 0–5 com item 2 invertido), total de 0 a 81 pontos via TRI.',
-    limitationsNote: 'Mede apenas a satisfação subjetiva do respondente com a relação — nunca avalia nem rotula o caráter ou personalidade do parceiro.',
+    limitationsNote: 'Mede apenas a satisfação percebida por quem responde sobre a relação, sem nunca avaliar ou rotular o caráter ou a personalidade do parceiro.',
     cutoffBands: [
       {
         range: '0 – 51',
@@ -499,7 +542,7 @@ const METHODOLOGY_SPECS: Record<string, MethodologySpec> = {
     timeframe: 'Últimas 2 semanas',
     scoringRule: 'Soma dos 8 primeiros itens do PHQ (0–3 cada; amplitude 0 a 24), mantendo exatamente os mesmos pontos de corte do PHQ-9.',
     limitationsNote:
-      'Por omitir o item 9, não detecta ideação suicida ou risco agudo de autoagressão — exige pergunta clínica direta se houver suspeita.',
+      'Por não incluir o item 9, não detecta ideação suicida ou risco agudo de autoagressão. Se houver suspeita, é necessário fazer uma pergunta clínica direta.',
     cutoffBands: [
       { range: '0 – 4', label: 'Mínimo', meaning: 'Carga depressiva mínima nas últimas 2 semanas.', action: 'Sem ação imediata.', tone: 'positive', matches: (s) => (s.overallScore ?? 0) <= 4 },
       { range: '5 – 9', label: 'Leve', meaning: 'Sintomas leves ou transitórios.', action: 'Monitoramento e orientação preventiva.', tone: 'neutral', matches: (s) => (s.overallScore ?? 0) >= 5 && (s.overallScore ?? 0) <= 9 },
@@ -543,7 +586,7 @@ const METHODOLOGY_SPECS: Record<string, MethodologySpec> = {
     timeframe: 'Últimas 4 semanas',
     scoringRule: '15 itens pontuados de 0 ("Não incomodou"), 1 ("Incomodou um pouco") a 2 ("Incomodou muito"), totalizando 0 a 30 (item 4 opcional).',
     limitationsNote:
-      'Mede intensidade de sintomas físicos independentemente da etiologia: NÃO distingue sozinho doenças orgânicas de somatização — exige correlação médica.',
+      'Mede a intensidade de sintomas físicos sem identificar a causa: não distingue sozinho doenças orgânicas de sintomas ligados ao estresse, exigindo avaliação médica.',
     cutoffBands: [
       { range: '0 – 4', label: 'Mínima', meaning: 'Carga somática mínima nas últimas 4 semanas.', action: 'Sem indicação específica.', tone: 'positive', matches: (s) => (s.overallScore ?? 0) <= 4 },
       { range: '5 – 9', label: 'Baixa', meaning: 'Presença discreta de queixas físicas isoladas (ex.: cansaço, sono ou dor pontual).', action: 'Observar hábitos de sono, ergonomia e estresse.', tone: 'neutral', matches: (s) => (s.overallScore ?? 0) >= 5 && (s.overallScore ?? 0) <= 9 },
@@ -578,7 +621,7 @@ const METHODOLOGY_SPECS: Record<string, MethodologySpec> = {
     timeframe: 'Última semana',
     scoringRule: '21 itens (0–3; 7 por subescala). A soma bruta de cada subescala é obrigatoriamente multiplicada por 2 para equivaler à DASS-42 (0–42).',
     limitationsNote:
-      'Escala estritamente DIMENSIONAL: os rótulos (Normal, Leve, Moderado, Severo) baseiam-se em percentis normativos da população e NÃO constituem diagnóstico psiquiátrico categórico.',
+      'Escala exclusivamente dimensional: os rótulos (Normal, Leve, Moderado, Severo) usam referências da população geral e NÃO representam diagnóstico psiquiátrico.',
     cutoffBands: [
       {
         range: 'Dep ≤9 · Ans ≤7 · Est ≤14',
@@ -715,7 +758,7 @@ const METHODOLOGY_SPECS: Record<string, MethodologySpec> = {
     construct: 'Intensidade dos 20 sintomas de TEPT do DSM-5 nos clusters B, C, D e E',
     timeframe: 'Último mês',
     scoringRule: '20 itens (0–4; total 0–80). Analisa-se o escore total (faixa provisória 31–33 do VA) E a regra de clusters DSM-5 (itens ≥ 2: ≥1 em B, ≥1 em C, ≥2 em D, ≥2 em E).',
-    limitationsNote: 'Provisório — o diagnóstico definitivo de TEPT exige verificação do Critério A (trauma qualificante) e entrevista clínica (ex.: CAPS-5).',
+    limitationsNote: 'Resultado provisório: a confirmação diagnóstica de TEPT exige verificar o Critério A (evento traumático) e realizar entrevista clínica (como a CAPS-5).',
     cutoffBands: [
       { range: '0 – 30', label: 'Abaixo da Faixa Provisória VA', meaning: 'Carga sintomática global abaixo de 31; verificar ainda clusters focais ≥ 2.', action: 'Avaliar sofrimento residual nos clusters individuais.', tone: 'positive', matches: (s) => (s.overallScore ?? 0) <= 30 },
       { range: '31 – 33', label: 'Faixa Limítrofe Provisória (VA NCPTSD)', meaning: 'Intervalo inicial de corte sugerido pelo VA dependendo da população e finalidade do rastreio.', action: 'Conferir regra de clusters DSM-5 e realizar entrevista CAPS-5.', tone: 'caution', matches: (s) => (s.overallScore ?? 0) >= 31 && (s.overallScore ?? 0) <= 33 },
@@ -867,6 +910,225 @@ const METHODOLOGY_SPECS: Record<string, MethodologySpec> = {
     ],
     getClinicalAction: () => 'Referência empírica clínica típica ≥ 39–41 (Knight et al. / Julian); exige formulário licenciado Mind Garden.',
   },
+  // =========================================================================
+  // NOVOS INSTRUMENTOS COMET PSICOMÉTRICOS & CLÁSSICOS ABERTOS
+  // =========================================================================
+  'inst:comet_impulso:v1': {
+    primaryAuthor: 'COMET Psicométricos PT-BR (inspiração conceitual em modelos de impulsividade)',
+    construct: 'Controle inibitório e ritmo decisório em 3 eixos: Atencional, Motor e Planejamento',
+    timeframe: 'Comportamento habitual',
+    scoringRule: '24 itens (1–4; amplitude 8–32 por eixo) com 9 itens invertidos (3 por eixo).',
+    limitationsNote: 'Mede ritmo de decisão e prontidão motora como traço temperamental, não diagnóstico de TDAH.',
+    cutoffBands: [
+      { range: '8 – 14 por eixo', label: 'Foco Estável / Contenção & Método', meaning: 'Menor dispersão, pausa antes de agir e planejamento prévio.', action: 'Cuidar apenas de excesso de rigidez quando a situação pedir improviso rápido.', tone: 'positive', matches: (s) => s.dimensions.every((d) => d.score <= 14) },
+      { range: '15 – 22 por eixo', label: 'Ritmo Ponderado / Flexível', meaning: 'Equilíbrio saudável entre reflexão e prontidão para agir.', action: 'Alternar entre método e agilidade conforme o impacto da decisão.', tone: 'neutral', matches: (s) => s.dimensions.some((d) => d.score >= 15 && d.score <= 22) && !s.dimensions.some((d) => d.score >= 23) },
+      { range: '23 – 32 por eixo', label: 'Alta Espontaneidade / Prontidão Impulsiva', meaning: 'Tendência a trocar rápido de estímulo, agir na hora ou improvisar sem roteiro longo.', action: 'Usar pausas curtas de checagem e listas objetivas em decisões de alto risco.', tone: 'caution', matches: (s) => s.dimensions.some((d) => d.score >= 23) },
+    ],
+    getClinicalAction: (s) => `Maior ativação em: ${[...s.dimensions].sort((a, b) => b.percentage - a.percentage)[0]?.shortName || 'Ritmo Motor'}. Ler sempre em conjunto com BIS/BAS e Sensibilidade.`,
+  },
+  'inst:comet_sensibilidade:v1': {
+    primaryAuthor: 'COMET Psicométricos PT-BR (inspiração conceitual em sensibilidade sensorial)',
+    construct: 'Processamento neurosensorial: Sobrecarga Ambiental, Sutilezas & Empatia, Limiar Físico',
+    timeframe: 'Traço sensorial habitual',
+    scoringRule: '24 itens (1–5; amplitude 8–40 por eixo) com 6 itens invertidos.',
+    limitationsNote: 'Traço temperamental normal de percepção profunda; alta sensibilidade não é transtorno clínico.',
+    cutoffBands: [
+      { range: '8 – 18 por eixo', label: 'Alta Tolerância / Limiar Firme', meaning: 'Menos impacto de ruído, agitação ou estímulos intensos simultâneos.', action: 'Manter atenção intencional a sinais sutis de cansaço ou clima emocional alheio.', tone: 'positive', matches: (s) => s.dimensions.every((d) => d.score <= 18) },
+      { range: '19 – 28 por eixo', label: 'Sensibilidade Intermediária', meaning: 'Captação equilibrada de nuances mantendo boa resistência a ambientes movimentados.', action: 'Alternar blocos de estímulo social com momentos breves de recuperação.', tone: 'neutral', matches: (s) => s.dimensions.some((d) => d.score >= 19 && d.score <= 28) && !s.dimensions.some((d) => d.score >= 29) },
+      { range: '29 – 40 por eixo', label: 'Alta Sensibilidade Sensorial & Perceptiva', meaning: 'Captação profunda de detalhes e emoções, com saturação mais rápida em ambientes caóticos.', action: 'Proteger pausas de silêncio, iluminação confortável e transição gradual entre tarefas.', tone: 'caution', matches: (s) => s.dimensions.some((d) => d.score >= 29) },
+    ],
+    getClinicalAction: (s) => `Eixo sensorial predominante: ${[...s.dimensions].sort((a, b) => b.percentage - a.percentage)[0]?.shortName || 'Sutilezas'}. Usar para desenhar ambiente de trabalho e descanso.`,
+  },
+  'inst:comet_autoestima:v1': {
+    primaryAuthor: 'COMET Psicométricos PT-BR',
+    construct: 'Autoestima Global (respeito próprio e senso de valor pessoal)',
+    timeframe: 'Autopercepção global habitual',
+    scoringRule: '10 itens (0–3; total 0–30) com 5 itens invertidos (2, 5, 6, 8, 9).',
+    limitationsNote: 'Mede autovalorização geral, distinta da satisfação externa com carreira ou rotina.',
+    cutoffBands: [
+      { range: '0 – 14', label: 'Autoestima Rebaixada', meaning: 'Autocrítica acentuada e dúvida recorrente sobre o próprio valor.', action: 'Explorar padrões de autocrítica e comparar com Satisfação com a Vida.', tone: 'caution', matches: (s) => (s.overallScore ?? 0) <= 14 },
+      { range: '15 – 24', label: 'Autoestima Adequada', meaning: 'Equilíbrio saudável entre reconhecimento de qualidades e limites.', action: 'Sustentar autoaceitação realista frente a erros pontuais.', tone: 'positive', matches: (s) => (s.overallScore ?? 0) >= 15 && (s.overallScore ?? 0) <= 24 },
+      { range: '25 – 30', label: 'Autoestima Elevada e Firme', meaning: 'Forte convicção de valor próprio e estabilidade diante de críticas.', action: 'Manter abertura honesta para feedbacks construtivos.', tone: 'positive', matches: (s) => (s.overallScore ?? 0) >= 25 },
+    ],
+    getClinicalAction: (s) => (s.overallScore ?? 0) <= 14 ? 'Autoestima rebaixada: observar autocrítica e humor recente.' : 'Autoestima preservada; cruzar com Satisfação Global com a Vida.',
+  },
+  'inst:comet_satisfacao_vida:v1': {
+    primaryAuthor: 'COMET Psicométricos PT-BR',
+    construct: 'Satisfação Global com a Vida (julgamento cognitivo amplo da trajetória)',
+    timeframe: 'Avaliação global atual',
+    scoringRule: '5 itens (1–7; total 5–35).',
+    limitationsNote: 'Avalia condições e metas atuais de vida; não substitui avaliação de humor clínico.',
+    cutoffBands: [
+      { range: '5 – 14', label: 'Insatisfação Significativa', meaning: 'Desconforto relevante em pilares centrais da rotina atual.', action: 'Identificar áreas práticas em desgaste e buscar suporte se persistente.', tone: 'alert', matches: (s) => (s.overallScore ?? 5) <= 14 },
+      { range: '15 – 19', label: 'Levemente Insatisfeito', meaning: 'Algumas áreas importantes pedem revisão concreta.', action: 'Priorizar 1 ou 2 ajustes práticos de rotina ou trabalho.', tone: 'caution', matches: (s) => (s.overallScore ?? 5) >= 15 && (s.overallScore ?? 5) <= 19 },
+      { range: '20 – 25', label: 'Equilíbrio / Levemente Satisfeito', meaning: 'Balanço positivo com espaço claro para melhorias pontuais.', action: 'Consolidar o que já funciona bem e ajustar metas de médio prazo.', tone: 'neutral', matches: (s) => (s.overallScore ?? 5) >= 20 && (s.overallScore ?? 5) <= 25 },
+      { range: '26 – 35', label: 'Satisfeito / Altamente Satisfeito', meaning: 'Boa congruência entre condições atuais de vida e expectativas pessoais.', action: 'Sustentar ritmo e propósito.', tone: 'positive', matches: (s) => (s.overallScore ?? 5) >= 26 },
+    ],
+    getClinicalAction: (s) => `Pontuação ${s.overallScore ?? 0}/35. Comparar com Autoestima Global para separar valor interno de contexto externo.`,
+  },
+  'inst:comet_conexao_social:v1': {
+    primaryAuthor: 'COMET Psicométricos PT-BR',
+    construct: 'Conexão Social & Pertencimento Percebido vs. Solidão Subjetiva',
+    timeframe: 'Convivência social recente',
+    scoringRule: '14 itens (1–4; total 14–56) com 6 itens negativos invertidos.',
+    limitationsNote: 'Avalia qualidade subjetiva dos vínculos (diferente de apenas quantidade de contatos).',
+    cutoffBands: [
+      { range: '14 – 27', label: 'Desconexão / Solidão Subjetiva Elevada', meaning: 'Sensação frequente de isolamento ou falta de apoio próximo.', action: 'Investir gradualmente em espaços presenciais de vínculo seguro.', tone: 'alert', matches: (s) => (s.overallScore ?? 14) <= 27 },
+      { range: '28 – 40', label: 'Conexão Parcial', meaning: 'Existem contatos funcionais, mas faltam trocas mais profundas.', action: 'Fortalecer conversas genuínas com 1 ou 2 pessoas de confiança.', tone: 'caution', matches: (s) => (s.overallScore ?? 14) >= 28 && (s.overallScore ?? 14) <= 40 },
+      { range: '41 – 56', label: 'Rede de Pertencimento Sólida', meaning: 'Percepção consistente de acolhimento, sintonia e apoio mútuo.', action: 'Manter rituais regulares de convivência.', tone: 'positive', matches: (s) => (s.overallScore ?? 14) >= 41 },
+    ],
+    getClinicalAction: (s) => (s.overallScore ?? 14) <= 27 ? 'Sinal de desconexão social importante; fortalecer rede de apoio e checar bem-estar.' : 'Pertencimento funcional/sólido na rede social.',
+  },
+  'inst:comet_relacao_afetiva:v1': {
+    primaryAuthor: 'COMET Psicométricos PT-BR',
+    construct: 'Qualidade, Reciprocidade e Segurança na Relação Afetiva Próxima',
+    timeframe: 'Vínculo afetivo atual',
+    scoringRule: '10 itens (0–5; total 0–50) com 3 itens de desgaste/evitação invertidos.',
+    limitationsNote: 'Reflete exclusivamente a percepção atual de quem responde sobre a dinâmica do vínculo.',
+    cutoffBands: [
+      { range: '0 – 24', label: 'Desgaste / Tensão Relacional', meaning: 'Dificuldade de diálogo seguro ou acúmulo de distanciamento.', action: 'Abrir conversas estruturadas sobre necessidades ou considerar terapia de casal.', tone: 'caution', matches: (s) => (s.overallScore ?? 0) <= 24 },
+      { range: '25 – 35', label: 'Convivência Funcional com Ajustes', meaning: 'Base preservada com pontos específicos de comunicação a alinhar.', action: 'Combinar espaços de escuta sem interrupções ou pressa.', tone: 'neutral', matches: (s) => (s.overallScore ?? 0) >= 25 && (s.overallScore ?? 0) <= 35 },
+      { range: '36 – 50', label: 'Vínculo Nutritivo e Seguro', meaning: 'Boa reciprocidade, leveza e confiança emocional na parceria.', action: 'Preservar momentos regulares de conexão e cuidado.', tone: 'positive', matches: (s) => (s.overallScore ?? 0) >= 36 },
+    ],
+    getClinicalAction: (s) => `Pontuação ${s.overallScore ?? 0}/50. Ler em conjunto com Conexão Social para avaliar rede afetiva total.`,
+  },
+  'inst:comet_engajamento_analitico:v1': {
+    primaryAuthor: 'COMET Psicométricos PT-BR',
+    construct: 'Engajamento Analítico e Afinidade por Esforço Intelectual',
+    timeframe: 'Preferência cognitiva habitual',
+    scoringRule: '18 itens (1–5; soma 18–90) com 9 itens invertidos.',
+    limitationsNote: 'Mede prazer e persistência na análise conceitual, sem relação com testes de QI.',
+    cutoffBands: [
+      { range: '18 – 44', label: 'Foco Pragmático e Direto', meaning: 'Preferência por clareza prática e soluções rápidas em vez de abstração longa.', action: 'Usar roteiros diretos e protótipos concretos.', tone: 'neutral', matches: (s) => (s.overallScore ?? 18) <= 44 },
+      { range: '45 – 66', label: 'Engajamento Equilibrado', meaning: 'Aprofunda quando o problema exige e simplifica no cotidiano.', action: 'Dosar análise segundo o peso da decisão.', tone: 'positive', matches: (s) => (s.overallScore ?? 18) >= 45 && (s.overallScore ?? 18) <= 66 },
+      { range: '67 – 90', label: 'Alta Afinidade Analítica', meaning: 'Forte motivação intrínseca por complexidade, lógica e investigação profunda.', action: 'Definir limite de tempo em decisões simples para evitar excesso de análise.', tone: 'positive', matches: (s) => (s.overallScore ?? 18) >= 67 },
+    ],
+    getClinicalAction: (s) => `Escore ${s.overallScore ?? 18}/90. Útil para adequação de funções analíticas vs. operacionais.`,
+  },
+  'inst:comet_resiliencia:v1': {
+    primaryAuthor: 'COMET Psicométricos PT-BR',
+    construct: 'Resiliência Multidimensional (Recuperação, Firmeza sob Pressão e Adaptação)',
+    timeframe: 'Reação habitual a adversidades',
+    scoringRule: '15 itens (1–5; 5–25 por subescala) com 5 itens invertidos.',
+    limitationsNote: 'Traço dinâmico influenciável por sono, suporte social e carga atual de estresse.',
+    cutoffBands: [
+      { range: '5 – 12 por eixo', label: 'Vulnerabilidade / Desgaste', meaning: 'Demora maior para recuperar o eixo ou bloqueio sob pressão.', action: 'Reduzir estressores imediatos e treinar planos simples de contingência.', tone: 'caution', matches: (s) => s.dimensions.some((d) => d.score <= 12) },
+      { range: '13 – 18 por eixo', label: 'Resiliência Funcional', meaning: 'Capacidade adequada de atravessar imprevistos cotidianos.', action: 'Fortalecer práticas de recuperação após semanas intensas.', tone: 'neutral', matches: (s) => s.dimensions.every((d) => d.score >= 13) && !s.dimensions.every((d) => d.score >= 19) },
+      { range: '19 – 25 por eixo', label: 'Alta Resiliência e Adaptação', meaning: 'Rápida retomada de equilíbrio, lucidez em crises e flexibilidade.', action: 'Cuidar para não assumir crises demais pelos outros.', tone: 'positive', matches: (s) => s.dimensions.every((d) => d.score >= 19) },
+    ],
+    getClinicalAction: (s) => `Menor eixo atual: ${[...s.dimensions].sort((a, b) => a.percentage - b.percentage)[0]?.shortName || 'Recuperação'}. Focar desenvolvimento nessa alavanca.`,
+  },
+  'inst:comet_proposito:v1': {
+    primaryAuthor: 'COMET Psicométricos PT-BR',
+    construct: 'Propósito & Clareza de Valores (Direção, Coerência e Significado)',
+    timeframe: 'Momento atual de vida e trabalho',
+    scoringRule: '15 itens (1–5; 5–25 por subescala) com 5 itens invertidos.',
+    limitationsNote: 'Escores mais baixos indicam fase de transição ou desalinhamento de agenda, não quadro patológico.',
+    cutoffBands: [
+      { range: '5 – 12 por eixo', label: 'Direção / Coerência em Revisão', meaning: 'Sensação de piloto automático ou tempo distante dos próprios valores.', action: 'Listar 3 valores essenciais e ajustar um compromisso da semana.', tone: 'caution', matches: (s) => s.dimensions.some((d) => d.score <= 12) },
+      { range: '13 – 18 por eixo', label: 'Alinhamento Parcial', meaning: 'Direção geral presente com áreas pontuais pedindo ajuste.', action: 'Reforçar dizer "não" a demandas pouco alinhadas.', tone: 'neutral', matches: (s) => s.dimensions.every((d) => d.score >= 13) && !s.dimensions.every((d) => d.score >= 19) },
+      { range: '19 – 25 por eixo', label: 'Propósito e Coerência Sólidos', meaning: 'Agenda diária conectada a direção clara e senso de contribuição.', action: 'Sustentar ritmo e revisar metas anualmente.', tone: 'positive', matches: (s) => s.dimensions.every((d) => d.score >= 19) },
+    ],
+    getClinicalAction: (s) => `Eixo mais forte: ${[...s.dimensions].sort((a, b) => b.percentage - a.percentage)[0]?.shortName || 'Direção'}.`,
+  },
+  'inst:ipip_locus:v1': {
+    primaryAuthor: 'Hanna Levenson (1973) · Itens públicos IPIP',
+    construct: 'Lócus de Controle Multidimensional (Internalidade, Outros Poderosos, Acaso)',
+    timeframe: 'Crenças habituais sobre causalidade',
+    scoringRule: '24 itens (1–5; 3 escalas independentes de 8 a 40 pontos).',
+    limitationsNote: 'As três dimensões são independentes: reconhecer peso de hierarquias (Outros Poderosos) não anula agência interna.',
+    cutoffBands: [
+      { range: '30 – 40 Interno', label: 'Forte Autoria Interna', meaning: 'Percebe que preparo, escolhas e constância moldam seus resultados.', action: 'Equilibrar responsabilidade pessoal sem carregar culpas fora do seu alcance.', tone: 'positive', matches: (s) => (s.dimensions.find((d) => d.dimensionId === 'locus-interno')?.score ?? 0) >= 30 },
+      { range: '30 – 40 Outros / Acaso', label: 'Predomínio de Fatores Externos', meaning: 'Forte percepção de que autoridades ou imprevisibilidade definem resultados.', action: 'Mapear microáreas concretas onde sua ação direta gera diferença imediata.', tone: 'caution', matches: (s) => (s.dimensions.find((d) => d.dimensionId === 'locus-outros')?.score ?? 0) >= 30 || (s.dimensions.find((d) => d.dimensionId === 'locus-acaso')?.score ?? 0) >= 30 },
+    ],
+    getClinicalAction: (s) => `Eixo predominante: ${[...s.dimensions].sort((a, b) => b.percentage - a.percentage)[0]?.shortName || 'Internalidade'}.`,
+  },
+  'inst:brief_cope:v1': {
+    primaryAuthor: 'Charles S. Carver (1997)',
+    construct: '14 Estratégias de Enfrentamento em 3 Macro-Clusters (Problema, Emoção & Suporte, Esquiva)',
+    timeframe: 'Reação recente e habitual ao estresse',
+    scoringRule: '28 itens (1–4) agrupados nos 3 grandes estilos + leitura das 14 táticas em pares.',
+    limitationsNote: 'Nenhuma estratégia é boa ou má fora de contexto; o foco é identificar flexibilidade versus rigidez evitativa.',
+    cutoffBands: [
+      { range: 'Problema / Emoção Altos', label: 'Repertório Adaptativo Ativo', meaning: 'Combina ação prática com suporte emocional e aceitação realista.', action: 'Preservar essa dupla regulação em momentos exigentes.', tone: 'positive', matches: (s) => (s.dimensions.find((d) => d.dimensionId === 'cope-evitacao')?.percentage ?? 0) < 55 },
+      { range: 'Esquiva ≥ 55%', label: 'Uso Elevado de Evitação / Autocrítica', meaning: 'Recorre com frequência a distração, negação, desistência ou autocrítica dura.', action: 'Substituir gradualmente esquiva por pequenos passos práticos e pedido de apoio.', tone: 'caution', matches: (s) => (s.dimensions.find((d) => d.dimensionId === 'cope-evitacao')?.percentage ?? 0) >= 55 },
+    ],
+    getClinicalAction: (s) => `Macro-estratégia dominante: ${[...s.dimensions].sort((a, b) => b.percentage - a.percentage)[0]?.shortName || 'Foco no Problema'}.`,
+  },
+  'inst:cbi:v1': {
+    primaryAuthor: 'Tage S. Kristensen, Marianne Borritz, Ebbe Villadsen & Karl Bang Christensen (2005)',
+    construct: 'Burnout em 3 dimensões independentes: Pessoal, Trabalho e Relação com Pessoas/Clientes',
+    timeframe: 'Desgaste e exaustão atual',
+    scoringRule: '19 itens pontuados em 0, 25, 50, 75 e 100. Calcula-se a média aritmética (0–100) de cada dimensão (item 13 invertido).',
+    limitationsNote: 'Médias ≥ 50 sinalizam desgaste ocupacional relevante, mas avaliação clínica e ocupacional é necessária para diagnóstico diferencial.',
+    cutoffBands: [
+      { range: '0 – 49', label: 'Baixo Burnout', meaning: 'Reserva física e emocional preservada sem sinais graves de exaustão.', action: 'Manter limites saudáveis de descanso e carga horária.', tone: 'positive', matches: (s) => s.dimensions.every((d) => d.score < 50) },
+      { range: '50 – 74', label: 'Burnout Moderado (Corte ≥ 50)', meaning: 'Exaustão recorrente já perceptível no corpo, trabalho ou atendimento.', action: 'Revisar carga de trabalho, pausas reais e suporte clínico.', tone: 'caution', matches: (s) => s.dimensions.some((d) => d.score >= 50 && d.score < 75) && !s.dimensions.some((d) => d.score >= 75) },
+      { range: '75 – 100', label: 'Burnout Alto / Severo (≥ 75)', meaning: 'Esgotamento intenso com forte impacto funcional e emocional.', action: 'Avaliação médica/psicológica prioritária e reorganização imediata de demandas.', tone: 'alert', matches: (s) => s.dimensions.some((d) => d.score >= 75) },
+    ],
+    getClinicalAction: (s) => {
+      const top = [...s.dimensions].sort((a, b) => b.score - a.score)[0];
+      return `Maior média CBI em ${top?.shortName ?? 'Burnout'}: ${top?.score ?? 0}/100. Acima de 50 pontos indica atenção clínica/ocupacional.`;
+    },
+  },
+  'inst:whoqol_bref:v1': {
+    primaryAuthor: 'OMS (1998) · Centro WHOQOL Brasil: Marcelo Fleck et al. (2000 · UFRGS)',
+    construct: 'Qualidade de Vida em 4 Domínios (Físico, Psicológico, Social, Meio Ambiente) + Geral',
+    timeframe: 'Últimas 2 semanas',
+    scoringRule: '26 itens (1–5; itens 3, 4 e 26 invertidos) convertidos pela fórmula OMS ((média − 1) × 25) para escala 0–100.',
+    limitationsNote: 'Pontuações maiores indicam melhor qualidade de vida; não estabelece diagnóstico nosológico isolado.',
+    cutoffBands: [
+      { range: '70 – 100', label: 'Boa Qualidade de Vida', meaning: 'Domínio bem estruturado e protetivo nas últimas 2 semanas.', action: 'Preservar fatores protetivos.', tone: 'positive', matches: (s) => s.dimensions.every((d) => d.score >= 70) },
+      { range: '45 – 69', label: 'Qualidade Moderada', meaning: 'Funcionalidade presente com espaço visível para fortalecimento.', action: 'Focar melhorias no domínio com menor pontuação.', tone: 'neutral', matches: (s) => s.dimensions.some((d) => d.score >= 45 && d.score < 70) && !s.dimensions.some((d) => d.score < 45) },
+      { range: '0 – 44', label: 'Comprometimento Relevante (< 45)', meaning: 'Área com prejuízo importante exigindo atenção clínica ou social focada.', action: 'Direcionar cuidado médico, psicológico ou social ao domínio mais baixo.', tone: 'alert', matches: (s) => s.dimensions.some((d) => d.score < 45) },
+    ],
+    getClinicalAction: (s) => {
+      const lowest = [...s.dimensions].sort((a, b) => a.score - b.score)[0];
+      return `Domínio mais sensível no WHOQOL-BREF: ${lowest?.shortName ?? 'Físico'} (${lowest?.score ?? 0}/100). Priorizar intervenção nesse pilar.`;
+    },
+  },
+  'inst:comet_ansiedade_estado:v1': {
+    primaryAuthor: 'COMET Psicométricos PT-BR',
+    construct: 'Ansiedade Situacional Momentânea (ativação presente neste instante)',
+    timeframe: 'Neste exato momento',
+    scoringRule: '12 itens (1–4; soma 12–48) com 6 itens de serenidade invertidos.',
+    limitationsNote: 'Mede estado transitório atual e varia conforme o contexto imediato da aplicação.',
+    cutoffBands: [
+      { range: '12 – 22', label: 'Calma Situacional Preservada', meaning: 'Baixa tensão autonômica ou apreensão neste momento.', action: 'Prosseguir normalmente com a avaliação.', tone: 'positive', matches: (s) => (s.overallScore ?? 12) <= 22 },
+      { range: '23 – 34', label: 'Apreensão Situacional Moderada', meaning: 'Sinais presentes de alerta, pressa ou tensão no momento.', action: 'Checar estressor imediato da sessão ou rotina.', tone: 'caution', matches: (s) => (s.overallScore ?? 12) >= 23 && (s.overallScore ?? 12) <= 34 },
+      { range: '35 – 48', label: 'Ansiedade Momentânea Elevada', meaning: 'Forte ativação ansiosa aguda no instante atual.', action: 'Acolhimento clínico imediato e comparação com GAD-7/DASS-21.', tone: 'alert', matches: (s) => (s.overallScore ?? 12) >= 35 },
+    ],
+    getClinicalAction: (s) => (s.overallScore ?? 12) >= 35 ? 'Estado ansioso agudo elevado no momento; acolher antes de aprofundar demandas pesadas.' : 'Estado ansioso atual em faixa controlada/moderada.',
+  },
+  'inst:comet_alimentacao_sono:v1': {
+    primaryAuthor: 'COMET Psicométricos PT-BR',
+    construct: 'Relação com Alimentação, Imagem Corporal e Qualidade do Sono',
+    timeframe: 'Últimas 4 semanas',
+    scoringRule: '16 itens (0–4; 2 subescalas de 0 a 32) com 2 itens positivos invertidos.',
+    limitationsNote: 'Triagem auxiliar para investigação médica, psicológica e nutricional; não diagnostica transtorno alimentar ou insônia.',
+    cutoffBands: [
+      { range: '0 – 10 por eixo', label: 'Padrão Preservado', meaning: 'Relação regular com refeições e sono suficientemente reparador.', action: 'Manter rotina básica de autocuidado.', tone: 'positive', matches: (s) => s.dimensions.every((d) => d.score <= 10) },
+      { range: '11 – 20 por eixo', label: 'Atenção Moderada', meaning: 'Oscilações em restrição/culpa alimentar ou fragmentação do sono.', action: 'Investigar hábitos recentes e estressores em consulta.', tone: 'caution', matches: (s) => s.dimensions.some((d) => d.score >= 11 && d.score <= 20) && !s.dimensions.some((d) => d.score >= 21) },
+      { range: '21 – 32 por eixo', label: 'Sobrecarga Relevante', meaning: 'Sofrimento significativo com alimentação/corpo ou privação acentuada de sono.', action: 'Avaliação especializada interdisciplinar (médico, psicólogo, nutricionista).', tone: 'alert', matches: (s) => s.dimensions.some((d) => d.score >= 21) },
+    ],
+    getClinicalAction: (s) => {
+      const high = s.dimensions.filter((d) => d.score >= 21);
+      return high.length > 0 ? `Alerta em ${high.map((h) => h.shortName).join(' e ')}: encaminhar avaliação clínica/nutricional.` : 'Sem sobrecarga severa em alimentação ou sono no período.';
+    },
+  },
+  'inst:comet_comunicacao_social:v1': {
+    primaryAuthor: 'COMET Psicométricos PT-BR',
+    construct: 'Esforço de Leitura Social & Rigidez de Rotina / Hiperfoco',
+    timeframe: 'Padrões habituais',
+    scoringRule: '12 itens (1–5; 2 subescalas de 6 a 30) com 4 itens invertidos.',
+    limitationsNote: 'Auxiliar de triagem clínica para anamnese desenvolvimental; não diagnostica TEA ou fobia social.',
+    cutoffBands: [
+      { range: '6 – 14 por eixo', label: 'Comunicação Espontânea / Alta Flexibilidade', meaning: 'Baixo desgaste para ler sinais sociais e boa adaptação a imprevistos.', action: 'Sem indicativos de rigidez ou esforço social excessivo.', tone: 'positive', matches: (s) => s.dimensions.every((d) => d.score <= 14) },
+      { range: '15 – 22 por eixo', label: 'Estilo Direto / Estruturado Moderado', meaning: 'Preferência por clareza objetiva e rotina organizada.', action: 'Respeitar combinados claros em trabalho e convivência.', tone: 'neutral', matches: (s) => s.dimensions.some((d) => d.score >= 15 && d.score <= 22) && !s.dimensions.some((d) => d.score >= 23) },
+      { range: '23 – 30 por eixo', label: 'Alto Esforço Social / Necessidade de Previsibilidade', meaning: 'Desgaste elevado em interações informais ou desconforto forte com mudanças de plano.', action: 'Explorar histórico desenvolvimental e adaptações sensoriais/comunicacionais em consulta.', tone: 'caution', matches: (s) => s.dimensions.some((d) => d.score >= 23) },
+    ],
+    getClinicalAction: (s) => s.dimensions.some((d) => d.score >= 23) ? 'Escore elevado em comunicação/rigidez: aprofundar anamnese clínica desenvolvimental.' : 'Padrão comunicacional dentro da faixa espontânea/moderada.',
+  },
 };
 
 export function buildMethodologyReferenceForInstrument(
@@ -986,7 +1248,40 @@ export function analyzeAnsweredItems(
       answerLabel: x.answerLabel,
       value: x.raw ?? 3,
     }));
-  } else if (instrument.id === 'inst:ipip_via_r:v1' || instrument.id === 'inst:ipip_bis_bas:v1') {
+  } else if (instrument.id === 'inst:mbti40:v1') {
+    highlightedItems = scoredList
+      .filter((x) => Math.abs(x.raw ?? 0) >= 2)
+      .sort((a, b) => Math.abs(b.raw ?? 0) - Math.abs(a.raw ?? 0) || a.q.order - b.q.order)
+      .slice(0, 6)
+      .map((x) => ({
+        order: x.q.order,
+        questionText: x.q.text,
+        answerLabel: x.answerLabel,
+        value: x.raw ?? 0,
+        note: `Eixo ${x.q.dimensionId?.toUpperCase() || ''}`,
+      }));
+  } else if (instrument.id === 'inst:ipip_via_r:v1') {
+    const rankMap = new Map(
+      scoring.dimensions.map((d) => [d.dimensionId, d.extra?.rank ?? 99])
+    );
+    highlightedItems = scoredList
+      .filter((x) => x.eff >= 4)
+      .sort(
+        (a, b) =>
+          b.eff - a.eff ||
+          (rankMap.get(a.q.dimensionId || '') ?? 99) -
+            (rankMap.get(b.q.dimensionId || '') ?? 99) ||
+          a.q.order - b.q.order
+      )
+      .slice(0, 6)
+      .map((x) => ({
+        order: x.q.order,
+        questionText: x.q.text,
+        answerLabel: x.answerLabel,
+        value: x.eff,
+        note: x.q.reverseScored ? 'Item invertido na apuração' : undefined,
+      }));
+  } else if (instrument.id === 'inst:ipip_bis_bas:v1') {
     highlightedItems = scoredList
       .filter((x) => x.eff >= 4)
       .slice(0, 6)
@@ -1130,7 +1425,7 @@ export function analyzeAnsweredItems(
       {
         label: 'Cardiopulmonar / Autonômico (Peito, Tontura, Palpitação, Falta de Ar)',
         scoreLabel: `${cardio.score}/${cardio.max}`,
-        interpretation: cardio.score >= 3 ? 'Sinais autonômicos presentes — correlacionar com avaliação médica.' : 'Sem carga cardiopulmonar relevante.',
+        interpretation: cardio.score >= 3 ? 'Sinais autonômicos presentes; vale investigar junto a um médico.' : 'Sem carga cardiopulmonar relevante.',
         tone: cardio.score >= 3 ? 'caution' : 'positive',
       },
       {
@@ -1267,6 +1562,72 @@ export function analyzeAnsweredItems(
         tone: withdraw.score >= 3 ? 'caution' : 'positive',
       }
     );
+  } else if (instrument.id === 'inst:ipip_via_r:v1') {
+    const virtues =
+      scoring.viaVirtues && scoring.viaVirtues.length === 6
+        ? scoring.viaVirtues
+        : computeViaVirtueSummaries(scoring.dimensions);
+    virtues.forEach((v) => {
+      domainBreakdown.push({
+        label: `${v.rank}ª Virtude · ${v.name} (${v.strengthCount} forças)`,
+        scoreLabel: `${v.meanScore.toFixed(1)}/20 · ${v.meanPercentage}%`,
+        interpretation: interpretVirtueInProfile(v, scoring.dimensions),
+        tone:
+          v.rank <= 2 || v.meanPercentage >= 65
+            ? 'positive'
+            : v.rank === virtues.length
+            ? 'neutral'
+            : 'neutral',
+      });
+    });
+  } else if (instrument.id === 'inst:brief_cope:v1') {
+    const pairs: Array<{ label: string; ids: [number, number]; cluster: 'adaptive' | 'avoidant' }> = [
+      { label: 'Enfrentamento Ativo', ids: [2, 7], cluster: 'adaptive' },
+      { label: 'Planejamento Estratégico', ids: [14, 25], cluster: 'adaptive' },
+      { label: 'Busca de Apoio Instrumental', ids: [10, 23], cluster: 'adaptive' },
+      { label: 'Reenquadramento Positivo', ids: [12, 17], cluster: 'adaptive' },
+      { label: 'Apoio Emocional', ids: [5, 15], cluster: 'adaptive' },
+      { label: 'Expressão / Desabafo Emocional', ids: [9, 21], cluster: 'adaptive' },
+      { label: 'Aceitação Realista', ids: [20, 24], cluster: 'adaptive' },
+      { label: 'Humor Regulador', ids: [18, 28], cluster: 'adaptive' },
+      { label: 'Espiritualidade / Fé', ids: [22, 27], cluster: 'adaptive' },
+      { label: 'Autodistração', ids: [1, 19], cluster: 'avoidant' },
+      { label: 'Negação', ids: [3, 8], cluster: 'avoidant' },
+      { label: 'Uso de Substâncias', ids: [4, 11], cluster: 'avoidant' },
+      { label: 'Desistência Comportamental', ids: [6, 16], cluster: 'avoidant' },
+      { label: 'Autoculpabilização', ids: [13, 26], cluster: 'avoidant' },
+    ];
+    const rankedPairs = pairs
+      .map((p) => {
+        const v1 = answers[`bcope-${p.ids[0]}`] ?? 1;
+        const v2 = answers[`bcope-${p.ids[1]}`] ?? 1;
+        return { ...p, total: v1 + v2 };
+      })
+      .sort((a, b) => b.total - a.total);
+    rankedPairs.slice(0, 6).forEach((p) => {
+      domainBreakdown.push({
+        label: `Tática · ${p.label}`,
+        scoreLabel: `${p.total}/8`,
+        interpretation:
+          p.cluster === 'avoidant'
+            ? p.total >= 5
+              ? 'Estratégia de esquiva frequentemente ativada sob estresse.'
+              : 'Uso discreto desta tática.'
+            : p.total >= 6
+            ? 'Recurso central muito acionado para atravessar crises.'
+            : 'Estratégia utilizada de forma moderada.',
+        tone: p.cluster === 'avoidant' ? (p.total >= 5 ? 'caution' : 'neutral') : p.total >= 6 ? 'positive' : 'neutral',
+      });
+    });
+  } else if (instrument.id === 'inst:cbi:v1' || instrument.id === 'inst:whoqol_bref:v1') {
+    scoring.dimensions.forEach((d) => {
+      domainBreakdown.push({
+        label: d.name,
+        scoreLabel: `${d.score}/100`,
+        interpretation: d.bandLabel || `${d.percentage}/100`,
+        tone: d.bandTone,
+      });
+    });
   } else if (scoring.dimensions.length > 1) {
     scoring.dimensions.slice(0, 6).forEach((d) => {
       domainBreakdown.push({

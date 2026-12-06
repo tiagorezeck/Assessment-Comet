@@ -451,7 +451,7 @@ export const AncorasModule: React.FC<AncorasModuleProps> = ({
     const rec: CompletedTestRecord = {
       id: `rec_ancoras_${Date.now()}`,
       testType: 'ancoras',
-      testTitle: 'P³ — Perfil Profissional Potencial',
+      testTitle: 'P³: Perfil Profissional Potencial',
       participantId: currentUser?.id,
       participantName: currentUser?.name || 'Participante',
       participantEmail: currentUser?.email || '',
@@ -555,7 +555,7 @@ export const AncorasModule: React.FC<AncorasModuleProps> = ({
 
     scrollTop();
     showToast(
-      `Iniciando Jornada Integrada P³ — Etapa 1 de ${finalQueue.length}: ${getModuleName(first)}`
+      `Iniciando Jornada Integrada P³ (Etapa 1 de ${finalQueue.length}: ${getModuleName(first)})`
     );
   };
 
@@ -1146,7 +1146,7 @@ export const AncorasModule: React.FC<AncorasModuleProps> = ({
                 className="text-left focus:outline-none cursor-pointer group min-w-0"
               >
                 <div className="font-bold text-sm sm:text-base tracking-tight text-slate-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors truncate">
-                  P³ — Perfil Profissional Potencial
+                  P³: Perfil Profissional Potencial
                 </div>
               </button>
             </div>
@@ -1701,10 +1701,9 @@ export const AncorasModule: React.FC<AncorasModuleProps> = ({
                   </span>
                 </h1>
                 <p className="text-base sm:text-lg leading-relaxed text-slate-600 dark:text-slate-300">
-                  Formulada por Edgar Schein na Sloan School of Management (MIT), a
-                  teoria das âncoras revela os valores nucleares e motivações
-                  profissionais dos quais você jamais abriria mão em um momento de
-                  decisão.
+                  Criada por Edgar Schein na Sloan School of Management (MIT), a
+                  teoria das âncoras mostra os valores e motivações profissionais
+                  dos quais você não abre mão na hora de tomar decisões de carreira.
                 </p>
               </div>
 
@@ -2618,7 +2617,7 @@ export const AncorasModule: React.FC<AncorasModuleProps> = ({
                     Realizar Avaliação P³
                   </h3>
                   <p className="text-xs text-slate-500 dark:text-slate-400">
-                    P³ — Perfil Profissional Potencial • Escolha o formato desejado
+                    P³: Perfil Profissional Potencial · Escolha o formato desejado
                   </p>
                 </div>
               </div>
@@ -2677,13 +2676,10 @@ export const AncorasModule: React.FC<AncorasModuleProps> = ({
                       <span>Jornada Completa em Sequência Guiada</span>
                     </div>
                     <p className="leading-relaxed">
-                      Você passará pelos instrumentos selecionados em uma experiência contínua e sem
-                      atritos. Ao finalizar cada teste, seu relatório específico é gerado e o sistema
-                      convida você para o próximo passo.
+                      Você passa pelos testes selecionados em sequência, sem precisar recomeçar ou procurar links separados. Ao concluir cada etapa, o relatório fica pronto e o sistema convida você para a seguinte.
                     </p>
                     <p className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">
-                      <strong>Autonomia Metodológica:</strong> Cada instrumento preserva seu
-                      questionário original, cálculo psicométrico e relatório individual completo.
+                      <strong>Fidelidade a cada método:</strong> cada teste mantém seu questionário original, sua forma de cálculo e seu relatório individual completo.
                     </p>
                   </div>
 

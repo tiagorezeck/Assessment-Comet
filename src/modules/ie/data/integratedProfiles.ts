@@ -33,24 +33,24 @@ export function generateIntegratedPairs(scores: Record<DimensionId, DimensionSco
 
       if (isHighAuto && isHighGest) {
         statusTag = 'Centramento e Autodomínio';
-        analysis = 'Hipótese: A combinação de alta autoconsciência com alta gestão emocional indica forte coerência interna. Você não apenas percebe seus disparadores e estados emocionais em tempo real, como possui recursos consistentes para regular as respostas antes que se tornem impulsivas.';
-        practicalImplication = 'Tendência a manter postura firme e lúcida em reuniões decisivas, servindo como ponto de estabilidade e segurança psicológica para equipes.';
-        developmentLever = 'Cuidar para não reprimir reações emocionais válidas a pretexto de manter o controle contínuo.';
+        analysis = 'Quando autoconsciência e gestão emocional caminham juntas, você tende a manter boa coerência interna. Além de perceber o que dispara suas emoções na hora em que acontece, você consegue segurar impulsos antes de agir.';
+        practicalImplication = 'Costuma manter firmeza e clareza em reuniões decisivas, passando segurança para quem trabalha ao seu lado.';
+        developmentLever = 'Ficar atento para não engolir reações legítimas só para manter a aparência de controle o tempo todo.';
       } else if (isHighAuto && !isHighGest) {
-        statusTag = 'Percepção sem Regulação Completa';
-        analysis = 'Hipótese: Você reconhece com clareza quando está tenso ou prestes a perder a calma, mas a capacidade de conter a reação impulsiva ainda oscila sob pressão severa. Você vê a tempestade se aproximando, mas nem sempre consegue manobrar o barco a tempo.';
-        practicalImplication = 'Pode experimentar frustração consigo mesmo após desabafos ou respostas precipitadas das quais já tinha consciência prévia.';
-        developmentLever = 'Desenvolver estratégias físicas de interrupção (respiração 4-7-8, pausa de 2 minutos) logo no instante em que a autoconsciência soar o alarme.';
+        statusTag = 'Percebe Antes de Regular';
+        analysis = 'Você nota com clareza quando está ficando tenso ou prestes a perder a paciência, mas sob forte pressão ainda encontra dificuldade para frear a reação a tempo. Percebe o clima mudando, mas nem sempre consegue ajustar a resposta na hora.';
+        practicalImplication = 'Pode sentir frustração depois de desabafos ou respostas ríspidas, justamente por já ter percebido o risco instantes antes.';
+        developmentLever = 'Criar um recurso rápido de pausa, como respirar fundo por alguns segundos ou dar um passo atrás assim que o sinal de alerta aparecer.';
       } else if (!isHighAuto && isHighGest) {
-        statusTag = 'Controle Racionalizado';
-        analysis = 'Hipótese: Você consegue manter a compostura e evitar explosões visíveis, porém sem uma leitura tão detalhada das raízes da tensão interior. Pode haver contenção forçada sem processamento real da emoção de fundo.';
-        practicalImplication = 'Risco de somatização (tensão muscular, enxaqueca, fadiga) decorrente de conter o estresse sem compreender sua origem.';
-        developmentLever = 'Investir tempo em identificar quais expectativas e medos estão por trás da necessidade de parecer sempre calmo.';
+        statusTag = 'Controle sem Muita Escuta Interna';
+        analysis = 'Você consegue manter a compostura e evitar explosões visíveis, mas nem sempre percebe com clareza de onde vem a tensão por dentro. Isso pode levar a um esforço silencioso para segurar emoções sem realmente entendê-las.';
+        practicalImplication = 'Risco de transformar tensão guardada em cansaço físico, dor muscular ou dor de cabeça ao longo da rotina.';
+        developmentLever = 'Reservar um momento do dia para identificar quais preocupações e cobranças estão por trás da necessidade de parecer sempre calmo.';
       } else {
-        statusTag = 'Vulnerabilidade à Reatividade';
-        analysis = 'Hipótese: Com índices moderados ou baixos em ambas as dimensões, situações estressantes tendem a gerar impacto emocional desestabilizador sem aviso prévio perceptível, provocando desgaste prolongado.';
-        practicalImplication = 'Dificuldade em prever quando o estresse acumulado causará esgotamento ou conflitos com terceiros.';
-        developmentLever = 'Focar primeiro no registro básico das emoções físicas antes de tentar controlar as condutas exteriores.';
+        statusTag = 'Maior Exposição ao Estresse';
+        analysis = 'Com pontuações moderadas ou baixas nas duas áreas, situações tensas podem desestabilizar seu equilíbrio sem que você note os primeiros sinais, gerando um desgaste que demora a passar.';
+        practicalImplication = 'Mais dificuldade para perceber quando o cansaço acumulado está perto de virar esgotamento ou atrito com outras pessoas.';
+        developmentLever = 'Começar observando sinais simples do corpo, como tensão nos ombros ou respiração curta, antes de tentar mudar as atitudes.';
       }
 
       return {
@@ -76,25 +76,25 @@ export function generateIntegratedPairs(scores: Record<DimensionId, DimensionSco
       let developmentLever = '';
 
       if (isHighGest && isHighMot) {
-        statusTag = 'Resiliência de Alto Rendimento';
-        analysis = 'Hipótese: A conjunção entre estabilidade sob estresse e forte direcionamento pessoal sugere capacidade destacada de perseverar em projetos longos sem sucumbir ao cansaço ou a frustrações transitórias.';
-        practicalImplication = 'Elevada eficácia para conduzir mudanças complexas e superar crises operacionais sem paralisar diante de imprevistos.';
-        developmentLever = 'Planejar momentos de descompressão ativa para evitar sobrecarga assintomática.';
+        statusTag = 'Constância de Alto Rendimento';
+        analysis = 'A soma de equilíbrio sob pressão com foco pessoal favorece sua persistência em projetos longos, sem desanimar facilmente diante do cansaço ou de contratempos passageiros.';
+        practicalImplication = 'Boa capacidade para conduzir mudanças exigentes e atravessar imprevistos sem travar.';
+        developmentLever = 'Planejar pausas reais de descanso para evitar uma sobrecarga silenciosa ao longo dos meses.';
       } else if (!isHighGest && isHighMot) {
-        statusTag = 'Impulso com Fricção Emocional';
-        analysis = 'Hipótese: Grande ambição realizadora e foco em resultados convivem com volatilidade no trato com frustrações ou prazos apertados. O motor é potente, mas as frenagens em pistas molhadas exigem atenção redobrada.';
-        practicalImplication = 'Pode alcançar grandes feitos à custa de desgastes emocionais agudos e flutuações de energia ao longo da jornada.';
-        developmentLever = 'Aprender a encarar contratempos não como ofensas pessoais, mas como variáveis normais de qualquer processo realizador.';
+        statusTag = 'Impulso com Desgaste Emocional';
+        analysis = 'Há muita vontade de realizar e foco em metas, mas o trato com frustrações ou prazos apertados ainda oscila bastante. Você tem energia para avançar, porém o desgaste emocional nos momentos de atrito pede cuidado.';
+        practicalImplication = 'Pode alcançar resultados expressivos à custa de cansaço intenso e oscilações de humor pelo caminho.';
+        developmentLever = 'Encarar atrasos e erros como parte natural de qualquer trabalho, sem levar contratempos para o lado pessoal.';
       } else if (isHighGest && !isHighMot) {
-        statusTag = 'Serenidade em Busca de Propósito';
-        analysis = 'Hipótese: Você preserva admirável serenidade e raramente perde o controle, mas pode faltar uma centelha interna que o mova voluntariamente além do comodismo ou de rotinas seguras.';
-        practicalImplication = 'Excelente capacidade de manter ambientes calmos, mas com tendência a adiar metas que exijam esforço desconfortável.';
-        developmentLever = 'Conectar tarefas cotidianas a causas e valores que realmente mobilizem sua curiosidade e entusiasmo.';
+        statusTag = 'Serenidade em Busca de Direção';
+        analysis = 'Você preserva boa calma e raramente perde o controle, mas pode faltar uma motivação interna mais forte para sair do conforto e assumir novos desafios por iniciativa própria.';
+        practicalImplication = 'Ajuda a manter o ambiente tranquilo, embora possa adiar metas que exigem esforço contínuo e desconforto inicial.';
+        developmentLever = 'Ligar suas tarefas diárias a objetivos e valores que realmente despertem interesse e sentido para você.';
       } else {
         statusTag = 'Sensibilidade a Obstáculos';
-        analysis = 'Hipótese: Contratempos imediatos podem tanto abalar o equilíbrio anímico quanto diminuir a vontade de persistir no plano delineado.';
-        practicalImplication = 'Tentação recorrente de desistir ou trocar de foco quando os primeiros resultados demoram a aparecer.';
-        developmentLever = 'Dividir projetos em marcos curtos semanais para celebrar avanços e neutralizar a ansiedade de longo prazo.';
+        analysis = 'Contratempos imediatos podem abalar tanto a tranquilidade quanto a disposição de continuar seguindo o plano traçado.';
+        practicalImplication = 'Tendência a desanimar ou mudar de foco quando os primeiros resultados demoram a aparecer.';
+        developmentLever = 'Dividir projetos grandes em metas menores por semana, tornando o avanço mais visível e menos cansativo.';
       }
 
       return {
@@ -114,31 +114,31 @@ export function generateIntegratedPairs(scores: Record<DimensionId, DimensionSco
       const isHighAuto = sAutoconsciencia >= 28;
       const isHighEmp = sEmpatia >= 28;
 
-      let statusTag = 'Inteligência Intrapessoal e Interpessoal';
+      let statusTag = 'Olhar Interno e Escuta do Outro';
       let analysis = '';
       let practicalImplication = '';
       let developmentLever = '';
 
       if (isHighAuto && isHighEmp) {
-        statusTag = 'Sintonia Integrada (Eu e o Outro)';
-        analysis = 'Hipótese: A autopercepção refinada de si mesmo serve como base sólida para reconhecer e respeitar as emoções alheias, sem confundir o que pertence a você e o que pertence ao interlocutor.';
-        practicalImplication = 'Capacidade de oferecer escuta empática profunda sem perder a clareza dos próprios valores e fronteiras éticas.';
-        developmentLever = 'Cuidar para não absorver a dor alheia de maneira prejudicial à própria saúde mental.';
+        statusTag = 'Sintonia Equilibrada';
+        analysis = 'Conhecer bem suas próprias reações ajuda você a reconhecer e respeitar o que as outras pessoas sentem, sem misturar o que é seu com o que pertence ao outro.';
+        practicalImplication = 'Consegue ouvir com profundidade e acolhimento sem abrir mão dos seus valores e limites pessoais.';
+        developmentLever = 'Ter cuidado para não carregar problemas alheios a ponto de comprometer seu próprio descanso mental.';
       } else if (isHighAuto && !isHighEmp) {
         statusTag = 'Foco no Próprio Eixo';
-        analysis = 'Hipótese: Você tem leitura muito clara das suas próprias reações e necessidades, mas pode demonstrar desatenção ou impaciência com os sentimentos e motivações das outras pessoas.';
-        practicalImplication = 'Risco de parecer individualista ou pouco receptivo às fragilidades e dores alheias.';
-        developmentLever = 'Usar a própria experiência interior para perguntar aos outros com genuína curiosidade como eles estão vivenciando as coisas.';
+        analysis = 'Você entende bem o que sente e precisa, mas pode deixar passar sinais importantes sobre o estado emocional e as motivações de quem está ao redor.';
+        practicalImplication = 'Risco de parecer distante ou pouco atento às dificuldades e sentimentos das outras pessoas.';
+        developmentLever = 'Usar sua própria clareza interior como ponte para perguntar, com interesse sincero, como os outros estão vivendo determinada situação.';
       } else if (!isHighAuto && isHighEmp) {
-        statusTag = 'Empatia Descentrada (Radar Externo)';
-        analysis = 'Hipótese: Você é muito sensível às dores e demandas das pessoas ao redor, mas tem dificuldade de perceber quando suas próprias forças e limites já foram ultrapassados.';
-        practicalImplication = 'Propensão ao esgotamento por priorizar sistematicamente o bem-estar alheio em detrimento do próprio equilíbrio.';
-        developmentLever = 'Desenvolver a habilidade de dizer "não" sereno e monitorar seus próprios sinais de fadiga.';
+        statusTag = 'Empatia Voltada Apenas para Fora';
+        analysis = 'Você percebe rápido quando alguém precisa de apoio, mas encontra mais dificuldade para notar quando suas próprias forças e limites já chegaram ao máximo.';
+        practicalImplication = 'Chance maior de se esgotar por colocar sempre o bem-estar dos outros na frente do próprio cuidado.';
+        developmentLever = 'Praticar dizer "não" com serenidade e prestar mais atenção aos sinais de cansaço no próprio corpo.';
       } else {
-        statusTag = 'Desenvolvimento de Percepção Humana';
-        analysis = 'Hipótese: Tanto o diálogo interior quanto a leitura dos sinais não verbais dos outros se encontram em processo inicial de decodificação prática.';
-        practicalImplication = 'Possibilidade de desentendimentos e ruídos comunicacionais tanto consigo mesmo quanto em grupos.';
-        developmentLever = 'Fazer exercícios diários de observação sem julgamento, tanto do próprio corpo quanto do comportamento alheio.';
+        statusTag = 'Leitura Emocional em Construção';
+        analysis = 'Tanto a percepção dos próprios sentimentos quanto a leitura dos sinais sutis das outras pessoas ainda estão em fase inicial de amadurecimento.';
+        practicalImplication = 'Maior chance de mal-entendidos e ruídos na comunicação consigo mesmo e em grupo.';
+        developmentLever = 'Observar com mais calma, todos os dias, tanto suas reações quanto os gestos e o tom de voz de quem conversa com você.';
       }
 
       return {
@@ -164,25 +164,25 @@ export function generateIntegratedPairs(scores: Record<DimensionId, DimensionSco
       let developmentLever = '';
 
       if (isHighEmp && isHighSoc) {
-        statusTag = 'Liderança Conectiva e Influência Ética';
-        analysis = 'Hipótese: A combinação de sensibilidade interpessoal e habilidade relacional constrói pontes sólidas de confiança mútua, diálogo produtivo e mediação pacífica de divergências.';
-        practicalImplication = 'Facilidade natural para integrar equipes diversas, gerar consenso construtivo e desatar nós relacionais.';
-        developmentLever = 'Manter posicionamentos firmes necessários, mesmo quando isso desagradar pontualmente a algumas pessoas.';
+        statusTag = 'Liderança Acolhedora e Firme';
+        analysis = 'A mistura de sensibilidade com boa capacidade de diálogo constrói relações de confiança, conversas produtivas e acordos justos em momentos de discordância.';
+        practicalImplication = 'Facilidade natural para integrar pessoas diferentes, gerar consenso e destravar conversas difíceis.';
+        developmentLever = 'Sustentar posicionamentos firmes quando necessário, mesmo sabendo que nem todos vão concordar de imediato.';
       } else if (isHighEmp && !isHighSoc) {
         statusTag = 'Sensibilidade Reservada';
-        analysis = 'Hipótese: Você compreende e se importa verdadeiramente com os sentimentos alheios, mas hesita ou sente desconforto na hora de verbalizar, negociar posições ou articular acordos em grupo.';
-        practicalImplication = 'Pode acumular incômodos silenciosos por receio de abrir conversas difíceis ou discordar em público.';
-        developmentLever = 'Treinar técnicas assertivas de comunicação para dar voz prática ao seu cuidado humano.';
+        analysis = 'Você se importa de verdade com o que os outros sentem, mas pode hesitar na hora de se posicionar, negociar ou conduzir conversas mais delicadas em grupo.';
+        practicalImplication = 'Pode guardar incômodos em silêncio por receio de gerar clima pesado ou discordar abertamente.';
+        developmentLever = 'Treinar uma comunicação direta e respeitosa para transformar cuidado humano em acordos claros.';
       } else if (!isHighEmp && isHighSoc) {
-        statusTag = 'Habilidade Tática sem Profundidade Afetiva';
-        analysis = 'Hipótese: Você possui bom traquejo verbal e sabe como se posicionar e influenciar, mas a escuta das necessidades profundas dos outros pode ser secundária frente a objetivos práticos.';
-        practicalImplication = 'Risco de as pessoas perceberem suas atitudes como meramente políticas, instrumentais ou utilitaristas no médio prazo.';
-        developmentLever = 'Investir em relações gratuitas, desinteressadas e focadas em construir laços humanos autênticos.';
+        statusTag = 'Boa Articulação com Pouca Escuta Afetiva';
+        analysis = 'Você tem boa desenvoltura para falar e influenciar pessoas, mas às vezes presta menos atenção às necessidades emocionais de quem participa do processo.';
+        practicalImplication = 'Risco de sua postura soar calculada ou interessada apenas no resultado prático no médio prazo.';
+        developmentLever = 'Dedicar tempo a conversas sem agenda prévia, ouvindo as pessoas pelo valor da relação em si.';
       } else {
-        statusTag = 'Atenção Relacional Prioritária';
-        analysis = 'Hipótese: Desafios tanto na escuta quanto na expressão comunicativa podem criar barreiras para o entrosamento e a colaboração nos ambientes profissionais e sociais.';
-        practicalImplication = 'Possível isolamento ou desavenças repetitivas geradas por mal-entendidos nas interações do dia a dia.';
-        developmentLever = 'Adotar princípios de Comunicação Não Violenta como manual prático de convivência.';
+        statusTag = 'Atenção Prioritária às Relações';
+        analysis = 'Dificuldades tanto na escuta quanto na forma de se expressar podem criar barreiras na convivência e na colaboração no trabalho e na vida pessoal.';
+        practicalImplication = 'Possibilidade de afastamento ou atritos repetidos gerados por mal-entendidos no dia a dia.';
+        developmentLever = 'Usar princípios simples de Comunicação Não Violenta para deixar pedidos e limites mais claros.';
       }
 
       return {
@@ -208,25 +208,25 @@ export function generateIntegratedPairs(scores: Record<DimensionId, DimensionSco
       let developmentLever = '';
 
       if (isHighMot && isHighSoc) {
-        statusTag = 'Mobilização Inspiradora';
-        analysis = 'Hipótese: A energia realizadora somada à habilidade interpessoal permite transformar visão individual em esforço compartilhado, mobilizando coletivos com entusiasmo genuíno e clareza de metas.';
-        practicalImplication = 'Perfil catalisador para liderança de projetos de alto impacto, formação de parcerias e motivação de equipes desarticuladas.';
-        developmentLever = 'Dar autonomia real aos liderados em vez de centralizar a execução pelo excesso de entusiasmo.';
+        statusTag = 'Mobilização que Inspira';
+        analysis = 'Energia para realizar combinada com boa habilidade social permite transformar ideias individuais em movimento coletivo, envolvendo o grupo com clareza e entusiasmo.';
+        practicalImplication = 'Perfil natural para conduzir projetos exigentes, formar parcerias e animar equipes desmobilizadas.';
+        developmentLever = 'Dar espaço real para que outras pessoas assumam responsabilidades, sem centralizar tudo pelo excesso de ritmo.';
       } else if (isHighMot && !isHighSoc) {
-        statusTag = 'Executor Solitário de Alto Foco';
-        analysis = 'Hipótese: Você avança com determinação e disciplina para entregar resultados expressivos, mas tende a fazê-lo de forma isolada, encontrando fricção para delegar ou alinhar com pares.';
-        practicalImplication = 'Pode sobrecarregar-se e gerar resistências em colegas que não acompanham seu ritmo ou estilo direto.';
-        developmentLever = 'Compreender que grandes realizações exigem alianças sustentadas e que "ir junto" muitas vezes supera o "ir rápido sozinho".';
+        statusTag = 'Foco Forte, Atuação Solitária';
+        analysis = 'Você avança com disciplina e entrega resultados consistentes, mas tende a trabalhar melhor sozinho e pode sentir atrito ao delegar ou alinhar etapas com o grupo.';
+        practicalImplication = 'Pode acabar sobrecarregado e gerar resistência em colegas que têm ritmo ou jeito diferente de trabalhar.';
+        developmentLever = 'Construir acordos simples de equipe e lembrar que projetos maiores precisam de confiança compartilhada para durar.';
       } else if (!isHighMot && isHighSoc) {
-        statusTag = 'Conector de Pessoas em Busca de Meta';
-        analysis = 'Hipótese: Facilidade para dialogar, agradar e fazer amigos, porém com menor direcionamento autônomo para executar tarefas difíceis sem apoio e cobrança contínua.';
-        practicalImplication = 'Excelente para integrar equipes e manter o bom humor coletivo, mas com risco de dispersão na entrega técnica final.';
-        developmentLever = 'Utilizar a própria rede de contatos como parceiros de compromisso (accountability) para manter o foco nas metas.';
+        statusTag = 'Facilidade Social em Busca de Ritmo';
+        analysis = 'Há facilidade para conversar, acolher e criar vínculos, porém menor impulso próprio para sustentar tarefas difíceis sem estímulo ou acompanhamento externo.';
+        practicalImplication = 'Ajuda muito no clima e na integração da equipe, mas corre o risco de deixar entregas técnicas para depois.';
+        developmentLever = 'Contar com colegas ou parceiros de acompanhamento para manter prazos e metas em dia.';
       } else {
-        statusTag = 'Estruturação de Ritmo e Vínculos';
-        analysis = 'Hipótese: O desenvolvimento conjunto de disciplina de ação e de canais de diálogo abrirá novas portas para seu crescimento profissional e pessoal.';
-        practicalImplication = 'Dificuldade tanto em tomar a iniciativa quanto em engajar apoio de terceiros para suas ideias.';
-        developmentLever = 'Começar pequenos projetos colaborativos com metas claras e de curta duração.';
+        statusTag = 'Construção de Ritmo e Vínculos';
+        analysis = 'Fortalecer ao mesmo tempo a disciplina diária e os canais de diálogo abrirá caminhos importantes tanto na vida profissional quanto na pessoal.';
+        practicalImplication = 'Maior dificuldade tanto para dar o primeiro passo sozinho quanto para buscar apoio de outras pessoas para suas ideias.';
+        developmentLever = 'Começar projetos pequenos em parceria, com objetivos claros e prazos curtos.';
       }
 
       return {

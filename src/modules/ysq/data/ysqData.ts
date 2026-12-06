@@ -153,7 +153,7 @@ export const SCHEMAS: SchemaDefinition[] = [
     plainExplanation: 'É viver com a sensação de pisar em ovos nos relacionamentos, temendo que a pessoa amada vá te trocar, se cansar de você ou sumir a qualquer instante. Qualquer sinal de distanciamento gera ansiedade e pânico de ficar sozinho.',
     realLifeExample: 'Se o parceiro demora mais de 30 minutos para responder uma mensagem ou muda levemente o tom de voz, sua mente já dispara: "Pronto, ele não gosta mais de mim e vai me largar".',
     coreBelief: 'As pessoas que amo vão acabar me deixando sozinho no pior momento.',
-    emotionalImpact: 'Ansiedade de apego intensa, hipervigilância a qualquer sinal de distanciamento, pânico da separação.',
+    emotionalImpact: 'Ansiedade nos vínculos, estado constante de alerta para qualquer sinal de distância e medo de ficar sozinho.',
     childhoodOrigin: 'Perda precoce de pessoas queridas, separação turbulenta dos pais, ou cuidadores imprevisíveis que uma hora estavam carinhosos e outra hora sumiam ou se distanciavam.',
     triggers: [
       'Atrasos em respostas de mensagens ou chamadas telefônicas',
@@ -269,7 +269,7 @@ export const SCHEMAS: SchemaDefinition[] = [
     plainExplanation: 'É a famosa síndrome do impostor levada ao extremo. Você sente que os outros são muito mais inteligentes, capazes e bem-sucedidos do que você, minimizando tudo o que já conquistou e esperando falhar a qualquer momento.',
     realLifeExample: 'Mesmo tendo qualificação para uma vaga ou promoção, você decide não se candidatar porque já tem certeza na sua cabeça de que não vai dar conta ou que vão rir da sua tentativa.',
     coreBelief: 'Estou fadado ao fracasso; os outros são muito mais capazes e inteligentes do que eu.',
-    emotionalImpact: 'Sentimento de impostor, frustração, desânimo, ansiedade de avaliação e autodesvalorização.',
+    emotionalImpact: 'Sentimento de impostor, frustração, desânimo, medo de ser avaliado e costume de diminuir o próprio valor.',
     childhoodOrigin: 'Pais muito exigentes que cobravam notas máximas sem nunca elogiar, ou que diziam que você "não levava jeito para nada" quando comparado a outros.',
     triggers: [
       'Início de novos projetos profissionais ou estudos desafiadores',
@@ -279,7 +279,7 @@ export const SCHEMAS: SchemaDefinition[] = [
     copingStyles: {
       surrender: 'Aceitar a dor e se conformar: Faz as tarefas com desânimo e desleixo, confirmando a ideia de que não é bom.',
       avoidance: 'Fugir para não sofrer: Procrastina e desiste antes mesmo de começar para não correr o risco de não conseguir.',
-      overcompensation: 'Ir para o extremo oposto: Trabalha sem parar até a exaustão (workaholic) para tentar provar o tempo todo que não é um fracassado.',
+      overcompensation: 'Ir para o extremo oposto: Trabalha sem parar até a exaustão para tentar provar o tempo todo que não é um fracassado.',
     },
     clinicalRecommendations: [
       'Faça uma lista honesta de tudo o que você já conquistou na vida, sem desmerecer seus esforços.',
@@ -298,7 +298,7 @@ export const SCHEMAS: SchemaDefinition[] = [
     plainExplanation: 'É a insegurança constante de que você não é capaz de se virar sozinho no dia a dia. Você sente uma necessidade enorme de que alguém te diga o que fazer, como fazer e confirme suas escolhas para se sentir em paz.',
     realLifeExample: 'Antes de tomar qualquer decisão (como fechar um contrato, fazer uma compra ou mudar de carreira), você precisa ligar para várias pessoas e pedir aprovação, temendo fazer besteira.',
     coreBelief: 'Não consigo me virar sozinho; sou frágil e incapaz de tomar as rédeas da minha vida.',
-    emotionalImpact: 'Desamparo aprendido, insegurança contínua, ansiedade diante de escolhas simples e submissão decisória.',
+    emotionalImpact: 'Sensação de impotência, insegurança contínua, ansiedade diante de escolhas simples e dificuldade de decidir por conta própria.',
     childhoodOrigin: 'Crescer com pais superprotetores que faziam tudo no seu lugar e nunca te deixaram resolver problemas, ou pais que diziam que você não sabia fazer nada direito.',
     triggers: [
       'Precisar tomar decisões financeiras, de carreira ou de moradia',
@@ -385,7 +385,7 @@ export const SCHEMAS: SchemaDefinition[] = [
     plainExplanation: 'É calar a sua voz e engolir seus sentimentos e desejos só para deixar os outros felizes ou não arrumar confusão. Você sente que a sua opinião não tem valor e que precisa ceder sempre para ser aceito.',
     realLifeExample: 'Seu chefe ou amigo te pede para fazer algo desconfortável ou injusto, você fica com raiva por dentro, mas sorri e diz: "Claro, sem problemas!", guardando um ressentimento imenso.',
     coreBelief: 'Tenho que fazer a vontade dos outros, senão serei castigado, rejeitado ou atacado.',
-    emotionalImpact: 'Ressentimento acumulado, raiva reprimida, sensação de ser controlado e sintomas psicossomáticos.',
+    emotionalImpact: 'Mágoa acumulada, raiva reprimida, sensação de estar sendo controlado e desconfortos físicos ligados ao estresse.',
     childhoodOrigin: 'Crescer em um lar autoritário onde você não tinha o direito de dizer não, e qualquer reclamação era punida com gritos, castigos ou silêncio punitivo.',
     triggers: [
       'Chefes ou pessoas de autoridade fazendo pedidos em tom exigente',
@@ -414,7 +414,7 @@ export const SCHEMAS: SchemaDefinition[] = [
     plainExplanation: 'É ter um coração tão altruísta que você assume os problemas de todo mundo como se fossem seus. Se alguém ao seu lado está sofrendo ou cansado, você larga tudo para salvar a pessoa, sentindo culpa se parar para descansar.',
     realLifeExample: 'Você está no limite do cansaço e dores de cabeça no fim de semana, mas aceita tomar conta de filhos de amigos ou fazer plantão extra porque "se sentiu com pena de negar".',
     coreBelief: 'As necessidades dos outros vêm sempre antes das minhas; se eu não cuidar deles, sou egoísta.',
-    emotionalImpact: 'Exaustão crônica (burnout empático), frustração silenciosa por não receber retorno e desconexão das próprias carências.',
+    emotionalImpact: 'Cansaço extremo por cuidar demais dos outros, frustração silenciosa por não receber retorno e esquecimento das próprias necessidades.',
     childhoodOrigin: 'Ter precisado cuidar de pais doentes, deprimidos ou com vícios desde muito cedo, assumindo o papel de "adulto da casa" antes da hora.',
     triggers: [
       'Ver qualquer pessoa próxima em apuros, cansada ou reclamando da vida',
@@ -444,7 +444,7 @@ export const SCHEMAS: SchemaDefinition[] = [
     realLifeExample: 'Passar por um momento de grande tristeza ou vitória e manter uma expressão neutra, sentindo vergonha de chorar ou comemorar na frente de amigos e familiares.',
     coreBelief: 'Demonstrar emoções é sinal de fraqueza ou perda de postura; devo ser sempre frio, racional e controlado.',
     emotionalImpact: 'Tensão muscular crônica, frieza aparente, dificuldade em relaxar e incapacidade de celebrar momentos felizes.',
-    childhoodOrigin: 'Crescer em uma família que censurava o choro dizendo que "homem não chora" ou que "ficar animado demais é bobagem", valorizando apenas a frieza estoica.',
+    childhoodOrigin: 'Crescer em uma família que censurava o choro dizendo que "homem não chora" ou que "ficar animado demais é bobagem", valorizando apenas o controle rígido das emoções.',
     triggers: [
       'Momentos íntimos com declarações amorosas ou contato emocional profundo',
       'Situações em que as pessoas ao redor estão muito emocionadas ou chorando',

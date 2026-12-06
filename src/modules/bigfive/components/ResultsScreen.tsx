@@ -104,6 +104,17 @@ export const ResultsScreen: React.FC<ResultsScreenProps> = ({
     setExpandedFacets((prev) => ({ ...prev, [facetKey]: !prev[facetKey] }));
   };
 
+  const formatFullWidthProse = (raw?: string): string => {
+    if (!raw) return '';
+    return raw
+      .replace(/\r\n/g, '\n')
+      .replace(/\n{2,}/g, '___PARA_BREAK___')
+      .replace(/[ \t]*\n[ \t]*/g, ' ')
+      .replace(/___PARA_BREAK___/g, '\n\n')
+      .replace(/[ \t]{2,}/g, ' ')
+      .trim();
+  };
+
   const hasHonestyFactor = results.results.some((r) => r.domain === 'H');
   const totalFacetsCount = results.results.reduce((acc, r) => acc + r.facets.length, 0) || (hasHonestyFactor ? 34 : 30);
   const sortedDomains = [...results.results].sort((a, b) => b.percentage - a.percentage);
@@ -121,11 +132,11 @@ export const ResultsScreen: React.FC<ResultsScreenProps> = ({
       orderLabel: '1',
       label: 'Visão Geral',
       title: hasHonestyFactor
-        ? 'Visão Geral — Gráfico Radar OCEAN-H e 6 Grandes Domínios'
-        : 'Visão Geral — Gráfico Radar OCEAN e 5 Grandes Domínios',
+        ? 'Visão Geral: Gráfico Radar OCEAN-H e 6 Grandes Domínios'
+        : 'Visão Geral: Gráfico Radar OCEAN e 5 Grandes Domínios',
       subtitle: hasHonestyFactor
-        ? 'Distribuição dimensional completa de Abertura, Conscienciosidade, Extroversão, Amabilidade, Neuroticismo e Honestidade-Humildade'
-        : 'Distribuição dimensional completa de Abertura, Conscienciosidade, Extroversão, Amabilidade e Neuroticismo',
+        ? 'Leitura conjunta de Abertura, Conscienciosidade, Extroversão, Amabilidade, Neuroticismo e Honestidade-Humildade'
+        : 'Leitura conjunta de Abertura, Conscienciosidade, Extroversão, Amabilidade e Neuroticismo',
       icon: <BarChart3 className="w-4 h-4" />,
       accentColor: '#8B5CF6',
       render: (ctx) => (
@@ -216,7 +227,7 @@ export const ResultsScreen: React.FC<ResultsScreenProps> = ({
       orderLabel: '2',
       label: 'Domínios & Facetas',
       title: `Exploração Detalhada dos Domínios e ${totalFacetsCount} Sub-Facetas`,
-      subtitle: 'Interpretação psicométrica profunda de cada grande fator e suas sub-facetas específicas',
+      subtitle: 'Leitura detalhada de cada grande fator e das características específicas que formam sua pontuação',
       icon: <Layers className="w-4 h-4" />,
       accentColor: '#8B5CF6',
       render: (ctx) => {
@@ -342,16 +353,16 @@ export const ResultsScreen: React.FC<ResultsScreenProps> = ({
                       />
                     </div>
 
-                    <div className="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-2xs space-y-3">
+                    <div className="w-full p-4 sm:p-5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-2xs space-y-3">
                       <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                         Interpretação da sua pontuação
                       </h4>
-                      <p className="text-sm text-slate-700 dark:text-slate-200 leading-relaxed whitespace-pre-line">
-                        {domainItem.text}
+                      <p className="w-full text-sm text-slate-700 dark:text-slate-200 leading-relaxed whitespace-pre-line">
+                        {formatFullWidthProse(domainItem.text)}
                       </p>
                       {domainItem.description && (
-                        <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed pt-2 border-t border-slate-100 dark:border-slate-800 whitespace-pre-line">
-                          {domainItem.description}
+                        <p className="w-full text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed pt-3 border-t border-slate-100 dark:border-slate-800 whitespace-pre-line">
+                          {formatFullWidthProse(domainItem.description)}
                         </p>
                       )}
                     </div>
@@ -427,7 +438,7 @@ export const ResultsScreen: React.FC<ResultsScreenProps> = ({
 
                               {isExpanded && (
                                 <div className="pt-2 text-xs text-slate-600 dark:text-slate-300 leading-relaxed border-t border-slate-100 dark:border-slate-800 whitespace-pre-line">
-                                  {facet.text}
+                                  {formatFullWidthProse(facet.text)}
                                 </div>
                               )}
                             </div>
@@ -543,10 +554,7 @@ export const ResultsScreen: React.FC<ResultsScreenProps> = ({
             Comparativo com a Distribuição Populacional
           </h3>
           <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mb-6 leading-relaxed">
-            Na população geral, os traços de personalidade Big Six (OCEAN-H) seguem uma curva normal (curva
-            de sino ou Gaussiana). A grande maioria das pessoas situa-se na faixa intermediária
-            (40% a 60%), enquanto pontuações abaixo de 30% ou acima de 70% representam
-            características mais raras e marcantes.
+            Na população geral, os traços de personalidade Big Six (OCEAN-H) seguem um padrão comum conhecido como curva normal (em formato de sino, ou curva de Gauss). A maior parte das pessoas fica na faixa intermediária (entre 40% e 60%), enquanto pontuações abaixo de 30% ou acima de 70% indicam características mais intensas e menos frequentes.
           </p>
 
           <div className="space-y-4">
@@ -598,13 +606,13 @@ export const ResultsScreen: React.FC<ResultsScreenProps> = ({
             </span>
             <h3 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white mt-1">
               {hasHonestyFactor
-                ? 'O Modelo Big Six (OCEAN-H) — IPIP-NEO-120 + Honestidade-Humildade'
-                : 'O Modelo Big Six (OCEAN-H) — Registro Histórico de 5 Fatores'}
+                ? 'O Modelo Big Six (OCEAN-H): IPIP-NEO-120 + Honestidade-Humildade'
+                : 'O Modelo Big Six (OCEAN-H): Registro Histórico de 5 Fatores'}
             </h3>
             <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-2 leading-relaxed">
               {hasHonestyFactor
-                ? 'Evoluído a partir da pesquisa lexical e fatorial (Goldberg, Costa & McCrae, Johnson, Ashton & Lee), o Big Six (OCEAN-H) integra as 5 dimensões clássicas do IPIP-NEO-120 ao fator Honestidade-Humildade (16 itens em 4 sub-facetas), totalizando 136 itens e 34 facetas com alta precisão para autoconhecimento, ética corporativa e liderança.'
-                : 'Desenvolvido a partir de décadas de pesquisa lexical e fatorial (Goldberg, Costa & McCrae, Johnson), o IPIP-NEO-120 mensura cinco dimensões amplas de personalidade e seis sub-facetas independentes por fator, oferecendo alta precisão estrutural para autoconhecimento, desenvolvimento de liderança e adequação de perfil.'}
+                ? 'Evoluído a partir de décadas de pesquisa científica (Goldberg, Costa & McCrae, Johnson, Ashton & Lee), o Big Six (OCEAN-H) une as 5 dimensões clássicas do IPIP-NEO-120 ao fator Honestidade-Humildade (16 perguntas em 4 sub-facetas). São 136 itens e 34 facetas ao todo, oferecendo uma leitura precisa para autoconhecimento, ética no trabalho e liderança.'
+                : 'Desenvolvido a partir de décadas de pesquisa científica (Goldberg, Costa & McCrae, Johnson), o IPIP-NEO-120 avalia cinco grandes dimensões da personalidade e seis características específicas por fator, oferecendo uma base sólida para autoconhecimento e desenvolvimento de liderança.'}
             </p>
           </div>
 
@@ -657,7 +665,7 @@ export const ResultsScreen: React.FC<ResultsScreenProps> = ({
   return (
     <StandardReportShell
       testId="bigfive"
-      testName="Big Six (OCEAN-H) — Personalidade Completa"
+      testName="Big Six (OCEAN-H): Personalidade Completa"
       instrumentLabel={hasHonestyFactor ? 'Seis Grandes Fatores · OCEAN-H' : 'Big Six (OCEAN-H) · Registro 5 Fatores'}
       reportSubtitle="Relatório Psicométrico Individual"
       participantName={participantName}
@@ -692,7 +700,27 @@ export const ResultsScreen: React.FC<ResultsScreenProps> = ({
               ? `Completa (${results.totalQuestions || (hasHonestyFactor ? 136 : 120)} itens)`
               : `Rápida (${results.totalQuestions || (hasHonestyFactor ? 34 : 30)} itens)`
           } · ${formattedDate}`}
-          summaryText={topDomain.shortDescription}
+          summaryText={(() => {
+            const lowDomain = sortedDomains[sortedDomains.length - 1] || secondDomain;
+            const highDesc: Record<DomainKey, string> = {
+              O: 'curiosidade intelectual, abertura para ideias novas e busca por variedade ou criatividade',
+              C: 'organização, disciplina com prazos, planejamento e senso de responsabilidade',
+              E: 'sociabilidade ativa, iniciativa em grupo e energia elevada no convívio',
+              A: 'cooperação, empatia, cordialidade e disposição para evitar atritos',
+              N: 'sensibilidade emocional intensa, reatividade ao estresse e tendência a se preocupar com frequência',
+              H: 'coerência ética, franqueza, simplicidade e rejeição a vantagens desleais',
+            };
+            const lowDesc: Record<DomainKey, string> = {
+              O: 'preferência por soluções práticas, conhecidas e objetivas em vez de abstrações',
+              C: 'estilo mais espontâneo e flexível no ritmo, com menor apego a listas rígidas',
+              E: 'jeito mais reservado, preferência por grupos pequenos e foco silencioso',
+              A: 'postura mais direta, competitiva e questionadora ao defender interesses',
+              N: 'boa calma emocional sob pressão e recuperação tranquila diante de contrariedades',
+              H: 'pragmatismo e atenção estratégica a status ou negociações competitivas',
+            };
+            const tierLabel = (pct: number) => (pct >= 70 ? 'alto' : pct >= 45 ? 'médio' : 'baixo');
+            return `Seu perfil Big Six (OCEAN-H) destaca nível ${tierLabel(topDomain.percentage)} em ${topDomain.title} (${topDomain.percentage}%) e ${tierLabel(secondDomain.percentage)} em ${secondDomain.title} (${secondDomain.percentage}%), com ${lowDomain.title} em nível mais baixo (${lowDomain.percentage}%). Na prática, você tende a agir com ${highDesc[topDomain.domain]}, somado a ${highDesc[secondDomain.domain]}, enquanto no eixo menor demonstra ${lowDesc[lowDomain.domain]}.`;
+          })()}
           isCompleteMode={ctx.isCompleteMode}
           rightVisual={
             <div className="w-full bg-slate-50/90 dark:bg-slate-950/70 rounded-2xl p-4 sm:px-6 border border-slate-200 dark:border-white/15 flex flex-col items-center">
