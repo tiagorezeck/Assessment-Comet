@@ -12,6 +12,7 @@ import { PROFILES_CATALOG } from '../data/discProfilesData';
 import { deriveBreakdownFromScores, getBlend, getPrimary } from '../utils/scoring';
 import { buildDiscPlainSummary } from '../utils/discPlainSummary';
 import { DiscVerticalBarCard } from './DiscVerticalBarCard';
+import { CometBrandLogo } from './CometBrandLogo';
 import { DiscTransitionProfileCard } from './DiscTransitionProfileCard';
 import { AutoimagemVsPercebidaCard } from './AutoimagemVsPercebidaCard';
 import { DiscProfileDetailsCard } from './DiscProfileDetailsCard';
@@ -81,14 +82,25 @@ export interface ReportProps {
   onRetake: () => void;
   strengthsResult?: StrengthsResult;
   onClose?: () => void;
+  initialTab?: TabKey;
+  initialCompleteMode?: boolean;
 }
 
 type TabKey = 'perfil' | 'potenciais' | 'sabotadores' | 'relacionamentos' | 'lideranca' | 'estresse' | 'carreira' | 'pdi';
 
-export const Report: React.FC<ReportProps> = ({ scores, breakdown: propBreakdown, name, onRetake, strengthsResult, onClose }) => {
-  const [activeTab, setActiveTab] = useState<TabKey>('perfil');
-  const [isCompleteMode, setIsCompleteMode] = useState(false);
-  const [pdiRequested, setPdiRequested] = useState(false);
+export const Report: React.FC<ReportProps> = ({
+  scores,
+  breakdown: propBreakdown,
+  name,
+  onRetake,
+  strengthsResult,
+  onClose,
+  initialTab,
+  initialCompleteMode,
+}) => {
+  const [activeTab, setActiveTab] = useState<TabKey>(initialTab || 'perfil');
+  const [isCompleteMode, setIsCompleteMode] = useState(Boolean(initialCompleteMode));
+  const [pdiRequested, setPdiRequested] = useState(initialTab === 'pdi');
   const [isExportingSinglePdf, setIsExportingSinglePdf] = useState(false);
   const [singlePdfProgress, setSinglePdfProgress] = useState('');
   const [copied, setCopied] = useState(false);
@@ -496,7 +508,7 @@ Perfil Atual: D: ${current.D}% | I: ${current.I}% | S: ${current.S}% | C: ${curr
       {/* Top Test Menu Header Bar (como na imagem 1) */}
       <div className="print:hidden bg-slate-900 border-b border-slate-800 text-white px-6 py-3.5 sticky top-0 z-50 shadow-xl flex flex-wrap items-center justify-between gap-3 mb-5 transition-colors w-full">
         <div className="flex items-center gap-3 flex-wrap">
-          <img src="/logo.png" alt="Assessment COMET" className="h-8 w-auto object-contain" />
+          <CometBrandLogo variant="compact" tone="dark" className="h-8 sm:h-9 w-auto shrink-0" />
           <div className="hidden sm:block h-5 w-px bg-slate-700" />
           <div>
             <h3 className="text-xs sm:text-sm font-black text-white tracking-wide">
@@ -642,10 +654,10 @@ Perfil Atual: D: ${current.D}% | I: ${current.I}% | S: ${current.S}% | C: ${curr
             <div className="flex flex-col lg:flex-row justify-between items-stretch lg:items-center gap-6 lg:gap-8">
               <div className="flex-1 min-w-0 space-y-3 w-full">
                 <div className="flex items-center justify-between gap-4 flex-wrap">
-                  <img
-                    src="/logo.png"
-                    alt="Assessment COMET"
-                    className="h-10 sm:h-12 w-auto object-contain dark:brightness-100"
+                  <CometBrandLogo
+                    variant="full"
+                    tone="auto"
+                    className="h-12 sm:h-14 w-auto"
                   />
                 </div>
                 <h1 className="text-3xl md:text-4xl font-black tracking-tight mb-2 text-slate-900 dark:text-white">

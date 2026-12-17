@@ -69,19 +69,19 @@ export const AVAILABLE_TESTS: TestDefinition[] = [
     defaultPrice: 79,
   },
   {
-    id: 'sei',
-    name: 'Diagnóstico SEI 360° (VARK, Kolb & Gardner)',
-    shortName: 'SEI 360°',
+    id: 'competencia_lideranca',
+    name: 'Competência em Liderança (13 Instrumentos Northouse)',
+    shortName: 'Liderança 360°',
     category: 'Comportamento',
     dimensionId: 'comportamento',
     dimensionName: 'Comportamento',
     description:
-      'Mapeamento integrado de estilos sensoriais (VARK), aprendizagem experiencial (Kolb) e inteligências múltiplas.',
+      'Bateria executiva em 3 etapas e 6 macro-áreas (241 itens) reunindo 13 instrumentos consagrados de Peter G. Northouse.',
     status: 'active',
-    questionCount: 75,
-    estimatedMinutes: 15,
-    badgeColor: '#EC4899',
-    defaultPrice: 119,
+    questionCount: 241,
+    estimatedMinutes: 27,
+    badgeColor: '#4F46E5',
+    defaultPrice: 129,
   },
   {
     id: 'mbti_integrado',
@@ -179,18 +179,18 @@ export const AVAILABLE_TESTS: TestDefinition[] = [
   // ── DIMENSÃO 3: MENTALIDADE ──
   {
     id: 'mapamental',
-    name: 'Mapa do Perfil Mental & Dominância Cerebral',
-    shortName: 'Perfil Mental',
+    name: 'Mapa do Perfil Mental, Dominância Cerebral & SEI 360°',
+    shortName: 'Perfil Mental + SEI',
     category: 'Mentalidade',
     dimensionId: 'mentalidade',
     dimensionName: 'Mentalidade',
     description:
-      'Diagnostica a dominância cognitiva entre Tarefa (T), Liberdade (L), Estrutura (E) e Relacionamento (R).',
+      'Integra Dominância Cerebral (T, L, E, R — 25 itens) ao Diagnóstico SEI 360° (VARK 20, Kolb 20 e Gardner 35) com cruzamento neuro-cognitivo.',
     status: 'active',
-    questionCount: 25,
-    estimatedMinutes: 10,
+    questionCount: 100,
+    estimatedMinutes: 25,
     badgeColor: '#06B6D4',
-    defaultPrice: 79,
+    defaultPrice: 129,
   },
   {
     id: 'mindset_top',
@@ -209,18 +209,18 @@ export const AVAILABLE_TESTS: TestDefinition[] = [
   },
   {
     id: 'sabotadores',
-    name: 'Diagnóstico dos Sabotadores da Mente',
-    shortName: 'Sabotadores',
+    name: 'Sabotadores da Mente + Consciência Atencional (MAAS)',
+    shortName: 'Sabotadores + MAAS',
     category: 'Mentalidade',
     dimensionId: 'mentalidade',
     dimensionName: 'Mentalidade',
     description:
-      'Identifica o Sabotador Mestre (Crítico) e os 9 cúmplices que interferem na performance e paz interior.',
+      'Identifica o Sabotador Mestre (Crítico) e 9 cúmplices (45 itens) em conjunto com o Bloco de Consciência Atencional base MAAS (15 itens).',
     status: 'active',
-    questionCount: 45,
-    estimatedMinutes: 15,
+    questionCount: 60,
+    estimatedMinutes: 20,
     badgeColor: '#F59E0B',
-    defaultPrice: 89,
+    defaultPrice: 97,
   },
   {
     id: 'ancoras',
@@ -271,18 +271,18 @@ export const AVAILABLE_TESTS: TestDefinition[] = [
   },
   {
     id: 'ders',
-    name: 'DERS-36 — Regulação Emocional Completa',
-    shortName: 'DERS-36',
+    name: 'DERS-36 + Autorregulação Comportamental',
+    shortName: 'DERS-36 + Autorregulação',
     category: 'Emocional',
     dimensionId: 'emocional',
     dimensionName: 'Emocional',
     description:
-      'Escala de 36 itens (Gratz & Roemer) nas 6 subescalas psicométricas com radar comparativo e guia DBT/CBT/ACT.',
+      'Escala DERS-36 (Gratz & Roemer — 36 itens) integrada ao Bloco de Autorregulação Comportamental COMET (20 itens em 5 indicadores executivos).',
     status: 'active',
-    questionCount: 36,
-    estimatedMinutes: 10,
+    questionCount: 56,
+    estimatedMinutes: 16,
     badgeColor: '#14B8A6',
-    defaultPrice: 89,
+    defaultPrice: 97,
   },
   {
     id: 'peap',
@@ -442,6 +442,8 @@ export function getTestDefinition(testId: string): TestDefinition | undefined {
       ? 'mbti_integrado'
       : testId === 'via' || testId === 'forcas'
       ? 'ipip_via_r'
+      : testId === 'lideranca' || testId === 'competencia-lideranca'
+      ? 'competencia_lideranca'
       : testId;
   return AVAILABLE_TESTS.find((t) => t.id === normalized);
 }

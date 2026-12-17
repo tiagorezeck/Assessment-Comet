@@ -22,6 +22,11 @@ import { BigFiveResult, DomainKey } from '../types/bigfive';
 import { DOMAINS_META } from '../data/bigfiveData';
 import { RadarChart } from './RadarChart';
 import {
+  BigSixFacetRankingCard,
+  BigSixMetatraitsCard,
+  DomainFacetsBarChart,
+} from './BigSixAnalyticsPanels';
+import {
   StandardReportShell,
   StandardReportSection,
   StandardReportExecutiveHero,
@@ -45,8 +50,8 @@ export const ResultsScreen: React.FC<ResultsScreenProps> = ({
   onOpenAbout,
   onOpenFacetsExplorer,
 }) => {
-  const [activeDomainTab, setActiveDomainTab] = useState<DomainKey>('O');
-  const [expandedFacets, setExpandedFacets] = useState<Record<string, boolean>>({});
+  const [activeDomainTab, setActiveDomainTab] = useState<DomainKey | 'ALL'>('O');
+  const [collapsedFacets, setCollapsedFacets] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     try {
@@ -101,7 +106,19 @@ export const ResultsScreen: React.FC<ResultsScreenProps> = ({
   };
 
   const toggleFacetExpand = (facetKey: string) => {
-    setExpandedFacets((prev) => ({ ...prev, [facetKey]: !prev[facetKey] }));
+    setCollapsedFacets((prev) => ({ ...prev, [facetKey]: !prev[facetKey] }));
+  };
+
+  const setAllFacetsInView = (expand: boolean, domains: typeof results.results) => {
+    setCollapsedFacets((prev) => {
+      const next = { ...prev };
+      domains.forEach((d) => {
+        d.facets.forEach((f) => {
+          next[`${d.domain}-${f.facet}`] = !expand;
+        });
+      });
+      return next;
+    });
   };
 
   const formatFullWidthProse = (raw?: string): string => {
@@ -140,86 +157,104 @@ export const ResultsScreen: React.FC<ResultsScreenProps> = ({
       icon: <BarChart3 className="w-4 h-4" />,
       accentColor: '#8B5CF6',
       render: (ctx) => (
-        <section className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-5 sm:p-8 shadow-xs transition-colors">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            <div className="lg:col-span-5 flex flex-col items-center justify-center p-4 bg-slate-50/80 dark:bg-slate-950/80 rounded-2xl border border-slate-100 dark:border-slate-800">
-              <h3 className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">
-                {hasHonestyFactor ? 'Gráfico Radar OCEAN-H' : 'Gráfico Radar OCEAN'}
-              </h3>
-              <RadarChart results={results.results} size={340} />
-            </div>
+        <div className="space-y-6">
+          <section className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-5 sm:p-8 shadow-xs transition-colors">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+              <div className="lg:col-span-5 flex flex-col items-center justify-center p-4 bg-slate-50/80 dark:bg-slate-950/80 rounded-2xl border border-slate-100 dark:border-slate-800 space-y-2">
+                <h3 className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                  {hasHonestyFactor ? 'Gráfico Radar OCEAN-H' : 'Gráfico Radar OCEAN'}
+                </h3>
+                <RadarChart results={results.results} size={340} />
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 text-center max-w-xs leading-relaxed">
+                  Cada vértice representa um grande fator (0% a 100%). Clique em qualquer cartão ao lado para abrir suas sub-facetas detalhadas.
+                </p>
+              </div>
 
-            <div className="lg:col-span-7 space-y-3">
-              <h3 className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">
-                {hasHonestyFactor ? 'Pontuação nos 6 Grandes Domínios' : 'Pontuação nos 5 Grandes Domínios'}
-              </h3>
-              {results.results.map((domain) => {
-                const meta = DOMAINS_META[domain.domain];
-                const isSelected = !ctx.isCompleteMode && activeDomainTab === domain.domain;
+              <div className="lg:col-span-7 space-y-3">
+                <h3 className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">
+                  {hasHonestyFactor ? 'Pontuação nos 6 Grandes Domínios' : 'Pontuação nos 5 Grandes Domínios'}
+                </h3>
+                {results.results.map((domain) => {
+                  const meta = DOMAINS_META[domain.domain];
+                  const isSelected = !ctx.isCompleteMode && activeDomainTab === domain.domain;
 
-                return (
-                  <div
-                    key={domain.domain}
-                    onClick={() => {
-                      setActiveDomainTab(domain.domain);
-                      if (!ctx.isCompleteMode) ctx.switchTab('facetas');
-                    }}
-                    className={`p-3.5 sm:p-4 rounded-xl border transition-all cursor-pointer ${
-                      isSelected
-                        ? 'border-violet-500 bg-violet-50/40 dark:bg-violet-950/30 shadow-xs ring-1 ring-violet-500/30'
-                        : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-700 hover:bg-slate-50/50 dark:hover:bg-slate-800/50'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between gap-3">
-                      <div className="flex items-center gap-3">
-                        <div
-                          className="w-8 h-8 rounded-lg flex items-center justify-center text-white shrink-0"
-                          style={{ backgroundColor: meta.color }}
-                        >
-                          {getDomainIcon(domain.domain, 'w-4 h-4')}
+                  return (
+                    <div
+                      key={domain.domain}
+                      onClick={() => {
+                        setActiveDomainTab(domain.domain);
+                        if (!ctx.isCompleteMode) ctx.switchTab('facetas');
+                      }}
+                      className={`p-3.5 sm:p-4 rounded-xl border transition-all cursor-pointer ${
+                        isSelected
+                          ? 'border-violet-500 bg-violet-50/40 dark:bg-violet-950/30 shadow-xs ring-1 ring-violet-500/30'
+                          : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-700 hover:bg-slate-50/50 dark:hover:bg-slate-800/50'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-3">
+                        <div className="flex items-center gap-3">
+                          <div
+                            className="w-8 h-8 rounded-lg flex items-center justify-center text-white shrink-0"
+                            style={{ backgroundColor: meta.color }}
+                          >
+                            {getDomainIcon(domain.domain, 'w-4 h-4')}
+                          </div>
+                          <div>
+                            <div className="flex items-center gap-2">
+                              <h4 className="text-sm font-bold text-slate-900 dark:text-white">
+                                {domain.title}
+                              </h4>
+                              <span className="text-xs text-slate-400 dark:text-slate-500 font-mono">
+                                ({domain.domain})
+                              </span>
+                            </div>
+                            <p className="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-1">
+                              {meta.subtitle}
+                            </p>
+                          </div>
                         </div>
-                        <div>
-                          <div className="flex items-center gap-2">
-                            <h4 className="text-sm font-bold text-slate-900 dark:text-white">
-                              {domain.title}
-                            </h4>
-                            <span className="text-xs text-slate-400 dark:text-slate-500 font-mono">
-                              ({domain.domain})
+
+                        <div className="flex items-center gap-3 shrink-0">
+                          <div className="text-right">
+                            <span className="text-sm font-extrabold text-slate-900 dark:text-white tabular-nums">
+                              {domain.percentage}%
                             </span>
+                            <div className="text-[10px] text-slate-400 dark:text-slate-500 tabular-nums">
+                              {domain.score} / {domain.maxScore} pts
+                            </div>
                           </div>
-                          <p className="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-1">
-                            {meta.subtitle}
-                          </p>
+                          {getScoreBadge(domain.scoreText)}
                         </div>
                       </div>
 
-                      <div className="flex items-center gap-3 shrink-0">
-                        <div className="text-right">
-                          <span className="text-sm font-extrabold text-slate-900 dark:text-white tabular-nums">
-                            {domain.percentage}%
-                          </span>
-                          <div className="text-[10px] text-slate-400 dark:text-slate-500 tabular-nums">
-                            {domain.score} / {domain.maxScore} pts
-                          </div>
-                        </div>
-                        {getScoreBadge(domain.scoreText)}
+                      <div className="mt-2.5">
+                        <StandardPrecisionRuler
+                          value={domain.percentage}
+                          accentColor={meta.color}
+                          ticks={[25, 50, 75]}
+                          size="sm"
+                        />
                       </div>
                     </div>
-
-                    <div className="mt-2.5">
-                      <StandardPrecisionRuler
-                        value={domain.percentage}
-                        accentColor={meta.color}
-                        ticks={[25, 50, 75]}
-                        size="sm"
-                      />
-                    </div>
-                  </div>
-                );
-              })}
+                  );
+                })}
+              </div>
             </div>
-          </div>
-        </section>
+          </section>
+
+          {/* Síntese Cruzada (Estabilidade, Plasticidade, Integridade HEXACO) */}
+          <BigSixMetatraitsCard results={results} />
+
+          {/* Panorama das 34 Facetas (Top 6, Base 6 e Ranking Completo) */}
+          <BigSixFacetRankingCard
+            results={results}
+            isCompleteMode={ctx.isCompleteMode}
+            onJumpToDomain={(domainKey) => {
+              setActiveDomainTab(domainKey);
+              ctx.switchTab('facetas');
+            }}
+          />
+        </div>
       ),
     },
     {
@@ -231,9 +266,14 @@ export const ResultsScreen: React.FC<ResultsScreenProps> = ({
       icon: <Layers className="w-4 h-4" />,
       accentColor: '#8B5CF6',
       render: (ctx) => {
-        const domainsToRender = ctx.isCompleteMode
-          ? results.results
-          : [results.results.find((r) => r.domain === activeDomainTab) || results.results[0]];
+        const domainsToRender =
+          ctx.isCompleteMode || activeDomainTab === 'ALL'
+            ? results.results
+            : [results.results.find((r) => r.domain === activeDomainTab) || results.results[0]];
+
+        const anyCollapsedInView = domainsToRender.some((d) =>
+          d.facets.some((f) => !!collapsedFacets[`${d.domain}-${f.facet}`])
+        );
 
         return (
           <section className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-5 sm:p-8 shadow-xs space-y-6 transition-colors">
@@ -248,23 +288,46 @@ export const ResultsScreen: React.FC<ResultsScreenProps> = ({
                 <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
                   {ctx.isCompleteMode
                     ? `Leitura integral dos ${results.results.length} domínios e todas as ${totalFacetsCount} sub-facetas avaliadas.`
-                    : 'Selecione uma dimensão abaixo para conferir a explicação científica completa e as sub-facetas que compõem sua pontuação.'}
+                    : `Alterne entre um domínio específico ou visualize todos os ${results.results.length} domínios e suas ${totalFacetsCount} facetas já abertas.`}
                 </p>
               </div>
-              {!ctx.isCompleteMode && onOpenFacetsExplorer && (
-                <button
-                  type="button"
-                  onClick={onOpenFacetsExplorer}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold bg-violet-50 dark:bg-violet-950/50 text-violet-700 dark:text-violet-300 border border-violet-200 dark:border-violet-800 hover:bg-violet-100 dark:hover:bg-violet-900/60 transition cursor-pointer shrink-0 print:hidden"
-                >
-                  <Compass className="w-4 h-4" />
-                  <span>Explorador das {totalFacetsCount} Facetas</span>
-                </button>
-              )}
+              <div className="flex flex-wrap items-center gap-2 print:hidden">
+                {!ctx.isCompleteMode && (
+                  <button
+                    type="button"
+                    onClick={() => setAllFacetsInView(anyCollapsedInView, domainsToRender)}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700 transition cursor-pointer shrink-0"
+                  >
+                    {anyCollapsedInView ? 'Expandir Todas as Facetas' : 'Recolher Descrições'}
+                  </button>
+                )}
+                {!ctx.isCompleteMode && onOpenFacetsExplorer && (
+                  <button
+                    type="button"
+                    onClick={onOpenFacetsExplorer}
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold bg-violet-50 dark:bg-violet-950/50 text-violet-700 dark:text-violet-300 border border-violet-200 dark:border-violet-800 hover:bg-violet-100 dark:hover:bg-violet-900/60 transition cursor-pointer shrink-0"
+                  >
+                    <Compass className="w-4 h-4" />
+                    <span>Glossário das {totalFacetsCount} Facetas</span>
+                  </button>
+                )}
+              </div>
             </div>
 
             {!ctx.isCompleteMode && (
               <div className="flex flex-wrap gap-2 border-b border-slate-200 dark:border-slate-800 pb-3 print:hidden">
+                <button
+                  type="button"
+                  onClick={() => setActiveDomainTab('ALL')}
+                  className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+                    activeDomainTab === 'ALL'
+                      ? 'bg-violet-600 text-white shadow-sm'
+                      : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+                  }`}
+                >
+                  <Layers className="w-3.5 h-3.5" />
+                  <span>Todos ({totalFacetsCount} Facetas)</span>
+                </button>
                 {results.results.map((domain) => {
                   const isActive = activeDomainTab === domain.domain;
                   return (
@@ -367,6 +430,8 @@ export const ResultsScreen: React.FC<ResultsScreenProps> = ({
                       )}
                     </div>
 
+                    <DomainFacetsBarChart domain={domainItem} />
+
                     <div className="space-y-3">
                       <div className="flex items-center justify-between flex-wrap gap-2">
                         <h4 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
@@ -375,7 +440,7 @@ export const ResultsScreen: React.FC<ResultsScreenProps> = ({
                         </h4>
                         {!ctx.isCompleteMode && (
                           <span className="text-xs text-slate-500 dark:text-slate-400 print:hidden">
-                            Clique na faceta para ver a interpretação
+                            Clique no cabeçalho da faceta para recolher ou expandir
                           </span>
                         )}
                       </div>
@@ -383,7 +448,7 @@ export const ResultsScreen: React.FC<ResultsScreenProps> = ({
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                         {domainItem.facets.map((facet) => {
                           const facetKey = `${domainItem.domain}-${facet.facet}`;
-                          const isExpanded = ctx.isCompleteMode || !!expandedFacets[facetKey];
+                          const isExpanded = ctx.isCompleteMode || !collapsedFacets[facetKey];
 
                           return (
                             <div
@@ -616,6 +681,38 @@ export const ResultsScreen: React.FC<ResultsScreenProps> = ({
             </p>
           </div>
 
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+            {(['O', 'C', 'E', 'A', 'N', 'H'] as DomainKey[]).map((key) => {
+              const meta = DOMAINS_META[key];
+              return (
+                <div
+                  key={key}
+                  className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800 space-y-1.5"
+                >
+                  <div className="flex items-center gap-2">
+                    <span
+                      className="w-2.5 h-2.5 rounded-full shrink-0"
+                      style={{ backgroundColor: meta.color }}
+                    />
+                    <span className="font-bold text-slate-900 dark:text-white">
+                      {key} · {meta.name}
+                    </span>
+                  </div>
+                  <p className="text-slate-600 dark:text-slate-300 leading-relaxed">{meta.summary}</p>
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="p-4 sm:p-5 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-300 leading-relaxed space-y-2">
+            <div className="font-bold text-slate-900 dark:text-white text-sm">
+              Por que o Big Six (espectro contínuo) supera testes de caixas fechadas?
+            </div>
+            <p>
+              Ao contrário de tipologias que dividem pessoas em categorias binárias rígidas, a psicologia científica demonstra que os traços humanos variam em um <strong>espectro contínuo de intensidade</strong> (0% a 100%). Este inventário mede cada domínio através de suas facetas comportamentais específicas (6 facetas por fator clássico no IPIP-NEO-120 + 4 facetas de Honestidade-Humildade do modelo HEXACO), totalizando 136 questões na versão completa.
+            </p>
+          </div>
+
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="p-5 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800 space-y-3">
               <div className="flex items-center gap-2 text-indigo-700 dark:text-indigo-300 font-bold text-sm">
@@ -623,7 +720,7 @@ export const ResultsScreen: React.FC<ResultsScreenProps> = ({
                 <span>Sobre o Teste &amp; Metodologia</span>
               </div>
               <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                Consulte a fundamentação científica completa dos {results.results.length} grandes domínios, os critérios de inversão de itens e as referências empíricas do inventário.
+                Consulte os detalhes de inversão de itens e referências acadêmicas (Costa &amp; McCrae, Goldberg, Dr. John A. Johnson e Ashton &amp; Lee).
               </p>
               {!ctx.isCompleteMode && (
                 <button
@@ -643,7 +740,7 @@ export const ResultsScreen: React.FC<ResultsScreenProps> = ({
                 <span>Catálogo das {totalFacetsCount} Sub-Facetas</span>
               </div>
               <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                Pesquise e compare definições detalhadas das sub-facetas que compõem Abertura, Conscienciosidade, Extroversão, Amabilidade, Neuroticismo e Honestidade-Humildade.
+                Pesquise por palavra-chave e compare definições detalhadas das sub-facetas que compõem Abertura, Conscienciosidade, Extroversão, Amabilidade, Neuroticismo e Honestidade-Humildade.
               </p>
               {!ctx.isCompleteMode && onOpenFacetsExplorer && (
                 <button

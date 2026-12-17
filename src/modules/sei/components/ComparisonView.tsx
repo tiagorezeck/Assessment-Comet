@@ -21,6 +21,7 @@ import {
   getVarkResultProfile,
   getKolbResultProfile,
   getGardnerResultProfile,
+  resolveEffectiveKolbKey,
   localize,
 } from '../lib/scoring';
 import { GardnerIntelligence, ModelType, varkResults, kolbResults, gardnerResults } from '../data/quizData';
@@ -101,8 +102,9 @@ export default function ComparisonView({
     (initialResult?.kolbScores as KolbScores) ||
     (savedKolb?.scores as KolbScores) ||
     { CE: 5, RO: 4, AC: 1, AE: 2 };
-  const kolbKey = initialResult?.kolbKey || savedKolb?.resultKey || 'DIVERGER';
-  const kolbProfile = getKolbResultProfile(kolbKey);
+  const rawKolbKey = initialResult?.kolbKey || savedKolb?.resultKey || 'DIVERGER';
+  const kolbKey = resolveEffectiveKolbKey(rawKolbKey, kolbScores);
+  const kolbProfile = getKolbResultProfile(kolbKey, kolbScores);
 
   const gardnerScores: GardnerScores =
     (initialResult?.gardnerScores as GardnerScores) ||

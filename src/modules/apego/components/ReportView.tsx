@@ -11,6 +11,11 @@ import { CartesianMatrix } from './CartesianMatrix';
 import { DimensionBars } from './DimensionBars';
 import { TheoryView } from './TheoryView';
 import {
+  EARNED_SECURITY_PILLARS,
+  buildDimensionMicroHabits,
+  getPartnerDynamicsForStyle,
+} from '../data/earnedSecurityData';
+import {
   AlertCircle,
   TrendingUp,
   HeartHandshake,
@@ -18,6 +23,9 @@ import {
   FileText,
   BarChart3,
   BookOpen,
+  ShieldCheck,
+  Sparkles,
+  Users,
 } from 'lucide-react';
 import {
   StandardReportShell,
@@ -46,6 +54,8 @@ export const ReportView: React.FC<ReportViewProps> = ({
 }) => {
   const [filterDim, setFilterDim] = useState<DimensionId | 'ALL'>('ALL');
   const { medias, estilo, coordenadas, totalRespondidas, percentualConclusao } = diagnostic;
+  const microHabits = buildDimensionMicroHabits(medias);
+  const partnerDynamics = getPartnerDynamicsForStyle(estilo.id);
 
   const filteredQuestions =
     filterDim === 'ALL'
@@ -82,7 +92,7 @@ export const ReportView: React.FC<ReportViewProps> = ({
           )}
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-xs flex flex-col justify-between">
+            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-xs flex flex-col justify-between gap-4">
               <div>
                 <div className="flex items-center justify-between mb-1">
                   <h3 className="text-base font-bold text-slate-900 dark:text-white">
@@ -99,19 +109,28 @@ export const ReportView: React.FC<ReportViewProps> = ({
                 <RadarChart scores={medias} showBenchmark={true} />
               </div>
 
-              <div className="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400 flex items-center justify-between">
+              <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-700/60 space-y-2 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                <div className="font-bold text-slate-900 dark:text-white">
+                  Como interpretar o triângulo (Collins &amp; Read)
+                </div>
+                <p>
+                  A linha <strong>pontilhada cinza</strong> indica a faixa de referência segura (Confiança ≥ 3,80 · Conforto ≥ 3,90 · Ansiedade ≤ 2,10). Quanto mais o seu polígono azul expande nos vértices superiores (<strong>Confiança {medias.DEPEND.toFixed(2)}</strong> e <strong>Intimidade {medias.CLOSE.toFixed(2)}</strong>) e recolhe na base (<strong>Ansiedade {medias.ANXIETY.toFixed(2)}</strong>), maior a sua estabilidade relacional.
+                </p>
+              </div>
+
+              <div className="pt-3 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400 flex items-center justify-between">
                 <span>Confiança · Ansiedade · Conforto com Intimidade</span>
                 <span className="font-mono">36 Itens</span>
               </div>
             </div>
 
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-xs flex flex-col justify-between">
+            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-xs flex flex-col justify-between gap-4">
               <div>
                 <div className="flex items-center justify-between mb-1">
                   <h3 className="text-base font-bold text-slate-900 dark:text-white">
                     2. Matriz Cartesiana de Apego Adulto
                   </h3>
-                  <span className="text-xs text-slate-500 dark:text-slate-400 font-mono">Bartholomew & Horowitz</span>
+                  <span className="text-xs text-slate-500 dark:text-slate-400 font-mono">Bartholomew &amp; Horowitz</span>
                 </div>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mb-4">
                   Equilíbrio entre Evasão da Intimidade (eixo X) e Ansiedade de Abandono (eixo Y).
@@ -126,7 +145,16 @@ export const ReportView: React.FC<ReportViewProps> = ({
                 />
               </div>
 
-              <div className="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400 flex items-center justify-between">
+              <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-700/60 space-y-2 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                <div className="font-bold text-slate-900 dark:text-white">
+                  Leitura dos 2 Eixos e do seu Quadrante
+                </div>
+                <p>
+                  O eixo horizontal mede a <strong>Evasão da Intimidade ({coordenadas.evasaoX.toFixed(2)})</strong> — visão do outro e abertura emocional — enquanto o eixo vertical mede a <strong>Ansiedade de Abandono ({coordenadas.ansiedadeY.toFixed(2)})</strong> — visão de si e medo de rejeição. O cruzamento posiciona você em <strong>{estilo.nome}</strong> ({estilo.cartesianZone}).
+                </p>
+              </div>
+
+              <div className="pt-3 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400 flex items-center justify-between">
                 <span>Estilo dominante</span>
                 <span className="font-semibold text-blue-600 dark:text-blue-400">{estilo.nome}</span>
               </div>
@@ -170,7 +198,7 @@ export const ReportView: React.FC<ReportViewProps> = ({
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-7">
             <div className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white mb-2">
               <Compass className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-              <span>01. Origem na Primeira Infância & Relação com Cuidadores</span>
+              <span>01. Origem na Primeira Infância &amp; Relação com Cuidadores</span>
             </div>
             <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
               {estilo.origemInfancia}
@@ -226,32 +254,148 @@ export const ReportView: React.FC<ReportViewProps> = ({
       orderLabel: '4',
       label: 'Apego Seguro',
       title: 'Estratégias Terapêuticas para o Apego Seguro Adquirido',
-      subtitle: 'Plano evolutivo de segurança relacional e regulação dos vínculos',
+      subtitle: 'Pilares clínicos, micro-hábitos de regulação e guia prático de convivência com cada estilo',
       icon: <TrendingUp className="w-4 h-4" />,
       accentColor: '#3B82F6',
       render: () => (
-        <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 shadow-xs">
-          <div className="flex items-center gap-2 text-base font-bold text-slate-900 dark:text-white mb-2">
-            <TrendingUp className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
-            <span>Estratégias Terapêuticas para o Apego Seguro Adquirido</span>
-          </div>
-          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mb-5">
-            O estilo de apego não é fixo para sempre. Ele é um padrão emocional flexível que pode ser transformado ao longo do tempo com escolhas conscientes e relações mais seguras.
-          </p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-            {estilo.caminhosCrescimento.map((rec, i) => (
-              <div
-                key={i}
-                className="p-4 bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-800 rounded-xl text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed flex items-start gap-3"
-              >
-                <span className="w-6 h-6 rounded-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 flex items-center justify-center font-mono font-bold shrink-0 text-xs">
-                  {i + 1}
-                </span>
-                <span>{rec}</span>
+        <div className="space-y-6">
+          {/* 1. Pilares Clínicos da Segurança Adquirida */}
+          <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 shadow-xs space-y-5">
+            <div>
+              <div className="flex items-center gap-2 text-base font-bold text-slate-900 dark:text-white mb-1.5">
+                <ShieldCheck className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
+                <span>Pilares Clínicos do Apego Seguro Adquirido (Earned Security)</span>
               </div>
-            ))}
-          </div>
-        </section>
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                {estilo.id === 'seguro'
+                  ? 'Seu perfil já opera com base segura predominante. Estes quatro pilares sustentam essa estabilidade diante de pressões, conflitos e convivência com estilos mais ansiosos ou distantes.'
+                  : 'O estilo de apego não é imutável. A neurociência e os estudos longitudinais de Apego Seguro Adquirido (Roisman et al.) demonstram que vínculos consistentes e práticas conscientes reorganizam esses quatro pilares:'}
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {EARNED_SECURITY_PILLARS.map((pillar) => (
+                <div
+                  key={pillar.id}
+                  className="p-4 sm:p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-800 space-y-2.5"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-mono font-bold text-emerald-700 dark:text-emerald-400">
+                      PILAR {pillar.code}
+                    </span>
+                    <span className="text-[10px] font-mono text-slate-500 dark:text-slate-400">
+                      {pillar.theoryRef}
+                    </span>
+                  </div>
+                  <h4 className="text-sm font-bold text-slate-900 dark:text-white">
+                    {pillar.title}
+                  </h4>
+                  <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                    {pillar.description}
+                  </p>
+                  <div className="pt-2 border-t border-slate-200/70 dark:border-slate-700/60 text-[11px] text-emerald-800 dark:text-emerald-300">
+                    <strong>Na prática:</strong> {pillar.practiceCue}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          {/* 2. Micro-hábitos por Dimensão */}
+          <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 shadow-xs space-y-5">
+            <div>
+              <div className="flex items-center gap-2 text-base font-bold text-slate-900 dark:text-white mb-1.5">
+                <Sparkles className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+                <span>Micro-hábitos Diários por Dimensão Psicométrica</span>
+              </div>
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
+                Ações calibradas às suas médias reais em Confiança ({medias.DEPEND.toFixed(2)}), Ansiedade ({medias.ANXIETY.toFixed(2)}) e Conforto com Intimidade ({medias.CLOSE.toFixed(2)}).
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {microHabits.map((item) => (
+                <div
+                  key={item.dimensionId}
+                  className="p-4 sm:p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-800 space-y-2"
+                >
+                  <div className="text-xs font-bold text-slate-900 dark:text-white">
+                    {item.title}
+                  </div>
+                  <div className="text-[11px] font-semibold text-blue-700 dark:text-blue-400">
+                    {item.subtitle}
+                  </div>
+                  <p className="text-xs text-slate-700 dark:text-slate-200 leading-relaxed font-medium">
+                    {item.microHabit}
+                  </p>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed pt-1">
+                    {item.whyItWorks}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          {/* 3. Dinâmica Relacional com Outros Estilos */}
+          <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 shadow-xs space-y-5">
+            <div>
+              <div className="flex items-center gap-2 text-base font-bold text-slate-900 dark:text-white mb-1.5">
+                <Users className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
+                <span>Dinâmica de Convivência: Seu Perfil ({estilo.nome}) × Outros Estilos</span>
+              </div>
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
+                Como o seu padrão interage com parceiros, amigos ou colegas de cada quadrante de Bartholomew &amp; Horowitz.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {partnerDynamics.map((dyn) => (
+                <div
+                  key={dyn.partnerStyleId}
+                  className="p-4 sm:p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-800 space-y-2.5"
+                >
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                    <h4 className="text-sm font-bold text-slate-900 dark:text-white">
+                      {dyn.partnerName}
+                    </h4>
+                    <span className="text-[10px] font-mono text-slate-500 dark:text-slate-400">
+                      {dyn.axisTag}
+                    </span>
+                  </div>
+                  <div className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                    <span className="font-semibold text-amber-700 dark:text-amber-400">Atrito típico: </span>
+                    {dyn.commonFriction}
+                  </div>
+                  <div className="text-xs text-slate-700 dark:text-slate-200 leading-relaxed bg-white dark:bg-slate-900/80 p-3 rounded-xl border border-slate-200/70 dark:border-slate-700/60">
+                    <span className="font-semibold text-emerald-700 dark:text-emerald-400">Postura segura: </span>
+                    {dyn.secureResponse}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          {/* 4. Diretrizes Prioritárias do Perfil */}
+          <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 shadow-xs space-y-4">
+            <div className="flex items-center gap-2 text-base font-bold text-slate-900 dark:text-white">
+              <TrendingUp className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
+              <span>Roteiro Prioritário para o {estilo.nome}</span>
+            </div>
+            <div className="space-y-3">
+              {estilo.caminhosCrescimento.map((rec, i) => (
+                <div
+                  key={i}
+                  className="p-4 bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-800 rounded-xl text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed flex items-start gap-3"
+                >
+                  <span className="w-6 h-6 rounded-md bg-emerald-600 text-white flex items-center justify-center font-mono font-bold shrink-0 text-xs">
+                    {i + 1}
+                  </span>
+                  <span>{rec}</span>
+                </div>
+              ))}
+            </div>
+          </section>
+        </div>
       ),
     },
     {

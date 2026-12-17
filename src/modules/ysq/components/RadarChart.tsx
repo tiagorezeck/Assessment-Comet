@@ -5,11 +5,27 @@ import { useReportTheme } from '../../../components/report-standard';
 interface RadarChartProps {
   schemas: SchemaScoreResult[];
   size?: number;
+  activeIndex?: number | null;
+  onHoverIndex?: (index: number | null) => void;
+  onSelectIndex?: (index: number) => void;
 }
 
-export const RadarChart: React.FC<RadarChartProps> = ({ schemas, size = 520 }) => {
-  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
+export const RadarChart: React.FC<RadarChartProps> = ({
+  schemas,
+  size = 500,
+  activeIndex,
+  onHoverIndex,
+  onSelectIndex,
+}) => {
+  const [internalHoveredIndex, setInternalHoveredIndex] = useState<number | null>(null);
   const { isDark } = useReportTheme();
+
+  const currentIdx = activeIndex !== undefined ? activeIndex : internalHoveredIndex;
+
+  const handleHover = (idx: number | null) => {
+    if (onHoverIndex) onHoverIndex(idx);
+    else setInternalHoveredIndex(idx);
+  };
 
   const center = size / 2;
   const radius = size * 0.38;
@@ -42,12 +58,12 @@ export const RadarChart: React.FC<RadarChartProps> = ({ schemas, size = 520 }) =
     .join(' ');
 
   return (
-    <div className="relative flex flex-col items-center justify-center p-2 select-none">
+    <div className="relative flex flex-col items-center justify-center p-2 select-none w-full">
       <svg
         width="100%"
         height="100%"
         viewBox={`0 0 ${size} ${size}`}
-        className="max-w-[540px] overflow-visible"
+        className="max-w-[500px] overflow-visible"
       >
         <defs>
           <radialGradient id="radarGlow" cx="50%" cy="50%" r="50%">
@@ -100,7 +116,7 @@ export const RadarChart: React.FC<RadarChartProps> = ({ schemas, size = 520 }) =
 
         {schemas.map((s, idx) => {
           const { x, y } = getCoordinates(idx, 6);
-          const isHovered = hoveredIndex === idx;
+          const isHighlighted = currentIdx === idx;
           return (
             <line
               key={s.schema.id}
@@ -108,8 +124,8 @@ export const RadarChart: React.FC<RadarChartProps> = ({ schemas, size = 520 }) =
               y1={center}
               x2={x}
               y2={y}
-              stroke={isHovered ? '#6366f1' : isDark ? '#334155' : '#cbd5e1'}
-              strokeWidth={isHovered ? 2 : 1}
+              stroke={isHighlighted ? '#6366f1' : isDark ? '#334155' : '#cbd5e1'}
+              strokeWidth={isHighlighted ? 2 : 1}
               className="transition-colors duration-200"
             />
           );
@@ -134,7 +150,7 @@ export const RadarChart: React.FC<RadarChartProps> = ({ schemas, size = 520 }) =
 
         {schemas.map((s, idx) => {
           const { x, y } = getCoordinates(idx, s.averageScore);
-          const isHovered = hoveredIndex === idx;
+          const isHighlighted = currentIdx === idx;
           const isActive = s.severity === 'high' || s.severity === 'very_high';
 
           const labelDist = radius + 24;
@@ -143,11 +159,19 @@ export const RadarChart: React.FC<RadarChartProps> = ({ schemas, size = 520 }) =
           const ly = center + labelDist * Math.sin(angle);
 
           return (
-            <g key={s.schema.id} className="cursor-pointer">
+            <g
+              key={s.schema.id}
+              className="cursor-pointer"
+              onMouseEnter={() => handleHover(idx)}
+              onMouseLeave={() => handleHover(null)}
+              onClick={() => onSelectIndex?.(idx)}
+            >
+              {/* Invisible generous hit area for easier hover & touch */}
+              <circle cx={x} cy={y} r={14} fill="transparent" />
               <circle
                 cx={x}
                 cy={y}
-                r={isHovered ? 7 : isActive ? 5 : 4}
+                r={isHighlighted ? 7.5 : isActive ? 5.5 : 4}
                 fill={
                   isActive
                     ? '#e11d48'
@@ -155,11 +179,9 @@ export const RadarChart: React.FC<RadarChartProps> = ({ schemas, size = 520 }) =
                     ? '#d97706'
                     : '#059669'
                 }
-                stroke={isDark ? '#0f172a' : '#ffffff'}
-                strokeWidth="2"
-                className="transition-transform duration-200 drop-shadow"
-                onMouseEnter={() => setHoveredIndex(idx)}
-                onMouseLeave={() => setHoveredIndex(null)}
+                stroke={isHighlighted ? '#6366f1' : isDark ? '#0f172a' : '#ffffff'}
+                strokeWidth={isHighlighted ? 2.5 : 2}
+                className="transition-all duration-150 drop-shadow"
               />
 
               <text
@@ -168,14 +190,12 @@ export const RadarChart: React.FC<RadarChartProps> = ({ schemas, size = 520 }) =
                 textAnchor="middle"
                 dominantBaseline="central"
                 className={`text-[11px] font-bold transition-all duration-150 ${
-                  isHovered
+                  isHighlighted
                     ? 'fill-indigo-600 dark:fill-indigo-400 font-extrabold text-[13px]'
                     : isActive
                     ? 'fill-rose-700 dark:fill-rose-400 font-bold'
                     : 'fill-slate-600 dark:fill-slate-300 font-medium'
                 }`}
-                onMouseEnter={() => setHoveredIndex(idx)}
-                onMouseLeave={() => setHoveredIndex(null)}
               >
                 {s.schema.code}
               </text>
@@ -187,37 +207,21 @@ export const RadarChart: React.FC<RadarChartProps> = ({ schemas, size = 520 }) =
       <div className="flex flex-wrap items-center justify-center gap-4 mt-2 text-xs text-slate-500 dark:text-slate-400">
         <div className="flex items-center gap-1.5">
           <span className="w-3 h-3 rounded-full bg-rose-500 inline-block"></span>
-          <span>Ativado (Média &ge; 4.0)</span>
+          <span>Ativado (&ge; 3.6)</span>
         </div>
         <div className="flex items-center gap-1.5">
           <span className="w-3 h-3 rounded-full bg-amber-500 inline-block"></span>
-          <span>Latente (2.4 - 3.9)</span>
+          <span>Latente (2.3 – 3.5)</span>
         </div>
         <div className="flex items-center gap-1.5">
           <span className="w-3 h-3 rounded-full bg-emerald-500 inline-block"></span>
-          <span>Silencioso (&lt; 2.4)</span>
+          <span>Silencioso (&lt; 2.3)</span>
         </div>
         <div className="flex items-center gap-1.5">
           <span className="w-4 h-0.5 border-t-2 border-dashed border-rose-400 inline-block"></span>
-          <span>Linha de Ativação Clínica</span>
+          <span>Limiar Clínico</span>
         </div>
       </div>
-
-      {hoveredIndex !== null && (
-        <div className="mt-3 p-2.5 bg-slate-900 dark:bg-slate-800 text-white rounded-lg shadow-xl text-center max-w-sm border border-slate-700">
-          <p className="font-bold text-sm text-indigo-300">
-            [{schemas[hoveredIndex].schema.code}] {schemas[hoveredIndex].schema.name}
-          </p>
-          <p className="text-xs text-slate-300 mt-0.5">
-            Média: <span className="font-bold text-white">{schemas[hoveredIndex].averageScore.toFixed(1)}</span> / 6.0
-            {' • '}
-            Status: <span className="font-semibold text-rose-300">{schemas[hoveredIndex].severityLabel}</span>
-          </p>
-          <p className="text-[11px] text-slate-400 mt-1 italic">
-            &ldquo;{schemas[hoveredIndex].schema.shortDescription}&rdquo;
-          </p>
-        </div>
-      )}
     </div>
   );
 };

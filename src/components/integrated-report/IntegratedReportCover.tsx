@@ -1,5 +1,6 @@
 import React from 'react';
 import { FONT, SANS } from '../../data/discData';
+import { CometBrandLogo } from '../CometBrandLogo';
 
 interface IntegratedReportCoverProps {
   participantName: string;
@@ -57,11 +58,12 @@ export const IntegratedReportCover: React.FC<IntegratedReportCoverProps> = ({
       >
         
         {/* LOGO OFICIAL DO COMET */}
-        <div className="p-4 sm:p-6 rounded-3xl bg-white/5 border border-white/10 backdrop-blur-md shadow-2xl flex items-center justify-center max-w-md w-full">
-          <img
-            src="/logo.png"
+        <div className="p-4 sm:p-6 rounded-3xl bg-white/5 border border-white/10 backdrop-blur-md shadow-2xl flex items-center justify-center max-w-xl w-full">
+          <CometBrandLogo
+            variant="full"
+            tone="dark"
             alt="Logo Oficial Assessment COMET"
-            className="h-16 sm:h-20 w-auto object-contain drop-shadow-md select-none"
+            className="h-16 sm:h-20 w-auto drop-shadow-md"
           />
         </div>
 

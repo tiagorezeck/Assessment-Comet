@@ -155,26 +155,27 @@ export const MentalProfileChart: React.FC<MentalProfileChartProps> = ({
         {/* 2. IMAGEM ANEXADA DO CÉREBRO DENTRO DO CÍRCULO, POR BAIXO   */}
         {/* ============================================================ */}
         <g clipPath="url(#radarBrainCircleClip)" className="pointer-events-none select-none">
-          <image
-            href="/assets/aistudio/image_4d2ae4f2.png"
-            x={cx - maxRadius}
-            y={cy - maxRadius}
-            width={maxRadius * 2}
-            height={maxRadius * 2}
-            preserveAspectRatio="xMidYMid meet"
-            style={{
-              filter: isDark
-                ? 'invert(0.92) contrast(1.15) brightness(0.85)'
-                : 'contrast(1.05) brightness(0.97)',
-              opacity: isDark ? 0.38 : 0.44
-            }}
-          />
-
-          {/* Brilhos suaves nos 4 quadrantes para diferenciar as áreas do DISC */}
+          {/* Brilhos suaves nos 4 quadrantes para diferenciar as áreas do Perfil Mental */}
           <circle cx={cx} cy={cy} r={maxRadius} fill="url(#quadGlowT)" />
           <circle cx={cx} cy={cy} r={maxRadius} fill="url(#quadGlowL)" />
           <circle cx={cx} cy={cy} r={maxRadius} fill="url(#quadGlowE)" />
           <circle cx={cx} cy={cy} r={maxRadius} fill="url(#quadGlowR)" />
+
+          <image
+            href="/assets/aistudio/brain_top_view.jpg"
+            x={cx - maxRadius * 0.92}
+            y={cy - maxRadius * 0.92}
+            width={maxRadius * 1.84}
+            height={maxRadius * 1.84}
+            preserveAspectRatio="xMidYMid meet"
+            style={{
+              filter: isDark
+                ? 'invert(0.95) contrast(1.25) brightness(0.95)'
+                : 'contrast(1.18) brightness(0.98)',
+              mixBlendMode: isDark ? 'screen' : 'multiply',
+              opacity: isDark ? 0.36 : 0.45
+            }}
+          />
         </g>
 
         {/* ============================================================ */}

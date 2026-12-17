@@ -8,8 +8,14 @@ import {
 } from './types';
 import {
   gerarRelatorioInterrelacao,
+  classificarInterrelacao,
+  getPairKey,
   INTERRELATION_CATEGORIES,
 } from './interrelationsLogic';
+import {
+  CollaboratorExtraTests,
+  buildEnrichedPairAnalysis,
+} from './multiTestEnricher';
 import {
   Users,
   Sparkles,
@@ -28,6 +34,9 @@ import {
   ChevronUp,
   Sliders,
   Users2,
+  Layers,
+  Crown,
+  ClipboardCheck,
 } from 'lucide-react';
 
 interface InterrelationsDetailPanelProps {
@@ -35,6 +44,8 @@ interface InterrelationsDetailPanelProps {
   selectedMember: CompletedTestRecord | null;
   selectedPair: InterrelationPair | null;
   metrics: TeamInterrelationMetrics;
+  bundleMap?: Map<string, CollaboratorExtraTests>;
+  focusLeaderId?: string | null;
   onSelectMember: (member: CompletedTestRecord | null) => void;
   onSelectPair: (pair: InterrelationPair | null) => void;
 }
@@ -63,6 +74,8 @@ export const InterrelationsDetailPanel: React.FC<InterrelationsDetailPanelProps>
   selectedMember,
   selectedPair,
   metrics,
+  bundleMap,
+  focusLeaderId = null,
   onSelectMember,
   onSelectPair,
 }) => {
@@ -75,13 +88,18 @@ export const InterrelationsDetailPanel: React.FC<InterrelationsDetailPanelProps>
   const [freeProfileA, setFreeProfileA] = useState('DI');
   const [freeProfileB, setFreeProfileB] = useState('SC');
 
-  // ── ESTADO C: RELATÓRIO COMPLETO DO PAR SELECIONADO (9 SEÇÕES EM TELA TOTAL) ──
+  // ── ESTADO C: RELATÓRIO COMPLETO DO PAR SELECIONADO (9 SEÇÕES + CAMADAS PROGRESSIVAS) ──
   if (selectedPair) {
     const report = gerarRelatorioInterrelacao(selectedPair.memberA, selectedPair.memberB);
     const meta = report.categoryMeta;
     const synergyData = getPairSynergy(
       report.identificacao.blendA || report.identificacao.styleA,
       report.identificacao.blendB || report.identificacao.styleB
+    );
+    const enriched = buildEnrichedPairAnalysis(
+      selectedPair,
+      report,
+      bundleMap || new Map()
     );
 
     // Enriquecer pontos fortes e de atenção com a matriz de sinergia
@@ -196,13 +214,123 @@ export const InterrelationsDetailPanel: React.FC<InterrelationsDetailPanelProps>
               {(['D', 'I', 'S', 'C'] as const).map((dim) => (
                 <div key={dim} className="text-center">
                   <span className="text-[10px] font-bold text-slate-400 block">{dim}</span>
-                  <span style={{ color: T[dim].hex }} className="font-mono font-black text-xs">
+                  <span style={{ color: T[dim].hex }} className="font-mono font-black text-xs tabular-nums">
                     {report.identificacao.scoreB[dim]}%
                   </span>
                 </div>
               ))}
             </div>
           </div>
+        </div>
+
+        {/* Camadas de Precisão Progressiva (Base DISC + Testes Extras) */}
+        <div className="p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-700/80 space-y-4">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div className="space-y-1.5">
+              <div className="text-xs font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-400 flex items-center gap-2">
+                <Layers className="w-4 h-4" />
+                <span>Camadas de Precisão desta Dupla</span>
+              </div>
+              <div className="flex items-center gap-2 flex-wrap">
+                {enriched.activeLayers.map((layer, idx) => (
+                  <span
+                    key={layer}
+                    className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border ${
+                      idx === 0
+                        ? 'bg-indigo-600 text-white border-indigo-600'
+                        : 'bg-sky-50 dark:bg-sky-950/50 text-sky-800 dark:text-sky-300 border-sky-200 dark:border-sky-800'
+                    }`}
+                  >
+                    {idx === 0 ? 'Base: DISC' : `+ ${layer}`}
+                  </span>
+                ))}
+                {enriched.emotionalBufferLabel && (
+                  <span className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                    {enriched.emotionalBufferLabel}
+                  </span>
+                )}
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-4">
+              <div className="px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-center">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
+                  Sinergia Ajustada
+                </span>
+                <span className="text-base font-black font-mono tabular-nums text-emerald-600 dark:text-emerald-400">
+                  {enriched.adjustedSynergyScore}%
+                </span>
+                {enriched.adjustedSynergyScore !== enriched.baseSynergyScore && (
+                  <span className="text-[10px] text-slate-400 ml-1 tabular-nums">
+                    (DISC {enriched.baseSynergyScore}%)
+                  </span>
+                )}
+              </div>
+
+              <div className="px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-center">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
+                  Tensão Ajustada
+                </span>
+                <span className="text-base font-black font-mono tabular-nums text-amber-600 dark:text-amber-400">
+                  {enriched.adjustedTensionScore}%
+                </span>
+                {enriched.adjustedTensionScore !== enriched.baseTensionScore && (
+                  <span className="text-[10px] text-slate-400 ml-1 tabular-nums">
+                    (DISC {enriched.baseTensionScore}%)
+                  </span>
+                )}
+              </div>
+
+              <div className="min-w-[160px] px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
+                  <span>Precisão</span>
+                  <span className="font-mono tabular-nums text-indigo-600 dark:text-indigo-400">
+                    {enriched.precisionPercent}%
+                  </span>
+                </div>
+                <div className="h-1.5 w-full rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                  <div
+                    className="h-full rounded-full bg-indigo-600 dark:bg-indigo-400 transition-all"
+                    style={{ width: `${enriched.precisionPercent}%` }}
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {enriched.activeLayers.length === 1 && enriched.insights.length === 0 ? (
+            <p className="text-xs text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-900 px-3.5 py-2.5 rounded-xl border border-slate-200/80 dark:border-slate-700/80">
+              Leitura operando 100% sobre a base comportamental <strong>DISC</strong>. Quando ambos os colaboradores realizarem testes complementares (como <strong>TKI</strong>, <strong>SCARF</strong>, <strong>Inteligência Emocional</strong> ou <strong>Perfil Mental</strong>) em <em>Testes e Links</em>, os cruzamentos adicionais aparecerão automaticamente aqui para elevar a precisão.
+            </p>
+          ) : (
+            enriched.insights.length > 0 && (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
+                {enriched.insights.map((ins, idx) => (
+                  <div
+                    key={`${ins.testId}-${idx}`}
+                    className={`p-3.5 rounded-xl border text-xs space-y-1 ${
+                      ins.impact === 'positive'
+                        ? 'bg-emerald-50/70 dark:bg-emerald-950/25 border-emerald-200 dark:border-emerald-900/50'
+                        : ins.impact === 'caution'
+                        ? 'bg-amber-50/70 dark:bg-amber-950/25 border-amber-200 dark:border-amber-900/50'
+                        : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[10px] font-extrabold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
+                        {ins.testLabel}
+                      </span>
+                      <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400">
+                        {ins.mode === 'ambos' ? 'Cruzamento Bilateral' : 'Sinal Individual'}
+                      </span>
+                    </div>
+                    <div className="font-bold text-slate-900 dark:text-white">{ins.title}</div>
+                    <p className="text-slate-600 dark:text-slate-300 leading-relaxed">{ins.detail}</p>
+                  </div>
+                ))}
+              </div>
+            )
+          )}
         </div>
 
         {/* 2. Como esses perfis podem se relacionar & Guia Prático de Alinhamento */}
@@ -361,6 +489,42 @@ export const InterrelationsDetailPanel: React.FC<InterrelationsDetailPanelProps>
               ))}
             </div>
           </div>
+        </div>
+
+        {/* Acordos Práticos da Dupla (Checklist para 1:1) */}
+        <div className="p-5 rounded-2xl bg-emerald-50/40 dark:bg-emerald-950/20 border border-emerald-200/80 dark:border-emerald-900/50 space-y-3">
+          <div className="flex items-center justify-between flex-wrap gap-2">
+            <div className="text-xs font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300 flex items-center gap-2">
+              <ClipboardCheck className="w-4 h-4" />
+              <span>Acordos Práticos da Dupla (Checklist para Reunião 1:1)</span>
+            </div>
+            <span className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
+              Personalizado pelas {enriched.activeLayers.length} camada(s) ativa(s)
+            </span>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            {enriched.workingAgreements.map((agreement, idx) => (
+              <div
+                key={idx}
+                className="p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-emerald-200/70 dark:border-emerald-900/40 text-xs text-slate-700 dark:text-slate-200 flex items-start gap-2.5"
+              >
+                <span className="w-5 h-5 rounded-md bg-emerald-600 text-white font-black text-[10px] flex items-center justify-center shrink-0">
+                  {idx + 1}
+                </span>
+                <span className="leading-relaxed">{agreement}</span>
+              </div>
+            ))}
+          </div>
+          {enriched.extraAvoidAlerts.length > 0 && (
+            <div className="pt-2 border-t border-emerald-200/60 dark:border-emerald-900/40 space-y-1">
+              {enriched.extraAvoidAlerts.map((alertText, idx) => (
+                <div key={idx} className="text-[11px] text-rose-700 dark:text-rose-300 font-medium flex items-start gap-1.5">
+                  <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                  <span>{alertText}</span>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* 9. Resumo Executivo da Relação */}
@@ -561,11 +725,92 @@ export const InterrelationsDetailPanel: React.FC<InterrelationsDetailPanelProps>
               Como explorar a teia de Inter-relações do Time
             </h4>
             <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5 leading-relaxed max-w-3xl">
-              Clique em qualquer <strong>colaborador no gráfico</strong> para isolar suas conexões, ou clique diretamente em uma <strong>linha colorida</strong> para abrir o relatório aprofundado do par com guia prático de comunicação e diretrizes de liderança.
+              Clique em qualquer <strong>colaborador no gráfico</strong> para isolar suas conexões, ou clique diretamente em uma <strong>linha colorida</strong> para abrir o relatório aprofundado do par com guia prático de comunicação, diretrizes de liderança e camadas progressivas de outros testes concluídos.
             </p>
           </div>
         </div>
       </div>
+
+      {/* Conexões Diretas do Líder de Referência (quando ativado no filtro) */}
+      {focusLeaderId && (() => {
+        const focusLeader = members.find((m) => m.id === focusLeaderId);
+        if (!focusLeader) return null;
+        const leaderPairs: InterrelationPair[] = members
+          .filter((m) => m.id !== focusLeader.id)
+          .map((other) => {
+            const cls = classificarInterrelacao(focusLeader, other);
+            return {
+              pairId: getPairKey(focusLeader.id, other.id),
+              memberA: focusLeader,
+              memberB: other,
+              category: cls.category,
+              categoryReason: cls.reason,
+              synergyScore: cls.synergyScore,
+              tensionScore: cls.tensionScore,
+            };
+          })
+          .sort((a, b) => b.tensionScore - a.tensionScore);
+
+        if (leaderPairs.length === 0) return null;
+
+        return (
+          <div className="p-5 rounded-2xl bg-amber-50/60 dark:bg-amber-950/20 border border-amber-200/80 dark:border-amber-800/50 space-y-3">
+            <div className="flex items-center justify-between gap-2 flex-wrap">
+              <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-amber-800 dark:text-amber-300">
+                <Crown className="w-4 h-4 text-amber-500" />
+                <span>
+                  Conexões Diretas da Liderança · {focusLeader.participantName} ({focusLeader.primaryStyle})
+                </span>
+              </div>
+              <span className="text-[11px] font-semibold text-amber-700 dark:text-amber-400">
+                Ordenado por necessidade de alinhamento na gestão 1:1
+              </span>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
+              {leaderPairs.map((lp) => {
+                const catMeta = INTERRELATION_CATEGORIES[lp.category];
+                const other = lp.memberB;
+                const styleOther = T[other.primaryStyle] || T.D;
+                return (
+                  <button
+                    key={lp.pairId}
+                    type="button"
+                    onClick={() => onSelectPair(lp)}
+                    className="text-left p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-amber-200/70 dark:border-slate-700 hover:border-amber-400 dark:hover:border-amber-500 transition-all cursor-pointer flex items-center justify-between gap-2"
+                  >
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-1.5">
+                        <span
+                          style={{ background: styleOther.hex }}
+                          className="w-5 h-5 rounded-md text-white text-[10px] font-black flex items-center justify-center shrink-0"
+                        >
+                          {other.primaryStyle}
+                        </span>
+                        <span className="text-xs font-bold text-slate-900 dark:text-white truncate">
+                          {other.participantName}
+                        </span>
+                      </div>
+                      <div className="text-[11px] mt-1 flex items-center gap-1.5">
+                        <span
+                          className="w-2 h-2 rounded-full shrink-0"
+                          style={{ backgroundColor: catMeta.colorHex }}
+                        />
+                        <span className="font-semibold text-slate-600 dark:text-slate-300">
+                          {catMeta.label}
+                        </span>
+                        <span className="text-slate-400 font-mono tabular-nums">
+                          · Tensão {lp.tensionScore}%
+                        </span>
+                      </div>
+                    </div>
+                    <ChevronRight className="w-4 h-4 text-amber-500 shrink-0" />
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        );
+      })()}
 
       {/* Distribuição das Relações do Time em 4 Colunas Grandes */}
       <div className="space-y-3">

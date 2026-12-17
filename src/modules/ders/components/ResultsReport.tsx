@@ -19,6 +19,7 @@ import {
   BookOpen,
   ShieldAlert,
   BarChart3,
+  Activity,
 } from 'lucide-react';
 import {
   StandardReportShell,
@@ -26,13 +27,14 @@ import {
   StandardPrecisionRuler,
   StandardReportSection,
 } from '../../../components/report-standard';
+import { AutorregulacaoDersSection } from '../../maas_autorregulacao';
 
 interface ResultsReportProps {
   results: DERSResults;
   onSaveNotes?: (updated: DERSResults) => void;
   onNewTest: () => void;
   onClose?: () => void;
-  initialSection?: 'overview' | 'focus' | 'guide' | 'science' | 'compliance';
+  initialSection?: 'overview' | 'focus' | 'guide' | 'science' | 'compliance' | 'autorregulacao';
 }
 
 export const ResultsReport: React.FC<ResultsReportProps> = ({
@@ -145,16 +147,16 @@ export const ResultsReport: React.FC<ResultsReportProps> = ({
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
-              <div className="md:col-span-5 bg-slate-900 dark:bg-slate-950 text-white rounded-2xl p-6 border border-slate-800 flex flex-col items-center justify-center text-center space-y-3 relative overflow-hidden">
-                <div className="absolute top-0 right-0 w-32 h-32 bg-teal-500/10 rounded-full blur-2xl" />
-                <span className="text-xs uppercase font-mono tracking-wider text-slate-400">
+              <div className="md:col-span-5 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white rounded-2xl p-6 border border-slate-200 dark:border-slate-800 flex flex-col items-center justify-center text-center space-y-3 relative overflow-hidden">
+                <div className="absolute top-0 right-0 w-32 h-32 bg-teal-500/10 rounded-full blur-2xl pointer-events-none" />
+                <span className="text-xs uppercase font-mono tracking-wider text-slate-600 dark:text-slate-400 font-semibold">
                   Pontuação Total DERS-36 (36 a 180)
                 </span>
                 <div className="flex items-baseline gap-1">
-                  <span className="text-5xl sm:text-6xl font-extrabold font-mono text-teal-400 tracking-tight">
+                  <span className="text-5xl sm:text-6xl font-extrabold font-mono text-teal-600 dark:text-teal-400 tracking-tight tabular-nums">
                     {results.totalScore36}
                   </span>
-                  <span className="text-slate-400 font-mono text-lg font-bold">/ 180</span>
+                  <span className="text-slate-500 dark:text-slate-400 font-mono text-lg font-bold">/ 180</span>
                 </div>
 
                 <StandardPrecisionRuler
@@ -441,16 +443,43 @@ export const ResultsReport: React.FC<ResultsReportProps> = ({
     },
   ];
 
+  if (results.autorregulacaoResult) {
+    sections.push({
+      id: 'autorregulacao',
+      orderLabel: '06',
+      label: 'Autorregulação',
+      title: 'Autorregulação Comportamental & Integração DERS-36',
+      subtitle:
+        'Subescala executiva de 20 itens (5 indicadores) e análise cruzada com regulação emocional.',
+      icon: <Activity className="w-4 h-4" />,
+      accentColor: '#4F46E5',
+      render: () => (
+        <AutorregulacaoDersSection
+          autorregulacaoResult={results.autorregulacaoResult!}
+          dersResult={results}
+        />
+      ),
+    });
+  }
+
   return (
     <StandardReportShell
       testId="ders"
-      testName="Escala de Regulação Emocional (DERS-36)"
-      instrumentLabel="DERS-36 · Regulação Emocional"
+      testName={
+        results.autorregulacaoResult
+          ? 'DERS-36 + Autorregulação Comportamental'
+          : 'Escala de Regulação Emocional (DERS-36)'
+      }
+      instrumentLabel={
+        results.autorregulacaoResult
+          ? 'DERS-36 · Regulação Emocional & Autorregulação'
+          : 'DERS-36 · Regulação Emocional'
+      }
       reportSubtitle="Relatório Psicométrico Individual · Gratz & Roemer"
       participantName={results.participantName || 'Participante'}
       generationDate={formattedDate}
       accentHex="#14B8A6"
-      completeSubtitle="Regulação Emocional DERS-36 · Subescalas & Plano de Foco"
+      completeSubtitle="Regulação Emocional DERS-36 & Autorregulação Comportamental"
       onRetake={onNewTest}
       onClose={onClose}
       defaultTabId={initialSection}

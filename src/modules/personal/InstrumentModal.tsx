@@ -61,6 +61,7 @@ import { TemperamentModule } from '../temperamentos';
 import { ScarfModule } from '../scarf';
 import { TKIModule } from '../tki';
 import { SEIModule } from '../sei';
+import { LiderancaModule } from '../lideranca';
 import { BigFiveModule } from '../bigfive';
 import { YSQModule } from '../ysq';
 import { ApegoModule } from '../apego';
@@ -134,7 +135,22 @@ export const InstrumentModal: React.FC<InstrumentModalProps> = ({
     );
   }
 
-  // Se for SEI (Sensorial, Experiencial, Inteligências - Área Comportamento)
+  // Se for Competência em Liderança (13 Instrumentos Northouse - Área Comportamento)
+  if (instrumentId === 'competencia_lideranca' || instrumentId === 'lideranca') {
+    return (
+      <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-50 dark:bg-slate-950 transition-colors">
+        <LiderancaModule
+          currentUser={currentUser}
+          initialViewMode="hub"
+          onClose={onClose}
+          onCompleted={onCompleted}
+          onRecordSaved={onRecordSaved || (() => {})}
+        />
+      </div>
+    );
+  }
+
+  // Se for SEI (Sensorial, Experiencial, Inteligências - Legado)
   if (instrumentId === 'sei' || instrumentId === 'learnertype') {
     return (
       <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-950">
@@ -190,7 +206,7 @@ export const InstrumentModal: React.FC<InstrumentModalProps> = ({
     );
   }
 
-  // Se for Mapa do Perfil Mental (Área Mentalidade - Nível 01)
+  // Se for Mapa do Perfil Mental & SEI 360° (Área Mentalidade - Nível 01)
   if (instrumentId === 'mapamental' || instrumentId === 'mentalidade') {
     return (
       <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-50 dark:bg-slate-950 transition-colors">
@@ -199,6 +215,7 @@ export const InstrumentModal: React.FC<InstrumentModalProps> = ({
           initialViewMode="questionnaire"
           onClose={onClose}
           onCompleted={onCompleted}
+          onRecordSaved={onRecordSaved || (() => {})}
         />
       </div>
     );
@@ -218,7 +235,7 @@ export const InstrumentModal: React.FC<InstrumentModalProps> = ({
     );
   }
 
-  // Se for Sabotadores da Mente (Área Mentalidade - Nível 03)
+  // Se for Sabotadores da Mente + MAAS (Área Mentalidade - Nível 03)
   if (instrumentId === 'sabotadores') {
     return (
       <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-50 dark:bg-slate-950 transition-colors">
@@ -227,6 +244,7 @@ export const InstrumentModal: React.FC<InstrumentModalProps> = ({
           initialViewMode="quiz"
           onClose={onClose}
           onCompleted={onCompleted}
+          onRecordSaved={onRecordSaved || (() => {})}
         />
       </div>
     );

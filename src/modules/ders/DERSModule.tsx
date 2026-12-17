@@ -16,6 +16,13 @@ import {
   getAssessmentConfig,
   useAssessmentTimer,
 } from '../../components/assessment';
+import {
+  LikertBlockRunner,
+  SELF_REGULATION_QUESTIONS,
+  LIKERT_5_OPTIONS,
+  calculateSelfRegulationResult,
+} from '../maas_autorregulacao';
+import { Check } from 'lucide-react';
 
 export interface DERSModuleProps {
   currentUser?: AuthUser;
@@ -43,8 +50,14 @@ export const DERSModule: React.FC<DERSModuleProps> = ({
   const [viewMode, setViewMode] = useState<
     'questionnaire' | 'report' | 'guide' | 'science' | 'compliance'
   >(isViewingReport ? 'report' : initialViewMode || 'questionnaire');
+  const [quizBlock, setQuizBlock] = useState<'ders' | 'autorregulacao'>('ders');
 
   const [answers, setAnswers] = useState<Record<number, number>>(initialResult?.answers || {});
+  const [arResponses, setArResponses] = useState<Record<string, number>>(
+    initialResult?.autorregulacaoAnswers || {}
+  );
+  const [pendingDersResult, setPendingDersResult] = useState<DERSResults | null>(null);
+
   const [resetKey, setResetKey] = useState(0);
   const [currentResults, setCurrentResults] = useState<DERSResults | null>(initialResult);
   const [showResetConfirm, setShowResetConfirm] = useState(false);
@@ -67,6 +80,7 @@ export const DERSModule: React.FC<DERSModuleProps> = ({
     if (initialResult) {
       setCurrentResults(initialResult);
       setAnswers(initialResult.answers || {});
+      setArResponses(initialResult.autorregulacaoAnswers || {});
       if (initialViewMode === 'report') {
         setViewMode('report');
         setIntroAccepted(true);
@@ -76,6 +90,9 @@ export const DERSModule: React.FC<DERSModuleProps> = ({
 
   const handleTimerExpire = useCallback(() => {
     setAnswers({});
+    setArResponses({});
+    setPendingDersResult(null);
+    setQuizBlock('ders');
     setResetKey((k) => k + 1);
     setStatusModal('expired');
   }, []);
@@ -100,7 +117,9 @@ export const DERSModule: React.FC<DERSModuleProps> = ({
     const record: CompletedTestRecord = {
       id: recordIdRef.current,
       testType: 'ders',
-      testTitle: 'DERS-36: Escala de Dificuldades na Regulação Emocional',
+      testTitle: res.autorregulacaoResult
+        ? 'DERS-36 + Autorregulação Comportamental'
+        : 'DERS-36: Escala de Dificuldades na Regulação Emocional',
       participantId: currentUser?.id,
       participantName: res.participantName || currentUser?.name || 'Participante',
       participantEmail: currentUser?.email || '',
@@ -115,8 +134,11 @@ export const DERSModule: React.FC<DERSModuleProps> = ({
         C: Math.max(0, 100 - (sub.consciencia?.percentage ?? 50)),
       },
       primaryStyle: 'S',
-      blendKey: `${res.totalScore36}/180 · ${normative.shortLabel}`,
+      blendKey: res.autorregulacaoResult
+        ? `${res.totalScore36}/180 · AR ${res.autorregulacaoResult.overallMean.toFixed(1)}/5`
+        : `${res.totalScore36}/180 · ${normative.shortLabel}`,
       dersResult: res,
+      ...(res.autorregulacaoResult ? { autorregulacaoResult: res.autorregulacaoResult } : {}),
     };
 
     saveCompletedTest(record);
@@ -127,7 +149,14 @@ export const DERSModule: React.FC<DERSModuleProps> = ({
     }
   };
 
-  const handleCompleteTest = (results: DERSResults) => {
+  const handleFinishDersBlock1 = (results: DERSResults) => {
+    setPendingDersResult(results);
+    setQuizBlock('autorregulacao');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleCompleteAutorregulacaoBlock2 = () => {
+    if (!pendingDersResult) return;
     const check = validateCompletionTime();
     if (!check.valid) {
       setTimeCheckInfo({ elapsed: check.elapsedSeconds, min: check.minRequiredSeconds });
@@ -135,10 +164,14 @@ export const DERSModule: React.FC<DERSModuleProps> = ({
       return;
     }
 
+    const computedAR = calculateSelfRegulationResult(arResponses);
     const enriched: DERSResults = {
-      ...results,
-      participantName: currentUser?.name || results.participantName || 'Participante',
+      ...pendingDersResult,
+      participantName: currentUser?.name || pendingDersResult.participantName || 'Participante',
+      autorregulacaoAnswers: arResponses,
+      autorregulacaoResult: computedAR,
     };
+
     setCurrentResults(enriched);
     persistToComet(enriched);
     setViewMode('report');
@@ -155,6 +188,9 @@ export const DERSModule: React.FC<DERSModuleProps> = ({
     setStatusModal(null);
     recordIdRef.current = null;
     setAnswers({});
+    setArResponses({});
+    setPendingDersResult(null);
+    setQuizBlock('ders');
     setResetKey((k) => k + 1);
     setCurrentResults(null);
     setViewMode('questionnaire');
@@ -173,6 +209,9 @@ export const DERSModule: React.FC<DERSModuleProps> = ({
 
   const handleConfirmExit = () => {
     setAnswers({});
+    setArResponses({});
+    setPendingDersResult(null);
+    setQuizBlock('ders');
     setResetKey((k) => k + 1);
     setStatusModal(null);
     onClose?.();
@@ -184,7 +223,9 @@ export const DERSModule: React.FC<DERSModuleProps> = ({
     viewMode === 'science' ||
     viewMode === 'compliance';
 
-  const answeredCount = Object.keys(answers).filter((k) => answers[Number(k)] >= 1).length;
+  const answeredDersCount = Object.keys(answers).filter((k) => answers[Number(k)] >= 1).length;
+  const answeredARCount = Object.keys(arResponses).length;
+  const totalAnswered = answeredDersCount + answeredARCount;
 
   const hasStandardReportShell = isPostCompletionView && Boolean(currentResults);
   const initialSection: 'overview' | 'guide' | 'science' | 'compliance' =
@@ -196,14 +237,16 @@ export const DERSModule: React.FC<DERSModuleProps> = ({
       ? 'compliance'
       : 'overview';
 
+  const block1Done = answeredDersCount >= 36 && quizBlock === 'autorregulacao';
+
   return (
     <div className="min-h-dvh bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col font-sans transition-colors">
       {!hasStandardReportShell && (
         <AssessmentHeader
           testTitle={config.title}
           subtitle={config.subtitle}
-          currentStep={answeredCount}
-          totalSteps={config.totalQuestions}
+          currentStep={totalAnswered}
+          totalSteps={56}
           maxSeconds={config.maxSeconds}
           secondsLeft={secondsLeft}
           timerActive={isTimerActive}
@@ -229,6 +272,9 @@ export const DERSModule: React.FC<DERSModuleProps> = ({
             participantName={currentUser?.name}
             onStart={() => {
               setAnswers({});
+              setArResponses({});
+              setPendingDersResult(null);
+              setQuizBlock('ders');
               setResetKey((k) => k + 1);
               setIntroAccepted(true);
               resetTimer();
@@ -238,15 +284,74 @@ export const DERSModule: React.FC<DERSModuleProps> = ({
         ) : (
           <>
             {viewMode === 'questionnaire' && (
-              <Questionnaire
-                onComplete={handleCompleteTest}
-                answers={answers}
-                onChangeAnswers={setAnswers}
-                participantName={currentUser?.name}
-                accentColor={config.accentColor}
-                resetKey={resetKey}
-                disabled={Boolean(statusModal)}
-              />
+              <>
+                <div className="w-full max-w-[1440px] mx-auto px-2.5 sm:px-5 lg:px-8 pt-1.5 sm:pt-2">
+                  <div className="grid grid-cols-2 gap-2">
+                    <div
+                      className={`px-3 py-1.5 rounded-xl border text-center transition-all ${
+                        quizBlock === 'ders'
+                          ? 'bg-teal-600 text-white border-teal-600 shadow-xs'
+                          : block1Done
+                          ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
+                          : 'bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-800'
+                      }`}
+                    >
+                      <div className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider opacity-85">
+                        Bloco 1 · {answeredDersCount}/36
+                      </div>
+                      <div className="text-[11px] sm:text-xs font-extrabold flex items-center justify-center gap-1 truncate">
+                        <span className="truncate">Regulação Emocional (DERS-36)</span>
+                        {block1Done && <Check className="w-3 h-3 shrink-0" />}
+                      </div>
+                    </div>
+
+                    <div
+                      className={`px-3 py-1.5 rounded-xl border text-center transition-all ${
+                        quizBlock === 'autorregulacao'
+                          ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs'
+                          : 'bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-800'
+                      }`}
+                    >
+                      <div className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider opacity-85">
+                        Bloco 2 · {answeredARCount}/20
+                      </div>
+                      <div className="text-[11px] sm:text-xs font-extrabold flex items-center justify-center gap-1 truncate">
+                        <span className="truncate">Autorregulação Comportamental</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {quizBlock === 'ders' ? (
+                  <Questionnaire
+                    onComplete={handleFinishDersBlock1}
+                    answers={answers}
+                    onChangeAnswers={setAnswers}
+                    participantName={currentUser?.name}
+                    accentColor={config.accentColor}
+                    resetKey={resetKey}
+                    disabled={Boolean(statusModal)}
+                  />
+                ) : (
+                  <LikertBlockRunner
+                    title="Bloco 2 de 2 · Autorregulação Comportamental"
+                    subtitle="SUBESCALA EXECUTIVA E CONTROLE DE IMPULSOS"
+                    categoryTag="Bloco 2 · Autorregulação na Prática"
+                    questionPromptLead="Com que frequência esta afirmação descreve sua conduta cotidiana?"
+                    questions={SELF_REGULATION_QUESTIONS}
+                    options={LIKERT_5_OPTIONS}
+                    responses={arResponses}
+                    onAnswer={(qId, val) => setArResponses((prev) => ({ ...prev, [qId]: val }))}
+                    onBackToPreviousBlock={() => setQuizBlock('ders')}
+                    backButtonLabel="Voltar ao DERS-36"
+                    finishButtonLabel="Concluir DERS-36 + Autorregulação"
+                    onComplete={handleCompleteAutorregulacaoBlock2}
+                    participantName={currentUser?.name || 'Participante'}
+                    accentColor="#4F46E5"
+                    disabled={Boolean(statusModal)}
+                  />
+                )}
+              </>
             )}
 
             {isPostCompletionView && currentResults && (
@@ -272,7 +377,7 @@ export const DERSModule: React.FC<DERSModuleProps> = ({
                   }}
                   className="px-6 py-2.5 bg-teal-400 hover:bg-teal-300 text-slate-950 font-bold rounded-xl text-xs cursor-pointer"
                 >
-                  Responder às 36 Questões
+                  Iniciar Avaliação Integrada
                 </button>
               </div>
             )}
@@ -289,11 +394,11 @@ export const DERSModule: React.FC<DERSModuleProps> = ({
         <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 print:hidden">
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 max-w-md w-full rounded-2xl p-6 shadow-2xl">
             <h3 className="text-lg font-bold text-slate-900 dark:text-white">
-              Iniciar Novo Teste DERS-36?
+              Iniciar Novo Teste DERS-36 + Autorregulação?
             </h3>
             <p className="mt-2 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-              Deseja responder novamente às 36 questões da Escala de Dificuldades na Regulação
-              Emocional? Seu histórico anterior já foi salvo no COMET.
+              Deseja responder novamente às 56 questões da Escala de Regulação Emocional e
+              Autorregulação Comportamental? Seu histórico anterior já foi salvo no COMET.
             </p>
             <div className="mt-6 flex items-center justify-end gap-3">
               <button

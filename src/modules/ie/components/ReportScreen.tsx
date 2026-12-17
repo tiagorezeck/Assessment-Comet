@@ -12,14 +12,20 @@ import { INTERPRETATIONS, METAPHORS } from '../data/interpretations';
 import { compareDimensionsDescriptive, getBandMetadata } from '../utils/scoring';
 import { generateIntegratedPairs } from '../data/integratedProfiles';
 import { computeStrengthsAndOpportunities } from '../utils/insights';
+import {
+  GOLEMAN_DIMENSIONS_FRAMEWORK,
+  GOLEMAN_META_GROUPS,
+  computeGolemanAnalytics,
+} from '../data/golemanFramework';
 import { RadarChart } from './RadarChart';
 import { ScoreGauge } from './ScoreGauge';
+import { FiveAreasComparisonChart } from './FiveAreasComparisonChart';
+import { GolemanAnalyticsCharts } from './GolemanAnalyticsCharts';
 import { PDIPlan } from './PDIPlan';
 import {
   StandardReportShell,
   StandardReportExecutiveHero,
   StandardReportSection,
-  StandardPrecisionRuler,
 } from '../../../components/report-standard';
 
 interface ReportScreenProps {
@@ -49,6 +55,7 @@ export const ReportScreen: React.FC<ReportScreenProps> = ({
   const comparison = compareDimensionsDescriptive(scores);
   const integratedPairs = generateIntegratedPairs(scores);
   const insights = computeStrengthsAndOpportunities(answers, scores);
+  const golemanAnalytics = computeGolemanAnalytics(scores, answers);
 
   const formattedDate = new Date(completedAt).toLocaleDateString('pt-BR', {
     day: '2-digit',
@@ -60,64 +67,35 @@ export const ReportScreen: React.FC<ReportScreenProps> = ({
     {
       id: 'overview',
       orderLabel: '01',
-      label: 'Visão Geral',
-      title: 'Visão Geral & Mapa das Cinco Dimensões',
-      subtitle: 'Resumo executivo, gráfico radar e réguas de pontuação nas 5 dimensões (8 a 40 pontos)',
+      label: 'Painel',
+      title: 'Painel de Inteligência Emocional · 5 Áreas de Daniel Goleman',
+      subtitle: 'Comparativo direto de Autoconsciência, Autogestão, Automotivação, Empatia e Habilidades Sociais',
       icon: <RadarIcon className="w-4 h-4" />,
       accentColor: '#F43F5E',
       render: (ctx) => (
         <div className="space-y-6">
-          {/* Executive Highlights Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
-            <div className="p-4 sm:p-5 rounded-2xl bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/20">
-              <span className="font-bold text-emerald-700 dark:text-emerald-400 block mb-1.5 uppercase tracking-wider text-[11px]">
-                Competências em Destaque
-              </span>
-              <p className="text-slate-700 dark:text-slate-300 leading-relaxed">
-                {comparison.highest.map((h) => `${h.name} (${h.score} pts - ${h.classification})`).join(', ')}.
-                Pontos já bem presentes que funcionam como base segura no seu dia a dia.
-              </p>
-            </div>
-
-            <div className="p-4 sm:p-5 rounded-2xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/20">
-              <span className="font-bold text-amber-700 dark:text-amber-400 block mb-1.5 uppercase tracking-wider text-[11px]">
-                Áreas de Maior Atenção
-              </span>
-              <p className="text-slate-700 dark:text-slate-300 leading-relaxed">
-                {comparison.lowest.map((l) => `${l.name} (${l.score} pts - ${l.classification})`).join(', ')}.
-                Pontos que costumam oscilar mais sob pressão e pedem prática intencional.
-              </p>
-            </div>
-
-            <div className="p-4 sm:p-5 rounded-2xl bg-sky-50 dark:bg-sky-500/10 border border-sky-200 dark:border-sky-500/20">
-              <span className="font-bold text-sky-700 dark:text-sky-400 block mb-1.5 uppercase tracking-wider text-[11px]">
-                Caminhos de Evolução
-              </span>
-              <p className="text-slate-700 dark:text-slate-300 leading-relaxed">
-                Foco em pequenas ações diárias ligadas ao seu PDI, aproximando o que você sente do jeito como você se comunica e age.
-              </p>
-            </div>
-          </div>
-
-          {/* Radar + Gauges Card */}
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 shadow-xs transition-colors">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 mb-6 border-b border-slate-200 dark:border-slate-800">
+          {/* 1º Card (Topo Absoluto do Painel): Mapa Radar + Réguas Normativas */}
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 shadow-xs transition-colors space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-200 dark:border-slate-800">
               <div>
                 <h3 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
-                  Mapa Visual das Cinco Dimensões
+                  Mapa Radar &amp; Réguas Normativas das 5 Áreas
                 </h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                  Cada dimensão varia estritamente entre 8 e 40 pontos · Sem nota geral somada
+                  Modelo de Daniel Goleman (8 a 40 pts por área · Quanto maior a área preenchida, maior a presença habitual)
                 </p>
               </div>
-              <span className="text-xs font-mono text-rose-600 dark:text-rose-400 font-semibold">
+              <span className="text-xs font-mono text-rose-600 dark:text-rose-400 font-semibold tabular-nums">
                 {formattedDate} · ID {result.id.slice(0, 8)}
               </span>
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-              <div className="lg:col-span-5 flex justify-center py-2">
+              <div className="lg:col-span-5 flex flex-col items-center py-2 space-y-3">
                 <RadarChart scores={scores} size={360} theme={ctx.isDark ? 'dark' : 'light'} />
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 text-center max-w-sm leading-relaxed">
+                  Os 3 vértices superiores e laterais direitos refletem sua <strong>Competência Pessoal</strong> (Autoconsciência, Autogestão e Automotivação); os 2 vértices da esquerda representam sua <strong>Competência Social</strong> (Empatia e Habilidades Sociais).
+                </p>
               </div>
               <div className="lg:col-span-7 space-y-3.5">
                 {DIMENSIONS_LIST.map((dim) => {
@@ -127,6 +105,45 @@ export const ReportScreen: React.FC<ReportScreenProps> = ({
               </div>
             </div>
           </div>
+
+          {/* 2º Bloco (Logo Abaixo do Radar): 3 Cards de Destaque */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+            <div className="p-4 sm:p-5 rounded-2xl bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/20">
+              <span className="font-bold text-emerald-700 dark:text-emerald-400 block mb-1.5 uppercase tracking-wider text-[11px]">
+                Competências em Destaque
+              </span>
+              <p className="text-slate-700 dark:text-slate-300 leading-relaxed">
+                {comparison.highest
+                  .map((h) => `${DIMENSIONS_LIST.find((d) => d.id === h.dimensionId)?.name ?? h.name} (${h.score}/40 - ${h.classification})`)
+                  .join(', ')}.
+                Comportamentos consolidados que servem como recursos estruturantes no seu dia a dia.
+              </p>
+            </div>
+
+            <div className="p-4 sm:p-5 rounded-2xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/20">
+              <span className="font-bold text-amber-700 dark:text-amber-400 block mb-1.5 uppercase tracking-wider text-[11px]">
+                Áreas de Maior Atenção
+              </span>
+              <p className="text-slate-700 dark:text-slate-300 leading-relaxed">
+                {comparison.lowest
+                  .map((l) => `${DIMENSIONS_LIST.find((d) => d.id === l.dimensionId)?.name ?? l.name} (${l.score}/40 - ${l.classification})`)
+                  .join(', ')}.
+                Aspectos com maior oscilação sob pressão que demandam estratégias conscientes de regulação.
+              </p>
+            </div>
+
+            <div className="p-4 sm:p-5 rounded-2xl bg-sky-50 dark:bg-sky-500/10 border border-sky-200 dark:border-sky-500/20">
+              <span className="font-bold text-sky-700 dark:text-sky-400 block mb-1.5 uppercase tracking-wider text-[11px]">
+                Estrutura Goleman (2 Eixos)
+              </span>
+              <p className="text-slate-700 dark:text-slate-300 leading-relaxed">
+                Competência Pessoal ({golemanAnalytics.personalAvgScore.toFixed(1)}/40) e Competência Social ({golemanAnalytics.socialAvgScore.toFixed(1)}/40) organizam as 5 áreas entre domínio interno e conexão com o outro.
+              </p>
+            </div>
+          </div>
+
+          {/* 3º Bloco: Explicações Individuais das 5 Áreas + Gráficos Complementares */}
+          <GolemanAnalyticsCharts analytics={golemanAnalytics} />
         </div>
       ),
     },
@@ -145,6 +162,7 @@ export const ReportScreen: React.FC<ReportScreenProps> = ({
             const interp = INTERPRETATIONS[dim.id]?.[s.classification];
             const meta = METAPHORS[dim.id];
             const bandMeta = getBandMetadata(s.classification);
+            const golemanDim = GOLEMAN_DIMENSIONS_FRAMEWORK[dim.id];
 
             return (
               <div
@@ -153,19 +171,26 @@ export const ReportScreen: React.FC<ReportScreenProps> = ({
               >
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 mb-5 border-b border-slate-200 dark:border-slate-800">
                   <div>
-                    <div className="flex items-center gap-2 mb-1">
-                      <span className="text-xs font-mono font-bold text-rose-600 dark:text-rose-400">
-                        Dimensão 0{dim.order}
+                    <div className="flex flex-wrap items-center gap-2 mb-1 text-xs">
+                      <span className="font-mono font-bold text-rose-600 dark:text-rose-400">
+                        Área 0{dim.order}
                       </span>
                       <span className="text-slate-400 dark:text-slate-600">·</span>
-                      <span className="text-xs text-slate-600 dark:text-slate-300 font-medium italic">
+                      <span className="font-semibold text-slate-700 dark:text-slate-200">
+                        {golemanDim.groupLabel}
+                      </span>
+                      <span className="text-slate-400 dark:text-slate-600">·</span>
+                      <span className="text-slate-500 dark:text-slate-400 italic">
                         {meta.name} ({meta.tag})
                       </span>
                     </div>
                     <h4 className="text-xl font-bold text-slate-900 dark:text-white">{dim.name}</h4>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                      Modelo Daniel Goleman: <strong>{golemanDim.golemanOriginalTerm}</strong> — “{golemanDim.coreQuestion}”
+                    </p>
                   </div>
 
-                  <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-3 shrink-0">
                     <span className={`text-xs px-2.5 py-1 rounded-md border font-semibold ${bandMeta.badgeBg}`}>
                       {s.classification}
                     </span>
@@ -173,6 +198,19 @@ export const ReportScreen: React.FC<ReportScreenProps> = ({
                       {s.score} <span className="text-xs font-normal text-slate-500 dark:text-slate-400">/ 40</span>
                     </span>
                   </div>
+                </div>
+
+                {/* Subcompetências de Goleman dentro da área */}
+                <div className="mb-5 grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                  {golemanDim.subcompetencies.map((sub) => (
+                    <div
+                      key={sub.name}
+                      className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-800 space-y-1"
+                    >
+                      <span className="font-bold text-slate-900 dark:text-white block">{sub.name}</span>
+                      <p className="text-slate-600 dark:text-slate-300 leading-relaxed">{sub.description}</p>
+                    </div>
+                  ))}
                 </div>
 
                 <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 text-xs text-slate-700 dark:text-slate-300 leading-relaxed mb-5">
@@ -431,21 +469,46 @@ export const ReportScreen: React.FC<ReportScreenProps> = ({
         <div className="space-y-6">
           <PDIPlan items={pdiItems} onUpdatePDIItem={onUpdatePDIItem} />
 
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed space-y-4 shadow-xs transition-colors">
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed space-y-5 shadow-xs transition-colors">
             <div className="flex items-center gap-2 text-slate-900 dark:text-white font-bold text-base">
               <BookOpen className="w-4 h-4 text-rose-500" />
-              <h4>Metodologia e Limitações do Instrumento</h4>
+              <h4>Metodologia e Limitações do Instrumento (Daniel Goleman · COMET IE)</h4>
             </div>
-            <p>
-              <strong>Sobre a avaliação:</strong> O Teste de Inteligência Emocional COMET reúne 40 afirmações de autoavaliação inspiradas nas cinco dimensões de Daniel Goleman (escala de 1 a 5). Ele reflete como você percebe seu comportamento no dia a dia e não substitui avaliação clínica ou psicológica.
-            </p>
-            <p>
-              <strong>Como a pontuação é calculada:</strong> Cada dimensão soma 8 itens (de 8 a 40 pontos): <em>8–14 (Muito baixo)</em>, <em>15–20 (Baixo)</em>, <em>21–27 (Em desenvolvimento)</em>, <em>28–34 (Alto)</em> e <em>35–40 (Muito alto)</em>.
-            </p>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {(['pessoal', 'social'] as const).map((groupKey) => {
+                const group = GOLEMAN_META_GROUPS[groupKey];
+                return (
+                  <div
+                    key={group.id}
+                    className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 space-y-1.5 text-xs"
+                  >
+                    <div className="font-bold text-slate-900 dark:text-white">{group.title}</div>
+                    <div className="text-[11px] font-semibold text-rose-600 dark:text-rose-400">{group.subtitle}</div>
+                    <p className="text-slate-600 dark:text-slate-300 leading-relaxed">{group.description}</p>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="space-y-3.5 pt-2 border-t border-slate-200 dark:border-slate-800">
+              <p>
+                <strong>Natureza de Autoavaliação:</strong> O Teste de Inteligência Emocional COMET é um instrumento estruturado de autorrelato. Ele reflete a autopercepção habitual do respondente sobre suas condutas em momentos típicos e de pressão. Não constitui, em hipótese alguma, diagnóstico clínico, avaliação psiquiátrica ou instrumento psicométrico fechado com validação estatística populacional definitiva.
+              </p>
+              <p>
+                <strong>Estrutura e Escala:</strong> O questionário é composto por 40 questões formuladas com base nos cinco domínios originais de Inteligência Emocional descritos por Daniel Goleman (<em>Emotional Intelligence</em>, 1995; <em>Working with Emotional Intelligence</em>, 1998), distribuídas em 5 dimensões com 8 questões cada (Autoconsciência, Autogestão / Gestão das Emoções, Automotivação, Empatia e Habilidades Sociais). Cada questão utiliza uma escala Likert de 1 (Nunca) a 5 (Sempre).
+              </p>
+              <p>
+                <strong>Cálculo e Classificação:</strong> A pontuação de cada dimensão é obtida pela soma direta de suas oito respostas, resultando em um intervalo estrito de 8 a 40 pontos. Os parâmetros interpretativos adotados são: <em>8 a 14 pontos (Muito baixo)</em>, <em>15 a 20 pontos (Baixo)</em>, <em>21 a 27 pontos (Em desenvolvimento)</em>, <em>28 a 34 pontos (Alto)</em> e <em>35 a 40 pontos (Muito alto)</em>.
+              </p>
+              <p>
+                <strong>Interpretação Ética dos Resultados:</strong> Uma pontuação baixa indica uma oportunidade de atenção e treino intencional, e nunca um defeito pessoal permanente. Da mesma forma, uma pontuação alta evidencia uma competência percebida com consistência, sem implicar infalibilidade em todas as situações da vida. Os resultados devem ser utilizados como mapa de autodesenvolvimento e reflexão contínua.
+              </p>
+            </div>
             {!ctx.isCompleteMode && canViewAudit && (onReviewAnswers || onOpenValidationModal) && (
               <div className="pt-3 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3 text-xs">
                 <span className="text-slate-500 dark:text-slate-400">
-                  Instituto COMET · COMET IE v1.0
+                  Instituto COMET · Inteligência Emocional (Daniel Goleman)
                 </span>
                 <div className="flex items-center gap-4">
                   {onReviewAnswers && (
@@ -503,40 +566,11 @@ export const ReportScreen: React.FC<ReportScreenProps> = ({
               colorHex: DIM_BADGE_COLORS[idx % DIM_BADGE_COLORS.length],
             };
           })}
-          rightVisual={
-            <div className="bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-white/15 rounded-2xl p-4 w-full space-y-2.5">
-              <div className="text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-300">
-                Síntese das 5 Dimensões (8–40 pts)
-              </div>
-              <div className="space-y-2">
-                {DIMENSIONS_LIST.map((dim, idx) => {
-                  const s = scores[dim.id];
-                  const pct = Math.round(((s.score - 8) / 32) * 100);
-                  return (
-                    <div key={dim.id} className="space-y-0.5">
-                      <div className="flex items-center justify-between gap-2 text-xs">
-                        <span className="font-semibold text-slate-700 dark:text-slate-200">
-                          {dim.shortName}
-                        </span>
-                        <span className="font-mono tabular-nums font-bold text-slate-900 dark:text-white shrink-0">
-                          {s.score}/40
-                        </span>
-                      </div>
-                      <StandardPrecisionRuler
-                        value={pct}
-                        accentColor={DIM_BADGE_COLORS[idx % DIM_BADGE_COLORS.length]}
-                        ticks={[25, 50, 75]}
-                        size="sm"
-                      />
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          }
-          summarySubtitle="RESUMO EXECUTIVO · INTEGRAÇÃO INTRAPESSOAL & INTERPESSOAL"
-          summaryQuote={`Realizado em ${formattedDate}`}
-          summaryText={comparison.summaryText}
+          rightVisualClassName="w-full lg:w-[54%] xl:w-[56%] min-w-0 flex justify-center lg:justify-end"
+          rightVisual={<FiveAreasComparisonChart analytics={golemanAnalytics} variant="hero" />}
+          summarySubtitle="RESUMO EXECUTIVO · MODELO DANIEL GOLEMAN (COMPETÊNCIA PESSOAL & SOCIAL)"
+          summaryQuote={`Realizado em ${formattedDate} · Pessoal: ${golemanAnalytics.personalAvgScore.toFixed(1)}/40 | Social: ${golemanAnalytics.socialAvgScore.toFixed(1)}/40`}
+          summaryText={`${comparison.summaryText} ${golemanAnalytics.narrative}`}
           isCompleteMode={ctx.isCompleteMode}
         />
       )}

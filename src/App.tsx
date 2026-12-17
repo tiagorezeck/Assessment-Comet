@@ -20,15 +20,20 @@ import {
   markVisitedRange,
 } from './components/assessment';
 import { Report } from './components/Report';
+import { CometBrandLogo } from './components/CometBrandLogo';
 import { REPORT_LAYOUT_STANDARD } from './config/reportLayoutConfig';
 import { LoginView } from './modules/auth/LoginView';
+import { LandingPage } from './modules/landing/LandingPage';
+import { OffersScreen } from './modules/commerce/OffersScreen';
 import { AdminDashboard } from './modules/admin/AdminDashboard';
 import { CompanyDashboard } from './modules/company/CompanyDashboard';
 import { PersonalDashboard } from './modules/personal/PersonalDashboard';
+import { IanWorkspace } from './modules/ian';
 import TemperamentResultComponent from './modules/temperamentos/original/TemperamentResultComponent';
 import { ScarfModule } from './modules/scarf';
 import { TKIModule } from './modules/tki';
 import { SEIModule } from './modules/sei';
+import { LiderancaModule } from './modules/lideranca';
 import { BigFiveModule } from './modules/bigfive';
 import { YSQModule } from './modules/ysq';
 import { ApegoModule } from './modules/apego';
@@ -69,7 +74,18 @@ import {
   getInviteLinkByToken,
   normalizeTestId,
   redeemInviteOnRegistration,
+  resolveCompanyCleanInvitePath,
 } from './modules/auth/licensingStore';
+import {
+  exitDemoSession,
+  isDemoSessionActive,
+  validateAndActivateDemoToken,
+} from './modules/auth/demoSessionStore';
+import { getUserPaymentAccessStatus } from './modules/auth/paymentAccessStore';
+import {
+  startCometDatabaseAutoSync,
+  triggerTenantSwitchSync,
+} from './modules/database/cometDatabaseEngine';
 import {
   ArrowRight,
   ShieldCheck,
@@ -88,11 +104,88 @@ import {
 } from 'lucide-react';
 
 export default function App() {
-  // Authentication & Role State
-  const [currentUser, setCurrentUser] = useState<AuthUser | null>(() => {
-    return getStoredCurrentUser() || DEMO_USERS.pessoal;
+  // Boot & Demo Token Validation (?demo=<token>)
+  const [initialBoot] = useState(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const demoToken = params.get('demo');
+      if (demoToken) {
+        try {
+          params.delete('demo');
+          const qs = params.toString();
+          window.history.replaceState(
+            {},
+            '',
+            `${window.location.pathname}${qs ? `?${qs}` : ''}`
+          );
+        } catch {
+          // ignore
+        }
+        const res = validateAndActivateDemoToken(demoToken);
+        if (res.ok) {
+          return {
+            user: DEMO_USERS.pessoal,
+            demoActive: true,
+            demoNotice: null as string | null,
+            showLanding: false,
+            showLogin: false,
+          };
+        }
+        return {
+          user: getStoredCurrentUser(),
+          demoActive: isDemoSessionActive(),
+          demoNotice:
+            res.reason || 'Link Demo expirado, inválido ou revogado pelo Administrador.',
+          showLanding: false,
+          showLogin: true,
+        };
+      }
+    } catch {
+      // ignore
+    }
+
+    let hasInvite = false;
+    let enteredApp = false;
+    try {
+      hasInvite = Boolean(
+        resolveCompanyCleanInvitePath(window.location.pathname) ||
+          new URLSearchParams(window.location.search).get('convite') ||
+          new URLSearchParams(window.location.search).get('empresa')
+      );
+      enteredApp = sessionStorage.getItem('comet_entered_app') === '1';
+    } catch {
+      // ignore
+    }
+    const activeDemo = isDemoSessionActive();
+    const storedUser = getStoredCurrentUser() || (activeDemo ? DEMO_USERS.pessoal : null);
+    return {
+      user: storedUser,
+      demoActive: activeDemo,
+      demoNotice: null as string | null,
+      showLanding: hasInvite || activeDemo ? false : !enteredApp,
+      showLogin: false,
+    };
   });
-  const [showLoginModal, setShowLoginModal] = useState(false);
+
+  // Authentication & Role State
+  const [currentUser, setCurrentUser] = useState<AuthUser | null>(initialBoot.user);
+  const [isDemoActive, setIsDemoActive] = useState<boolean>(initialBoot.demoActive);
+  const [adminSwitcherUnlocked, setAdminSwitcherUnlocked] = useState<boolean>(() => {
+    try {
+      return (
+        initialBoot.user?.role === 'admin' ||
+        sessionStorage.getItem('comet_admin_switcher') === '1'
+      );
+    } catch {
+      return initialBoot.user?.role === 'admin';
+    }
+  });
+  const [demoNotice, setDemoNotice] = useState<string | null>(initialBoot.demoNotice);
+  const [showLandingPage, setShowLandingPage] = useState<boolean>(initialBoot.showLanding);
+  const [showLoginModal, setShowLoginModal] = useState<boolean>(initialBoot.showLogin);
+  const [showOffersScreen, setShowOffersScreen] = useState<boolean>(false);
+  const [autoLaunchTestId, setAutoLaunchTestId] = useState<string | null>(null);
+  const [loginInitialRole, setLoginInitialRole] = useState<UserRole>('pessoal');
 
   // Fullscreen State
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -129,6 +222,11 @@ export default function App() {
     return () => window.removeEventListener('themechange', handleThemeChange);
   }, []);
 
+  // Motor de Banco de Dados Híbrido (Offline + Backup Local + Releitura automática 30s)
+  useEffect(() => {
+    return startCometDatabaseAutoSync();
+  }, []);
+
   const toggleTheme = () => {
     const nextTheme = theme === 'light' ? 'dark' : 'light';
     setTheme(nextTheme);
@@ -158,6 +256,9 @@ export default function App() {
   const [activeReportBreakdown, setActiveReportBreakdown] = useState<ProfileBreakdown | undefined>(undefined);
   const [activeReportName, setActiveReportName] = useState<string>('');
   const [activeReportStrengths, setActiveReportStrengths] = useState<StrengthsResult | undefined>(undefined);
+  const [activeReportInitialTab, setActiveReportInitialTab] = useState<'perfil' | 'pdi' | undefined>(undefined);
+  const [activeReportOpenComplete, setActiveReportOpenComplete] = useState<boolean>(false);
+  const [justCompletedDisc, setJustCompletedDisc] = useState<boolean>(false);
 
   // Assessment State
   const [questions, setQuestions] = useState<QuestionSet | null>(null);
@@ -260,6 +361,7 @@ export default function App() {
   const [activeScarfRecord, setActiveScarfRecord] = useState<CompletedTestRecord | null>(null);
   const [activeTKIRecord, setActiveTKIRecord] = useState<CompletedTestRecord | null>(null);
   const [activeSEIRecord, setActiveSEIRecord] = useState<CompletedTestRecord | null>(null);
+  const [activeLiderancaRecord, setActiveLiderancaRecord] = useState<CompletedTestRecord | null>(null);
   const [activeBigFiveRecord, setActiveBigFiveRecord] = useState<CompletedTestRecord | null>(null);
   const [activeYSQRecord, setActiveYSQRecord] = useState<CompletedTestRecord | null>(null);
   const [activeApegoRecord, setActiveApegoRecord] = useState<CompletedTestRecord | null>(null);
@@ -279,8 +381,30 @@ export default function App() {
   const [activeOrigemDiscRecord, setActiveOrigemDiscRecord] = useState<CompletedTestRecord | null>(null);
   const [activeBonusRecord, setActiveBonusRecord] = useState<CompletedTestRecord | null>(null);
 
-  const resolveInviteFromSearch = (searchStr: string): PendingInviteContext | null => {
+  const resolveInviteFromLocation = (pathname: string, searchStr: string): PendingInviteContext | null => {
     try {
+      const cleanMatch = resolveCompanyCleanInvitePath(pathname);
+      if (cleanMatch) {
+        const quotaExhausted = cleanMatch.testIds.some(
+          (tid) => getCompanyTestBalance(cleanMatch.companyId, tid).remaining <= 0
+        );
+        const expiredOrInactive = cleanMatch.link
+          ? !cleanMatch.link.active ||
+            (cleanMatch.link.maxUses !== null &&
+              cleanMatch.link.usedCount >= cleanMatch.link.maxUses)
+          : false;
+        return {
+          token: cleanMatch.link?.token,
+          type: 'company',
+          testIds: cleanMatch.testIds,
+          companyId: cleanMatch.companyId,
+          companyName: cleanMatch.companyName,
+          label: cleanMatch.link?.label,
+          expiredOrInactive,
+          quotaExhausted,
+        };
+      }
+
       const params = new URLSearchParams(searchStr);
       const tokenParam = params.get('convite');
       const empresaParam = params.get('empresa');
@@ -347,9 +471,9 @@ export default function App() {
     }
   };
 
-  // Detect URL invite parameters on load
+  // Detect URL invite parameters or clean /assessmentcomet-empresa-teste path on load
   useEffect(() => {
-    const resolved = resolveInviteFromSearch(window.location.search);
+    const resolved = resolveInviteFromLocation(window.location.pathname, window.location.search);
     if (resolved) {
       if (resolved.companyId) {
         setInvitedCompanyId(resolved.companyId);
@@ -381,6 +505,7 @@ export default function App() {
     activeScarfRecord,
     activeTKIRecord,
     activeSEIRecord,
+    activeLiderancaRecord,
     activeBigFiveRecord,
     activeYSQRecord,
     activeApegoRecord,
@@ -425,50 +550,140 @@ export default function App() {
     : null;
 
   const handleLogin = (user: AuthUser) => {
-    if (pendingInvite) {
+    const activeInvite = pendingInvite;
+    let inviteUnlockedIds: string[] = [];
+
+    if (activeInvite) {
       const result = redeemInviteOnRegistration({
         user,
-        token: pendingInvite.token,
-        testIds: pendingInvite.testIds,
-        companyId: pendingInvite.companyId,
+        token: activeInvite.token,
+        testIds: activeInvite.testIds,
+        companyId: activeInvite.companyId,
       });
 
       if (!result.ok) {
         setPendingInvite({
-          ...pendingInvite,
-          expiredOrInactive: result.reason?.includes('desativado') || result.reason?.includes('limite') || pendingInvite.expiredOrInactive,
-          quotaExhausted: result.reason?.includes('saldo') || pendingInvite.quotaExhausted,
+          ...activeInvite,
+          expiredOrInactive:
+            result.reason?.includes('desativado') ||
+            result.reason?.includes('limite') ||
+            activeInvite.expiredOrInactive,
+          quotaExhausted: result.reason?.includes('saldo') || activeInvite.quotaExhausted,
         });
         return;
       }
 
+      inviteUnlockedIds = result.unlockedTestIds;
       setJustUnlockedTestIds(result.unlockedTestIds);
       setPendingInvite(null);
-      if (pendingInvite.companyId) {
-        setInvitedCompanyId(pendingInvite.companyId);
+      if (activeInvite.companyId) {
+        setInvitedCompanyId(activeInvite.companyId);
       }
       try {
-        window.history.replaceState({}, '', window.location.pathname);
+        const nextPath = window.location.pathname.toLowerCase().includes('assessmentcomet-')
+          ? '/'
+          : window.location.pathname;
+        window.history.replaceState({}, '', nextPath);
       } catch {
         // ignore
       }
     }
 
+    const adminActive = user.role === 'admin';
+    try {
+      sessionStorage.setItem('comet_entered_app', '1');
+      if (adminActive) {
+        sessionStorage.setItem('comet_admin_switcher', '1');
+      } else {
+        sessionStorage.removeItem('comet_admin_switcher');
+      }
+    } catch {
+      // ignore
+    }
+
+    setAdminSwitcherUnlocked(adminActive);
+    setIsDemoActive(isDemoSessionActive());
+    setDemoNotice(null);
     setCurrentUser(user);
     setStoredCurrentUser(user);
+    if (!isDemoSessionActive()) {
+      void triggerTenantSwitchSync();
+    }
+    setShowLandingPage(false);
     setShowLoginModal(false);
+
+    const hasWebAccess = getUserPaymentAccessStatus(user).hasWebTestAccess;
+
+    if (activeInvite) {
+      setShowOffersScreen(false);
+      if (!hasWebAccess) {
+        setView('dashboard');
+        scrollPageToTop();
+        return;
+      }
+
+      const firstTid = inviteUnlockedIds[0]
+        ? normalizeTestId(inviteUnlockedIds[0])
+        : activeInvite.testIds[0]
+        ? normalizeTestId(activeInvite.testIds[0])
+        : null;
+
+      if (firstTid === 'disc') {
+        startAssessment(activeInvite.companyId, user);
+      } else {
+        setView('dashboard');
+        if (firstTid) {
+          setAutoLaunchTestId(firstTid);
+        }
+      }
+      scrollPageToTop();
+      return;
+    }
+
     setView('dashboard');
+    if ((user.role === 'pessoal' || user.role === 'empresa') && !isDemoSessionActive() && hasWebAccess) {
+      setShowOffersScreen(true);
+    } else {
+      setShowOffersScreen(false);
+    }
     scrollPageToTop();
   };
 
   const handleSimulateInviteUrl = (inviteUrl: string) => {
     try {
       const parsed = new URL(inviteUrl, window.location.origin);
-      const resolved = resolveInviteFromSearch(parsed.search);
+      const demoParam = parsed.searchParams.get('demo');
+      if (demoParam) {
+        const res = validateAndActivateDemoToken(demoParam);
+        if (res.ok) {
+          setIsDemoActive(true);
+          setAdminSwitcherUnlocked(false);
+          setDemoNotice(null);
+          setCurrentUser(DEMO_USERS.pessoal);
+          setStoredCurrentUser(DEMO_USERS.pessoal);
+          setShowLandingPage(false);
+          setShowLoginModal(false);
+          setShowOffersScreen(false);
+          setPendingInvite(null);
+          setView('dashboard');
+          scrollPageToTop();
+        } else {
+          setDemoNotice(res.reason || 'Link Demo expirado ou inválido.');
+        }
+        return;
+      }
+
+      const resolved = resolveInviteFromLocation(parsed.pathname, parsed.search);
       if (resolved) {
         if (resolved.companyId) {
           setInvitedCompanyId(resolved.companyId);
         }
+        try {
+          window.history.replaceState({}, '', `${parsed.pathname}${parsed.search}`);
+        } catch {
+          // ignore
+        }
+        setShowOffersScreen(false);
         setPendingInvite(resolved);
         setShowLoginModal(true);
         scrollPageToTop();
@@ -479,16 +694,53 @@ export default function App() {
   };
 
   const handleSwitchRole = (role: UserRole) => {
+    if (currentUser?.role !== 'admin' && !isDemoActive && !adminSwitcherUnlocked) return;
     const demo = DEMO_USERS[role];
     setCurrentUser(demo);
     setStoredCurrentUser(demo);
+    if (!isDemoSessionActive()) {
+      void triggerTenantSwitchSync();
+    }
     setPendingInvite(null);
     setJustUnlockedTestIds([]);
+    setShowOffersScreen(false);
     setView('dashboard');
     scrollPageToTop();
   };
 
+  const handleExitDemo = () => {
+    exitDemoSession();
+    try {
+      sessionStorage.removeItem('comet_admin_switcher');
+    } catch {
+      // ignore
+    }
+    setAdminSwitcherUnlocked(false);
+    setIsDemoActive(false);
+    setCurrentUser(null);
+    setStoredCurrentUser(null);
+    setShowOffersScreen(false);
+    setPendingInvite(null);
+    setJustUnlockedTestIds([]);
+    setDemoNotice(null);
+    setView('dashboard');
+    setShowLandingPage(true);
+    scrollPageToTop();
+  };
+
   const handleLogout = () => {
+    if (isDemoActive) {
+      handleExitDemo();
+      return;
+    }
+    try {
+      sessionStorage.removeItem('comet_admin_switcher');
+    } catch {
+      // ignore
+    }
+    setAdminSwitcherUnlocked(false);
+    setLoginInitialRole(currentUser?.role || 'pessoal');
+    setShowOffersScreen(false);
     setShowLoginModal(true);
   };
 
@@ -507,13 +759,24 @@ export default function App() {
   };
 
   // Start Assessment Flow
-  const startAssessment = (overrideCompanyId?: string) => {
+  const startAssessment = (overrideCompanyId?: string, overrideUser?: AuthUser) => {
+    const activeUser = overrideUser || currentUser;
+    if (
+      activeUser &&
+      activeUser.role !== 'admin' &&
+      !isDemoSessionActive() &&
+      !getUserPaymentAccessStatus(activeUser).hasWebTestAccess
+    ) {
+      setView('dashboard');
+      setShowOffersScreen(true);
+      return;
+    }
     const saved = loadCompletedBlocks<{
       questions: QuestionSet;
       forcedAns: Record<string, ForcedAnswer>;
       strengthsAns: Record<string, StrengthsBlockAnswer>;
       situAns: Record<string, DiscStyle | null>;
-    }>(currentUser?.id, 'disc');
+    }>(activeUser?.id, 'disc');
 
     const hasForced = Boolean(
       saved.questions && saved.forcedAns && Object.keys(saved.forcedAns).length >= 28
@@ -554,7 +817,7 @@ export default function App() {
     setDiscSessionMaxSeconds(Math.max(120, Math.round(discConfig.maxSeconds * remainingRatio)));
     setDiscSessionMinSeconds(Math.max(30, Math.round(discConfig.minElapsedSeconds * remainingRatio)));
 
-    setParticipantName(currentUser?.name || '');
+    setParticipantName(activeUser?.name || '');
     setDiscStatusModal(null);
     setDiscIntroDone(false);
     setTimerOn(false);
@@ -906,6 +1169,7 @@ export default function App() {
     setActiveReportBreakdown(breakdown);
     setActiveReportName(finalName);
     setActiveReportStrengths(strengthsRes);
+    setJustCompletedDisc(true);
     setTimerOn(false);
     slide(() => setView('report'));
   };
@@ -1000,7 +1264,10 @@ export default function App() {
     }
   };
 
-  const handleViewHistoricalReport = (record: CompletedTestRecord) => {
+  const handleViewHistoricalReport = (
+    record: CompletedTestRecord,
+    options?: { initialTab?: string; openComplete?: boolean }
+  ) => {
     if (record.testType === 'temperamento') {
       setActiveTemperamentRecord(record);
       return;
@@ -1011,6 +1278,14 @@ export default function App() {
     }
     if (record.testType === 'tki') {
       setActiveTKIRecord(record);
+      return;
+    }
+    if (
+      record.testType === 'competencia_lideranca' ||
+      record.testType === 'lideranca' ||
+      record.id.includes('lideranca')
+    ) {
+      setActiveLiderancaRecord(record);
       return;
     }
     if (record.testType === 'sei') {
@@ -1093,6 +1368,9 @@ export default function App() {
     setActiveReportBreakdown(record.breakdown);
     setActiveReportName(record.participantName);
     setActiveReportStrengths(record.strengthsResult || getDefaultStrengthsResult(record.scores));
+    setActiveReportInitialTab(options?.initialTab === 'pdi' ? 'pdi' : undefined);
+    setActiveReportOpenComplete(Boolean(options?.openComplete));
+    setJustCompletedDisc(false);
     setView('report');
   };
 
@@ -1153,6 +1431,19 @@ export default function App() {
           initialViewMode="result"
           initialResult={activeTKIRecord.tkiResult || null}
           onClose={() => setActiveTKIRecord(null)}
+        />
+      </div>
+    );
+  }
+
+  if (activeLiderancaRecord) {
+    return (
+      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 transition-colors">
+        <LiderancaModule
+          currentUser={currentUser || DEMO_USERS.pessoal}
+          initialViewMode="report"
+          initialResult={activeLiderancaRecord.liderancaResult || null}
+          onClose={() => setActiveLiderancaRecord(null)}
         />
       </div>
     );
@@ -1229,7 +1520,16 @@ export default function App() {
         <MentalidadeModule
           currentUser={currentUser || DEMO_USERS.pessoal}
           initialViewMode="report"
-          initialResult={activeMentalidadeRecord.mapaMentalResult || null}
+          initialResult={
+            activeMentalidadeRecord.mapaMentalResult
+              ? {
+                  ...activeMentalidadeRecord.mapaMentalResult,
+                  seiResult:
+                    activeMentalidadeRecord.seiResult ||
+                    activeMentalidadeRecord.mapaMentalResult.seiResult,
+                }
+              : null
+          }
           onClose={() => setActiveMentalidadeRecord(null)}
         />
       </div>
@@ -1255,7 +1555,16 @@ export default function App() {
         <SabotadoresModule
           currentUser={currentUser || DEMO_USERS.pessoal}
           initialViewMode="results"
-          initialResult={activeSabotadoresRecord.sabotadoresResult || null}
+          initialResult={
+            activeSabotadoresRecord.sabotadoresResult
+              ? {
+                  ...activeSabotadoresRecord.sabotadoresResult,
+                  maasResult:
+                    activeSabotadoresRecord.maasResult ||
+                    activeSabotadoresRecord.sabotadoresResult.maasResult,
+                }
+              : null
+          }
           onClose={() => setActiveSabotadoresRecord(null)}
         />
       </div>
@@ -1294,7 +1603,16 @@ export default function App() {
         <DERSModule
           currentUser={currentUser || DEMO_USERS.pessoal}
           initialViewMode="report"
-          initialResult={activeDERSRecord.dersResult || null}
+          initialResult={
+            activeDERSRecord.dersResult
+              ? {
+                  ...activeDERSRecord.dersResult,
+                  autorregulacaoResult:
+                    activeDERSRecord.autorregulacaoResult ||
+                    activeDERSRecord.dersResult.autorregulacaoResult,
+                }
+              : null
+          }
           onClose={() => setActiveDERSRecord(null)}
         />
       </div>
@@ -1407,135 +1725,259 @@ export default function App() {
     );
   }
 
-  // If user requested login screen or arrived via an invite link requiring individual registration
-  if (showLoginModal || pendingInvite) {
+  // If user requested login screen, arrived via an invite link, or has no active authenticated user
+  if (showLoginModal || pendingInvite || (!showLandingPage && !currentUser)) {
     return (
       <LoginView
         onLogin={handleLogin}
-        onCancel={() => {
+        onCancel={
+          currentUser
+            ? () => {
+                setShowLoginModal(false);
+                setPendingInvite(null);
+                setDemoNotice(null);
+                try {
+                  if (window.location.search) {
+                    window.history.replaceState({}, '', window.location.pathname);
+                  }
+                } catch {
+                  // ignore
+                }
+              }
+            : undefined
+        }
+        onBackToLanding={() => {
           setShowLoginModal(false);
           setPendingInvite(null);
+          setDemoNotice(null);
+          setShowLandingPage(true);
           try {
-            if (window.location.search) {
-              window.history.replaceState({}, '', window.location.pathname);
-            }
+            sessionStorage.removeItem('comet_entered_app');
           } catch {
             // ignore
           }
+          scrollPageToTop();
         }}
-        initialRole={pendingInvite ? 'pessoal' : currentUser?.role || 'pessoal'}
+        initialRole={pendingInvite ? 'pessoal' : loginInitialRole}
         invitedCompanyName={pendingInvite?.companyName || invitedCompany?.name}
         pendingInvite={pendingInvite}
+        demoNotice={demoNotice}
       />
     );
   }
 
+  if (showLandingPage) {
+    return (
+      <LandingPage
+        onEnterLogin={(preferredRole) => {
+          setLoginInitialRole(preferredRole || 'pessoal');
+          setDemoNotice(null);
+          setShowLoginModal(true);
+          scrollPageToTop();
+        }}
+        theme={theme}
+        onToggleTheme={toggleTheme}
+        isFullscreen={isFullscreen}
+        onToggleFullscreen={toggleFullscreen}
+      />
+    );
+  }
+
+  if (
+    showOffersScreen &&
+    currentUser &&
+    (currentUser.role === 'pessoal' || currentUser.role === 'empresa') &&
+    !isDemoActive &&
+    view === 'dashboard'
+  ) {
+    return (
+      <OffersScreen
+        currentUser={currentUser}
+        onContinueToSystem={() => {
+          setShowOffersScreen(false);
+          setView('dashboard');
+          scrollPageToTop();
+        }}
+        onStartUnlockedTest={(tid) => {
+          const norm = normalizeTestId(tid);
+          setShowOffersScreen(false);
+          if (norm === 'disc') {
+            startAssessment(undefined, currentUser);
+          } else {
+            setView('dashboard');
+            setAutoLaunchTestId(norm);
+          }
+          scrollPageToTop();
+        }}
+      />
+    );
+  }
+
+  const activeCompanyHeader =
+    currentUser?.role === 'empresa'
+      ? getStoredCompanies().find((c) => c.id === currentUser.companyId) ||
+        getStoredCompanies()[0] ||
+        (currentUser.companyName
+          ? {
+              id: currentUser.companyId || 'empresa',
+              name: currentUser.companyName,
+              accessCode: 'ATIVO',
+              cnpj: undefined,
+            }
+          : null)
+      : null;
+
   return (
     <div style={{ fontFamily: SANS }} className="min-h-dvh bg-[#F7F8FC] dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col transition-colors">
+      {/* ── DEMO SANDBOX BANNER (ACTIVE WITH DEMO LOGIN OR ADMIN DEMO LINK) ── */}
+      {isDemoActive && view !== 'assessment' && (
+        <div className="bg-amber-500 text-slate-950 px-4 md:px-8 py-2 text-xs font-bold flex flex-wrap items-center justify-between gap-2 print:hidden z-50">
+          <div className="flex items-center gap-2">
+            <Sparkles className="w-4 h-4 shrink-0" />
+            <span>
+              Modo Demonstração (
+              {currentUser?.role === 'admin'
+                ? 'Administrador Master'
+                : currentUser?.role === 'empresa'
+                ? 'Nexus Inovação Corporativa'
+                : currentUser?.name || 'Carlos Eduardo Silva'}
+              ) · Todos os testes e relatórios liberados em sessão temporária isolada.
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={handleExitDemo}
+            className="px-3 py-1 rounded-lg bg-slate-950 text-white hover:bg-slate-800 text-[11px] font-extrabold cursor-pointer transition-colors"
+          >
+            Sair da Demo
+          </button>
+        </div>
+      )}
+
       {/* ── TOP MULTI-MODULE NAVBAR (HIDDEN DURING ASSESSMENT & REPORT VIEWS) ── */}
       {view !== 'assessment' && view !== 'report' && (
-        <nav style={{ background: NAVY }} className="sticky top-0 z-50 px-4 md:px-8 h-[56px] min-h-[56px] text-white flex items-center justify-between shadow-lg print:hidden backdrop-blur-md">
-        <div className="flex items-center gap-2.5 sm:gap-3">
+        <nav style={{ background: NAVY }} className="sticky top-0 z-50 px-4 md:px-8 h-[56px] min-h-[56px] text-white flex items-center justify-between gap-4 shadow-lg print:hidden backdrop-blur-md">
+        <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
           <div
             onClick={() => {
               setView('dashboard');
               scrollPageToTop();
             }}
-            className="flex items-center cursor-pointer hover:opacity-90 transition-opacity py-1"
+            className="flex items-center cursor-pointer hover:opacity-90 transition-opacity py-1 shrink-0"
           >
-            <img
-              src="/logo.png"
-              alt="Assessment COMET"
-              className="h-8 sm:h-9 md:h-10 w-auto object-contain shrink-0"
+            <CometBrandLogo
+              variant="compact"
+              tone="dark"
+              className="h-9 sm:h-10 w-auto shrink-0"
             />
           </div>
 
-          <div className="flex items-center gap-1.5 ml-1">
-            {/* Botão de expandir e recolher tela */}
-            <button
-              type="button"
-              onClick={toggleFullscreen}
-              className="p-1.5 sm:p-2 rounded-xl text-white/75 hover:text-white hover:bg-white/10 active:scale-95 transition-all cursor-pointer border border-white/15 flex items-center justify-center shadow-xs"
-              title={isFullscreen ? 'Recolher tela' : 'Expandir tela'}
-              aria-label={isFullscreen ? 'Recolher tela' : 'Expandir tela'}
-            >
-              {isFullscreen ? (
-                <Minimize2 className="w-4 h-4 text-white" />
-              ) : (
-                <Maximize2 className="w-4 h-4 text-white" />
-              )}
-            </button>
-
-            {/* Botão de Modo Claro / Modo Escuro */}
-            <button
-              type="button"
-              onClick={toggleTheme}
-              className="p-1.5 sm:p-2 rounded-xl text-white/75 hover:text-white hover:bg-white/10 active:scale-95 transition-all cursor-pointer border border-white/15 flex items-center justify-center shadow-xs"
-              title={theme === 'dark' ? 'Mudar para modo claro' : 'Mudar para modo escuro'}
-              aria-label={theme === 'dark' ? 'Mudar para modo claro' : 'Mudar para modo escuro'}
-            >
-              {theme === 'dark' ? (
-                <Sun className="w-4 h-4 text-amber-300" />
-              ) : (
-                <Moon className="w-4 h-4 text-white" />
-              )}
-            </button>
-          </div>
+          {activeCompanyHeader && (
+            <div className="flex items-center pl-2.5 sm:pl-3.5 border-l border-white/15 min-w-0">
+              <div className="min-w-0">
+                <div
+                  style={{ fontFamily: FONT }}
+                  className="text-xs sm:text-sm font-bold text-white leading-tight truncate max-w-[140px] sm:max-w-[240px] lg:max-w-[320px]"
+                >
+                  {activeCompanyHeader.name}
+                </div>
+                <div className="hidden md:flex items-center gap-1.5 text-[11px] text-white/70 font-mono tabular-nums whitespace-nowrap leading-tight">
+                  <span>Código: {activeCompanyHeader.accessCode}</span>
+                  <span aria-hidden="true">·</span>
+                  <span>CNPJ: {activeCompanyHeader.cnpj || 'Cadastrado'}</span>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
 
-        {/* Módulos Selector & User Account */}
-        <div className="flex items-center gap-2 sm:gap-3">
-          {/* Quick Module Switcher Pill Buttons */}
-          <div className="hidden md:flex items-center bg-white/10 p-1 rounded-xl border border-white/10 text-xs">
-            <button
-              onClick={() => handleSwitchRole('pessoal')}
-              className={`px-3 py-1 rounded-lg font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
-                currentUser?.role === 'pessoal'
-                  ? 'bg-indigo-600 text-white shadow-2xs'
-                  : 'text-white/60 hover:text-white'
-              }`}
-            >
-              <User className="w-3.5 h-3.5" />
-              <span>Pessoal</span>
-            </button>
-            <button
-              onClick={() => handleSwitchRole('empresa')}
-              className={`px-3 py-1 rounded-lg font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
-                currentUser?.role === 'empresa'
-                  ? 'bg-emerald-600 text-white shadow-2xs'
-                  : 'text-white/60 hover:text-white'
-              }`}
-            >
-              <Building2 className="w-3.5 h-3.5" />
-              <span>Empresa</span>
-            </button>
-            <button
-              onClick={() => handleSwitchRole('admin')}
-              className={`px-3 py-1 rounded-lg font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
-                currentUser?.role === 'admin'
-                  ? 'bg-rose-600 text-white shadow-2xs'
-                  : 'text-white/60 hover:text-white'
-              }`}
-            >
-              <ShieldCheck className="w-3.5 h-3.5" />
-              <span>Admin</span>
-            </button>
-          </div>
+        {/* Módulos Selector, Conta, Tema & Tela Cheia (Lado Direito) */}
+        <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+          {/* Quick Module Switcher (Exclusivo para Admin Master ou Sessão Demo) */}
+          {(currentUser?.role === 'admin' || isDemoActive || adminSwitcherUnlocked) && (
+            <div className="flex items-center bg-white/10 p-1 rounded-xl border border-white/10 text-xs">
+              <button
+                onClick={() => handleSwitchRole('pessoal')}
+                title="Trocar para módulo Pessoal"
+                className={`px-2 sm:px-3 py-1 rounded-lg font-bold transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 ${
+                  currentUser?.role === 'pessoal'
+                    ? 'bg-indigo-600 text-white shadow-2xs'
+                    : 'text-white/60 hover:text-white'
+                }`}
+              >
+                <User className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Pessoal</span>
+              </button>
+              <button
+                onClick={() => handleSwitchRole('empresa')}
+                title="Trocar para módulo Empresa"
+                className={`px-2 sm:px-3 py-1 rounded-lg font-bold transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 ${
+                  currentUser?.role === 'empresa'
+                    ? 'bg-emerald-600 text-white shadow-2xs'
+                    : 'text-white/60 hover:text-white'
+                }`}
+              >
+                <Building2 className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Empresa</span>
+              </button>
+              <button
+                onClick={() => handleSwitchRole('admin')}
+                title="Trocar para módulo Admin"
+                className={`px-2 sm:px-3 py-1 rounded-lg font-bold transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 ${
+                  currentUser?.role === 'admin'
+                    ? 'bg-rose-600 text-white shadow-2xs'
+                    : 'text-white/60 hover:text-white'
+                }`}
+              >
+                <ShieldCheck className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Admin</span>
+              </button>
+            </div>
+          )}
 
           {/* Current User Badge & Login / Change Account */}
           <button
             onClick={handleLogout}
-            className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs text-white transition-all cursor-pointer"
+            className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs text-white transition-all cursor-pointer whitespace-nowrap shrink-0"
             title="Alternar módulo ou fazer login com outra conta"
           >
-            <div className="w-2 h-2 rounded-full bg-emerald-400" />
             <span className="font-semibold max-w-[120px] truncate hidden sm:inline">
               {currentUser?.name || 'Entrar'}
             </span>
-            <span className="text-[10px] uppercase font-bold px-1.5 py-0.5 rounded-md bg-white/15">
+            <span className="text-[10px] uppercase font-bold text-white/80">
               {currentUser?.role === 'admin' ? 'Master' : currentUser?.role === 'empresa' ? 'Empresa' : 'Pessoal'}
             </span>
-            <ChevronDown className="w-3 h-3 text-white/50" />
+            <ChevronDown className="w-3 h-3 text-white/60" />
+          </button>
+
+          {/* Botão de Modo Claro / Modo Escuro */}
+          <button
+            type="button"
+            onClick={toggleTheme}
+            className="p-1.5 sm:p-2 rounded-xl text-white/80 hover:text-white hover:bg-white/10 active:scale-95 transition-all cursor-pointer border border-white/15 flex items-center justify-center shrink-0"
+            title={theme === 'dark' ? 'Mudar para modo claro' : 'Mudar para modo escuro'}
+            aria-label={theme === 'dark' ? 'Mudar para modo claro' : 'Mudar para modo escuro'}
+          >
+            {theme === 'dark' ? (
+              <Sun className="w-4 h-4 text-amber-300" />
+            ) : (
+              <Moon className="w-4 h-4 text-white" />
+            )}
+          </button>
+
+          {/* Botão de expandir e recolher tela */}
+          <button
+            type="button"
+            onClick={toggleFullscreen}
+            className="p-1.5 sm:p-2 rounded-xl text-white/80 hover:text-white hover:bg-white/10 active:scale-95 transition-all cursor-pointer border border-white/15 flex items-center justify-center shrink-0"
+            title={isFullscreen ? 'Recolher tela' : 'Expandir tela'}
+            aria-label={isFullscreen ? 'Recolher tela' : 'Expandir tela'}
+          >
+            {isFullscreen ? (
+              <Minimize2 className="w-4 h-4 text-white" />
+            ) : (
+              <Maximize2 className="w-4 h-4 text-white" />
+            )}
           </button>
         </div>
       </nav>
@@ -1550,9 +1992,19 @@ export default function App() {
               scores={activeReportScores}
               breakdown={activeReportBreakdown}
               name={activeReportName}
-              onRetake={() => startAssessment()}
+              onRetake={() => {
+                setActiveReportInitialTab(undefined);
+                setActiveReportOpenComplete(false);
+                startAssessment();
+              }}
               strengthsResult={activeReportStrengths}
-              onClose={() => setView('dashboard')}
+              initialTab={activeReportInitialTab}
+              initialCompleteMode={activeReportOpenComplete}
+              onClose={() => {
+                setActiveReportInitialTab(undefined);
+                setActiveReportOpenComplete(false);
+                setView('dashboard');
+              }}
             />
           </div>
         )}
@@ -1575,6 +2027,7 @@ export default function App() {
                 onViewReport={handleViewHistoricalReport}
                 onStartTestAsEmployee={() => startAssessment(currentUser.companyId)}
                 onTestInviteUrl={handleSimulateInviteUrl}
+                onOpenOffers={() => setShowOffersScreen(true)}
               />
             )}
 
@@ -1587,6 +2040,9 @@ export default function App() {
                 onLogout={handleLogout}
                 justUnlockedTestIds={justUnlockedTestIds}
                 onDismissUnlockedBanner={() => setJustUnlockedTestIds([])}
+                autoLaunchTestId={autoLaunchTestId}
+                onAutoLaunchConsumed={() => setAutoLaunchTestId(null)}
+                onOpenOffers={!isDemoActive ? () => setShowOffersScreen(true) : undefined}
               />
             )}
           </>
@@ -2010,6 +2466,31 @@ export default function App() {
           </div>
         )}
       </main>
+
+      {currentUser && (view === 'report' || view === 'assessment') && (
+        <IanWorkspace
+          floatingOnly
+          currentUser={currentUser}
+          navigationContext={
+            view === 'assessment'
+              ? {
+                  area: 'disc',
+                  testId: 'disc',
+                  isRunningTest: discIntroDone,
+                }
+              : {
+                  area: activeReportInitialTab === 'pdi' ? 'pdi' : 'report',
+                  testId: 'disc',
+                  isViewingReport: true,
+                  justCompletedTestId: justCompletedDisc ? 'disc' : undefined,
+                }
+          }
+          onViewReport={handleViewHistoricalReport}
+          onLaunchTest={() => startAssessment()}
+          onOpenMyResults={() => setView('dashboard')}
+          onOpenOffers={!isDemoActive ? () => setShowOffersScreen(true) : undefined}
+        />
+      )}
     </div>
   );
 }

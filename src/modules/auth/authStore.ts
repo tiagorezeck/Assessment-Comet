@@ -1,9 +1,29 @@
 import { AuthUser, Company, CompletedTestRecord, UserRole } from '../../types/auth';
 import { buildCarlosCompletedTests } from './carlosMockReports';
+import {
+  isDemoSessionActive,
+  readStoreItem,
+  removeStoreItem,
+  writeStoreItem,
+} from './demoSessionStore';
+import {
+  deleteTestFromIndexedDbVault,
+  mirrorTestToIndexedDbVault,
+} from '../database/testVaultDb';
 
 const STORAGE_KEY_USER = 'disc_current_user';
 const STORAGE_KEY_COMPANIES = 'disc_companies_data';
 const STORAGE_KEY_TESTS = 'disc_completed_tests';
+export const AUTH_STORE_EVENT = 'comet_auth_store_change';
+export const COMET_TEST_COMPLETED_EVENT = 'comet_test_completed_immediate';
+
+export function emitAuthStoreChange() {
+  try {
+    window.dispatchEvent(new CustomEvent(AUTH_STORE_EVENT));
+  } catch {
+    // ignore
+  }
+}
 
 export const INITIAL_COMPANIES: Company[] = [
   {
@@ -36,12 +56,14 @@ export const DEMO_USERS: Record<UserRole, AuthUser> = {
   admin: {
     id: 'user_admin',
     name: 'Administrador Master',
+    username: 'Admin',
     email: 'admin@sistema.com',
     role: 'admin',
   },
   empresa: {
     id: 'user_empresa_nexus',
     name: 'Diretoria de Gente - Nexus',
+    username: 'Nexus',
     email: 'rh@nexuscorp.com.br',
     role: 'empresa',
     companyId: 'empresa_nexus',
@@ -50,9 +72,50 @@ export const DEMO_USERS: Record<UserRole, AuthUser> = {
   pessoal: {
     id: 'user_pessoal_carlos',
     name: 'Carlos Eduardo Silva',
+    username: 'Carlos',
     email: 'carlos.silva@email.com',
     role: 'pessoal',
     profissao: 'Programador',
+  },
+};
+
+export interface DemoAccessCredential {
+  role: UserRole;
+  label: string;
+  username: string;
+  email: string;
+  password: string;
+  description: string;
+  user: AuthUser;
+}
+
+export const DEMO_ACCESS_CREDENTIALS: Record<UserRole, DemoAccessCredential> = {
+  pessoal: {
+    role: 'pessoal',
+    label: 'Login Pessoal (Demo)',
+    username: 'Carlos',
+    email: 'carlos.silva@email.com',
+    password: 'carlos123',
+    description: 'Perfil completo do Carlos com todos os relatórios e testes liberados.',
+    user: DEMO_USERS.pessoal,
+  },
+  empresa: {
+    role: 'empresa',
+    label: 'Login Empresa (Demo)',
+    username: 'Nexus',
+    email: 'rh@nexuscorp.com.br',
+    password: 'nexus123',
+    description: 'Painel corporativo da Nexus com equipe, colaboradores e relatórios.',
+    user: DEMO_USERS.empresa,
+  },
+  admin: {
+    role: 'admin',
+    label: 'Login Admin',
+    username: 'Admin',
+    email: 'admin@sistema.com',
+    password: 'admin123',
+    description: 'Painel Administrador Master (planos, banco de dados, links e demo).',
+    user: DEMO_USERS.admin,
   },
 };
 
@@ -237,7 +300,7 @@ export const INITIAL_TESTS: CompletedTestRecord[] = [
 
 export function getStoredCurrentUser(): AuthUser | null {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY_USER);
+    const raw = readStoreItem(STORAGE_KEY_USER);
     if (raw) return JSON.parse(raw);
   } catch {
     // ignore
@@ -248,9 +311,9 @@ export function getStoredCurrentUser(): AuthUser | null {
 export function setStoredCurrentUser(user: AuthUser | null) {
   try {
     if (user) {
-      localStorage.setItem(STORAGE_KEY_USER, JSON.stringify(user));
+      writeStoreItem(STORAGE_KEY_USER, JSON.stringify(user));
     } else {
-      localStorage.removeItem(STORAGE_KEY_USER);
+      removeStoreItem(STORAGE_KEY_USER);
     }
   } catch {
     // ignore
@@ -259,12 +322,19 @@ export function setStoredCurrentUser(user: AuthUser | null) {
 
 export function getStoredCompanies(): Company[] {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY_COMPANIES);
-    if (raw) return JSON.parse(raw);
+    const raw = readStoreItem(STORAGE_KEY_COMPANIES);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) return parsed;
+    }
   } catch {
     // ignore
   }
-  return INITIAL_COMPANIES;
+  if (isDemoSessionActive()) {
+    writeStoreItem(STORAGE_KEY_COMPANIES, JSON.stringify(INITIAL_COMPANIES));
+    return INITIAL_COMPANIES;
+  }
+  return [];
 }
 
 export function saveCompany(company: Company) {
@@ -276,66 +346,74 @@ export function saveCompany(company: Company) {
   } else {
     updated = [company, ...current];
   }
-  try {
-    localStorage.setItem(STORAGE_KEY_COMPANIES, JSON.stringify(updated));
-  } catch {
-    // ignore
-  }
+  writeStoreItem(STORAGE_KEY_COMPANIES, JSON.stringify(updated));
+  emitAuthStoreChange();
   return updated;
 }
 
 export function getStoredTests(): CompletedTestRecord[] {
-  let parsed: CompletedTestRecord[] = [];
+  let parsed: CompletedTestRecord[] | null = null;
   try {
-    const raw = localStorage.getItem(STORAGE_KEY_TESTS);
+    const raw = readStoreItem(STORAGE_KEY_TESTS);
     if (raw) {
-      parsed = JSON.parse(raw);
+      const json = JSON.parse(raw);
+      if (Array.isArray(json)) parsed = json;
     }
   } catch {
     // ignore
   }
+
+  if (!isDemoSessionActive()) {
+    return parsed ?? [];
+  }
+
   if (!parsed || parsed.length === 0) {
-    parsed = [...INITIAL_TESTS];
-  } else {
-    const carlosInit = INITIAL_TESTS.filter((t) => t.participantId === 'user_pessoal_carlos');
-    for (const ci of carlosInit) {
-      const idx = parsed.findIndex(
-        (p) => p.id === ci.id || (p.participantId === 'user_pessoal_carlos' && p.testType === ci.testType)
-      );
-      if (idx >= 0) {
-        parsed[idx] = {
-          ...ci,
-          ...parsed[idx],
-          breakdown: parsed[idx].breakdown || ci.breakdown,
-          strengthsResult: parsed[idx].strengthsResult || ci.strengthsResult,
-          bigfiveResult: parsed[idx].bigfiveResult || ci.bigfiveResult,
-          ysqResult: parsed[idx].ysqResult || ci.ysqResult,
-          apegoResult: parsed[idx].apegoResult || ci.apegoResult,
-          triadeResult: parsed[idx].triadeResult || ci.triadeResult,
-          mapaMentalResult: parsed[idx].mapaMentalResult || ci.mapaMentalResult,
-          mindsetTopResult: parsed[idx].mindsetTopResult || ci.mindsetTopResult,
-          sabotadoresResult: parsed[idx].sabotadoresResult || ci.sabotadoresResult,
-          ancorasResult: parsed[idx].ancorasResult || ci.ancorasResult,
-          ieResult: parsed[idx].ieResult || ci.ieResult,
-          dersResult: parsed[idx].dersResult || ci.dersResult,
-          peapResult: parsed[idx].peapResult || ci.peapResult,
-          permaResult: parsed[idx].permaResult || ci.permaResult,
-          tciResult: parsed[idx].tciResult || ci.tciResult,
-          ktsResult: parsed[idx].ktsResult || ci.ktsResult,
-          reacaoResult: parsed[idx].reacaoResult || ci.reacaoResult,
-          seiResult: parsed[idx].seiResult || ci.seiResult,
-          tkiResult: parsed[idx].tkiResult || ci.tkiResult,
-          eneagramaResult: parsed[idx].eneagramaResult || ci.eneagramaResult,
-          origemDiscResult: parsed[idx].origemDiscResult || ci.origemDiscResult,
-          typixDiscoveryResult: parsed[idx].typixDiscoveryResult || ci.typixDiscoveryResult,
-          scarfResult: parsed[idx].scarfResult || ci.scarfResult,
-          bonusResult: parsed[idx].bonusResult?.report?.methodologyReference
-            ? parsed[idx].bonusResult
-            : ci.bonusResult || parsed[idx].bonusResult,
-        };
-      } else {
-        parsed.unshift(ci);
-      }
+    const seeded = [...INITIAL_TESTS];
+    writeStoreItem(STORAGE_KEY_TESTS, JSON.stringify(seeded));
+    return seeded;
+  }
+
+  const carlosInit = INITIAL_TESTS.filter((t) => t.participantId === 'user_pessoal_carlos');
+  for (const ci of carlosInit) {
+    const idx = parsed.findIndex(
+      (p) => p.id === ci.id || (p.participantId === 'user_pessoal_carlos' && p.testType === ci.testType)
+    );
+    if (idx >= 0) {
+      parsed[idx] = {
+        ...ci,
+        ...parsed[idx],
+        breakdown: parsed[idx].breakdown || ci.breakdown,
+        strengthsResult: parsed[idx].strengthsResult || ci.strengthsResult,
+        bigfiveResult: parsed[idx].bigfiveResult || ci.bigfiveResult,
+        ysqResult: parsed[idx].ysqResult || ci.ysqResult,
+        apegoResult: parsed[idx].apegoResult || ci.apegoResult,
+        triadeResult: parsed[idx].triadeResult || ci.triadeResult,
+        mapaMentalResult: parsed[idx].mapaMentalResult || ci.mapaMentalResult,
+        mindsetTopResult: parsed[idx].mindsetTopResult || ci.mindsetTopResult,
+        sabotadoresResult: parsed[idx].sabotadoresResult || ci.sabotadoresResult,
+        maasResult: parsed[idx].maasResult || ci.maasResult,
+        ancorasResult: parsed[idx].ancorasResult || ci.ancorasResult,
+        ieResult: parsed[idx].ieResult || ci.ieResult,
+        dersResult: parsed[idx].dersResult || ci.dersResult,
+        autorregulacaoResult: parsed[idx].autorregulacaoResult || ci.autorregulacaoResult,
+        peapResult: parsed[idx].peapResult || ci.peapResult,
+        permaResult: parsed[idx].permaResult || ci.permaResult,
+        tciResult: parsed[idx].tciResult || ci.tciResult,
+        ktsResult: parsed[idx].ktsResult || ci.ktsResult,
+        reacaoResult: parsed[idx].reacaoResult || ci.reacaoResult,
+        seiResult: parsed[idx].seiResult || ci.seiResult,
+        liderancaResult: parsed[idx].liderancaResult || ci.liderancaResult,
+        tkiResult: parsed[idx].tkiResult || ci.tkiResult,
+        eneagramaResult: parsed[idx].eneagramaResult || ci.eneagramaResult,
+        origemDiscResult: parsed[idx].origemDiscResult || ci.origemDiscResult,
+        typixDiscoveryResult: parsed[idx].typixDiscoveryResult || ci.typixDiscoveryResult,
+        scarfResult: parsed[idx].scarfResult || ci.scarfResult,
+        bonusResult: parsed[idx].bonusResult?.report?.methodologyReference
+          ? parsed[idx].bonusResult
+          : ci.bonusResult || parsed[idx].bonusResult,
+      };
+    } else {
+      parsed.unshift(ci);
     }
   }
   return parsed;
@@ -343,11 +421,20 @@ export function getStoredTests(): CompletedTestRecord[] {
 
 export function saveCompletedTest(test: CompletedTestRecord) {
   const current = getStoredTests();
-  const updated = [test, ...current];
-  try {
-    localStorage.setItem(STORAGE_KEY_TESTS, JSON.stringify(updated));
-  } catch {
-    // ignore
+  const updated = [test, ...current.filter((t) => t.id !== test.id)];
+  writeStoreItem(STORAGE_KEY_TESTS, JSON.stringify(updated));
+  if (!isDemoSessionActive()) {
+    void mirrorTestToIndexedDbVault(test);
+  }
+  emitAuthStoreChange();
+  if (!isDemoSessionActive()) {
+    try {
+      window.dispatchEvent(
+        new CustomEvent(COMET_TEST_COMPLETED_EVENT, { detail: { test } })
+      );
+    } catch {
+      // ignore
+    }
   }
   return updated;
 }
@@ -355,11 +442,11 @@ export function saveCompletedTest(test: CompletedTestRecord) {
 export function deleteCompletedTest(testId: string) {
   const current = getStoredTests();
   const updated = current.filter((t) => t.id !== testId);
-  try {
-    localStorage.setItem(STORAGE_KEY_TESTS, JSON.stringify(updated));
-  } catch {
-    // ignore
+  writeStoreItem(STORAGE_KEY_TESTS, JSON.stringify(updated));
+  if (!isDemoSessionActive()) {
+    void deleteTestFromIndexedDbVault(testId);
   }
+  emitAuthStoreChange();
   return updated;
 }
 

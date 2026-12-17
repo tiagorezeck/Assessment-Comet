@@ -1,5 +1,12 @@
 import { AuthUser, ManagedUserRecord, UserRole, UserStatus } from '../../types/auth';
-import { DEMO_USERS, getStoredCompanies, getStoredTests } from './authStore';
+import {
+  DEMO_ACCESS_CREDENTIALS,
+  DEMO_USERS,
+  DemoAccessCredential,
+  getStoredCompanies,
+  getStoredTests,
+} from './authStore';
+import { isDemoSessionActive, readStoreItem, writeStoreItem } from './demoSessionStore';
 
 const STORAGE_KEY_MANAGED_USERS = 'comet_managed_users_v1';
 export const USERS_ADMIN_EVENT = 'comet_users_admin_change';
@@ -12,6 +19,21 @@ function emitUsersChange() {
   }
 }
 
+export function buildAdminMasterRecord(): ManagedUserRecord {
+  return {
+    id: DEMO_USERS.admin.id,
+    name: DEMO_USERS.admin.name,
+    username: DEMO_USERS.admin.username || 'Admin',
+    email: DEMO_USERS.admin.email,
+    role: 'admin',
+    status: 'active',
+    password: DEMO_ACCESS_CREDENTIALS.admin.password,
+    profissao: 'Administrador Master',
+    createdAt: '2026-01-10T09:00:00Z',
+    notes: 'Conta principal de governança da plataforma.',
+  };
+}
+
 function buildSeededUsers(): ManagedUserRecord[] {
   const companies = getStoredCompanies();
   const nexus = companies.find((c) => c.id === 'empresa_nexus');
@@ -20,24 +42,17 @@ function buildSeededUsers(): ManagedUserRecord[] {
 
   const base: ManagedUserRecord[] = [
     {
-      id: DEMO_USERS.admin.id,
-      name: DEMO_USERS.admin.name,
-      email: DEMO_USERS.admin.email,
-      role: 'admin',
-      status: 'active',
-      password: 'comet@admin2026',
-      profissao: 'Administrador Master',
-      createdAt: '2026-01-10T09:00:00Z',
+      ...buildAdminMasterRecord(),
       lastLoginAt: '2026-11-17T08:30:00Z',
-      notes: 'Conta principal de governança da plataforma.',
     },
     {
       id: DEMO_USERS.empresa.id,
       name: DEMO_USERS.empresa.name,
+      username: DEMO_USERS.empresa.username || 'Nexus',
       email: DEMO_USERS.empresa.email,
       role: 'empresa',
       status: 'active',
-      password: 'nexus@rh2026',
+      password: DEMO_ACCESS_CREDENTIALS.empresa.password,
       companyId: nexus?.id || 'empresa_nexus',
       companyName: nexus?.name || 'Nexus Inovação Corporativa',
       profissao: 'Diretoria de Pessoas & RH',
@@ -49,6 +64,7 @@ function buildSeededUsers(): ManagedUserRecord[] {
     {
       id: 'user_empresa_tech',
       name: 'Coordenação RH - Tech Solutions',
+      username: 'Tech',
       email: 'people@techsolutions.com.br',
       role: 'empresa',
       status: 'active',
@@ -63,6 +79,7 @@ function buildSeededUsers(): ManagedUserRecord[] {
     {
       id: 'user_empresa_acme',
       name: 'Gestão de Talentos - Acme Global',
+      username: 'Acme',
       email: 'talentos@acmeglobal.com.br',
       role: 'empresa',
       status: 'blocked',
@@ -78,10 +95,11 @@ function buildSeededUsers(): ManagedUserRecord[] {
     {
       id: DEMO_USERS.pessoal.id,
       name: DEMO_USERS.pessoal.name,
+      username: DEMO_USERS.pessoal.username || 'Carlos',
       email: DEMO_USERS.pessoal.email,
       role: 'pessoal',
       status: 'active',
-      password: 'carlos@123',
+      password: DEMO_ACCESS_CREDENTIALS.pessoal.password,
       profissao: DEMO_USERS.pessoal.profissao || 'Programador',
       whatsapp: '(11) 98765-4321',
       createdAt: '2026-10-08T19:00:00Z',
@@ -117,29 +135,57 @@ function buildSeededUsers(): ManagedUserRecord[] {
 
 export function getManagedUsers(): ManagedUserRecord[] {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY_MANAGED_USERS);
+    const raw = readStoreItem(STORAGE_KEY_MANAGED_USERS);
     if (raw) {
       const parsed: ManagedUserRecord[] = JSON.parse(raw);
-      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        let changed = false;
+        const normalized = parsed.map((u) => {
+          if (u.id === DEMO_USERS.admin.id || u.email.toLowerCase() === DEMO_USERS.admin.email.toLowerCase()) {
+            const nextUsername = u.username || DEMO_USERS.admin.username || 'Admin';
+            const nextPassword =
+              u.password === 'comet@admin2026' ? DEMO_ACCESS_CREDENTIALS.admin.password : u.password;
+            if (nextUsername !== u.username || nextPassword !== u.password) {
+              changed = true;
+              return { ...u, username: nextUsername, password: nextPassword };
+            }
+          }
+          if (u.id === DEMO_USERS.empresa.id) {
+            const nextUsername = u.username || DEMO_USERS.empresa.username || 'Nexus';
+            const nextPassword =
+              u.password === 'nexus@rh2026' ? DEMO_ACCESS_CREDENTIALS.empresa.password : u.password;
+            if (nextUsername !== u.username || nextPassword !== u.password) {
+              changed = true;
+              return { ...u, username: nextUsername, password: nextPassword };
+            }
+          }
+          if (u.id === DEMO_USERS.pessoal.id) {
+            const nextUsername = u.username || DEMO_USERS.pessoal.username || 'Carlos';
+            const nextPassword =
+              u.password === 'carlos@123' ? DEMO_ACCESS_CREDENTIALS.pessoal.password : u.password;
+            if (nextUsername !== u.username || nextPassword !== u.password) {
+              changed = true;
+              return { ...u, username: nextUsername, password: nextPassword };
+            }
+          }
+          return u;
+        });
+        if (changed) {
+          writeStoreItem(STORAGE_KEY_MANAGED_USERS, JSON.stringify(normalized));
+        }
+        return normalized;
+      }
     }
   } catch {
     // ignore
   }
-  const seeded = buildSeededUsers();
-  try {
-    localStorage.setItem(STORAGE_KEY_MANAGED_USERS, JSON.stringify(seeded));
-  } catch {
-    // ignore
-  }
-  return seeded;
+  const initial = isDemoSessionActive() ? buildSeededUsers() : [buildAdminMasterRecord()];
+  writeStoreItem(STORAGE_KEY_MANAGED_USERS, JSON.stringify(initial));
+  return initial;
 }
 
-function saveAllManagedUsers(list: ManagedUserRecord[]): ManagedUserRecord[] {
-  try {
-    localStorage.setItem(STORAGE_KEY_MANAGED_USERS, JSON.stringify(list));
-  } catch {
-    // ignore
-  }
+export function saveAllManagedUsers(list: ManagedUserRecord[]): ManagedUserRecord[] {
+  writeStoreItem(STORAGE_KEY_MANAGED_USERS, JSON.stringify(list));
   emitUsersChange();
   return list;
 }
@@ -200,15 +246,130 @@ export function deleteManagedUser(userId: string): ManagedUserRecord[] {
   return saveAllManagedUsers(updated);
 }
 
+function matchesUserIdentifier(
+  u: { email?: string; username?: string },
+  normalizedIdentifier: string
+): boolean {
+  const e = (u.email || '').trim().toLowerCase();
+  const usr = (u.username || '').trim().toLowerCase();
+  return Boolean(normalizedIdentifier && (e === normalizedIdentifier || (usr && usr === normalizedIdentifier)));
+}
+
+function toDemoManagedRecord(cred: DemoAccessCredential): ManagedUserRecord {
+  return {
+    id: cred.user.id,
+    name: cred.user.name,
+    username: cred.username,
+    email: cred.email,
+    role: cred.role,
+    status: 'active',
+    password: cred.password,
+    companyId: cred.user.companyId,
+    companyName: cred.user.companyName,
+    profissao: cred.user.profissao,
+    createdAt: '2026-01-10T09:00:00Z',
+  };
+}
+
 export function validateUserCredentialsOnLogin(
-  email: string,
-  password: string
-): { allowed: boolean; reason?: string; matchedUser?: ManagedUserRecord } {
-  const normalized = email.trim().toLowerCase();
-  if (!normalized) return { allowed: true };
+  identifier: string,
+  password: string,
+  options?: { mode?: 'login' | 'signup' | 'auto'; expectedRole?: UserRole }
+): {
+  allowed: boolean;
+  reason?: string;
+  matchedUser?: ManagedUserRecord;
+  isDemoCredential?: boolean;
+  demoCredential?: DemoAccessCredential;
+} {
+  const mode = options?.mode || 'auto';
+  const expectedRole = options?.expectedRole;
+  const normalized = identifier.trim().toLowerCase();
+
+  if (!normalized) {
+    if (mode === 'auto') return { allowed: true };
+    return {
+      allowed: false,
+      reason: mode === 'signup' ? 'Informe um endereço de e-mail válido.' : 'Informe seu e-mail ou usuário.',
+    };
+  }
 
   const current = getManagedUsers();
-  const matched = current.find((u) => u.email.toLowerCase() === normalized);
+  const matched = current.find((u) => matchesUserIdentifier(u, normalized));
+
+  const demoCred = Object.values(DEMO_ACCESS_CREDENTIALS).find(
+    (d) =>
+      d.username.toLowerCase() === normalized ||
+      d.email.toLowerCase() === normalized
+  );
+
+  if (mode === 'signup') {
+    if (!normalized.includes('@')) {
+      return {
+        allowed: false,
+        reason: 'Informe um endereço de e-mail válido para criar seu cadastro.',
+      };
+    }
+    if (matched) {
+      return {
+        allowed: false,
+        reason: 'Este e-mail já possui cadastro. Acesse a aba "Entrar" para fazer login com sua senha.',
+        matchedUser: matched,
+      };
+    }
+    return { allowed: true };
+  }
+
+  if (mode === 'login') {
+    // Suporte direto aos logins Demo (Carlos / Nexus) mesmo com base limpa zerada
+    if (demoCred && (demoCred.role === 'pessoal' || demoCred.role === 'empresa')) {
+      if (expectedRole === 'admin') {
+        return {
+          allowed: false,
+          reason: 'Esta conta Demo não possui permissão de Administrador Master. Use o perfil correspondente ou entre com Admin.',
+        };
+      }
+      if (password === demoCred.password) {
+        return {
+          allowed: true,
+          matchedUser: matched || toDemoManagedRecord(demoCred),
+          isDemoCredential: true,
+          demoCredential: demoCred,
+        };
+      }
+      if (!matched) {
+        return {
+          allowed: false,
+          reason: `Senha incorreta para o acesso demo "${demoCred.username}".`,
+        };
+      }
+    }
+
+    if (!matched) {
+      return {
+        allowed: false,
+        reason:
+          expectedRole === 'admin'
+            ? 'Credenciais de Administrador não encontradas. Verifique o usuário/e-mail e a senha.'
+            : 'Usuário ou e-mail não cadastrado neste sistema. Use um acesso Demo ou clique em "Criar Cadastro".',
+      };
+    }
+    if (expectedRole === 'admin' && matched.role !== 'admin') {
+      return {
+        allowed: false,
+        reason: 'Esta conta não possui permissão de Administrador Master.',
+      };
+    }
+    if (!password || (matched.password && matched.password !== password)) {
+      return {
+        allowed: false,
+        reason: 'Senha incorreta para este usuário ou e-mail cadastrado. Verifique ou solicite redefinição ao Administrador.',
+        matchedUser: matched,
+      };
+    }
+    return { allowed: true, matchedUser: matched };
+  }
+
   if (!matched) {
     return { allowed: true };
   }
@@ -224,7 +385,7 @@ export function validateUserCredentialsOnLogin(
   if (password && matched.password && matched.password !== password) {
     return {
       allowed: false,
-      reason: 'Senha incorreta para este e-mail cadastrado. Verifique ou solicite redefinição ao Administrador.',
+      reason: 'Senha incorreta para este usuário ou e-mail cadastrado. Verifique ou solicite redefinição ao Administrador.',
       matchedUser: matched,
     };
   }
@@ -256,6 +417,7 @@ export function syncUserOnAuth(user: AuthUser, password?: string) {
         ? {
             ...u,
             name: user.name || u.name,
+            username: user.username || u.username,
             profissao: user.profissao || u.profissao,
             whatsapp: user.whatsapp || u.whatsapp,
             companyId: user.companyId || u.companyId,
@@ -270,6 +432,7 @@ export function syncUserOnAuth(user: AuthUser, password?: string) {
     const newRecord: ManagedUserRecord = {
       id: user.id,
       name: user.name,
+      username: user.username,
       email: user.email,
       role: user.role,
       status: 'active',

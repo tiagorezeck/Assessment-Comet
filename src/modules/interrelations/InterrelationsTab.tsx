@@ -12,6 +12,7 @@ import {
 } from './interrelationsLogic';
 import { InterrelationsGraph } from './InterrelationsGraph';
 import { InterrelationsDetailPanel } from './InterrelationsDetailPanel';
+import { extractUniqueDiscMembersAndBundles } from './multiTestEnricher';
 import {
   Users,
   GitFork,
@@ -35,15 +36,21 @@ export const InterrelationsTab: React.FC<InterrelationsTabProps> = ({
   members,
   companyName,
 }) => {
-  // Filtra apenas membros que possuem teste DISC válido
-  const validMembers = useMemo(() => {
-    return members.filter(
-      (m) =>
-        m.scores &&
-        m.primaryStyle &&
-        (m.scores.D > 0 || m.scores.I > 0 || m.scores.S > 0 || m.scores.C > 0)
-    );
-  }, [members]);
+  // Consolida 1 registro DISC por colaborador único + pacote progressivo de testes extras
+  const { discMembers: validMembers, bundleMap } = useMemo(
+    () => extractUniqueDiscMembersAndBundles(members),
+    [members]
+  );
+
+  // Setores disponíveis
+  const departmentOptions = useMemo(() => {
+    const set = new Set<string>();
+    validMembers.forEach((m) => {
+      const dept = (m.department || 'Geral').trim();
+      if (dept) set.add(dept);
+    });
+    return Array.from(set).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+  }, [validMembers]);
 
   // Colaboradores selecionados para entrar no gráfico (filtro de quem entra)
   const [selectedMemberIds, setSelectedMemberIds] = useState<string[]>(() =>
@@ -51,6 +58,10 @@ export const InterrelationsTab: React.FC<InterrelationsTabProps> = ({
   );
   const [isMemberDropdownOpen, setIsMemberDropdownOpen] = useState(false);
   const memberDropdownRef = useRef<HTMLDivElement>(null);
+
+  // Filtros de setor e líder de referência
+  const [departmentFilter, setDepartmentFilter] = useState<string>('all');
+  const [focusLeaderId, setFocusLeaderId] = useState<string | null>(null);
 
   // Fecha o dropdown ao clicar fora
   useEffect(() => {
@@ -78,9 +89,28 @@ export const InterrelationsTab: React.FC<InterrelationsTabProps> = ({
   // Lista efetiva de membros exibidos no gráfico e analisados
   const activeMembers = useMemo(() => {
     const set = new Set(selectedMemberIds);
-    const filtered = validMembers.filter((m) => set.has(m.id));
-    return filtered.length > 0 ? filtered : validMembers;
-  }, [validMembers, selectedMemberIds]);
+    const byId = validMembers.filter((m) => set.has(m.id));
+    const base = byId.length > 0 ? byId : validMembers;
+    if (departmentFilter === 'all') return base;
+    return base.filter((m) => (m.department || 'Geral').trim() === departmentFilter);
+  }, [validMembers, selectedMemberIds, departmentFilter]);
+
+  // Resumo de camadas extras disponíveis no recorte ativo
+  const layerSummary = useMemo(() => {
+    const counts = { tki: 0, scarf: 0, ie: 0, ders: 0, mapamental: 0, sabotadores: 0, perma: 0 };
+    activeMembers.forEach((m) => {
+      const b = bundleMap.get(m.id);
+      if (!b) return;
+      if (b.tki) counts.tki++;
+      if (b.scarf) counts.scarf++;
+      if (b.ie) counts.ie++;
+      if (b.ders) counts.ders++;
+      if (b.mapamental) counts.mapamental++;
+      if (b.sabotadores) counts.sabotadores++;
+      if (b.perma) counts.perma++;
+    });
+    return counts;
+  }, [activeMembers, bundleMap]);
 
   // Estados de seleção
   const [selectedMember, setSelectedMember] = useState<CompletedTestRecord | null>(null);
@@ -116,6 +146,8 @@ export const InterrelationsTab: React.FC<InterrelationsTabProps> = ({
   const handleResetFilters = () => {
     setStyleFilter('all');
     setCategoryFilter('all');
+    setDepartmentFilter('all');
+    setFocusLeaderId(null);
     setConnectionViewMode('all');
     setSelectedMember(null);
     setSelectedPair(null);
@@ -228,6 +260,45 @@ export const InterrelationsTab: React.FC<InterrelationsTabProps> = ({
 
         {/* Filtros Funcionais */}
         <div className="flex items-center gap-2 flex-wrap">
+          {/* Filtro por Setor / Departamento */}
+          {departmentOptions.length > 1 && (
+            <select
+              value={departmentFilter}
+              onChange={(e) => {
+                setDepartmentFilter(e.target.value);
+                setSelectedMember(null);
+                setSelectedPair(null);
+              }}
+              className="py-1.5 px-3 rounded-xl border border-slate-200 dark:border-slate-700 text-xs bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 focus:outline-hidden cursor-pointer"
+            >
+              <option value="all">Todos os Setores</option>
+              {departmentOptions.map((dept) => (
+                <option key={dept} value={dept}>
+                  {dept}
+                </option>
+              ))}
+            </select>
+          )}
+
+          {/* Líder de Referência */}
+          <select
+            value={focusLeaderId || ''}
+            onChange={(e) => {
+              setFocusLeaderId(e.target.value || null);
+              setSelectedMember(null);
+              setSelectedPair(null);
+            }}
+            className="py-1.5 px-3 rounded-xl border border-amber-200 dark:border-amber-800/70 text-xs bg-amber-50/70 dark:bg-amber-950/30 text-amber-900 dark:text-amber-200 font-semibold focus:outline-hidden cursor-pointer"
+            title="Destaca as conexões diretas de um líder no gráfico"
+          >
+            <option value="">Líder de Referência: Nenhum</option>
+            {activeMembers.map((m) => (
+              <option key={m.id} value={m.id}>
+                Líder: {m.participantName} ({m.primaryStyle})
+              </option>
+            ))}
+          </select>
+
           {/* Filtro por Perfil DISC */}
           <select
             value={styleFilter}
@@ -374,6 +445,8 @@ export const InterrelationsTab: React.FC<InterrelationsTabProps> = ({
           {/* Resetar Filtros */}
           {(styleFilter !== 'all' ||
             categoryFilter !== 'all' ||
+            departmentFilter !== 'all' ||
+            focusLeaderId !== null ||
             connectionViewMode !== 'all' ||
             selectedMember ||
             selectedPair ||
@@ -390,6 +463,57 @@ export const InterrelationsTab: React.FC<InterrelationsTabProps> = ({
         </div>
       </div>
 
+      {/* Faixa de Camadas Progressivas (Base sempre DISC + testes extras que a empresa aplicar) */}
+      <div className="bg-white dark:bg-slate-900 rounded-2xl px-4 py-3 border border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div className="flex items-center gap-2 flex-wrap">
+          <span className="font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
+            <Layers className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
+            <span>Camadas na Análise:</span>
+          </span>
+          <span className="px-2 py-0.5 rounded-md bg-indigo-600 text-white font-bold text-[11px] tabular-nums">
+            DISC Base ({activeMembers.length})
+          </span>
+          {layerSummary.tki > 0 && (
+            <span className="px-2 py-0.5 rounded-md bg-sky-50 dark:bg-sky-950/50 text-sky-800 dark:text-sky-300 border border-sky-200 dark:border-sky-800 font-semibold text-[11px] tabular-nums">
+              + TKI ({layerSummary.tki})
+            </span>
+          )}
+          {layerSummary.scarf > 0 && (
+            <span className="px-2 py-0.5 rounded-md bg-sky-50 dark:bg-sky-950/50 text-sky-800 dark:text-sky-300 border border-sky-200 dark:border-sky-800 font-semibold text-[11px] tabular-nums">
+              + SCARF ({layerSummary.scarf})
+            </span>
+          )}
+          {layerSummary.ie > 0 && (
+            <span className="px-2 py-0.5 rounded-md bg-sky-50 dark:bg-sky-950/50 text-sky-800 dark:text-sky-300 border border-sky-200 dark:border-sky-800 font-semibold text-[11px] tabular-nums">
+              + IE ({layerSummary.ie})
+            </span>
+          )}
+          {layerSummary.ders > 0 && (
+            <span className="px-2 py-0.5 rounded-md bg-sky-50 dark:bg-sky-950/50 text-sky-800 dark:text-sky-300 border border-sky-200 dark:border-sky-800 font-semibold text-[11px] tabular-nums">
+              + DERS-36 ({layerSummary.ders})
+            </span>
+          )}
+          {layerSummary.mapamental > 0 && (
+            <span className="px-2 py-0.5 rounded-md bg-sky-50 dark:bg-sky-950/50 text-sky-800 dark:text-sky-300 border border-sky-200 dark:border-sky-800 font-semibold text-[11px] tabular-nums">
+              + Perfil Mental ({layerSummary.mapamental})
+            </span>
+          )}
+          {layerSummary.sabotadores > 0 && (
+            <span className="px-2 py-0.5 rounded-md bg-sky-50 dark:bg-sky-950/50 text-sky-800 dark:text-sky-300 border border-sky-200 dark:border-sky-800 font-semibold text-[11px] tabular-nums">
+              + Sabotadores ({layerSummary.sabotadores})
+            </span>
+          )}
+          {layerSummary.perma > 0 && (
+            <span className="px-2 py-0.5 rounded-md bg-sky-50 dark:bg-sky-950/50 text-sky-800 dark:text-sky-300 border border-sky-200 dark:border-sky-800 font-semibold text-[11px] tabular-nums">
+              + PERMA ({layerSummary.perma})
+            </span>
+          )}
+        </div>
+        <span className="text-[11px] text-slate-500 dark:text-slate-400">
+          O DISC sustenta toda a rede; novos testes adicionados ampliam a precisão das duplas automaticamente.
+        </span>
+      </div>
+
       {/* ── ÁREA PRINCIPAL EM TELA TOTAL: GRÁFICO NO TOPO & CARD DE INTER-RELAÇÕES ABAIXO ── */}
       <div className="w-full space-y-6">
         {/* Gráfico Dinâmico Interativo em Tela Total */}
@@ -401,6 +525,8 @@ export const InterrelationsTab: React.FC<InterrelationsTabProps> = ({
             styleFilter={styleFilter}
             categoryFilter={categoryFilter}
             connectionViewMode={connectionViewMode}
+            bundleMap={bundleMap}
+            focusLeaderId={focusLeaderId}
             onSelectMember={handleSelectMember}
             onSelectPair={handleSelectPair}
           />
@@ -413,6 +539,8 @@ export const InterrelationsTab: React.FC<InterrelationsTabProps> = ({
             selectedMember={selectedMember}
             selectedPair={selectedPair}
             metrics={metrics}
+            bundleMap={bundleMap}
+            focusLeaderId={focusLeaderId}
             onSelectMember={handleSelectMember}
             onSelectPair={handleSelectPair}
           />

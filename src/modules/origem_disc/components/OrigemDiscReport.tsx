@@ -1,7 +1,6 @@
 import React from 'react';
 import {
   BookOpen,
-  Users,
   Home,
   History,
   Activity,
@@ -37,6 +36,7 @@ import {
   OppositionDivergenceChart,
   SharedBehaviorsChart,
 } from './OrigemDiscCharts';
+import { GuardianInfluenceRadialMap } from './GuardianInfluenceRadialMap';
 
 export interface OrigemDiscReportProps {
   result: OrigemDiscResult;
@@ -58,14 +58,84 @@ export const OrigemDiscReport: React.FC<OrigemDiscReportProps> = ({
     ...result.customGuardians.map((g) => `${g.label} (${g.relation})`),
   ];
 
+  // Média exata de todos os responsáveis efetivamente avaliados (Pai, Mãe e opcionais com reconhecimento > 0)
+  const evaluatedGuardians = [
+    ...(result.paiSummary?.totalValidOpportunities > 0 ? [result.paiSummary] : []),
+    ...(result.maeSummary?.totalValidOpportunities > 0 ? [result.maeSummary] : []),
+    ...(Array.isArray(result.otherGuardianSummaries)
+      ? result.otherGuardianSummaries.filter(
+          (og) => og.totalRecognized > 0 && og.totalValidOpportunities > 0
+        )
+      : []),
+  ];
+
+  const GUARDIAN_DOT_COLORS = [
+    '#2563EB', // Pai - Azul
+    '#7C3AED', // Mãe - Roxo
+    '#059669', // 3º - Verde
+    '#EA580C', // 4º - Laranja
+    '#DB2777', // 5º - Magenta
+    '#0891B2', // 6º - Ciano
+  ];
+
+  const getGuardianDotColor = (idx: number) =>
+    idx < GUARDIAN_DOT_COLORS.length
+      ? GUARDIAN_DOT_COLORS[idx]
+      : `hsl(${Math.round((idx * 137.508) % 360)}, 72%, 44%)`;
+
+  const classifyRawPct = (rawPct: number): 'Contrariedade' | 'Equilíbrio' | 'Espelhamento' => {
+    if (Math.abs(rawPct - 50) <= 1e-6) return 'Equilíbrio';
+    if (rawPct < 50) return 'Contrariedade';
+    return 'Espelhamento';
+  };
+
+  const formatCompactPct = (rawPct: number, integerPct?: number) => {
+    if (rawPct > 49 && rawPct < 51 && Math.abs(rawPct - 50) > 1e-6) {
+      return `${rawPct.toFixed(1).replace('.', ',')}%`;
+    }
+    return `${typeof integerPct === 'number' ? integerPct : Math.round(rawPct)}%`;
+  };
+
+  const factorAverageAnalysis = DISC_FACTORS.map((f) => {
+    const avgRaw =
+      evaluatedGuardians.length > 0
+        ? evaluatedGuardians.reduce((sum, g) => {
+            const m = g.factors[f];
+            const exactPct =
+              m && m.validTotal > 0 ? (m.count / m.validTotal) * 100 : m?.percentage ?? 0;
+            return sum + exactPct;
+          }, 0) / evaluatedGuardians.length
+        : 0;
+
+    const classification = classifyRawPct(avgRaw);
+
+    return {
+      factor: f,
+      avgDisplay: formatCompactPct(avgRaw),
+      classification,
+    };
+  });
+
+  const factorsByClass = {
+    Espelhamento: factorAverageAnalysis
+      .filter((x) => x.classification === 'Espelhamento')
+      .map((x) => `${x.factor} (${x.avgDisplay})`),
+    Equilíbrio: factorAverageAnalysis
+      .filter((x) => x.classification === 'Equilíbrio')
+      .map((x) => `${x.factor} (${x.avgDisplay})`),
+    Contrariedade: factorAverageAnalysis
+      .filter((x) => x.classification === 'Contrariedade')
+      .map((x) => `${x.factor} (${x.avgDisplay})`),
+  };
+
   const sections: StandardReportSection[] = [
-    // ── SEÇÃO 1 — APRESENTAÇÃO ──
+    // ── SEÇÃO 1 — APRESENTAÇÃO & MAPA DAS REFERÊNCIAS FAMILIARES ──
     {
       id: 'apresentacao',
       orderLabel: '01',
       label: 'Apresentação',
       title: 'ORIGEM DISC: Suas referências, suas experiências e sua formação comportamental.',
-      subtitle: 'Visão da sua trajetória familiar até os 18 anos em diálogo com seu perfil DISC',
+      subtitle: 'Visão da trajetória familiar até os 18 anos, mapa radial de influência dos responsáveis e comparativo comportamental',
       icon: <BookOpen className="w-4 h-4" />,
       accentColor: '#6366F1',
       render: () => (
@@ -158,31 +228,18 @@ export const OrigemDiscReport: React.FC<OrigemDiscReportProps> = ({
               </div>
             )}
           </div>
-        </div>
-      ),
-    },
 
-    // ── SEÇÃO 2 — MAPA DAS REFERÊNCIAS FAMILIARES ──
-    {
-      id: 'referencias',
-      orderLabel: '02',
-      label: 'Referências',
-      title: 'Mapa das Referências Familiares',
-      subtitle: 'Comparativo de comportamentos percebidos em pai, mãe, ambos e outros responsáveis',
-      icon: <Users className="w-4 h-4" />,
-      accentColor: '#4F46E5',
-      render: () => (
-        <div className="space-y-6">
+          <GuardianInfluenceRadialMap result={result} />
           <FamilyComparisonChart result={result} />
           <SharedBehaviorsChart result={result} />
         </div>
       ),
     },
 
-    // ── SEÇÃO 3 — O AMBIENTE FAMILIAR ──
+    // ── SEÇÃO 2 — O AMBIENTE FAMILIAR ──
     {
       id: 'ambiente',
-      orderLabel: '03',
+      orderLabel: '02',
       label: 'Ambiente',
       title: 'O Ambiente Familiar',
       subtitle: 'Análise individual das referências paterna, materna e compartilhadas (sem rótulos de personalidade)',
@@ -326,10 +383,10 @@ export const OrigemDiscReport: React.FC<OrigemDiscReportProps> = ({
       ),
     },
 
-    // ── SEÇÃO 4 — SUAS REAÇÕES NA INFÂNCIA E ADOLESCÊNCIA ──
+    // ── SEÇÃO 3 — SUAS REAÇÕES NA INFÂNCIA E ADOLESCÊNCIA ──
     {
       id: 'infancia',
-      orderLabel: '04',
+      orderLabel: '03',
       label: 'Infância',
       title: 'Suas Reações na Infância e Adolescência',
       subtitle: 'Estratégias e reações frequentes diante de regras, críticas, conflitos e pressões',
@@ -351,10 +408,10 @@ export const OrigemDiscReport: React.FC<OrigemDiscReportProps> = ({
       ),
     },
 
-    // ── SEÇÃO 5 — SEU COMPORTAMENTO ATUAL ──
+    // ── SEÇÃO 4 — SEU COMPORTAMENTO ATUAL ──
     {
       id: 'atual_disc',
-      orderLabel: '05',
+      orderLabel: '04',
       label: 'Atual & DISC',
       title: 'Seu Comportamento Atual & Comparação com o DISC',
       subtitle: 'Confronto entre o autorrelato atual (Bloco C), reações históricas (Bloco B) e seu DISC Natural × Adaptado',
@@ -368,10 +425,10 @@ export const OrigemDiscReport: React.FC<OrigemDiscReportProps> = ({
       ),
     },
 
-    // ── SEÇÃO 6 — ESPELHAMENTO COMPORTAMENTAL ──
+    // ── SEÇÃO 5 — ESPELHAMENTO COMPORTAMENTAL ──
     {
       id: 'espelhamento',
-      orderLabel: '06',
+      orderLabel: '05',
       label: 'Espelhamento',
       title: 'Espelhamento Comportamental',
       subtitle: 'O que você pode ter aprendido observando.',
@@ -428,10 +485,10 @@ export const OrigemDiscReport: React.FC<OrigemDiscReportProps> = ({
       ),
     },
 
-    // ── SEÇÃO 7 — CONTRARIEDADE COMPORTAMENTAL ──
+    // ── SEÇÃO 6 — CONTRARIEDADE COMPORTAMENTAL ──
     {
       id: 'contrariedade',
-      orderLabel: '07',
+      orderLabel: '06',
       label: 'Contrariedade',
       title: 'Contrariedade Comportamental',
       subtitle: 'O que você decidiu não repetir.',
@@ -494,10 +551,10 @@ export const OrigemDiscReport: React.FC<OrigemDiscReportProps> = ({
       ),
     },
 
-    // ── SEÇÃO 8 — ADAPTAÇÃO COMPORTAMENTAL ──
+    // ── SEÇÃO 7 — ADAPTAÇÃO COMPORTAMENTAL ──
     {
       id: 'adaptacao',
-      orderLabel: '08',
+      orderLabel: '07',
       label: 'Adaptação',
       title: 'Adaptação Comportamental',
       subtitle: 'Estratégias funcionais construídas na história e atualizadas no presente',
@@ -519,10 +576,10 @@ export const OrigemDiscReport: React.FC<OrigemDiscReportProps> = ({
       ),
     },
 
-    // ── SEÇÃO 9 — ENTRE O QUE VOCÊ APRENDEU E O QUE ESCOLHEU SER ──
+    // ── SEÇÃO 8 — ENTRE O QUE VOCÊ APRENDEU E O QUE ESCOLHEU SER ──
     {
       id: 'sintese',
-      orderLabel: '09',
+      orderLabel: '08',
       label: 'Síntese',
       title: 'Entre o Que Você Aprendeu e o Que Escolheu Ser',
       subtitle: 'Sua formação comportamental é uma combinação de referências, experiências e escolhas.',
@@ -561,10 +618,10 @@ export const OrigemDiscReport: React.FC<OrigemDiscReportProps> = ({
       ),
     },
 
-    // ── SEÇÃO 10 — CONCLUSÃO E REFLEXÃO ──
+    // ── SEÇÃO 9 — CONCLUSÃO E REFLEXÃO ──
     {
       id: 'conclusao',
-      orderLabel: '10',
+      orderLabel: '09',
       label: 'Conclusão',
       title: 'Conclusão e Reflexão Personalizada',
       subtitle: 'O que você observou, o que desenvolveu e o que aparece hoje',
@@ -660,7 +717,7 @@ export const OrigemDiscReport: React.FC<OrigemDiscReportProps> = ({
         year: 'numeric',
       })}
       accentHex="#6366F1"
-      completeSubtitle="Dossiê Completo ORIGEM DISC · 10 Seções Exploratórias"
+      completeSubtitle="Dossiê Completo ORIGEM DISC · 9 Seções Exploratórias"
       pdfFileNamePrefix="Relatorio_ORIGEM_DISC"
       onRetake={onRetake}
       onClose={onClose}
@@ -695,15 +752,173 @@ export const OrigemDiscReport: React.FC<OrigemDiscReportProps> = ({
               colorHex: EVIDENCE_LEVEL_META[adaptacao.level].color,
             },
           ]}
+          rightVisualClassName={
+            evaluatedGuardians.length >= 3
+              ? 'w-full lg:w-[58%] xl:w-[60%] min-w-0 flex justify-center lg:justify-end'
+              : 'w-full lg:w-[52%] xl:w-[54%] min-w-0 flex justify-center lg:justify-end'
+          }
+          rightVisual={(() => {
+            const totalCards = 1 + evaluatedGuardians.length;
+            const gridColsClass =
+              totalCards <= 2
+                ? 'grid-cols-2'
+                : totalCards === 3
+                ? 'grid-cols-2 sm:grid-cols-3'
+                : 'grid-cols-2 sm:grid-cols-3 xl:grid-cols-4';
+
+            const factorColors: Record<'D' | 'I' | 'S' | 'C', string> = {
+              D: '#EF4444',
+              I: '#F59E0B',
+              S: '#10B981',
+              C: '#2563EB',
+            };
+
+            const getBadgeStyles = (cls: 'Contrariedade' | 'Equilíbrio' | 'Espelhamento') => {
+              if (cls === 'Espelhamento') {
+                return 'bg-emerald-100/90 text-emerald-800 border-emerald-200/80 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800/70';
+              }
+              if (cls === 'Equilíbrio') {
+                return 'bg-amber-100/90 text-amber-800 border-amber-200/80 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800/70';
+              }
+              return 'bg-rose-100/90 text-rose-800 border-rose-200/80 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800/70';
+            };
+
+            return (
+              <div className={`w-full grid ${gridColsClass} gap-2`}>
+                {/* Card do Perfil do Usuário (Seu DISC) */}
+                <div className="rounded-xl border border-indigo-200/80 dark:border-indigo-500/35 bg-white dark:bg-slate-900/75 px-3 py-2.5 shadow-2xs flex flex-col">
+                  <div className="flex items-center justify-between gap-1.5 pb-1.5 mb-2 border-b border-slate-100 dark:border-slate-800">
+                    <div className="flex items-center gap-1.5 min-w-0">
+                      <span className="w-2.5 h-2.5 rounded-full bg-indigo-600 dark:bg-indigo-400 shrink-0" />
+                      <span className="text-xs font-black text-slate-900 dark:text-white truncate">
+                        Seu DISC
+                      </span>
+                    </div>
+                    <span className="text-[10px] font-mono font-extrabold text-indigo-600 dark:text-indigo-300 shrink-0">
+                      {discSnapshot.blendKey}
+                    </span>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    {DISC_FACTORS.map((f) => {
+                      const val = Math.max(0, Math.min(100, Math.round(discSnapshot.scores[f] ?? 0)));
+                      const isHigh = val >= 50;
+                      return (
+                        <div key={f} className="flex items-start gap-2">
+                          <span
+                            className="w-3 text-[11px] font-black pt-[1px] shrink-0"
+                            style={{ color: factorColors[f] }}
+                          >
+                            {f}
+                          </span>
+                          <div className="flex-1 min-w-0">
+                            <div className="text-xs font-black font-mono tabular-nums text-slate-900 dark:text-white leading-tight">
+                              {val}%
+                            </div>
+                            <span
+                              className={`mt-0.5 inline-block px-1.5 py-[1px] rounded-full border text-[10px] font-bold leading-tight whitespace-nowrap ${
+                                isHigh
+                                  ? 'bg-indigo-50 text-indigo-700 border-indigo-200/80 dark:bg-indigo-950/60 dark:text-indigo-300 dark:border-indigo-800/70'
+                                  : 'bg-slate-100 text-slate-600 border-slate-200/80 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700'
+                              }`}
+                            >
+                              {isHigh ? 'Alto' : 'Baixo'}
+                            </span>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Cards dos Responsáveis Avaliados */}
+                {evaluatedGuardians.map((g, gIdx) => {
+                  const dotColor = getGuardianDotColor(gIdx);
+                  return (
+                    <div
+                      key={g.guardianId}
+                      className="rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-slate-900/75 px-3 py-2.5 shadow-2xs flex flex-col"
+                    >
+                      <div className="flex items-center gap-1.5 pb-1.5 mb-2 border-b border-slate-100 dark:border-slate-800 min-w-0">
+                        <span
+                          className="w-2.5 h-2.5 rounded-full shrink-0"
+                          style={{ backgroundColor: dotColor }}
+                        />
+                        <span
+                          className="text-xs font-black text-slate-900 dark:text-white truncate"
+                          title={g.label}
+                        >
+                          {g.label}
+                        </span>
+                      </div>
+
+                      <div className="space-y-1.5">
+                        {DISC_FACTORS.map((f) => {
+                          const m = g.factors[f];
+                          const rawPct =
+                            m && m.validTotal > 0
+                              ? Math.max(0, Math.min(100, (m.count / m.validTotal) * 100))
+                              : Math.max(0, Math.min(100, m?.percentage ?? 0));
+                          const classification = classifyRawPct(rawPct);
+
+                          return (
+                            <div key={f} className="flex items-start gap-2">
+                              <span className="w-3 text-[11px] font-black text-slate-700 dark:text-slate-200 pt-[1px] shrink-0">
+                                {f}
+                              </span>
+                              <div className="flex-1 min-w-0">
+                                <div className="flex items-baseline justify-between gap-1">
+                                  <span className="text-xs font-black font-mono tabular-nums text-slate-900 dark:text-white leading-tight">
+                                    {formatCompactPct(rawPct, m?.percentage)}
+                                  </span>
+                                  <span className="text-[10px] font-mono tabular-nums text-slate-400 dark:text-slate-500">
+                                    {m?.count ?? 0}/{m?.validTotal ?? 0}
+                                  </span>
+                                </div>
+                                <span
+                                  className={`mt-0.5 inline-block px-1.5 py-[1px] rounded-full border text-[10px] font-bold leading-tight whitespace-nowrap ${getBadgeStyles(
+                                    classification
+                                  )}`}
+                                >
+                                  {classification}
+                                </span>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            );
+          })()}
           summarySubtitle="Leitura de Trajetória Sem Rótulos Rígidos"
           summaryQuote="Referências + Experiências + Escolhas"
           summaryText={(() => {
-            const espLvl = EVIDENCE_LEVEL_META[espelhamento.level].label.replace('Evidência ', '').toLowerCase();
-            const conLvl = EVIDENCE_LEVEL_META[contrariedade.level].label.replace('Evidência ', '').toLowerCase();
-            const adaLvl = EVIDENCE_LEVEL_META[adaptacao.level].label.replace('Evidência ', '').toLowerCase();
-            const espMeaning = espLvl === 'alta' ? 'você reproduz hoje posturas e valores parecidos com os de casa' : espLvl === 'moderada' ? 'você manteve parte das referências familiares enquanto ajustou outras' : 'seu estilo atual pouco repete o modelo familiar inicial';
-            const conMeaning = conLvl === 'alta' ? 'desenvolveu traços opostos para compensar faltas ou pressões antigas' : 'não precisou romper de forma brusca com o ambiente de origem';
-            return `No ORIGEM DISC (base atual ${discSnapshot.blendKey} · ${primaryMeta.name}), você apresentou Espelhamento ${espLvl}, Contrariedade ${conLvl} e Adaptação ${adaLvl}. Na prática, isso revela que ${espMeaning} e ${conMeaning}, ajustando seu comportamento atual conforme o ambiente exige.`;
+            const names =
+              evaluatedGuardians.length > 0
+                ? evaluatedGuardians.map((g) => g.label).join(', ')
+                : 'seus responsáveis';
+            const espPart =
+              factorsByClass.Espelhamento.length > 0
+                ? `Espelhamento (>50%) em ${factorsByClass.Espelhamento.join(', ')}`
+                : 'nenhum fator em Espelhamento (>50%)';
+            const eqPart =
+              factorsByClass.Equilíbrio.length > 0
+                ? `, Equilíbrio (50%) em ${factorsByClass.Equilíbrio.join(', ')}`
+                : '';
+            const conPart =
+              factorsByClass.Contrariedade.length > 0
+                ? ` e Contrariedade (<50%) em ${factorsByClass.Contrariedade.join(', ')}`
+                : ' e nenhum fator em Contrariedade (<50%)';
+            return `Considerando o seu perfil DISC atual (${discSnapshot.blendKey} · D ${Math.round(
+              discSnapshot.scores.D
+            )}%, I ${Math.round(discSnapshot.scores.I)}%, S ${Math.round(
+              discSnapshot.scores.S
+            )}%, C ${Math.round(
+              discSnapshot.scores.C
+            )}%) e a média conjunta de todos os responsáveis avaliados (${names}), o mapa aponta ${espPart}${eqPart}${conPart}.`;
           })()}
           isCompleteMode={isCompleteMode}
         />

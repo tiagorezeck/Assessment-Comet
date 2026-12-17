@@ -26,7 +26,19 @@ import {
   GitCompareArrows,
   CheckSquare,
   Square,
+  Copy,
+  CheckCheck,
+  Link2,
+  Send,
 } from 'lucide-react';
+import {
+  buildCompanyCleanInviteUrl,
+  createCompanyTestInviteLink,
+  getCompanyTestBalance,
+  getInviteLinks,
+  LICENSING_EVENT,
+} from '../../auth/licensingStore';
+import { getUserPaymentAccessStatus } from '../../auth/paymentAccessStore';
 import {
   INSTRUMENT_CATALOG,
   BonusDossierModal,
@@ -73,6 +85,13 @@ export interface ChallengeLevelItem {
   bonusSingleItem?: UnifiedBonusDisplayItem;
 }
 
+export interface CompanyShareContext {
+  companyId: string;
+  companyName: string;
+  onGoToPlans: () => void;
+  onTestInviteUrl?: (inviteUrl: string) => void;
+}
+
 interface LevelDetailModalProps {
   level: ChallengeLevelItem;
   isLocked?: boolean;
@@ -80,6 +99,7 @@ interface LevelDetailModalProps {
   userName?: string;
   bonusUnlocked?: boolean;
   testsByType?: Record<string, CompletedTestRecord>;
+  companyShareContext?: CompanyShareContext;
   onClose: () => void;
   onViewReport: (record: CompletedTestRecord) => void;
   onRetakeTest: (level: ChallengeLevelItem) => void;
@@ -103,6 +123,7 @@ export const LevelDetailModal: React.FC<LevelDetailModalProps> = ({
   userName,
   bonusUnlocked = false,
   testsByType = {},
+  companyShareContext,
   onClose,
   onViewReport,
   onRetakeTest,
@@ -122,6 +143,8 @@ export const LevelDetailModal: React.FC<LevelDetailModalProps> = ({
   const [customSelectedIds, setCustomSelectedIds] = React.useState<string[]>([]);
   const [profSearch, setProfSearch] = React.useState('');
   const [showTechnicalDrawer, setShowTechnicalDrawer] = React.useState(false);
+  const [copiedShareKey, setCopiedShareKey] = React.useState<string | null>(null);
+  const [, setShareSyncTick] = React.useState(0);
   const [profAccess, setProfAccess] = React.useState<ProfessionalAccessState>(() =>
     getProfessionalAccessState(userId)
   );
@@ -132,6 +155,12 @@ export const LevelDetailModal: React.FC<LevelDetailModalProps> = ({
     window.addEventListener(PROFESSIONAL_ACCESS_EVENT, sync);
     return () => window.removeEventListener(PROFESSIONAL_ACCESS_EVENT, sync);
   }, [userId]);
+
+  React.useEffect(() => {
+    const syncLic = () => setShareSyncTick((t) => t + 1);
+    window.addEventListener(LICENSING_EVENT, syncLic);
+    return () => window.removeEventListener(LICENSING_EVENT, syncLic);
+  }, []);
 
   const singleBonusItem = level.bonusSingleItem;
   const hasBonusSection = Boolean(
@@ -145,6 +174,119 @@ export const LevelDetailModal: React.FC<LevelDetailModalProps> = ({
 
   const singleBonusInstrument = singleBonusItem?.instrument;
   const singleBonusBattery = singleBonusItem?.battery;
+
+  const companyTarget = React.useMemo(() => {
+    if (singleBonusBattery) {
+      return {
+        testIds: singleBonusBattery.instrumentIds.map(toCometBonusTestId),
+        label: singleBonusBattery.title,
+      };
+    }
+    if (singleBonusInstrument) {
+      return {
+        testIds: [
+          singleBonusInstrument.cometNativeTestId || toCometBonusTestId(singleBonusInstrument.id),
+        ],
+        label: singleBonusInstrument.title,
+      };
+    }
+    return {
+      testIds: [level.id],
+      label: level.testName,
+    };
+  }, [level.id, level.testName, singleBonusBattery, singleBonusInstrument]);
+
+  const getCompanyShareInfo = (testIds: string[]) => {
+    if (!companyShareContext) return null;
+    const balances = testIds.map((tid) =>
+      getCompanyTestBalance(companyShareContext.companyId, tid)
+    );
+    const isUnlimited = balances.every((b) => b.isUnlimited);
+    const hasCredit = balances.every((b) => b.isUnlimited || b.remaining > 0);
+    const remaining = Math.min(...balances.map((b) => b.remaining));
+    const allocated = balances[0]?.allocated || 0;
+    const used = balances[0]?.used || 0;
+    const url = buildCompanyCleanInviteUrl({
+      companyId: companyShareContext.companyId,
+      companyName: companyShareContext.companyName,
+      testIds,
+    });
+    const existingLink = getInviteLinks().find(
+      (l) =>
+        l.type === 'company' &&
+        l.companyId === companyShareContext.companyId &&
+        l.active &&
+        l.testIds.length === testIds.length &&
+        testIds.every((id) => l.testIds.includes(id))
+    );
+    return { isUnlimited, hasCredit, remaining, allocated, used, url, existingLink };
+  };
+
+  const companyReadOnlyBlocked = Boolean(
+    companyShareContext &&
+      !getUserPaymentAccessStatus({
+        id: `company_mgr_${companyShareContext.companyId}`,
+        name: companyShareContext.companyName,
+        email: '',
+        role: 'empresa',
+        companyId: companyShareContext.companyId,
+        companyName: companyShareContext.companyName,
+      }).hasWebTestAccess
+  );
+
+  const handleCopyCompanyInvite = async (testIds: string[], label: string, keyId: string) => {
+    if (!companyShareContext) return;
+    if (companyReadOnlyBlocked) {
+      onClose();
+      companyShareContext.onGoToPlans();
+      return;
+    }
+    const link = createCompanyTestInviteLink({
+      companyId: companyShareContext.companyId,
+      companyName: companyShareContext.companyName,
+      testIds,
+      label: `${companyShareContext.companyName} — ${label}`,
+    });
+    const url = buildCompanyCleanInviteUrl({
+      companyId: companyShareContext.companyId,
+      companyName: companyShareContext.companyName,
+      testIds: link.testIds,
+    });
+    try {
+      await navigator.clipboard.writeText(url);
+    } catch {
+      // ignore
+    }
+    setCopiedShareKey(keyId);
+    setShareSyncTick((t) => t + 1);
+    setTimeout(() => setCopiedShareKey(null), 2400);
+  };
+
+  const handleSimulateCompanyInvite = (testIds: string[], label: string) => {
+    if (!companyShareContext) return;
+    if (companyReadOnlyBlocked) {
+      onClose();
+      companyShareContext.onGoToPlans();
+      return;
+    }
+    const link = createCompanyTestInviteLink({
+      companyId: companyShareContext.companyId,
+      companyName: companyShareContext.companyName,
+      testIds,
+      label: `${companyShareContext.companyName} — ${label}`,
+    });
+    const url = buildCompanyCleanInviteUrl({
+      companyId: companyShareContext.companyId,
+      companyName: companyShareContext.companyName,
+      testIds: link.testIds,
+    });
+    onClose();
+    companyShareContext.onTestInviteUrl?.(url);
+  };
+
+  const heroCompanyShare = companyShareContext && !hasBonusSection
+    ? getCompanyShareInfo(companyTarget.testIds)
+    : null;
   const singleBonusBatteryRecords = React.useMemo(() => {
     if (!singleBonusItem || singleBonusItem.kind !== 'battery') return [];
     return singleBonusItem.instrumentIds
@@ -598,7 +740,30 @@ export const LevelDetailModal: React.FC<LevelDetailModalProps> = ({
               Nível {String(level.levelNumber).padStart(2, '0')} · {level.dimensionName}
             </span>
             <span className="text-slate-300 dark:text-slate-600">·</span>
-            {level.isCompleted ? (
+            {companyShareContext ? (
+              heroCompanyShare ? (
+                heroCompanyShare.hasCredit ? (
+                  <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-100 dark:bg-emerald-950/70 border border-emerald-300 dark:border-emerald-800/60 px-2 py-0.5 rounded-full">
+                    <Link2 className="w-3 h-3" />
+                    <span>
+                      {heroCompanyShare.isUnlimited
+                        ? 'Plano Ilimitado · Link Ativo'
+                        : `${heroCompanyShare.remaining} crédito(s) disponíveis`}
+                    </span>
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-1 text-[10px] font-bold text-amber-700 dark:text-amber-300 bg-amber-100 dark:bg-amber-950/70 border border-amber-300 dark:border-amber-800/60 px-2 py-0.5 rounded-full">
+                    <Lock className="w-3 h-3" />
+                    <span>Sem Saldo de Créditos</span>
+                  </span>
+                )
+              ) : (
+                <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-100 dark:bg-emerald-950/70 border border-emerald-300 dark:border-emerald-800/60 px-2 py-0.5 rounded-full">
+                  <Link2 className="w-3 h-3" />
+                  <span>Links Corporativos</span>
+                </span>
+              )
+            ) : level.isCompleted ? (
               <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-100 dark:bg-emerald-950/70 border border-emerald-300 dark:border-emerald-800/60 px-2 py-0.5 rounded-full">
                 <Check className="w-3 h-3 stroke-[3]" />
                 <span>Nível Conquistado</span>
@@ -635,7 +800,15 @@ export const LevelDetailModal: React.FC<LevelDetailModalProps> = ({
             <div className="shrink-0 flex flex-col items-center">
               <ChallengeEmblem
                 testId={level.id}
-                state={level.isCompleted ? 'completed' : level.isInProgress ? 'in_progress' : 'available'}
+                state={
+                  level.isCompleted
+                    ? 'completed'
+                    : level.isInProgress
+                    ? 'in_progress'
+                    : isLocked
+                    ? 'locked'
+                    : 'available'
+                }
                 accentColor={level.accentColor}
                 size="lg"
                 levelNumber={level.levelNumber}
@@ -702,9 +875,123 @@ export const LevelDetailModal: React.FC<LevelDetailModalProps> = ({
                 </div>
               )}
 
-              {/* Botões de Ação */}
+              {/* Botões de Ação / Link Corporativo */}
               <div className="pt-4 flex flex-wrap items-center justify-center sm:justify-start gap-3">
-                {singleBonusItem ? (
+                {companyShareContext ? (
+                  hasBonusSection ? (
+                    <span className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-xs font-bold">
+                      <Link2 className="w-3.5 h-3.5" />
+                      <span>Escolha abaixo o instrumento ou bateria para gerar e copiar o link do colaborador</span>
+                    </span>
+                  ) : heroCompanyShare?.hasCredit && !companyReadOnlyBlocked ? (
+                    <div className="w-full p-4 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/70 space-y-3 text-left">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
+                          <Link2 className="w-3.5 h-3.5" />
+                          <span>Link Exclusivo do Colaborador</span>
+                        </div>
+                        <span className="text-[11px] font-mono tabular-nums font-bold text-emerald-800 dark:text-emerald-200 bg-white/80 dark:bg-slate-900/80 px-2.5 py-0.5 rounded-lg border border-emerald-200 dark:border-emerald-800/60">
+                          {heroCompanyShare.isUnlimited
+                            ? 'Crédito Ilimitado (∞)'
+                            : `${heroCompanyShare.remaining}/${heroCompanyShare.allocated} disponíveis`}{' '}
+                          · {heroCompanyShare.used} realizado(s)
+                        </span>
+                      </div>
+
+                      <div className="px-3 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800/60 font-mono text-xs text-slate-700 dark:text-slate-200 break-all select-all">
+                        {heroCompanyShare.url}
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handleCopyCompanyInvite(
+                              companyTarget.testIds,
+                              companyTarget.label,
+                              `hero:${level.id}`
+                            )
+                          }
+                          className="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs flex items-center gap-1.5 cursor-pointer shadow-sm transition-colors"
+                        >
+                          {copiedShareKey === `hero:${level.id}` ? (
+                            <>
+                              <CheckCheck className="w-4 h-4" />
+                              <span>Link Copiado!</span>
+                            </>
+                          ) : (
+                            <>
+                              <Copy className="w-4 h-4" />
+                              <span>Copiar Link para Colaborador</span>
+                            </>
+                          )}
+                        </button>
+
+                        <a
+                          href={`https://api.whatsapp.com/send?text=${encodeURIComponent(
+                            `Olá! A ${companyShareContext.companyName} convidou você para realizar a avaliação "${level.shortName}". Acesse o link e faça seu cadastro individual: ${heroCompanyShare.url}`
+                          )}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 hover:bg-emerald-50 dark:hover:bg-slate-800 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 font-bold text-xs flex items-center gap-1.5 transition-colors"
+                        >
+                          <Send className="w-3.5 h-3.5" />
+                          <span>WhatsApp</span>
+                        </a>
+
+                        {companyShareContext.onTestInviteUrl && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              handleSimulateCompanyInvite(
+                                companyTarget.testIds,
+                                companyTarget.label
+                              )
+                            }
+                            className="px-3.5 py-2.5 rounded-xl bg-slate-900 dark:bg-slate-800 hover:bg-slate-800 dark:hover:bg-slate-700 text-white font-bold text-xs flex items-center gap-1.5 cursor-pointer transition-colors"
+                          >
+                            <Play className="w-3.5 h-3.5" />
+                            <span>Testar Link (Visão Colaborador)</span>
+                          </button>
+                        )}
+                      </div>
+
+                      <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-snug">
+                        Ao abrir este link, o colaborador preenche seu cadastro individual vinculado à{' '}
+                        <strong>{companyShareContext.companyName}</strong> antes de iniciar o teste.
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="w-full p-4 rounded-2xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 space-y-3 text-left">
+                      <div className="flex items-start gap-2.5">
+                        <Lock className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+                        <div className="space-y-1">
+                          <div className="text-xs font-black text-amber-900 dark:text-amber-200">
+                            {companyReadOnlyBlocked
+                              ? 'Acesso web corporativo suspenso · Regularização pendente'
+                              : 'Sem saldo de créditos disponível para enviar este teste'}
+                          </div>
+                          <p className="text-[11px] text-amber-800/90 dark:text-amber-300/90 leading-relaxed">
+                            {companyReadOnlyBlocked
+                              ? 'Os resultados já concluídos seguem preservados. Regularize um plano para reativar novos links aos colaboradores.'
+                              : 'Confira a metodologia abaixo. Para liberar o link aos colaboradores, ative um plano ou adicione créditos.'}
+                          </p>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onClose();
+                          companyShareContext.onGoToPlans();
+                        }}
+                        className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs inline-flex items-center gap-2 cursor-pointer shadow-sm transition-colors"
+                      >
+                        <ShoppingBag className="w-4 h-4" />
+                        <span>Ir para Planos Empresa</span>
+                      </button>
+                    </div>
+                  )
+                ) : singleBonusItem ? (
                   isLocked && onUnlockTest ? (
                     <button
                       onClick={() => {
@@ -1279,7 +1566,7 @@ export const LevelDetailModal: React.FC<LevelDetailModalProps> = ({
                     </div>
                   )}
 
-                  {isProfArea && (
+                  {isProfArea && !companyShareContext && (
                     <button
                       type="button"
                       onClick={() => setIsGateOpen(true)}
@@ -1301,7 +1588,7 @@ export const LevelDetailModal: React.FC<LevelDetailModalProps> = ({
                     </button>
                   )}
 
-                  {sameAreaBuilderEntries.length >= 2 && onStartBonusBattery && (
+                  {sameAreaBuilderEntries.length >= 2 && onStartBonusBattery && !companyShareContext && (
                     <button
                       type="button"
                       onClick={() => setShowTechnicalDrawer((prev) => !prev)}
@@ -1314,7 +1601,7 @@ export const LevelDetailModal: React.FC<LevelDetailModalProps> = ({
                 </div>
               </div>
 
-              {showTechnicalDrawer && sameAreaBuilderEntries.length >= 2 && (
+              {showTechnicalDrawer && sameAreaBuilderEntries.length >= 2 && !companyShareContext && (
                 <div className="pt-3 border-t border-slate-200/80 dark:border-slate-800 space-y-3">
                   <p className="text-[11px] text-slate-500 dark:text-slate-400">
                     Selecione de 2 a 4 instrumentos desta área para responder em sequência e receber síntese cruzada ao final:
@@ -1385,7 +1672,9 @@ export const LevelDetailModal: React.FC<LevelDetailModalProps> = ({
           <div className="flex items-center gap-2 text-slate-500 dark:text-slate-400">
             <Award className="w-4 h-4 text-amber-500" />
             <span>
-              {level.isCompleted
+              {companyShareContext
+                ? 'Ao enviar este link, o colaborador faz seu cadastro individual e o resultado fica disponível na aba Colaboradores.'
+                : level.isCompleted
                 ? 'Nível concluído com relatório individual pronto para consulta.'
                 : 'Ao concluir este teste, seu relatório individual completo ficará disponível.'}
             </span>

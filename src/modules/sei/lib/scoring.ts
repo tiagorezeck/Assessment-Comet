@@ -85,6 +85,10 @@ export interface KolbQuadrantScores {
   ACCOMMODATOR: number; // CE + AE (Sentir + Agir)
 }
 
+export type KolbStyleKey = 'DIVERGER' | 'ASSIMILATOR' | 'CONVERGER' | 'ACCOMMODATOR';
+
+const VALID_KOLB_KEYS: KolbStyleKey[] = ['DIVERGER', 'ASSIMILATOR', 'CONVERGER', 'ACCOMMODATOR'];
+
 export function calculateKolbQuadrants(scores: KolbScores): KolbQuadrantScores {
   return {
     DIVERGER: scores.CE + scores.RO,
@@ -94,25 +98,117 @@ export function calculateKolbQuadrants(scores: KolbScores): KolbQuadrantScores {
   };
 }
 
-export function determineKolbResult(scores: KolbScores): string {
+function resolveAxisTieBreaker(scores: KolbScores): KolbStyleKey {
+  const prefersThinking = scores.AC >= scores.CE;
+  const prefersWatching = scores.RO >= scores.AE;
+  if (prefersThinking && prefersWatching) return 'ASSIMILATOR';
+  if (prefersThinking && !prefersWatching) return 'CONVERGER';
+  if (!prefersThinking && prefersWatching) return 'DIVERGER';
+  return 'ACCOMMODATOR';
+}
+
+export function determineKolbResult(scores: KolbScores): KolbStyleKey {
   const quadrants = calculateKolbQuadrants(scores);
-  const sorted = (Object.entries(quadrants) as [keyof KolbQuadrantScores, number][]).sort(
+  const sorted = (Object.entries(quadrants) as [KolbStyleKey, number][]).sort(
     (a, b) => b[1] - a[1]
   );
 
   const top1 = sorted[0];
   const top2 = sorted[1];
 
-  // If tie or within 1 point, return mixed
-  if (top1[1] === top2[1] || top1[1] - top2[1] <= 1) {
-    return 'MIXED_TEMPLATE';
+  if (top1[1] > top2[1]) {
+    return top1[0];
   }
 
+  // Em empate exato, usa os dois eixos contínuos de Kolb (AC-CE e AE-RO)
+  const axisWinner = resolveAxisTieBreaker(scores);
+  const tiedKeys = sorted.filter(([, val]) => val === top1[1]).map(([k]) => k);
+  if (tiedKeys.includes(axisWinner)) {
+    return axisWinner;
+  }
   return top1[0];
 }
 
-export function getKolbResultProfile(resultKey: string): ResultProfile {
-  return kolbResults[resultKey] || kolbResults['DIVERGER'];
+export function resolveEffectiveKolbKey(
+  resultKey?: string,
+  scores?: KolbScores
+): KolbStyleKey {
+  if (resultKey && VALID_KOLB_KEYS.includes(resultKey as KolbStyleKey)) {
+    return resultKey as KolbStyleKey;
+  }
+  if (scores) {
+    return determineKolbResult(scores);
+  }
+  return 'ASSIMILATOR';
+}
+
+export function getKolbSecondaryStyle(
+  scores: KolbScores,
+  primary: KolbStyleKey
+): KolbStyleKey | null {
+  const quadrants = calculateKolbQuadrants(scores);
+  const primaryScore = quadrants[primary] ?? 0;
+  const runnerUp = (Object.entries(quadrants) as [KolbStyleKey, number][])
+    .filter(([k]) => k !== primary)
+    .sort((a, b) => b[1] - a[1])[0];
+
+  if (runnerUp && primaryScore - runnerUp[1] <= 1) {
+    return runnerUp[0];
+  }
+  return null;
+}
+
+export interface KolbDisplayMeta {
+  key: KolbStyleKey;
+  code: string;
+  namePt: string;
+  axesPt: string;
+  badgePt: string;
+  fullLabelPt: string;
+}
+
+export const KOLB_DISPLAY_META: Record<KolbStyleKey, KolbDisplayMeta> = {
+  DIVERGER: {
+    key: 'DIVERGER',
+    code: 'EC+OR',
+    namePt: 'Divergente',
+    axesPt: 'Sentir e Observar',
+    badgePt: 'Divergente (EC+OR)',
+    fullLabelPt: 'Divergente (EC+OR — Sentir e Observar)',
+  },
+  ASSIMILATOR: {
+    key: 'ASSIMILATOR',
+    code: 'CA+OR',
+    namePt: 'Assimilador',
+    axesPt: 'Pensar e Observar',
+    badgePt: 'Assimilador (CA+OR)',
+    fullLabelPt: 'Assimilador (CA+OR — Pensar e Observar)',
+  },
+  CONVERGER: {
+    key: 'CONVERGER',
+    code: 'CA+EA',
+    namePt: 'Convergente',
+    axesPt: 'Pensar e Agir',
+    badgePt: 'Convergente (CA+EA)',
+    fullLabelPt: 'Convergente (CA+EA — Pensar e Agir)',
+  },
+  ACCOMMODATOR: {
+    key: 'ACCOMMODATOR',
+    code: 'EC+EA',
+    namePt: 'Acomodador',
+    axesPt: 'Sentir e Agir',
+    badgePt: 'Acomodador (EC+EA)',
+    fullLabelPt: 'Acomodador (EC+EA — Sentir e Agir)',
+  },
+};
+
+export function getKolbDisplayInfo(key: KolbStyleKey): KolbDisplayMeta {
+  return KOLB_DISPLAY_META[key] || KOLB_DISPLAY_META.ASSIMILATOR;
+}
+
+export function getKolbResultProfile(resultKey: string, scores?: KolbScores): ResultProfile {
+  const effectiveKey = resolveEffectiveKolbKey(resultKey, scores);
+  return kolbResults[effectiveKey] || kolbResults['DIVERGER'];
 }
 
 // --- Gardner Scoring ---

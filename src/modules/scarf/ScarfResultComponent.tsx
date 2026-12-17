@@ -545,214 +545,332 @@ export const ScarfResultComponent: React.FC<ScarfResultComponentProps> = ({
       subtitle: 'Órbitas de reatividade gravitacional e potenciais por fator',
       icon: <Orbit className="w-4 h-4" />,
       accentColor: '#F26522',
-      render: ({ isDark }) => (
-        <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm p-6 sm:p-8 space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
-            <div>
-              <h3 className="font-extrabold text-base sm:text-lg text-slate-900 dark:text-white flex items-center gap-2">
-                <span className="text-[#F26522]">✦</span> Mapa de Constelação Social
-                (Órbitas de Sensibilidade)
-              </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                O centro representa você. Quanto mais afastada da órbita central, maior a
-                intensidade gravitacional e sensibilidade do fator.
-              </p>
+      render: ({ isDark }) => {
+        const sortedByPct = [...SCARF_ORDER]
+          .map((d) => {
+            const sc = scores[d] ?? 0;
+            const p = Math.round((sc / SCARF_TOTAL) * 100);
+            return {
+              domain: d,
+              score: sc,
+              pct: p,
+              tier: getDomainTier(p),
+              card: getSocialSensitivityCard(d, p),
+            };
+          })
+          .sort((a, b) => b.pct - a.pct);
+
+        const highOrbit = sortedByPct.filter((x) => x.tier === 'alto');
+        const midOrbit = sortedByPct.filter((x) => x.tier === 'medio');
+        const lowOrbit = sortedByPct.filter((x) => x.tier === 'baixo');
+        const highestFactor = sortedByPct[0];
+        const lowestFactor = sortedByPct[sortedByPct.length - 1];
+
+        return (
+          <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm p-6 sm:p-8 space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
+              <div>
+                <h3 className="font-extrabold text-base sm:text-lg text-slate-900 dark:text-white flex items-center gap-2">
+                  <span className="text-[#F26522]">✦</span> Mapa de Constelação Social
+                  (Órbitas de Sensibilidade)
+                </h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                  O centro representa você. Quanto mais distante do centro, maior a sensibilidade
+                  social e a velocidade de ativação emocional daquele fator.
+                </p>
+              </div>
             </div>
-          </div>
 
-          <div className="flex items-center justify-center bg-slate-50/70 dark:bg-slate-800/40 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 overflow-x-auto">
-            <svg viewBox="0 0 520 340" className="w-full max-w-lg h-auto overflow-visible">
-              <circle
-                cx="260"
-                cy="170"
-                r="142"
-                fill="none"
-                stroke="#fdba74"
-                strokeWidth="1.5"
-                strokeDasharray="4 4"
-              />
-              <circle
-                cx="260"
-                cy="170"
-                r="102"
-                fill="none"
-                stroke="#fcd34d"
-                strokeWidth="1.5"
-                strokeDasharray="4 4"
-              />
-              <circle
-                cx="260"
-                cy="170"
-                r="58"
-                fill="none"
-                stroke={isDark ? '#475569' : '#cbd5e1'}
-                strokeWidth="1.5"
-                strokeDasharray="4 4"
-              />
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+              {/* Esquerda: Gráfico Constelação sem sobreposição */}
+              <div className="lg:col-span-7 flex flex-col items-center justify-center bg-slate-50/70 dark:bg-slate-800/40 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 overflow-x-auto">
+                <svg viewBox="0 0 540 370" className="w-full max-w-xl h-auto overflow-visible">
+                  {/* Anéis das órbitas */}
+                  <circle
+                    cx="270"
+                    cy="178"
+                    r="140"
+                    fill="none"
+                    stroke="#fdba74"
+                    strokeWidth="1.5"
+                    strokeDasharray="4 4"
+                  />
+                  <circle
+                    cx="270"
+                    cy="178"
+                    r="100"
+                    fill="none"
+                    stroke="#fcd34d"
+                    strokeWidth="1.5"
+                    strokeDasharray="4 4"
+                  />
+                  <circle
+                    cx="270"
+                    cy="178"
+                    r="58"
+                    fill="none"
+                    stroke={isDark ? '#475569' : '#cbd5e1'}
+                    strokeWidth="1.5"
+                    strokeDasharray="4 4"
+                  />
 
-              <text
-                x="260"
-                y="24"
-                textAnchor="middle"
-                fill="#ea580c"
-                fontSize="10"
-                fontWeight="800"
-                letterSpacing="1"
-              >
-                ÓRBITA ALTA (≥ 70%)
-              </text>
-              <text
-                x="260"
-                y="64"
-                textAnchor="middle"
-                fill="#d97706"
-                fontSize="9"
-                fontWeight="700"
-              >
-                ÓRBITA MODERADA (50% - 69%)
-              </text>
-              <text
-                x="260"
-                y="108"
-                textAnchor="middle"
-                fill={isDark ? '#94a3b8' : '#64748b'}
-                fontSize="8"
-                fontWeight="700"
-              >
-                ÓRBITA BAIXA (&lt; 50%)
-              </text>
+                  {/* Rótulos das órbitas alinhados no eixo inferior livre (+90°), sem colidir com nenhum fator */}
+                  {[
+                    { y: 236, label: 'ÓRBITA BAIXA (< 50%)', color: isDark ? '#94a3b8' : '#64748b', w: 120 },
+                    { y: 278, label: 'ÓRBITA MODERADA (50% – 69%)', color: '#d97706', w: 158 },
+                    { y: 318, label: 'ÓRBITA ALTA (≥ 70%)', color: '#ea580c', w: 122 },
+                  ].map((ring) => (
+                    <g key={ring.label}>
+                      <rect
+                        x={270 - ring.w / 2}
+                        y={ring.y - 9}
+                        width={ring.w}
+                        height={16}
+                        rx={5}
+                        fill={isDark ? '#1e293b' : '#f8fafc'}
+                      />
+                      <text
+                        x="270"
+                        y={ring.y + 2}
+                        textAnchor="middle"
+                        fill={ring.color}
+                        fontSize="8.5"
+                        fontWeight="800"
+                        letterSpacing="0.4"
+                      >
+                        {ring.label}
+                      </text>
+                    </g>
+                  ))}
 
-              <circle
-                cx="260"
-                cy="170"
-                r="24"
-                fill={isDark ? '#1e293b' : '#0f172a'}
-                stroke="#f97316"
-                strokeWidth="2.5"
-              />
-              <text
-                x="260"
-                y="174"
-                textAnchor="middle"
-                fill="#ffffff"
-                fontSize="10"
-                fontWeight="900"
-              >
-                EU
-              </text>
+                  {/* Núcleo Central EU */}
+                  <circle
+                    cx="270"
+                    cy="178"
+                    r="23"
+                    fill={isDark ? '#1e293b' : '#0f172a'}
+                    stroke="#f97316"
+                    strokeWidth="2.5"
+                  />
+                  <text
+                    x="270"
+                    y="182"
+                    textAnchor="middle"
+                    fill="#ffffff"
+                    fontSize="10"
+                    fontWeight="900"
+                  >
+                    EU
+                  </text>
 
-              {SCARF_ORDER.map((domain, idx) => {
+                  {SCARF_ORDER.map((domain, idx) => {
+                    const score = scores[domain] ?? 0;
+                    const pct = Math.round((score / SCARF_TOTAL) * 100);
+                    const tier = getDomainTier(pct);
+                    const card = getSocialSensitivityCard(domain, pct);
+
+                    const angleDeg = -90 + idx * 72;
+                    const angleRad = (angleDeg * Math.PI) / 180;
+                    const radius = 45 + (pct / 100) * 95;
+                    const x = 270 + radius * Math.cos(angleRad);
+                    const y = 178 + radius * Math.sin(angleRad);
+
+                    const nodeColor =
+                      tier === 'alto' ? '#ea580c' : tier === 'medio' ? '#d97706' : '#64748b';
+
+                    const labelText = `${card.title} ${pct}%`;
+                    const boxW = Math.max(92, Math.round(labelText.length * 5.6 + 16));
+                    const isTopNode = idx === 0;
+                    const labelX = isTopNode
+                      ? x - boxW / 2
+                      : x > 270
+                      ? x + 20
+                      : x - 20 - boxW;
+                    const labelY = isTopNode ? y - 40 : y - 11;
+
+                    return (
+                      <g key={domain}>
+                        <line
+                          x1="270"
+                          y1="178"
+                          x2={x}
+                          y2={y}
+                          stroke={nodeColor}
+                          strokeWidth="1.5"
+                          strokeDasharray="2 3"
+                          opacity="0.65"
+                        />
+                        <circle
+                          cx={x}
+                          cy={y}
+                          r="15.5"
+                          fill={nodeColor}
+                          stroke={isDark ? '#0f172a' : '#ffffff'}
+                          strokeWidth="2.5"
+                        />
+                        <text
+                          x={x}
+                          y={y + 4}
+                          textAnchor="middle"
+                          fill="#ffffff"
+                          fontSize="11"
+                          fontWeight="900"
+                        >
+                          {card.letter}
+                        </text>
+                        <rect
+                          x={labelX}
+                          y={labelY}
+                          width={boxW}
+                          height="22"
+                          rx="6"
+                          fill={isDark ? '#0f172a' : '#ffffff'}
+                          stroke={nodeColor}
+                          strokeWidth="1.2"
+                        />
+                        <text
+                          x={labelX + boxW / 2}
+                          y={labelY + 14.5}
+                          textAnchor="middle"
+                          fill={isDark ? '#f8fafc' : '#0f172a'}
+                          fontSize="9.5"
+                          fontWeight="800"
+                        >
+                          {labelText}
+                        </text>
+                      </g>
+                    );
+                  })}
+                </svg>
+              </div>
+
+              {/* Direita: Card Explicativo das Órbitas e Impacto Prático */}
+              <div className="lg:col-span-5 flex flex-col justify-between bg-slate-50/70 dark:bg-slate-800/40 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 space-y-4">
+                <div className="space-y-3">
+                  <div>
+                    <span className="text-[10px] font-black uppercase tracking-wider text-[#F26522] block">
+                      Leitura da Constelação SCARF
+                    </span>
+                    <h4 className="text-sm sm:text-base font-black text-slate-900 dark:text-white mt-0.5">
+                      Como interpretar suas órbitas de sensibilidade
+                    </h4>
+                  </div>
+
+                  {/* Destaques Maior vs Menor Órbita */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2.5">
+                    <div className="p-3 rounded-xl bg-white dark:bg-slate-900/80 border border-orange-200/80 dark:border-orange-800/50 space-y-1">
+                      <div className="flex items-center justify-between text-xs font-extrabold text-orange-700 dark:text-orange-300">
+                        <span>Maior Gravidade · {highestFactor.card.title}</span>
+                        <span className="font-mono tabular-nums">{highestFactor.pct}%</span>
+                      </div>
+                      <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
+                        É o botão mais sensível do seu cérebro social: quando respeitado gera alta
+                        motivação; quando ameaçado provoca reação rápida de defesa.
+                      </p>
+                    </div>
+
+                    <div className="p-3 rounded-xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-700/80 space-y-1">
+                      <div className="flex items-center justify-between text-xs font-extrabold text-slate-700 dark:text-slate-200">
+                        <span>Menor Atrito · {lowestFactor.card.title}</span>
+                        <span className="font-mono tabular-nums">{lowestFactor.pct}%</span>
+                      </div>
+                      <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
+                        Área em que você mantém maior flexibilidade e sofre menos desgaste emocional
+                        diante de mudanças ou frustrações do ambiente.
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Explicação das 3 Faixas */}
+                  <div className="space-y-2 pt-1 text-xs">
+                    <div className="p-2.5 rounded-xl bg-white dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800 space-y-0.5">
+                      <div className="flex items-center justify-between font-bold text-orange-700 dark:text-orange-300">
+                        <span>Órbita Alta (≥ 70%)</span>
+                        <span className="text-[11px] font-mono">
+                          {highOrbit.length > 0
+                            ? highOrbit.map((x) => `${x.card.title} (${x.pct}%)`).join(', ')
+                            : 'Nenhum'}
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-snug">
+                        Gatilhos prioritários: exigem acordos claros e atenção ativa no trabalho e
+                        nos vínculos.
+                      </p>
+                    </div>
+
+                    <div className="p-2.5 rounded-xl bg-white dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800 space-y-0.5">
+                      <div className="flex items-center justify-between font-bold text-amber-700 dark:text-amber-300">
+                        <span>Órbita Moderada (50% – 69%)</span>
+                        <span className="text-[11px] font-mono">
+                          {midOrbit.length > 0
+                            ? midOrbit.map((x) => `${x.card.title} (${x.pct}%)`).join(', ')
+                            : 'Nenhum'}
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-snug">
+                        Sensibilidade equilibrada: oscila conforme o contexto de confiança e
+                        liderança.
+                      </p>
+                    </div>
+
+                    <div className="p-2.5 rounded-xl bg-white dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800 space-y-0.5">
+                      <div className="flex items-center justify-between font-bold text-slate-600 dark:text-slate-300">
+                        <span>Órbita Baixa (&lt; 50%)</span>
+                        <span className="text-[11px] font-mono">
+                          {lowOrbit.length > 0
+                            ? lowOrbit.map((x) => `${x.card.title} (${x.pct}%)`).join(', ')
+                            : 'Nenhum'}
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-snug">
+                        Zona de baixa reatividade: confere tranquilidade, embora possa subestimar o
+                        quanto o outro se importa com esse tema.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="pt-2 border-t border-slate-100 dark:border-slate-800">
+              <span className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
+                Detalhamento Aprofundado por Dimensão
+              </span>
+              <h3 className="text-lg font-black text-slate-900 dark:text-white mt-0.5">
+                Interpretação, Potenciais e Limitações
+              </h3>
+            </div>
+
+            <div className="grid grid-cols-1 gap-5">
+              {SCARF_ORDER.map((domain) => {
                 const score = scores[domain] ?? 0;
                 const pct = Math.round((score / SCARF_TOTAL) * 100);
                 const tier = getDomainTier(pct);
                 const card = getSocialSensitivityCard(domain, pct);
 
-                const angleDeg = -90 + idx * 72;
-                const angleRad = (angleDeg * Math.PI) / 180;
-                const radius = 45 + (pct / 100) * 97;
-                const x = 260 + radius * Math.cos(angleRad);
-                const y = 170 + radius * Math.sin(angleRad);
-
-                const nodeColor =
-                  tier === 'alto' ? '#ea580c' : tier === 'medio' ? '#d97706' : '#64748b';
-                const labelX = x > 260 ? x + 16 : x - 98;
-                const labelY = y - 11;
-
                 return (
-                  <g key={domain}>
-                    <line
-                      x1="260"
-                      y1="170"
-                      x2={x}
-                      y2={y}
-                      stroke={nodeColor}
-                      strokeWidth="1.5"
-                      strokeDasharray="2 3"
-                      opacity="0.6"
-                    />
-                    <circle
-                      cx={x}
-                      cy={y}
-                      r="16"
-                      fill={nodeColor}
-                      stroke={isDark ? '#0f172a' : '#ffffff'}
-                      strokeWidth="2.5"
-                    />
-                    <text
-                      x={x}
-                      y={y + 4}
-                      textAnchor="middle"
-                      fill="#ffffff"
-                      fontSize="11"
-                      fontWeight="900"
-                    >
-                      {card.letter}
-                    </text>
-                    <rect
-                      x={labelX}
-                      y={labelY}
-                      width="88"
-                      height="22"
-                      rx="6"
-                      fill={isDark ? '#0f172a' : '#ffffff'}
-                      stroke={nodeColor}
-                      strokeWidth="1"
-                    />
-                    <text
-                      x={labelX + 6}
-                      y={labelY + 14}
-                      fill={isDark ? '#f8fafc' : '#0f172a'}
-                      fontSize="9"
-                      fontWeight="800"
-                    >
-                      {card.title} {pct}%
-                    </text>
-                  </g>
-                );
-              })}
-            </svg>
-          </div>
-
-          <div className="pt-2 border-t border-slate-100 dark:border-slate-800">
-            <span className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
-              Detalhamento Aprofundado por Dimensão
-            </span>
-            <h3 className="text-lg font-black text-slate-900 dark:text-white mt-0.5">
-              Interpretação, Potenciais e Limitações
-            </h3>
-          </div>
-
-          <div className="grid md:grid-cols-2 gap-6">
-            {SCARF_ORDER.map((domain) => {
-              const score = scores[domain] ?? 0;
-              const pct = Math.round((score / SCARF_TOTAL) * 100);
-              const tier = getDomainTier(pct);
-              const card = getSocialSensitivityCard(domain, pct);
-
-              return (
-                <div
-                  key={domain}
-                  className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 space-y-5 shadow-sm flex flex-col justify-between"
-                >
-                  <div className="space-y-4">
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#F26522] to-amber-600 flex items-center justify-center font-black text-white text-lg shrink-0 shadow-sm">
-                        {card.letter}
+                  <div
+                    key={domain}
+                    className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 sm:p-6 space-y-4 shadow-sm"
+                  >
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#F26522] to-amber-600 flex items-center justify-center font-black text-white text-lg shrink-0 shadow-sm">
+                          {card.letter}
+                        </div>
+                        <div>
+                          <h3 className="text-lg font-black text-slate-900 dark:text-white leading-tight">
+                            {card.title}
+                          </h3>
+                          <p className="text-xs text-slate-500 dark:text-slate-400">
+                            {card.subtitle}
+                          </p>
+                        </div>
                       </div>
-                      <div>
-                        <h3 className="text-lg font-black text-slate-900 dark:text-white leading-tight">
-                          {card.title}
-                        </h3>
-                        <p className="text-xs text-slate-500 dark:text-slate-400">
-                          {card.subtitle}
-                        </p>
-                      </div>
-                    </div>
 
-                    <div className="bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 space-y-2.5">
-                      <div className="flex items-center justify-between flex-wrap gap-2">
-                        <div className="flex items-baseline gap-2">
-                          <span className="text-3xl font-black font-mono tabular-nums text-slate-900 dark:text-white">
+                      <div className="flex items-center gap-3 flex-wrap">
+                        <div className="flex items-baseline gap-1.5">
+                          <span className="text-2xl sm:text-3xl font-black font-mono tabular-nums text-slate-900 dark:text-white">
                             {pct}%
                           </span>
                           <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">
@@ -775,20 +893,22 @@ export const ScarfResultComponent: React.FC<ScarfResultComponentProps> = ({
                           </span>
                         )}
                       </div>
+                    </div>
 
+                    <div className="bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 space-y-2.5">
                       <StandardPrecisionRuler
                         value={pct}
                         accentColor={SCARF_DOMAINS[domain]?.color || '#F26522'}
                         ticks={[25, 50, 75]}
                       />
 
-                      <p className="text-xs text-slate-600 dark:text-slate-300 italic pt-1">
+                      <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 italic pt-1">
                         &ldquo;{card.interpretacao}&rdquo;
                       </p>
                     </div>
 
-                    <div className="space-y-3 pt-1 text-xs">
-                      <div className="p-3.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-800/40 space-y-1">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 text-xs">
+                      <div className="p-4 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-800/40 space-y-1">
                         <strong className="text-emerald-800 dark:text-emerald-300 font-bold block uppercase tracking-wider text-[10px]">
                           Potencial Positivo:
                         </strong>
@@ -797,7 +917,7 @@ export const ScarfResultComponent: React.FC<ScarfResultComponentProps> = ({
                         </p>
                       </div>
 
-                      <div className="p-3.5 rounded-xl bg-rose-50/70 dark:bg-rose-950/20 border border-rose-200 dark:border-rose-800/40 space-y-1">
+                      <div className="p-4 rounded-xl bg-rose-50/70 dark:bg-rose-950/20 border border-rose-200 dark:border-rose-800/40 space-y-1">
                         <strong className="text-rose-800 dark:text-rose-300 font-bold block uppercase tracking-wider text-[10px]">
                           Possível Limitação:
                         </strong>
@@ -807,12 +927,12 @@ export const ScarfResultComponent: React.FC<ScarfResultComponentProps> = ({
                       </div>
                     </div>
                   </div>
-                </div>
-              );
-            })}
+                );
+              })}
+            </div>
           </div>
-        </div>
-      ),
+        );
+      },
     },
     {
       id: 'combinacao',

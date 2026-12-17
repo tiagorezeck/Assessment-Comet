@@ -1,5 +1,5 @@
 import { DimensionId, ClassificationBand, DimensionScore, LikertValue } from '../types/assessment';
-import { DIMENSIONS_LIST } from '../data/questions';
+import { DIMENSIONS, DIMENSIONS_LIST } from '../data/questions';
 
 export const SCORE_BANDS: {
   min: number;
@@ -15,8 +15,8 @@ export const SCORE_BANDS: {
     max: 14,
     label: 'Muito baixo',
     description: 'Área que pede mais atenção para perceber e lidar com as próprias emoções',
-    colorClass: 'text-rose-400',
-    badgeBg: 'bg-rose-500/10 text-rose-300 border-rose-500/20',
+    colorClass: 'text-rose-600 dark:text-rose-400',
+    badgeBg: 'bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/25',
     hex: '#F43F5E'
   },
   {
@@ -24,8 +24,8 @@ export const SCORE_BANDS: {
     max: 20,
     label: 'Baixo',
     description: 'Habilidade que aparece em momentos pontuais, mas ainda oscila no dia a dia',
-    colorClass: 'text-amber-400',
-    badgeBg: 'bg-amber-500/10 text-amber-300 border-amber-500/20',
+    colorClass: 'text-amber-600 dark:text-amber-400',
+    badgeBg: 'bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/25',
     hex: '#F59E0B'
   },
   {
@@ -33,8 +33,8 @@ export const SCORE_BANDS: {
     max: 27,
     label: 'Em desenvolvimento',
     description: 'Habilidade em construção, ficando cada vez mais firme na rotina',
-    colorClass: 'text-sky-400',
-    badgeBg: 'bg-sky-500/10 text-sky-300 border-sky-500/20',
+    colorClass: 'text-sky-600 dark:text-sky-400',
+    badgeBg: 'bg-sky-500/10 text-sky-700 dark:text-sky-300 border-sky-500/25',
     hex: '#38BDF8'
   },
   {
@@ -42,8 +42,8 @@ export const SCORE_BANDS: {
     max: 34,
     label: 'Alto',
     description: 'Comportamento consistente e bem presente no cotidiano',
-    colorClass: 'text-emerald-400',
-    badgeBg: 'bg-emerald-500/10 text-emerald-300 border-emerald-500/20',
+    colorClass: 'text-emerald-600 dark:text-emerald-400',
+    badgeBg: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/25',
     hex: '#34D399'
   },
   {
@@ -51,8 +51,8 @@ export const SCORE_BANDS: {
     max: 40,
     label: 'Muito alto',
     description: 'Ponto forte consolidado e muito presente na forma como você age',
-    colorClass: 'text-orange-400',
-    badgeBg: 'bg-orange-500/10 text-orange-300 border-orange-500/20',
+    colorClass: 'text-orange-600 dark:text-orange-400',
+    badgeBg: 'bg-orange-500/10 text-orange-700 dark:text-orange-300 border-orange-500/25',
     hex: '#FB923C'
   }
 ];
@@ -106,8 +106,9 @@ export function compareDimensionsDescriptive(scores: Record<DimensionId, Dimensi
   const highest = list.filter(s => s.score === maxScore || s.score >= maxScore - 2);
   const lowest = list.filter(s => s.score === minScore || s.score <= minScore + 2);
 
-  const highestNames = highest.map(h => h.name).join(' e ');
-  const lowestNames = lowest.map(l => l.name).join(' e ');
+  const getCanonName = (s: DimensionScore) => DIMENSIONS[s.dimensionId]?.name ?? s.name;
+  const highestNames = highest.map(getCanonName).join(' e ');
+  const lowestNames = lowest.map(getCanonName).join(' e ');
 
   const pillarBehavior: Record<DimensionId, string> = {
     autoconsciencia: 'percebe rápido o que está sentindo e o que dispara suas reações antes de agir',
@@ -121,9 +122,9 @@ export function compareDimensionsDescriptive(scores: Record<DimensionId, Dimensi
 
   let summaryText = '';
   if (maxScore - minScore <= 4) {
-    summaryText = `Seu perfil de Inteligência Emocional está equilibrado nos 5 pilares (entre ${minScore} e ${maxScore} de 40 pontos), liderado por ${topDim.name} (${topDim.score}/40 · ${topDim.classification}). Na prática, você ${pillarBehavior[topDim.dimensionId]} enquanto sustenta nível parecido nas demais habilidades.`;
+    summaryText = `Seu perfil de Inteligência Emocional está equilibrado nos 5 pilares (entre ${minScore} e ${maxScore} de 40 pontos), liderado por ${getCanonName(topDim)} (${topDim.score}/40 · ${topDim.classification}). Na prática, você ${pillarBehavior[topDim.dimensionId]} enquanto sustenta nível parecido nas demais habilidades.`;
   } else {
-    summaryText = `Sua Inteligência Emocional tem maior força em ${highestNames} (${maxScore}/40 · ${topDim.classification}) e menor pontuação em ${lowestNames} (${minScore}/40 · ${lowDim.classification}). Na prática, você ${pillarBehavior[topDim.dimensionId]}, mas pode encontrar mais atrito ou desgaste justamente na frente de ${lowDim.name}.`;
+    summaryText = `Sua Inteligência Emocional tem maior força em ${highestNames} (${maxScore}/40 · ${topDim.classification}) e menor pontuação em ${lowestNames} (${minScore}/40 · ${lowDim.classification}). Na prática, você ${pillarBehavior[topDim.dimensionId]}, mas pode encontrar mais atrito ou desgaste justamente na frente de ${getCanonName(lowDim)}.`;
   }
 
   return {

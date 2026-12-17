@@ -1,7 +1,7 @@
 import React from 'react';
-import { Check, Sparkles, Zap } from 'lucide-react';
+import { Check, Lock, Sparkles, Zap } from 'lucide-react';
 
-export type ChallengeLevelState = 'available' | 'in_progress' | 'completed';
+export type ChallengeLevelState = 'locked' | 'available' | 'in_progress' | 'completed';
 
 interface ChallengeEmblemProps {
   testId: string;
@@ -27,6 +27,7 @@ export const ChallengeEmblem: React.FC<ChallengeEmblemProps> = ({
   const isCompleted = state === 'completed';
   const isInProgress = state === 'in_progress';
   const isAvailable = state === 'available';
+  const isLocked = state === 'locked';
 
   const sizeStyles = {
     sm: {
@@ -71,8 +72,8 @@ export const ChallengeEmblem: React.FC<ChallengeEmblemProps> = ({
       case 'scarf':
       case 'tki':
       case 'conflitos':
-      case 'sei':
-      case 'learnertype':
+      case 'competencia_lideranca':
+      case 'lideranca':
       case 'mbti_integrado':
         return '/assets/aistudio/comportamento_6a7b0781.png';
       case 'bigfive':
@@ -93,6 +94,8 @@ export const ChallengeEmblem: React.FC<ChallengeEmblemProps> = ({
       case 'mindset':
       case 'mentalidade':
       case 'ipip_via_r':
+      case 'sei':
+      case 'learnertype':
         return '/assets/aistudio/mentalidade_af444712.png';
       case 'ie':
       case 'ders':
@@ -149,20 +152,19 @@ export const ChallengeEmblem: React.FC<ChallengeEmblemProps> = ({
         className={`relative ${sizeStyles.wrapper} rounded-full flex items-center justify-center transition-all duration-300 group-hover:scale-105 overflow-hidden ${
           isCompleted
             ? 'bg-white dark:bg-slate-900 border-2 shadow-lg dark:shadow-xl'
-            : isInProgress
+            : isInProgress || isAvailable
             ? 'bg-white dark:bg-slate-900 border-2 shadow-md dark:shadow-lg'
-            : 'bg-slate-50 dark:bg-slate-950/90 border border-slate-300 dark:border-slate-800 hover:border-slate-400 dark:hover:border-slate-600 shadow-sm opacity-90 group-hover:opacity-100'
+            : 'bg-slate-200/80 dark:bg-slate-950/90 border border-slate-300 dark:border-slate-800 opacity-65'
         }`}
         style={{
-          borderColor: isCompleted
-            ? accentColor
-            : isInProgress
-            ? accentColor
-            : undefined,
+          borderColor:
+            isCompleted || isInProgress || isAvailable ? accentColor : undefined,
           boxShadow: isCompleted
             ? `0 0 25px ${accentColor}35, inset 0 0 18px ${accentColor}20`
             : isInProgress
             ? `0 0 20px ${accentColor}40, inset 0 0 15px ${accentColor}25`
+            : isAvailable
+            ? `0 0 16px ${accentColor}25`
             : undefined,
         }}
       >
@@ -171,9 +173,9 @@ export const ChallengeEmblem: React.FC<ChallengeEmblemProps> = ({
           src={getEmblemImage()}
           alt={testId}
           className={`w-[90%] h-[90%] object-cover rounded-full shadow-inner transition-all duration-300 group-hover:scale-105 ${
-            isCompleted
-              ? 'grayscale-0 opacity-100'
-              : 'grayscale opacity-65 group-hover:grayscale-0 group-hover:opacity-90'
+            isLocked
+              ? 'grayscale saturate-0 opacity-40'
+              : 'grayscale-0 opacity-100'
           }`}
         />
 
@@ -205,11 +207,21 @@ export const ChallengeEmblem: React.FC<ChallengeEmblemProps> = ({
         {/* Indicador de Nível Disponível / Pronto para Iniciar */}
         {isAvailable && (
           <div
-            style={{ borderColor: `${accentColor}50` }}
-            className={`absolute ${sizeStyles.sealSize} rounded-full bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-300 flex items-center justify-center shadow-xs ring-2 ring-white dark:ring-slate-950 group-hover:scale-110 transition-transform`}
-            title="Disponível para iniciar"
+            style={{ borderColor: `${accentColor}60` }}
+            className={`absolute ${sizeStyles.sealSize} rounded-full bg-white dark:bg-slate-800 text-amber-500 flex items-center justify-center shadow-xs ring-2 ring-white dark:ring-slate-950 group-hover:scale-110 transition-transform`}
+            title="Liberado para iniciar"
           >
-            <Sparkles className={`${sizeStyles.sealIcon} text-slate-400 dark:text-slate-400 group-hover:text-amber-500 transition-colors`} />
+            <Sparkles className={`${sizeStyles.sealIcon} text-amber-500`} />
+          </div>
+        )}
+
+        {/* Indicador de Nível Bloqueado (Sem cor / Modo visualização) */}
+        {isLocked && (
+          <div
+            className={`absolute ${sizeStyles.sealSize} rounded-full bg-slate-200 dark:bg-slate-800 text-slate-500 dark:text-slate-400 flex items-center justify-center shadow-xs ring-2 ring-white dark:ring-slate-950`}
+            title="Bloqueado — clique para conhecer a metodologia ou adquirir"
+          >
+            <Lock className={`${sizeStyles.sealIcon}`} />
           </div>
         )}
       </div>

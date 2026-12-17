@@ -1,8 +1,14 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { CompletedTestRecord } from '../../types/auth';
 import { DiscStyle, Scores } from '../../types/disc';
 import { FONT, NAVY, SANS, T } from '../../data/discData';
 import { TeamDiscQuadrant } from './TeamDiscQuadrant';
+import { CompanyInsightsPanel } from './CompanyInsightsPanel';
+import { CompanyExecutiveReportModal } from './CompanyExecutiveReportModal';
+import {
+  CompanyAnalyticsSnapshot,
+  computeCompanyAnalytics,
+} from '../../modules/interrelations/multiTestEnricher';
 import {
   Users,
   UserPlus,
@@ -12,24 +18,36 @@ import {
   TrendingUp,
   CheckCircle2,
   AlertTriangle,
+  FileText,
+  Filter,
 } from 'lucide-react';
 
 interface TeamMatrixViewProps {
   members: CompletedTestRecord[];
+  allTests?: CompletedTestRecord[];
   companyName: string;
+  companyCnpj?: string;
+  analytics?: CompanyAnalyticsSnapshot;
   onViewReport: (record: CompletedTestRecord) => void;
   onAddMember: (newMember: CompletedTestRecord) => void;
   onDeleteMember?: (memberId: string) => void;
+  onOpenTestsLinks?: () => void;
 }
 
 export const TeamMatrixView: React.FC<TeamMatrixViewProps> = ({
   members,
+  allTests,
   companyName,
+  companyCnpj,
+  analytics: externalAnalytics,
   onViewReport,
   onAddMember,
   onDeleteMember,
+  onOpenTestsLinks,
 }) => {
   const [showAddModal, setShowAddModal] = useState(false);
+  const [showExecutiveReport, setShowExecutiveReport] = useState(false);
+  const [departmentFilter, setDepartmentFilter] = useState<string>('all');
   const [newName, setNewName] = useState('');
   const [newRole, setNewRole] = useState('');
   const [newDept, setNewDept] = useState('');
@@ -37,13 +55,36 @@ export const TeamMatrixView: React.FC<TeamMatrixViewProps> = ({
   const [newBlend, setNewBlend] = useState('DI');
   const [newAvatarUrl, setNewAvatarUrl] = useState('');
 
+  const resolvedAnalytics = useMemo(() => {
+    if (externalAnalytics) return externalAnalytics;
+    return computeCompanyAnalytics(
+      allTests || members,
+      {
+        id: '',
+        name: companyName,
+        cnpj: companyCnpj,
+        accessCode: '',
+        departmentList: [],
+        createdAt: '',
+      },
+      []
+    );
+  }, [externalAnalytics, allTests, members, companyName, companyCnpj]);
+
+  const displayedMembers = useMemo(() => {
+    if (departmentFilter === 'all') return members;
+    return members.filter(
+      (m) => (m.department || 'Geral / Sem Setor').trim() === departmentFilter
+    );
+  }, [members, departmentFilter]);
+
   // Counts and percentages
   const counts: Record<DiscStyle, number> = { D: 0, I: 0, S: 0, C: 0 };
-  members.forEach((m) => {
+  displayedMembers.forEach((m) => {
     if (m.primaryStyle) counts[m.primaryStyle] = (counts[m.primaryStyle] || 0) + 1;
   });
 
-  const total = members.length || 1;
+  const total = displayedMembers.length || 1;
   const pD = Math.round((counts.D / total) * 100);
   const pI = Math.round((counts.I / total) * 100);
   const pS = Math.round((counts.S / total) * 100);
@@ -145,15 +186,46 @@ export const TeamMatrixView: React.FC<TeamMatrixViewProps> = ({
           </p>
         </div>
 
-        <button
-          onClick={() => setShowAddModal(true)}
-          style={{ background: '#4F46E5' }}
-          className="px-5 py-3 rounded-2xl text-white font-bold text-xs tracking-wide shadow-lg hover:opacity-95 transition-all flex items-center gap-2 cursor-pointer shrink-0"
-        >
-          <UserPlus className="w-4 h-4" />
-          <span>+ Adicionar Membro da Equipe</span>
-        </button>
+        <div className="flex items-center gap-2.5 flex-wrap shrink-0">
+          <button
+            type="button"
+            onClick={() => setShowExecutiveReport(true)}
+            className="px-4 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 font-bold text-xs tracking-wide transition-all flex items-center gap-2 cursor-pointer whitespace-nowrap"
+          >
+            <FileText className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+            <span>Resumo Executivo</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setShowAddModal(true)}
+            style={{ background: '#4F46E5' }}
+            className="px-5 py-3 rounded-2xl text-white font-bold text-xs tracking-wide shadow-lg hover:opacity-95 transition-all flex items-center gap-2 cursor-pointer shrink-0 whitespace-nowrap"
+          >
+            <UserPlus className="w-4 h-4" />
+            <span>+ Adicionar Membro da Equipe</span>
+          </button>
+        </div>
       </div>
+
+      {/* Filtro ativo de setor (quando clicado no comparativo de setores) */}
+      {departmentFilter !== 'all' && (
+        <div className="px-4 py-2.5 rounded-2xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 flex items-center justify-between gap-3 text-xs">
+          <div className="flex items-center gap-2 text-indigo-900 dark:text-indigo-200 font-semibold">
+            <Filter className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
+            <span>
+              Filtrando matriz DISC pelo setor: <strong>{departmentFilter}</strong> ({displayedMembers.length} colaborador(es))
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setDepartmentFilter('all')}
+            className="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-indigo-200 dark:border-indigo-700 text-indigo-700 dark:text-indigo-300 font-bold hover:bg-indigo-100 dark:hover:bg-indigo-900/50 cursor-pointer"
+          >
+            Mostrar Toda a Empresa
+          </button>
+        </div>
+      )}
 
       {/* ── GRID SUPERIOR: MAPEAMENTO 2D + EQUILÍBRIO DAS 4 DIMENSÕES (IMAGEM 1) ── */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
@@ -170,7 +242,7 @@ export const TeamMatrixView: React.FC<TeamMatrixViewProps> = ({
           </div>
 
           <TeamDiscQuadrant
-            members={members}
+            members={displayedMembers}
             onSelectMember={(m) => onViewReport(m)}
           />
         </div>
@@ -183,7 +255,7 @@ export const TeamMatrixView: React.FC<TeamMatrixViewProps> = ({
               Equilíbrio das 4 Dimensões
             </div>
             <div className="text-xs text-slate-500 dark:text-slate-400 mb-5">
-              Total de {members.length} colaboradores/líderes cadastrados
+              Total de {displayedMembers.length} colaboradores/líderes {departmentFilter !== 'all' ? `em ${departmentFilter}` : 'cadastrados'}
             </div>
 
             {/* Barras de Dimensão */}
@@ -261,6 +333,25 @@ export const TeamMatrixView: React.FC<TeamMatrixViewProps> = ({
       </div>
 
 
+
+      {/* ── PAINEL ESTRATÉGICO: SETORES, FIT CARGO × PERFIL & CLIMA PSICOSSOCIAL ── */}
+      <CompanyInsightsPanel
+        analytics={resolvedAnalytics}
+        selectedDepartment={departmentFilter}
+        onSelectDepartmentFilter={(dept) => setDepartmentFilter(dept)}
+        onOpenTestsLinks={onOpenTestsLinks}
+      />
+
+      {/* ── MODAL: RESUMO EXECUTIVO CORPORATIVO (IMPRESSÃO / PDF) ── */}
+      {showExecutiveReport && (
+        <CompanyExecutiveReportModal
+          companyName={companyName}
+          cnpj={companyCnpj}
+          analytics={resolvedAnalytics}
+          allTests={allTests || members}
+          onClose={() => setShowExecutiveReport(false)}
+        />
+      )}
 
       {/* ── MODAL: ADICIONAR MEMBRO DA EQUIPE ── */}
       {showAddModal && (

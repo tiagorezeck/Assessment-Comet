@@ -1,0 +1,815 @@
+import { AuthUser, CompletedTestRecord } from '../../types/auth';
+import { DiscStyle } from '../../types/disc';
+import { getStoredCompanies, getStoredTests } from '../auth/authStore';
+import {
+  getCompanyPlans,
+  getCompanyQuotaLedger,
+  getEffectiveStandalonePrice,
+  getInviteLinks,
+  getLeadPackages,
+  isBonusAreaVisibleForUser,
+  isTestUnlockedForUser,
+  normalizeTestId,
+} from '../auth/licensingStore';
+import {
+  computeCompanyAnalytics,
+  extractUniqueDiscMembersAndBundles,
+} from '../interrelations/multiTestEnricher';
+import {
+  ALL_DIMENSIONS_ORDER,
+  AVAILABLE_TESTS,
+  CORE_TESTS,
+  getTestDefinition,
+} from '../tests/registry';
+import {
+  IanCompletedRecordSummary,
+  IanContextSnapshot,
+  IanDimensionProgress,
+  IanTeamMemberSummary,
+} from './types';
+
+function resolveNormalizedTestId(rec: CompletedTestRecord): string {
+  const raw = (rec.testType || 'disc').toLowerCase().trim();
+  if (raw === 'disc') return 'disc';
+  if (raw === 'mindset' || raw === 'mindset_top' || rec.id.includes('mindset')) return 'mindset_top';
+  if (raw === 'mentalidade' || raw === 'mapamental' || rec.id.includes('mapamental')) return 'mapamental';
+  if (raw === 'lideranca' || raw === 'competencia_lideranca' || rec.id.includes('lideranca')) {
+    return 'competencia_lideranca';
+  }
+  if (raw === 'origem-disc' || raw === 'origem_disc' || rec.id.includes('origem_disc')) {
+    return 'origem_disc';
+  }
+  if (raw === 'enneagram' || raw === 'eneagrama' || rec.id.includes('eneagram')) return 'eneagrama';
+  if (rec.bonusResult?.instrumentId) {
+    if (rec.bonusResult.instrumentId === 'inst:ipip_via_r:v1') return 'ipip_via_r';
+    if (
+      rec.bonusResult.instrumentId === 'inst:mbti40:v1' ||
+      rec.bonusResult.instrumentId === 'inst:oejts12:v1'
+    ) {
+      return 'mbti_integrado';
+    }
+    if (
+      rec.bonusResult.instrumentId === 'inst:ipip_bis_bas:v1' ||
+      rec.bonusResult.instrumentId === 'inst:comet_impulso:v1' ||
+      rec.bonusResult.instrumentId === 'inst:comet_sensibilidade:v1'
+    ) {
+      return 'neurotemperamento';
+    }
+  }
+  return normalizeTestId(raw);
+}
+
+function summarizeRecordInsight(rec: CompletedTestRecord, normId: string): {
+  insight: string;
+  detailedResults: string;
+  hasPdi: boolean;
+} {
+  if (normId === 'disc') {
+    const sc = rec.scores;
+    const blend = rec.blendKey ? ` (${rec.blendKey})` : '';
+    const insight = `Perfil predominante ${rec.primaryStyle}${blend} — D:${sc.D}% · I:${sc.I}% · S:${sc.S}% · C:${sc.C}%`;
+    const parts = [insight];
+    if (rec.breakdown?.natural && rec.breakdown?.adapted) {
+      const nat = rec.breakdown.natural;
+      const adp = rec.breakdown.adapted;
+      parts.push(
+        `Natural(D:${nat.D}%,I:${nat.I}%,S:${nat.S}%,C:${nat.C}%) | Adaptado(D:${adp.D}%,I:${adp.I}%,S:${adp.S}%,C:${adp.C}%)`
+      );
+    }
+    if (rec.strengthsResult?.talents?.length) {
+      const topTalents = [...rec.strengthsResult.talents]
+        .sort((a, b) => a.rank - b.rank)
+        .slice(0, 5);
+      parts.push(
+        `Top Forças DISC: ${topTalents
+          .map((t) => `${t.name} (${t.score}%)`)
+          .join(', ')}`
+      );
+    }
+    return { insight, detailedResults: parts.join(' | '), hasPdi: true };
+  }
+
+  if (normId === 'scarf' && rec.scarfResult) {
+    const sc = rec.scarfResult.scores || {};
+    const ranking = Array.isArray(rec.scarfResult.ranking)
+      ? rec.scarfResult.ranking.join(' > ')
+      : '';
+    const scoresStr = Object.entries(sc)
+      .map(([k, v]) => `${k}:${v}`)
+      .join(', ');
+    const insight = `SCARF ranking: ${ranking || rec.blendKey || 'mapeado'}`;
+    return {
+      insight,
+      detailedResults: `${insight} | Escores(${scoresStr})`,
+      hasPdi: false,
+    };
+  }
+
+  if (normId === 'tki' && rec.tkiResult) {
+    const res = rec.tkiResult as any;
+    const modeScores = res.scores
+      ? Object.entries(res.scores)
+          .map(([k, v]) => `${k}:${v}`)
+          .join(', ')
+      : '';
+    const insight = `TKI estilo dominante: ${res.dominantMode || rec.blendKey || 'mapeado'}${
+      res.secondaryMode ? ` (secundário: ${res.secondaryMode})` : ''
+    }`;
+    return {
+      insight,
+      detailedResults: `${insight}${modeScores ? ` | Modos(${modeScores})` : ''}`,
+      hasPdi: false,
+    };
+  }
+
+  if (normId === 'competencia_lideranca' && rec.liderancaResult) {
+    const res = rec.liderancaResult as any;
+    const badge = res.profileBadge?.title || res.profileBadge?.code || rec.blendKey || '';
+    const macros = Array.isArray(res.macroAreas)
+      ? res.macroAreas.map((m: any) => `${m.title || m.key}:${m.percentage}%`).join(', ')
+      : '';
+    const insight = `Liderança Northouse: ${badge}`;
+    return {
+      insight,
+      detailedResults: `${insight}${macros ? ` | Macroáreas(${macros})` : ''}`,
+      hasPdi: false,
+    };
+  }
+
+  if (normId === 'bigfive' && rec.bigfiveResult?.results?.length) {
+    const levelLabel = (lvl?: string) =>
+      lvl === 'high' ? 'Elevado' : lvl === 'low' ? 'Baixo' : 'Moderado';
+    const byKey = new Map(rec.bigfiveResult.results.map((r) => [r.domain, r]));
+    const insight = `Big Six (OCEAN-H) — O:${Math.round(byKey.get('O')?.percentage ?? 0)}% (${levelLabel(
+      byKey.get('O')?.scoreText
+    )}) · C:${Math.round(byKey.get('C')?.percentage ?? 0)}% (${levelLabel(
+      byKey.get('C')?.scoreText
+    )}) · E:${Math.round(byKey.get('E')?.percentage ?? 0)}% (${levelLabel(
+      byKey.get('E')?.scoreText
+    )}) · A:${Math.round(byKey.get('A')?.percentage ?? 0)}% (${levelLabel(
+      byKey.get('A')?.scoreText
+    )}) · N/Neuroticismo:${Math.round(byKey.get('N')?.percentage ?? 0)}% (${levelLabel(
+      byKey.get('N')?.scoreText
+    )}) · H/Honestidade:${Math.round(byKey.get('H')?.percentage ?? 0)}% (${levelLabel(
+      byKey.get('H')?.scoreText
+    )})`;
+
+    const domainDetails = rec.bigfiveResult.results
+      .map((dom) => {
+        const facetsStr = Array.isArray(dom.facets)
+          ? dom.facets
+              .map((f) => `${f.title}:${Math.round(f.percentage)}% (${levelLabel(f.scoreText)})`)
+              .join(', ')
+          : '';
+        return `${dom.domain} (${dom.title}): ${Math.round(dom.percentage)}% [${levelLabel(
+          dom.scoreText
+        )}, ${dom.score}/${dom.maxScore}]${facetsStr ? ` {Facetas: ${facetsStr}}` : ''}`;
+      })
+      .join(' | ');
+
+    return {
+      insight,
+      detailedResults: domainDetails,
+      hasPdi: false,
+    };
+  }
+
+  if (normId === 'ysq' && rec.ysqResult) {
+    const res = rec.ysqResult as any;
+    const schemas = Array.isArray(res.schemas)
+      ? res.schemas
+          .filter((s: any) => (s.score || s.percentage || 0) > 0)
+          .sort((a: any, b: any) => (b.percentage ?? b.score ?? 0) - (a.percentage ?? a.score ?? 0))
+          .slice(0, 8)
+          .map(
+            (s: any) =>
+              `${s.name || s.title || s.id}:${Math.round(s.percentage ?? s.average ?? s.score ?? 0)}${
+                s.percentage !== undefined ? '%' : ''
+              }${s.severity ? `(${s.severity})` : ''}`
+          )
+          .join(', ')
+      : '';
+    const elevated = Array.isArray(res.elevatedSchemas)
+      ? res.elevatedSchemas.map((s: any) => s.name || s.title || s).join(', ')
+      : '';
+    const insight = `YSQ-S3${elevated ? ` — Esquemas elevados: ${elevated}` : ''}`;
+    return {
+      insight,
+      detailedResults: [insight, schemas ? `Top Esquemas: ${schemas}` : ''].filter(Boolean).join(' | '),
+      hasPdi: false,
+    };
+  }
+
+  if (normId === 'apego' && rec.apegoResult) {
+    const diag = rec.apegoResult?.diagnostico || rec.apegoResult || {};
+    const style = diag.estilo || diag.style || diag.titulo || rec.blendKey || 'mapeado';
+    const ans = diag.ansiedade ?? diag.anxiety ?? diag.scores?.ansiedade;
+    const evit = diag.evitacao ?? diag.avoidance ?? diag.scores?.evitacao;
+    const insight = `Estilo de Apego: ${style}`;
+    return {
+      insight,
+      detailedResults: `${insight}${ans !== undefined ? ` | Ansiedade:${ans}` : ''}${
+        evit !== undefined ? ` | Evitação:${evit}` : ''
+      }`,
+      hasPdi: false,
+    };
+  }
+
+  if (normId === 'triade' && rec.triadeResult) {
+    const res = rec.triadeResult as any;
+    const sc = res.scores || res.dimensions || {};
+    const scoresStr =
+      typeof sc === 'object'
+        ? Object.entries(sc)
+            .map(([k, v]: [string, any]) =>
+              `${k}:${typeof v === 'object' ? v.mean ?? v.score ?? v.percentage ?? '' : v}`
+            )
+            .join(', ')
+        : '';
+    const insight = `SD3 Tríade Obscura: ${res.pattern?.label || res.patternName || rec.blendKey || 'mapeado'}`;
+    return {
+      insight,
+      detailedResults: `${insight}${scoresStr ? ` | Dimensões(${scoresStr})` : ''}`,
+      hasPdi: false,
+    };
+  }
+
+  if (normId === 'mapamental' && (rec.mapaMentalResult || rec.seiResult)) {
+    const res = rec.mapaMentalResult?.results || {};
+    const pct = res.percentages || {};
+    const ranking = Array.isArray(res.ranking)
+      ? res.ranking.map((r: any) => `${r.dimension}:${r.percentage}%`).join(' > ')
+      : '';
+    const sei = rec.seiResult || rec.mapaMentalResult?.seiResult;
+    const seiStr = sei
+      ? `VARK:${sei.varkKey || '-'}, Kolb:${sei.kolbKey || '-'}, Gardner:${
+          Array.isArray(sei.gardnerKeys) ? sei.gardnerKeys.join('/') : '-'
+        }`
+      : '';
+    const insight = `Perfil Mental ${ranking || `L:${pct.L || 0}% T:${pct.T || 0}% R:${pct.R || 0}% E:${pct.E || 0}%`}`;
+    return {
+      insight,
+      detailedResults: `${insight}${seiStr ? ` | SEI 360(${seiStr})` : ''}`,
+      hasPdi: false,
+    };
+  }
+
+  if (normId === 'mindset_top' && rec.mindsetTopResult) {
+    const res = rec.mindsetTopResult as any;
+    const dims = Array.isArray(res.dimensions)
+      ? res.dimensions.map((d: any) => `${d.title || d.id}:${d.percentage ?? d.score}%`).join(', ')
+      : '';
+    const insight = `Mindset de Crescimento: ${res.growthIndex ?? ''}% (${res.profileLabel || rec.blendKey || 'mapeado'})`;
+    return {
+      insight,
+      detailedResults: `${insight}${dims ? ` | Dimensões(${dims})` : ''}`,
+      hasPdi: false,
+    };
+  }
+
+  if (normId === 'sabotadores') {
+    const maas = rec.maasResult || rec.sabotadoresResult?.maasResult;
+    const maasStr = maas
+      ? `MAAS Atenção Plena: ${Number(maas.mean || 0).toFixed(2)}/5 (${maas.level || maas.bandLabel || ''})`
+      : '';
+    const insight = `${rec.blendKey ? `Sabotadores: ${rec.blendKey}` : 'Sabotadores + MAAS'}`;
+    return {
+      insight,
+      detailedResults: [insight, maasStr].filter(Boolean).join(' | '),
+      hasPdi: false,
+    };
+  }
+
+  if (normId === 'ancoras' && rec.ancorasResult) {
+    const res = rec.ancorasResult as any;
+    const avg = res.averages
+      ? Object.entries(res.averages)
+          .sort(([, a], [, b]) => Number(b) - Number(a))
+          .map(([k, v]) => `${k}:${Number(v).toFixed(1)}`)
+          .join(', ')
+      : '';
+    const insight = `P³ Carreira — Âncora dominante: ${res.dominant || '-'} (sec: ${
+      res.secondary || '-'
+    }), RIASEC: ${res.hollandCode || '-'}`;
+    return {
+      insight,
+      detailedResults: `${insight}${avg ? ` | Médias(${avg})` : ''}`,
+      hasPdi: false,
+    };
+  }
+
+  if (normId === 'ie' || rec.ieResult) {
+    const sc = rec.ieResult?.scores || {};
+    const dims = Object.entries(sc)
+      .map(([k, v]: [string, any]) =>
+        `${k}:${typeof v === 'object' ? v.percentage ?? v.score ?? v.average ?? '' : v}`
+      )
+      .join(', ');
+    const pdiTitles = Array.isArray(rec.ieResult?.pdiItems)
+      ? rec.ieResult.pdiItems
+          .slice(0, 4)
+          .map((p: any) => p.title || p.action || p.dimension)
+          .join('; ')
+      : '';
+    const insight = rec.blendKey
+      ? `Inteligência Emocional: ${rec.blendKey}`
+      : 'Inteligência Emocional mapeada em 5 dimensões';
+    return {
+      insight,
+      detailedResults: [insight, dims ? `Dimensões(${dims})` : '', pdiTitles ? `PDI(${pdiTitles})` : '']
+        .filter(Boolean)
+        .join(' | '),
+      hasPdi: true,
+    };
+  }
+
+  if (normId === 'ders' && rec.dersResult) {
+    const res = rec.dersResult as any;
+    const ar = rec.autorregulacaoResult || res.autorregulacaoResult;
+    const subs = res.subscales
+      ? Object.entries(res.subscales)
+          .map(([k, v]: [string, any]) => `${k}:${typeof v === 'object' ? v.score ?? v : v}`)
+          .join(', ')
+      : '';
+    const insight = `DERS-36 Total: ${res.totalScore36 ?? '-'}/180 (${res.overallLabel || rec.blendKey || ''})`;
+    return {
+      insight,
+      detailedResults: [
+        insight,
+        subs ? `Subescalas(${subs})` : '',
+        ar ? `Autorregulação: ${Number(ar.overallMean || 0).toFixed(2)}/5` : '',
+      ]
+        .filter(Boolean)
+        .join(' | '),
+      hasPdi: false,
+    };
+  }
+
+  if (normId === 'peap' || rec.peapResult) {
+    const res = rec.peapResult as any;
+    const uni = res?.unifiedAnalysis || {};
+    const insight = `PEAP Índice Global: ${uni.globalMindsetIndex ?? '-'}% (${uni.profileTitle || rec.blendKey || ''})`;
+    const pillars = Array.isArray(uni.pillars)
+      ? uni.pillars.map((p: any) => `${p.name || p.id}:${p.score ?? p.percentage}%`).join(', ')
+      : '';
+    return {
+      insight,
+      detailedResults: `${insight}${pillars ? ` | Pilares(${pillars})` : ''}`,
+      hasPdi: true,
+    };
+  }
+
+  if (normId === 'perma' && rec.permaResult) {
+    const sc = rec.permaResult.scores || {};
+    const metrics = Object.entries(sc)
+      .map(([k, v]) => `${k}:${v}`)
+      .join(', ');
+    const insight = `PERMA-Profiler + WHO-5 (Overall: ${sc.overall ?? '-'})`;
+    return {
+      insight,
+      detailedResults: `${insight}${metrics ? ` | Escalas(${metrics})` : ''}`,
+      hasPdi: false,
+    };
+  }
+
+  if (normId === 'temperamento') {
+    const sc = rec.scores;
+    const typ = rec.typixDiscoveryResult as any;
+    const insight = `Temperamento ${rec.blendKey || typ?.blendLabel || rec.primaryStyle} — Colérico:${sc.D}% Sanguíneo:${sc.I}% Fleumático:${sc.S}% Melancólico:${sc.C}%`;
+    return {
+      insight,
+      detailedResults: `${insight}${typ?.primaryArchetype ? ` | Arquétipo:${typ.primaryArchetype}` : ''}`,
+      hasPdi: false,
+    };
+  }
+
+  if (normId === 'tci' && rec.tciResult) {
+    const res = rec.tciResult as any;
+    const sc = res.scores
+      ? Object.entries(res.scores)
+          .map(([k, v]) => `${k}:${v}`)
+          .join(', ')
+      : '';
+    const insight = `TCI Cloninger: ${res.archetype || rec.blendKey || 'mapeado'}`;
+    return {
+      insight,
+      detailedResults: `${insight}${sc ? ` | 7 Dimensões(${sc})` : ''}`,
+      hasPdi: false,
+    };
+  }
+
+  if (normId === 'kts' && rec.ktsResult) {
+    const res = rec.ktsResult as any;
+    const insight = `Keirsey KTS-II: ${res.typeCode || '-'} (${res.temperamentName || res.temperamentId || '-'})`;
+    const axes = res.axisScores
+      ? Object.entries(res.axisScores)
+          .map(([k, v]) => `${k}:${v}`)
+          .join(', ')
+      : '';
+    return {
+      insight,
+      detailedResults: `${insight}${axes ? ` | Eixos(${axes})` : ''}`,
+      hasPdi: false,
+    };
+  }
+
+  if (normId === 'reacao' || rec.reacaoResult) {
+    const res = rec.reacaoResult as any;
+    const pred = res?.predominantConstructive?.name || rec.blendKey || 'mapeado';
+    const dims = Array.isArray(res?.dimensionScores)
+      ? res.dimensionScores.map((d: any) => `${d.name || d.dimensionId}:${d.percentage ?? d.score}%`).join(', ')
+      : '';
+    const insight = `Reação à Frustração: ${pred}`;
+    return {
+      insight,
+      detailedResults: `${insight}${dims ? ` | Dimensões(${dims})` : ''}`,
+      hasPdi: true,
+    };
+  }
+
+  if (normId === 'eneagrama' && rec.eneagramaResult) {
+    const res = rec.eneagramaResult as any;
+    const scoresStr = res.scores
+      ? Object.entries(res.scores)
+          .map(([k, v]) => `T${k}:${v}`)
+          .join(', ')
+      : '';
+    const insight = `Eneagrama: Tipo ${res.wingCode || res.primaryType || rec.blendKey}`;
+    return {
+      insight,
+      detailedResults: `${insight}${res.centre ? ` (Centro ${res.centre})` : ''}${
+        scoresStr ? ` | Tipos(${scoresStr})` : ''
+      }`,
+      hasPdi: false,
+    };
+  }
+
+  if (normId === 'origem_disc' && rec.origemDiscResult) {
+    const res = rec.origemDiscResult as any;
+    const insight = `ORIGEM DISC (DISC ${res.discSnapshot?.blendKey || rec.blendKey || ''})`;
+    const summary = res.synthesisHeadline || res.dominantInfluenceSummary || '';
+    return {
+      insight,
+      detailedResults: [insight, summary].filter(Boolean).join(' | '),
+      hasPdi: false,
+    };
+  }
+
+  if (rec.bonusResult) {
+    const b = rec.bonusResult;
+    const dims = Array.isArray(b.dimensions)
+      ? b.dimensions
+          .map(
+            (d) =>
+              `${d.name || d.shortName}:${Math.round(d.percentage ?? 0)}% (${d.rawScore}/${d.maxScore}${
+                d.bandLabel ? `, ${d.bandLabel}` : ''
+              })`
+          )
+          .join(', ')
+      : '';
+    const vias = Array.isArray(b.viaVirtues)
+      ? b.viaVirtues
+          .slice(0, 6)
+          .map((v) => `${v.name || v.shortName}:${Math.round(v.meanPercentage ?? 0)}%`)
+          .join(', ')
+      : '';
+    const overall =
+      b.overallScore !== undefined || b.overallLabel
+        ? `Geral: ${b.overallScore ?? ''} ${b.overallLabel ? `(${b.overallLabel})` : ''}`.trim()
+        : '';
+    const insight = `${b.instrumentCode || b.instrumentTitle}: ${
+      b.oejtsType || b.overallLabel || rec.blendKey || 'concluído'
+    }`;
+    return {
+      insight,
+      detailedResults: [insight, overall, dims ? `Dimensões(${dims})` : '', vias ? `Virtudes(${vias})` : '']
+        .filter(Boolean)
+        .join(' | '),
+      hasPdi: false,
+    };
+  }
+
+  const fallback = rec.blendKey
+    ? `${rec.blendKey}`
+    : `${rec.testTitle || normId.toUpperCase()} concluído`;
+  return {
+    insight: fallback,
+    detailedResults: fallback,
+    hasPdi: false,
+  };
+}
+
+export function buildIanContextSnapshot(
+  currentUser: AuthUser,
+  overrideCompanyId?: string
+): IanContextSnapshot {
+  const allTests = getStoredTests();
+  const allCompanies = getStoredCompanies();
+  const bonusVisible = isBonusAreaVisibleForUser(currentUser);
+
+  const isCompanyManager = currentUser.role === 'empresa';
+  const isAdmin = currentUser.role === 'admin';
+
+  // Escopo de registros conforme permissão do usuário
+  let scopedPersonalTests: CompletedTestRecord[] = [];
+  if (isAdmin) {
+    scopedPersonalTests = allTests;
+  } else if (isCompanyManager) {
+    const targetCompId = overrideCompanyId || currentUser.companyId;
+    scopedPersonalTests = allTests.filter(
+      (t) =>
+        t.participantId === currentUser.id ||
+        (currentUser.email && t.participantEmail === currentUser.email) ||
+        (targetCompId && t.companyId === targetCompId)
+    );
+  } else {
+    scopedPersonalTests = allTests.filter(
+      (t) =>
+        t.participantId === currentUser.id ||
+        (currentUser.email && t.participantEmail === currentUser.email) ||
+        t.participantName === currentUser.name
+    );
+  }
+
+  const rawRecordsById: Record<string, CompletedTestRecord> = {};
+  const completedRecords: IanCompletedRecordSummary[] = [];
+
+  const sortedRecords = [...scopedPersonalTests].sort(
+    (a, b) => new Date(b.completedAt).getTime() - new Date(a.completedAt).getTime()
+  );
+
+  let latestDiscRecord: CompletedTestRecord | undefined;
+  let latestIeRecord: CompletedTestRecord | undefined;
+  let latestReacaoRecord: CompletedTestRecord | undefined;
+
+  for (const rec of sortedRecords) {
+    rawRecordsById[rec.id] = rec;
+    const normId = resolveNormalizedTestId(rec);
+    const def = getTestDefinition(normId);
+    const { insight, detailedResults, hasPdi } = summarizeRecordInsight(rec, normId);
+
+    const isOwnRecord =
+      rec.participantId === currentUser.id ||
+      (currentUser.email && rec.participantEmail === currentUser.email) ||
+      rec.participantName === currentUser.name;
+
+    if (normId === 'disc' && (!latestDiscRecord || isOwnRecord)) {
+      if (!latestDiscRecord || isOwnRecord) {
+        if (!latestDiscRecord) latestDiscRecord = rec;
+        else if (isOwnRecord && latestDiscRecord.participantId !== currentUser.id) {
+          latestDiscRecord = rec;
+        }
+      }
+    }
+    if (normId === 'ie' && !latestIeRecord) latestIeRecord = rec;
+    if (normId === 'reacao' && !latestReacaoRecord) latestReacaoRecord = rec;
+
+    completedRecords.push({
+      recordId: rec.id,
+      testId: normId,
+      testName:
+        def?.name ||
+        rec.bonusResult?.instrumentTitle ||
+        rec.testTitle ||
+        normId.toUpperCase(),
+      shortName:
+        def?.shortName ||
+        rec.bonusResult?.instrumentCode ||
+        rec.testTitle ||
+        normId.toUpperCase(),
+      dimensionId: def?.dimensionId || (rec.bonusResult ? 'bonus' : 'comportamento'),
+      dimensionName:
+        def?.dimensionName || (rec.bonusResult ? 'Área Bônus' : 'Comportamento'),
+      completedAt: rec.completedAt,
+      participantName: rec.participantName,
+      primaryStyle: rec.primaryStyle,
+      blendKey: rec.blendKey,
+      scores: rec.scores,
+      keyInsight: insight,
+      detailedResults,
+      hasPdi,
+    });
+  }
+
+  // Testes desbloqueados para o usuário atual
+  const unlockedTestIds = AVAILABLE_TESTS.filter(
+    (t) =>
+      t.status === 'active' &&
+      (isAdmin || isTestUnlockedForUser(currentUser, t.id))
+  ).map((t) => t.id);
+
+  // Progresso por dimensão (baseado nos testes próprios para pessoal, ou escopo ativo)
+  const ownRecords = sortedRecords.filter((rec) =>
+    isAdmin
+      ? true
+      : rec.participantId === currentUser.id ||
+        (currentUser.email && rec.participantEmail === currentUser.email) ||
+        rec.participantName === currentUser.name
+  );
+  const completedIdsSet = new Set(ownRecords.map(resolveNormalizedTestId));
+  const unlockedSet = new Set(unlockedTestIds);
+
+  const dimensionProgress: IanDimensionProgress[] = ALL_DIMENSIONS_ORDER.filter(
+    (dim) => dim.id !== 'bonus' || bonusVisible || isAdmin
+  ).map((dim) => {
+    const dimTests = AVAILABLE_TESTS.filter(
+      (t) => t.status === 'active' && t.dimensionId === dim.id
+    );
+    const doneIds = dimTests.filter((t) => completedIdsSet.has(t.id)).map((t) => t.id);
+    const unlockedCount = dimTests.filter((t) => unlockedSet.has(t.id)).length;
+    return {
+      dimensionId: dim.id,
+      dimensionName: dim.name,
+      completedCount: doneIds.length,
+      totalActiveCount: dimTests.length,
+      unlockedCount,
+      completedTestIds: doneIds,
+    };
+  });
+
+  // Dados de gestão de pessoas (exclusivo Empresa e Admin)
+  let teamSummary: IanContextSnapshot['teamSummary'] = undefined;
+  if (isCompanyManager || isAdmin) {
+    const comp =
+      allCompanies.find((c) => c.id === (overrideCompanyId || currentUser.companyId)) ||
+      allCompanies[0];
+    const companyTests =
+      isAdmin && !overrideCompanyId
+        ? allTests
+        : comp
+        ? allTests.filter((t) => t.companyId === comp.id)
+        : [];
+
+    const syntheticComp = comp || {
+      id: overrideCompanyId || currentUser.companyId || 'empresa',
+      name: currentUser.companyName || (isAdmin ? 'Visão Global COMET' : 'Minha Empresa'),
+      accessCode: 'COMET',
+      departmentList: [],
+      createdAt: '',
+    };
+
+    const analytics = computeCompanyAnalytics(companyTests, syntheticComp, getInviteLinks());
+    const styleCounts: Record<DiscStyle, number> = { D: 0, I: 0, S: 0, C: 0 };
+    analytics.uniqueDiscMembers.forEach((m) => {
+      if (m.primaryStyle) {
+        styleCounts[m.primaryStyle] = (styleCounts[m.primaryStyle] || 0) + 1;
+      }
+    });
+
+    const { bundleMap } = extractUniqueDiscMembersAndBundles(companyTests);
+    const members: IanTeamMemberSummary[] = Array.from(bundleMap.values())
+      .slice(0, 40)
+      .map((b) => ({
+        collaboratorKey: b.collaboratorKey,
+        name: b.discRecord.participantName,
+        email: b.discRecord.participantEmail,
+        department: b.discRecord.department,
+        primaryStyle: b.discRecord.primaryStyle,
+        blendKey: b.discRecord.blendKey,
+        discRecordId: b.discRecord.id,
+        scores: b.discRecord.scores,
+        completedTestTypes: b.completedTestTypes,
+      }));
+
+    teamSummary = {
+      companyId: syntheticComp.id,
+      companyName: syntheticComp.name,
+      totalUniqueCollaborators: analytics.totalUniqueCollaborators,
+      uniqueDiscCount: analytics.uniqueDiscMembers.length,
+      totalCompanyTests: companyTests.length,
+      styleCounts,
+      members,
+    };
+  }
+
+  const hasAnyPdi = Boolean(latestDiscRecord || latestIeRecord || latestReacaoRecord);
+  let pdiSourceSummary: string | undefined;
+  if (latestDiscRecord) {
+    pdiSourceSummary = `PDI Comportamental DISC disponível para ${latestDiscRecord.participantName} (Perfil ${latestDiscRecord.primaryStyle}${
+      latestDiscRecord.blendKey ? ` · ${latestDiscRecord.blendKey}` : ''
+    }).`;
+  } else if (latestIeRecord) {
+    pdiSourceSummary = `PDI de Inteligência Emocional disponível (${latestIeRecord.ieResult?.pdiItems?.length || 0} ações).`;
+  } else if (latestReacaoRecord) {
+    pdiSourceSummary = `PDI de Reação à Frustração disponível.`;
+  }
+
+  // Contexto real de oportunidades comerciais (testes avulsos, pacotes e planos)
+  const missingDimensionNames = dimensionProgress
+    .filter((d) => d.dimensionId !== 'bonus' && d.completedCount === 0 && d.unlockedCount === 0)
+    .map((d) => d.dimensionName);
+
+  const activeLeadPackages = getLeadPackages()
+    .filter((p) => p.active)
+    .map((p) => ({
+      id: p.id,
+      name: p.name,
+      price: p.price,
+      priceLabel: p.priceLabel,
+      contentSummary: p.contentSummary,
+      selectionRule: p.selectionRule,
+      includesBonusTests: p.includesBonusTests,
+      testIds: p.testIds,
+    }));
+
+  const lockedCoreTests = CORE_TESTS.filter(
+    (t) => t.status === 'active' && !unlockedSet.has(t.id)
+  );
+  const standaloneSuggestions = lockedCoreTests.slice(0, 6).map((t) => ({
+    id: t.id,
+    shortName: t.shortName,
+    dimensionId: t.dimensionId,
+    dimensionName: t.dimensionName,
+    price: getEffectiveStandalonePrice(t.id),
+  }));
+
+  let companyOfferSummary: NonNullable<IanContextSnapshot['offerContext']>['companyOfferSummary'];
+  if (isCompanyManager) {
+    const targetCompId = overrideCompanyId || currentUser.companyId || `empresa_${currentUser.id}`;
+    const ledger = getCompanyQuotaLedger(targetCompId);
+    const unlimitedCount = ledger.unlimitedTests?.length || 0;
+    const allocatedRemaining = Object.entries(ledger.allocated || {}).reduce<number>(
+      (sum, [tid, total]) => {
+        if (ledger.unlimitedTests?.includes(tid)) return sum;
+        const used = ledger.used?.[tid] || 0;
+        return sum + Math.max(0, (Number(total) || 0) - used);
+      },
+      0
+    );
+    const totalRemainingCredits = unlimitedCount > 0 ? Math.max(allocatedRemaining, 999) : allocatedRemaining;
+    companyOfferSummary = {
+      activePlanName: ledger.activePlanName,
+      totalRemainingCredits,
+      activePlans: getCompanyPlans()
+        .filter((p) => p.active)
+        .map((p) => ({
+          id: p.id,
+          name: p.name,
+          price: p.price,
+          billingCycle: p.billingCycle || 'anual',
+          allowedTestCount: p.allowedTestCount,
+          monthlyPeopleLimit: p.monthlyPeopleLimit,
+          contentSummary: p.contentSummary,
+        })),
+    };
+  }
+
+  const offerContext: IanContextSnapshot['offerContext'] = {
+    unlockedCount: unlockedTestIds.filter((id) =>
+      CORE_TESTS.some((ct) => ct.id === id)
+    ).length,
+    totalCoreTests: CORE_TESTS.length,
+    missingDimensionNames,
+    activePackages: activeLeadPackages,
+    standaloneSuggestions,
+    companyOfferSummary,
+  };
+
+  return {
+    user: {
+      id: currentUser.id,
+      name: currentUser.name,
+      role: currentUser.role,
+      companyId: currentUser.companyId,
+      companyName: currentUser.companyName,
+    },
+    permissions: {
+      canViewPersonalResults: true,
+      canManageTeam: isCompanyManager || isAdmin,
+      canAccessAdmin: isAdmin,
+      bonusAreaVisible: bonusVisible || isAdmin,
+    },
+    completedRecords,
+    rawRecordsById,
+    latestDiscRecord,
+    latestIeRecord,
+    latestReacaoRecord,
+    dimensionProgress,
+    unlockedTestIds,
+    hasAnyPdi,
+    pdiSourceSummary,
+    teamSummary,
+    offerContext,
+  };
+}
+
+export function serializeSnapshotForApi(snapshot: IanContextSnapshot) {
+  return {
+    user: snapshot.user,
+    permissions: snapshot.permissions,
+    completedRecords: snapshot.completedRecords,
+    dimensionProgress: snapshot.dimensionProgress,
+    unlockedTestIds: snapshot.unlockedTestIds,
+    hasAnyPdi: snapshot.hasAnyPdi,
+    pdiSourceSummary: snapshot.pdiSourceSummary,
+    latestDiscRecordId: snapshot.latestDiscRecord?.id,
+    latestIeRecordId: snapshot.latestIeRecord?.id,
+    teamSummary: snapshot.teamSummary
+      ? {
+          ...snapshot.teamSummary,
+          members: snapshot.teamSummary.members.slice(0, 40),
+        }
+      : undefined,
+    offerContext: snapshot.offerContext,
+  };
+}

@@ -55,6 +55,7 @@ export const AdminUsersPanel: React.FC<AdminUsersPanelProps> = ({ companies }) =
   const [editingUser, setEditingUser] = useState<ManagedUserRecord | null>(null);
   const [showUserModal, setShowUserModal] = useState(false);
   const [formName, setFormName] = useState('');
+  const [formUsername, setFormUsername] = useState('');
   const [formEmail, setFormEmail] = useState('');
   const [formRole, setFormRole] = useState<UserRole>('pessoal');
   const [formStatus, setFormStatus] = useState<UserStatus>('active');
@@ -114,6 +115,7 @@ export const AdminUsersPanel: React.FC<AdminUsersPanelProps> = ({ companies }) =
       if (!q) return true;
       return (
         u.name.toLowerCase().includes(q) ||
+        (u.username || '').toLowerCase().includes(q) ||
         u.email.toLowerCase().includes(q) ||
         (u.companyName || '').toLowerCase().includes(q) ||
         (u.profissao || '').toLowerCase().includes(q)
@@ -124,6 +126,7 @@ export const AdminUsersPanel: React.FC<AdminUsersPanelProps> = ({ companies }) =
   const openCreateModal = () => {
     setEditingUser(null);
     setFormName('');
+    setFormUsername('');
     setFormEmail('');
     setFormRole('pessoal');
     setFormStatus('active');
@@ -138,6 +141,7 @@ export const AdminUsersPanel: React.FC<AdminUsersPanelProps> = ({ companies }) =
   const openEditModal = (u: ManagedUserRecord) => {
     setEditingUser(u);
     setFormName(u.name);
+    setFormUsername(u.username || '');
     setFormEmail(u.email);
     setFormRole(u.role);
     setFormStatus(u.status);
@@ -157,6 +161,7 @@ export const AdminUsersPanel: React.FC<AdminUsersPanelProps> = ({ companies }) =
     const record: ManagedUserRecord = {
       id: editingUser?.id || `user_${formRole}_${Date.now()}`,
       name: formName.trim(),
+      username: formUsername.trim() || undefined,
       email: formEmail.trim().toLowerCase(),
       role: formRole,
       status: formStatus,
@@ -396,6 +401,7 @@ export const AdminUsersPanel: React.FC<AdminUsersPanelProps> = ({ companies }) =
                     <td className="py-3.5 px-5">
                       <div className="font-bold text-sm text-slate-900 dark:text-white">{u.name}</div>
                       <div className="text-slate-500 dark:text-slate-400 text-[11px]">
+                        {u.username ? <span className="font-semibold text-slate-700 dark:text-slate-300">@{u.username} · </span> : null}
                         {u.email}
                         {u.profissao ? ` · ${u.profissao}` : ''}
                       </div>
@@ -647,16 +653,29 @@ export const AdminUsersPanel: React.FC<AdminUsersPanelProps> = ({ companies }) =
                 </div>
                 <div>
                   <label className="block font-bold text-slate-600 dark:text-slate-300 mb-1">
-                    E-mail de Acesso *
+                    Usuário de Login (Opcional)
                   </label>
                   <input
-                    type="email"
-                    required
-                    value={formEmail}
-                    onChange={(e) => setFormEmail(e.target.value)}
+                    type="text"
+                    value={formUsername}
+                    onChange={(e) => setFormUsername(e.target.value)}
+                    placeholder="Ex: Carlos, Nexus, Admin"
                     className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white"
                   />
                 </div>
+              </div>
+
+              <div>
+                <label className="block font-bold text-slate-600 dark:text-slate-300 mb-1">
+                  E-mail de Acesso *
+                </label>
+                <input
+                  type="email"
+                  required
+                  value={formEmail}
+                  onChange={(e) => setFormEmail(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white"
+                />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

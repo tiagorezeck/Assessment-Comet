@@ -79,11 +79,27 @@ export interface ParticipantInfo {
   date: string;
 }
 
+export interface MentalSeiData {
+  varkKey: string;
+  varkScores: { V: number; A: number; R: number; K: number };
+  kolbKey: string;
+  kolbScores: { CE: number; RO: number; AC: number; AE: number };
+  gardnerKeys: string[];
+  gardnerScores: Record<string, number>;
+  timings?: {
+    varkSeconds: number;
+    kolbSeconds: number;
+    gardnerSeconds: number;
+    totalSeconds: number;
+  };
+}
+
 export interface AssessmentRecord {
   id: string;
   participant: ParticipantInfo;
   answers: AssessmentAnswers;
   results: ScoreSummary;
+  seiResult?: MentalSeiData;
   completedAt: string;
 }
 

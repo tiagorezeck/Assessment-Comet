@@ -17,6 +17,7 @@ export function canViewReportAudit(
 export interface AuthUser {
   id: string;
   name: string;
+  username?: string;
   email: string;
   role: UserRole;
   companyId?: string;
@@ -54,6 +55,7 @@ export interface CompletedTestRecord {
   scarfResult?: import('../modules/scarf/types').ScarfResponseData;
   tkiResult?: import('../modules/tki/types/tki').TKIAssessmentResult;
   seiResult?: any;
+  liderancaResult?: import('../modules/lideranca/types/quiz').UnifiedLeadershipReport;
   bigfiveResult?: import('../modules/bigfive/types/bigfive').BigFiveResult;
   ysqResult?: import('../modules/ysq/types/ysq').AssessmentReport;
   apegoResult?: any;
@@ -61,9 +63,11 @@ export interface CompletedTestRecord {
   mapaMentalResult?: any;
   mindsetTopResult?: any;
   sabotadoresResult?: any;
+  maasResult?: import('../modules/maas_autorregulacao/types/assessment').MaasAttentionalResult;
   ancorasResult?: any;
   ieResult?: any;
   dersResult?: any;
+  autorregulacaoResult?: import('../modules/maas_autorregulacao/types/assessment').SelfRegulationResult;
   peapResult?: any;
   permaResult?: any;
   tciResult?: any;
@@ -208,6 +212,7 @@ export type UserStatus = 'active' | 'blocked';
 export interface ManagedUserRecord {
   id: string;
   name: string;
+  username?: string;
   email: string;
   role: UserRole;
   status: UserStatus;

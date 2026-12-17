@@ -3,7 +3,13 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { AssessmentRecord, AssessmentAnswers, ParticipantInfo, ScoreSummary } from '../types/perfilMental';
+import {
+  AssessmentRecord,
+  AssessmentAnswers,
+  MentalSeiData,
+  ParticipantInfo,
+  ScoreSummary,
+} from '../types/perfilMental';
 
 const STORAGE_KEY = 'comet_perfil_mental_records_v1';
 const DRAFT_KEY = 'comet_perfil_mental_draft_v1';
@@ -11,13 +17,15 @@ const DRAFT_KEY = 'comet_perfil_mental_draft_v1';
 export function saveAssessmentRecord(
   participant: ParticipantInfo,
   answers: AssessmentAnswers,
-  results: ScoreSummary
+  results: ScoreSummary,
+  seiResult?: MentalSeiData
 ): AssessmentRecord {
   const record: AssessmentRecord = {
     id: `pm_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
     participant,
     answers,
     results,
+    ...(seiResult ? { seiResult } : {}),
     completedAt: new Date().toISOString()
   };
 

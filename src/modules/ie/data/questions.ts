@@ -13,8 +13,8 @@ export const DIMENSIONS: Record<DimensionId, DimensionInfo> = {
   },
   gestao: {
     id: 'gestao',
-    name: 'Gestão das Emoções',
-    shortName: 'Gestão Emocional',
+    name: 'Autogestão (Gestão das Emoções)',
+    shortName: 'Autogestão',
     order: 2,
     questionStart: 9,
     questionEnd: 16,

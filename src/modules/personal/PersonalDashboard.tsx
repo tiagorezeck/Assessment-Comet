@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { AuthUser, CompletedTestRecord } from '../../types/auth';
-import { getStoredTests } from '../auth/authStore';
+import { AUTH_STORE_EVENT, getStoredTests } from '../auth/authStore';
 import { scrollPageToTop } from '../../utils/scrollTop';
 import { FONT, SANS } from '../../data/discData';
 import {
@@ -29,23 +29,34 @@ import {
   Milestone,
   Target,
   Compass as CompassIcon,
-  Sun,
-  Moon,
   ShoppingBag,
   Gift,
   Play,
+  Lock,
+  FileSpreadsheet,
 } from 'lucide-react';
 import { InstrumentModal } from './InstrumentModal';
 import { MyResultsModal } from './MyResultsModal';
 import { TestEmblem, EmblemState } from './TestEmblem';
 import { PhaseDetailModal } from './PhaseDetailModal';
 import { PersonalStoreModal } from './PersonalStoreModal';
-import { getTestDefinition } from '../tests/registry';
-import { isBonusAreaVisibleForUser, LICENSING_EVENT, normalizeTestId } from '../auth/licensingStore';
+import { IanNavigationContext, IanWorkspace } from '../ian';
+import { AVAILABLE_TESTS, getTestDefinition } from '../tests/registry';
+import {
+  isBonusAreaVisibleForUser,
+  isTestUnlockedForUser,
+  LICENSING_EVENT,
+  normalizeTestId,
+} from '../auth/licensingStore';
+import { FINANCIAL_EVENT } from '../auth/financialStore';
+import { USERS_ADMIN_EVENT } from '../auth/userAdminStore';
+import { getUserPaymentAccessStatus } from '../auth/paymentAccessStore';
+import { exportCompletedTestsToExcel } from '../database/localFolderBackupService';
 import TemperamentModule from '../temperamentos/original/TemperamentModule';
 import { ScarfModule } from '../scarf';
 import { TKIModule } from '../tki';
 import { SEIModule } from '../sei';
+import { LiderancaModule } from '../lideranca';
 import { BigFiveModule } from '../bigfive';
 import { YSQModule } from '../ysq';
 import { ApegoModule } from '../apego';
@@ -82,11 +93,14 @@ import {
 interface PersonalDashboardProps {
   currentUser: AuthUser;
   onStartDiscTest: () => void;
-  onViewReport: (record: CompletedTestRecord) => void;
+  onViewReport: (record: CompletedTestRecord, options?: { initialTab?: string; openComplete?: boolean }) => void;
   invitedCompanyName?: string;
   onLogout?: () => void;
   justUnlockedTestIds?: string[];
   onDismissUnlockedBanner?: () => void;
+  autoLaunchTestId?: string | null;
+  onAutoLaunchConsumed?: () => void;
+  onOpenOffers?: () => void;
 }
 
 export interface TrackPhase {
@@ -116,6 +130,9 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
   onLogout,
   justUnlockedTestIds = [],
   onDismissUnlockedBanner,
+  autoLaunchTestId,
+  onAutoLaunchConsumed,
+  onOpenOffers,
 }) => {
   const [tests, setTests] = useState<CompletedTestRecord[]>(() => getStoredTests());
   const [activeInstrumentId, setActiveInstrumentId] = useState<string | null>(null);
@@ -134,6 +151,8 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
   const [showTKIRunner, setShowTKIRunner] = useState(false);
   const [viewingSEIRecord, setViewingSEIRecord] = useState<CompletedTestRecord | null>(null);
   const [showSEIRunner, setShowSEIRunner] = useState(false);
+  const [viewingLiderancaRecord, setViewingLiderancaRecord] = useState<CompletedTestRecord | null>(null);
+  const [showLiderancaRunner, setShowLiderancaRunner] = useState(false);
   const [viewingBigFiveRecord, setViewingBigFiveRecord] = useState<CompletedTestRecord | null>(null);
   const [showBigFiveRunner, setShowBigFiveRunner] = useState(false);
   const [viewingYSQRecord, setViewingYSQRecord] = useState<CompletedTestRecord | null>(null);
@@ -174,17 +193,179 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
   const [bonusGateEntry, setBonusGateEntry] = useState<InstrumentCatalogEntry | null>(null);
   const [bonusBatteryGate, setBonusBatteryGate] = useState<BonusBlockBatterySpec | null>(null);
   const [licensingTick, setLicensingTick] = useState(0);
+  const [justCompletedTestId, setJustCompletedTestId] = useState<string | undefined>(undefined);
+  const prevTestsCountRef = React.useRef<number>(tests.length);
 
   useEffect(() => {
     const handler = () => setLicensingTick((t) => t + 1);
+    const refreshTests = () => {
+      const updated = getStoredTests();
+      if (updated.length > prevTestsCountRef.current) {
+        const newest = [...updated].sort(
+          (a, b) => new Date(b.completedAt).getTime() - new Date(a.completedAt).getTime()
+        )[0];
+        if (newest && newest.participantId === currentUser.id) {
+          setJustCompletedTestId((newest.testType || 'disc').toLowerCase());
+        }
+      }
+      prevTestsCountRef.current = updated.length;
+      setTests(updated);
+      setLicensingTick((t) => t + 1);
+    };
     window.addEventListener(LICENSING_EVENT, handler);
-    return () => window.removeEventListener(LICENSING_EVENT, handler);
-  }, []);
+    window.addEventListener(FINANCIAL_EVENT, handler);
+    window.addEventListener(USERS_ADMIN_EVENT, handler);
+    window.addEventListener(AUTH_STORE_EVENT, refreshTests);
+    window.addEventListener('storage', refreshTests);
+    return () => {
+      window.removeEventListener(LICENSING_EVENT, handler);
+      window.removeEventListener(FINANCIAL_EVENT, handler);
+      window.removeEventListener(USERS_ADMIN_EVENT, handler);
+      window.removeEventListener(AUTH_STORE_EVENT, refreshTests);
+      window.removeEventListener('storage', refreshTests);
+    };
+  }, [currentUser.id]);
 
   const showBonusArea = React.useMemo(
     () => isBonusAreaVisibleForUser(currentUser),
     [currentUser, licensingTick]
   );
+
+  const paymentAccess = React.useMemo(
+    () => getUserPaymentAccessStatus(currentUser),
+    [currentUser, licensingTick]
+  );
+  const isReadOnlyLocalMode = paymentAccess.isReadOnlyLocalMode;
+
+  const isRunningAnyPersonalTest = Boolean(
+    activeInstrumentId ||
+      showScarfRunner ||
+      showTKIRunner ||
+      showSEIRunner ||
+      showLiderancaRunner ||
+      showBigFiveRunner ||
+      showYSQRunner ||
+      showApegoRunner ||
+      showTriadeRunner ||
+      showMentalidadeRunner ||
+      showMindsetTopRunner ||
+      showSabotadoresRunner ||
+      showAncorasRunner ||
+      showIERunner ||
+      showDERSRunner ||
+      showPEAPRunner ||
+      showPERMARunner ||
+      showTCIRunner ||
+      showKTSRunner ||
+      showReacaoRunner ||
+      showEneagramaRunner ||
+      showOrigemDiscRunner ||
+      activeBonusInstrument ||
+      activeBonusBattery
+  );
+
+  const ianNavigationContext = React.useMemo<IanNavigationContext>(() => {
+    let area: IanNavigationContext['area'] = 'dashboard';
+    if (showStoreModal) area = 'offers';
+    else if (selectedPhaseForModal === 'disc') area = 'disc';
+    else if (selectedPhaseForModal === 'bigfive') area = 'origem';
+    else if (selectedPhaseForModal === 'mapamental') area = 'mentalidade';
+    else if (selectedPhaseForModal === 'ie') area = 'emocional';
+    else if (selectedPhaseForModal === 'temperamento') area = 'temperamento';
+    else if (selectedPhaseForModal === 'bonus_hub') area = 'bonus';
+    else if (
+      viewingIERecord ||
+      viewingDERSRecord ||
+      viewingPEAPRecord ||
+      viewingPERMARecord ||
+      viewingReacaoRecord
+    ) {
+      area = 'emocional';
+    } else if (
+      viewingBigFiveRecord ||
+      viewingYSQRecord ||
+      viewingApegoRecord ||
+      viewingTriadeRecord ||
+      viewingOrigemDiscRecord ||
+      viewingEneagramaRecord
+    ) {
+      area = 'origem';
+    } else if (
+      viewingMentalidadeRecord ||
+      viewingMindsetTopRecord ||
+      viewingSabotadoresRecord ||
+      viewingAncorasRecord
+    ) {
+      area = 'mentalidade';
+    } else if (viewingTemperamentoRecord || viewingTCIRecord || viewingKTSRecord) {
+      area = 'temperamento';
+    } else if (viewingScarfRecord || viewingTKIRecord || viewingSEIRecord || viewingLiderancaRecord) {
+      area = 'disc';
+    } else if (viewingBonusRecord) {
+      area = 'bonus';
+    }
+
+    return {
+      area,
+      testId: showStoreModal ? storeHighlightTestId || undefined : selectedPhaseForModal || undefined,
+      isRunningTest: isRunningAnyPersonalTest,
+      isViewingReport: Boolean(
+        viewingTemperamentoRecord ||
+          viewingScarfRecord ||
+          viewingTKIRecord ||
+          viewingSEIRecord ||
+          viewingLiderancaRecord ||
+          viewingBigFiveRecord ||
+          viewingYSQRecord ||
+          viewingApegoRecord ||
+          viewingTriadeRecord ||
+          viewingMentalidadeRecord ||
+          viewingMindsetTopRecord ||
+          viewingSabotadoresRecord ||
+          viewingAncorasRecord ||
+          viewingIERecord ||
+          viewingDERSRecord ||
+          viewingPEAPRecord ||
+          viewingPERMARecord ||
+          viewingTCIRecord ||
+          viewingKTSRecord ||
+          viewingReacaoRecord ||
+          viewingEneagramaRecord ||
+          viewingOrigemDiscRecord ||
+          viewingBonusRecord
+      ),
+      justCompletedTestId,
+    };
+  }, [
+    showStoreModal,
+    storeHighlightTestId,
+    selectedPhaseForModal,
+    isRunningAnyPersonalTest,
+    justCompletedTestId,
+    viewingTemperamentoRecord,
+    viewingScarfRecord,
+    viewingTKIRecord,
+    viewingSEIRecord,
+    viewingLiderancaRecord,
+    viewingBigFiveRecord,
+    viewingYSQRecord,
+    viewingApegoRecord,
+    viewingTriadeRecord,
+    viewingMentalidadeRecord,
+    viewingMindsetTopRecord,
+    viewingSabotadoresRecord,
+    viewingAncorasRecord,
+    viewingIERecord,
+    viewingDERSRecord,
+    viewingPEAPRecord,
+    viewingPERMARecord,
+    viewingTCIRecord,
+    viewingKTSRecord,
+    viewingReacaoRecord,
+    viewingEneagramaRecord,
+    viewingOrigemDiscRecord,
+    viewingBonusRecord,
+  ]);
 
   const hasOpenOverlay = Boolean(
     activeInstrumentId ||
@@ -200,6 +381,8 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
       showTKIRunner ||
       viewingSEIRecord ||
       showSEIRunner ||
+      viewingLiderancaRecord ||
+      showLiderancaRunner ||
       viewingBigFiveRecord ||
       showBigFiveRunner ||
       viewingYSQRecord ||
@@ -268,37 +451,43 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
       }
     };
     assignType(primaryType);
-    if (primaryType === 'mindset' || primaryType === 'mindset_top' || t.id.includes('mindset')) {
-      assignType('mindset_top');
-      assignType('mindset');
+    if (!t.bonusResult && !primaryType.startsWith('bonus_')) {
+      if (primaryType === 'mindset' || primaryType === 'mindset_top' || t.id.includes('mindset')) {
+        assignType('mindset_top');
+        assignType('mindset');
+      }
+      if (primaryType === 'mapamental' || primaryType === 'mentalidade' || t.id.includes('mapamental') || t.id.includes('mentalidade')) {
+        assignType('mapamental');
+        assignType('mentalidade');
+      }
+      if (primaryType === 'eneagrama' || primaryType === 'enneagram' || t.id.includes('eneagram')) {
+        assignType('eneagrama');
+      }
+      if (primaryType === 'origem_disc' || primaryType === 'origem-disc' || t.id.includes('origem_disc')) {
+        assignType('origem_disc');
+      }
+      if (t.id.includes('bigfive')) assignType('bigfive');
+      if (t.id.includes('ysq')) assignType('ysq');
+      if (t.id.includes('triade')) assignType('triade');
+      if (t.id.includes('sabotadores')) assignType('sabotadores');
+      if (t.id.includes('ancoras')) assignType('ancoras');
+      if (t.id.includes('rec_ie_') || t.id === 'rec_carlos_ie' || Boolean(t.ieResult)) assignType('ie');
+      if (t.id.includes('ders') || t.id.includes('rec_ders_')) assignType('ders');
+      if (t.id.includes('peap') || t.id.includes('rec_peap_')) assignType('peap');
+      if (t.id.includes('perma') || t.id.includes('rec_perma_')) assignType('perma');
+      if (t.id.includes('tci') || t.id.includes('rec_tci_')) assignType('tci');
+      if (t.id.includes('kts') || t.id.includes('rec_kts_')) assignType('kts');
+      if (t.id.includes('reacao') || t.id.includes('rec_reacao_')) assignType('reacao');
+      if (t.id.includes('scarf')) assignType('scarf');
+      if (t.id.includes('tki')) assignType('tki');
+      if (t.id.includes('sei')) assignType('sei');
+      if (primaryType === 'competencia_lideranca' || primaryType === 'lideranca' || t.id.includes('lideranca')) {
+        assignType('competencia_lideranca');
+        assignType('lideranca');
+      }
+      if (t.id.includes('temperamento') && !t.id.includes('neurotemperamento')) assignType('temperamento');
+      if (t.id.includes('apego')) assignType('apego');
     }
-    if (primaryType === 'mapamental' || primaryType === 'mentalidade' || t.id.includes('mapamental') || t.id.includes('mentalidade')) {
-      assignType('mapamental');
-      assignType('mentalidade');
-    }
-    if (primaryType === 'eneagrama' || primaryType === 'enneagram' || t.id.includes('eneagram')) {
-      assignType('eneagrama');
-    }
-    if (primaryType === 'origem_disc' || primaryType === 'origem-disc' || t.id.includes('origem_disc')) {
-      assignType('origem_disc');
-    }
-    if (t.id.includes('bigfive')) assignType('bigfive');
-    if (t.id.includes('ysq')) assignType('ysq');
-    if (t.id.includes('triade')) assignType('triade');
-    if (t.id.includes('sabotadores')) assignType('sabotadores');
-    if (t.id.includes('ancoras')) assignType('ancoras');
-    if (t.id.includes('ie') || t.id.includes('rec_ie_')) assignType('ie');
-    if (t.id.includes('ders') || t.id.includes('rec_ders_')) assignType('ders');
-    if (t.id.includes('peap') || t.id.includes('rec_peap_')) assignType('peap');
-    if (t.id.includes('perma') || t.id.includes('rec_perma_')) assignType('perma');
-    if (t.id.includes('tci') || t.id.includes('rec_tci_')) assignType('tci');
-    if (t.id.includes('kts') || t.id.includes('rec_kts_')) assignType('kts');
-    if (t.id.includes('reacao') || t.id.includes('rec_reacao_')) assignType('reacao');
-    if (t.id.includes('scarf')) assignType('scarf');
-    if (t.id.includes('tki')) assignType('tki');
-    if (t.id.includes('sei')) assignType('sei');
-    if (t.id.includes('temperamento')) assignType('temperamento');
-    if (t.id.includes('apego')) assignType('apego');
     if (
       primaryType === 'mbti_integrado' ||
       t.bonusResult?.instrumentId === 'inst:mbti40:v1' ||
@@ -375,11 +564,11 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
       accentColor: '#06B6D4',
       accentBg: 'bg-cyan-500/10 text-cyan-500 border-cyan-500/30',
       accentGlow: 'rgba(6, 182, 212, 0.35)',
-      testName: 'Mapa do Perfil Mental & Dominância Cerebral',
-      estimatedMinutes: 10,
-      testDesc: 'Diagnostica a dominância entre Tarefa (T), Liberdade (L), Estrutura (E) e Relacionamento (R).',
+      testName: 'Mapa do Perfil Mental, Dominância Cerebral & SEI 360°',
+      estimatedMinutes: 25,
+      testDesc: 'Integra os quadrantes T, L, E e R (25 itens) ao SEI 360° (VARK, Kolb e Gardner — 75 itens) com cruzamento Cérebro × SEI.',
       methodologyInfo:
-        'Fundamentado nas teorias de dominância cerebral e quadrantes cognitivos de pensamento (Herrmann/Benziger).',
+        'Fundamentado na dominância cerebral de Herrmann/Benziger integrada aos modelos VARK (Fleming), Aprendizagem Experiencial (Kolb) e Inteligências Múltiplas (Gardner).',
     },
     {
       id: 'ie',
@@ -450,8 +639,31 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
   // Determina a primeira fase pendente (próximo passo na jornada)
   const nextPendingTrack = tracks.find((tr) => !testsByType[tr.id]);
 
+  const redirectReadOnlyToOffers = (): boolean => {
+    if (!isReadOnlyLocalMode) return false;
+    setSelectedPhaseForModal(null);
+    setBonusGateEntry(null);
+    setBonusBatteryGate(null);
+    if (onOpenOffers) onOpenOffers();
+    else setShowStoreModal(true);
+    return true;
+  };
+
+  const isPhaseUnlocked = (track: TrackPhase): boolean => {
+    if (isReadOnlyLocalMode) return Boolean(testsByType[track.id]);
+    if (testsByType[track.id]) return true;
+    if (track.trackId === 'bonus') return showBonusArea;
+    return AVAILABLE_TESTS.some(
+      (t) =>
+        t.status === 'active' &&
+        t.dimensionId === track.trackId &&
+        isTestUnlockedForUser(currentUser, t.id)
+    );
+  };
+
   // Ações de Início de Fase
   const handleStartPhase = (track: TrackPhase) => {
+    if (redirectReadOnlyToOffers()) return;
     if (track.id === 'disc') {
       onStartDiscTest();
     } else if (track.id === 'bigfive') {
@@ -495,6 +707,7 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
   };
 
   const handleLaunchTestById = (rawTestId: string) => {
+    if (redirectReadOnlyToOffers()) return;
     const id = normalizeTestId(rawTestId);
     setSelectedPhaseForModal(null);
     setShowStoreModal(false);
@@ -502,6 +715,7 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
     if (id === 'disc') onStartDiscTest();
     else if (id === 'scarf') setShowScarfRunner(true);
     else if (id === 'tki') setShowTKIRunner(true);
+    else if (id === 'competencia_lideranca' || id === 'lideranca') setShowLiderancaRunner(true);
     else if (id === 'sei') setShowSEIRunner(true);
     else if (id === 'mbti_integrado') {
       const bat = getBatteryById('bat:typology_72');
@@ -543,11 +757,19 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
     }
   };
 
+  useEffect(() => {
+    if (!autoLaunchTestId || isReadOnlyLocalMode) return;
+    handleLaunchTestById(autoLaunchTestId);
+    onAutoLaunchConsumed?.();
+  }, [autoLaunchTestId, isReadOnlyLocalMode]);
+
   const handleInstrumentCompleted = (newRecord: CompletedTestRecord) => {
     setActiveInstrumentId(null);
     setTests(getStoredTests());
     if (newRecord?.testType === 'mindset_top' || newRecord?.testType === 'mindset') {
       setViewingMindsetTopRecord(newRecord);
+    } else if (newRecord?.testType === 'temperamento') {
+      setViewingTemperamentoRecord(newRecord);
     }
   };
 
@@ -754,18 +976,22 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
             <span className="font-semibold truncate max-w-[170px]">{companyDisplay}</span>
           </div>
 
-          {/* Pacotes & Loja */}
+          {/* Ofertas & Planos */}
           <button
             type="button"
             onClick={() => {
-              setStoreHighlightTestId(null);
-              setShowStoreModal(true);
+              if (onOpenOffers) {
+                onOpenOffers();
+              } else {
+                setStoreHighlightTestId(null);
+                setShowStoreModal(true);
+              }
             }}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#F26522]/10 hover:bg-[#F26522]/20 border border-[#F26522]/30 text-xs font-bold text-[#F26522] transition-all cursor-pointer shadow-2xs"
-            title="Adquirir pacotes ou liberar novos testes"
+            title="Ver ofertas individuais, pacotes ou planos"
           >
             <ShoppingBag className="w-3.5 h-3.5" />
-            <span>Pacotes &amp; Loja</span>
+            <span>Ofertas &amp; Planos</span>
           </button>
 
           {/* Atalho Conquistas */}
@@ -779,29 +1005,6 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
             <span className="px-1.5 py-0.2 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 text-[10px] font-black">
               {unlockedAchievementsCount}/{achievements.length}
             </span>
-          </button>
-
-          {/* Botão Alternar Modo Claro / Modo Escuro */}
-          <button
-            type="button"
-            onClick={() => {
-              const isDark = document.documentElement.classList.contains('dark');
-              if (isDark) {
-                document.documentElement.classList.remove('dark');
-                localStorage.setItem('disc_theme', 'light');
-              } else {
-                document.documentElement.classList.add('dark');
-                localStorage.setItem('disc_theme', 'dark');
-              }
-              window.dispatchEvent(new Event('themechange'));
-            }}
-            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-850 hover:bg-slate-50 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700/80 text-xs font-bold text-slate-700 dark:text-slate-300 transition-all cursor-pointer shadow-2xs"
-            title="Alternar entre modo claro e modo escuro"
-            aria-label="Alternar entre modo claro e modo escuro"
-          >
-            <Sun className="w-3.5 h-3.5 text-amber-500 dark:hidden" />
-            <Moon className="w-3.5 h-3.5 text-amber-400 hidden dark:block" />
-            <span className="hidden sm:inline">Tema</span>
           </button>
 
           {/* Botão Perfil do Usuário */}
@@ -834,8 +1037,55 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
         </div>
       </header>
 
+      {/* Banner compacto de acesso web pausado / leitura local */}
+      {isReadOnlyLocalMode && (
+        <div className="rounded-2xl border border-amber-200 dark:border-amber-800/70 bg-amber-50/90 dark:bg-amber-950/30 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5 text-xs">
+          <div className="flex items-center gap-2 text-amber-900 dark:text-amber-200 font-bold min-w-0">
+            <Lock className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
+            <span className="truncate">
+              Acesso web pausado · Resultados locais disponíveis ({myTests.length})
+            </span>
+          </div>
+          <div className="flex items-center gap-2 shrink-0 flex-wrap">
+            <button
+              type="button"
+              onClick={() => setShowMyResultsModal(true)}
+              className="px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-amber-200 dark:border-amber-800 text-slate-800 dark:text-slate-100 font-bold hover:bg-amber-100/60 dark:hover:bg-slate-800 cursor-pointer flex items-center gap-1.5"
+            >
+              <FileText className="w-3.5 h-3.5 text-[#F26522]" />
+              <span>Meus Resultados ({myTests.length})</span>
+            </button>
+            {myTests.length > 0 && (
+              <button
+                type="button"
+                onClick={() =>
+                  exportCompletedTestsToExcel(
+                    myTests,
+                    `COMET-Resultados-${(currentUser.name || 'Participante').replace(/\s+/g, '_')}`
+                  )
+                }
+                className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold cursor-pointer flex items-center gap-1.5"
+              >
+                <FileSpreadsheet className="w-3.5 h-3.5" />
+                <span>Baixar Excel (.xls)</span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => {
+                if (onOpenOffers) onOpenOffers();
+                else setShowStoreModal(true);
+              }}
+              className="px-3 py-1.5 rounded-lg bg-[#F26522] hover:bg-[#d95517] text-white font-bold cursor-pointer"
+            >
+              Regularizar
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Banner de testes recém-liberados por link/convite */}
-      {justUnlockedTestIds.length > 0 && (
+      {!isReadOnlyLocalMode && justUnlockedTestIds.length > 0 && (
         <div className="rounded-2xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40 p-4 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
           <div className="flex items-start gap-3">
             <div className="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
@@ -964,12 +1214,14 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
           >
             {tracks.map((track, idx) => {
               const isCompleted = !!testsByType[track.id];
+              const phaseUnlocked = isPhaseUnlocked(track);
               const record = testsByType[track.id];
               const isFocused = focusedTrackId === track.id;
 
-              // Estado do emblema: ou concluído ou disponível (sem lock/sequência rígida)
               const emblemState: EmblemState = isCompleted
                 ? 'completed'
+                : !phaseUnlocked
+                ? 'locked'
                 : 'available';
 
               // Badge de resultado
@@ -987,6 +1239,8 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
                     setSelectedPhaseForModal(track.id);
                   }}
                   className={`flex flex-col items-center text-center p-3 rounded-2xl transition-all cursor-pointer group hover:scale-[1.02] ${
+                    !phaseUnlocked ? 'opacity-70 grayscale-[80%]' : ''
+                  } ${
                     isFocused
                       ? 'bg-slate-100 dark:bg-slate-900/90 border border-slate-300 dark:border-slate-700/90 shadow-md ring-1 ring-slate-400/40 dark:ring-slate-600/50'
                       : 'hover:bg-slate-50 dark:hover:bg-slate-900/50 border border-transparent'
@@ -997,13 +1251,13 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
                   <div className="flex items-center gap-1.5 mb-2.5">
                     <span
                       style={{
-                        borderColor: isCompleted ? track.accentColor : undefined,
-                        color: isCompleted ? track.accentColor : undefined,
+                        borderColor: isCompleted || phaseUnlocked ? track.accentColor : undefined,
+                        color: isCompleted || phaseUnlocked ? track.accentColor : undefined,
                       }}
                       className={`text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full border ${
-                        isCompleted
+                        isCompleted || phaseUnlocked
                           ? 'bg-slate-100 dark:bg-slate-900 border-opacity-40'
-                          : 'bg-slate-100 dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 group-hover:border-[#F26522]/50 group-hover:text-[#F26522]'
+                          : 'bg-slate-100 dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400'
                       }`}
                     >
                       {track.phaseNumber}
@@ -1024,7 +1278,7 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
                   {/* Nome da Área & Status */}
                   <h3
                     style={{ fontFamily: FONT }}
-                    className="text-sm font-extrabold text-slate-900 dark:text-white group-hover:text-amber-500 transition-colors leading-tight"
+                    className="text-sm font-extrabold text-slate-900 dark:text-white transition-colors leading-tight"
                   >
                     {track.trackName}
                   </h3>
@@ -1040,10 +1294,15 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
                         <Check className="w-3 h-3 stroke-[3]" />
                         <span>Concluído</span>
                       </span>
+                    ) : !phaseUnlocked ? (
+                      <span className="inline-flex items-center gap-1 text-[10px] font-bold text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-900 px-2 py-0.5 rounded-md border border-slate-200 dark:border-slate-800">
+                        <Lock className="w-2.5 h-2.5" />
+                        <span>Bloqueado</span>
+                      </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 text-[10px] font-bold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-900 group-hover:bg-[#F26522]/15 group-hover:text-[#F26522] group-hover:border-[#F26522]/40 px-2 py-0.5 rounded-md border border-slate-200 dark:border-slate-800 transition-colors">
+                      <span className="inline-flex items-center gap-1 text-[10px] font-bold text-slate-700 dark:text-slate-200 bg-amber-50 dark:bg-amber-950/40 px-2 py-0.5 rounded-md border border-amber-200 dark:border-amber-800/50 transition-colors">
                         <Sparkles className="w-2.5 h-2.5 text-amber-500" />
-                        <span>Disponível</span>
+                        <span>Liberado</span>
                       </span>
                     )}
                   </div>
@@ -1109,12 +1368,13 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
         >
           {tracks.map((track) => {
             const isCompleted = !!testsByType[track.id];
+            const phaseUnlocked = isPhaseUnlocked(track);
             const record = testsByType[track.id];
-            const isNext = !isCompleted && (!nextPendingTrack || nextPendingTrack.id === track.id);
-            const isFocused = focusedTrackId === track.id;
 
             const emblemState: EmblemState = isCompleted
               ? 'completed'
+              : !phaseUnlocked
+              ? 'locked'
               : 'available';
 
             return (
@@ -1122,14 +1382,16 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
                 key={track.id}
                 onMouseEnter={() => setFocusedTrackId(track.id)}
                 className={`rounded-3xl border transition-all duration-300 flex flex-col justify-between p-4 sm:p-4.5 relative overflow-hidden group ${
-                  isCompleted
+                  !phaseUnlocked
+                    ? 'bg-slate-100/80 dark:bg-slate-900/40 border-slate-200/80 dark:border-slate-800/60 grayscale saturate-0 opacity-75 hover:opacity-90'
+                    : isCompleted
                     ? 'bg-emerald-50/40 dark:bg-emerald-950/15 border-emerald-300/80 dark:border-emerald-800/60 shadow-xs'
                     : 'bg-white dark:bg-slate-900 border-slate-200/90 dark:border-slate-800 hover:border-[#F26522]/50 dark:hover:border-[#F26522]/40 shadow-2xs hover:shadow-md'
                 }`}
               >
                 {/* Linha de Destaque Superior com Cor da Área */}
                 <div
-                  style={{ backgroundColor: track.accentColor }}
+                  style={{ backgroundColor: phaseUnlocked ? track.accentColor : '#94a3b8' }}
                   className="absolute top-0 left-0 right-0 h-1"
                 />
 
@@ -1137,7 +1399,7 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
                 <div>
                   <div className="flex items-center justify-between mb-3 pt-1">
                     <span
-                      style={{ borderColor: `${track.accentColor}40` }}
+                      style={{ borderColor: phaseUnlocked ? `${track.accentColor}40` : undefined }}
                       className="text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-lg border bg-slate-50 dark:bg-slate-850 text-slate-700 dark:text-slate-300"
                     >
                       {track.phaseNumber}
@@ -1167,7 +1429,7 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
 
                     <h3
                       style={{ fontFamily: FONT }}
-                      className="text-sm font-extrabold text-slate-900 dark:text-white mt-2 leading-tight text-center group-hover:text-[#F26522] transition-colors"
+                      className="text-sm font-extrabold text-slate-900 dark:text-white mt-2 leading-tight text-center transition-colors"
                     >
                       {track.trackName}
                     </h3>
@@ -1198,10 +1460,15 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
                           <Check className="w-3 h-3 stroke-[3]" />
                           <span>Concluído</span>
                         </span>
+                      ) : !phaseUnlocked ? (
+                        <span className="inline-flex items-center gap-1 text-[10px] font-bold text-slate-500 dark:text-slate-400 bg-slate-200/70 dark:bg-slate-800 px-2 py-0.5 rounded-md">
+                          <Lock className="w-2.5 h-2.5" />
+                          <span>Modo Visualização</span>
+                        </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 text-[10px] font-bold text-slate-700 dark:text-slate-300 bg-slate-200/60 dark:bg-slate-800 px-2 py-0.5 rounded-md">
+                        <span className="inline-flex items-center gap-1 text-[10px] font-bold text-amber-700 dark:text-amber-300 bg-amber-100/70 dark:bg-amber-950/50 px-2 py-0.5 rounded-md">
                           <Sparkles className="w-2.5 h-2.5 text-amber-500" />
-                          <span>Disponível</span>
+                          <span>Liberado</span>
                         </span>
                       )}
 
@@ -1240,17 +1507,17 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
                     <>
                       <button
                         onClick={() => setSelectedPhaseForModal(track.id)}
-                        style={{ background: track.accentColor }}
+                        style={{ background: phaseUnlocked ? track.accentColor : '#334155' }}
                         className="w-full py-2.5 px-3 rounded-xl font-black text-xs text-white transition-all cursor-pointer flex items-center justify-center gap-1.5 shadow-xs hover:opacity-95 active:scale-95"
                       >
-                        <span>Iniciar fase</span>
+                        <span>{phaseUnlocked ? 'Iniciar fase' : 'Ver Metodologia'}</span>
                         <ArrowRight className="w-3.5 h-3.5" />
                       </button>
                       <button
                         onClick={() => setSelectedPhaseForModal(track.id)}
                         className="w-full py-1 text-[10px] font-bold text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-colors cursor-pointer flex items-center justify-center gap-1"
                       >
-                        <span>Ver Detalhes</span>
+                        <span>{phaseUnlocked ? 'Ver Detalhes' : 'Adquirir na Loja'}</span>
                       </button>
                     </>
                   )}
@@ -1506,9 +1773,10 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
           currentUser={currentUser}
           initialViewMode="quiz"
           onClose={() => setShowScarfRunner(false)}
-          onCompleted={(_record) => {
+          onCompleted={(record) => {
             setShowScarfRunner(false);
             setTests(getStoredTests());
+            if (record) setViewingScarfRecord(record);
           }}
         />
       )}
@@ -1547,9 +1815,10 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
         <MyResultsModal
           tests={myTests}
           userName={currentUser.name}
+          readOnlyMode={isReadOnlyLocalMode}
           onClose={() => setShowMyResultsModal(false)}
           onViewReport={onViewReport}
-          onStartNewTest={onStartDiscTest}
+          onStartNewTest={isReadOnlyLocalMode ? undefined : onStartDiscTest}
         />
       )}
 
@@ -1559,9 +1828,10 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
           currentUser={currentUser}
           initialViewMode="quiz"
           onClose={() => setShowTKIRunner(false)}
-          onCompleted={(_record) => {
+          onCompleted={(record) => {
             setShowTKIRunner(false);
             setTests(getStoredTests());
+            if (record) setViewingTKIRecord(record);
           }}
         />
       )}
@@ -1591,7 +1861,7 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
         />
       )}
 
-      {/* ── MODAL VISUALIZAÇÃO DO RELATÓRIO SEI 360° (ÁREA COMPORTAMENTO) ── */}
+      {/* ── MODAL VISUALIZAÇÃO DO RELATÓRIO SEI 360° (LEGADO) ── */}
       {viewingSEIRecord && (
         <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-50 dark:bg-slate-950 transition-colors">
           <SEIModule
@@ -1603,6 +1873,41 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
         </div>
       )}
 
+      {/* ── MODAL TESTE COMPETÊNCIA EM LIDERANÇA (13 INSTRUMENTOS NORTHOUSE - ÁREA COMPORTAMENTO) ── */}
+      {showLiderancaRunner && (
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-50 dark:bg-slate-950 transition-colors">
+          <LiderancaModule
+            currentUser={currentUser}
+            initialViewMode="hub"
+            onClose={() => {
+              setShowLiderancaRunner(false);
+              setTests(getStoredTests());
+            }}
+            onRecordSaved={() => {
+              setTests(getStoredTests());
+            }}
+          />
+        </div>
+      )}
+
+      {/* ── MODAL VISUALIZAÇÃO DO RELATÓRIO COMPETÊNCIA EM LIDERANÇA ── */}
+      {viewingLiderancaRecord && (
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-50 dark:bg-slate-950 transition-colors">
+          <LiderancaModule
+            currentUser={currentUser}
+            initialViewMode="report"
+            initialResult={viewingLiderancaRecord.liderancaResult || null}
+            onClose={() => {
+              setViewingLiderancaRecord(null);
+              setTests(getStoredTests());
+            }}
+            onRecordSaved={() => {
+              setTests(getStoredTests());
+            }}
+          />
+        </div>
+      )}
+
       {/* ── MODAL TESTE BIG FIVE (ÁREA ORIGEM) ── */}
       {showBigFiveRunner && (
         <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-50 dark:bg-slate-950 transition-colors">
@@ -1610,9 +1915,10 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
             currentUser={currentUser}
             initialViewMode="test"
             onClose={() => setShowBigFiveRunner(false)}
-            onCompleted={() => {
+            onCompleted={(record) => {
               setShowBigFiveRunner(false);
               setTests(getStoredTests());
+              if (record) setViewingBigFiveRecord(record);
             }}
           />
         </div>
@@ -1637,9 +1943,10 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
             currentUser={currentUser}
             initialViewMode="test"
             onClose={() => setShowYSQRunner(false)}
-            onCompleted={() => {
+            onCompleted={(record) => {
               setShowYSQRunner(false);
               setTests(getStoredTests());
+              if (record) setViewingYSQRecord(record);
             }}
           />
         </div>
@@ -1664,9 +1971,10 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
             currentUser={currentUser}
             initialViewMode="test"
             onClose={() => setShowApegoRunner(false)}
-            onCompleted={() => {
+            onCompleted={(record) => {
               setShowApegoRunner(false);
               setTests(getStoredTests());
+              if (record) setViewingApegoRecord(record);
             }}
           />
         </div>
@@ -1704,6 +2012,9 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
             } else if (rec.testType === 'tki' || rec.id.includes('tki')) {
               setSelectedPhaseForModal(null);
               setViewingTKIRecord(rec);
+            } else if (rec.testType === 'competencia_lideranca' || rec.testType === 'lideranca' || rec.id.includes('lideranca')) {
+              setSelectedPhaseForModal(null);
+              setViewingLiderancaRecord(rec);
             } else if (rec.testType === 'sei' || rec.id.includes('sei')) {
               setSelectedPhaseForModal(null);
               setViewingSEIRecord(rec);
@@ -1766,90 +2077,121 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
             }
           }}
           onStartScarfTest={() => {
+            if (redirectReadOnlyToOffers()) return;
             setSelectedPhaseForModal(null);
             setShowScarfRunner(true);
           }}
           onStartTKITest={() => {
+            if (redirectReadOnlyToOffers()) return;
             setSelectedPhaseForModal(null);
             setShowTKIRunner(true);
           }}
+          onStartLiderancaTest={() => {
+            if (redirectReadOnlyToOffers()) return;
+            setSelectedPhaseForModal(null);
+            setShowLiderancaRunner(true);
+          }}
           onStartSEITest={() => {
+            if (redirectReadOnlyToOffers()) return;
             setSelectedPhaseForModal(null);
             setShowSEIRunner(true);
           }}
           onStartBigFiveTest={() => {
+            if (redirectReadOnlyToOffers()) return;
             setSelectedPhaseForModal(null);
             setShowBigFiveRunner(true);
           }}
           onStartYSQTest={() => {
+            if (redirectReadOnlyToOffers()) return;
             setSelectedPhaseForModal(null);
             setShowYSQRunner(true);
           }}
           onStartApegoTest={() => {
+            if (redirectReadOnlyToOffers()) return;
             setSelectedPhaseForModal(null);
             setShowApegoRunner(true);
           }}
           onStartTriadeTest={() => {
+            if (redirectReadOnlyToOffers()) return;
             setSelectedPhaseForModal(null);
             setShowTriadeRunner(true);
           }}
           onStartMentalidadeTest={() => {
+            if (redirectReadOnlyToOffers()) return;
             setSelectedPhaseForModal(null);
             setShowMentalidadeRunner(true);
           }}
           onStartMindsetTopTest={() => {
+            if (redirectReadOnlyToOffers()) return;
             setSelectedPhaseForModal(null);
             setShowMindsetTopRunner(true);
           }}
           onStartSabotadoresTest={() => {
+            if (redirectReadOnlyToOffers()) return;
             setSelectedPhaseForModal(null);
             setShowSabotadoresRunner(true);
           }}
           onStartAncorasTest={() => {
+            if (redirectReadOnlyToOffers()) return;
             setSelectedPhaseForModal(null);
             setShowAncorasRunner(true);
           }}
           onStartIETest={() => {
+            if (redirectReadOnlyToOffers()) return;
             setSelectedPhaseForModal(null);
             setShowIERunner(true);
           }}
           onStartDERSTest={() => {
+            if (redirectReadOnlyToOffers()) return;
             setSelectedPhaseForModal(null);
             setShowDERSRunner(true);
           }}
           onStartPEAPTest={() => {
+            if (redirectReadOnlyToOffers()) return;
             setSelectedPhaseForModal(null);
             setShowPEAPRunner(true);
           }}
           onStartPERMATest={() => {
+            if (redirectReadOnlyToOffers()) return;
             setSelectedPhaseForModal(null);
             setShowPERMARunner(true);
           }}
           onStartTCITest={() => {
+            if (redirectReadOnlyToOffers()) return;
             setSelectedPhaseForModal(null);
             setShowTCIRunner(true);
           }}
           onStartKTSTest={() => {
+            if (redirectReadOnlyToOffers()) return;
             setSelectedPhaseForModal(null);
             setShowKTSRunner(true);
           }}
           onStartReacaoTest={() => {
+            if (redirectReadOnlyToOffers()) return;
             setSelectedPhaseForModal(null);
             setShowReacaoRunner(true);
           }}
           onStartEneagramaTest={() => {
+            if (redirectReadOnlyToOffers()) return;
             setSelectedPhaseForModal(null);
             setShowEneagramaRunner(true);
           }}
           onStartOrigemDiscTest={() => {
+            if (redirectReadOnlyToOffers()) return;
             setSelectedPhaseForModal(null);
             setShowOrigemDiscRunner(true);
           }}
           onRequestUnlockTest={(testId) => {
+            setSelectedPhaseForModal(null);
+            if (isReadOnlyLocalMode && onOpenOffers) {
+              onOpenOffers();
+              return;
+            }
             setStoreHighlightTestId(testId);
             setShowStoreModal(true);
           }}
           onStartBonusInstrument={(entry) => {
+            if (redirectReadOnlyToOffers()) return;
             setSelectedPhaseForModal(null);
             if (entry.library === 'professional' && !getProfessionalAccessState(currentUser.id).unlocked) {
               setBonusGateEntry(entry);
@@ -1858,6 +2200,7 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
             }
           }}
           onStartBonusBattery={(battery) => {
+            if (redirectReadOnlyToOffers()) return;
             setSelectedPhaseForModal(null);
             if (battery.requiresProfessional && !getProfessionalAccessState(currentUser.id).unlocked) {
               setBonusBatteryGate(battery);
@@ -1892,9 +2235,10 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
             currentUser={currentUser}
             initialViewMode="form"
             onClose={() => setShowTriadeRunner(false)}
-            onCompleted={() => {
+            onCompleted={(record) => {
               setShowTriadeRunner(false);
               setTests(getStoredTests());
+              if (record) setViewingTriadeRecord(record);
             }}
           />
         </div>
@@ -1912,28 +2256,39 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
         </div>
       )}
 
-      {/* ── MODAL TESTE MAPA DO PERFIL MENTAL (ÁREA MENTALIDADE) ── */}
+      {/* ── MODAL TESTE MAPA DO PERFIL MENTAL & SEI 360° (ÁREA MENTALIDADE) ── */}
       {showMentalidadeRunner && (
         <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-50 dark:bg-slate-950 transition-colors">
           <MentalidadeModule
             currentUser={currentUser}
             initialViewMode="questionnaire"
-            onClose={() => setShowMentalidadeRunner(false)}
-            onCompleted={() => {
+            onClose={() => {
               setShowMentalidadeRunner(false);
+              setTests(getStoredTests());
+            }}
+            onRecordSaved={() => {
               setTests(getStoredTests());
             }}
           />
         </div>
       )}
 
-      {/* ── MODAL VISUALIZAÇÃO DO RELATÓRIO PERFIL MENTAL (ÁREA MENTALIDADE) ── */}
+      {/* ── MODAL VISUALIZAÇÃO DO RELATÓRIO PERFIL MENTAL & SEI 360° (ÁREA MENTALIDADE) ── */}
       {viewingMentalidadeRecord && (
         <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-50 dark:bg-slate-950 transition-colors">
           <MentalidadeModule
             currentUser={currentUser}
             initialViewMode="report"
-            initialResult={viewingMentalidadeRecord.mapaMentalResult || null}
+            initialResult={
+              viewingMentalidadeRecord.mapaMentalResult
+                ? {
+                    ...viewingMentalidadeRecord.mapaMentalResult,
+                    seiResult:
+                      viewingMentalidadeRecord.seiResult ||
+                      viewingMentalidadeRecord.mapaMentalResult.seiResult,
+                  }
+                : null
+            }
             onClose={() => setViewingMentalidadeRecord(null)}
           />
         </div>
@@ -1967,28 +2322,39 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
         </div>
       )}
 
-      {/* ── MODAL TESTE SABOTADORES DA MENTE (ÁREA MENTALIDADE) ── */}
+      {/* ── MODAL TESTE SABOTADORES DA MENTE + MAAS (ÁREA MENTALIDADE) ── */}
       {showSabotadoresRunner && (
         <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-50 dark:bg-slate-950 transition-colors">
           <SabotadoresModule
             currentUser={currentUser}
             initialViewMode="quiz"
-            onClose={() => setShowSabotadoresRunner(false)}
-            onCompleted={() => {
+            onClose={() => {
               setShowSabotadoresRunner(false);
+              setTests(getStoredTests());
+            }}
+            onRecordSaved={() => {
               setTests(getStoredTests());
             }}
           />
         </div>
       )}
 
-      {/* ── MODAL VISUALIZAÇÃO DO RELATÓRIO SABOTADORES (ÁREA MENTALIDADE) ── */}
+      {/* ── MODAL VISUALIZAÇÃO DO RELATÓRIO SABOTADORES + MAAS (ÁREA MENTALIDADE) ── */}
       {viewingSabotadoresRecord && (
         <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-50 dark:bg-slate-950 transition-colors">
           <SabotadoresModule
             currentUser={currentUser}
             initialViewMode="results"
-            initialResult={viewingSabotadoresRecord.sabotadoresResult || null}
+            initialResult={
+              viewingSabotadoresRecord.sabotadoresResult
+                ? {
+                    ...viewingSabotadoresRecord.sabotadoresResult,
+                    maasResult:
+                      viewingSabotadoresRecord.maasResult ||
+                      viewingSabotadoresRecord.sabotadoresResult.maasResult,
+                  }
+                : null
+            }
             onClose={() => setViewingSabotadoresRecord(null)}
           />
         </div>
@@ -2081,13 +2447,22 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
         </div>
       )}
 
-      {/* ── MODAL VISUALIZAÇÃO DO RELATÓRIO DERS-36 (ÁREA EMOCIONAL) ── */}
+      {/* ── MODAL VISUALIZAÇÃO DO RELATÓRIO DERS-36 + AUTORREGULAÇÃO (ÁREA EMOCIONAL) ── */}
       {viewingDERSRecord && (
         <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-50 dark:bg-slate-950 transition-colors">
           <DERSModule
             currentUser={currentUser}
             initialViewMode="report"
-            initialResult={viewingDERSRecord.dersResult || null}
+            initialResult={
+              viewingDERSRecord.dersResult
+                ? {
+                    ...viewingDERSRecord.dersResult,
+                    autorregulacaoResult:
+                      viewingDERSRecord.autorregulacaoResult ||
+                      viewingDERSRecord.dersResult.autorregulacaoResult,
+                  }
+                : null
+            }
             onClose={() => {
               setViewingDERSRecord(null);
               setTests(getStoredTests());
@@ -2409,7 +2784,7 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
               setTests(getStoredTests());
             }}
             onRetake={
-              getBonusInstrumentByCometId(viewingBonusRecord.testType)?.activeConfig
+              !isReadOnlyLocalMode && getBonusInstrumentByCometId(viewingBonusRecord.testType)?.activeConfig
                 ? () => {
                     const entry = getBonusInstrumentByCometId(viewingBonusRecord.testType);
                     setViewingBonusRecord(null);
@@ -2444,6 +2819,92 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
           setBonusGateEntry(null);
           if (target) {
             setActiveBonusInstrument(target);
+          }
+        }}
+      />
+
+      {/* ── AMBIENTE CENTRAL DO IAN (INTELIGÊNCIA ARTIFICIAL DE NEURODESENVOLVIMENTO) ── */}
+      <IanWorkspace
+        currentUser={currentUser}
+        suppressAutoOpen={Boolean(autoLaunchTestId || justUnlockedTestIds.length > 0)}
+        navigationContext={ianNavigationContext}
+        onViewReport={(rec, options) => {
+          const tid = (rec.testType || 'disc').toLowerCase();
+          if (tid === 'disc') {
+            onViewReport(rec, options);
+            return;
+          }
+          if (tid === 'temperamento' || rec.id.includes('temperamento')) setViewingTemperamentoRecord(rec);
+          else if (tid === 'scarf' || rec.id.includes('scarf')) setViewingScarfRecord(rec);
+          else if (tid === 'tki' || rec.id.includes('tki')) setViewingTKIRecord(rec);
+          else if (tid === 'competencia_lideranca' || tid === 'lideranca' || rec.id.includes('lideranca')) setViewingLiderancaRecord(rec);
+          else if (tid === 'sei' || rec.id.includes('sei')) setViewingSEIRecord(rec);
+          else if (tid === 'bigfive' || rec.id.includes('bigfive')) setViewingBigFiveRecord(rec);
+          else if (tid === 'ysq' || rec.id.includes('ysq')) setViewingYSQRecord(rec);
+          else if (tid === 'apego' || rec.id.includes('apego')) setViewingApegoRecord(rec);
+          else if (tid === 'triade' || rec.id.includes('triade')) setViewingTriadeRecord(rec);
+          else if (tid === 'mapamental' || tid === 'mentalidade' || rec.id.includes('mapamental')) setViewingMentalidadeRecord(rec);
+          else if (tid === 'mindset_top' || tid === 'mindset' || rec.id.includes('mindset')) setViewingMindsetTopRecord(rec);
+          else if (tid === 'sabotadores' || rec.id.includes('sabotadores')) setViewingSabotadoresRecord(rec);
+          else if (tid === 'ancoras' || rec.id.includes('ancoras')) setViewingAncorasRecord(rec);
+          else if (tid === 'ie' || rec.id.includes('rec_ie_')) setViewingIERecord(rec);
+          else if (tid === 'ders' || rec.id.includes('rec_ders_')) setViewingDERSRecord(rec);
+          else if (tid === 'peap' || rec.id.includes('rec_peap_')) setViewingPEAPRecord(rec);
+          else if (tid === 'perma' || rec.id.includes('rec_perma_')) setViewingPERMARecord(rec);
+          else if (tid === 'tci' || rec.id.includes('rec_tci_')) setViewingTCIRecord(rec);
+          else if (tid === 'kts' || rec.id.includes('rec_kts_')) setViewingKTSRecord(rec);
+          else if (tid === 'reacao' || rec.id.includes('rec_reacao_')) setViewingReacaoRecord(rec);
+          else if (tid === 'eneagrama' || tid === 'enneagram' || rec.id.includes('eneagram')) setViewingEneagramaRecord(rec);
+          else if (tid === 'origem_disc' || rec.id.includes('origem_disc') || Boolean(rec.origemDiscResult)) setViewingOrigemDiscRecord(rec);
+          else if (tid.startsWith('bonus_') || Boolean(rec.bonusResult)) setViewingBonusRecord(rec);
+          else onViewReport(rec, options);
+        }}
+        onOpenPdi={(rec) => {
+          const discRec = rec && (rec.testType || 'disc') === 'disc' ? rec : testsByType['disc'];
+          if (discRec) {
+            onViewReport(discRec, { initialTab: 'pdi' });
+            return;
+          }
+          if (testsByType['ie']) {
+            setViewingIERecord(testsByType['ie']);
+            return;
+          }
+          if (testsByType['reacao']) {
+            setViewingReacaoRecord(testsByType['reacao']);
+            return;
+          }
+          onStartDiscTest();
+        }}
+        onOpenArea={(areaId) => {
+          const areaMap: Record<string, string> = {
+            comportamento: 'disc',
+            origem: 'bigfive',
+            mentalidade: 'mapamental',
+            emocional: 'ie',
+            temperamento: 'temperamento',
+            bonus: 'bonus_hub',
+          };
+          const phaseId = areaMap[areaId] || areaId;
+          setFocusedTrackId(phaseId);
+          setSelectedPhaseForModal(phaseId);
+        }}
+        onLaunchTest={(tid) => handleLaunchTestById(tid)}
+        onOpenMyResults={() => setShowMyResultsModal(true)}
+        onNavigateSection={(sec) => {
+          if ((sec === 'packages' || sec === 'individual') && !showStoreModal) {
+            if (onOpenOffers) {
+              onOpenOffers();
+            } else {
+              setShowStoreModal(true);
+            }
+          }
+        }}
+        onOpenOffers={(tid) => {
+          if (onOpenOffers) {
+            onOpenOffers();
+          } else {
+            setStoreHighlightTestId(tid || null);
+            setShowStoreModal(true);
           }
         }}
       />

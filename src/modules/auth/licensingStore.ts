@@ -8,10 +8,21 @@ import {
   UserEntitlements,
 } from '../../types/auth';
 import { AVAILABLE_TESTS, getTestDefinition } from '../tests/registry';
+import { getStoredCompanies } from './authStore';
 import { recordAutomatedPurchaseInvoice } from './financialStore';
 import { getPlatformSettings } from './settingsStore';
+import {
+  isDemoSessionActive,
+  readStoreItem,
+  writeStoreItem,
+} from './demoSessionStore';
+import {
+  getUserPaymentAccessStatus,
+  reactivateClientAccessOnPayment,
+} from './paymentAccessStore';
 
 import { getRunnableBonusCatalogEntries } from '../bonus/data/catalog';
+import { BONUS_BLOCK_BATTERIES } from '../bonus/data/clusterBatteries';
 import { toCometBonusTestId } from '../bonus/types/bonus';
 
 const STORAGE_KEY_RULES = 'comet_test_release_rules_v1';
@@ -38,6 +49,7 @@ export function normalizeTestId(testId: string): string {
   if (testId === 'enneagram') return 'eneagrama';
   if (testId === 'mbti') return 'mbti_integrado';
   if (testId === 'via' || testId === 'forcas') return 'ipip_via_r';
+  if (testId === 'lideranca' || testId === 'competencia-lideranca') return 'competencia_lideranca';
   return testId;
 }
 
@@ -229,8 +241,8 @@ const INITIAL_LEAD_PACKAGES: LeadPackage[] = [
     id: 'comet_conduct',
     name: 'COMET Conduct',
     contentSummary: 'Todos os 5 testes de Comportamento',
-    description: 'Trilha completa de Comportamento: DISC, SCARF, Gestão de Conflitos TKI, SEI 360° e MBTI Integrado.',
-    testIds: ['disc', 'scarf', 'tki', 'sei', 'mbti_integrado'],
+    description: 'Trilha completa de Comportamento: DISC, SCARF, Gestão de Conflitos TKI, Competência em Liderança e MBTI Integrado.',
+    testIds: ['disc', 'scarf', 'tki', 'competencia_lideranca', 'mbti_integrado'],
     price: 398,
     pricingMode: 'fixed',
     selectionRule: 'fixed',
@@ -347,7 +359,23 @@ const INITIAL_LEAD_PACKAGES: LeadPackage[] = [
 export function getLeadPackages(): LeadPackage[] {
   try {
     const raw = localStorage.getItem(STORAGE_KEY_LEAD_PACKAGES);
-    if (raw) return JSON.parse(raw);
+    if (raw) {
+      const parsed: LeadPackage[] = JSON.parse(raw);
+      return parsed.map((pkg) => ({
+        ...pkg,
+        testIds: Array.from(
+          new Set(
+            (pkg.testIds || []).map((id) =>
+              id === 'sei' ? 'competencia_lideranca' : normalizeTestId(id)
+            )
+          )
+        ),
+        description:
+          pkg.id === 'comet_conduct' && pkg.description.includes('SEI 360°')
+            ? pkg.description.replace('SEI 360°', 'Competência em Liderança')
+            : pkg.description,
+      }));
+    }
   } catch {
     // ignore
   }
@@ -470,7 +498,18 @@ const INITIAL_COMPANY_PLANS: CompanyPlan[] = [
 export function getCompanyPlans(): CompanyPlan[] {
   try {
     const raw = localStorage.getItem(STORAGE_KEY_COMPANY_PLANS);
-    if (raw) return JSON.parse(raw);
+    if (raw) {
+      const parsed: CompanyPlan[] = JSON.parse(raw);
+      return parsed.map((plan) => {
+        if (!plan.quotas || !('sei' in plan.quotas)) return plan;
+        const nextQuotas = { ...plan.quotas };
+        if (nextQuotas.competencia_lideranca === undefined) {
+          nextQuotas.competencia_lideranca = nextQuotas.sei;
+        }
+        delete nextQuotas.sei;
+        return { ...plan, quotas: nextQuotas };
+      });
+    }
   } catch {
     // ignore
   }
@@ -554,20 +593,36 @@ const INITIAL_COMPANY_LEDGERS: Record<string, CompanyQuotaLedger> = {
 
 export function getAllCompanyLedgers(): Record<string, CompanyQuotaLedger> {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY_COMPANY_LEDGERS);
-    if (raw) return JSON.parse(raw);
+    const raw = readStoreItem(STORAGE_KEY_COMPANY_LEDGERS);
+    if (raw) {
+      const parsed: Record<string, CompanyQuotaLedger> = JSON.parse(raw);
+      Object.keys(parsed).forEach((cid) => {
+        const ledger = parsed[cid];
+        if (!ledger) return;
+        if (ledger.allocated && 'sei' in ledger.allocated && ledger.allocated.competencia_lideranca === undefined) {
+          ledger.allocated.competencia_lideranca = ledger.allocated.sei;
+        }
+        if (ledger.used && 'sei' in ledger.used && ledger.used.competencia_lideranca === undefined) {
+          ledger.used.competencia_lideranca = ledger.used.sei;
+        }
+        if (ledger.unlimitedTests?.includes('sei') && !ledger.unlimitedTests.includes('competencia_lideranca')) {
+          ledger.unlimitedTests = [...ledger.unlimitedTests, 'competencia_lideranca'];
+        }
+      });
+      return parsed;
+    }
   } catch {
     // ignore
   }
+  if (!isDemoSessionActive()) {
+    return {};
+  }
+  writeStoreItem(STORAGE_KEY_COMPANY_LEDGERS, JSON.stringify(INITIAL_COMPANY_LEDGERS));
   return INITIAL_COMPANY_LEDGERS;
 }
 
 function saveAllCompanyLedgers(ledgers: Record<string, CompanyQuotaLedger>) {
-  try {
-    localStorage.setItem(STORAGE_KEY_COMPANY_LEDGERS, JSON.stringify(ledgers));
-  } catch {
-    // ignore
-  }
+  writeStoreItem(STORAGE_KEY_COMPANY_LEDGERS, JSON.stringify(ledgers));
   emitLicensingChange();
 }
 
@@ -590,10 +645,25 @@ export function getCompanyTestBalance(companyId: string, testId: string): {
   isUnlimited: boolean;
 } {
   const norm = normalizeTestId(testId);
+  const coreAlias = CORE_PROMOTED_BONUS_ALIASES[norm];
   const ledger = getCompanyQuotaLedger(companyId);
-  const isUnlimited = Boolean(ledger.unlimitedTests?.includes(norm));
-  const allocated = ledger.allocated[norm] || 0;
-  const used = ledger.used[norm] || 0;
+  const effectiveId =
+    coreAlias && !(norm in ledger.allocated) && !(ledger.unlimitedTests || []).includes(norm)
+      ? coreAlias
+      : norm;
+
+  const isBonus =
+    effectiveId.startsWith('bonus_') || getTestDefinition(effectiveId)?.dimensionId === 'bonus';
+  const hasGlobalUnlimitedPlan =
+    ledger.monthlyPeopleLimit === null &&
+    ((ledger.unlimitedTests && ledger.unlimitedTests.length > 0) || Boolean(ledger.includesBonusTests));
+
+  const isUnlimited = Boolean(
+    ledger.unlimitedTests?.includes(effectiveId) ||
+      (isBonus && ledger.includesBonusTests && hasGlobalUnlimitedPlan)
+  );
+  const allocated = ledger.allocated[effectiveId] || 0;
+  const used = ledger.used[effectiveId] || 0;
   return {
     allocated,
     used,
@@ -693,6 +763,7 @@ export function purchaseCompanyPlan(
     });
   }
 
+  reactivateClientAccessOnPayment({ clientId: companyId, companyId });
   return nextLedger;
 }
 
@@ -734,18 +805,83 @@ export function grantCompanyCustomCredits(
   return nextLedger;
 }
 
+export function purchaseCompanyStandaloneTestCredits(
+  companyId: string,
+  companyName: string,
+  testId: string,
+  testName: string,
+  quantity: number,
+  unitPrice: number
+): CompanyQuotaLedger {
+  const all = getAllCompanyLedgers();
+  const current = getCompanyQuotaLedger(companyId);
+  const tId = normalizeTestId(testId);
+  const qty = Math.max(1, Math.round(quantity));
+  const totalPrice = Math.max(0, Math.round(unitPrice * qty * 100) / 100);
+  const nextAllocated = {
+    ...current.allocated,
+    [tId]: (current.allocated[tId] || 0) + qty,
+  };
+
+  const nextLedger: CompanyQuotaLedger = {
+    ...current,
+    companyId,
+    allocated: nextAllocated,
+    purchaseHistory: [
+      {
+        id: `cp_single_${Date.now()}`,
+        planName: `Créditos Avulsos · ${qty}x ${testName}`,
+        quotas: { [tId]: qty },
+        price: totalPrice,
+        billingCycle: 'avulso',
+        purchasedAt: new Date().toISOString(),
+        grantedByAdmin: false,
+      },
+      ...current.purchaseHistory,
+    ],
+  };
+
+  all[companyId] = nextLedger;
+  saveAllCompanyLedgers(all);
+
+  if (totalPrice > 0) {
+    recordAutomatedPurchaseInvoice({
+      clientType: 'empresa',
+      clientId: companyId,
+      clientName: companyName || companyId,
+      description: `Compra Avulsa (${qty}x) · ${testName}`,
+      amount: totalPrice,
+      paymentMethod: 'PIX',
+    });
+  }
+
+  reactivateClientAccessOnPayment({ clientId: companyId, companyId });
+  return nextLedger;
+}
+
 export function consumeCompanyCredits(companyId: string, testIds: string[]): boolean {
   const all = getAllCompanyLedgers();
   const current = getCompanyQuotaLedger(companyId);
   const nextUsed = { ...current.used };
   const unlimitedSet = new Set(current.unlimitedTests || []);
+  const hasGlobalUnlimitedBonus =
+    Boolean(current.includesBonusTests) &&
+    current.monthlyPeopleLimit === null &&
+    unlimitedSet.size > 0;
 
   // Verify availability for all requested tests
   for (const rawId of testIds) {
-    const tId = normalizeTestId(rawId);
+    const norm = normalizeTestId(rawId);
+    const coreAlias = CORE_PROMOTED_BONUS_ALIASES[norm];
+    const tId =
+      coreAlias && !(norm in current.allocated) && !unlimitedSet.has(norm)
+        ? coreAlias
+        : norm;
+    const isBonus = tId.startsWith('bonus_') || getTestDefinition(tId)?.dimensionId === 'bonus';
+    const isUnlimited = unlimitedSet.has(tId) || (isBonus && hasGlobalUnlimitedBonus);
     const alloc = current.allocated[tId] || 0;
     const used = nextUsed[tId] || 0;
-    if (!unlimitedSet.has(tId) && alloc - used <= 0) {
+    if (!isUnlimited && alloc - used <= 0) {
       return false;
     }
     nextUsed[tId] = used + 1;
@@ -797,20 +933,20 @@ const INITIAL_ENTITLEMENTS: Record<string, UserEntitlements> = {
 
 function getAllUserEntitlements(): Record<string, UserEntitlements> {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY_USER_ENTITLEMENTS);
+    const raw = readStoreItem(STORAGE_KEY_USER_ENTITLEMENTS);
     if (raw) return JSON.parse(raw);
   } catch {
     // ignore
   }
+  if (!isDemoSessionActive()) {
+    return {};
+  }
+  writeStoreItem(STORAGE_KEY_USER_ENTITLEMENTS, JSON.stringify(INITIAL_ENTITLEMENTS));
   return INITIAL_ENTITLEMENTS;
 }
 
 function saveAllUserEntitlements(map: Record<string, UserEntitlements>) {
-  try {
-    localStorage.setItem(STORAGE_KEY_USER_ENTITLEMENTS, JSON.stringify(map));
-  } catch {
-    // ignore
-  }
+  writeStoreItem(STORAGE_KEY_USER_ENTITLEMENTS, JSON.stringify(map));
   emitLicensingChange();
 }
 
@@ -824,7 +960,10 @@ export function getUserEntitlements(user: Pick<AuthUser, 'id' | 'email'>): UserE
     purchaseHistory: [],
   };
 
-  if (user?.email === 'carlos.silva@email.com' || user?.id === 'user_pessoal_carlos') {
+  if (
+    isDemoSessionActive() &&
+    (user?.email === 'carlos.silva@email.com' || user?.id === 'user_pessoal_carlos')
+  ) {
     return {
       ...base,
       unlockedTestIds: ALL_SYSTEM_TEST_IDS,
@@ -848,6 +987,11 @@ export function isTestUnlockedForUser(user: AuthUser | null, testId: string): bo
 
   // Admin master always has access to test anything
   if (user?.role === 'admin') return true;
+
+  // Usuário bloqueado/inadimplente perde acesso web aos testes (mantém leitura dos resultados locais)
+  if (user && !isDemoSessionActive() && !getUserPaymentAccessStatus(user).hasWebTestAccess) {
+    return false;
+  }
 
   // If rule is free/open to everyone
   if (rule && rule.accessMode === 'free') return true;
@@ -949,6 +1093,11 @@ export function purchaseLeadPackageForUser(
     });
   }
 
+  reactivateClientAccessOnPayment({
+    clientId: user.id,
+    clientEmail: user.email,
+  });
+
   return updated;
 }
 
@@ -1022,20 +1171,20 @@ const INITIAL_INVITE_LINKS: InviteLink[] = [
 
 export function getInviteLinks(): InviteLink[] {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY_INVITE_LINKS);
+    const raw = readStoreItem(STORAGE_KEY_INVITE_LINKS);
     if (raw) return JSON.parse(raw);
   } catch {
     // ignore
   }
+  if (!isDemoSessionActive()) {
+    return [];
+  }
+  writeStoreItem(STORAGE_KEY_INVITE_LINKS, JSON.stringify(INITIAL_INVITE_LINKS));
   return INITIAL_INVITE_LINKS;
 }
 
 function saveInviteLinks(links: InviteLink[]) {
-  try {
-    localStorage.setItem(STORAGE_KEY_INVITE_LINKS, JSON.stringify(links));
-  } catch {
-    // ignore
-  }
+  writeStoreItem(STORAGE_KEY_INVITE_LINKS, JSON.stringify(links));
   emitLicensingChange();
   return links;
 }
@@ -1068,29 +1217,213 @@ export function createAdminFreeInviteLink(params: {
   return newLink;
 }
 
+export function slugifyInviteSegment(input: string): string {
+  return (input || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/-+/g, '-')
+    .replace(/^-|-$/g, '');
+}
+
+export function getCompanyUrlSlug(company: {
+  id?: string;
+  name?: string;
+  accessCode?: string;
+}): string {
+  if (company.id && company.id.startsWith('empresa_')) {
+    const suffix = company.id.slice('empresa_'.length);
+    if (suffix && !/^\d+$/.test(suffix)) {
+      const clean = slugifyInviteSegment(suffix);
+      if (clean) return clean;
+    }
+  }
+  if (company.accessCode) {
+    const cleanCode = slugifyInviteSegment(company.accessCode.replace(/-20\d{2}$/i, ''));
+    if (cleanCode) return cleanCode;
+  }
+  const cleanName = slugifyInviteSegment(company.name || '');
+  if (cleanName) {
+    return cleanName.split('-').slice(0, 2).join('-') || cleanName;
+  }
+  return slugifyInviteSegment(company.id || 'empresa') || 'empresa';
+}
+
+export function getTestUrlSlug(testId: string): string {
+  if (testId.startsWith('bat:')) {
+    return slugifyInviteSegment(testId.replace(':', '-'));
+  }
+  const norm = normalizeTestId(testId);
+  return slugifyInviteSegment(norm);
+}
+
+const TEST_SLUG_ALIASES: Record<string, string> = {
+  disc: 'disc',
+  scarf: 'scarf',
+  tki: 'tki',
+  sei: 'sei',
+  lideranca: 'competencia_lideranca',
+  'competencia-lideranca': 'competencia_lideranca',
+  competencia_lideranca: 'competencia_lideranca',
+  mbti: 'mbti_integrado',
+  'mbti-integrado': 'mbti_integrado',
+  bigfive: 'bigfive',
+  bigsix: 'bigfive',
+  'big-six': 'bigfive',
+  ysq: 'ysq',
+  apego: 'apego',
+  triade: 'triade',
+  'origem-disc': 'origem_disc',
+  mapamental: 'mapamental',
+  mentalidade: 'mapamental',
+  'perfil-mental': 'mapamental',
+  'mindset-top': 'mindset_top',
+  mindset: 'mindset_top',
+  sabotadores: 'sabotadores',
+  ancoras: 'ancoras',
+  anchors: 'ancoras',
+  'ipip-via-r': 'ipip_via_r',
+  via: 'ipip_via_r',
+  forcas: 'ipip_via_r',
+  ie: 'ie',
+  ders: 'ders',
+  peap: 'peap',
+  perma: 'perma',
+  eneagrama: 'eneagrama',
+  enneagram: 'eneagrama',
+  temperamento: 'temperamento',
+  tci: 'tci',
+  kts: 'kts',
+  reacao: 'reacao',
+  neurotemperamento: 'neurotemperamento',
+};
+
+function buildKnownTestSlugEntries(): Array<{ slug: string; testIds: string[]; batteryId?: string }> {
+  const entries: Array<{ slug: string; testIds: string[]; batteryId?: string }> = [];
+  const seen = new Set<string>();
+
+  const pushEntry = (slug: string, testIds: string[], batteryId?: string) => {
+    const clean = slugifyInviteSegment(slug);
+    if (!clean || seen.has(clean)) return;
+    seen.add(clean);
+    entries.push({ slug: clean, testIds, batteryId });
+  };
+
+  Object.entries(TEST_SLUG_ALIASES).forEach(([slug, tid]) => {
+    pushEntry(slug, [tid]);
+  });
+
+  AVAILABLE_TESTS.forEach((t) => {
+    pushEntry(getTestUrlSlug(t.id), [t.id]);
+  });
+
+  getRunnableBonusCatalogEntries().forEach((item) => {
+    const bonusId = toCometBonusTestId(item.id);
+    pushEntry(getTestUrlSlug(bonusId), [bonusId]);
+  });
+
+  BONUS_BLOCK_BATTERIES.forEach((bat) => {
+    pushEntry(
+      getTestUrlSlug(bat.id),
+      bat.instrumentIds.map(toCometBonusTestId),
+      bat.id
+    );
+  });
+
+  return entries.sort((a, b) => b.slug.length - a.slug.length);
+}
+
+export function resolveCompanyCleanInvitePath(pathname: string): {
+  companyId: string;
+  companyName: string;
+  testIds: string[];
+  link?: InviteLink;
+} | null {
+  const cleaned = (pathname || '').trim().replace(/^\/+|\/+$/g, '').toLowerCase();
+  if (!cleaned.startsWith('assessmentcomet-')) return null;
+
+  const rest = cleaned.slice('assessmentcomet-'.length);
+  if (!rest) return null;
+
+  const companies = getStoredCompanies();
+  const slugEntries = buildKnownTestSlugEntries();
+
+  for (const entry of slugEntries) {
+    const suffix = `-${entry.slug}`;
+    if (!rest.endsWith(suffix)) continue;
+    const companySlugCandidate = rest.slice(0, rest.length - suffix.length);
+    if (!companySlugCandidate) continue;
+
+    const matchedCompany = companies.find((c) => {
+      const primarySlug = getCompanyUrlSlug(c);
+      const fullNameSlug = slugifyInviteSegment(c.name);
+      const idSlug = slugifyInviteSegment(c.id);
+      const codeSlug = slugifyInviteSegment(c.accessCode);
+      const codePrefixSlug = slugifyInviteSegment(c.accessCode.replace(/-20\d{2}$/i, ''));
+      return (
+        primarySlug === companySlugCandidate ||
+        fullNameSlug === companySlugCandidate ||
+        idSlug === companySlugCandidate ||
+        codeSlug === companySlugCandidate ||
+        codePrefixSlug === companySlugCandidate
+      );
+    });
+
+    if (matchedCompany) {
+      const normalizedIds = entry.testIds.map(normalizeTestId);
+      const existingLink = getInviteLinks().find(
+        (l) =>
+          l.type === 'company' &&
+          l.companyId === matchedCompany.id &&
+          l.active &&
+          l.testIds.length === normalizedIds.length &&
+          normalizedIds.every((id) => l.testIds.map(normalizeTestId).includes(id))
+      );
+
+      return {
+        companyId: matchedCompany.id,
+        companyName: matchedCompany.name,
+        testIds: normalizedIds,
+        link: existingLink,
+      };
+    }
+  }
+
+  return null;
+}
+
 export function createCompanyTestInviteLink(params: {
   companyId: string;
   companyName: string;
-  testId: string;
+  testId?: string;
+  testIds?: string[];
   label?: string;
 }): InviteLink {
-  const norm = normalizeTestId(params.testId);
+  const rawList =
+    params.testIds && params.testIds.length > 0
+      ? params.testIds
+      : params.testId
+      ? [params.testId]
+      : ['disc'];
+  const normalizedIds = Array.from(new Set(rawList.map(normalizeTestId)));
   const existing = getInviteLinks().find(
     (l) =>
       l.type === 'company' &&
       l.companyId === params.companyId &&
       l.active &&
-      l.testIds.length === 1 &&
-      l.testIds[0] === norm
+      l.testIds.length === normalizedIds.length &&
+      normalizedIds.every((id) => l.testIds.map(normalizeTestId).includes(id))
   );
   if (existing) return existing;
 
+  const firstSlug = normalizedIds[0] || 'disc';
   const newLink: InviteLink = {
-    id: `inv_emp_${Date.now()}_${norm}`,
-    token: generateToken(`EMP-${norm.toUpperCase().slice(0, 5)}`),
+    id: `inv_emp_${Date.now()}_${firstSlug}`,
+    token: generateToken(`EMP-${firstSlug.toUpperCase().slice(0, 5)}`),
     type: 'company',
-    label: params.label || `${params.companyName} — ${norm.toUpperCase()}`,
-    testIds: [norm],
+    label: params.label || `${params.companyName} — ${firstSlug.toUpperCase()}`,
+    testIds: normalizedIds,
     companyId: params.companyId,
     companyName: params.companyName,
     maxUses: null,
@@ -1117,7 +1450,61 @@ export function getInviteLinkByToken(token: string): InviteLink | undefined {
   return getInviteLinks().find((l) => l.token === token);
 }
 
+export function buildCompanyCleanInviteUrl(params: {
+  companyId: string;
+  companyName?: string;
+  testIds: string[];
+}): string {
+  const configuredBase = getPlatformSettings().inviteBaseUrl?.trim();
+  const baseHref = configuredBase || window.location.origin;
+  let url: URL;
+  try {
+    url = new URL(baseHref, window.location.origin);
+  } catch {
+    url = new URL(window.location.origin);
+  }
+
+  const company = getStoredCompanies().find(
+    (c) => c.id === params.companyId || c.accessCode === params.companyId
+  );
+  const companySlug = getCompanyUrlSlug({
+    id: params.companyId,
+    name: company?.name || params.companyName,
+    accessCode: company?.accessCode,
+  });
+
+  const normalizedIds = params.testIds.map(normalizeTestId);
+  let testSlug = getTestUrlSlug(normalizedIds[0] || 'disc');
+  if (normalizedIds.length > 1) {
+    const matchedBattery = BONUS_BLOCK_BATTERIES.find((bat) => {
+      const batIds = bat.instrumentIds.map(toCometBonusTestId);
+      return (
+        batIds.length === normalizedIds.length &&
+        batIds.every((id) => normalizedIds.includes(id))
+      );
+    });
+    if (matchedBattery) {
+      testSlug = getTestUrlSlug(matchedBattery.id);
+    }
+  }
+
+  const basePath =
+    url.pathname && url.pathname !== '/' ? url.pathname.replace(/\/+$/, '') : '';
+  url.pathname = `${basePath}/assessmentcomet-${companySlug}-${testSlug}`;
+  url.search = '';
+  url.hash = '';
+  return url.toString();
+}
+
 export function buildInviteUrl(link: InviteLink): string {
+  if (link.type === 'company' && link.companyId && link.testIds.length > 0) {
+    return buildCompanyCleanInviteUrl({
+      companyId: link.companyId,
+      companyName: link.companyName,
+      testIds: link.testIds,
+    });
+  }
+
   const configuredBase = getPlatformSettings().inviteBaseUrl?.trim();
   const baseHref = configuredBase || window.location.origin + window.location.pathname;
   let url: URL;
@@ -1126,17 +1513,9 @@ export function buildInviteUrl(link: InviteLink): string {
   } catch {
     url = new URL(window.location.origin + window.location.pathname);
   }
-  if (link.type === 'company' && link.companyId) {
-    url.searchParams.set('empresa', link.companyId);
-    if (link.testIds[0]) {
-      url.searchParams.set('teste', link.testIds[0]);
-    }
-    url.searchParams.set('convite', link.token);
-  } else {
-    url.searchParams.set('convite', link.token);
-    if (link.testIds[0]) {
-      url.searchParams.set('teste', link.testIds[0]);
-    }
+  url.searchParams.set('convite', link.token);
+  if (link.testIds[0]) {
+    url.searchParams.set('teste', link.testIds[0]);
   }
   return url.toString();
 }
@@ -1160,8 +1539,23 @@ export function redeemInviteOnRegistration(params: {
     }
   }
 
-  // If company invite, consume 1 credit per assigned test
+  // If company invite, check company payment status & consume 1 credit per assigned test
   if (params.companyId) {
+    const companyAccess = getUserPaymentAccessStatus({
+      id: `company_check_${params.companyId}`,
+      name: '',
+      email: '',
+      role: 'empresa',
+      companyId: params.companyId,
+    });
+    if (!companyAccess.hasWebTestAccess) {
+      return {
+        ok: false,
+        reason: 'O acesso corporativo desta empresa está suspenso ou pendente de regularização financeira.',
+        unlockedTestIds: [],
+      };
+    }
+
     const consumed = consumeCompanyCredits(params.companyId, normalizedTests);
     if (!consumed) {
       return {

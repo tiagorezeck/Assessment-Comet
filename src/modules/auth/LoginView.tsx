@@ -1,10 +1,16 @@
 import React, { useState } from 'react';
-import { AuthUser, PendingInviteContext, UserRole } from '../../types/auth';
-import { DEMO_USERS, getStoredCompanies } from './authStore';
+import { AuthUser, Company, PendingInviteContext, UserRole } from '../../types/auth';
+import {
+  DEMO_ACCESS_CREDENTIALS,
+  getStoredCompanies,
+  saveCompany,
+} from './authStore';
+import { activateLocalDemoSession } from './demoSessionStore';
 import { syncUserOnAuth, validateUserCredentialsOnLogin } from './userAdminStore';
 import { getPlatformSettings } from './settingsStore';
 import { getTestDefinition } from '../tests/registry';
 import { FONT, SANS } from '../../data/discData';
+import { CometBrandLogo } from '../../components/CometBrandLogo';
 import {
   AlertTriangle,
   ArrowRight,
@@ -13,44 +19,70 @@ import {
   CheckCircle2,
   Gift,
   Lock,
+  LogIn,
   Mail,
   Phone,
   ShieldCheck,
   Sparkles,
   User,
+  UserPlus,
 } from 'lucide-react';
 
 interface LoginViewProps {
   onLogin: (user: AuthUser) => void;
   onCancel?: () => void;
+  onBackToLanding?: () => void;
   initialRole?: UserRole;
   invitedCompanyName?: string;
   pendingInvite?: PendingInviteContext | null;
+  demoNotice?: string | null;
 }
 
 export const LoginView: React.FC<LoginViewProps> = ({
   onLogin,
   onCancel,
+  onBackToLanding,
   initialRole = 'pessoal',
   invitedCompanyName,
   pendingInvite,
+  demoNotice,
 }) => {
   const isInviteRegistration = Boolean(pendingInvite);
-  const [selectedRole, setSelectedRole] = useState<UserRole>(
-    isInviteRegistration ? 'pessoal' : initialRole
-  );
-  const [email, setEmail] = useState('');
-  const [name, setName] = useState('');
-  const [profissao, setProfissao] = useState('');
-  const [whatsapp, setWhatsapp] = useState('');
-  const [password, setPassword] = useState('');
-  const [selectedCompanyId, setSelectedCompanyId] = useState('empresa_nexus');
-  const [authError, setAuthError] = useState<string | null>(null);
   const companies = getStoredCompanies();
   const platformSettings = getPlatformSettings();
 
+  const [selectedRole, setSelectedRole] = useState<UserRole>(
+    isInviteRegistration ? 'pessoal' : initialRole
+  );
+  const [authMode, setAuthMode] = useState<'login' | 'signup'>(
+    isInviteRegistration ? 'signup' : initialRole === 'admin' ? 'login' : 'login'
+  );
+
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [name, setName] = useState('');
+  const [profissao, setProfissao] = useState('');
+  const [whatsapp, setWhatsapp] = useState('');
+
+  // Company signup / selection state
+  const [companySelectionMode, setCompanySelectionMode] = useState<'new' | 'existing'>(
+    companies.length > 0 ? 'existing' : 'new'
+  );
+  const [selectedCompanyId, setSelectedCompanyId] = useState<string>(
+    companies[0]?.id || ''
+  );
+  const [newCompanyName, setNewCompanyName] = useState('');
+  const [newCompanyCnpj, setNewCompanyCnpj] = useState('');
+
   const effectiveCompanyName = pendingInvite?.companyName || invitedCompanyName || '';
   const [empresaInput, setEmpresaInput] = useState(effectiveCompanyName);
+  const [authError, setAuthError] = useState<string | null>(null);
+
+  const effectiveMode: 'login' | 'signup' = isInviteRegistration
+    ? 'signup'
+    : selectedRole === 'admin'
+    ? 'login'
+    : authMode;
 
   const inviteBlocked = Boolean(
     pendingInvite?.quotaExhausted || pendingInvite?.expiredOrInactive
@@ -60,9 +92,12 @@ export const LoginView: React.FC<LoginViewProps> = ({
     .map((id) => getTestDefinition(id)?.shortName || id.toUpperCase())
     .join(' · ');
 
-  const handleQuickDemoLogin = (role: UserRole) => {
+  const handleSelectRole = (role: UserRole) => {
+    setSelectedRole(role);
     setAuthError(null);
-    onLogin(DEMO_USERS[role]);
+    if (role === 'admin') {
+      setAuthMode('login');
+    }
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -70,51 +105,128 @@ export const LoginView: React.FC<LoginViewProps> = ({
     setAuthError(null);
     if (inviteBlocked) return;
 
-    const credCheck = validateUserCredentialsOnLogin(email, password);
+    const credCheck = validateUserCredentialsOnLogin(email, password, {
+      mode: effectiveMode,
+      expectedRole: selectedRole,
+    });
+
     if (!credCheck.allowed) {
       setAuthError(credCheck.reason || 'Não foi possível validar suas credenciais.');
       return;
     }
 
-    const finalCompany = effectiveCompanyName || empresaInput || undefined;
-    const finalCompanyId = pendingInvite?.companyId || undefined;
+    const finalCompanyFromInvite = effectiveCompanyName || empresaInput.trim() || undefined;
+    const finalCompanyIdFromInvite = pendingInvite?.companyId || undefined;
 
     let loggedUser: AuthUser;
-    if (selectedRole === 'admin' && !isInviteRegistration) {
+
+    if (effectiveMode === 'login' && credCheck.matchedUser) {
+      const m = credCheck.matchedUser;
+      const targetRole: UserRole =
+        m.role === 'admin'
+          ? 'admin'
+          : selectedRole === 'empresa' && m.role === 'empresa'
+          ? 'empresa'
+          : m.role || selectedRole;
+
+      let resolvedCompanyId = m.companyId;
+      let resolvedCompanyName = m.companyName;
+
+      if (targetRole === 'empresa' && !resolvedCompanyId && companies.length > 0) {
+        const comp = companies.find((c) => c.id === selectedCompanyId) || companies[0];
+        resolvedCompanyId = comp.id;
+        resolvedCompanyName = comp.name;
+      }
+
       loggedUser = {
-        id: credCheck.matchedUser?.id || 'admin_custom',
-        name: name || credCheck.matchedUser?.name || 'Administrador',
-        email: email || 'admin@sistema.com',
-        role: 'admin',
-        profissao: profissao || 'Administrador de Sistemas',
-        companyName: finalCompany,
+        id: m.id,
+        name: m.name,
+        email: m.email,
+        role: targetRole,
+        profissao: m.profissao,
+        whatsapp: m.whatsapp,
+        companyId: resolvedCompanyId,
+        companyName: resolvedCompanyName,
       };
     } else if (selectedRole === 'empresa' && !isInviteRegistration) {
-      const comp = companies.find((c) => c.id === selectedCompanyId) || companies[0];
+      let comp: Company | undefined;
+
+      if (companySelectionMode === 'new' || companies.length === 0) {
+        const trimmedName = newCompanyName.trim();
+        if (!trimmedName) {
+          setAuthError('Informe o nome da sua empresa para concluir o cadastro corporativo.');
+          return;
+        }
+        const compId = `empresa_${Date.now()}`;
+        const generatedCode = `${trimmedName
+          .replace(/[^a-zA-Z0-9]/g, '')
+          .slice(0, 5)
+          .toUpperCase() || 'EMP'}-${String(Date.now()).slice(-4)}`;
+        const created: Company = {
+          id: compId,
+          name: trimmedName,
+          cnpj: newCompanyCnpj.trim() || undefined,
+          accessCode: generatedCode,
+          departmentList: ['Geral', 'Liderança', 'Operações', 'Comercial'],
+          createdAt: new Date().toISOString(),
+        };
+        saveCompany(created);
+        comp = created;
+      } else {
+        comp = companies.find((c) => c.id === selectedCompanyId) || companies[0];
+      }
+
+      if (!comp) {
+        setAuthError('Selecione ou cadastre uma empresa antes de continuar.');
+        return;
+      }
+
       loggedUser = {
-        id: credCheck.matchedUser?.id || `empresa_user_${comp.id}`,
-        name: name || credCheck.matchedUser?.name || `Gestor RH - ${comp.name}`,
-        email: email || `contato@${comp.id}.com.br`,
+        id: `user_empresa_${Date.now()}`,
+        name: name.trim() || `Gestor - ${comp.name}`,
+        email: email.trim().toLowerCase(),
         role: 'empresa',
-        companyId: credCheck.matchedUser?.companyId || comp.id,
-        companyName: finalCompany || credCheck.matchedUser?.companyName || comp.name,
-        profissao: profissao || 'Gestor de Recursos Humanos',
+        companyId: comp.id,
+        companyName: comp.name,
+        profissao: profissao.trim() || 'Gestor Corporativo / RH',
+        whatsapp: whatsapp.trim() || undefined,
       };
     } else {
       loggedUser = {
-        id: credCheck.matchedUser?.id || `user_pessoal_${Date.now()}`,
-        name: name.trim() || credCheck.matchedUser?.name || 'Participante Individual',
-        email: email.trim() || `participante.${Date.now()}@comet.com`,
+        id: `user_pessoal_${Date.now()}`,
+        name: name.trim() || 'Participante COMET',
+        email: email.trim().toLowerCase(),
         role: 'pessoal',
-        profissao: profissao.trim() || credCheck.matchedUser?.profissao || 'Colaborador / Profissional',
-        companyId: finalCompanyId || credCheck.matchedUser?.companyId,
-        companyName: finalCompany || credCheck.matchedUser?.companyName,
-        whatsapp: whatsapp.trim() || credCheck.matchedUser?.whatsapp,
+        profissao: profissao.trim() || 'Profissional',
+        companyId: finalCompanyIdFromInvite,
+        companyName: finalCompanyFromInvite,
+        whatsapp: whatsapp.trim() || undefined,
       };
+    }
+
+    if (credCheck.isDemoCredential) {
+      activateLocalDemoSession(credCheck.demoCredential?.label || 'Demonstração COMET');
     }
 
     syncUserOnAuth(loggedUser, password);
     onLogin(loggedUser);
+  };
+
+  const handlePrefillDemo = (role: UserRole) => {
+    const cred = DEMO_ACCESS_CREDENTIALS[role];
+    setSelectedRole(role);
+    setAuthMode('login');
+    setEmail(cred.username);
+    setPassword(cred.password);
+    setAuthError(null);
+  };
+
+  const handleEnterDemoDirect = (role: UserRole) => {
+    const cred = DEMO_ACCESS_CREDENTIALS[role];
+    setAuthError(null);
+    activateLocalDemoSession(cred.label);
+    syncUserOnAuth(cred.user, cred.password);
+    onLogin(cred.user);
   };
 
   return (
@@ -123,14 +235,12 @@ export const LoginView: React.FC<LoginViewProps> = ({
       className="min-h-screen bg-[#F7F8FC] dark:bg-slate-950 flex flex-col justify-center py-10 px-4 sm:px-6 lg:px-8 transition-colors"
     >
       <div className="sm:mx-auto sm:w-full sm:max-w-xl text-center mb-6">
-        <div className="flex justify-center mb-4">
-          <div className="bg-[#0F0C29] px-4 py-3 rounded-2xl shadow-lg border border-slate-800 inline-flex items-center justify-center">
-            <img
-              src="/logo.png"
-              alt="Assessment COMET"
-              className="h-10 sm:h-12 w-auto object-contain"
-            />
-          </div>
+        <div className="flex justify-center mb-5">
+          <CometBrandLogo
+            variant="full"
+            tone="auto"
+            className="h-14 sm:h-18 w-auto mx-auto"
+          />
         </div>
 
         <h2
@@ -139,13 +249,24 @@ export const LoginView: React.FC<LoginViewProps> = ({
         >
           {isInviteRegistration
             ? 'Cadastro Individual para Avaliação'
-            : 'Acesso ao Sistema Assessment COMET'}
+            : effectiveMode === 'signup'
+            ? 'Criar Conta no Assessment COMET'
+            : 'Entrar no Assessment COMET'}
         </h2>
         <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1 max-w-md mx-auto">
           {isInviteRegistration
-            ? 'Complete seu cadastro individual abaixo para liberar e iniciar imediatamente sua avaliação.'
-            : 'Preencha seus dados cadastrais para acessar o sistema e gerar seus relatórios.'}
+            ? 'Complete seu cadastro individual abaixo para iniciar imediatamente o teste enviado.'
+            : effectiveMode === 'signup'
+            ? 'Crie seu acesso individual ou corporativo para visualizar ofertas, pacotes e realizar avaliações.'
+            : 'Acesse sua conta com e-mail ou usuário e senha cadastrados.'}
         </p>
+
+        {demoNotice && (
+          <div className="mt-4 p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-200 text-xs font-bold flex items-center justify-center gap-2">
+            <AlertTriangle className="w-4 h-4 shrink-0" />
+            <span>{demoNotice}</span>
+          </div>
+        )}
 
         {/* Banner de Convite Gratuito ou Corporativo */}
         {pendingInvite ? (
@@ -166,7 +287,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
                   <span>Convite Corporativo · {pendingInvite.companyName}</span>
                 </div>
                 <p className="text-xs text-slate-600 dark:text-slate-300">
-                  Ao concluir seu cadastro individual, será liberado automaticamente o teste:{' '}
+                  Ao concluir seu cadastro individual, o sistema inicia automaticamente o teste:{' '}
                   <strong className="text-slate-900 dark:text-white">{inviteTestsLabel}</strong>.
                 </p>
               </>
@@ -174,10 +295,12 @@ export const LoginView: React.FC<LoginViewProps> = ({
               <>
                 <div className="flex items-center gap-2 text-[#F26522] text-xs font-bold">
                   <Gift className="w-4 h-4 shrink-0" />
-                  <span>Convite Gratuito COMET{pendingInvite.label ? ` · ${pendingInvite.label}` : ''}</span>
+                  <span>
+                    Convite COMET{pendingInvite.label ? ` · ${pendingInvite.label}` : ''}
+                  </span>
                 </div>
                 <p className="text-xs text-slate-600 dark:text-slate-300">
-                  Ao finalizar seu cadastro normal, você receberá acesso gratuito ao(s) teste(s):{' '}
+                  Ao concluir seu cadastro, você responde imediatamente ao(s) teste(s):{' '}
                   <strong className="text-slate-900 dark:text-white">{inviteTestsLabel}</strong>.
                 </p>
               </>
@@ -188,7 +311,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
             <div className="mt-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200 text-xs font-semibold">
               <Building2 className="w-3.5 h-3.5 text-emerald-600" />
               <span>
-                Vinculado automaticamente à empresa: <strong>{invitedCompanyName}</strong>
+                Vinculado à empresa: <strong>{invitedCompanyName}</strong>
               </span>
             </div>
           )
@@ -197,17 +320,17 @@ export const LoginView: React.FC<LoginViewProps> = ({
 
       <div className="sm:mx-auto sm:w-full sm:max-w-xl">
         <div className="bg-white dark:bg-slate-900 py-8 px-6 sm:px-10 shadow-xl rounded-3xl border border-slate-200/80 dark:border-slate-800">
-          {/* Seletor de Módulos + Acesso Demo (ocultos em links de convite para obrigar cadastro individual) */}
           {!isInviteRegistration && (
             <>
-              <div className="mb-6">
+              {/* Seletor de Perfil de Acesso */}
+              <div className="mb-5">
                 <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-2.5">
-                  Selecione o Módulo:
+                  Perfil de Acesso:
                 </label>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                   <button
                     type="button"
-                    onClick={() => setSelectedRole('pessoal')}
+                    onClick={() => handleSelectRole('pessoal')}
                     className={`p-3.5 rounded-2xl border-2 text-left transition-all cursor-pointer flex flex-col justify-between ${
                       selectedRole === 'pessoal'
                         ? 'border-indigo-900 dark:border-indigo-400 bg-indigo-50/50 dark:bg-indigo-950/40 shadow-xs'
@@ -227,14 +350,14 @@ export const LoginView: React.FC<LoginViewProps> = ({
                         Pessoal
                       </div>
                       <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 leading-snug">
-                        Autoconhecimento e relatório individual.
+                        Autoconhecimento e relatórios individuais.
                       </div>
                     </div>
                   </button>
 
                   <button
                     type="button"
-                    onClick={() => setSelectedRole('empresa')}
+                    onClick={() => handleSelectRole('empresa')}
                     className={`p-3.5 rounded-2xl border-2 text-left transition-all cursor-pointer flex flex-col justify-between ${
                       selectedRole === 'empresa'
                         ? 'border-emerald-700 dark:border-emerald-400 bg-emerald-50/50 dark:bg-emerald-950/40 shadow-xs'
@@ -254,14 +377,14 @@ export const LoginView: React.FC<LoginViewProps> = ({
                         Empresa
                       </div>
                       <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 leading-snug">
-                        Links corporativos e relatórios.
+                        Equipes, créditos e links corporativos.
                       </div>
                     </div>
                   </button>
 
                   <button
                     type="button"
-                    onClick={() => setSelectedRole('admin')}
+                    onClick={() => handleSelectRole('admin')}
                     className={`p-3.5 rounded-2xl border-2 text-left transition-all cursor-pointer flex flex-col justify-between ${
                       selectedRole === 'admin'
                         ? 'border-rose-700 dark:border-rose-400 bg-rose-50/50 dark:bg-rose-950/40 shadow-xs'
@@ -281,22 +404,100 @@ export const LoginView: React.FC<LoginViewProps> = ({
                         Admin
                       </div>
                       <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 leading-snug">
-                        Acesso total ao sistema.
+                        Gestão master, planos e banco.
                       </div>
                     </div>
                   </button>
                 </div>
               </div>
 
-              {selectedRole === 'empresa' && (
-                <div className="mb-5">
-                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-                    Empresa Corporativa:
-                  </label>
+              {/* Abas Entrar vs Cadastrar-se (para Pessoal e Empresa) */}
+              {selectedRole !== 'admin' ? (
+                <div className="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 mb-6">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAuthMode('login');
+                      setAuthError(null);
+                    }}
+                    className={`py-2.5 px-3 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                      authMode === 'login'
+                        ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs'
+                        : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
+                    }`}
+                  >
+                    <LogIn className="w-3.5 h-3.5" />
+                    <span>Já tenho conta (Entrar)</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAuthMode('signup');
+                      setAuthError(null);
+                    }}
+                    className={`py-2.5 px-3 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                      authMode === 'signup'
+                        ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs'
+                        : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
+                    }`}
+                  >
+                    <UserPlus className="w-3.5 h-3.5" />
+                    <span>Criar Cadastro</span>
+                  </button>
+                </div>
+              ) : (
+                <div className="mb-5 p-3 rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/50 text-xs text-rose-800 dark:text-rose-200 font-semibold flex items-center gap-2">
+                  <ShieldCheck className="w-4 h-4 shrink-0 text-rose-600 dark:text-rose-400" />
+                  <span>Acesso do Administrador Master com usuário ("Admin") ou e-mail e senha.</span>
+                </div>
+              )}
+            </>
+          )}
+
+          {/* Formulário */}
+          <form onSubmit={handleSubmit} className="space-y-4">
+            {/* Bloco Empresa quando cadastrando em Empresa */}
+            {effectiveMode === 'signup' && selectedRole === 'empresa' && !isInviteRegistration && (
+              <div className="p-4 rounded-2xl border border-emerald-200 dark:border-emerald-800/60 bg-emerald-50/40 dark:bg-emerald-950/20 space-y-3">
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <span className="text-xs font-extrabold uppercase tracking-wider text-emerald-800 dark:text-emerald-300 flex items-center gap-1.5">
+                    <Building2 className="w-3.5 h-3.5" />
+                    <span>Dados da Empresa</span>
+                  </span>
+
+                  {companies.length > 0 && (
+                    <div className="flex items-center gap-1.5 text-[11px]">
+                      <button
+                        type="button"
+                        onClick={() => setCompanySelectionMode('new')}
+                        className={`px-2.5 py-1 rounded-lg font-bold cursor-pointer transition-colors ${
+                          companySelectionMode === 'new'
+                            ? 'bg-emerald-700 text-white'
+                            : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700'
+                        }`}
+                      >
+                        Nova Empresa
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setCompanySelectionMode('existing')}
+                        className={`px-2.5 py-1 rounded-lg font-bold cursor-pointer transition-colors ${
+                          companySelectionMode === 'existing'
+                            ? 'bg-emerald-700 text-white'
+                            : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700'
+                        }`}
+                      >
+                        Empresa Existente
+                      </button>
+                    </div>
+                  )}
+                </div>
+
+                {companySelectionMode === 'existing' && companies.length > 0 ? (
                   <select
                     value={selectedCompanyId}
                     onChange={(e) => setSelectedCompanyId(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold text-slate-900 dark:text-white"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-900 dark:text-white"
                   >
                     {companies.map((c) => (
                       <option key={c.id} value={c.id}>
@@ -304,149 +505,155 @@ export const LoginView: React.FC<LoginViewProps> = ({
                       </option>
                     ))}
                   </select>
-                </div>
-              )}
-
-              {/* Acesso rápido demo */}
-              <div className="mb-6 p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/85 dark:border-slate-700">
-                <div className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2 flex items-center gap-1">
-                  <Sparkles className="w-3.5 h-3.5 text-amber-500" /> Acesso Rápido de Demonstração (1 Clique):
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  <button
-                    type="button"
-                    onClick={() => handleQuickDemoLogin('pessoal')}
-                    className="px-3 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-800 text-indigo-900 dark:text-indigo-200 text-xs font-bold hover:bg-indigo-100 transition-colors cursor-pointer"
-                  >
-                    Entrar como Pessoal
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleQuickDemoLogin('empresa')}
-                    className="px-3 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200 text-xs font-bold hover:bg-emerald-100 transition-colors cursor-pointer"
-                  >
-                    Entrar como Empresa
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleQuickDemoLogin('admin')}
-                    className="px-3 py-1.5 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200 text-xs font-bold hover:bg-rose-100 transition-colors cursor-pointer"
-                  >
-                    Entrar como Admin
-                  </button>
-                </div>
+                ) : (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">
+                        Razão Social / Nome da Empresa <span className="text-rose-500">*</span>
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        value={newCompanyName}
+                        onChange={(e) => setNewCompanyName(e.target.value)}
+                        placeholder="Ex: Nexus Consultoria Ltda"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm text-slate-900 dark:text-white"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">
+                        CNPJ (Opcional)
+                      </label>
+                      <input
+                        type="text"
+                        value={newCompanyCnpj}
+                        onChange={(e) => setNewCompanyCnpj(e.target.value)}
+                        placeholder="00.000.000/0001-00"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm text-slate-900 dark:text-white"
+                      />
+                    </div>
+                  </div>
+                )}
               </div>
+            )}
 
-              <div className="relative mb-6">
-                <div className="absolute inset-0 flex items-center">
-                  <div className="w-full border-t border-slate-200 dark:border-slate-800" />
+            {/* Campos de Cadastro (apenas quando em mode === 'signup') */}
+            {effectiveMode === 'signup' && (
+              <>
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
+                    Nome Completo: <span className="text-rose-500">*</span>
+                  </label>
+                  <div className="relative">
+                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                      <User className="w-4 h-4" />
+                    </div>
+                    <input
+                      type="text"
+                      required
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      placeholder="Seu Nome Completo"
+                      className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-sm focus:outline-hidden focus:ring-2 focus:ring-indigo-500 bg-slate-50/50 dark:bg-slate-800/60"
+                    />
+                  </div>
                 </div>
-                <div className="relative flex justify-center text-xs uppercase">
-                  <span className="bg-white dark:bg-slate-900 px-3 text-slate-400 font-bold">
-                    Ou preencha seus dados de cadastro
-                  </span>
-                </div>
-              </div>
-            </>
-          )}
 
-          {/* Formulário de Cadastro Obrigatório */}
-          <form onSubmit={handleSubmit} className="space-y-4">
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
+                    Profissão / Cargo Atual: <span className="text-rose-500">*</span>
+                  </label>
+                  <div className="relative">
+                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                      <Briefcase className="w-4 h-4" />
+                    </div>
+                    <input
+                      type="text"
+                      required
+                      value={profissao}
+                      onChange={(e) => setProfissao(e.target.value)}
+                      placeholder="Ex: Analista, Coordenador, Gestor de RH..."
+                      className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-sm focus:outline-hidden focus:ring-2 focus:ring-indigo-500 bg-slate-50/50 dark:bg-slate-800/60"
+                    />
+                  </div>
+                </div>
+
+                {selectedRole === 'pessoal' && (
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
+                      Empresa {effectiveCompanyName ? '(Vinculada pelo Link)' : '(Opcional)'}:
+                    </label>
+                    <div className="relative">
+                      <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                        <Building2 className="w-4 h-4" />
+                      </div>
+                      <input
+                        type="text"
+                        value={effectiveCompanyName || empresaInput}
+                        disabled={Boolean(effectiveCompanyName)}
+                        onChange={(e) => setEmpresaInput(e.target.value)}
+                        placeholder="Nome da sua empresa ou grupo (opcional)"
+                        className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-sm focus:outline-hidden focus:ring-2 focus:ring-indigo-500 bg-slate-50/50 dark:bg-slate-800/60 disabled:bg-slate-100 dark:disabled:bg-slate-800 disabled:text-slate-600 dark:disabled:text-slate-300"
+                      />
+                    </div>
+                  </div>
+                )}
+
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
+                    WhatsApp:{' '}
+                    {platformSettings.requireWhatsappOnSignup ? (
+                      <span className="text-rose-500">*</span>
+                    ) : (
+                      <span className="text-slate-400 font-normal">(Opcional)</span>
+                    )}
+                  </label>
+                  <div className="relative">
+                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                      <Phone className="w-4 h-4" />
+                    </div>
+                    <input
+                      type="text"
+                      required={platformSettings.requireWhatsappOnSignup}
+                      value={whatsapp}
+                      onChange={(e) => setWhatsapp(e.target.value)}
+                      placeholder="(00) 00000-0000"
+                      className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-sm focus:outline-hidden focus:ring-2 focus:ring-indigo-500 bg-slate-50/50 dark:bg-slate-800/60"
+                    />
+                  </div>
+                </div>
+              </>
+            )}
+
+            {/* E-mail ou Usuário e Senha (sempre visíveis) */}
             <div>
               <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-                Nome Completo: <span className="text-rose-500">*</span>
+                {effectiveMode === 'login' ? 'E-mail ou Usuário:' : 'E-mail:'}{' '}
+                <span className="text-rose-500">*</span>
               </label>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
-                  <User className="w-4 h-4" />
+                  {effectiveMode === 'login' ? (
+                    <User className="w-4 h-4" />
+                  ) : (
+                    <Mail className="w-4 h-4" />
+                  )}
                 </div>
                 <input
-                  type="text"
-                  required
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="Seu Nome Completo"
-                  className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-sm focus:outline-hidden focus:ring-2 focus:ring-indigo-500 bg-slate-50/50 dark:bg-slate-800/60"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-                Profissão / Cargo Atual: <span className="text-rose-500">*</span>
-              </label>
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
-                  <Briefcase className="w-4 h-4" />
-                </div>
-                <input
-                  type="text"
-                  required
-                  value={profissao}
-                  onChange={(e) => setProfissao(e.target.value)}
-                  placeholder="Ex: Analista, Coordenador, Engenheiro, Vendedor..."
-                  className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-sm focus:outline-hidden focus:ring-2 focus:ring-indigo-500 bg-slate-50/50 dark:bg-slate-800/60"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-                Empresa {effectiveCompanyName ? '(Vinculada)' : '(Opcional):'}
-              </label>
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
-                  <Building2 className="w-4 h-4" />
-                </div>
-                <input
-                  type="text"
-                  value={effectiveCompanyName || empresaInput}
-                  disabled={Boolean(effectiveCompanyName)}
-                  onChange={(e) => setEmpresaInput(e.target.value)}
-                  placeholder="Nome da sua empresa (opcional)"
-                  className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-sm focus:outline-hidden focus:ring-2 focus:ring-indigo-500 bg-slate-50/50 dark:bg-slate-800/60 disabled:bg-slate-100 dark:disabled:bg-slate-800 disabled:text-slate-600 dark:disabled:text-slate-300"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-                E-mail: <span className="text-rose-500">*</span>
-              </label>
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
-                  <Mail className="w-4 h-4" />
-                </div>
-                <input
-                  type="email"
+                  type={effectiveMode === 'login' ? 'text' : 'email'}
+                  autoComplete={effectiveMode === 'login' ? 'username' : 'email'}
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="usuario@dominio.com"
-                  className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-sm focus:outline-hidden focus:ring-2 focus:ring-indigo-500 bg-slate-50/50 dark:bg-slate-800/60"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-                Whatsapp:{' '}
-                {platformSettings.requireWhatsappOnSignup ? (
-                  <span className="text-rose-500">*</span>
-                ) : (
-                  <span className="text-slate-400 font-normal">(Opcional)</span>
-                )}
-              </label>
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
-                  <Phone className="w-4 h-4" />
-                </div>
-                <input
-                  type="text"
-                  required={platformSettings.requireWhatsappOnSignup}
-                  value={whatsapp}
-                  onChange={(e) => setWhatsapp(e.target.value)}
-                  placeholder="(00) 00000-0000"
+                  placeholder={
+                    effectiveMode === 'signup'
+                      ? 'usuario@dominio.com'
+                      : selectedRole === 'admin'
+                      ? 'Admin ou admin@sistema.com'
+                      : selectedRole === 'empresa'
+                      ? 'Nexus ou rh@nexuscorp.com.br'
+                      : 'Carlos ou seu@email.com'
+                  }
                   className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-sm focus:outline-hidden focus:ring-2 focus:ring-indigo-500 bg-slate-50/50 dark:bg-slate-800/60"
                 />
               </div>
@@ -494,22 +701,113 @@ export const LoginView: React.FC<LoginViewProps> = ({
             >
               <span>
                 {isInviteRegistration
-                  ? 'Concluir Cadastro e Liberar Avaliação'
-                  : `Entrar no Módulo ${selectedRole.charAt(0).toUpperCase() + selectedRole.slice(1)}`}
+                  ? 'Concluir Cadastro e Responder Avaliação'
+                  : effectiveMode === 'signup'
+                  ? `Criar Cadastro ${selectedRole === 'empresa' ? 'Empresarial' : 'Pessoal'}`
+                  : `Entrar no Módulo ${
+                      selectedRole === 'admin'
+                        ? 'Admin'
+                        : selectedRole === 'empresa'
+                        ? 'Empresa'
+                        : 'Pessoal'
+                    }`}
               </span>
               <ArrowRight className="w-4 h-4" />
             </button>
           </form>
 
-          {onCancel && (
-            <div className="mt-4 text-center">
-              <button
-                type="button"
-                onClick={onCancel}
-                className="text-xs text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white underline cursor-pointer"
-              >
-                {isInviteRegistration ? 'Cancelar simulação e voltar ao sistema' : 'Voltar para tela anterior'}
-              </button>
+          {!isInviteRegistration && effectiveMode === 'login' && (
+            <div className="mt-6 pt-5 border-t border-slate-200/80 dark:border-slate-800 space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-200">
+                  <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+                  <span>Logins Demo por Perfil</span>
+                </div>
+                <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                  Use Usuário + Senha ou entre direto no Demo
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 gap-2">
+                {(['pessoal', 'empresa', 'admin'] as UserRole[]).map((role) => {
+                  const cred = DEMO_ACCESS_CREDENTIALS[role];
+                  const accentClass =
+                    role === 'pessoal'
+                      ? 'border-indigo-200 dark:border-indigo-900/60 bg-indigo-50/50 dark:bg-indigo-950/20'
+                      : role === 'empresa'
+                      ? 'border-emerald-200 dark:border-emerald-900/60 bg-emerald-50/50 dark:bg-emerald-950/20'
+                      : 'border-rose-200 dark:border-rose-900/60 bg-rose-50/50 dark:bg-rose-950/20';
+                  const btnClass =
+                    role === 'pessoal'
+                      ? 'bg-indigo-600 hover:bg-indigo-500 text-white'
+                      : role === 'empresa'
+                      ? 'bg-emerald-600 hover:bg-emerald-500 text-white'
+                      : 'bg-rose-600 hover:bg-rose-500 text-white';
+
+                  return (
+                    <div
+                      key={role}
+                      className={`p-3 rounded-xl border ${accentClass} flex flex-col sm:flex-row sm:items-center justify-between gap-2.5`}
+                    >
+                      <div className="min-w-0 text-left">
+                        <div className="text-xs font-extrabold text-slate-900 dark:text-white">
+                          {role === 'pessoal'
+                            ? 'Login Pessoal'
+                            : role === 'empresa'
+                            ? 'Login Empresa'
+                            : 'Login Admin'}
+                        </div>
+                        <div className="text-[11px] text-slate-600 dark:text-slate-300 font-mono tabular-nums mt-0.5">
+                          Usuário: <strong>{cred.username}</strong> · Senha:{' '}
+                          <strong>{cred.password}</strong>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => handlePrefillDemo(role)}
+                          className="px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 text-[11px] font-bold cursor-pointer transition-colors"
+                        >
+                          Preencher
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleEnterDemoDirect(role)}
+                          className={`px-3 py-1.5 rounded-lg text-[11px] font-bold cursor-pointer transition-colors ${btnClass}`}
+                        >
+                          Entrar Demo
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {(onCancel || onBackToLanding) && (
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-4 text-center">
+              {onCancel && (
+                <button
+                  type="button"
+                  onClick={onCancel}
+                  className="text-xs text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white underline cursor-pointer"
+                >
+                  {isInviteRegistration
+                    ? 'Cancelar convite e voltar'
+                    : 'Voltar para tela anterior'}
+                </button>
+              )}
+              {onBackToLanding && !isInviteRegistration && (
+                <button
+                  type="button"
+                  onClick={onBackToLanding}
+                  className="text-xs text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white underline cursor-pointer font-medium"
+                >
+                  Voltar para a página inicial (Planos)
+                </button>
+              )}
             </div>
           )}
         </div>

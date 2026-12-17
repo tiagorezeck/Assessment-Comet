@@ -317,8 +317,8 @@ export const StrengthsLeadershipReport: React.FC<StrengthsLeadershipReportProps>
           </div>
         </div>
 
-        {/* Cards dispostos em duas colunas, com âncora para clique */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        {/* Cards dispostos um abaixo do outro em 1 coluna, com âncora para clique */}
+        <div className="grid grid-cols-1 gap-4">
           {talents.map((talent) => {
             const domainMeta = DOMAINS_META[talent.domain];
             const tierMeta = TIERS_META[talent.tier];

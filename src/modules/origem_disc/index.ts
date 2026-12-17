@@ -1,6 +1,7 @@
 export { OrigemDiscModule } from './OrigemDiscModule';
 export type { OrigemDiscModuleProps } from './OrigemDiscModule';
 export { OrigemDiscReport } from './components/OrigemDiscReport';
+export { GuardianInfluenceRadialMap } from './components/GuardianInfluenceRadialMap';
 export { OrigemDiscQuestionnaire } from './components/OrigemDiscQuestionnaire';
 export {
   findLatestCompletedDiscRecord,

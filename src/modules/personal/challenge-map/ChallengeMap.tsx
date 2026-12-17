@@ -1,8 +1,17 @@
 import React, { useEffect, useState } from 'react';
 import { AuthUser, CompletedTestRecord } from '../../../types/auth';
 import { ChallengeEmblem } from './ChallengeEmblem';
-import { LevelDetailModal, ChallengeLevelItem } from './LevelDetailModal';
-import { isBonusAreaVisibleForUser, isTestUnlockedForUser, LICENSING_EVENT } from '../../auth/licensingStore';
+import {
+  LevelDetailModal,
+  ChallengeLevelItem,
+  type CompanyShareContext,
+} from './LevelDetailModal';
+import {
+  getCompanyTestBalance,
+  isBonusAreaVisibleForUser,
+  isTestUnlockedForUser,
+  LICENSING_EVENT,
+} from '../../auth/licensingStore';
 import {
   getUnifiedBonusDisplayItems,
   toCometBonusTestId,
@@ -28,6 +37,7 @@ import {
   ShoppingBag,
   FileText,
   GitCompareArrows,
+  Link2,
 } from 'lucide-react';
 
 interface ChallengeMapProps {
@@ -38,6 +48,7 @@ interface ChallengeMapProps {
   dimensionTagline: string;
   testsByType: Record<string, CompletedTestRecord>;
   allUserTests: CompletedTestRecord[];
+  companyShareContext?: CompanyShareContext;
   onStartTest: (testId: string) => void;
   onViewReport: (record: CompletedTestRecord) => void;
   onRequestUnlockTest?: (testId: string) => void;
@@ -54,6 +65,7 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
   dimensionTagline,
   testsByType,
   allUserTests,
+  companyShareContext,
   onStartTest,
   onViewReport,
   onRequestUnlockTest,
@@ -162,27 +174,29 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
               : undefined,
           },
           {
-            id: 'sei',
+            id: 'competencia_lideranca',
             levelNumber: 4,
-            testName: 'Diagnóstico SEI 360° (Sensorial, Experiencial, Inteligências)',
-            shortName: 'SEI 360°',
+            testName: 'Competência em Liderança (13 Instrumentos Northouse)',
+            shortName: 'Liderança 360°',
             dimensionId: 'comportamento',
             dimensionName: 'Comportamento',
-            accentColor: '#EC4899',
-            estimatedMinutes: 15,
-            description: 'Mapeamento científico integrado de Estilos Sensoriais (VARK), Aprendizagem Experiencial (Kolb) e Inteligências Múltiplas (Gardner).',
-            objective: 'Identificar como seu cérebro capta estímulos, processa experiências e expressa suas maiores competências cognitivas.',
-            investigates: 'Pilar S (VARK: Visual, Auditivo, Leitura, Cinestésico), Pilar E (Kolb: Divergente, Assimilador, Convergente, Acomodador) e Pilar I (Gardner: 7 Inteligências).',
-            reveals: 'Tríade de Aprendizagem, Matriz SEI 360° Integrada e estratégias de alta performance para estudos, trabalho e liderança.',
+            accentColor: '#4F46E5',
+            estimatedMinutes: 27,
+            description: 'Bateria executiva em 3 etapas e 6 macro-áreas (241 itens) reunindo os 13 instrumentos consagrados de Peter G. Northouse.',
+            objective: 'Avaliar suas competências de liderança desde fundamentos e visão até liderança situacional, LMX, transformacional, autêntica, servidora, inclusiva e de equipe.',
+            investigates: 'Etapa 1 (Traços, Habilidades, Estilos, Cultura & Ética), Etapa 2 (Situacional, Meta-Caminho, LMX, Transformacional) e Etapa 3 (Autêntica, Servidora, Adaptativa, Inclusiva & Equipe).',
+            reveals: 'Radar das 6 Macro-Áreas, desempenho detalhado nos 13 blocos Northouse, perfil de liderança predominante e Plano de Desenvolvimento Executivo.',
             structure: [
-              { title: 'Bloco 1: Pilar Sensorial (VARK)', desc: '20 questões para mapear seus canais de percepção e retenção.' },
-              { title: 'Bloco 2: Pilar Experiencial (Kolb)', desc: '20 cenários situacionais sobre a transformação de experiência em ação.' },
-              { title: 'Bloco 3: Pilar Inteligências (Gardner)', desc: '35 avaliações para identificar suas inteligências dominantes.' },
+              { title: 'Etapa 1: Fundamentos & Visão', desc: 'Traços, Habilidades, Estilos e Cultura/Ética em liderança.' },
+              { title: 'Etapa 2: Ação & Relacionamentos', desc: 'Situacional, Meta-Caminho, LMX e Liderança Transformacional.' },
+              { title: 'Etapa 3: Servir, Autenticidade & Equipe', desc: 'Liderança Autêntica, Servidora, Adaptativa, Inclusiva e de Equipe.' },
             ],
-            record: testsByType['sei'],
-            isCompleted: !!testsByType['sei'],
+            record: testsByType['competencia_lideranca'] || testsByType['lideranca'],
+            isCompleted: !!(testsByType['competencia_lideranca'] || testsByType['lideranca']),
             isInProgress: false,
-            resultBadge: testsByType['sei'] ? 'SEI 360° Mapeado' : undefined,
+            resultBadge: (testsByType['competencia_lideranca'] || testsByType['lideranca'])
+              ? (testsByType['competencia_lideranca'] || testsByType['lideranca']).blendKey || 'Liderança Mapeada'
+              : undefined,
           },
           {
             id: 'mbti_integrado',
@@ -359,26 +373,26 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
           {
             id: 'mapamental',
             levelNumber: 1,
-            testName: 'Mapa do Perfil Mental & Dominância Cerebral',
-            shortName: 'Perfil Mental',
+            testName: 'Mapa do Perfil Mental, Dominância Cerebral & SEI 360°',
+            shortName: 'Perfil Mental + SEI',
             dimensionId: 'mentalidade',
             dimensionName: 'Mentalidade',
             accentColor: '#06B6D4',
-            estimatedMinutes: 10,
-            description: 'Mapeia os 4 quadrantes cerebrais e estilos cognitivos de pensamento (Tarefa, Liberdade, Estrutura e Relacionamento).',
-            objective: 'Identificar seu estilo de raciocínio predominante, processos de tomada de decisão e formas naturais de resolução de problemas.',
-            investigates: 'Dimensões T (Tarefa / Ação), L (Liberdade / Inovação), E (Estrutura / Processos) e R (Relacionamento / Pessoas), e combinações de dominância.',
-            reveals: 'Perfil mental dominante e secundário, gráfico de quadrantes cerebrais e relatório de aplicação executiva.',
+            estimatedMinutes: 25,
+            description: 'Integra os 4 quadrantes cerebrais (Tarefa, Liberdade, Estrutura e Relacionamento) ao Diagnóstico SEI 360° (VARK, Kolb e Gardner) em 4 blocos separados e relatório neuro-cognitivo unificado.',
+            objective: 'Identificar sua dominância cerebral, canais sensoriais, ciclo experiencial, inteligências múltiplas e a correlação funcional entre cérebro e estilo de aprendizagem.',
+            investigates: 'Bloco 1: Dominância T, L, E, R (25 itens); Bloco 2: Sensorial VARK (20); Bloco 3: Ciclo de Kolb (20); Bloco 4: Inteligências de Gardner (35).',
+            reveals: 'Relatórios completos e separados de Perfil Mental e SEI 360°, mais a aba exclusiva Cérebro × SEI conectando quadrantes cerebrais aos canais sensoriais (ex.: Auditivo ↔ Límbico/Temporal).',
             structure: [
-              { title: '25 Questões Situacionais Forçadas', desc: 'Escolha entre 4 alternativas para mapear a dominância pura sem viés social.' },
-              { title: 'Gráfico dos 4 Quadrantes', desc: 'Mapeamento visual contínuo com eixos Anterior, Direito, Posterior e Esquerdo.' },
-              { title: 'Relatório Completo de Liderança', desc: 'Diretrizes personalizadas para tomada de decisão, comunicação e resolução de problemas.' },
+              { title: 'Bloco 1: Dominância Cerebral (25 itens)', desc: 'Mapeia T, L, E e R nos 4 quadrantes cerebrais.' },
+              { title: 'Blocos 2–4: Diagnóstico SEI 360° (75 itens)', desc: 'Sensorial VARK (20), Experiencial Kolb (20) e Inteligências de Gardner (35).' },
+              { title: 'Relatórios Separados + Cérebro × SEI', desc: 'Abas independentes de cada instrumento + integração neuro-cognitiva.' },
             ],
             record: testsByType['mapamental'] || testsByType['mentalidade'],
             isCompleted: !!(testsByType['mapamental'] || testsByType['mentalidade']),
             isInProgress: false,
             resultBadge: (testsByType['mapamental'] || testsByType['mentalidade'])
-              ? (testsByType['mapamental'] || testsByType['mentalidade']).blendKey || 'Perfil Mental Mapeado'
+              ? (testsByType['mapamental'] || testsByType['mentalidade']).blendKey || 'Perfil Mental + SEI'
               : undefined,
           },
           {
@@ -409,25 +423,27 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
           {
             id: 'sabotadores',
             levelNumber: 3,
-            testName: 'Diagnóstico dos Sabotadores da Mente (Inteligência Positiva)',
-            shortName: 'Sabotadores',
+            testName: 'Sabotadores da Mente + Consciência Atencional (MAAS)',
+            shortName: 'Sabotadores + MAAS',
             dimensionId: 'mentalidade',
             dimensionName: 'Mentalidade',
             accentColor: '#F59E0B',
-            estimatedMinutes: 15,
-            description: 'Identifica o Sabotador Mestre (O Crítico) e os 9 Sabotadores Cúmplices baseados na teoria de Inteligência Positiva de Shirzad Chamine.',
-            objective: 'Mapear os padrões mentais automáticos e destrutivos que sabotam a alta performance, a paz interior e o potencial de liderança.',
-            investigates: 'O Crítico (Universal) e os 9 cúmplices: O Esquivo, O Controlador, O Hiperealizador, O Vitimista, O Hiper-racional, O Hipervigilante, O Inquieto e O Pleaser.',
-            reveals: 'Grau de interferência de cada sabotador, mentiras e justificativas inconscientes, impacto nas relações e antídotos do Sábio.',
+            estimatedMinutes: 20,
+            description: 'Mantém intacto o diagnóstico completo dos Sabotadores da Mente (45 itens — Inteligência Positiva) e acrescenta em Bloco 2 o módulo Consciência Atencional (base MAAS — 15 itens).',
+            objective: 'Mapear os padrões mentais automáticos que sabotam performance e cruzar com o grau de presença atencional e operação em piloto automático.',
+            investigates: 'Bloco 1: O Crítico e 9 Sabotadores Cúmplices (45 itens). Bloco 2: 7 facetas de Consciência Atencional base MAAS (15 itens).',
+            reveals: 'Relatório completo original dos Sabotadores (Painel, Principais, Ranking, Plano) + aba Presença (MAAS) com cruzamento entre presença atenta e interceptação de sabotadores.',
             structure: [
-              { title: '45 Questões Validadas', desc: 'Avaliação de frequência em escala Likert de 5 pontos calibrada.' },
-              { title: 'Ranking do Crítico & Cúmplices', desc: 'Mapeamento visual da intensidade de cada padrão sabotador.' },
-              { title: 'Guia de Antídotos do Sábio', desc: 'Estratégias para neutralizar mentiras mentais e fortalecer o modo Sábio.' },
+              { title: 'Bloco 1: 45 Questões Sabotadores', desc: 'Diagnóstico completo original dos sabotadores com escala Likert 1 a 5.' },
+              { title: 'Bloco 2: 15 Itens Presença (MAAS)', desc: 'Consciência Atencional cotidiana, atenção em conversas e piloto automático.' },
+              { title: 'Guia do Sábio + Integração MAAS', desc: 'Antídotos do Sábio potencializados por práticas de atenção plena no presente.' },
             ],
             record: testsByType['sabotadores'],
             isCompleted: !!testsByType['sabotadores'],
             isInProgress: false,
-            resultBadge: testsByType['sabotadores'] ? 'Sabotadores Mapeados' : undefined,
+            resultBadge: testsByType['sabotadores']
+              ? testsByType['sabotadores'].blendKey || 'Sabotadores + MAAS'
+              : undefined,
           },
           {
             id: 'ancoras',
@@ -514,26 +530,26 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
           {
             id: 'ders',
             levelNumber: 2,
-            testName: 'DERS-36 — Regulação Emocional Completa',
-            shortName: 'DERS-36',
+            testName: 'DERS-36 + Autorregulação Comportamental',
+            shortName: 'DERS-36 + AR',
             dimensionId: 'emocional',
             dimensionName: 'Emocional',
             accentColor: '#14B8A6',
-            estimatedMinutes: 10,
-            description: 'Versão completa oficial de 36 questões (Gratz & Roemer, 2004) mapeando as 6 dimensões da dificuldade de regulação emocional.',
-            objective: 'Avaliar consciência, clareza, engajamento em metas, controle de impulsos, acesso a estratégias e aceitação emocional com ajuste de itens invertidos.',
-            investigates: 'Consciência Emocional, Clareza Emocional, Engajamento em Metas, Controle de Impulsos, Acesso a Estratégias e Não Aceitação Emocional.',
-            reveals: 'Pontuação global (36 a 180), faixa normativa, gráfico radar de 6 eixos vs. médias comunitária e clínica, padrão dominante e guia DBT/CBT/ACT.',
+            estimatedMinutes: 16,
+            description: 'Une a escala completa oficial DERS-36 (36 itens — Gratz & Roemer, 2004) ao bloco executivo de Autorregulação Comportamental (20 itens em 5 indicadores práticos).',
+            objective: 'Avaliar consciência, clareza, metas, impulsos, estratégias e aceitação emocional e cruzar com contenção de impulsos, disciplina e consistência na prática.',
+            investigates: 'Bloco 1: 6 dimensões DERS-36 (36 itens). Bloco 2: Controle de Impulsos, Persistência, Ajuste Comportamental, Controle de Distrações e Consistência (20 itens).',
+            reveals: 'Diagnóstico DERS-36 completo + aba Autorregulação com gráficos, ponto de atenção executivo e cruzamento Emocional × Executivo.',
             structure: [
-              { title: '36 Itens Psicométricos Oficiais', desc: 'Escala Likert de 1 a 5 em formato focado (1 por tela) com mapa de progresso e 11 itens invertidos.' },
-              { title: 'Radar das 6 Subescalas', desc: 'Comparação direta entre o seu perfil perceptual, amostra comunitária e clínica.' },
-              { title: 'Guia de Autorregulação & Ética', desc: 'Plano prático com técnicas DBT, CBT e ACT e síntese psicoeducativa personalizada.' },
+              { title: 'Bloco 1: 36 Itens DERS-36 Oficiais', desc: 'As 6 subescalas psicométricas com comparação comunitária e clínica.' },
+              { title: 'Bloco 2: 20 Itens Autorregulação', desc: '5 indicadores comportamentais práticos de autocontrole e constância.' },
+              { title: 'Integração Emocional × Executiva', desc: 'Cruzamento das dificuldades internas com a tradução em autogestão diária.' },
             ],
             record: testsByType['ders'],
             isCompleted: !!testsByType['ders'],
             isInProgress: false,
             resultBadge: testsByType['ders']
-              ? testsByType['ders'].blendKey || 'DERS-36 Mapeado'
+              ? testsByType['ders'].blendKey || 'DERS-36 + AR'
               : undefined,
           },
           {
@@ -1192,8 +1208,61 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
     return analyzeCrossMethodResults(testsByType);
   }, [dimensionId, testsByType]);
 
+  const getCompanyLevelAvailability = (lvl: ChallengeLevelItem) => {
+    if (!companyShareContext) return { hasCredit: false, isUnlimited: false, remaining: 0 };
+    if (lvl.bonusSingleItem?.kind === 'battery' && lvl.bonusSingleItem.battery) {
+      const bals = lvl.bonusSingleItem.battery.instrumentIds.map((id) =>
+        getCompanyTestBalance(companyShareContext.companyId, toCometBonusTestId(id))
+      );
+      return {
+        hasCredit: bals.every((b) => b.isUnlimited || b.remaining > 0),
+        isUnlimited: bals.every((b) => b.isUnlimited),
+        remaining: Math.min(...bals.map((b) => b.remaining)),
+      };
+    }
+    if (lvl.bonusSingleItem?.kind === 'instrument' && lvl.bonusSingleItem.instrument) {
+      const tid =
+        lvl.bonusSingleItem.instrument.cometNativeTestId ||
+        toCometBonusTestId(lvl.bonusSingleItem.instrument.id);
+      const b = getCompanyTestBalance(companyShareContext.companyId, tid);
+      return {
+        hasCredit: b.isUnlimited || b.remaining > 0,
+        isUnlimited: b.isUnlimited,
+        remaining: b.remaining,
+      };
+    }
+    if (lvl.bonusItemKeys && lvl.bonusItemKeys.length > 0) {
+      let availableCount = 0;
+      lvl.bonusItemKeys.forEach((key) => {
+        const found = allBonusItems.find((item) => item.key === key);
+        const ids = found ? found.instrumentIds : [key];
+        const ok = ids.every((instId) => {
+          const b = getCompanyTestBalance(
+            companyShareContext.companyId,
+            toCometBonusTestId(instId)
+          );
+          return b.isUnlimited || b.remaining > 0;
+        });
+        if (ok) availableCount += 1;
+      });
+      return {
+        hasCredit: availableCount > 0,
+        isUnlimited: false,
+        remaining: availableCount,
+      };
+    }
+    const b = getCompanyTestBalance(companyShareContext.companyId, lvl.id);
+    return {
+      hasCredit: b.isUnlimited || b.remaining > 0,
+      isUnlimited: b.isUnlimited,
+      remaining: b.remaining,
+    };
+  };
+
   const totalLevels = levels.length;
-  const completedLevels = levels.filter((l) => l.isCompleted).length;
+  const completedLevels = companyShareContext
+    ? levels.filter((l) => getCompanyLevelAvailability(l).hasCredit).length
+    : levels.filter((l) => l.isCompleted).length;
   const isDimensionMastered = completedLevels === totalLevels && totalLevels > 0;
   const dimensionProgressPercent = totalLevels > 0 ? Math.round((completedLevels / totalLevels) * 100) : 0;
 
@@ -1211,7 +1280,7 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
     <div className="space-y-4 sm:space-y-5">
 
       {/* ── CARD COMPACTO DE RELATÓRIOS INDIVIDUAIS NO TOPO DA FASE BÔNUS ── */}
-      {dimensionId === 'bonus' && (
+      {dimensionId === 'bonus' && !companyShareContext && (
         <div className="space-y-3">
           <div className="p-3.5 sm:p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center justify-between gap-3 shadow-xs">
             <div className="flex items-center gap-3 min-w-0">
@@ -1355,7 +1424,11 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
                   : `Dimensão ${dimensionName}`}
               </span>
 
-              {isDimensionMastered ? (
+              {companyShareContext ? (
+                <span className="text-[10px] font-semibold text-emerald-700 dark:text-emerald-400 tabular-nums">
+                  {completedLevels} de {totalLevels} {activeBonusArea ? 'módulos com saldo' : 'testes com saldo ativo'}
+                </span>
+              ) : isDimensionMastered ? (
                 <span className="inline-flex items-center gap-1 text-[10px] font-extrabold text-emerald-700 dark:text-emerald-400 bg-emerald-100 dark:bg-emerald-950/70 border border-emerald-300 dark:border-emerald-800/60 px-2.5 py-0.5 rounded-full">
                   <Trophy className="w-3 h-3 text-amber-500" />
                   <span>{activeBonusArea ? 'Área Conquistada!' : 'Dimensão Conquistada!'}</span>
@@ -1371,7 +1444,11 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
               style={{ fontFamily: FONT }}
               className="text-base sm:text-lg font-black text-slate-900 dark:text-white leading-tight"
             >
-              {activeBonusArea ? activeBonusArea.testName : 'Mapa de Progressão & Missões'}
+              {activeBonusArea
+                ? activeBonusArea.testName
+                : companyShareContext
+                ? `Testes & Links · ${dimensionName}`
+                : 'Mapa de Progressão & Missões'}
             </h3>
             <p className="text-xs text-slate-600 dark:text-slate-300 max-w-2xl leading-relaxed">
               {activeBonusArea ? activeBonusArea.description : dimensionTagline}
@@ -1444,13 +1521,17 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
           }`}
         >
           {levels.map((level, idx) => {
-            const isCompleted = level.isCompleted;
-            const isInProgress = level.isInProgress;
-            const isUnlocked =
-              isCompleted ||
-              (level.bonusCategory
-                ? isBonusAreaVisibleForUser(currentUser)
-                : isTestUnlockedForUser(currentUser, level.id));
+            const companyAvail = companyShareContext
+              ? getCompanyLevelAvailability(level)
+              : null;
+            const isCompleted = companyShareContext ? false : level.isCompleted;
+            const isInProgress = companyShareContext ? false : level.isInProgress;
+            const isUnlocked = companyShareContext
+              ? Boolean(companyAvail?.hasCredit)
+              : isCompleted ||
+                (level.bonusCategory
+                  ? isBonusAreaVisibleForUser(currentUser)
+                  : isTestUnlockedForUser(currentUser, level.id));
 
             return (
               <div
@@ -1467,18 +1548,42 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
                   onClick={() => handleLevelClick(level)}
                   className="cursor-pointer transition-transform hover:scale-105 active:scale-95 focus:outline-none shrink-0"
                   title={
-                    isCompleted
+                    companyShareContext
+                      ? `Abrir explicação e link de envio: ${level.testName}`
+                      : isCompleted
                       ? `Nível Conquistado: ${level.testName} (Clique para ver apresentação e relatório)`
                       : `Ver apresentação e iniciar ${level.testName}`
                   }
                 >
                   <ChallengeEmblem
                     testId={level.id}
-                    state={isCompleted ? 'completed' : isInProgress ? 'in_progress' : 'available'}
+                    state={
+                      companyShareContext
+                        ? isUnlocked
+                          ? 'completed'
+                          : 'locked'
+                        : isCompleted
+                        ? 'completed'
+                        : isInProgress
+                        ? 'in_progress'
+                        : !isUnlocked
+                        ? 'locked'
+                        : 'available'
+                    }
                     accentColor={level.accentColor}
                     size={levels.length >= 4 ? 'sm' : 'md'}
                     levelNumber={level.levelNumber}
-                    resultBadge={level.resultBadge}
+                    resultBadge={
+                      companyShareContext
+                        ? companyAvail?.hasCredit
+                          ? companyAvail.isUnlimited
+                            ? '∞ Créditos'
+                            : level.bonusItemKeys
+                            ? `${companyAvail.remaining} ativos`
+                            : `${companyAvail.remaining} disp.`
+                          : undefined
+                        : level.resultBadge
+                    }
                   />
                 </div>
 
@@ -1486,8 +1591,10 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
                 <div
                   onClick={() => handleLevelClick(level)}
                   className={`w-full p-3 sm:p-3.5 rounded-2xl border transition-all duration-300 text-left flex flex-col justify-between flex-1 cursor-pointer ${
-                    isCompleted
-                      ? 'bg-white dark:bg-slate-900/90 border-slate-200 dark:border-slate-800 shadow-xs dark:shadow-sm hover:border-amber-300 dark:hover:border-amber-700/70'
+                    !isUnlocked
+                      ? 'bg-slate-100/80 dark:bg-slate-900/40 border-slate-200/80 dark:border-slate-800/60 grayscale saturate-0 opacity-75 hover:opacity-90'
+                      : isCompleted || (companyShareContext && isUnlocked)
+                      ? 'bg-white dark:bg-slate-900/90 border-slate-200 dark:border-slate-800 shadow-xs dark:shadow-sm hover:border-emerald-300 dark:hover:border-emerald-700/70'
                       : 'bg-white/90 dark:bg-slate-900/60 border-slate-200 dark:border-slate-800/80 hover:border-slate-300 dark:hover:border-slate-700 shadow-2xs'
                   }`}
                 >
@@ -1534,7 +1641,52 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
 
                   {/* Estado Visual & Botão de Ação Direta */}
                   <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-1.5 mt-auto">
-                    {isCompleted ? (
+                    {companyShareContext ? (
+                      isUnlocked ? (
+                        <>
+                          <span className="inline-flex items-center gap-1 text-[10px] font-black text-emerald-700 dark:text-emerald-400 bg-emerald-100 dark:bg-emerald-950/70 px-2 py-0.5 rounded-md border border-emerald-200 dark:border-emerald-800/60 shrink-0 tabular-nums">
+                            <Link2 className="w-3 h-3" />
+                            <span>
+                              {companyAvail?.isUnlimited
+                                ? 'Ilimitado'
+                                : level.bonusItemKeys
+                                ? `${companyAvail?.remaining} c/ saldo`
+                                : `${companyAvail?.remaining} disp.`}
+                            </span>
+                          </span>
+
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleLevelClick(level);
+                            }}
+                            style={{ backgroundColor: level.accentColor }}
+                            className="px-2.5 py-1.5 rounded-xl font-black text-white text-[11px] flex items-center gap-1 shadow-xs hover:opacity-95 active:scale-95 cursor-pointer transition-all shrink-0 whitespace-nowrap"
+                          >
+                            <span>{!level.bonusSingleItem && level.bonusItemKeys ? 'Ver Testes' : 'Abrir Link'}</span>
+                            <ArrowRight className="w-3 h-3" />
+                          </button>
+                        </>
+                      ) : (
+                        <>
+                          <span className="inline-flex items-center gap-1 text-[10px] font-bold text-slate-600 dark:text-slate-400 bg-slate-100 dark:bg-slate-800/80 px-2 py-0.5 rounded-md border border-slate-200 dark:border-slate-700 shrink-0">
+                            <Lock className="w-2.5 h-2.5 text-slate-500" />
+                            <span>Sem Saldo</span>
+                          </span>
+
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleLevelClick(level);
+                            }}
+                            className="px-2.5 py-1.5 rounded-xl font-bold bg-slate-900 dark:bg-slate-800 hover:bg-slate-800 dark:hover:bg-slate-700 text-white text-[11px] flex items-center gap-1 shadow-xs cursor-pointer transition-all shrink-0 whitespace-nowrap"
+                          >
+                            <span>{!level.bonusSingleItem && level.bonusItemKeys ? 'Ver Testes' : 'Explicação'}</span>
+                            <ChevronRight className="w-3 h-3" />
+                          </button>
+                        </>
+                      )
+                    ) : isCompleted ? (
                       <>
                         <span className="inline-flex items-center gap-1 text-[10px] font-black text-emerald-700 dark:text-emerald-400 bg-emerald-100 dark:bg-emerald-950/70 px-2 py-0.5 rounded-md border border-emerald-200 dark:border-emerald-800/60 shrink-0">
                           <CheckCircle2 className="w-3 h-3 stroke-[2.5]" />
@@ -1626,7 +1778,9 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
           <div className="flex items-center gap-2">
             <Shield className="w-4 h-4 text-slate-400 dark:text-slate-500 shrink-0" />
             <span className="leading-tight">
-              Cada teste desta dimensão é independente, gera seu próprio relatório completo e não impõe ordem obrigatória.
+              {companyShareContext
+                ? 'Clique em qualquer teste acima para abrir sua explicação completa e gerar o link exclusivo para envio aos colaboradores.'
+                : 'Cada teste desta dimensão é independente, gera seu próprio relatório completo e não impõe ordem obrigatória.'}
             </span>
           </div>
         </div>
@@ -1646,6 +1800,7 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
           userName={currentUser.name}
           bonusUnlocked={isBonusAreaVisibleForUser(currentUser)}
           testsByType={testsByType}
+          companyShareContext={companyShareContext}
           onClose={() => setSelectedCompletedLevel(null)}
           onViewReport={onViewReport}
           onRetakeTest={(lvl) => {

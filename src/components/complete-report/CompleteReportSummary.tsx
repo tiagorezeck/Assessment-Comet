@@ -1,6 +1,7 @@
 import React from 'react';
 import { FONT, SANS } from '../../data/discData';
 import { ChevronRight, Sparkles } from 'lucide-react';
+import { CometBrandLogo } from '../CometBrandLogo';
 
 export interface CompleteReportSectionMeta {
   id: string;
@@ -55,10 +56,10 @@ export const CompleteReportSummary: React.FC<CompleteReportSummaryProps> = ({
       <div className="shrink-0 space-y-3 border-b border-slate-200 dark:border-slate-800 pb-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <img
-              src="/logo.png"
-              alt="Assessment COMET"
-              className="h-8 w-auto object-contain"
+            <CometBrandLogo
+              variant="compact"
+              tone="auto"
+              className="h-9 sm:h-10 w-auto shrink-0"
             />
             <div>
               <span className="text-[10px] font-black uppercase tracking-[0.2em] text-[#F26522] block">

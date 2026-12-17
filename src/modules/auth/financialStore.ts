@@ -6,6 +6,11 @@ import {
   InvoiceStatus,
   PaymentMethod,
 } from '../../types/auth';
+import {
+  isDemoSessionActive,
+  readStoreItem,
+  writeStoreItem,
+} from './demoSessionStore';
 
 const STORAGE_KEY_CONTRACTS = 'comet_financial_contracts_v1';
 const STORAGE_KEY_INVOICES = 'comet_financial_invoices_v1';
@@ -238,7 +243,7 @@ const INITIAL_INVOICES: InvoiceRecord[] = [
 
 export function getContracts(): ContractRecord[] {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY_CONTRACTS);
+    const raw = readStoreItem(STORAGE_KEY_CONTRACTS);
     if (raw) {
       const parsed: ContractRecord[] = JSON.parse(raw);
       if (Array.isArray(parsed)) return parsed;
@@ -246,20 +251,15 @@ export function getContracts(): ContractRecord[] {
   } catch {
     // ignore
   }
-  try {
-    localStorage.setItem(STORAGE_KEY_CONTRACTS, JSON.stringify(INITIAL_CONTRACTS));
-  } catch {
-    // ignore
+  if (!isDemoSessionActive()) {
+    return [];
   }
+  writeStoreItem(STORAGE_KEY_CONTRACTS, JSON.stringify(INITIAL_CONTRACTS));
   return INITIAL_CONTRACTS;
 }
 
-function saveAllContracts(list: ContractRecord[]): ContractRecord[] {
-  try {
-    localStorage.setItem(STORAGE_KEY_CONTRACTS, JSON.stringify(list));
-  } catch {
-    // ignore
-  }
+export function saveAllContracts(list: ContractRecord[]): ContractRecord[] {
+  writeStoreItem(STORAGE_KEY_CONTRACTS, JSON.stringify(list));
   emitFinancialChange();
   return list;
 }
@@ -287,7 +287,7 @@ export function deleteContract(contractId: string): ContractRecord[] {
 
 export function getInvoices(): InvoiceRecord[] {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY_INVOICES);
+    const raw = readStoreItem(STORAGE_KEY_INVOICES);
     if (raw) {
       const parsed: InvoiceRecord[] = JSON.parse(raw);
       if (Array.isArray(parsed)) return parsed;
@@ -295,20 +295,15 @@ export function getInvoices(): InvoiceRecord[] {
   } catch {
     // ignore
   }
-  try {
-    localStorage.setItem(STORAGE_KEY_INVOICES, JSON.stringify(INITIAL_INVOICES));
-  } catch {
-    // ignore
+  if (!isDemoSessionActive()) {
+    return [];
   }
+  writeStoreItem(STORAGE_KEY_INVOICES, JSON.stringify(INITIAL_INVOICES));
   return INITIAL_INVOICES;
 }
 
-function saveAllInvoices(list: InvoiceRecord[]): InvoiceRecord[] {
-  try {
-    localStorage.setItem(STORAGE_KEY_INVOICES, JSON.stringify(list));
-  } catch {
-    // ignore
-  }
+export function saveAllInvoices(list: InvoiceRecord[]): InvoiceRecord[] {
+  writeStoreItem(STORAGE_KEY_INVOICES, JSON.stringify(list));
   emitFinancialChange();
   return list;
 }

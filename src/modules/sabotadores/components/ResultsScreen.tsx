@@ -11,13 +11,21 @@ import {
   SlidersHorizontal,
   ChevronRight,
   Award,
+  LayoutDashboard,
+  Eye,
 } from 'lucide-react';
+import { SaboteursPanelCharts } from './SaboteursPanelCharts';
 import {
   StandardReportShell,
   StandardReportExecutiveHero,
   StandardReportSection,
   StandardPrecisionRuler,
 } from '../../../components/report-standard';
+import {
+  MaasAttentionalResult,
+  MaasSabotadoresSection,
+  SaboteurIntegrationProfile,
+} from '../../maas_autorregulacao';
 
 const SABOTEUR_TIER_HEX: Record<string, string> = {
   dormant: '#94A3B8',
@@ -29,6 +37,7 @@ const SABOTEUR_TIER_HEX: Record<string, string> = {
 
 interface ResultsScreenProps {
   answers: (number | null)[];
+  maasResult?: MaasAttentionalResult | null;
   participantName?: string;
   onRetake: () => void;
   onClose?: () => void;
@@ -44,6 +53,7 @@ interface SaboteurScore {
 
 export const ResultsScreen: React.FC<ResultsScreenProps> = ({
   answers,
+  maasResult = null,
   participantName = 'Participante',
   onRetake,
   onClose,
@@ -108,8 +118,18 @@ export const ResultsScreen: React.FC<ResultsScreenProps> = ({
 
   const sections: StandardReportSection[] = [
     {
-      id: 'principais',
+      id: 'painel',
       orderLabel: '1',
+      label: 'Painel',
+      title: 'Painel Analítico dos Sabotadores (Inteligência Positiva)',
+      subtitle: 'Visão gráfica integrada por radar, eixos emocionais, faixas de risco e margem do Sábio',
+      icon: <LayoutDashboard className="w-4 h-4" />,
+      accentColor: '#F59E0B',
+      render: (ctx) => <SaboteursPanelCharts scores={scores} isDark={ctx.isDark} />,
+    },
+    {
+      id: 'principais',
+      orderLabel: '2',
       label: 'Principais Sabotadores',
       title: 'Sabotador Principal & Sabotador Coadjuvante',
       subtitle: 'As duas vozes automáticas de maior impacto em decisões, reações e pressão',
@@ -281,7 +301,7 @@ export const ResultsScreen: React.FC<ResultsScreenProps> = ({
     },
     {
       id: 'ranking',
-      orderLabel: '2',
+      orderLabel: '3',
       label: 'Ranking dos 9',
       title: 'Ranking Completo dos 9 Sabotadores da Mente',
       subtitle: 'Comparativo por pontuação, faixa de intensidade, impacto prático e estratégias de neutralização',
@@ -533,7 +553,7 @@ export const ResultsScreen: React.FC<ResultsScreenProps> = ({
     },
     {
       id: 'plano',
-      orderLabel: '3',
+      orderLabel: '4',
       label: 'Plano de Autoliderança',
       title: 'Como Desarmar seus Sabotadores no Dia a Dia',
       subtitle: 'Passos práticos da Inteligência Positiva para retomar a clareza emocional',
@@ -596,6 +616,38 @@ export const ResultsScreen: React.FC<ResultsScreenProps> = ({
       ),
     },
   ];
+
+  if (maasResult) {
+    const topIntegrationSaboteurs: SaboteurIntegrationProfile[] = scores.slice(0, 2).map((s) => {
+      const ins = getSaboteurLevelInsights(s.saboteur, s.percentage);
+      return {
+        key: s.saboteur.key,
+        name: s.saboteur.name,
+        score: s.percentage,
+        levelLabel: ins.tier.label,
+        rootSummary: s.saboteur.shortDescription,
+        sageAntidote: s.saboteur.antidote,
+      };
+    });
+
+    sections.push({
+      id: 'consciencia_maas',
+      orderLabel: '5',
+      label: 'Presença (MAAS)',
+      title: 'Consciência Atencional (Base MAAS) & Integração Sabotadores',
+      subtitle:
+        'Subescala Consciência Atencional COMET (15 itens) e cruzamento de piloto automático com seus sabotadores ativos.',
+      icon: <Eye className="w-4 h-4" />,
+      accentColor: '#0D9488',
+      render: () => (
+        <MaasSabotadoresSection
+          maasResult={maasResult}
+          topSaboteurs={topIntegrationSaboteurs}
+          participantName={participantName}
+        />
+      ),
+    });
+  }
 
   return (
     <StandardReportShell

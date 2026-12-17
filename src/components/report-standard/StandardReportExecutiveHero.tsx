@@ -1,5 +1,6 @@
 import React from 'react';
 import { useReportTheme } from './useReportTheme';
+import { CometBrandLogo } from '../CometBrandLogo';
 
 export interface HeroScoreBadge {
   label: string;
@@ -17,6 +18,7 @@ export interface StandardReportExecutiveHeroProps {
   scoreBadges?: HeroScoreBadge[];
   leftExtra?: React.ReactNode;
   rightVisual?: React.ReactNode;
+  rightVisualClassName?: string;
   summarySubtitle?: string;
   summaryQuote?: string;
   summaryText?: string;
@@ -33,6 +35,7 @@ export const StandardReportExecutiveHero: React.FC<StandardReportExecutiveHeroPr
   scoreBadges = [],
   leftExtra,
   rightVisual,
+  rightVisualClassName,
   summarySubtitle,
   summaryQuote,
   summaryText,
@@ -64,10 +67,10 @@ export const StandardReportExecutiveHero: React.FC<StandardReportExecutiveHeroPr
           {/* Left Identity & Key Indicators */}
           <div className="flex-1 min-w-0 space-y-3 w-full">
             <div className="flex items-center justify-between gap-4 flex-wrap">
-              <img
-                src="/logo.png"
-                alt="Assessment COMET"
-                className="h-10 sm:h-12 w-auto object-contain"
+              <CometBrandLogo
+                variant="full"
+                tone="auto"
+                className="h-12 sm:h-14 w-auto"
               />
             </div>
 
@@ -124,7 +127,12 @@ export const StandardReportExecutiveHero: React.FC<StandardReportExecutiveHeroPr
 
           {/* Right Chart / Profile Card */}
           {rightVisual && (
-            <div className="w-full lg:w-[46%] xl:w-[48%] lg:min-w-[380px] min-w-0 flex justify-center lg:justify-end">
+            <div
+              className={
+                rightVisualClassName ||
+                'w-full lg:w-[46%] xl:w-[48%] lg:min-w-[380px] min-w-0 flex justify-center lg:justify-end'
+              }
+            >
               {rightVisual}
             </div>
           )}

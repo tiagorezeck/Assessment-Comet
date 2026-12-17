@@ -1,6 +1,7 @@
 import React from 'react';
 import { DimensionScore } from '../types/assessment';
 import { getBandMetadata } from '../utils/scoring';
+import { DIMENSIONS } from '../data/questions';
 import { StandardPrecisionRuler } from '../../../components/report-standard';
 
 interface ScoreGaugeProps {
@@ -9,7 +10,8 @@ interface ScoreGaugeProps {
 }
 
 export const ScoreGauge: React.FC<ScoreGaugeProps> = ({ scoreItem, showDetails = true }) => {
-  const { score, classification, name, metaphor } = scoreItem;
+  const { dimensionId, score, classification, name, metaphor } = scoreItem;
+  const displayName = DIMENSIONS[dimensionId]?.name ?? name;
   const currentBand = getBandMetadata(classification);
 
   // Position on scale 8..40
@@ -28,7 +30,7 @@ export const ScoreGauge: React.FC<ScoreGaugeProps> = ({ scoreItem, showDetails =
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
         <div>
           <div className="flex items-center gap-2">
-            <h4 className="text-base font-semibold text-neutral-900 dark:text-neutral-100">{name}</h4>
+            <h4 className="text-base font-semibold text-neutral-900 dark:text-neutral-100">{displayName}</h4>
             <span className="text-xs text-neutral-500 dark:text-neutral-400 font-normal">· {metaphor}</span>
           </div>
         </div>

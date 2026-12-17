@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Moon, Sun, LogOut, Maximize2, Minimize2 } from 'lucide-react';
 import { Timer } from '../Timer';
 import { scrollPageToTop } from '../../utils/scrollTop';
+import { CometBrandLogo } from '../CometBrandLogo';
 
 export interface AssessmentHeaderProps {
   testTitle: string;
@@ -100,10 +101,10 @@ export const AssessmentHeader: React.FC<AssessmentHeaderProps> = ({
         <div className="max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8 py-1.5 sm:py-2 flex items-center justify-between gap-3">
           {/* Left: System Logo + Test Name + Progress */}
           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-            <img
-              src="/logo.png"
-              alt="Assessment COMET"
-              className="h-7 sm:h-9 w-auto object-contain shrink-0"
+            <CometBrandLogo
+              variant="compact"
+              tone="dark"
+              className="h-8 sm:h-9 w-auto shrink-0"
             />
             <div className="h-7 w-px bg-white/15 hidden sm:block shrink-0" />
             <div className="min-w-0">

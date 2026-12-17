@@ -405,11 +405,11 @@ export const MindsetTopModule: React.FC<MindsetTopModuleProps> = ({
   }, [view, introAccepted, statusModal, currentQuestionIndex, answers]);
 
   const renderRadarChart = (dimensions: DimensionScore[], darkMode: boolean) => {
-    const width = 380;
-    const height = 340;
+    const width = 480;
+    const height = 370;
     const centerX = width / 2;
     const centerY = height / 2;
-    const maxRadius = 110;
+    const maxRadius = 96;
     const total = 10;
 
     const orderedDims = CANONICAL_10_DIMENSIONS.map((c) => {
@@ -437,9 +437,20 @@ export const MindsetTopModule: React.FC<MindsetTopModuleProps> = ({
 
     const polygonPointsString = scorePoints.map((p) => `${p.x},${p.y}`).join(' ');
 
+    const splitLabel = (name: string): string[] => {
+      const parts = name.split(' ');
+      if (parts.length <= 1) return [name];
+      return [parts[0], parts.slice(1).join(' ')];
+    };
+
     return (
-      <div className="flex flex-col items-center justify-center w-full">
-        <svg viewBox={`0 0 ${width} ${height}`} className="w-full max-w-[380px] h-auto overflow-visible">
+      <div className="flex flex-col items-center justify-center w-full overflow-hidden">
+        <svg
+          viewBox={`0 0 ${width} ${height}`}
+          className="w-full max-w-[440px] h-auto select-none"
+          role="img"
+          aria-label="Radar das 10 Dimensões Canônicas de Mindset de Crescimento"
+        >
           {[0.2, 0.4, 0.6, 0.8, 1.0].map((level, idx) => {
             const levelPoints = Array.from({ length: total })
               .map((_, i) => {
@@ -491,7 +502,7 @@ export const MindsetTopModule: React.FC<MindsetTopModuleProps> = ({
               key={i}
               cx={p.x}
               cy={p.y}
-              r="4"
+              r="3.8"
               fill={darkMode ? '#34d399' : '#059669'}
               stroke={darkMode ? '#0f172a' : '#ffffff'}
               strokeWidth="1.5"
@@ -500,30 +511,42 @@ export const MindsetTopModule: React.FC<MindsetTopModuleProps> = ({
 
           {orderedDims.map((dim, i) => {
             const angle = ((Math.PI * 2) / total) * i - Math.PI / 2;
-            const labelDistance = maxRadius + 20;
+            const labelDistance = maxRadius + 18;
             const x = centerX + labelDistance * Math.cos(angle);
             const y = centerY + labelDistance * Math.sin(angle);
 
             let textAnchor: 'start' | 'middle' | 'end' = 'middle';
-            if (Math.cos(angle) > 0.25) textAnchor = 'start';
-            else if (Math.cos(angle) < -0.25) textAnchor = 'end';
+            if (Math.cos(angle) > 0.22) textAnchor = 'start';
+            else if (Math.cos(angle) < -0.22) textAnchor = 'end';
 
-            let baseline: 'hanging' | 'middle' | 'auto' = 'middle';
-            if (Math.sin(angle) > 0.45) baseline = 'hanging';
-            else if (Math.sin(angle) < -0.45) baseline = 'auto';
+            const sinVal = Math.sin(angle);
+            const lines = splitLabel(dim.shortName);
+            const baseOffsetY = sinVal < -0.7 ? -10 : sinVal > 0.7 ? 6 : -4;
 
             return (
               <text
                 key={i}
                 x={x}
-                y={y}
+                y={y + baseOffsetY}
                 fill={darkMode ? '#86efac' : '#065f46'}
-                fontSize="10.5"
-                fontWeight="600"
+                fontSize="10"
+                fontWeight="700"
                 textAnchor={textAnchor}
-                dominantBaseline={baseline}
               >
-                {dim.shortName} ({dim.average.toFixed(1)})
+                {lines.length === 1 ? (
+                  <tspan x={x} dy="0">
+                    {lines[0]} ({dim.average.toFixed(1)})
+                  </tspan>
+                ) : (
+                  <>
+                    <tspan x={x} dy="0">
+                      {lines[0]}
+                    </tspan>
+                    <tspan x={x} dy="11.5">
+                      {lines[1]} ({dim.average.toFixed(1)})
+                    </tspan>
+                  </>
+                )}
               </text>
             );
           })}
@@ -683,6 +706,10 @@ export const MindsetTopModule: React.FC<MindsetTopModuleProps> = ({
         {view === 'report' && result && (() => {
           const currentStageInfo =
             MINDSET_PLANT_STAGES[result.plantStage] || MINDSET_PLANT_STAGES[3];
+          const currentBand =
+            MINDSET_NORMATIVE_BANDS.find(
+              (band) => result.overallAverage >= band.minAvg && result.overallAverage < band.maxAvg
+            ) || MINDSET_NORMATIVE_BANDS[1];
           const strongestTier = getMindsetDimensionTier(result.strongestDimension.average);
           const devTier = getMindsetDimensionTier(result.developmentArea.average);
           const strongestInterp =
@@ -824,6 +851,24 @@ export const MindsetTopModule: React.FC<MindsetTopModuleProps> = ({
                             </p>
                           )}
                         </div>
+                      </div>
+
+                      {/* Explicação Meu Perfil (Dweck & COMET) */}
+                      <div className="p-5 rounded-2xl border border-emerald-200/80 dark:border-emerald-800/60 bg-emerald-50/50 dark:bg-emerald-950/20 shadow-xs space-y-2.5">
+                        <div className="flex items-center justify-between gap-2 flex-wrap">
+                          <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
+                            <Sparkles className="w-3.5 h-3.5" />
+                            <span>Meu Perfil · {result.classification}</span>
+                          </span>
+                          <span className="text-[11px] font-mono font-bold text-slate-600 dark:text-slate-300 tabular-nums">
+                            Índice de Crescimento: {result.growthIndex}%
+                          </span>
+                        </div>
+                        <p className="text-xs sm:text-[13px] text-slate-700 dark:text-slate-200 leading-relaxed">
+                          {currentBand.reading} Na leitura de <strong>Carol Dweck</strong>, a sua média global de{' '}
+                          <strong className="font-mono tabular-nums">{result.overallAverage.toFixed(2)} / 5,00</strong>{' '}
+                          mostra que você já sustenta abertura real em <strong>{result.strongestDimension.dimensionName}</strong> e pode usar essa mesma confiança para fortalecer <strong>{result.developmentArea.dimensionName}</strong> por meio da prática intencional e do poder do <em>"ainda"</em>.
+                        </p>
                       </div>
 
                       {/* Quadro de Enquadramento Geral */}

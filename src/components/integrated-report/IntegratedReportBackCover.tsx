@@ -1,6 +1,7 @@
 import React from 'react';
 import { FONT, SANS } from '../../data/discData';
 import { ShieldCheck, Award, CheckCircle2 } from 'lucide-react';
+import { CometBrandLogo } from '../CometBrandLogo';
 
 interface IntegratedReportBackCoverProps {
   pageNumber?: number;
@@ -89,11 +90,12 @@ export const IntegratedReportBackCover: React.FC<IntegratedReportBackCoverProps>
       >
         
         {/* Logo Oficial COMET */}
-        <div className="p-4 sm:p-5 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-md shadow-xl flex items-center justify-center">
-          <img
-            src="/logo.png"
+        <div className="p-4 sm:p-6 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-md shadow-xl flex items-center justify-center max-w-lg w-full">
+          <CometBrandLogo
+            variant="full"
+            tone="dark"
             alt="Logo Oficial Assessment COMET"
-            className="h-14 sm:h-16 w-auto object-contain drop-shadow-md select-none"
+            className="h-14 sm:h-16 w-auto drop-shadow-md"
           />
         </div>
 

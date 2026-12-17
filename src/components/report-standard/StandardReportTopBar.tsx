@@ -12,6 +12,7 @@ import {
   Sun,
 } from 'lucide-react';
 import { toggleGlobalReportTheme } from './useReportTheme';
+import { CometBrandLogo } from '../CometBrandLogo';
 
 export interface StandardReportTopBarProps {
   testName: string;
@@ -67,10 +68,10 @@ export const StandardReportTopBar: React.FC<StandardReportTopBarProps> = ({
     >
       {/* Left: Logo + Title + Complete Mode & Print/PDF */}
       <div className="flex items-center gap-3 flex-wrap min-w-0">
-        <img
-          src="/logo.png"
-          alt="Assessment COMET"
-          className="h-8 w-auto object-contain shrink-0"
+        <CometBrandLogo
+          variant="compact"
+          tone="dark"
+          className="h-8 sm:h-9 w-auto shrink-0"
         />
         <div className="hidden sm:block h-5 w-px bg-slate-700 shrink-0" />
         <div className="min-w-0">

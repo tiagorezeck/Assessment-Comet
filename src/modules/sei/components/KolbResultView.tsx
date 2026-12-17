@@ -5,7 +5,7 @@
 
 import React, { useState } from 'react';
 import { useLocale } from '../context/LocaleContext';
-import { KolbScores, getKolbResultProfile, calculateKolbQuadrants, localize } from '../lib/scoring';
+import { KolbScores, getKolbResultProfile, calculateKolbQuadrants, resolveEffectiveKolbKey, localize } from '../lib/scoring';
 import {
   Sparkles,
   Share2,
@@ -54,7 +54,8 @@ export default function KolbResultView({
   embeddedStandard = false,
 }: KolbResultViewProps) {
   const { locale, t } = useLocale();
-  const profile = getKolbResultProfile(resultKey);
+  const resolvedKey = resolveEffectiveKolbKey(resultKey, scores);
+  const profile = getKolbResultProfile(resolvedKey, scores);
   const quadrants = calculateKolbQuadrants(scores);
   const [copied, setCopied] = useState(false);
 
@@ -221,9 +222,9 @@ export default function KolbResultView({
     },
   };
 
-  const psInfo = problemSolvingMap[resultKey] || problemSolvingMap['DIVERGER'];
-  const cfInfo = careerFitMap[resultKey] || careerFitMap['DIVERGER'];
-  const bsInfo = blindSpotsMap[resultKey] || blindSpotsMap['DIVERGER'];
+  const psInfo = problemSolvingMap[resolvedKey] || problemSolvingMap['DIVERGER'];
+  const cfInfo = careerFitMap[resolvedKey] || careerFitMap['DIVERGER'];
+  const bsInfo = blindSpotsMap[resolvedKey] || blindSpotsMap['DIVERGER'];
 
   return (
     <div
@@ -325,7 +326,7 @@ export default function KolbResultView({
             <div className="w-full h-full grid grid-cols-2 grid-rows-2 gap-1.5 text-center p-6">
               <div
                 className={`rounded-2xl p-2 flex flex-col justify-center items-center transition-all ${
-                  resultKey === 'DIVERGER'
+                  resolvedKey === 'DIVERGER'
                     ? 'bg-blue-100/90 dark:bg-blue-950/70 border-2 border-blue-500 shadow-md ring-2 ring-blue-400/30'
                     : 'bg-white/70 dark:bg-slate-900/70 border border-slate-200/60 dark:border-slate-800'
                 }`}
@@ -341,7 +342,7 @@ export default function KolbResultView({
 
               <div
                 className={`rounded-2xl p-2 flex flex-col justify-center items-center transition-all ${
-                  resultKey === 'ACCOMMODATOR'
+                  resolvedKey === 'ACCOMMODATOR'
                     ? 'bg-amber-100/90 dark:bg-amber-950/70 border-2 border-amber-500 shadow-md ring-2 ring-amber-400/30'
                     : 'bg-white/70 dark:bg-slate-900/70 border border-slate-200/60 dark:border-slate-800'
                 }`}
@@ -357,7 +358,7 @@ export default function KolbResultView({
 
               <div
                 className={`rounded-2xl p-2 flex flex-col justify-center items-center transition-all ${
-                  resultKey === 'ASSIMILATOR'
+                  resolvedKey === 'ASSIMILATOR'
                     ? 'bg-purple-100/90 dark:bg-purple-950/70 border-2 border-purple-500 shadow-md ring-2 ring-purple-400/30'
                     : 'bg-white/70 dark:bg-slate-900/70 border border-slate-200/60 dark:border-slate-800'
                 }`}
@@ -373,7 +374,7 @@ export default function KolbResultView({
 
               <div
                 className={`rounded-2xl p-2 flex flex-col justify-center items-center transition-all ${
-                  resultKey === 'CONVERGER'
+                  resolvedKey === 'CONVERGER'
                     ? 'bg-emerald-100/90 dark:bg-emerald-950/70 border-2 border-emerald-500 shadow-md ring-2 ring-emerald-400/30'
                     : 'bg-white/70 dark:bg-slate-900/70 border border-slate-200/60 dark:border-slate-800'
                 }`}
@@ -556,7 +557,7 @@ export default function KolbResultView({
         <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 text-center">
           <div
             className={`p-4 rounded-2xl border transition-all ${
-              resultKey === 'DIVERGER' || resultKey === 'ACCOMMODATOR'
+              resolvedKey === 'DIVERGER' || resolvedKey === 'ACCOMMODATOR'
                 ? 'bg-rose-100/80 dark:bg-rose-950/60 border-rose-400 ring-2 ring-rose-400/30 shadow-md'
                 : 'bg-rose-50/60 dark:bg-rose-950/25 border-rose-200/80 dark:border-rose-900/50'
             }`}
@@ -571,7 +572,7 @@ export default function KolbResultView({
 
           <div
             className={`p-4 rounded-2xl border transition-all ${
-              resultKey === 'DIVERGER' || resultKey === 'ASSIMILATOR'
+              resolvedKey === 'DIVERGER' || resolvedKey === 'ASSIMILATOR'
                 ? 'bg-blue-100/80 dark:bg-blue-950/60 border-blue-400 ring-2 ring-blue-400/30 shadow-md'
                 : 'bg-blue-50/60 dark:bg-blue-950/25 border-blue-200/80 dark:border-blue-900/50'
             }`}
@@ -586,7 +587,7 @@ export default function KolbResultView({
 
           <div
             className={`p-4 rounded-2xl border transition-all ${
-              resultKey === 'ASSIMILATOR' || resultKey === 'CONVERGER'
+              resolvedKey === 'ASSIMILATOR' || resolvedKey === 'CONVERGER'
                 ? 'bg-purple-100/80 dark:bg-purple-950/60 border-purple-400 ring-2 ring-purple-400/30 shadow-md'
                 : 'bg-purple-50/60 dark:bg-purple-950/25 border-purple-200/80 dark:border-purple-900/50'
             }`}
@@ -601,7 +602,7 @@ export default function KolbResultView({
 
           <div
             className={`p-4 rounded-2xl border transition-all ${
-              resultKey === 'CONVERGER' || resultKey === 'ACCOMMODATOR'
+              resolvedKey === 'CONVERGER' || resolvedKey === 'ACCOMMODATOR'
                 ? 'bg-emerald-100/80 dark:bg-emerald-950/60 border-emerald-400 ring-2 ring-emerald-400/30 shadow-md'
                 : 'bg-emerald-50/60 dark:bg-emerald-950/25 border-emerald-200/80 dark:border-emerald-900/50'
             }`}

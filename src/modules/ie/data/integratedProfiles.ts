@@ -55,7 +55,7 @@ export function generateIntegratedPairs(scores: Record<DimensionId, DimensionSco
 
       return {
         id: 'auto_gestao',
-        title: 'Autoconsciência & Gestão das Emoções',
+        title: 'Autoconsciência & Autogestão (Gestão das Emoções)',
         dimension1: 'autoconsciencia',
         dimension2: 'gestao',
         statusTag,
@@ -99,7 +99,7 @@ export function generateIntegratedPairs(scores: Record<DimensionId, DimensionSco
 
       return {
         id: 'gestao_motivacao',
-        title: 'Gestão das Emoções & Automotivação',
+        title: 'Autogestão (Gestão das Emoções) & Automotivação',
         dimension1: 'gestao',
         dimension2: 'automotivacao',
         statusTag,

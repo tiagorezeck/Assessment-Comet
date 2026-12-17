@@ -20,9 +20,25 @@ import {
   ENNEAGRAM_SHAPE_CONTENT,
   ENNEAGRAM_SEPARATION_TEMPLATES,
   ENNEAGRAM_RESPONSE_STYLE_NOTES,
+  ENNEAGRAM_CLASSICAL_META,
+  ENNEAGRAM_WING_DETAILS,
+  HORNEVIAN_GROUPS_META,
+  HARMONIC_GROUPS_META,
+  computeEnneagramTriads,
   deriveFallbackEnneagramFromScores,
   EnneagramCentre,
 } from '../eneagrama';
+import { RadarChart as IeRadarChart } from '../ie/components/RadarChart';
+import { DIMENSIONS_LIST as IE_DIMENSIONS_LIST } from '../ie/data/questions';
+import {
+  GOLEMAN_DIMENSIONS_FRAMEWORK,
+  GOLEMAN_META_GROUPS,
+  computeGolemanAnalytics,
+} from '../ie/data/golemanFramework';
+import {
+  getAllFacetsRanked,
+  computeBigSixMetatraits,
+} from '../bigfive/utils/metatraits';
 import {
   DISC_FACTOR_META,
   DISC_FACTORS,
@@ -1333,7 +1349,13 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
       );
     },
     renderDetails: (record, user) => {
-      const hasSix = Boolean(record.bigfiveResult?.results?.some((r) => r.domain === 'H'));
+      const bRes = record.bigfiveResult;
+      const hasSix = Boolean(bRes?.results?.some((r) => r.domain === 'H'));
+      const metatraits = bRes?.results?.length ? computeBigSixMetatraits(bRes) : [];
+      const rankedFacets = bRes?.results?.length ? getAllFacetsRanked(bRes) : [];
+      const topFacets = rankedFacets.slice(0, 4);
+      const bottomFacets = rankedFacets.length > 4 ? rankedFacets.slice(-3).reverse() : [];
+
       return (
         <div className="space-y-6 mt-6">
           <div className="border-b border-slate-200 dark:border-slate-800 pb-3">
@@ -1342,10 +1364,86 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
             </span>
             <h3 className="text-xl font-black text-slate-900 dark:text-white">
               {hasSix
-                ? 'Análise dos 6 Grandes Domínios e 34 Facetas Científicas (Big Six · OCEAN-H)'
-                : 'Análise dos 5 Grandes Domínios e 30 Facetas Científicas (IPIP-NEO)'}
+                ? 'Análise dos 6 Grandes Domínios, Metatraços & 34 Facetas Científicas (Big Six · OCEAN-H)'
+                : 'Análise dos 5 Grandes Domínios, Metatraços & 30 Facetas Científicas (IPIP-NEO)'}
             </h3>
           </div>
+
+          {metatraits.length > 0 && (
+            <div className={`grid grid-cols-1 ${metatraits.length === 3 ? 'md:grid-cols-3' : 'md:grid-cols-2'} gap-3`}>
+              {metatraits.map((mt) => (
+                <div
+                  key={mt.id}
+                  className="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-1.5"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[10px] font-black uppercase tracking-wider text-slate-500">
+                      {mt.scientificOrigin}
+                    </span>
+                    <span className="text-sm font-black font-mono tabular-nums" style={{ color: mt.color }}>
+                      {mt.percentage}%
+                    </span>
+                  </div>
+                  <div className="text-xs font-black text-slate-900 dark:text-white">{mt.title}</div>
+                  <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
+                    {mt.explanation}
+                  </p>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {topFacets.length > 0 && (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-3">
+                <div className="text-[10px] font-black uppercase tracking-widest text-emerald-600 dark:text-emerald-400">
+                  Facetas Mais Expressivas ({rankedFacets.length} avaliadas)
+                </div>
+                <div className="space-y-2">
+                  {topFacets.map((f) => (
+                    <div key={`${f.domain}-${f.facetNumber}`} className="space-y-1">
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="font-bold text-slate-800 dark:text-slate-200">
+                          {f.title}{' '}
+                          <span className="text-[10px] font-normal text-slate-500">({f.domainTitle})</span>
+                        </span>
+                        <span className="font-mono tabular-nums font-black text-emerald-600 dark:text-emerald-400">
+                          {f.percentage}%
+                        </span>
+                      </div>
+                      <div className="h-1.5 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                        <div className="h-full rounded-full" style={{ width: `${f.percentage}%`, backgroundColor: f.domainColor }} />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-3">
+                <div className="text-[10px] font-black uppercase tracking-widest text-amber-600 dark:text-amber-400">
+                  Facetas de Menor Intensidade (Zonas de Atenção)
+                </div>
+                <div className="space-y-2">
+                  {bottomFacets.map((f) => (
+                    <div key={`${f.domain}-${f.facetNumber}`} className="space-y-1">
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="font-bold text-slate-800 dark:text-slate-200">
+                          {f.title}{' '}
+                          <span className="text-[10px] font-normal text-slate-500">({f.domainTitle})</span>
+                        </span>
+                        <span className="font-mono tabular-nums font-black text-amber-600 dark:text-amber-400">
+                          {f.percentage}%
+                        </span>
+                      </div>
+                      <div className="h-1.5 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                        <div className="h-full rounded-full" style={{ width: `${f.percentage}%`, backgroundColor: f.domainColor }} />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-3">
@@ -1532,12 +1630,13 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
     order: 5,
     badgeColor: '#F43F5E',
     estimatedMinutes: 10,
-    description: 'Mapeia Autoconsciência, Gestão das Emoções, Automotivação, Empatia e Habilidades Sociais em 40 questões com gráfico radar e PDI.',
+    description: 'Mapeia Autoconsciência, Autogestão (Gestão das Emoções), Automotivação, Empatia e Habilidades Sociais em 40 questões com comparativo direto e PDI.',
     status: 'active',
     checkStatus: (allTests, user) => {
       const userTests = allTests.filter(
         (t) =>
-          (t.testType === 'ie' || t.id.includes('rec_ie_')) &&
+          (t.testType === 'ie' || t.id.includes('rec_ie_') || t.id === 'rec_carlos_ie' || Boolean(t.ieResult)) &&
+          !t.bonusResult &&
           (t.participantId === user.id ||
             (user.email && t.participantEmail === user.email) ||
             t.participantName === user.name)
@@ -1555,69 +1654,174 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
       return { status: 'completed', record: latest };
     },
     renderSummary: (record) => {
-      const ieScores = record.ieResult?.scores
-        ? (Object.values(record.ieResult.scores) as Array<{ name: string; score: number; percentage: number; classification: string }>)
+      const hasScores = Boolean(record.ieResult?.scores);
+      const ieScores = hasScores
+        ? IE_DIMENSIONS_LIST.map((d) => ({
+            ...record.ieResult.scores[d.id],
+            canonName: d.name,
+            canonShortName: d.shortName,
+          })).filter((s) => typeof s.score === 'number')
         : [];
       const topDim = ieScores.length > 0 ? [...ieScores].sort((a, b) => b.score - a.score)[0] : null;
       const avgPct =
         ieScores.length > 0
           ? Math.round(ieScores.reduce((acc, s) => acc + s.percentage, 0) / ieScores.length)
           : record.scores?.D ?? 75;
+      const goleman = hasScores
+        ? computeGolemanAnalytics(record.ieResult.scores, record.ieResult.answers || {})
+        : null;
 
       return (
         <div className="space-y-6">
-          <div className="p-6 rounded-2xl bg-gradient-to-r from-slate-900 via-rose-950 to-slate-900 text-white border border-slate-800 shadow-sm flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-            <div>
+          <div className="p-6 rounded-2xl bg-gradient-to-r from-slate-900 via-rose-950 to-slate-900 text-white border border-slate-800 shadow-sm flex flex-col md:flex-row justify-between items-center gap-6">
+            <div className="space-y-2 max-w-xl">
               <div className="text-[10px] font-black uppercase tracking-widest text-rose-400">
-                Resumão Oficial do Teste
+                Metodologia Daniel Goleman · 5 Áreas (Competência Pessoal &amp; Social)
               </div>
-              <h3 className="text-xl sm:text-2xl font-black mt-1">
-                {topDim ? `${topDim.name} (${topDim.classification})` : 'Diagnóstico de Inteligência Emocional'}
+              <h3 className="text-xl sm:text-2xl font-black">
+                {topDim ? `${topDim.canonName} (${topDim.classification})` : 'Diagnóstico de Inteligência Emocional'}
               </h3>
-              <p className="text-xs text-slate-300 mt-1 max-w-xl leading-relaxed">
-                Avaliação estruturada nas 5 dimensões de Inteligência Emocional com foco em autoconhecimento, regulação emocional e impacto relacional.
+              <p className="text-xs text-slate-300 leading-relaxed">
+                {goleman
+                  ? goleman.narrative
+                  : 'Avaliação estruturada nas 5 áreas de Daniel Goleman: Autoconsciência, Autogestão, Automotivação, Empatia e Habilidades Sociais.'}
               </p>
+              <div className="flex flex-wrap gap-2 pt-1 text-[11px] font-bold">
+                <span className="px-2.5 py-1 rounded-lg bg-white/10 border border-white/15">
+                  Índice Médio IE: {avgPct}%
+                </span>
+                {goleman && (
+                  <>
+                    <span className="px-2.5 py-1 rounded-lg bg-white/10 border border-white/15">
+                      Comp. Pessoal: {goleman.personalPct}%
+                    </span>
+                    <span className="px-2.5 py-1 rounded-lg bg-white/10 border border-white/15">
+                      Comp. Social: {goleman.socialPct}%
+                    </span>
+                  </>
+                )}
+              </div>
             </div>
-            <div className="bg-white/10 backdrop-blur-md px-4 py-3 rounded-xl border border-white/15 text-center">
-              <span className="text-[10px] font-black uppercase tracking-widest text-rose-300 block">
-                Índice Médio IE
-              </span>
-              <span className="text-xl font-black text-rose-400">{avgPct}%</span>
-            </div>
+
+            {hasScores && (
+              <div className="bg-white rounded-2xl p-3 border border-white/20 shrink-0">
+                <IeRadarChart scores={record.ieResult.scores} size={230} theme="light" />
+              </div>
+            )}
           </div>
         </div>
       );
     },
     renderDetails: (record) => {
-      const ieScores = record.ieResult?.scores
-        ? (Object.values(record.ieResult.scores) as Array<{ dimensionId: string; name: string; score: number; percentage: number; classification: string; metaphor: string }>)
-        : [];
+      const hasScores = Boolean(record.ieResult?.scores);
+      const goleman = hasScores
+        ? computeGolemanAnalytics(record.ieResult.scores, record.ieResult.answers || {})
+        : null;
+
       return (
         <div className="space-y-6 mt-6">
           <div className="border-b border-slate-200 dark:border-slate-800 pb-3">
             <span className="text-[10px] font-black uppercase tracking-widest text-rose-600 dark:text-rose-400">
-              Detalhamento Completo do Relatório Original
+              Comparativo Direto · Modelo Daniel Goleman
             </span>
             <h3 className="text-xl font-black text-slate-900 dark:text-white">
-              As 5 Dimensões da Inteligência Emocional
+              As 5 Áreas da Inteligência Emocional (Autoconsciência, Autogestão, Automotivação, Empatia e Habilidades Sociais)
             </h3>
           </div>
-          {ieScores.length > 0 ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {ieScores.map((dim) => (
-                <div
-                  key={dim.dimensionId}
-                  className="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800"
-                >
-                  <div className="flex items-center justify-between mb-1">
-                    <span className="text-xs font-black text-slate-900 dark:text-white">{dim.name}</span>
-                    <span className="text-xs font-mono font-bold text-rose-600 dark:text-rose-400">
-                      {dim.score}/40 ({dim.classification})
-                    </span>
-                  </div>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400 italic">{dim.metaphor}</p>
+
+          {goleman && (
+            <>
+              {/* Comparativo visual direto das 5 áreas */}
+              <div className="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-3">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="font-bold text-slate-900 dark:text-white">
+                    Comparativo Direto das 5 Áreas (8 a 40 pts)
+                  </span>
+                  <span className="font-mono text-[11px] text-slate-500 tabular-nums">
+                    Média pessoal: {goleman.overallMeanScore.toFixed(1)}/40
+                  </span>
                 </div>
-              ))}
+                <div className="space-y-2.5">
+                  {goleman.fiveAreasComparison.map((area) => (
+                    <div key={area.dimensionId} className="space-y-1">
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="font-bold text-slate-800 dark:text-slate-200">
+                          #{area.rank} · {area.name}{' '}
+                          <span className="text-[10px] font-normal text-slate-500">({area.groupLabel})</span>
+                        </span>
+                        <span className="font-mono font-bold text-slate-900 dark:text-white tabular-nums">
+                          {area.score}/40 ({area.percentage}%) · {area.classification}
+                        </span>
+                      </div>
+                      <div className="h-2.5 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                        <div
+                          className={`h-full rounded-full ${area.group === 'pessoal' ? 'bg-rose-500' : 'bg-sky-500'}`}
+                          style={{ width: `${Math.max(5, area.normalizedPct)}%` }}
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {(['pessoal', 'social'] as const).map((groupKey) => {
+                  const grp = GOLEMAN_META_GROUPS[groupKey];
+                  const pct = groupKey === 'pessoal' ? goleman.personalPct : goleman.socialPct;
+                  const avg = groupKey === 'pessoal' ? goleman.personalAvgScore : goleman.socialAvgScore;
+                  return (
+                    <div
+                      key={groupKey}
+                      className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-1.5"
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-black" style={{ color: grp.colorHex }}>
+                          {grp.title}
+                        </span>
+                        <span className="text-xs font-mono tabular-nums font-black text-slate-900 dark:text-white">
+                          {avg.toFixed(1)}/40 ({pct}%)
+                        </span>
+                      </div>
+                      <div className="text-[11px] font-semibold text-slate-500">{grp.subtitle}</div>
+                      <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
+                        {grp.description}
+                      </p>
+                    </div>
+                  );
+                })}
+              </div>
+            </>
+          )}
+
+          {goleman ? (
+            <div className="grid grid-cols-1 gap-3">
+              {goleman.fiveAreasComparison.map((area) => {
+                const fw = GOLEMAN_DIMENSIONS_FRAMEWORK[area.dimensionId];
+                return (
+                  <div
+                    key={area.dimensionId}
+                    className="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-1.5"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-black text-slate-900 dark:text-white">
+                        {area.order}. {area.name}
+                      </span>
+                      <span className="text-xs font-mono tabular-nums font-bold text-rose-600 dark:text-rose-400">
+                        {area.score}/40 ({area.classification})
+                      </span>
+                    </div>
+                    <div className="text-[10px] font-semibold text-slate-500">
+                      {fw.groupLabel} ({area.questionRange}) · {fw.subcompetencies.map((s) => s.name).join(' · ')}
+                    </div>
+                    <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
+                      <strong>O que mede:</strong> {area.whatItMeasures}
+                    </p>
+                    <p className="text-[11px] text-slate-700 dark:text-slate-200 leading-relaxed">
+                      <strong>Leitura do resultado:</strong> {area.resultExplanation}
+                    </p>
+                  </div>
+                );
+              })}
             </div>
           ) : (
             <div className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-3">
@@ -1625,7 +1829,7 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
                 Regulação Emocional e Tomada de Decisão
               </h4>
               <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                Diagnóstico gerado pelo instrumento COMET IE com mapa nas cinco dimensões emocionais e Plano de Desenvolvimento Individual (PDI).
+                Diagnóstico gerado pelo instrumento COMET IE baseado nas 5 dimensões de Daniel Goleman e Plano de Desenvolvimento Individual (PDI).
               </p>
             </div>
           )}
@@ -2517,21 +2721,31 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
       const domMeta = ENNEAGRAM_TYPES_META[res.dominant];
       const wingMeta = ENNEAGRAM_TYPES_META[res.wing];
       const centreMeta = ENNEAGRAM_CENTRES_META[res.dominantCentre];
+      const classical = ENNEAGRAM_CLASSICAL_META[res.dominant];
+      const wingDetail = ENNEAGRAM_WING_DETAILS[res.wingCode];
 
       return (
         <div className="space-y-6">
           <div className="p-6 rounded-2xl bg-gradient-to-r from-slate-900 via-amber-950/80 to-slate-900 text-white border border-slate-800 shadow-sm flex flex-col md:flex-row items-center justify-between gap-6">
             <div className="space-y-2 max-w-xl">
               <div className="text-[10px] font-black uppercase tracking-widest text-amber-400">
-                Dimensão Emocional · Eneagrama das Personalidades
+                Dimensão Emocional · Eneagrama Clássico das Personalidades
               </div>
               <h3 className="text-xl sm:text-2xl font-black">
-                Tipo {res.dominant} — {domMeta.name} ({res.wingCode})
+                Tipo {res.dominant} — {domMeta.name} ({res.wingCode}{wingDetail ? ` · ${wingDetail.title}` : ''})
               </h3>
-              <p className="text-xs text-slate-300 leading-relaxed">{domMeta.subtitle}</p>
+              <p className="text-xs text-slate-300 leading-relaxed">
+                {wingDetail ? wingDetail.summary : domMeta.subtitle}
+              </p>
               <div className="flex flex-wrap gap-2 pt-1 text-[11px] font-bold">
                 <span className="px-2.5 py-1 rounded-lg bg-white/10 border border-white/15">
                   Asa: {res.wing} ({wingMeta.shortName})
+                </span>
+                <span className="px-2.5 py-1 rounded-lg bg-white/10 border border-white/15">
+                  Paixão: {classical.passion}
+                </span>
+                <span className="px-2.5 py-1 rounded-lg bg-white/10 border border-white/15">
+                  Virtude: {classical.virtue}
                 </span>
                 <span className="px-2.5 py-1 rounded-lg bg-white/10 border border-white/15">
                   {centreMeta.label}
@@ -2539,7 +2753,7 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
               </div>
             </div>
 
-            <div className="bg-white dark:bg-slate-950/60 p-3 rounded-2xl border border-white/10 shrink-0">
+            <div className="bg-white p-3 rounded-2xl border border-white/10 shrink-0">
               <EnneagramDiagramSvg result={res} size={220} />
             </div>
           </div>
@@ -2553,6 +2767,11 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
       const growthMeta = ENNEAGRAM_TYPES_META[res.growthTarget];
       const stressMeta = ENNEAGRAM_TYPES_META[res.stressTarget];
       const shapeMeta = ENNEAGRAM_SHAPE_CONTENT[res.spreadBand];
+      const classical = ENNEAGRAM_CLASSICAL_META[res.dominant];
+      const wingDetail = ENNEAGRAM_WING_DETAILS[res.wingCode];
+      const triads = computeEnneagramTriads(res);
+      const hornevianMeta = HORNEVIAN_GROUPS_META[triads.dominantHornevian];
+      const harmonicMeta = HARMONIC_GROUPS_META[triads.dominantHarmonic];
       const sepText = ENNEAGRAM_SEPARATION_TEMPLATES[res.separationBand]
         .replace('{first}', `Tipo ${res.dominant} (${domMeta.shortName})`)
         .replace('{second}', `Tipo ${res.runnerUp} (${runnerMeta.shortName})`)
@@ -2563,7 +2782,7 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2">
               <div className="text-[10px] font-black uppercase tracking-widest text-amber-600 dark:text-amber-400">
-                Motivação &amp; Medo Básico
+                Motivação, Paixão &amp; Virtude · Tipo {res.dominant}
               </div>
               <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
                 <strong>Motivação Central:</strong> {domMeta.motivation}
@@ -2571,11 +2790,21 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
               <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
                 <strong>Medo Básico:</strong> {domMeta.fear}
               </p>
+              <div className="pt-1.5 border-t border-slate-100 dark:border-slate-800 grid grid-cols-2 gap-2 text-[11px]">
+                <div>
+                  <span className="font-bold text-rose-600 dark:text-rose-400 block">Paixão / Fixação</span>
+                  <span className="text-slate-700 dark:text-slate-300">{classical.passion} · {classical.fixation}</span>
+                </div>
+                <div>
+                  <span className="font-bold text-emerald-600 dark:text-emerald-400 block">Virtude / Ideia Santa</span>
+                  <span className="text-slate-700 dark:text-slate-300">{classical.virtue} · {classical.holyIdea}</span>
+                </div>
+              </div>
             </div>
 
             <div className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2">
               <div className="text-[10px] font-black uppercase tracking-widest text-emerald-600 dark:text-emerald-400">
-                Setas Dinâmicas &amp; Forma do Perfil
+                Setas Dinâmicas, Asa {res.wingCode} &amp; Tríades
               </div>
               <p className="text-xs text-slate-700 dark:text-slate-300">
                 <strong>Integração (Crescimento):</strong> Tipo {res.growthTarget} — {growthMeta.name}
@@ -2583,6 +2812,15 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
               <p className="text-xs text-slate-700 dark:text-slate-300">
                 <strong>Estresse (Sobrecarga):</strong> Tipo {res.stressTarget} — {stressMeta.name}
               </p>
+              <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
+                <strong>Tríades Dominantes:</strong> {hornevianMeta.name} ({triads.hornevianPercentages[triads.dominantHornevian]}%) ·{' '}
+                {harmonicMeta.name} ({triads.harmonicPercentages[triads.dominantHarmonic]}%).
+              </p>
+              {wingDetail && (
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+                  <strong>Asa {wingDetail.wingCode} ({wingDetail.title}):</strong> {wingDetail.strengths}
+                </p>
+              )}
               <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
                 {shapeMeta.label}: {sepText}
               </p>
@@ -2624,6 +2862,11 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
       const growthMeta = ENNEAGRAM_TYPES_META[res.growthTarget];
       const stressMeta = ENNEAGRAM_TYPES_META[res.stressTarget];
       const shapeMeta = ENNEAGRAM_SHAPE_CONTENT[res.spreadBand];
+      const classical = ENNEAGRAM_CLASSICAL_META[res.dominant];
+      const wingDetail = ENNEAGRAM_WING_DETAILS[res.wingCode];
+      const triads = computeEnneagramTriads(res);
+      const hornevianMeta = HORNEVIAN_GROUPS_META[triads.dominantHornevian];
+      const harmonicMeta = HARMONIC_GROUPS_META[triads.dominantHarmonic];
       const sepText = ENNEAGRAM_SEPARATION_TEMPLATES[res.separationBand]
         .replace('{first}', `Tipo ${res.dominant} (${domMeta.shortName})`)
         .replace('{second}', `Tipo ${res.runnerUp} (${runnerMeta.shortName})`)
@@ -2648,12 +2891,14 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
             <div className="p-5 rounded-2xl bg-slate-900 text-white flex flex-col sm:flex-row items-center justify-between gap-4">
               <div className="space-y-2 flex-1">
                 <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-md bg-amber-500/20 border border-amber-400/40 text-amber-300 text-[10px] font-black uppercase">
-                  Arquétipo Dominante · Asa {res.wingCode}
+                  Arquétipo Dominante · Asa {res.wingCode}{wingDetail ? ` (${wingDetail.title})` : ''}
                 </div>
                 <h4 className="text-xl font-black">
                   Tipo {res.dominant}: {domMeta.name}
                 </h4>
-                <p className="text-xs text-slate-300 leading-relaxed">{domMeta.subtitle}</p>
+                <p className="text-xs text-slate-300 leading-relaxed">
+                  {wingDetail ? wingDetail.summary : domMeta.subtitle}
+                </p>
                 <div className="text-[11px] text-slate-300 pt-1">
                   Asa Secundária: <strong>Tipo {res.wing} ({wingMeta.shortName})</strong> · {ENNEAGRAM_CENTRES_META[res.dominantCentre].label}
                 </div>
@@ -2711,10 +2956,10 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
             <div className="border-b border-slate-200 dark:border-slate-800 pb-3 flex items-center justify-between">
               <div>
                 <div className="text-[10px] font-black uppercase tracking-widest text-amber-600 dark:text-amber-400">
-                  CENTROS DE INTELIGÊNCIA &amp; DESENVOLVIMENTO
+                  CENTROS DE INTELIGÊNCIA, TRÍADES &amp; PSICODINÂMICA
                 </div>
                 <h3 className="text-lg font-black text-slate-900 dark:text-white">
-                  Dinâmica Motivacional — Tipo {res.dominant} ({domMeta.shortName})
+                  Dinâmica Clássica — Tipo {res.dominant} ({res.wingCode})
                 </h3>
               </div>
               <span className="text-xs font-mono tabular-nums text-slate-400">Pág. {startPage + 1}</span>
@@ -2754,13 +2999,16 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 space-y-2">
                 <div className="text-[10px] font-black uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
-                  Motivação &amp; Traços Centrais
+                  Motivação, Paixão, Virtude &amp; Traços
                 </div>
                 <p className="text-xs text-slate-700 dark:text-slate-200">
                   <strong>Motivação:</strong> {domMeta.motivation}
                 </p>
                 <p className="text-xs text-slate-600 dark:text-slate-300">
                   <strong>Medo Básico:</strong> {domMeta.fear}
+                </p>
+                <p className="text-[11px] text-slate-700 dark:text-slate-200">
+                  <strong>Paixão × Virtude:</strong> {classical.passion} → {classical.virtue} ({classical.fixation})
                 </p>
                 <ul className="space-y-1 pt-1">
                   {domMeta.traits.map((tr, i) => (
@@ -2774,13 +3022,17 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
 
               <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 space-y-2">
                 <div className="text-[10px] font-black uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
-                  Crescimento, Setas &amp; Leitura de Perfil
+                  Crescimento, Setas &amp; Tríades
                 </div>
                 <p className="text-xs text-slate-700 dark:text-slate-200">
                   <strong>Integração (Seta Positiva):</strong> Tipo {res.growthTarget} — {growthMeta.name}
                 </p>
                 <p className="text-xs text-slate-700 dark:text-slate-200">
                   <strong>Estresse (Seta de Tensão):</strong> Tipo {res.stressTarget} — {stressMeta.name}
+                </p>
+                <p className="text-[11px] text-slate-600 dark:text-slate-300">
+                  <strong>Tríades:</strong> {hornevianMeta.name} ({triads.hornevianPercentages[triads.dominantHornevian]}%) ·{' '}
+                  {harmonicMeta.name} ({triads.harmonicPercentages[triads.dominantHarmonic]}%)
                 </p>
                 <div className="pt-1 space-y-1">
                   {domMeta.growth.map((gr, i) => (

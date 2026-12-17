@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from "react";
 import { ArrowRight, Trash2, User, Mail, Phone, Sparkles, Sun, Moon, ArrowLeft } from "lucide-react";
 import { ClienteData } from "./types";
+import { CometBrandLogo } from "../../../components/CometBrandLogo";
 
 const COOKIE_NAME = "temperamentos_cliente";
 
@@ -148,13 +149,11 @@ export default function TemperamentoGate({
             </span>
           </div>
           <div className="flex justify-center mt-2">
-            <div className="bg-slate-950 dark:bg-slate-900 border border-slate-800 px-5 py-2.5 rounded-2xl shadow-md flex items-center justify-center">
-              <img
-                src="/logo.png"
-                alt="Assessment COMET"
-                className="h-10 sm:h-12 w-auto object-contain"
-              />
-            </div>
+            <CometBrandLogo
+              variant="compact"
+              tone="auto"
+              className="h-12 sm:h-14 w-auto mx-auto"
+            />
           </div>
           <div className="mt-2">
             <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white font-serif">

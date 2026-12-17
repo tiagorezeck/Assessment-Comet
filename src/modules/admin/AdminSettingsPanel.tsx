@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { PlatformSettings } from '../../types/auth';
+import { AuthUser, PlatformSettings } from '../../types/auth';
 import {
   getPlatformSettings,
   resetPlatformSettings,
@@ -8,21 +8,35 @@ import {
 import { getManagedUsers } from '../auth/userAdminStore';
 import { getContracts, getInvoices } from '../auth/financialStore';
 import { getStoredCompanies, getStoredTests } from '../auth/authStore';
+import { resetSystemKeepPlansAndAdmin } from '../auth/systemResetStore';
+import { isDemoSessionActive } from '../auth/demoSessionStore';
 import { FONT, SANS } from '../../data/discData';
 import {
+  AlertTriangle,
   CheckCircle2,
+  Database,
   Download,
   RotateCcw,
   Save,
   Settings,
   ShieldCheck,
+  Trash2,
   Wallet,
 } from 'lucide-react';
+import { AdminDatabasePanel } from './AdminDatabasePanel';
 
-export const AdminSettingsPanel: React.FC = () => {
+interface AdminSettingsPanelProps {
+  currentUser: AuthUser;
+}
+
+export const AdminSettingsPanel: React.FC<AdminSettingsPanelProps> = ({ currentUser }) => {
+  const [subTab, setSubTab] = useState<'database' | 'general'>('database');
   const [form, setForm] = useState<PlatformSettings>(() => getPlatformSettings());
   const [savedNotice, setSavedNotice] = useState<string | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
+  const [showSystemWipeModal, setShowSystemWipeModal] = useState(false);
+  const [wipeConfirmText, setWipeConfirmText] = useState('');
+  const [isWiping, setIsWiping] = useState(false);
 
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
@@ -58,8 +72,32 @@ export const AdminSettingsPanel: React.FC = () => {
     URL.revokeObjectURL(url);
   };
 
+  const handleSystemWipe = async () => {
+    if (wipeConfirmText.trim().toUpperCase() !== 'ZERAR') return;
+    if (isDemoSessionActive()) {
+      setShowSystemWipeModal(false);
+      setSavedNotice('Modo Demonstração ativo: a limpeza geral só pode ser executada fora da sessão Demo.');
+      setTimeout(() => setSavedNotice(null), 5000);
+      return;
+    }
+    setIsWiping(true);
+    try {
+      const res = await resetSystemKeepPlansAndAdmin({ syncCloudIfConnected: true });
+      setShowSystemWipeModal(false);
+      setWipeConfirmText('');
+      setSavedNotice(
+        res.cloudSynced
+          ? 'Sistema zerado com sucesso! Clientes, testes e financeiro foram removidos (planos e Admin mantidos) e sincronizados na nuvem.'
+          : 'Sistema zerado com sucesso! Clientes, testes, links e financeiro foram limpos, mantendo planos, regras e Admin Master.'
+      );
+      setTimeout(() => setSavedNotice(null), 6500);
+    } finally {
+      setIsWiping(false);
+    }
+  };
+
   return (
-    <form style={{ fontFamily: SANS }} onSubmit={handleSave} className="space-y-6">
+    <div style={{ fontFamily: SANS }} className="space-y-6">
       {savedNotice && (
         <div className="px-4 py-3 rounded-xl border border-emerald-300 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-200 text-xs font-semibold flex items-center gap-2">
           <CheckCircle2 className="w-4 h-4 shrink-0" />
@@ -67,7 +105,62 @@ export const AdminSettingsPanel: React.FC = () => {
         </div>
       )}
 
-      <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-3">
+        <div className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-800 rounded-xl">
+          <button
+            type="button"
+            onClick={() => setSubTab('database')}
+            className={`px-4 py-2 rounded-lg text-xs font-bold inline-flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap ${
+              subTab === 'database'
+                ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-2xs'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+            }`}
+          >
+            <Database className="w-3.5 h-3.5 text-[#F26522]" />
+            <span>Banco de Dados (Apps Script · Sheets · Drive)</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setSubTab('general')}
+            className={`px-4 py-2 rounded-lg text-xs font-bold inline-flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap ${
+              subTab === 'general'
+                ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-2xs'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+            }`}
+          >
+            <Settings className="w-3.5 h-3.5 text-slate-500" />
+            <span>Parâmetros Gerais &amp; Financeiros</span>
+          </button>
+        </div>
+
+        {currentUser.role === 'admin' && (
+          <button
+            type="button"
+            onClick={() => {
+              setWipeConfirmText('');
+              setShowSystemWipeModal(true);
+            }}
+            className="px-3.5 py-2 rounded-xl border border-rose-200 dark:border-rose-900/70 bg-rose-50 dark:bg-rose-950/30 hover:bg-rose-100 dark:hover:bg-rose-950/50 text-rose-700 dark:text-rose-300 text-xs font-bold inline-flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap"
+          >
+            <Trash2 className="w-3.5 h-3.5" />
+            <span>Zerar Sistema</span>
+          </button>
+        )}
+      </div>
+
+      {subTab === 'database' ? (
+        <AdminDatabasePanel currentUser={currentUser} />
+      ) : (
+        <form onSubmit={handleSave} className="space-y-6">
+          {savedNotice && (
+            <div className="px-4 py-3 rounded-xl border border-emerald-300 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-200 text-xs font-semibold flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 shrink-0" />
+              <span>{savedNotice}</span>
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
         {/* Identidade & Suporte */}
         <section className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 space-y-4">
           <div className="flex items-center gap-2.5 pb-3 border-b border-slate-100 dark:border-slate-800">
@@ -344,6 +437,65 @@ export const AdminSettingsPanel: React.FC = () => {
           </div>
         </section>
       </div>
-    </form>
+        </form>
+      )}
+
+      {/* Modal de Confirmação Dupla para Zerar Sistema */}
+      {showSystemWipeModal && (
+        <div className="fixed inset-0 bg-black/65 backdrop-blur-xs flex items-center justify-center p-4 z-50">
+          <div className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 rounded-2xl p-6 sm:p-7 max-w-md w-full border border-rose-200 dark:border-rose-900 shadow-2xl space-y-4">
+            <div className="flex items-start gap-3">
+              <div className="w-10 h-10 rounded-xl bg-rose-100 dark:bg-rose-950/60 flex items-center justify-center shrink-0">
+                <AlertTriangle className="w-5 h-5 text-rose-600 dark:text-rose-400" />
+              </div>
+              <div>
+                <h3 style={{ fontFamily: FONT }} className="text-lg font-bold text-slate-900 dark:text-white">
+                  Zerar Dados Operacionais do Sistema
+                </h3>
+                <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">
+                  Esta ação remove permanentemente todas as empresas cadastradas, colaboradores, relatórios de testes, contratos, faturas, links de convite e usuários comuns.
+                </p>
+              </div>
+            </div>
+
+            <div className="rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900/60 p-3 text-xs text-emerald-800 dark:text-emerald-200">
+              <strong>Preservados:</strong> Planos Pessoais, Planos Empresariais, Regras de Testes, Configurações da Plataforma, URL do Banco e sua conta Admin Master.
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
+                Digite <span className="font-mono text-rose-600 dark:text-rose-400">ZERAR</span> para confirmar:
+              </label>
+              <input
+                type="text"
+                value={wipeConfirmText}
+                onChange={(e) => setWipeConfirmText(e.target.value)}
+                placeholder="ZERAR"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-mono font-bold uppercase text-slate-900 dark:text-white"
+              />
+            </div>
+
+            <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-slate-100 dark:border-slate-800">
+              <button
+                type="button"
+                onClick={() => setShowSystemWipeModal(false)}
+                className="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                disabled={wipeConfirmText.trim().toUpperCase() !== 'ZERAR' || isWiping}
+                onClick={handleSystemWipe}
+                className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold inline-flex items-center gap-2 cursor-pointer"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                <span>{isWiping ? 'Zerando...' : 'Confirmar e Zerar Sistema'}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
   );
 };

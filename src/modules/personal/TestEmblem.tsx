@@ -55,8 +55,8 @@ export const TestEmblem: React.FC<TestEmblemProps> = ({
       case 'scarf':
       case 'tki':
       case 'conflitos':
-      case 'sei':
-      case 'learnertype':
+      case 'competencia_lideranca':
+      case 'lideranca':
       case 'mbti_integrado':
         return '/assets/aistudio/comportamento_6a7b0781.png';
       case 'bigfive':
@@ -77,6 +77,8 @@ export const TestEmblem: React.FC<TestEmblemProps> = ({
       case 'mindset':
       case 'mentalidade':
       case 'ipip_via_r':
+      case 'sei':
+      case 'learnertype':
         return '/assets/aistudio/mentalidade_af444712.png';
       case 'ie':
       case 'ders':
@@ -99,6 +101,7 @@ export const TestEmblem: React.FC<TestEmblemProps> = ({
   const isCompleted = state === 'completed';
   const isActive = state === 'active';
   const isAvailable = state === 'available';
+  const isLocked = state === 'locked';
 
   return (
     <div
@@ -123,19 +126,17 @@ export const TestEmblem: React.FC<TestEmblemProps> = ({
             : isActive
             ? 'bg-white dark:bg-slate-900 border-2 shadow-lg shadow-orange-500/10'
             : isAvailable
-            ? 'bg-slate-100 dark:bg-slate-900/90 border border-slate-300 dark:border-slate-700/80 hover:border-slate-400 dark:hover:border-slate-500'
-            : 'bg-slate-200/80 dark:bg-slate-950/80 border border-slate-300 dark:border-slate-800/80 opacity-70'
+            ? 'bg-white dark:bg-slate-900 border-2 shadow-md'
+            : 'bg-slate-200/80 dark:bg-slate-950/90 border border-slate-300 dark:border-slate-800/80 opacity-65'
         }`}
         style={{
-          borderColor: isCompleted
-            ? accentColor
-            : isActive
-            ? accentColor
-            : undefined,
+          borderColor: isCompleted || isActive || isAvailable ? accentColor : undefined,
           boxShadow: isCompleted
             ? `0 0 20px ${accentColor}25, inset 0 0 15px ${accentColor}15`
             : isActive
             ? `0 0 25px ${accentColor}40, inset 0 0 15px ${accentColor}20`
+            : isAvailable
+            ? `0 0 16px ${accentColor}22`
             : undefined,
         }}
       >
@@ -144,9 +145,9 @@ export const TestEmblem: React.FC<TestEmblemProps> = ({
           src={getEmblemImage()}
           alt={testId}
           className={`w-[90%] h-[90%] object-cover rounded-full shadow-inner transition-all duration-300 group-hover:scale-105 ${
-            isCompleted
-              ? 'grayscale-0 opacity-100'
-              : 'grayscale opacity-65 group-hover:grayscale-0 group-hover:opacity-90'
+            isLocked
+              ? 'grayscale saturate-0 opacity-40'
+              : 'grayscale-0 opacity-100'
           }`}
         />
 
@@ -174,13 +175,23 @@ export const TestEmblem: React.FC<TestEmblemProps> = ({
         )}
 
         {/* Indicador de Disponível para Jogar */}
-        {!isCompleted && !isActive && (
+        {isAvailable && (
           <div
-            style={{ borderColor: `${accentColor}40` }}
-            className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-300 flex items-center justify-center shadow-xs ring-2 ring-white dark:ring-slate-900 group-hover:scale-110 transition-transform"
-            title="Disponível para iniciar"
+            style={{ borderColor: `${accentColor}60` }}
+            className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-white dark:bg-slate-800 text-amber-500 flex items-center justify-center shadow-xs ring-2 ring-white dark:ring-slate-900 group-hover:scale-110 transition-transform"
+            title="Liberado para iniciar"
           >
-            <Sparkles className="w-2.5 h-2.5 text-slate-400 group-hover:text-amber-500 transition-colors" />
+            <Sparkles className="w-2.5 h-2.5 text-amber-500" />
+          </div>
+        )}
+
+        {/* Indicador de Bloqueado (Sem cor / Modo visualização) */}
+        {isLocked && (
+          <div
+            className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-500 dark:text-slate-400 flex items-center justify-center shadow-xs ring-2 ring-white dark:ring-slate-900"
+            title="Bloqueado — clique para ver metodologia ou adquirir"
+          >
+            <Lock className="w-2.5 h-2.5" />
           </div>
         )}
       </div>

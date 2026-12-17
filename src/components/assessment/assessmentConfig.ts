@@ -89,11 +89,31 @@ export const ASSESSMENT_CONFIGS: Record<string, AssessmentConfig> = {
     ],
   }),
 
+  competencia_lideranca: makeConfig({
+    id: 'competencia_lideranca',
+    title: 'Competência em Liderança (Northouse 13 Instrumentos)',
+    shortTitle: 'Liderança 360°',
+    areaLabel: 'Comportamento',
+    subtitle: 'Bateria executiva em 3 etapas e 6 macro-áreas cobrindo 13 escalas de liderança',
+    accentColor: '#4F46E5',
+    estimatedMinutes: 27,
+    totalQuestions: 241,
+    isIntegrated: true,
+    blockCount: 3,
+    introMessage:
+      'Você irá realizar a avaliação Competência em Liderança, estruturada em 3 etapas e 13 instrumentos consagrados de Peter G. Northouse (241 itens).',
+    instructionBullets: [
+      'Etapa 1 (Fundamentos & Visão): Traços, Habilidades, Estilos e Cultura/Ética.',
+      'Etapa 2 (Ação & Relacionamentos): Liderança Situacional, Meta-Caminho, LMX e Transformacional.',
+      'Etapa 3 (Servir, Autenticidade & Equipe): Autêntica, Servidora, Adaptativa, Inclusiva e de Equipe.',
+    ],
+  }),
+
   sei: makeConfig({
     id: 'sei',
     title: 'Diagnóstico SEI 360°',
     shortTitle: 'SEI 360°',
-    areaLabel: 'Comportamento',
+    areaLabel: 'Mentalidade',
     subtitle: 'Estilos Sensoriais (VARK), Experienciação (Kolb) e Inteligências (Gardner)',
     accentColor: '#EC4899',
     estimatedMinutes: 15,
@@ -240,18 +260,20 @@ export const ASSESSMENT_CONFIGS: Record<string, AssessmentConfig> = {
 
   mapamental: makeConfig({
     id: 'mapamental',
-    title: 'Mapa do Perfil Mental',
-    shortTitle: 'Perfil Mental',
+    title: 'Mapa do Perfil Mental & SEI 360°',
+    shortTitle: 'Perfil Mental + SEI',
     areaLabel: 'Mentalidade',
-    subtitle: 'Dominância Cerebral nos Quadrantes Tarefa, Liberdade, Estrutura e Relacionamento',
+    subtitle: 'Dominância Cerebral (T, L, E, R) + Pilar Sensorial (VARK), Experiencial (Kolb) e Inteligências (Gardner)',
     accentColor: '#06B6D4',
-    estimatedMinutes: 10,
-    totalQuestions: 25,
+    estimatedMinutes: 25,
+    totalQuestions: 100,
+    isIntegrated: true,
+    blockCount: 4,
     introMessage:
-      'Você irá realizar o Mapa do Perfil Mental e Dominância Cerebral. Responda com sinceridade e atenção escolhendo a alternativa que representa sua forma mais natural de pensar e agir.',
+      'Você irá realizar o Mapa do Perfil Mental & Dominância Cerebral integrado ao Diagnóstico SEI 360° em 4 blocos sequenciais (100 itens), com cruzamento neuro-cognitivo completo.',
     instructionBullets: [
-      '25 questões situacionais de escolha múltipla entre 4 estilos cognitivos.',
-      'Prefira sua inclinação espontânea quando precisa resolver problemas ou decidir.',
+      'Bloco 1 (Perfil Mental — 25 questões): identifique sua dominância nos 4 quadrantes cerebrais (T, L, E, R).',
+      'Blocos 2, 3 e 4 (SEI 360° — 75 questões): mapeie seus canais VARK (20), Ciclo de Kolb (20) e Inteligências de Gardner (35).',
     ],
   }),
 
@@ -274,18 +296,20 @@ export const ASSESSMENT_CONFIGS: Record<string, AssessmentConfig> = {
 
   sabotadores: makeConfig({
     id: 'sabotadores',
-    title: 'Sabotadores da Mente',
-    shortTitle: 'Sabotadores',
+    title: 'Sabotadores da Mente + Consciência Atencional (MAAS)',
+    shortTitle: 'Sabotadores + MAAS',
     areaLabel: 'Mentalidade',
-    subtitle: 'Mapeamento do Crítico Mestre e dos 9 Sabotadores da Inteligência Positiva',
+    subtitle: 'Mapeamento do Crítico Mestre e 9 Sabotadores (45q) + Bloco de Presença Atencional base MAAS (15q)',
     accentColor: '#F59E0B',
-    estimatedMinutes: 15,
-    totalQuestions: 45,
+    estimatedMinutes: 20,
+    totalQuestions: 60,
+    isIntegrated: true,
+    blockCount: 2,
     introMessage:
-      'Você irá realizar o Diagnóstico dos Sabotadores da Mente. Responda com sinceridade e atenção indicando a frequência com que cada padrão mental ocorre no seu dia a dia.',
+      'Você irá realizar o Diagnóstico dos Sabotadores da Mente em conjunto com o Bloco de Consciência Atencional (base MAAS). Responda indicando a frequência com que cada padrão mental e atencional ocorre no seu dia a dia.',
     instructionBullets: [
-      '45 afirmações avaliadas em escala de frequência de 1 (Nunca) a 5 (Sempre).',
-      'Considere especialmente momentos de pressão, cobrança ou frustração.',
+      'Bloco 1 (Sabotadores — 45 afirmações): frequência dos padrões sabotadores em escala de 1 (Nunca) a 5 (Sempre).',
+      'Bloco 2 (Consciência Atencional MAAS — 15 afirmações): presença atenta no momento atual e piloto automático.',
     ],
   }),
 
@@ -365,18 +389,20 @@ export const ASSESSMENT_CONFIGS: Record<string, AssessmentConfig> = {
 
   ders: makeConfig({
     id: 'ders',
-    title: 'DERS-36: Regulação Emocional',
-    shortTitle: 'DERS-36',
+    title: 'DERS-36 + Autorregulação Comportamental',
+    shortTitle: 'DERS-36 + Autorregulação',
     areaLabel: 'Emocional',
-    subtitle: 'Escala de Dificuldades na Regulação Emocional em 6 Dimensões Científicas',
+    subtitle: 'Dificuldades na Regulação Emocional (36 itens) + Autorregulação Comportamental Executiva (20 itens)',
     accentColor: '#14B8A6',
-    estimatedMinutes: 10,
-    totalQuestions: 36,
+    estimatedMinutes: 16,
+    totalQuestions: 56,
+    isIntegrated: true,
+    blockCount: 2,
     introMessage:
-      'Você irá realizar o instrumento DERS-36 de Regulação Emocional. Responda com sinceridade e atenção sobre com que frequência cada situação acontece quando você está emocionalmente abalado(a).',
+      'Você irá realizar a bateria integrada DERS-36 e Autorregulação Comportamental em 2 blocos (56 itens) para mapear como suas emoções se traduzem em autocontrole prático e execução.',
     instructionBullets: [
-      '36 itens oficiais avaliados de 1 (Quase Nunca / 0–10%) a 5 (Quase Sempre / 91–100%).',
-      'Foque na sua reação real sob estresse emocional para gerar precisão nas 6 subescalas.',
+      'Bloco 1 (DERS-36 — 36 itens): frequência de reações emocionais em 6 subescalas científicas (1 a 5).',
+      'Bloco 2 (Autorregulação Comportamental — 20 itens): contenção de impulsos, persistência, ajuste, foco e consistência.',
     ],
   }),
 

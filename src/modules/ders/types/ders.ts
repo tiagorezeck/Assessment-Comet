@@ -80,6 +80,8 @@ export interface DERSResults {
   presetName?: string;
   notes?: string;
   aiReflection?: string;
+  autorregulacaoAnswers?: Record<string, number>;
+  autorregulacaoResult?: import('../../maas_autorregulacao/types/assessment').SelfRegulationResult;
 }
 
 export interface PresetProfile {

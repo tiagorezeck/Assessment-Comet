@@ -1,5 +1,5 @@
-import React from 'react';
-import { AssessmentRecord } from '../types/perfilMental';
+import React, { useState } from 'react';
+import { AssessmentRecord, MentalSeiData } from '../types/perfilMental';
 import { MentalProfileChart } from './MentalProfileChart';
 import {
   DIMENSIONS_METADATA,
@@ -20,6 +20,8 @@ import {
   CheckCircle2,
   Brain,
   ShieldCheck,
+  Eye,
+  Link2,
 } from 'lucide-react';
 import {
   StandardReportShell,
@@ -27,9 +29,18 @@ import {
   StandardReportSection,
   StandardPrecisionRuler,
 } from '../../../components/report-standard';
+import { LocaleProvider } from '../../sei/context/LocaleContext';
+import ComparisonView from '../../sei/components/ComparisonView';
+import VarkResultView from '../../sei/components/VarkResultView';
+import KolbResultView from '../../sei/components/KolbResultView';
+import GardnerResultView from '../../sei/components/GardnerResultView';
+import { resolveEffectiveKolbKey } from '../../sei/lib/scoring';
+import type { GardnerIntelligence } from '../../sei/data/quizData';
+import { SeiBrainIntegrationSection } from './SeiBrainIntegrationSection';
 
 interface IndividualReportProps {
   record: AssessmentRecord;
+  seiResultOverride?: MentalSeiData;
   onResetTest: () => void;
   onClose?: () => void;
   theme?: 'light' | 'dark';
@@ -39,13 +50,16 @@ interface IndividualReportProps {
 
 export const IndividualReport: React.FC<IndividualReportProps> = ({
   record,
+  seiResultOverride,
   onResetTest,
   onClose,
   canViewAudit = false,
   onOpenValidationModal,
 }) => {
   const { participant, results, completedAt } = record;
+  const seiResult = record.seiResult || seiResultOverride;
   const { ranking, percentages, combinations, predominant, secondary, isTiedPredominance } = results;
+  const [activeTabId, setActiveTabId] = useState<string>('visao');
 
   const formattedDate = new Date(completedAt).toLocaleDateString('pt-BR', {
     day: '2-digit',
@@ -710,78 +724,219 @@ export const IndividualReport: React.FC<IndividualReportProps> = ({
     },
   ];
 
-  return (
-    <StandardReportShell
-      testId="mapamental"
-      testName="Mapa do Perfil Mental"
-      instrumentLabel="Mapa do Perfil Mental & Dominância Cerebral"
-      reportSubtitle="Relatório Psicométrico Individual"
-      participantName={participant.name || 'Participante'}
-      generationDate={formattedDate}
-      accentHex="#06B6D4"
-      onRetake={onResetTest}
-      onClose={onClose}
-      sections={sections}
-      renderExecutiveSummary={(ctx) => (
-        <StandardReportExecutiveHero
-          accentHex="#06B6D4"
-          participantName={participant.name || 'Participante'}
-          badgeText="Dominância Cerebral · Modelo Ned Herrmann"
-          profileCode={isTiedPredominance ? predominant.join('+') : predominant[0]}
-          profileTitle={isTiedPredominance ? 'Predominância Compartilhada' : primaryMeta.name}
-          profileLetters={ranking.slice(0, 2).map((item) => ({
-            letter: item.dimension,
-            colorHex: DIMENSIONS_METADATA[item.dimension].color,
-          }))}
-          scoreBadges={ranking.map((item) => ({
-            label: DIMENSIONS_METADATA[item.dimension].name,
-            value: `${item.percentage.toFixed(1)}%`,
-            colorHex: DIMENSIONS_METADATA[item.dimension].color,
-          }))}
-          rightVisual={
-            <div className="w-full p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700/70 space-y-2.5">
-              <div className="text-[11px] font-black uppercase tracking-wider text-cyan-600 dark:text-cyan-400">
-                Combinações Derivadas
-              </div>
-              {(['anterior', 'direito', 'posterior', 'esquerdo'] as const).map((combKey) => {
-                const meta = COMBINATIONS_METADATA[combKey];
-                const val = combinations[combKey];
-                return (
-                  <div key={combKey} className="space-y-1 text-xs">
-                    <div className="flex items-center justify-between">
-                      <span className="font-semibold text-slate-700 dark:text-slate-200">
-                        {meta.positionLabel}
-                      </span>
-                      <span className="font-mono font-bold text-slate-900 dark:text-white">
-                        {val.toFixed(1)}%
-                      </span>
-                    </div>
-                    <StandardPrecisionRuler
-                      value={val}
-                      accentColor={meta.color}
-                      ticks={[25, 50, 75]}
-                      size="sm"
-                    />
-                  </div>
-                );
-              })}
-            </div>
-          }
-          summarySubtitle={`Visão Executiva • ${formattedDate}`}
-          summaryText={(() => {
-            const lowRank = ranking[ranking.length - 1];
-            const lowMeta = DIMENSIONS_METADATA[lowRank.dimension];
-            const primaryStyle = primaryMeta.cognitiveStyle.charAt(0).toLowerCase() + primaryMeta.cognitiveStyle.slice(1).replace(/\.$/, '');
-            if (isTiedPredominance) {
-              const firstD = DIMENSIONS_METADATA[predominant[0]];
-              const secondD = DIMENSIONS_METADATA[predominant[1] || predominant[0]];
-              return `Seu Perfil Mental destaca preferência dupla equilibrada entre ${firstD.name} (${percentages[predominant[0]].toFixed(1)}%) e ${secondD.name} (${percentages[predominant[1] || predominant[0]].toFixed(1)}%), com menor peso em ${lowMeta.name} (${lowRank.percentage.toFixed(1)}%). Na prática, você combina ${firstD.description.charAt(0).toLowerCase() + firstD.description.slice(1).replace(/\.$/, '')} com ${secondD.description.charAt(0).toLowerCase() + secondD.description.slice(1).replace(/\.$/, '')}.`;
+  if (seiResult) {
+    const effectiveKolbKey = resolveEffectiveKolbKey(seiResult.kolbKey, seiResult.kolbScores);
+    const gardnerKeys = (
+      Array.isArray(seiResult.gardnerKeys) && seiResult.gardnerKeys.length > 0
+        ? seiResult.gardnerKeys
+        : ['LOG', 'SPA']
+    ) as GardnerIntelligence[];
+
+    sections.push(
+      {
+        id: 'sei_matriz',
+        orderLabel: '7',
+        label: 'Matriz SEI 360°',
+        title: 'Matriz Neuro-Pedagógica SEI 360° (Bloco Separado)',
+        subtitle:
+          'Confluência dos pilares Sensorial (VARK), Experiencial (Kolb) e Inteligências Múltiplas (Gardner)',
+        icon: <Layers className="w-4 h-4" />,
+        accentColor: '#EC4899',
+        render: () => (
+          <ComparisonView
+            embeddedStandard
+            initialResult={seiResult}
+            timings={seiResult.timings}
+            onSelectModel={(model) => {
+              if (model === 'vark') setActiveTabId('sei_vark');
+              else if (model === 'kolb') setActiveTabId('sei_kolb');
+              else if (model === 'gardner') setActiveTabId('sei_gardner');
+              else setActiveTabId('sei_matriz');
+            }}
+          />
+        ),
+      },
+      {
+        id: 'sei_vark',
+        orderLabel: '8',
+        label: 'VARK · Sensorial',
+        title: 'Pilar Sensorial — Modelo VARK (20 Questões)',
+        subtitle: 'Mapeamento dos 4 canais sensoriais: Visual, Auditivo, Leitura/Escrita e Cinestésico',
+        icon: <Eye className="w-4 h-4" />,
+        accentColor: '#3B82F6',
+        render: () => (
+          <VarkResultView
+            embeddedStandard
+            resultKey={seiResult.varkKey}
+            scores={seiResult.varkScores}
+            onRetake={onResetTest}
+            onSelectOtherModel={(m) =>
+              setActiveTabId(m === 'kolb' ? 'sei_kolb' : m === 'gardner' ? 'sei_gardner' : 'sei_vark')
             }
-            return `Seu Perfil Mental é predominante em ${primaryMeta.name} (${percentages[primaryKey].toFixed(1)}%), apoiado por ${secMeta ? `${secMeta.name} (${percentages[secKey].toFixed(1)}%)` : 'equilíbrio secundário'}, enquanto ${lowMeta.name} aparece em menor nível (${lowRank.percentage.toFixed(1)}%). Na prática, você opera com ${primaryStyle}, valendo exercitar também ${lowMeta.name} para ampliar sua versatilidade.`;
-          })()}
-          isCompleteMode={ctx.isCompleteMode}
-        />
-      )}
-    />
+            onCompare={() => setActiveTabId('sei_matriz')}
+          />
+        ),
+      },
+      {
+        id: 'sei_kolb',
+        orderLabel: '9',
+        label: 'Kolb · Experiencial',
+        title: 'Pilar Experiencial — Ciclo de Kolb (20 Questões)',
+        subtitle: 'Quadrante dominante de aprendizagem e processamento de experiências',
+        icon: <Compass className="w-4 h-4" />,
+        accentColor: '#10B981',
+        render: () => (
+          <KolbResultView
+            embeddedStandard
+            resultKey={effectiveKolbKey}
+            scores={seiResult.kolbScores}
+            onRetake={onResetTest}
+            onSelectOtherModel={(m) =>
+              setActiveTabId(m === 'vark' ? 'sei_vark' : m === 'gardner' ? 'sei_gardner' : 'sei_kolb')
+            }
+            onCompare={() => setActiveTabId('sei_matriz')}
+          />
+        ),
+      },
+      {
+        id: 'sei_gardner',
+        orderLabel: '10',
+        label: 'Gardner · Inteligências',
+        title: 'Pilar das Inteligências Múltiplas — Gardner (35 Questões)',
+        subtitle: 'Mapeamento das 7 inteligências e inter-relações de alta sinergia',
+        icon: <Sparkles className="w-4 h-4" />,
+        accentColor: '#8B5CF6',
+        render: () => (
+          <GardnerResultView
+            embeddedStandard
+            resultTypes={gardnerKeys}
+            scores={seiResult.gardnerScores as any}
+            onRetake={onResetTest}
+            onSelectOtherModel={(m) =>
+              setActiveTabId(m === 'vark' ? 'sei_vark' : m === 'kolb' ? 'sei_kolb' : 'sei_gardner')
+            }
+            onCompare={() => setActiveTabId('sei_matriz')}
+          />
+        ),
+      },
+      {
+        id: 'integracao_cerebro_sei',
+        orderLabel: '11',
+        label: 'Cérebro × SEI',
+        title: 'Integração Neuro-Cognitiva: Dominância Cerebral × SEI 360°',
+        subtitle:
+          'Conexão entre seus quadrantes cerebrais, canal sensorial dominante (VARK), ciclo de Kolb e inteligências de Gardner',
+        icon: <Link2 className="w-4 h-4" />,
+        accentColor: '#06B6D4',
+        render: () => (
+          <SeiBrainIntegrationSection
+            results={results}
+            seiResult={seiResult}
+            participantName={participant.name}
+          />
+        ),
+      }
+    );
+  }
+
+  return (
+    <LocaleProvider>
+      <StandardReportShell
+        testId="mapamental"
+        testName={
+          seiResult
+            ? 'Mapa do Perfil Mental, Dominância Cerebral & SEI 360°'
+            : 'Mapa do Perfil Mental'
+        }
+        instrumentLabel={
+          seiResult
+            ? 'Mapa do Perfil Mental & Dominância Cerebral + SEI 360°'
+            : 'Mapa do Perfil Mental & Dominância Cerebral'
+        }
+        reportSubtitle={
+          seiResult
+            ? 'Relatório Psicométrico Integrado (Ned Herrmann + VARK, Kolb & Gardner)'
+            : 'Relatório Psicométrico Individual'
+        }
+        participantName={participant.name || 'Participante'}
+        generationDate={formattedDate}
+        accentHex="#06B6D4"
+        activeTabId={activeTabId}
+        onTabChange={setActiveTabId}
+        onRetake={onResetTest}
+        onClose={onClose}
+        sections={sections}
+        renderExecutiveSummary={(ctx) => (
+          <StandardReportExecutiveHero
+            accentHex="#06B6D4"
+            participantName={participant.name || 'Participante'}
+            badgeText={
+              seiResult
+                ? 'Dominância Cerebral · Ned Herrmann + SEI 360°'
+                : 'Dominância Cerebral · Modelo Ned Herrmann'
+            }
+            profileCode={isTiedPredominance ? predominant.join('+') : predominant[0]}
+            profileTitle={isTiedPredominance ? 'Predominância Compartilhada' : primaryMeta.name}
+            profileLetters={ranking.slice(0, 2).map((item) => ({
+              letter: item.dimension,
+              colorHex: DIMENSIONS_METADATA[item.dimension].color,
+            }))}
+            scoreBadges={ranking.map((item) => ({
+              label: DIMENSIONS_METADATA[item.dimension].name,
+              value: `${item.percentage.toFixed(1)}%`,
+              colorHex: DIMENSIONS_METADATA[item.dimension].color,
+            }))}
+            rightVisual={
+              <div className="w-full p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700/70 space-y-2.5">
+                <div className="text-[11px] font-black uppercase tracking-wider text-cyan-600 dark:text-cyan-400">
+                  Combinações Derivadas
+                </div>
+                {(['anterior', 'direito', 'posterior', 'esquerdo'] as const).map((combKey) => {
+                  const meta = COMBINATIONS_METADATA[combKey];
+                  const val = combinations[combKey];
+                  return (
+                    <div key={combKey} className="space-y-1 text-xs">
+                      <div className="flex items-center justify-between">
+                        <span className="font-semibold text-slate-700 dark:text-slate-200">
+                          {meta.positionLabel}
+                        </span>
+                        <span className="font-mono font-bold text-slate-900 dark:text-white">
+                          {val.toFixed(1)}%
+                        </span>
+                      </div>
+                      <StandardPrecisionRuler
+                        value={val}
+                        accentColor={meta.color}
+                        ticks={[25, 50, 75]}
+                        size="sm"
+                      />
+                    </div>
+                  );
+                })}
+              </div>
+            }
+            summarySubtitle={`Visão Executiva • ${formattedDate}`}
+            summaryText={(() => {
+              const lowRank = ranking[ranking.length - 1];
+              const lowMeta = DIMENSIONS_METADATA[lowRank.dimension];
+              const primaryStyle =
+                primaryMeta.cognitiveStyle.charAt(0).toLowerCase() +
+                primaryMeta.cognitiveStyle.slice(1).replace(/\.$/, '');
+              const baseText = isTiedPredominance
+                ? (() => {
+                    const firstD = DIMENSIONS_METADATA[predominant[0]];
+                    const secondD = DIMENSIONS_METADATA[predominant[1] || predominant[0]];
+                    return `Seu Perfil Mental destaca preferência dupla equilibrada entre ${firstD.name} (${percentages[predominant[0]].toFixed(1)}%) e ${secondD.name} (${percentages[predominant[1] || predominant[0]].toFixed(1)}%), com menor peso em ${lowMeta.name} (${lowRank.percentage.toFixed(1)}%). Na prática, você combina ${firstD.description.charAt(0).toLowerCase() + firstD.description.slice(1).replace(/\.$/, '')} com ${secondD.description.charAt(0).toLowerCase() + secondD.description.slice(1).replace(/\.$/, '')}.`;
+                  })()
+                : `Seu Perfil Mental é predominante em ${primaryMeta.name} (${percentages[primaryKey].toFixed(1)}%), apoiado por ${secMeta ? `${secMeta.name} (${percentages[secKey].toFixed(1)}%)` : 'equilíbrio secundário'}, enquanto ${lowMeta.name} aparece em menor nível (${lowRank.percentage.toFixed(1)}%). Na prática, você opera com ${primaryStyle}, valendo exercitar também ${lowMeta.name} para ampliar sua versatilidade.`;
+              if (!seiResult) return baseText;
+              const effectiveKolb = resolveEffectiveKolbKey(seiResult.kolbKey, seiResult.kolbScores);
+              return `${baseText} No bloco SEI 360°, seu canal sensorial é ${seiResult.varkKey}, ciclo experiencial ${effectiveKolb} e inteligências de topo ${seiResult.gardnerKeys.slice(0, 2).join(' + ')}.`;
+            })()}
+            isCompleteMode={ctx.isCompleteMode}
+          />
+        )}
+      />
+    </LocaleProvider>
   );
 };

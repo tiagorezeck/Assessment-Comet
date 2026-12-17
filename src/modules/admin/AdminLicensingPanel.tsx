@@ -57,6 +57,8 @@ import {
 interface AdminLicensingPanelProps {
   companies: Company[];
   onTestInviteUrl?: (inviteUrl: string) => void;
+  initialSubTab?: SubTab;
+  initialCompanyId?: string;
 }
 
 type SubTab = 'rules' | 'lead_packages' | 'company_plans' | 'free_links';
@@ -67,8 +69,10 @@ const formatBRL = (value: number) =>
 export const AdminLicensingPanel: React.FC<AdminLicensingPanelProps> = ({
   companies,
   onTestInviteUrl,
+  initialSubTab,
+  initialCompanyId,
 }) => {
-  const [subTab, setSubTab] = useState<SubTab>('rules');
+  const [subTab, setSubTab] = useState<SubTab>(initialSubTab || 'rules');
   const [rules, setRules] = useState<TestReleaseRule[]>(() => getTestReleaseRules());
   const [leadPackages, setLeadPackages] = useState<LeadPackage[]>(() => getLeadPackages());
   const [companyPlans, setCompanyPlans] = useState<CompanyPlan[]>(() => getCompanyPlans());
@@ -115,10 +119,26 @@ export const AdminLicensingPanel: React.FC<AdminLicensingPanelProps> = ({
   const [planHighlighted, setPlanHighlighted] = useState(false);
 
   // Direct company grant state
-  const [grantCompanyId, setGrantCompanyId] = useState<string>(companies[0]?.id || '');
+  const [grantCompanyId, setGrantCompanyId] = useState<string>(
+    initialCompanyId || companies[0]?.id || ''
+  );
   const [grantTestId, setGrantTestId] = useState<string>('disc');
   const [grantQty, setGrantQty] = useState<string>('20');
   const [grantFeedback, setGrantFeedback] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (initialSubTab) {
+      setSubTab(initialSubTab);
+    }
+  }, [initialSubTab]);
+
+  useEffect(() => {
+    if (initialCompanyId) {
+      setGrantCompanyId(initialCompanyId);
+    } else if (!grantCompanyId && companies[0]?.id) {
+      setGrantCompanyId(companies[0].id);
+    }
+  }, [initialCompanyId, companies, grantCompanyId]);
 
   // Free link builder state
   const [freeLabel, setFreeLabel] = useState('');

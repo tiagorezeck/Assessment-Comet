@@ -16,6 +16,7 @@ import {
   FUNCTIONAL_DOMAINS,
   classifyDepartmentDomain,
 } from './interrelationsLogic';
+import { CollaboratorExtraTests } from './multiTestEnricher';
 import {
   ZoomIn,
   ZoomOut,
@@ -78,6 +79,8 @@ interface InterrelationsGraphProps {
   styleFilter: string; // 'all' | 'D' | 'I' | 'S' | 'C'
   categoryFilter: string; // 'all' | InterrelationCategory
   connectionViewMode: 'all' | 'selected_only';
+  bundleMap?: Map<string, CollaboratorExtraTests>;
+  focusLeaderId?: string | null;
   onSelectMember: (member: CompletedTestRecord | null) => void;
   onSelectPair: (pair: InterrelationPair | null) => void;
 }
@@ -89,6 +92,8 @@ export const InterrelationsGraph: React.FC<InterrelationsGraphProps> = ({
   styleFilter,
   categoryFilter,
   connectionViewMode,
+  bundleMap,
+  focusLeaderId = null,
   onSelectMember,
   onSelectPair,
 }) => {
@@ -296,6 +301,79 @@ export const InterrelationsGraph: React.FC<InterrelationsGraphProps> = ({
   const activeSquadStatus = useMemo(() => {
     return computeSquadStatus(activeSquadMembers, activeSquad?.targetArea);
   }, [activeSquadMembers, activeSquad?.targetArea]);
+
+  // Camadas extras compartilhadas pelo time montado (TKI, SCARF, IE, DERS, Perfil Mental, PERMA)
+  const squadExtraInsights = useMemo(() => {
+    if (!bundleMap || activeSquadMembers.length < 2) return [];
+    const bundles = activeSquadMembers
+      .map((m) => bundleMap.get(m.id))
+      .filter((b): b is CollaboratorExtraTests => Boolean(b));
+    const items: { label: string; value: string; tone: 'emerald' | 'amber' | 'sky' }[] = [];
+
+    const tkiList = bundles.map((b) => b.tki).filter((x): x is NonNullable<typeof x> => Boolean(x));
+    if (tkiList.length >= 2) {
+      const counts: Record<string, number> = {};
+      tkiList.forEach((t) => {
+        counts[t.dominantMode] = (counts[t.dominantMode] || 0) + 1;
+      });
+      const topMode = Object.entries(counts).sort((a, b) => b[1] - a[1])[0]?.[0];
+      const pt: Record<string, string> = {
+        competing: 'Competição',
+        collaborating: 'Colaboração',
+        compromising: 'Compromisso',
+        avoiding: 'Abstenção',
+        accommodating: 'Acomodação',
+      };
+      items.push({
+        label: `Conflito TKI (${tkiList.length}/${activeSquadMembers.length})`,
+        value: `Predomina ${pt[topMode] || topMode}`,
+        tone: topMode === 'collaborating' ? 'emerald' : topMode === 'competing' ? 'amber' : 'sky',
+      });
+    }
+
+    const ieList = bundles.map((b) => b.ie).filter((x): x is NonNullable<typeof x> => Boolean(x));
+    if (ieList.length >= 2) {
+      const avgIe = Math.round(ieList.reduce((acc, i) => acc + i.avgPct, 0) / ieList.length);
+      items.push({
+        label: `IE Média (${ieList.length}/${activeSquadMembers.length})`,
+        value: `${avgIe}% (${avgIe >= 74 ? 'Amortecedor alto' : avgIe >= 58 ? 'Moderado' : 'Atenção'})`,
+        tone: avgIe >= 74 ? 'emerald' : avgIe >= 58 ? 'sky' : 'amber',
+      });
+    }
+
+    const scarfList = bundles.map((b) => b.scarf).filter((x): x is NonNullable<typeof x> => Boolean(x));
+    if (scarfList.length >= 2) {
+      const counts: Record<string, number> = {};
+      scarfList.forEach((s) => {
+        counts[s.top1] = (counts[s.top1] || 0) + 1;
+      });
+      const topDom = Object.entries(counts).sort((a, b) => b[1] - a[1])[0]?.[0];
+      const pt: Record<string, string> = {
+        status: 'Status',
+        certeza: 'Certeza',
+        autonomia: 'Autonomia',
+        relacionamento: 'Relacionamento',
+        justica: 'Justiça',
+      };
+      items.push({
+        label: `SCARF Social (${scarfList.length}/${activeSquadMembers.length})`,
+        value: `Foco em ${pt[topDom] || topDom}`,
+        tone: 'sky',
+      });
+    }
+
+    const permaList = bundles.map((b) => b.perma).filter((x): x is NonNullable<typeof x> => Boolean(x));
+    if (permaList.length >= 2) {
+      const avgP = (permaList.reduce((acc, p) => acc + p.overall, 0) / permaList.length).toFixed(1);
+      items.push({
+        label: `Bem-estar PERMA (${permaList.length})`,
+        value: `${avgP}/10`,
+        tone: Number(avgP) >= 7 ? 'emerald' : 'amber',
+      });
+    }
+
+    return items;
+  }, [bundleMap, activeSquadMembers]);
 
   // Mapeamento de quais times cada colaborador lidera (pode liderar múltiplos times!)
   const memberLeaderSquadsMap = useMemo(() => {
@@ -717,6 +795,9 @@ export const InterrelationsGraph: React.FC<InterrelationsGraphProps> = ({
               const isASelected = selectedMemberId === pair.memberA.id;
               const isBSelected = selectedMemberId === pair.memberB.id;
               const isConnectedToSelected = isASelected || isBSelected;
+              const isConnectedToFocusLeader =
+                Boolean(focusLeaderId) &&
+                (pair.memberA.id === focusLeaderId || pair.memberB.id === focusLeaderId);
 
               // Determina opacidade e espessura
               let strokeWidth = 2.0;
@@ -731,6 +812,14 @@ export const InterrelationsGraph: React.FC<InterrelationsGraphProps> = ({
               } else if (selectedMemberId && !isConnectedToSelected) {
                 opacity = 0.12;
                 strokeWidth = 1.2;
+              } else if (focusLeaderId) {
+                if (isConnectedToFocusLeader) {
+                  strokeWidth = 3.4;
+                  opacity = 0.96;
+                } else {
+                  strokeWidth = 1.2;
+                  opacity = 0.16;
+                }
               }
 
               return (
@@ -817,7 +906,10 @@ export const InterrelationsGraph: React.FC<InterrelationsGraphProps> = ({
             const isInAnySquad = !!squadInfo;
             const isInActiveSquad = squadInfo?.isActiveSquad || false;
             const leadingSquads = memberLeaderSquadsMap.get(member.id) || [];
-            const isLeader = leadingSquads.length > 0;
+            const isSquadLeader = leadingSquads.length > 0;
+            const isFocusLeader = !isFreeMode && focusLeaderId === member.id;
+            const isLeader = isFreeMode ? isSquadLeader : isFocusLeader;
+            const extraCount = Math.max(0, (bundleMap?.get(member.id)?.completedTestTypes.length || 1) - 1);
 
             // Opacidade do nó quando há foco em um colaborador
             let nodeOpacity = 1.0;
@@ -865,6 +957,17 @@ export const InterrelationsGraph: React.FC<InterrelationsGraphProps> = ({
                   />
                 )}
 
+                {/* Halo Dourado do Líder de Referência */}
+                {isFocusLeader && (
+                  <circle
+                    r={31}
+                    fill="none"
+                    stroke="#F59E0B"
+                    strokeWidth={2}
+                    strokeDasharray="3 3"
+                  />
+                )}
+
                 {/* Halo de Seleção do Modo Montar Times */}
                 {isFreeMode && isInActiveSquad && (
                   <circle
@@ -878,11 +981,11 @@ export const InterrelationsGraph: React.FC<InterrelationsGraphProps> = ({
                   />
                 )}
 
-                {/* Coroa do Líder no topo do nó */}
-                {isFreeMode && isLeader && (
+                {/* Coroa do Líder no topo do nó (Modo Livre ou Líder de Referência) */}
+                {isLeader && (
                   <g transform="translate(0, -32)">
                     <circle
-                      r={leadingSquads.length > 1 ? 13 : 11}
+                      r={isFreeMode && leadingSquads.length > 1 ? 13 : 11}
                       fill="#F59E0B"
                       stroke="#FFFFFF"
                       strokeWidth={1.5}
@@ -891,12 +994,12 @@ export const InterrelationsGraph: React.FC<InterrelationsGraphProps> = ({
                     <text
                       textAnchor="middle"
                       dy="3.5"
-                      fontSize={leadingSquads.length > 1 ? '9' : '10'}
+                      fontSize={isFreeMode && leadingSquads.length > 1 ? '9' : '10'}
                       pointerEvents="none"
                       fontWeight="bold"
                       fill="#FFFFFF"
                     >
-                      {leadingSquads.length > 1 ? `👑${leadingSquads.length}` : '👑'}
+                      {isFreeMode && leadingSquads.length > 1 ? `👑${leadingSquads.length}` : '👑'}
                     </text>
                   </g>
                 )}
@@ -990,6 +1093,24 @@ export const InterrelationsGraph: React.FC<InterrelationsGraphProps> = ({
                   </text>
                 </g>
 
+                {/* Badge discreto de testes extras concluídos (+N) quando não está no Modo Livre */}
+                {!isFreeMode && extraCount > 0 && (
+                  <g transform="translate(-15, -14)">
+                    <circle r={8.5} fill="#0EA5E9" stroke="#0F172A" strokeWidth={1.5} />
+                    <text
+                      textAnchor="middle"
+                      dy="3"
+                      fontSize="8"
+                      fontWeight="900"
+                      fill="#FFFFFF"
+                      pointerEvents="none"
+                      className="font-mono"
+                    >
+                      +{extraCount}
+                    </text>
+                  </g>
+                )}
+
                 {/* Badge do Time Montado no Modo Livre no canto superior esquerdo */}
                 {isFreeMode && squadInfo && (
                   <g transform="translate(-14, -14)">
@@ -1016,9 +1137,9 @@ export const InterrelationsGraph: React.FC<InterrelationsGraphProps> = ({
                 {/* Nome do Colaborador abaixo do Nó */}
                 <g transform="translate(0, 36)">
                   <rect
-                    x={-(displayName.length * 3.8 + (isLeader ? 22 : 10))}
+                    x={-(displayName.length * 3.8 + (isLeader ? 24 : 10))}
                     y={-10}
-                    width={displayName.length * 7.6 + (isLeader ? 44 : 20)}
+                    width={displayName.length * 7.6 + (isLeader ? 48 : 20)}
                     height={18}
                     rx={9}
                     fill="rgba(15, 23, 42, 0.9)"
@@ -1057,7 +1178,7 @@ export const InterrelationsGraph: React.FC<InterrelationsGraphProps> = ({
                     className="font-sans"
                   >
                     {isLeader
-                      ? (leadingSquads.length > 1
+                      ? (isFreeMode && leadingSquads.length > 1
                         ? `👑 Líder (${leadingSquads.map((s) => s.badge).join(',')}) · ${displayName}`
                         : `👑 Líder · ${displayName}`)
                       : displayName}
@@ -1070,40 +1191,53 @@ export const InterrelationsGraph: React.FC<InterrelationsGraphProps> = ({
       </svg>
 
       {/* Tooltip ao passar o cursor sobre uma linha de conexão */}
-      {!isFreeMode && hoveredPair && (
-        <div
-          className="absolute z-30 pointer-events-none transform -translate-x-1/2 -translate-y-full mb-3 px-5 py-3 rounded-2xl bg-slate-950/95 border border-slate-700 shadow-2xl text-xs text-white backdrop-blur-md transition-all animate-fadeIn"
-          style={{
-            left: `${hoveredPair.screenX}px`,
-            top: `${hoveredPair.screenY - 12}px`,
-          }}
-        >
-          <div className="flex items-center gap-2 mb-2 font-black text-slate-100 text-sm">
-            <span>{hoveredPair.pair.memberA.participantName}</span>
-            <span className="text-slate-400">&amp;</span>
-            <span>{hoveredPair.pair.memberB.participantName}</span>
+      {!isFreeMode && hoveredPair && (() => {
+        const bA = bundleMap?.get(hoveredPair.pair.memberA.id);
+        const bB = bundleMap?.get(hoveredPair.pair.memberB.id);
+        const layers = ['DISC'];
+        if (bA?.tki && bB?.tki) layers.push('+ TKI');
+        if (bA?.scarf && bB?.scarf) layers.push('+ SCARF');
+        if (bA?.ie && bB?.ie) layers.push('+ IE');
+        if (bA?.ders && bB?.ders) layers.push('+ DERS');
+        if (bA?.mapamental && bB?.mapamental) layers.push('+ Mental');
+        return (
+          <div
+            className="absolute z-30 pointer-events-none transform -translate-x-1/2 -translate-y-full mb-3 px-5 py-3 rounded-2xl bg-slate-950/95 border border-slate-700 shadow-2xl text-xs text-white backdrop-blur-md transition-all animate-fadeIn"
+            style={{
+              left: `${hoveredPair.screenX}px`,
+              top: `${hoveredPair.screenY - 12}px`,
+            }}
+          >
+            <div className="flex items-center gap-2 mb-2 font-black text-slate-100 text-sm">
+              <span>{hoveredPair.pair.memberA.participantName}</span>
+              <span className="text-slate-400">&amp;</span>
+              <span>{hoveredPair.pair.memberB.participantName}</span>
+            </div>
+            <div className="flex items-center gap-2.5 text-xs">
+              <span
+                className="w-3 h-3 rounded-full shrink-0"
+                style={{ background: INTERRELATION_CATEGORIES[hoveredPair.pair.category].colorHex }}
+              />
+              <span className="text-slate-300">Relação:</span>
+              <span
+                className="font-black px-2.5 py-0.5 rounded-md text-xs uppercase tracking-wider shadow-2xs"
+                style={{
+                  color: INTERRELATION_CATEGORIES[hoveredPair.pair.category].colorHex,
+                  backgroundColor: `${INTERRELATION_CATEGORIES[hoveredPair.pair.category].colorHex}25`,
+                }}
+              >
+                {INTERRELATION_CATEGORIES[hoveredPair.pair.category].label}
+              </span>
+            </div>
+            <div className="text-[10px] text-sky-300 font-semibold mt-1.5">
+              Camadas ativas: {layers.join(' ')}
+            </div>
+            <div className="text-[10px] text-slate-400 mt-0.5">
+              Clique na linha para abrir relatório completo
+            </div>
           </div>
-          <div className="flex items-center gap-2.5 text-xs">
-            <span
-              className="w-3 h-3 rounded-full shrink-0"
-              style={{ background: INTERRELATION_CATEGORIES[hoveredPair.pair.category].colorHex }}
-            />
-            <span className="text-slate-300">Relação:</span>
-            <span
-              className="font-black px-2.5 py-0.5 rounded-md text-xs uppercase tracking-wider shadow-2xs"
-              style={{
-                color: INTERRELATION_CATEGORIES[hoveredPair.pair.category].colorHex,
-                backgroundColor: `${INTERRELATION_CATEGORIES[hoveredPair.pair.category].colorHex}25`,
-              }}
-            >
-              {INTERRELATION_CATEGORIES[hoveredPair.pair.category].label}
-            </span>
-          </div>
-          <div className="text-[10px] text-slate-400 mt-1.5">
-            Clique na linha para abrir relatório completo
-          </div>
-        </div>
-      )}
+        );
+      })()}
 
       {/* ── BARRA SUPERIOR: BOTÃO "DEIXAR TODOS SOLTOS (MONTAR TIMES)" & SELETORES DINÂMICOS ── */}
       <div className="absolute top-4 left-4 right-4 z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
@@ -1637,6 +1771,37 @@ export const InterrelationsGraph: React.FC<InterrelationsGraphProps> = ({
                 <strong className="text-indigo-300 block mb-0.5">Dica de Liderança:</strong>
                 {activeSquadStatus.recommendation}
               </div>
+
+              {/* Camadas Extras Compartilhadas no Time (Progressivo) */}
+              {squadExtraInsights.length > 0 && (
+                <div className="bg-slate-900/90 p-2.5 rounded-xl border border-sky-500/30 space-y-1.5">
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-sky-300 flex items-center gap-1.5">
+                    <Sparkles className="w-3 h-3" />
+                    <span>Camadas Extras Compartilhadas no Time</span>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                    {squadExtraInsights.map((it, idx) => (
+                      <div
+                        key={idx}
+                        className="p-2 rounded-lg bg-slate-950/70 border border-slate-800 text-[10px]"
+                      >
+                        <div className="text-slate-400 font-semibold">{it.label}</div>
+                        <div
+                          className={`font-bold ${
+                            it.tone === 'emerald'
+                              ? 'text-emerald-300'
+                              : it.tone === 'amber'
+                              ? 'text-amber-300'
+                              : 'text-sky-300'
+                          }`}
+                        >
+                          {it.value}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           )}
         </div>

@@ -56,6 +56,13 @@ import { calculateDimensionScores as calculateIeDimensions } from '../ie/utils/s
 import { generateInitialPDI } from '../ie/utils/insights';
 import { DERS36_ITEMS } from '../ders/data/dersData';
 import { calculateDERS36 } from '../ders/utils/scoring';
+import { createDemoUnifiedReport } from '../lideranca';
+import {
+  MAAS_ATTENTIONAL_QUESTIONS,
+  SELF_REGULATION_QUESTIONS,
+  calculateMaasAttentionalResult,
+  calculateSelfRegulationResult,
+} from '../maas_autorregulacao';
 import { calculateUnifiedCometReport } from '../peap/utils/unified_scoring';
 import { ASQUserAnswer } from '../peap/types/pcq_asq';
 import { PERMA_QUESTIONS } from '../perma/data/questions';
@@ -259,13 +266,27 @@ export function buildCarlosCompletedTests(): CompletedTestRecord[] {
     'Perfil Pessoal'
   );
 
-  // 9. Mapa do Perfil Mental (25 itens)
+  // 9. Mapa do Perfil Mental (25 itens) + SEI 360° (75 itens)
   const mentalSeq: MentalDimensionKey[] = ['L', 'T', 'L', 'R', 'L', 'T', 'E', 'L', 'T', 'L'];
   const mentalAnswers: Record<number, MentalDimensionKey> = {};
   PERFIL_MENTAL_QUESTIONS.forEach((q, idx) => {
     mentalAnswers[q.id] = mentalSeq[idx % mentalSeq.length];
   });
   const mentalScores = calculateMentalidadeScores(mentalAnswers);
+  const mentalSeiResult = {
+    varkKey,
+    varkScores,
+    kolbKey,
+    kolbScores,
+    gardnerKeys,
+    gardnerScores,
+    timings: {
+      varkSeconds: 210,
+      kolbSeconds: 245,
+      gardnerSeconds: 290,
+      totalSeconds: 745,
+    },
+  };
   const mapaMentalResult = {
     id: 'pm_carlos_01',
     participant: {
@@ -276,6 +297,7 @@ export function buildCarlosCompletedTests(): CompletedTestRecord[] {
     },
     answers: mentalAnswers,
     results: mentalScores,
+    seiResult: mentalSeiResult,
     completedAt: '2026-10-10T16:00:00Z',
   };
 
@@ -286,7 +308,7 @@ export function buildCarlosCompletedTests(): CompletedTestRecord[] {
   });
   const mindsetTopResult = calculateMindsetResults(mindsetAnswers);
 
-  // 11. Sabotadores Internos (45 itens)
+  // 11. Sabotadores Internos (45 itens) + Bloco 2 Consciência Atencional (MAAS 15 itens)
   // Ordem dos 9 sabotadores: Crítico, Insistente, Prestativo, Hiper-realizador, Vítima, Hiper-racional, Hipervigilante, Inquieto, Controlador, Esquivo (9x5=45)
   const saboteurLevels = [3, 2, 2, 4, 1, 3, 2, 4, 3];
   const sabotadoresAnswers: number[] = Array.from({ length: 45 }, (_, idx) => {
@@ -294,6 +316,15 @@ export function buildCarlosCompletedTests(): CompletedTestRecord[] {
     const base = saboteurLevels[sabIdx] ?? 2;
     return idx % 2 === 0 ? base : Math.max(1, Math.min(5, base + (sabIdx % 2 === 0 ? 0 : -1)));
   });
+  const maasAnswers: Record<string, number> = {};
+  MAAS_ATTENTIONAL_QUESTIONS.forEach((q, idx) => {
+    const positiveScore = idx % 3 === 0 ? 3 : 4;
+    maasAnswers[q.id] = q.reversed ? 6 - positiveScore : positiveScore;
+  });
+  const carlosMaasResult = calculateMaasAttentionalResult(maasAnswers);
+
+  // 11B. Competência em Liderança (13 Instrumentos Northouse)
+  const carlosLiderancaResult = createDemoUnifiedReport();
 
   // 12. P³ — Âncoras de Carreira + CABIN (164) + RIASEC (12 blocos)
   const techSample = SAMPLE_PROFILES[0];
@@ -370,7 +401,7 @@ export function buildCarlosCompletedTests(): CompletedTestRecord[] {
     pdiItems: iePdi,
   };
 
-  // 14. DERS-36 (36 itens)
+  // 14. DERS-36 (36 itens) + Bloco 2 Autorregulação Comportamental (20 itens)
   const dersRawAnswers: Record<number, number> = {};
   DERS36_ITEMS.forEach((item, idx) => {
     const healthyVal = idx % 3 === 0 ? 2 : 1;
@@ -381,10 +412,18 @@ export function buildCarlosCompletedTests(): CompletedTestRecord[] {
     'Regulação Emocional Adaptativa',
     'Boa clareza emocional e acesso consistente a estratégias de regulação sob pressão.'
   );
+  const autorregulacaoAnswers: Record<string, number> = {};
+  SELF_REGULATION_QUESTIONS.forEach((q, idx) => {
+    const positiveScore = idx % 4 === 0 ? 3 : idx % 2 === 0 ? 4 : 5;
+    autorregulacaoAnswers[q.id] = q.reversed ? 6 - positiveScore : positiveScore;
+  });
+  const carlosAutorregulacaoResult = calculateSelfRegulationResult(autorregulacaoAnswers);
   const dersResult = {
     ...dersCalculated,
     participantName: CARLOS_META.participantName,
     completedAt: '2026-10-12T17:00:00Z',
+    autorregulacaoAnswers,
+    autorregulacaoResult: carlosAutorregulacaoResult,
   };
 
   // 15. PEAP — Mentalidade de Realização
@@ -737,30 +776,22 @@ export function buildCarlosCompletedTests(): CompletedTestRecord[] {
       tkiResult,
     },
     {
-      id: 'rec_carlos_sei',
-      testType: 'sei',
-      testTitle: 'Diagnóstico SEI 360°',
+      id: 'rec_carlos_competencia_lideranca',
+      testType: 'competencia_lideranca',
+      testTitle: 'Competência em Liderança (Northouse 13 Instrumentos)',
       participantId: CARLOS_META.participantId,
       participantName: CARLOS_META.participantName,
       participantEmail: CARLOS_META.participantEmail,
       completedAt: '2026-10-10T11:00:00Z',
-      scores: CARLOS_DISC_SCORES,
-      primaryStyle: 'I',
-      blendKey: `${varkKey} · ${kolbKey}`,
-      seiResult: {
-        varkKey,
-        varkScores,
-        kolbKey,
-        kolbScores,
-        gardnerKeys,
-        gardnerScores,
-        timings: {
-          varkSeconds: 210,
-          kolbSeconds: 245,
-          gardnerSeconds: 290,
-          totalSeconds: 745,
-        },
+      scores: {
+        D: carlosLiderancaResult.macroAreas.find((m) => m.key === 'estilo_situacao')?.percentage ?? 78,
+        I: carlosLiderancaResult.macroAreas.find((m) => m.key === 'relacoes_lmx')?.percentage ?? 82,
+        S: carlosLiderancaResult.macroAreas.find((m) => m.key === 'servico_adaptacao')?.percentage ?? 76,
+        C: carlosLiderancaResult.macroAreas.find((m) => m.key === 'conceito_habilidades')?.percentage ?? 74,
       },
+      primaryStyle: 'I',
+      blendKey: `${carlosLiderancaResult.profileBadge.code} · 3/3 Etapas`,
+      liderancaResult: carlosLiderancaResult,
     },
     {
       id: 'rec_carlos_bigfive',
@@ -817,7 +848,7 @@ export function buildCarlosCompletedTests(): CompletedTestRecord[] {
     {
       id: 'rec_carlos_mapamental',
       testType: 'mapamental',
-      testTitle: 'Mapa do Perfil Mental',
+      testTitle: 'Mapa do Perfil Mental, Dominância Cerebral & SEI 360°',
       participantId: CARLOS_META.participantId,
       participantName: CARLOS_META.participantName,
       participantEmail: CARLOS_META.participantEmail,
@@ -829,8 +860,9 @@ export function buildCarlosCompletedTests(): CompletedTestRecord[] {
         C: mentalScores.percentages.E || 0,
       },
       primaryStyle: 'I',
-      blendKey: mentalScores.ranking.map((r) => r.dimension).join(''),
+      blendKey: `${mentalScores.ranking.map((r) => r.dimension).join('')} · ${varkKey}`,
       mapaMentalResult,
+      seiResult: mentalSeiResult,
     },
     {
       id: 'rec_carlos_mindset',
@@ -848,15 +880,21 @@ export function buildCarlosCompletedTests(): CompletedTestRecord[] {
     {
       id: 'rec_carlos_sabotadores',
       testType: 'sabotadores',
-      testTitle: 'Identificação de Sabotadores Internos',
+      testTitle: 'Sabotadores da Mente + Consciência Atencional (MAAS)',
       participantId: CARLOS_META.participantId,
       participantName: CARLOS_META.participantName,
       participantEmail: CARLOS_META.participantEmail,
       completedAt: '2026-10-10T18:00:00Z',
       scores: CARLOS_DISC_SCORES,
       primaryStyle: 'I',
-      blendKey: 'Sabotadores',
-      sabotadoresResult: { answers: sabotadoresAnswers },
+      blendKey: `Sabotadores + Presença ${carlosMaasResult.mean.toFixed(1)}/5`,
+      sabotadoresResult: {
+        answers: sabotadoresAnswers,
+        maasAnswers,
+        maasResult: carlosMaasResult,
+        completedAt: '2026-10-10T18:00:00Z',
+      },
+      maasResult: carlosMaasResult,
     },
     {
       id: 'rec_carlos_ancoras',
@@ -887,15 +925,16 @@ export function buildCarlosCompletedTests(): CompletedTestRecord[] {
     {
       id: 'rec_carlos_ders',
       testType: 'ders',
-      testTitle: 'DERS-36 — Regulação Emocional',
+      testTitle: 'DERS-36 + Autorregulação Comportamental',
       participantId: CARLOS_META.participantId,
       participantName: CARLOS_META.participantName,
       participantEmail: CARLOS_META.participantEmail,
       completedAt: '2026-10-12T17:00:00Z',
       scores: CARLOS_DISC_SCORES,
       primaryStyle: 'I',
-      blendKey: `DERS ${dersCalculated.totalScore36}/180`,
+      blendKey: `${dersCalculated.totalScore36}/180 · AR ${carlosAutorregulacaoResult.overallMean.toFixed(1)}/5`,
       dersResult,
+      autorregulacaoResult: carlosAutorregulacaoResult,
     },
     {
       id: 'rec_carlos_peap',

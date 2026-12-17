@@ -4,6 +4,7 @@ import { PROFILES_CATALOG } from '../../data/discProfilesData';
 import { PROFILES } from '../../data/discData';
 import { FONT, SANS } from '../../data/discData';
 import { buildDiscPlainSummary } from '../../utils/discPlainSummary';
+import { CometBrandLogo } from '../CometBrandLogo';
 
 interface DiscExecutiveHeaderBannerProps {
   personName: string;
@@ -61,10 +62,10 @@ export const DiscExecutiveHeaderBanner: React.FC<DiscExecutiveHeaderBannerProps>
         <div className="space-y-2 flex-1 min-w-0">
           {/* Logo COMET e Botão de Retorno */}
           <div className="flex items-center justify-between">
-            <img
-              src="/logo.png"
-              alt="Assessment COMET"
-              className="h-12 w-auto object-contain"
+            <CometBrandLogo
+              variant="compact"
+              tone="auto"
+              className="h-11 sm:h-12 w-auto"
             />
             <button
               type="button"
