@@ -114,7 +114,7 @@ export const OrigemDiscModule: React.FC<OrigemDiscModuleProps> = ({
     const record: CompletedTestRecord = {
       id: `rec_origem_disc_${Date.now()}`,
       testType: 'origem_disc',
-      testTitle: `ORIGEM DISC · Formação & Referências (DISC ${discSnapshot.blendKey})`,
+      testTitle: 'ORIGEM DISC — Influências Familiares na Formação do Perfil',
       participantId: currentUser.id,
       participantName: currentUser.name || 'Participante',
       participantEmail: currentUser.email || '',

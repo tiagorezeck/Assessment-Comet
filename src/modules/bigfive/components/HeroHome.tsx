@@ -64,7 +64,7 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
         <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-[1.15]">
           Descubra quem você é com o{' '}
           <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 via-purple-600 to-sky-600 dark:from-indigo-400 dark:via-purple-400 dark:to-sky-400">
-            Teste Big Six (OCEAN-H)
+            BIG SIX — Traços de Personalidade
           </span>
         </h1>
 

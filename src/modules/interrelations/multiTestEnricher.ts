@@ -429,7 +429,7 @@ export function buildEnrichedPairAnalysis(
       synergyDelta -= 5;
       insights.push({
         testId: 'tki',
-        testLabel: 'Conflitos TKI',
+        testLabel: 'TKI — Gestão de Conflitos',
         title: `Escalada Competitiva (${lblA} × ${lblB})`,
         detail: `Ambos tendem a defender posições com firmeza máxima diante de impasses. Sem mediação prévia de critérios objetivos, discussões técnicas podem virar queda de braço.`,
         impact: 'caution',

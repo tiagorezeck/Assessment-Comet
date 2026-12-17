@@ -518,13 +518,13 @@ export const EneagramaResultComponent: React.FC<EneagramaResultComponentProps> =
   return (
     <StandardReportShell
       testId="eneagrama"
-      testName="Eneagrama das Personalidades"
-      instrumentLabel="ENEAGRAMA · ÁREA BÔNUS COMET"
+      testName="Eneagrama — Personalidade e Autoconhecimento"
+      instrumentLabel="Eneagrama — Personalidade e Autoconhecimento"
       reportSubtitle="Relatório Psicométrico Individual · 9 Tipos, Asas XwY & Tríades"
       participantName={participantName || 'Participante'}
       generationDate={completedAtLabel}
       accentHex="#D97706"
-      completeSubtitle="Eneagrama das Personalidades · Diagrama, Centros, Tríades & Dinâmica Clássica"
+      completeSubtitle="Relatório Completo · Eneagrama — Personalidade e Autoconhecimento"
       onRetake={onRetake}
       onClose={onBack}
       sections={sections}

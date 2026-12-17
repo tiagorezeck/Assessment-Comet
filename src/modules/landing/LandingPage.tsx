@@ -58,15 +58,15 @@ const FLAGSHIP_PERSONAL_IDS = new Set([
 
 const DIMENSION_DESCRIPTIONS: Record<string, string> = {
   comportamento:
-    'Mapeia ação visível, comunicação, reação a ameaças sociais (SCARF), gestão de conflitos (TKI), competências executivas de liderança (13 instrumentos Northouse) e preferência cognitiva (MBTI Integrado).',
+    'Mapeia ação visível (DISC), motivadores sociais (SCARF), gestão de conflitos (TKI), perfil de competências (Liderança) e preferências de personalidade (MBTI Integrado).',
   origem:
-    'Investiga traços estruturais da personalidade (Big Six / OCEAN-H), esquemas iniciais desadaptativos (YSQ-S3), estilo de apego adulto, traços táticos (SD3) e referências familiares até os 18 anos (ORIGEM DISC).',
+    'Investiga traços de personalidade (BIG SIX), crenças e padrões emocionais (YSQ-S3), vínculos afetivos (Origem e Apego Adulto), tríade obscura (SD3) e influências familiares (ORIGEM DISC).',
   mentalidade:
-    'Analisa dominância cerebral integrada ao SEI 360° (VARK, Kolb e Gardner), mentalidade de crescimento, sabotadores mentais com consciência atencional (MAAS), carreira (P³) e as 24 forças de caráter (VIA).',
+    'Analisa estilo de pensamento e aprendizagem (Mapa do Perfil Mental), mentalidade de desenvolvimento (Mindset de Crescimento), padrões mentais (MAAS Sabotadores), potencial de carreira (P³) e forças de caráter (VIA 24).',
   emocional:
-    'Avalia inteligência emocional aplicada, dificuldades de regulação emocional (DERS-36) com autorregulação executiva, positividade e capital psicológico (PEAP), florescimento (PERMA) e dinâmica de personalidade no Eneagrama.',
+    'Avalia Inteligência Emocional (IE), regulação emocional e autocontrole (Autorregulação DERS-36), mentalidade de realização pessoal (PEAP), bem-estar e florescimento (PERMA) e Eneagrama.',
   temperamento:
-    'Reúne os 4 temperamentos clássicos com leitura cromática Typix, inventário psicobiológico de Cloninger (TCI), papéis de Keirsey (KTS-II), padrão de reação à frustração e perfil neurotemperamental (BIS/BAS).',
+    'Reúne perfil dos temperamentos (4 Temperamentos), temperamento e caráter (TCI), tipos psicológicos e temperamentais (KTS-II), padrões de reação à frustração (Frustração) e Perfil Neurotemperamental (BIS/BAS).',
 };
 
 export const LandingPage: React.FC<LandingPageProps> = ({
@@ -768,9 +768,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   <li className="flex items-start gap-2.5">
                     <Check className="w-4 h-4 text-[#F26522] shrink-0 mt-1" />
                     <span>
-                      <strong>Atendimento de carreira e liderança:</strong> combine P³ (RIASEC,
-                      CABIN e Âncoras de Schein), DISC, MBTI Integrado e Sabotadores + MAAS com
-                      clientes individuais.
+                      <strong>Atendimento de carreira e liderança:</strong> combine P³ — Perfil
+                      Profissional e Potencial de Carreira, DISC, MBTI Integrado e MAAS Sabotadores
+                      com clientes individuais.
                     </span>
                   </li>
                   <li className="flex items-start gap-2.5">

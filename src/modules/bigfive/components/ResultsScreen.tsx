@@ -762,16 +762,16 @@ export const ResultsScreen: React.FC<ResultsScreenProps> = ({
   return (
     <StandardReportShell
       testId="bigfive"
-      testName="Big Six (OCEAN-H): Personalidade Completa"
-      instrumentLabel={hasHonestyFactor ? 'Seis Grandes Fatores · OCEAN-H' : 'Big Six (OCEAN-H) · Registro 5 Fatores'}
+      testName="BIG SIX — Traços de Personalidade"
+      instrumentLabel="BIG SIX — Traços de Personalidade"
       reportSubtitle="Relatório Psicométrico Individual"
       participantName={participantName}
       generationDate={formattedDate}
       accentHex="#8B5CF6"
       completeSubtitle={
         hasHonestyFactor
-          ? 'Relatório Completo · Big Six (OCEAN-H · 34 Facetas)'
-          : 'Relatório Completo · Big Six (OCEAN-H · Registro 30 Facetas)'
+          ? 'Relatório Completo · BIG SIX — Traços de Personalidade (OCEAN-H · 34 Facetas)'
+          : 'Relatório Completo · BIG SIX — Traços de Personalidade (OCEAN-H · 30 Facetas)'
       }
       onRetake={onRetake}
       onClose={onClose}

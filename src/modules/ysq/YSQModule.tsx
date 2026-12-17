@@ -221,7 +221,7 @@ export const YSQModule: React.FC<YSQModuleProps> = ({
     const rec: CompletedTestRecord = {
       id: `rec_ysq_${Date.now()}`,
       testType: 'ysq',
-      testTitle: 'Questionário de Esquemas Iniciais de Young (YSQ-S3)',
+      testTitle: 'YSQ-S3 — Crenças e Padrões Emocionais',
       participantId: currentUser?.id,
       participantName: currentUser?.name || participant.name || 'Participante',
       participantEmail: currentUser?.email || '',

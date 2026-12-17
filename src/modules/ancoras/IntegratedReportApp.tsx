@@ -1046,9 +1046,9 @@ export const IntegratedReportApp: React.FC<IntegratedReportAppProps> = ({
   return (
     <StandardReportShell
       testId="p3-integrado"
-      testName="Perfil Profissional Integrado (P³)"
-      instrumentLabel="Dossiê Executivo P³ · RIASEC + CABIN + Âncoras"
-      reportSubtitle="Síntese e Análise Cruzada P³"
+      testName="P³ — Perfil Profissional e Potencial de Carreira"
+      instrumentLabel="P³ — Perfil Profissional e Potencial de Carreira"
+      reportSubtitle="Síntese e Análise Cruzada P³ (RIASEC + CABIN + Âncoras)"
       participantName={analysis.participant.name}
       generationDate={analysis.participant.evaluationDate}
       accentHex="#4F46E5"

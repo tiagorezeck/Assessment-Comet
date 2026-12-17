@@ -205,7 +205,7 @@ export const MentalidadeModule: React.FC<MentalidadeModuleProps> = ({
     const rec: CompletedTestRecord = {
       id: `rec_mapamental_${Date.now()}`,
       testType: 'mapamental',
-      testTitle: 'Mapa do Perfil Mental, Dominância Cerebral & SEI 360°',
+      testTitle: 'Mapa do Perfil Mental — Estilo de Pensamento e Aprendizagem',
       participantId: currentUser?.id,
       participantName: finalParticipant.name,
       participantEmail: currentUser?.email || '',

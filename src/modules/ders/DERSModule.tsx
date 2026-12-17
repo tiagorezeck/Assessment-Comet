@@ -117,9 +117,7 @@ export const DERSModule: React.FC<DERSModuleProps> = ({
     const record: CompletedTestRecord = {
       id: recordIdRef.current,
       testType: 'ders',
-      testTitle: res.autorregulacaoResult
-        ? 'DERS-36 + Autorregulação Comportamental'
-        : 'DERS-36: Escala de Dificuldades na Regulação Emocional',
+      testTitle: 'Autorregulação DERS-36 — Regulação Emocional e Autocontrole',
       participantId: currentUser?.id,
       participantName: res.participantName || currentUser?.name || 'Participante',
       participantEmail: currentUser?.email || '',

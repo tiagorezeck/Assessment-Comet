@@ -534,13 +534,13 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
   return (
     <StandardReportShell
       testId="kts"
-      testName="Temperamentos de Keirsey (KTS-II)"
-      instrumentLabel="KTS-II · TEMPERAMENTOS DE KEIRSEY"
+      testName="KTS-II — Tipos Psicológicos e Temperamentais"
+      instrumentLabel="KTS-II — Tipos Psicológicos e Temperamentais"
       reportSubtitle="Relatório Psicométrico Individual · 16 Papéis & 4 Temperamentos"
       participantName={result.profile?.name || 'Participante'}
       generationDate={generationDate}
       accentHex="#0D9488"
-      completeSubtitle="Temperamentos de Keirsey KTS-II · 4 Dicotomias & 16 Papéis"
+      completeSubtitle="Relatório Completo · KTS-II — Tipos Psicológicos e Temperamentais"
       onRetake={onRetake}
       onClose={onClose}
       sections={sections}

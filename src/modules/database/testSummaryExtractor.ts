@@ -1,4 +1,5 @@
 import { CompletedTestRecord } from '../../types/auth';
+import { getOfficialTestDisplayName } from '../tests/registry';
 
 export interface ExtractedTestSummary {
   dimension: string;
@@ -263,9 +264,9 @@ export function extractCompletedTestSummary(record: CompletedTestRecord): Extrac
     const dom = tr.dominantPillar || tr.profileTitle || record.blendKey || 'Tríade';
     return {
       dimension,
-      testCode: 'TRÍADE',
-      primaryMetricLabel: `Tríade · ${dom}`,
-      synthesis: `Gestão do Tempo & Foco: ${dom}`,
+      testCode: 'SD3',
+      primaryMetricLabel: `SD3 · ${dom}`,
+      synthesis: `Tríade Obscura da Personalidade: ${dom}`,
       metricsSummary: topEntries(tr.percentages || tr.scores, 3, '%') || discLine,
       fullPayloadJson,
     };
@@ -285,10 +286,10 @@ export function extractCompletedTestSummary(record: CompletedTestRecord): Extrac
 
   if ((tid === 'mapamental' || tid === 'mentalidade') && record.mapaMentalResult) {
     const mm: any = record.mapaMentalResult;
-    const dom = mm.dominantQuadrant || mm.dominantLabel || record.blendKey || 'Perfil Mental';
+    const dom = mm.dominantQuadrant || mm.dominantLabel || record.blendKey || 'Mapa do Perfil Mental';
     return {
       dimension,
-      testCode: 'MAPA MENTAL',
+      testCode: 'MAPA DO PERFIL MENTAL',
       primaryMetricLabel: `Mental · ${dom}`,
       synthesis: `Quadrante dominante: ${dom}`,
       metricsSummary: topEntries(mm.quadrants || mm.percentages || mm.scores, 4, '%') || discLine,
@@ -298,12 +299,12 @@ export function extractCompletedTestSummary(record: CompletedTestRecord): Extrac
 
   if ((tid === 'mindset_top' || tid === 'mindset') && record.mindsetTopResult) {
     const ms: any = record.mindsetTopResult;
-    const level = ms.mindsetLabel || ms.classification || record.blendKey || 'Mindset';
+    const level = ms.mindsetLabel || ms.classification || record.blendKey || 'Mindset de Crescimento';
     return {
       dimension,
-      testCode: 'MINDSET',
+      testCode: 'MINDSET DE CRESCIMENTO',
       primaryMetricLabel: `Mindset · ${level}`,
-      synthesis: `Mentalidade de Crescimento: ${level}`,
+      synthesis: `Mindset de Crescimento: ${level}`,
       metricsSummary:
         ms.totalScore !== undefined
           ? `Escore: ${safeNum(ms.totalScore)} · ${topEntries(ms.dimensions || ms.scores, 3)}`
@@ -319,9 +320,9 @@ export function extractCompletedTestSummary(record: CompletedTestRecord): Extrac
       : sb.topSaboteur || '';
     return {
       dimension,
-      testCode: 'SABOTADORES',
-      primaryMetricLabel: sb.topSaboteur || record.blendKey || 'Sabotadores',
-      synthesis: top ? `Principais sabotadores: ${top}` : 'Mapeamento de Sabotadores Mentais',
+      testCode: 'MAAS SABOTADORES',
+      primaryMetricLabel: sb.topSaboteur || record.blendKey || 'MAAS Sabotadores',
+      synthesis: top ? `Principais padrões: ${top}` : 'MAAS Sabotadores — Padrões Mentais e Autoconsciência',
       metricsSummary: topEntries(sb.scores, 4) || discLine,
       fullPayloadJson,
     };
@@ -329,12 +330,12 @@ export function extractCompletedTestSummary(record: CompletedTestRecord): Extrac
 
   if (tid === 'ancoras' && record.ancorasResult) {
     const an: any = record.ancorasResult;
-    const primary = an.primaryAnchor?.title || an.dominantAnchor || record.blendKey || 'Âncora';
+    const primary = an.primaryAnchor?.title || an.dominantAnchor || record.blendKey || 'P³';
     return {
       dimension,
-      testCode: 'ÂNCORAS',
-      primaryMetricLabel: `Âncora · ${primary}`,
-      synthesis: `Âncora de carreira dominante: ${primary}`,
+      testCode: 'P³',
+      primaryMetricLabel: `P³ · ${primary}`,
+      synthesis: `Perfil Profissional e Potencial: ${primary}`,
       metricsSummary: topEntries(an.scores, 4) || discLine,
       fullPayloadJson,
     };
@@ -345,9 +346,9 @@ export function extractCompletedTestSummary(record: CompletedTestRecord): Extrac
     const global = ie.globalScore ?? ie.overallScore ?? ie.totalScore;
     return {
       dimension,
-      testCode: 'COMET IE',
-      primaryMetricLabel: global !== undefined ? `IE · ${safeNum(global, 1)}` : record.blendKey || 'COMET IE',
-      synthesis: ie.levelLabel || ie.classification || 'Inteligência Emocional (5 Dimensões)',
+      testCode: 'IE',
+      primaryMetricLabel: global !== undefined ? `IE · ${safeNum(global, 1)}` : record.blendKey || 'IE',
+      synthesis: ie.levelLabel || ie.classification || 'IE — Inteligência Emocional',
       metricsSummary: topEntries(ie.dimensions || ie.scores, 5) || discLine,
       fullPayloadJson,
     };
@@ -395,12 +396,12 @@ export function extractCompletedTestSummary(record: CompletedTestRecord): Extrac
 
   if (tid === 'temperamento') {
     const typix: any = record.typixDiscoveryResult;
-    const dom = typix?.dominantColor || typix?.dominantTemperament || record.blendKey || 'Temperamento';
+    const dom = typix?.dominantColor || typix?.dominantTemperament || record.blendKey || '4 Temperamentos';
     return {
       dimension,
-      testCode: 'TEMPERAMENTO',
-      primaryMetricLabel: `Temp. · ${dom}`,
-      synthesis: `Arquétipo Temperamental: ${dom}`,
+      testCode: '4 TEMPERAMENTOS',
+      primaryMetricLabel: `4 Temp. · ${dom}`,
+      synthesis: `4 Temperamentos: ${dom}`,
       metricsSummary: topEntries(typix?.scores || typix?.colors, 4) || discLine,
       fullPayloadJson,
     };
@@ -408,12 +409,12 @@ export function extractCompletedTestSummary(record: CompletedTestRecord): Extrac
 
   if (tid === 'tci' && record.tciResult) {
     const tci: any = record.tciResult;
-    const arch = tci.archetype?.title || tci.characterType || record.blendKey || 'TCI Cloninger';
+    const arch = tci.archetype?.title || tci.characterType || record.blendKey || 'TCI';
     return {
       dimension,
       testCode: 'TCI',
       primaryMetricLabel: `TCI · ${arch}`,
-      synthesis: `Temperamento & Caráter: ${arch}`,
+      synthesis: `Temperamento e Caráter: ${arch}`,
       metricsSummary: topEntries(tci.scores || tci.dimensions, 4) || discLine,
       fullPayloadJson,
     };
@@ -425,8 +426,8 @@ export function extractCompletedTestSummary(record: CompletedTestRecord): Extrac
     return {
       dimension,
       testCode: 'KTS-II',
-      primaryMetricLabel: `KTS · ${kts.typeCode || role}`,
-      synthesis: `Temperamento Keirsey: ${role}`,
+      primaryMetricLabel: `KTS-II · ${kts.typeCode || role}`,
+      synthesis: `Tipos Psicológicos e Temperamentais: ${role}`,
       metricsSummary: topEntries(kts.axisScores || kts.scores, 4) || discLine,
       fullPayloadJson,
     };
@@ -434,12 +435,12 @@ export function extractCompletedTestSummary(record: CompletedTestRecord): Extrac
 
   if (tid === 'reacao' && record.reacaoResult) {
     const rx: any = record.reacaoResult;
-    const dom = rx.dominantPattern || rx.classification || record.blendKey || 'Reação';
+    const dom = rx.dominantPattern || rx.classification || record.blendKey || 'Frustração';
     return {
       dimension,
-      testCode: 'REAÇÃO',
-      primaryMetricLabel: `Reação · ${dom}`,
-      synthesis: `Padrão à Frustração: ${dom}`,
+      testCode: 'FRUSTRAÇÃO',
+      primaryMetricLabel: `Frustração · ${dom}`,
+      synthesis: `Padrões de Reação à Frustração: ${dom}`,
       metricsSummary: topEntries(rx.dimensions || rx.scores, 4) || discLine,
       fullPayloadJson,
     };
@@ -474,7 +475,7 @@ export function extractCompletedTestSummary(record: CompletedTestRecord): Extrac
       dimension,
       testCode: testCode.replace(/^BONUS_/, 'BÔNUS: '),
       primaryMetricLabel: total !== undefined ? `${cat} (${safeNum(total, 1)})` : String(cat),
-      synthesis: br.report?.headline || br.report?.summary || `${record.testTitle} — ${cat}`,
+      synthesis: br.report?.headline || br.report?.summary || `${getOfficialTestDisplayName(record.testType, record.testTitle)} — ${cat}`,
       metricsSummary: topDim || topEntries(br.scores, 4) || discLine,
       fullPayloadJson,
     };
@@ -484,7 +485,7 @@ export function extractCompletedTestSummary(record: CompletedTestRecord): Extrac
     dimension,
     testCode,
     primaryMetricLabel: record.blendKey || `${record.primaryStyle || 'COMET'}`,
-    synthesis: record.testTitle || testCode,
+    synthesis: getOfficialTestDisplayName(record.testType, record.testTitle) || testCode,
     metricsSummary: discLine,
     fullPayloadJson,
   };

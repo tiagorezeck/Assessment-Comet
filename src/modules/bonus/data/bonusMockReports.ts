@@ -1,5 +1,5 @@
 import type { CompletedTestRecord } from '../../../types/auth';
-import { INSTRUMENT_CATALOG } from './catalog';
+import { formatBonusDisplayTitle, INSTRUMENT_CATALOG } from './catalog';
 import { evaluateInstrument } from '../engine/scoringEngine';
 import { generatePersonalizedReport } from '../engine/reportGenerator';
 import {
@@ -422,7 +422,7 @@ export function buildCarlosBonusTests(meta: CarlosMeta): CompletedTestRecord[] {
     results.push({
       id: `rec_carlos_${cometTestId}`,
       testType: cometTestId,
-      testTitle: `${entry.code} · ${entry.title}`,
+      testTitle: formatBonusDisplayTitle(entry.code, entry.title),
       participantId: meta.participantId,
       participantName: meta.participantName,
       participantEmail: meta.participantEmail,

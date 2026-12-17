@@ -29,7 +29,7 @@ export const ReacaoHeader: React.FC<ReacaoHeaderProps> = ({
           )}
 
           <span className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100 tracking-tight block whitespace-nowrap">
-            Padrão de Reação à Frustração
+            Frustração — Padrões de Reação à Frustração
           </span>
         </div>
       </div>

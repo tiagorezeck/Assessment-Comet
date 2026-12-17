@@ -658,13 +658,13 @@ export const ReportDashboard: React.FC<ReportDashboardProps> = ({
   return (
     <StandardReportShell
       testId="ysq"
-      testName="Esquemas Iniciais (YSQ-S3)"
-      instrumentLabel="Questionário de Esquemas de Young (90 Itens)"
+      testName="YSQ-S3 — Crenças e Padrões Emocionais"
+      instrumentLabel="YSQ-S3 — Crenças e Padrões Emocionais"
       reportSubtitle="Relatório Psicométrico Individual"
       participantName={participant.name || 'Participante'}
       generationDate={participant.completedAt}
       accentHex="#EC4899"
-      completeSubtitle="Relatório Completo · Esquemas Iniciais (YSQ-S3)"
+      completeSubtitle="Relatório Completo · YSQ-S3 — Crenças e Padrões Emocionais"
       onRetake={onNewTest}
       onClose={onClose}
       sections={sections}

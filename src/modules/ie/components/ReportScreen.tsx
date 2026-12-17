@@ -541,13 +541,13 @@ export const ReportScreen: React.FC<ReportScreenProps> = ({
   return (
     <StandardReportShell
       testId="ie"
-      testName="Inteligência Emocional COMET"
-      instrumentLabel="IE · Inteligência Emocional"
+      testName="IE — Inteligência Emocional"
+      instrumentLabel="IE — Inteligência Emocional"
       reportSubtitle="Relatório Psicométrico Individual · 5 Dimensões"
       participantName={participantName || 'Participante'}
       generationDate={formattedDate}
       accentHex="#F43F5E"
-      completeSubtitle="Inteligência Emocional · Mapeamento em 5 Dimensões e PDI"
+      completeSubtitle="IE — Inteligência Emocional · Mapeamento em 5 Dimensões e PDI"
       onRetake={onRetake}
       onClose={onClose}
       sections={sections}

@@ -70,7 +70,7 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
           Terapia Focada em Esquemas &bull; Jeffrey Young
         </div>
         <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-slate-900 tracking-tight leading-tight">
-          Questionário de Esquemas de Young <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-rose-600">YSQ-S3</span>
+          <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-rose-600">YSQ-S3</span> — Crenças e Padrões Emocionais
         </h1>
         <p className="mt-3 text-base sm:text-lg text-slate-600 max-w-2xl mx-auto leading-relaxed">
           Avaliação clínica aprofundada dos 18 Esquemas Iniciais Desadaptativos (EIDs) e dos 5 Domínios

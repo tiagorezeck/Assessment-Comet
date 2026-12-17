@@ -1146,13 +1146,13 @@ export const ScarfResultComponent: React.FC<ScarfResultComponentProps> = ({
   return (
     <StandardReportShell
       testId="scarf"
-      testName="SCARF — Mapa de Sensibilidade Social"
-      instrumentLabel="SCARF · NeuroLeadership Institute"
+      testName="SCARF — Motivadores Sociais"
+      instrumentLabel="SCARF — Motivadores Sociais"
       reportSubtitle="Relatório Psicométrico Individual"
       participantName={data.name || 'Participante'}
       generationDate={createdAt}
       accentHex="#3B82F6"
-      completeSubtitle="Relatório Completo · Mapa de Sensibilidade Social SCARF"
+      completeSubtitle="Relatório Completo · SCARF — Motivadores Sociais"
       onRetake={onRetake}
       onClose={onBackToComet}
       activeTabId={activeTab}

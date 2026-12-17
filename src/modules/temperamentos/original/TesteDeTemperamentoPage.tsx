@@ -584,7 +584,7 @@ const TesteDeTemperamentoPage: FC<TesteDeTemperamentoPageProps> = ({
 
     return (
       <QuestionnaireShell
-        title="Etapa 1 de 2 · Matriz dos 4 Temperamentos Clássicos"
+        title="Etapa 1 de 2 · 4 Temperamentos — Perfil dos Temperamentos"
         subtitle="ESCOLHA A PALAVRA QUE MELHOR DESCREVE SUA NATUREZA ESPONTÂNEA (40 DE 90 QUESTÕES)"
         currentIndex={currentQuestionIndex + 1}
         totalItems={totalQuestions1}

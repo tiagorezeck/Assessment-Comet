@@ -98,7 +98,7 @@ export default function TemperamentModule({
     const record: CompletedTestRecord = {
       id: `rec_temperamento_${Date.now()}`,
       testType: 'temperamento',
-      testTitle: 'Matriz Temperamental & Relatório Cromático',
+      testTitle: '4 Temperamentos — Perfil dos Temperamentos',
       participantId: currentUser.id,
       participantName: cliente.nome || currentUser.name || 'Participante',
       participantEmail: cliente.email || currentUser.email || '',

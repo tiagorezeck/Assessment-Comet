@@ -127,7 +127,7 @@ export const LiderancaModule: React.FC<LiderancaModuleProps> = ({
     const record: CompletedTestRecord = {
       id: recordIdRef.current,
       testType: 'competencia_lideranca',
-      testTitle: 'Competência em Liderança (Northouse 13 Instrumentos)',
+      testTitle: 'Liderança — Perfil de Competências',
       participantId: currentUser?.id,
       participantName: report.respondentName || currentUser?.name || 'Participante',
       participantEmail: currentUser?.email || '',
@@ -225,7 +225,7 @@ export const LiderancaModule: React.FC<LiderancaModuleProps> = ({
                 Comportamento · Northouse 13 Instrumentos
               </div>
               <div className="text-sm font-extrabold text-white truncate">
-                Competência em Liderança (3 Etapas)
+                Liderança — Perfil de Competências
               </div>
             </div>
           </div>

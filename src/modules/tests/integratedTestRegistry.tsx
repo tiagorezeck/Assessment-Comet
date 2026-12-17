@@ -70,7 +70,7 @@ import { TemperamentIntegratedReportPages } from '../../components/integrated-re
 import { A4PageWrapper } from '../../components/integrated-report/A4PageWrapper';
 import { normalizeScoresRecord } from '../perma';
 import { getVerdictForScores } from '../perma/data/verdicts';
-import { getRunnableBonusCatalogEntries } from '../bonus/data/catalog';
+import { getRunnableBonusCatalogEntries, formatBonusDisplayTitle } from '../bonus/data/catalog';
 import { toCometBonusTestId } from '../bonus/types/bonus';
 import { getEnrichedFinalSummary } from '../bonus/engine/reportEnricher';
 import { BonusCharts } from '../bonus/components/BonusCharts';
@@ -144,7 +144,7 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
   // ── 1. COMPORTAMENTO: DISC ──
   {
     id: 'disc',
-    name: 'Avaliação de Perfil DISC',
+    name: 'DISC — Perfil Comportamental',
     shortName: 'DISC',
     areaId: 'comportamento',
     areaName: 'Comportamento',
@@ -414,8 +414,8 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
   // ── 2. TEMPERAMENTO: 4 TEMPERAMENTOS CLÁSSICOS + TYPIX DISCOVERY ──
   {
     id: 'temperamento',
-    name: 'Teste dos 4 Temperamentos Clássicos + Cromático Typix',
-    shortName: 'Temperamentos',
+    name: '4 Temperamentos — Perfil dos Temperamentos',
+    shortName: '4 Temperamentos',
     areaId: 'temperamento',
     areaName: 'Temperamento',
     order: 2,
@@ -642,7 +642,7 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
   // ── 2B. TEMPERAMENTO: TCI — TEMPERAMENTO & CARÁTER (CLONINGER) ──
   {
     id: 'tci',
-    name: 'TCI — Temperamento & Caráter (Cloninger)',
+    name: 'TCI — Temperamento e Caráter',
     shortName: 'TCI',
     areaId: 'temperamento',
     areaName: 'Temperamento',
@@ -829,7 +829,7 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
           <A4PageWrapper
             pageNumber={startPage}
             areaName="DIMENSÃO TEMPERAMENTO"
-            testName="TCI — TEMPERAMENTO & CARÁTER (CLONINGER)"
+            testName="TCI — TEMPERAMENTO E CARÁTER"
             participantName={user.name || record.participantName}
           >
             <div className="space-y-4">{self?.renderSummary(record, user)}</div>
@@ -850,8 +850,8 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
   // ── 2C. TEMPERAMENTO: KTS-II — TEMPERAMENTOS DE KEIRSEY ──
   {
     id: 'kts',
-    name: 'KTS-II — Temperamentos de Keirsey',
-    shortName: 'Keirsey KTS-II',
+    name: 'KTS-II — Tipos Psicológicos e Temperamentais',
+    shortName: 'KTS-II',
     areaId: 'temperamento',
     areaName: 'Temperamento',
     order: 2.8,
@@ -996,7 +996,7 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
           <A4PageWrapper
             pageNumber={startPage}
             areaName="DIMENSÃO TEMPERAMENTO"
-            testName="KTS-II — TEMPERAMENTOS DE KEIRSEY"
+            testName="KTS-II — TIPOS PSICOLÓGICOS E TEMPERAMENTAIS"
             participantName={user.name || record.participantName}
           >
             <div className="space-y-4">{self?.renderSummary(record, user)}</div>
@@ -1017,8 +1017,8 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
   // ── 2D. TEMPERAMENTO: PADRÃO DE REAÇÃO À FRUSTRAÇÃO ──
   {
     id: 'reacao',
-    name: 'Padrão de Reação à Frustração',
-    shortName: 'Padrão de Reação',
+    name: 'Frustração — Padrões de Reação à Frustração',
+    shortName: 'Frustração',
     areaId: 'temperamento',
     areaName: 'Temperamento',
     order: 2.9,
@@ -1205,7 +1205,7 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
           <A4PageWrapper
             pageNumber={startPage}
             areaName="DIMENSÃO TEMPERAMENTO"
-            testName="PADRÃO DE REAÇÃO À FRUSTRAÇÃO"
+            testName="FRUSTRAÇÃO — PADRÕES DE REAÇÃO À FRUSTRAÇÃO"
             participantName={user.name || record.participantName}
           >
             <div className="space-y-4">{self?.renderSummary(record, user)}</div>
@@ -1213,7 +1213,7 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
           <A4PageWrapper
             pageNumber={startPage + 1}
             areaName="DIMENSÃO TEMPERAMENTO"
-            testName="PADRÃO DE REAÇÃO · GATILHOS & PDI"
+            testName="FRUSTRAÇÃO · GATILHOS & PDI"
             participantName={user.name || record.participantName}
           >
             <div className="space-y-4">{self?.renderDetails(record, user)}</div>
@@ -1226,8 +1226,8 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
   // ── 3. ORIGEM: BIG SIX (OCEAN-H) ──
   {
     id: 'bigfive',
-    name: 'Big Six (OCEAN-H) — Personalidade Completa',
-    shortName: 'Big Six (OCEAN-H)',
+    name: 'BIG SIX — Traços de Personalidade',
+    shortName: 'BIG SIX',
     areaId: 'origem',
     areaName: 'Origem',
     order: 3,
@@ -1489,7 +1489,7 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
           <A4PageWrapper
             pageNumber={startPage}
             areaName="DIMENSÃO ORIGEM"
-            testName="BIG SIX (OCEAN-H) · PERSONALIDADE COMPLETA"
+            testName="BIG SIX — TRAÇOS DE PERSONALIDADE"
             participantName={user.name || record.participantName}
           >
             <div className="space-y-4">
@@ -1499,7 +1499,7 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
           <A4PageWrapper
             pageNumber={startPage + 1}
             areaName="DIMENSÃO ORIGEM"
-            testName="BIG SIX (OCEAN-H) · DETALHAMENTO & FACETAS"
+            testName="BIG SIX — DETALHAMENTO & FACETAS"
             participantName={user.name || record.participantName}
           >
             <div className="space-y-4">
@@ -1511,11 +1511,11 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
     },
   },
 
-  // ── 4. MENTALIDADE: MATRIZ DE MINDSET E FORÇAS COGNITIVAS ──
+  // ── 4. MENTALIDADE: MINDSET DE CRESCIMENTO ──
   {
     id: 'mindset',
-    name: 'Matriz de Mindset e Forças Cognitivas',
-    shortName: 'Mindset',
+    name: 'Mindset de Crescimento — Mentalidade de Desenvolvimento',
+    shortName: 'Mindset de Crescimento',
     areaId: 'mentalidade',
     areaName: 'Mentalidade',
     order: 4,
@@ -1598,7 +1598,7 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
           <A4PageWrapper
             pageNumber={startPage}
             areaName="DIMENSÃO MENTALIDADE"
-            testName="MATRIZ DE MINDSET"
+            testName="MINDSET DE CRESCIMENTO — MENTALIDADE DE DESENVOLVIMENTO"
             participantName={user.name || record.participantName}
           >
             <div className="space-y-4">
@@ -1608,7 +1608,7 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
           <A4PageWrapper
             pageNumber={startPage + 1}
             areaName="DIMENSÃO MENTALIDADE"
-            testName="MATRIZ DE MINDSET · DETALHAMENTO"
+            testName="MINDSET DE CRESCIMENTO · DETALHAMENTO"
             participantName={user.name || record.participantName}
           >
             <div className="space-y-4">
@@ -1620,11 +1620,11 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
     },
   },
 
-  // ── 5. EMOCIONAL: INTELIGÊNCIA EMOCIONAL (COMET IE) ──
+  // ── 5. EMOCIONAL: INTELIGÊNCIA EMOCIONAL ──
   {
     id: 'ie',
-    name: 'Inteligência Emocional (COMET IE)',
-    shortName: 'Inteligência Emocional',
+    name: 'IE — Inteligência Emocional',
+    shortName: 'IE',
     areaId: 'emocional',
     areaName: 'Emocional',
     order: 5,
@@ -1844,7 +1844,7 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
           <A4PageWrapper
             pageNumber={startPage}
             areaName="DIMENSÃO EMOCIONAL"
-            testName="INTELIGÊNCIA EMOCIONAL (COMET IE)"
+            testName="IE — INTELIGÊNCIA EMOCIONAL"
             participantName={user.name || record.participantName}
           >
             <div className="space-y-4">
@@ -1854,7 +1854,7 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
           <A4PageWrapper
             pageNumber={startPage + 1}
             areaName="DIMENSÃO EMOCIONAL"
-            testName="INTELIGÊNCIA EMOCIONAL · DETALHAMENTO"
+            testName="IE — INTELIGÊNCIA EMOCIONAL · DETALHAMENTO"
             participantName={user.name || record.participantName}
           >
             <div className="space-y-4">
@@ -1869,8 +1869,8 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
   // ── 5B. EMOCIONAL: DERS-36 REGULAÇÃO EMOCIONAL COMPLETA ──
   {
     id: 'ders',
-    name: 'DERS-36 — Regulação Emocional Completa',
-    shortName: 'DERS-36',
+    name: 'Autorregulação DERS-36 — Regulação Emocional e Autocontrole',
+    shortName: 'Autorregulação DERS-36',
     areaId: 'emocional',
     areaName: 'Emocional',
     order: 6,
@@ -1985,7 +1985,7 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
           <A4PageWrapper
             pageNumber={startPage}
             areaName="DIMENSÃO EMOCIONAL"
-            testName="DERS-36 — REGULAÇÃO EMOCIONAL COMPLETA"
+            testName="AUTORREGULAÇÃO DERS-36 — REGULAÇÃO EMOCIONAL E AUTOCONTROLE"
             participantName={user.name || record.participantName}
           >
             <div className="space-y-4">{self?.renderSummary(record, user)}</div>
@@ -1993,7 +1993,7 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
           <A4PageWrapper
             pageNumber={startPage + 1}
             areaName="DIMENSÃO EMOCIONAL"
-            testName="DERS-36 · DETALHAMENTO DAS 6 SUBESCALAS"
+            testName="AUTORREGULAÇÃO DERS-36 · DETALHAMENTO DAS 6 SUBESCALAS"
             participantName={user.name || record.participantName}
           >
             <div className="space-y-4">{self?.renderDetails(record, user)}</div>
@@ -2003,10 +2003,10 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
     },
   },
 
-  // ── 5C. EMOCIONAL: PEAP — MENTALIDADE DE REALIZAÇÃO ──
+  // ── 5C. EMOCIONAL: PEAP — MENTALIDADE DE REALIZAÇÃO PESSOAL ──
   {
     id: 'peap',
-    name: 'PEAP — Mentalidade de Realização',
+    name: 'PEAP — Mentalidade de Realização Pessoal',
     shortName: 'PEAP',
     areaId: 'emocional',
     areaName: 'Emocional',
@@ -2159,7 +2159,7 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
           <A4PageWrapper
             pageNumber={startPage}
             areaName="DIMENSÃO EMOCIONAL"
-            testName="PEAP — MENTALIDADE DE REALIZAÇÃO"
+            testName="PEAP — MENTALIDADE DE REALIZAÇÃO PESSOAL"
             participantName={user.name || record.participantName}
           >
             <div className="space-y-4">{self?.renderSummary(record, user)}</div>
@@ -2177,10 +2177,10 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
     },
   },
 
-  // ── 5D. EMOCIONAL: PERMA — BEM-ESTAR & FLORESCIMENTO ──
+  // ── 5D. EMOCIONAL: PERMA — BEM-ESTAR E FLORESCIMENTO ──
   {
     id: 'perma',
-    name: 'PERMA — Bem-Estar & Florescimento',
+    name: 'PERMA — Bem-Estar e Florescimento',
     shortName: 'PERMA',
     areaId: 'emocional',
     areaName: 'Emocional',
@@ -2334,7 +2334,7 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
           <A4PageWrapper
             pageNumber={startPage}
             areaName="DIMENSÃO EMOCIONAL"
-            testName="PERMA — BEM-ESTAR & FLORESCIMENTO"
+            testName="PERMA — BEM-ESTAR E FLORESCIMENTO"
             participantName={user.name || record.participantName}
           >
             <div className="space-y-4">{self?.renderSummary(record, user)}</div>
@@ -2352,10 +2352,10 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
     },
   },
 
-  // ── 5B. COMPORTAMENTO: MBTI INTEGRADO (OEJTS 1.2 + MBTI-40) ──
+  // ── 5B. COMPORTAMENTO: MBTI INTEGRADO ──
   {
     id: 'mbti_integrado',
-    name: 'MBTI Integrado (OEJTS 1.2 + MBTI-40)',
+    name: 'MBTI Integrado — Preferências de Personalidade',
     shortName: 'MBTI Integrado',
     areaId: 'comportamento',
     areaName: 'Comportamento',
@@ -2454,7 +2454,7 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
         <A4PageWrapper
           pageNumber={startPage}
           areaName="DIMENSÃO COMPORTAMENTO"
-          testName="MBTI INTEGRADO (OEJTS 1.2 + MBTI-40)"
+          testName="MBTI INTEGRADO — PREFERÊNCIAS DE PERSONALIDADE"
           participantName={user.name || record.participantName}
         >
           <div className="space-y-4">
@@ -2466,11 +2466,11 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
     },
   },
 
-  // ── 6. MENTALIDADE: VIA 24 FORÇAS DE CARÁTER & 6 VIRTUDES (IPIP-VIA-R) ──
+  // ── 6. MENTALIDADE: VIA 24 FORÇAS DE CARÁTER E 6 VIRTUDES ──
   {
     id: 'ipip_via_r',
-    name: 'VIA 24 Forças de Caráter & 6 Virtudes (IPIP-VIA-R)',
-    shortName: 'VIA 24 Forças',
+    name: 'VIA 24 — 24 Forças de Caráter e 6 Virtudes',
+    shortName: 'VIA 24',
     areaId: 'mentalidade',
     areaName: 'Mentalidade',
     order: 4.5,
@@ -2560,7 +2560,7 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
         <A4PageWrapper
           pageNumber={startPage}
           areaName="DIMENSÃO MENTALIDADE"
-          testName="VIA 24 FORÇAS DE CARÁTER & 6 VIRTUDES (IPIP-VIA-R)"
+          testName="VIA 24 — 24 FORÇAS DE CARÁTER E 6 VIRTUDES"
           participantName={user.name || record.participantName}
         >
           <div className="space-y-4">
@@ -2572,11 +2572,11 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
     },
   },
 
-  // ── 7. TEMPERAMENTO: PERFIL NEUROTEMPERAMENTAL COMET ──
+  // ── 7. TEMPERAMENTO: PERFIL NEUROTEMPERAMENTAL (BIS/BAS) ──
   {
     id: 'neurotemperamento',
-    name: 'Perfil Neurotemperamental COMET (BIS/BAS, Impulso & Sensibilidade)',
-    shortName: 'Neurotemperamento',
+    name: 'Perfil Neurotemperamental (BIS/BAS) — Sensibilidade, Impulsividade e Reatividade',
+    shortName: 'Perfil Neurotemperamental (BIS/BAS)',
     areaId: 'temperamento',
     areaName: 'Temperamento',
     order: 2.95,
@@ -2615,7 +2615,7 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
           <div className="p-5 rounded-2xl bg-gradient-to-r from-slate-900 via-emerald-950/85 to-slate-900 text-white border border-slate-800 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
             <div>
               <div className="text-[10px] font-black uppercase tracking-widest text-emerald-300">
-                Dimensão Temperamento · Perfil Neurotemperamental COMET (84 itens)
+                Dimensão Temperamento · Perfil Neurotemperamental (BIS/BAS) (84 itens)
               </div>
               <h3 className="text-lg sm:text-xl font-black mt-1">
                 {res?.report.headlineResult || record.blendKey || 'Perfil Neurotemperamental Mapeado'}
@@ -2673,7 +2673,7 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
         <A4PageWrapper
           pageNumber={startPage}
           areaName="DIMENSÃO TEMPERAMENTO"
-          testName="PERFIL NEUROTEMPERAMENTAL COMET (BIS/BAS, IMPULSO & SENSIBILIDADE)"
+          testName="PERFIL NEUROTEMPERAMENTAL (BIS/BAS) — SENSIBILIDADE, IMPULSIVIDADE E REATIVIDADE"
           participantName={user.name || record.participantName}
         >
           <div className="space-y-4">
@@ -2685,10 +2685,10 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
     },
   },
 
-  // ── EMOCIONAL NÍVEL 5: ENEAGRAMA DAS PERSONALIDADES ──
+  // ── EMOCIONAL NÍVEL 5: ENEAGRAMA ──
   {
     id: 'eneagrama',
-    name: 'Eneagrama das Personalidades',
+    name: 'Eneagrama — Personalidade e Autoconhecimento',
     shortName: 'Eneagrama',
     areaId: 'emocional',
     areaName: 'Emocional',
@@ -2875,14 +2875,14 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
 
       return (
         <>
-          <A4PageWrapper pageNumber={startPage} areaName="DIMENSÃO EMOCIONAL" testName="Eneagrama das Personalidades" participantName={pName}>
+          <A4PageWrapper pageNumber={startPage} areaName="DIMENSÃO EMOCIONAL" testName="Eneagrama — Personalidade e Autoconhecimento" participantName={pName}>
             <div className="border-b border-slate-200 dark:border-slate-800 pb-3 flex items-center justify-between">
               <div>
                 <div className="text-[10px] font-black uppercase tracking-widest text-amber-600 dark:text-amber-400">
                   DIMENSÃO EMOCIONAL · MAPEAMENTO MOTIVACIONAL
                 </div>
                 <h3 className="text-lg font-black text-slate-900 dark:text-white">
-                  Eneagrama das Personalidades — Tipo {res.dominant} ({res.wingCode})
+                  Eneagrama — Personalidade e Autoconhecimento · Tipo {res.dominant} ({res.wingCode})
                 </h3>
               </div>
               <span className="text-xs font-mono tabular-nums text-slate-400">Pág. {startPage}</span>
@@ -2952,7 +2952,7 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
             )}
           </A4PageWrapper>
 
-          <A4PageWrapper pageNumber={startPage + 1} areaName="DIMENSÃO EMOCIONAL" testName="Eneagrama das Personalidades" participantName={pName}>
+          <A4PageWrapper pageNumber={startPage + 1} areaName="DIMENSÃO EMOCIONAL" testName="Eneagrama — Personalidade e Autoconhecimento" participantName={pName}>
             <div className="border-b border-slate-200 dark:border-slate-800 pb-3 flex items-center justify-between">
               <div>
                 <div className="text-[10px] font-black uppercase tracking-widest text-amber-600 dark:text-amber-400">
@@ -3058,10 +3058,10 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
     },
   },
 
-  // ── ORIGEM NÍVEL 5: ORIGEM DISC — INFLUÊNCIAS FAMILIARES & FORMAÇÃO ──
+  // ── ORIGEM NÍVEL 5: ORIGEM DISC — INFLUÊNCIAS FAMILIARES NA FORMAÇÃO DO PERFIL ──
   {
     id: 'origem_disc',
-    name: 'ORIGEM DISC — Influências Familiares & Formação',
+    name: 'ORIGEM DISC — Influências Familiares na Formação do Perfil',
     shortName: 'ORIGEM DISC',
     areaId: 'origem',
     areaName: 'Origem',
@@ -3176,14 +3176,14 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
       const pName = record.participantName;
       return (
         <>
-          <A4PageWrapper pageNumber={startPage} areaName="DIMENSÃO ORIGEM" testName="ORIGEM DISC — Formação Comportamental" participantName={pName}>
+          <A4PageWrapper pageNumber={startPage} areaName="DIMENSÃO ORIGEM" testName="ORIGEM DISC — Influências Familiares na Formação do Perfil" participantName={pName}>
             <div className="border-b border-slate-200 dark:border-slate-800 pb-3 flex items-center justify-between">
               <div>
                 <div className="text-[10px] font-black uppercase tracking-widest text-indigo-600 dark:text-indigo-400">
                   DIMENSÃO ORIGEM · REFERÊNCIAS FAMILIARES &amp; DISC
                 </div>
                 <h3 className="text-lg font-black text-slate-900 dark:text-white">
-                  ORIGEM DISC — Síntese Exploratória (DISC {res.discSnapshot.blendKey})
+                  ORIGEM DISC — Influências Familiares na Formação do Perfil (DISC {res.discSnapshot.blendKey})
                 </h3>
               </div>
               <span className="text-xs font-mono tabular-nums text-slate-400">Pág. {startPage}</span>
@@ -3271,7 +3271,7 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
     const accentHex = item.library === 'professional' ? '#0F766E' : '#D97706';
     return {
       id: cometId,
-      name: `${item.code} — ${item.title}`,
+      name: formatBonusDisplayTitle(item.code, item.title),
       shortName: item.code,
       areaId: 'bonus',
       areaName: 'Bônus',
@@ -3366,7 +3366,7 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
           <A4PageWrapper
             pageNumber={startPage}
             areaName={`BÔNUS · ${item.categoryLabel.toUpperCase()}`}
-            testName={`${item.code} — ${item.title}`}
+            testName={formatBonusDisplayTitle(item.code, item.title)}
             participantName={user.name || record.participantName}
           >
             <div className="space-y-4">

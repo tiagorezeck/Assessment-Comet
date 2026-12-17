@@ -30,7 +30,7 @@ export const Header: React.FC<HeaderProps> = ({
           title="Ir para a página inicial"
         >
           <span className="font-serif text-lg sm:text-xl font-semibold tracking-tight text-stone-100 group-hover:text-amber-300 transition-colors whitespace-nowrap">
-            Sabotadores da Mente
+            MAAS Sabotadores
           </span>
         </button>
 

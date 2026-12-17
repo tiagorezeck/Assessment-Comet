@@ -307,7 +307,7 @@ export const P3HomeGuide: React.FC<P3HomeGuideProps> = ({
       <section className="space-y-5">
         <div className="space-y-1.5">
           <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-slate-900 dark:text-white">
-            P³: Perfil Profissional Potencial
+            P³ — Perfil Profissional e Potencial de Carreira
           </h1>
           <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 font-medium">
             Avaliação, autoconhecimento e direcionamento profissional em três etapas.

@@ -538,7 +538,7 @@ export const PersonalStoreModal: React.FC<PersonalStoreModalProps> = ({
                               className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-900 dark:text-white"
                             >
                               {areaTests.map((t) => (
-                                <option key={t.id} value={t.id}>
+                                <option key={t.id} value={t.id} title={t.name}>
                                   {t.shortName}
                                 </option>
                               ))}
@@ -586,7 +586,7 @@ export const PersonalStoreModal: React.FC<PersonalStoreModalProps> = ({
                                 {selected && <Check className="w-3 h-3" />}
                               </div>
                               <div className="min-w-0">
-                                <div className="text-xs font-bold truncate">{t.shortName}</div>
+                                <div className="text-xs font-bold truncate" title={t.name}>{t.shortName}</div>
                                 <div className="text-[10px] text-slate-400 truncate">
                                   {t.dimensionName}
                                 </div>

@@ -1147,7 +1147,7 @@ export default function App() {
     const record: CompletedTestRecord = {
       id: `rec_${Date.now()}`,
       testType: 'disc',
-      testTitle: 'Avaliação de Perfil DISC & Forças de Liderança',
+      testTitle: 'DISC — Perfil Comportamental',
       participantId: currentUser?.id,
       participantName: finalName,
       participantEmail: participantEmail.trim() || currentUser?.email,

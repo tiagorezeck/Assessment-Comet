@@ -591,13 +591,13 @@ export const UnifiedReportView: React.FC<UnifiedReportViewProps> = ({
   return (
     <StandardReportShell
       testId="peap"
-      testName="Mentalidade de Realização (PEAP)"
-      instrumentLabel="PEAP · P-Scale, ELOT, ASQ & PCQ-24"
-      reportSubtitle="Relatório Psicométrico Integrado · 4 Etapas"
+      testName="PEAP — Mentalidade de Realização Pessoal"
+      instrumentLabel="PEAP — Mentalidade de Realização Pessoal"
+      reportSubtitle="Relatório Psicométrico Integrado · 4 Etapas (P-Scale, ELOT, ASQ & PCQ-24)"
       participantName={participant.name || 'Participante'}
       generationDate={formattedDate}
       accentHex="#F97316"
-      completeSubtitle="PEAP · Positividade, Expectativas, Atribuições e Capital Psicológico"
+      completeSubtitle="Relatório Completo · PEAP — Mentalidade de Realização Pessoal"
       onRetake={onNewAssessment}
       onClose={onClose}
       sections={sections}

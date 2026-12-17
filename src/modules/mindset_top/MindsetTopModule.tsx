@@ -336,7 +336,7 @@ export const MindsetTopModule: React.FC<MindsetTopModuleProps> = ({
     const rec: CompletedTestRecord = {
       id: `rec_mindsettop_${Date.now()}`,
       testType: 'mindset_top',
-      testTitle: 'Mindset de Crescimento Dweck & COMET (10 Dimensões)',
+      testTitle: 'Mindset de Crescimento — Mentalidade de Desenvolvimento',
       participantId: currentUser?.id,
       participantName,
       participantEmail: currentUser?.email || '',
@@ -1369,8 +1369,8 @@ export const MindsetTopModule: React.FC<MindsetTopModuleProps> = ({
           return (
             <StandardReportShell
               testId="mindset_top"
-              testName="Mindset de Crescimento (10 Dimensões)"
-              instrumentLabel="Mindset de Crescimento Dweck & COMET"
+              testName="Mindset de Crescimento — Mentalidade de Desenvolvimento"
+              instrumentLabel="Mindset de Crescimento — Mentalidade de Desenvolvimento"
               reportSubtitle="Relatório Psicométrico Individual"
               participantName={participantName}
               accentHex="#10B981"

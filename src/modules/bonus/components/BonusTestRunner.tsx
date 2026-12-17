@@ -26,6 +26,7 @@ import {
 } from '../types/bonus';
 import { evaluateInstrument } from '../engine/scoringEngine';
 import { generatePersonalizedReport } from '../engine/reportGenerator';
+import { formatBonusDisplayTitle } from '../data/catalog';
 import { scrollPageToTop } from '../../../utils/scrollTop';
 
 interface BonusTestRunnerProps {
@@ -83,7 +84,7 @@ export const BonusTestRunner: React.FC<BonusTestRunnerProps> = ({
     const minElapsedSeconds = Math.max(15, Math.round(baseSeconds * 0.25));
     return {
       id: toCometBonusTestId(instrument.id),
-      title: `${instrument.code} · ${instrument.title}`,
+      title: formatBonusDisplayTitle(instrument.code, instrument.title),
       shortTitle: instrument.code,
       areaLabel: instrument.categoryLabel,
       subtitle: cfg?.timeframe || instrument.purpose,
@@ -289,7 +290,7 @@ export const BonusTestRunner: React.FC<BonusTestRunnerProps> = ({
     const record: CompletedTestRecord = {
       id: `rec_${Date.now()}_${cometTestId}`,
       testType: cometTestId,
-      testTitle: `${instrument.code} · ${instrument.title}`,
+      testTitle: formatBonusDisplayTitle(instrument.code, instrument.title),
       participantId,
       participantName,
       participantEmail,
@@ -370,7 +371,7 @@ export const BonusTestRunner: React.FC<BonusTestRunnerProps> = ({
 
       {currentQuestion && (
         <QuestionnaireShell
-          title={`${instrument.code} · ${instrument.title}`}
+          title={formatBonusDisplayTitle(instrument.code, instrument.title)}
           subtitle={cfg.instructions}
           currentIndex={currentIdx + 1}
           totalItems={totalQuestions}

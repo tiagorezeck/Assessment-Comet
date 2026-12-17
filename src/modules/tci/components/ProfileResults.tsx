@@ -240,13 +240,13 @@ export const ProfileResults: React.FC<ProfileResultsProps> = ({
   return (
     <StandardReportShell
       testId="tci"
-      testName="Inventário TCI de Cloninger"
-      instrumentLabel="TCI · TEMPERAMENTO & CARÁTER (CLONINGER)"
+      testName="TCI — Temperamento e Caráter"
+      instrumentLabel="TCI — Temperamento e Caráter"
       reportSubtitle="Relatório Psicométrico Individual · 7 Dimensões Psicobiológicas"
       participantName={profile.name || 'Participante'}
       generationDate={profile.date}
       accentHex="#059669"
-      completeSubtitle="Temperamento & Caráter TCI · 7 Dimensões Psicobiológicas"
+      completeSubtitle="Relatório Completo · TCI — Temperamento e Caráter"
       onRetake={onRetake}
       onClose={onClose}
       sections={sections}

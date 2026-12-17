@@ -1,5 +1,6 @@
 import { DimensionId, TestDefinition } from './types';
-import { getRunnableBonusCatalogEntries } from '../bonus/data/catalog';
+import { formatBonusDisplayTitle, getBonusInstrumentById, getRunnableBonusCatalogEntries } from '../bonus/data/catalog';
+import { getBatteryById } from '../bonus/data/clusterBatteries';
 import { toCometBonusTestId } from '../bonus/types/bonus';
 
 export const DIMENSIONS_ORDER: Array<{ id: DimensionId; name: string; color: string }> = [
@@ -25,7 +26,7 @@ export const AVAILABLE_TESTS: TestDefinition[] = [
   // ── DIMENSÃO 1: COMPORTAMENTO ──
   {
     id: 'disc',
-    name: 'DISC — Perfil Comportamental & Forças',
+    name: 'DISC — Perfil Comportamental',
     shortName: 'DISC',
     category: 'Comportamento',
     dimensionId: 'comportamento',
@@ -40,7 +41,7 @@ export const AVAILABLE_TESTS: TestDefinition[] = [
   },
   {
     id: 'scarf',
-    name: 'SCARF — Neurociência Social',
+    name: 'SCARF — Motivadores Sociais',
     shortName: 'SCARF',
     category: 'Comportamento',
     dimensionId: 'comportamento',
@@ -55,8 +56,8 @@ export const AVAILABLE_TESTS: TestDefinition[] = [
   },
   {
     id: 'tki',
-    name: 'Gestão de Conflitos TKI (Thomas-Kilmann)',
-    shortName: 'Conflitos TKI',
+    name: 'TKI — Gestão de Conflitos',
+    shortName: 'TKI',
     category: 'Comportamento',
     dimensionId: 'comportamento',
     dimensionName: 'Comportamento',
@@ -70,8 +71,8 @@ export const AVAILABLE_TESTS: TestDefinition[] = [
   },
   {
     id: 'competencia_lideranca',
-    name: 'Competência em Liderança (13 Instrumentos Northouse)',
-    shortName: 'Liderança 360°',
+    name: 'Liderança — Perfil de Competências',
+    shortName: 'Liderança',
     category: 'Comportamento',
     dimensionId: 'comportamento',
     dimensionName: 'Comportamento',
@@ -85,7 +86,7 @@ export const AVAILABLE_TESTS: TestDefinition[] = [
   },
   {
     id: 'mbti_integrado',
-    name: 'MBTI Integrado (OEJTS 1.2 + MBTI-40)',
+    name: 'MBTI Integrado — Preferências de Personalidade',
     shortName: 'MBTI Integrado',
     category: 'Comportamento',
     dimensionId: 'comportamento',
@@ -102,8 +103,8 @@ export const AVAILABLE_TESTS: TestDefinition[] = [
   // ── DIMENSÃO 2: ORIGEM ──
   {
     id: 'bigfive',
-    name: 'Big Six (OCEAN-H) — Personalidade Completa',
-    shortName: 'Big Six (OCEAN-H)',
+    name: 'BIG SIX — Traços de Personalidade',
+    shortName: 'BIG SIX',
     category: 'Origem',
     dimensionId: 'origem',
     dimensionName: 'Origem',
@@ -117,7 +118,7 @@ export const AVAILABLE_TESTS: TestDefinition[] = [
   },
   {
     id: 'ysq',
-    name: 'Esquemas Iniciais de Young (YSQ-S3)',
+    name: 'YSQ-S3 — Crenças e Padrões Emocionais',
     shortName: 'YSQ-S3',
     category: 'Origem',
     dimensionId: 'origem',
@@ -132,8 +133,8 @@ export const AVAILABLE_TESTS: TestDefinition[] = [
   },
   {
     id: 'apego',
-    name: 'Origem Comportamental e Apego Adulto',
-    shortName: 'Apego Adulto',
+    name: 'Origem e Apego Adulto — Vínculos e Padrões Afetivos',
+    shortName: 'Origem e Apego Adulto',
     category: 'Origem',
     dimensionId: 'origem',
     dimensionName: 'Origem',
@@ -147,8 +148,8 @@ export const AVAILABLE_TESTS: TestDefinition[] = [
   },
   {
     id: 'triade',
-    name: 'SD3 — Short Dark Triad (Tríade Obscura)',
-    shortName: 'Tríade Obscura',
+    name: 'SD3 — Tríade Obscura da Personalidade',
+    shortName: 'SD3',
     category: 'Origem',
     dimensionId: 'origem',
     dimensionName: 'Origem',
@@ -162,7 +163,7 @@ export const AVAILABLE_TESTS: TestDefinition[] = [
   },
   {
     id: 'origem_disc',
-    name: 'ORIGEM DISC — Influências Familiares & Formação',
+    name: 'ORIGEM DISC — Influências Familiares na Formação do Perfil',
     shortName: 'ORIGEM DISC',
     category: 'Origem',
     dimensionId: 'origem',
@@ -179,8 +180,8 @@ export const AVAILABLE_TESTS: TestDefinition[] = [
   // ── DIMENSÃO 3: MENTALIDADE ──
   {
     id: 'mapamental',
-    name: 'Mapa do Perfil Mental, Dominância Cerebral & SEI 360°',
-    shortName: 'Perfil Mental + SEI',
+    name: 'Mapa do Perfil Mental — Estilo de Pensamento e Aprendizagem',
+    shortName: 'Mapa do Perfil Mental',
     category: 'Mentalidade',
     dimensionId: 'mentalidade',
     dimensionName: 'Mentalidade',
@@ -194,8 +195,8 @@ export const AVAILABLE_TESTS: TestDefinition[] = [
   },
   {
     id: 'mindset_top',
-    name: 'Mindset de Crescimento Dweck & COMET',
-    shortName: 'Mindset Crescimento',
+    name: 'Mindset de Crescimento — Mentalidade de Desenvolvimento',
+    shortName: 'Mindset de Crescimento',
     category: 'Mentalidade',
     dimensionId: 'mentalidade',
     dimensionName: 'Mentalidade',
@@ -209,8 +210,8 @@ export const AVAILABLE_TESTS: TestDefinition[] = [
   },
   {
     id: 'sabotadores',
-    name: 'Sabotadores da Mente + Consciência Atencional (MAAS)',
-    shortName: 'Sabotadores + MAAS',
+    name: 'MAAS Sabotadores — Padrões Mentais e Autoconsciência',
+    shortName: 'MAAS Sabotadores',
     category: 'Mentalidade',
     dimensionId: 'mentalidade',
     dimensionName: 'Mentalidade',
@@ -224,8 +225,8 @@ export const AVAILABLE_TESTS: TestDefinition[] = [
   },
   {
     id: 'ancoras',
-    name: 'P³ — Perfil Profissional Potencial (RIASEC, CABIN & Âncoras)',
-    shortName: 'P³ Carreira',
+    name: 'P³ — Perfil Profissional e Potencial de Carreira',
+    shortName: 'P³',
     category: 'Mentalidade',
     dimensionId: 'mentalidade',
     dimensionName: 'Mentalidade',
@@ -239,8 +240,8 @@ export const AVAILABLE_TESTS: TestDefinition[] = [
   },
   {
     id: 'ipip_via_r',
-    name: 'VIA 24 Forças de Caráter & 6 Virtudes (IPIP-VIA-R)',
-    shortName: 'VIA 24 Forças',
+    name: 'VIA 24 — 24 Forças de Caráter e 6 Virtudes',
+    shortName: 'VIA 24',
     category: 'Mentalidade',
     dimensionId: 'mentalidade',
     dimensionName: 'Mentalidade',
@@ -256,8 +257,8 @@ export const AVAILABLE_TESTS: TestDefinition[] = [
   // ── DIMENSÃO 4: EMOCIONAL ──
   {
     id: 'ie',
-    name: 'Inteligência Emocional (COMET IE)',
-    shortName: 'Inteligência Emocional',
+    name: 'IE — Inteligência Emocional',
+    shortName: 'IE',
     category: 'Emocional',
     dimensionId: 'emocional',
     dimensionName: 'Emocional',
@@ -271,8 +272,8 @@ export const AVAILABLE_TESTS: TestDefinition[] = [
   },
   {
     id: 'ders',
-    name: 'DERS-36 + Autorregulação Comportamental',
-    shortName: 'DERS-36 + Autorregulação',
+    name: 'Autorregulação DERS-36 — Regulação Emocional e Autocontrole',
+    shortName: 'Autorregulação DERS-36',
     category: 'Emocional',
     dimensionId: 'emocional',
     dimensionName: 'Emocional',
@@ -286,7 +287,7 @@ export const AVAILABLE_TESTS: TestDefinition[] = [
   },
   {
     id: 'peap',
-    name: 'PEAP — Mentalidade de Realização',
+    name: 'PEAP — Mentalidade de Realização Pessoal',
     shortName: 'PEAP',
     category: 'Emocional',
     dimensionId: 'emocional',
@@ -301,7 +302,7 @@ export const AVAILABLE_TESTS: TestDefinition[] = [
   },
   {
     id: 'perma',
-    name: 'PERMA-Profiler — Bem-Estar & Florescimento',
+    name: 'PERMA — Bem-Estar e Florescimento',
     shortName: 'PERMA',
     category: 'Emocional',
     dimensionId: 'emocional',
@@ -316,7 +317,7 @@ export const AVAILABLE_TESTS: TestDefinition[] = [
   },
   {
     id: 'eneagrama',
-    name: 'Eneagrama das Personalidades',
+    name: 'Eneagrama — Personalidade e Autoconhecimento',
     shortName: 'Eneagrama',
     category: 'Emocional',
     dimensionId: 'emocional',
@@ -333,7 +334,7 @@ export const AVAILABLE_TESTS: TestDefinition[] = [
   // ── DIMENSÃO 5: TEMPERAMENTO ──
   {
     id: 'temperamento',
-    name: 'Matriz dos 4 Temperamentos Clássicos + Cromático Typix',
+    name: '4 Temperamentos — Perfil dos Temperamentos',
     shortName: '4 Temperamentos',
     category: 'Temperamento',
     dimensionId: 'temperamento',
@@ -348,8 +349,8 @@ export const AVAILABLE_TESTS: TestDefinition[] = [
   },
   {
     id: 'tci',
-    name: 'TCI — Temperamento & Caráter (Cloninger)',
-    shortName: 'TCI Cloninger',
+    name: 'TCI — Temperamento e Caráter',
+    shortName: 'TCI',
     category: 'Temperamento',
     dimensionId: 'temperamento',
     dimensionName: 'Temperamento',
@@ -363,8 +364,8 @@ export const AVAILABLE_TESTS: TestDefinition[] = [
   },
   {
     id: 'kts',
-    name: 'KTS-II — Temperamentos de Keirsey',
-    shortName: 'Keirsey KTS-II',
+    name: 'KTS-II — Tipos Psicológicos e Temperamentais',
+    shortName: 'KTS-II',
     category: 'Temperamento',
     dimensionId: 'temperamento',
     dimensionName: 'Temperamento',
@@ -378,8 +379,8 @@ export const AVAILABLE_TESTS: TestDefinition[] = [
   },
   {
     id: 'reacao',
-    name: 'Padrão de Reação à Frustração',
-    shortName: 'Reação à Frustração',
+    name: 'Frustração — Padrões de Reação à Frustração',
+    shortName: 'Frustração',
     category: 'Temperamento',
     dimensionId: 'temperamento',
     dimensionName: 'Temperamento',
@@ -393,8 +394,8 @@ export const AVAILABLE_TESTS: TestDefinition[] = [
   },
   {
     id: 'neurotemperamento',
-    name: 'Perfil Neurotemperamental COMET (BIS/BAS, Impulso & Sensibilidade)',
-    shortName: 'Neurotemperamento',
+    name: 'Perfil Neurotemperamental (BIS/BAS) — Sensibilidade, Impulsividade e Reatividade',
+    shortName: 'Perfil Neurotemperamental (BIS/BAS)',
     category: 'Temperamento',
     dimensionId: 'temperamento',
     dimensionName: 'Temperamento',
@@ -412,7 +413,7 @@ export const AVAILABLE_TESTS: TestDefinition[] = [
     .filter((item) => !item.isCorePromoted)
     .map((item): TestDefinition => ({
       id: toCometBonusTestId(item.id),
-      name: `${item.code} — ${item.title}`,
+      name: formatBonusDisplayTitle(item.code, item.title),
       shortName: item.code,
       category: 'Bônus',
       dimensionId: 'bonus',
@@ -438,12 +439,30 @@ export function getTestDefinition(testId: string): TestDefinition | undefined {
       ? 'mapamental'
       : testId === 'enneagram'
       ? 'eneagrama'
-      : testId === 'mbti'
+      : testId === 'mbti' || testId === 'bat:typology_72'
       ? 'mbti_integrado'
       : testId === 'via' || testId === 'forcas'
       ? 'ipip_via_r'
       : testId === 'lideranca' || testId === 'competencia-lideranca'
       ? 'competencia_lideranca'
+      : testId === 'bat:neurotemperamento_84'
+      ? 'neurotemperamento'
+      : testId === 'origem-disc'
+      ? 'origem_disc'
       : testId;
   return AVAILABLE_TESTS.find((t) => t.id === normalized);
+}
+
+export function getOfficialTestDisplayName(testType?: string, fallbackTitle?: string): string {
+  if (!testType) return fallbackTitle || 'DISC — Perfil Comportamental';
+  const def = getTestDefinition(testType);
+  if (def) return def.name;
+  const bat = getBatteryById(testType);
+  if (bat) return bat.title;
+  const inst = getBonusInstrumentById(testType);
+  if (inst) return formatBonusDisplayTitle(inst.code, inst.title);
+  if (testType === 'sei' || testType.startsWith('sei-')) {
+    return 'Mapa do Perfil Mental — Estilo de Pensamento e Aprendizagem';
+  }
+  return fallbackTitle || testType;
 }

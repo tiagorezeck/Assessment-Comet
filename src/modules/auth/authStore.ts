@@ -123,7 +123,7 @@ export const INITIAL_TESTS: CompletedTestRecord[] = [
   {
     id: 'rec_1',
     testType: 'disc',
-    testTitle: 'Avaliação de Perfil DISC',
+    testTitle: 'DISC — Perfil Comportamental',
     participantId: 'emp_101',
     participantName: 'Pr. Carlos Eduardo',
     participantEmail: 'carlos.eduardo@nexuscorp.com.br',
@@ -244,7 +244,7 @@ export const INITIAL_TESTS: CompletedTestRecord[] = [
   {
     id: 'rec_nexus_carlos_scarf',
     testType: 'scarf',
-    testTitle: 'SCARF — Neurociência Social',
+    testTitle: 'SCARF — Motivadores Sociais',
     participantId: 'emp_101',
     participantName: 'Pr. Carlos Eduardo',
     participantEmail: 'carlos.eduardo@nexuscorp.com.br',
@@ -274,7 +274,7 @@ export const INITIAL_TESTS: CompletedTestRecord[] = [
   {
     id: 'rec_nexus_mariana_perma',
     testType: 'perma',
-    testTitle: 'PERMA-Profiler — Bem-Estar & Florescimento',
+    testTitle: 'PERMA — Bem-Estar e Florescimento',
     participantId: 'emp_103',
     participantName: 'Mariana Lima',
     participantEmail: 'mariana.lima@nexuscorp.com.br',

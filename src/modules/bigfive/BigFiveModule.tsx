@@ -181,7 +181,7 @@ export const BigFiveModule: React.FC<BigFiveModuleProps> = ({
     const record: CompletedTestRecord = {
       id: recId,
       testType: 'bigfive',
-      testTitle: 'Big Six (OCEAN-H) — Personalidade Completa',
+      testTitle: 'BIG SIX — Traços de Personalidade',
       participantId: currentUser?.id,
       participantName,
       participantEmail: currentUser?.email || '',

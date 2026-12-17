@@ -1368,7 +1368,7 @@ export const LevelDetailModal: React.FC<LevelDetailModalProps> = ({
                       }}
                       className="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-[11px] cursor-pointer"
                     >
-                      Perfil Mental (HBDI)
+                      Mapa do Perfil Mental
                     </button>
                     <button
                       type="button"
@@ -1378,7 +1378,7 @@ export const LevelDetailModal: React.FC<LevelDetailModalProps> = ({
                       }}
                       className="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-[11px] cursor-pointer"
                     >
-                      Mindset (10 Dimensões)
+                      Mindset de Crescimento
                     </button>
                   </div>
                 </div>
@@ -1398,7 +1398,7 @@ export const LevelDetailModal: React.FC<LevelDetailModalProps> = ({
                       }}
                       className="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-[11px] cursor-pointer"
                     >
-                      Apego Adulto
+                      Origem e Apego Adulto
                     </button>
                     <button
                       type="button"
@@ -1408,7 +1408,7 @@ export const LevelDetailModal: React.FC<LevelDetailModalProps> = ({
                       }}
                       className="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-[11px] cursor-pointer"
                     >
-                      Inteligência Emocional
+                      IE — Inteligência Emocional
                     </button>
                   </div>
                 </div>

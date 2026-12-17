@@ -190,7 +190,7 @@ export const EneagramaQuizPage: React.FC<EneagramaQuizPageProps> = ({
 
   return (
     <QuestionnaireShell
-      title="Eneagrama das Personalidades (Bônus)"
+      title="Eneagrama — Personalidade e Autoconhecimento"
       subtitle="AVALIE O QUANTO CADA AFIRMAÇÃO DESCREVE SEUS IMPULSOS E MOTIVAÇÕES NATURAIS"
       currentIndex={currentIdx + 1}
       totalItems={totalQuestions}

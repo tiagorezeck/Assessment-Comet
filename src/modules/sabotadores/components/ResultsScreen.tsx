@@ -652,8 +652,8 @@ export const ResultsScreen: React.FC<ResultsScreenProps> = ({
   return (
     <StandardReportShell
       testId="sabotadores"
-      testName="Sabotadores da Mente"
-      instrumentLabel="Diagnóstico de Sabotadores da Mente (Inteligência Positiva)"
+      testName="MAAS Sabotadores — Padrões Mentais e Autoconsciência"
+      instrumentLabel="MAAS Sabotadores — Padrões Mentais e Autoconsciência"
       reportSubtitle="Relatório Psicométrico Individual"
       participantName={participantName}
       accentHex="#F59E0B"

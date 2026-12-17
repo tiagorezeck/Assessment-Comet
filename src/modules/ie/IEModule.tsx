@@ -155,7 +155,7 @@ export const IEModule: React.FC<IEModuleProps> = ({
     const rec: CompletedTestRecord = {
       id: recordIdRef.current,
       testType: 'ie',
-      testTitle: 'Inteligência Emocional (COMET IE)',
+      testTitle: 'IE — Inteligência Emocional',
       participantId: currentUser?.id,
       participantName: res.participantName || currentUser?.name || 'Participante',
       participantEmail: currentUser?.email || '',

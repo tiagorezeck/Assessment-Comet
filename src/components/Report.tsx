@@ -622,7 +622,7 @@ Perfil Atual: D: ${current.D}% | I: ${current.I}% | S: ${current.S}% | C: ${curr
               orientation="landscape"
             />
             <CompleteReportSummary
-              instrumentLabel="AVALIAÇÃO COMPORTAMENTAL DISC · INSTITUTO COMET"
+              instrumentLabel="DISC — Perfil Comportamental"
               participantName={name || 'Participante'}
               generationDate={generationDate}
               sections={completeSectionsMeta}

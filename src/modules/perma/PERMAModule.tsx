@@ -119,7 +119,7 @@ export const PERMAModule: React.FC<PERMAModuleProps> = ({
     const record: CompletedTestRecord = {
       id: recordIdRef.current,
       testType: 'perma',
-      testTitle: 'PERMA: Bem-Estar & Florescimento',
+      testTitle: 'PERMA — Bem-Estar e Florescimento',
       participantId: currentUser?.id,
       participantName: res.participantName || currentUser?.name || 'Participante',
       participantEmail: res.participantEmail || currentUser?.email || '',

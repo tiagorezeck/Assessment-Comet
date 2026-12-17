@@ -151,7 +151,7 @@ export const TeamMatrixView: React.FC<TeamMatrixViewProps> = ({
     const newRecord: CompletedTestRecord = {
       id: `rec_${Date.now()}`,
       testType: 'disc',
-      testTitle: 'Avaliação de Perfil DISC',
+      testTitle: 'DISC — Perfil Comportamental',
       participantName: newName.trim(),
       department: newDept.trim() || newRole.trim() || 'Geral',
       completedAt: new Date().toISOString(),

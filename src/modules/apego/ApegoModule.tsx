@@ -160,7 +160,7 @@ export const ApegoModule: React.FC<ApegoModuleProps> = ({
     const rec: CompletedTestRecord = {
       id: `rec_apego_${Date.now()}`,
       testType: 'apego',
-      testTitle: 'Inventário Estendido de Origem Comportamental e Apego',
+      testTitle: 'Origem e Apego Adulto — Vínculos e Padrões Afetivos',
       participantId: currentUser?.id,
       participantName,
       participantEmail: currentUser?.email || '',

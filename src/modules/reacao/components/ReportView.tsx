@@ -556,13 +556,13 @@ export const ReportView: React.FC<ReportViewProps> = ({
   return (
     <StandardReportShell
       testId="reacao"
-      testName="Padrão de Reação à Frustração"
-      instrumentLabel="REAÇÃO À FRUSTRAÇÃO · ASSESSMENT COMET"
+      testName="Frustração — Padrões de Reação à Frustração"
+      instrumentLabel="Frustração — Padrões de Reação à Frustração"
       reportSubtitle={`Relatório Técnico Individual · Matriz ${report.matrixVersion}`}
       participantName={report.participantName || 'Participante'}
       generationDate={formattedDate}
       accentHex="#14B8A6"
-      completeSubtitle="Padrão de Reação à Frustração · 8 Dimensões & Plano de Ação"
+      completeSubtitle="Relatório Completo · Frustração — Padrões de Reação à Frustração"
       onRetake={onRetakeTest}
       onClose={onClose}
       sections={sections}

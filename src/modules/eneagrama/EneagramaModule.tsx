@@ -83,7 +83,7 @@ export const EneagramaModule: React.FC<EneagramaModuleProps> = ({
     const record: CompletedTestRecord = {
       id: `rec_eneagrama_${Date.now()}`,
       testType: 'eneagrama',
-      testTitle: `Eneagrama · Tipo ${result.wingCode} (${domMeta.name})`,
+      testTitle: 'Eneagrama — Personalidade e Autoconhecimento',
       participantId: currentUser.id,
       participantName: currentUser.name || 'Participante',
       participantEmail: currentUser.email || '',

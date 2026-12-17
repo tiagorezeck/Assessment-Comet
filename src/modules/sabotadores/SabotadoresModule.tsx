@@ -169,7 +169,7 @@ export const SabotadoresModule: React.FC<SabotadoresModuleProps> = ({
     const rec: CompletedTestRecord = {
       id: `rec_sabotadores_${Date.now()}`,
       testType: 'sabotadores',
-      testTitle: 'Sabotadores da Mente + Consciência Atencional (MAAS)',
+      testTitle: 'MAAS Sabotadores — Padrões Mentais e Autoconsciência',
       participantId: currentUser?.id,
       participantName,
       participantEmail: currentUser?.email || '',
@@ -267,7 +267,7 @@ export const SabotadoresModule: React.FC<SabotadoresModuleProps> = ({
                     Bloco 1 · {totalAnsweredSab}/45
                   </div>
                   <div className="text-[11px] sm:text-xs font-extrabold flex items-center justify-center gap-1 truncate">
-                    <span className="truncate">Sabotadores da Mente</span>
+                    <span className="truncate">MAAS Sabotadores</span>
                     {block1Done && <Check className="w-3 h-3 shrink-0" />}
                   </div>
                 </div>
@@ -291,7 +291,7 @@ export const SabotadoresModule: React.FC<SabotadoresModuleProps> = ({
 
             {quizBlock === 'sabotadores' ? (
               <QuestionnaireShell
-                title="Bloco 1 de 2 · Sabotadores da Mente"
+                title="Bloco 1 de 2 · MAAS Sabotadores"
                 subtitle="SUA RESPOSTA É MUITO IMPORTANTE"
                 currentIndex={currentIdx + 1}
                 totalItems={45}

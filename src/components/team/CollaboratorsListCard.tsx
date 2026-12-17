@@ -3,7 +3,7 @@ import { CompletedTestRecord } from '../../types/auth';
 import { DiscStyle } from '../../types/disc';
 import { FONT, T, SANS } from '../../data/discData';
 import { PROFILE_SYNTHESIS } from '../../data/synergyData';
-import { ALL_DIMENSIONS_ORDER, getTestDefinition } from '../../modules/tests/registry';
+import { ALL_DIMENSIONS_ORDER, getOfficialTestDisplayName, getTestDefinition } from '../../modules/tests/registry';
 import {
   Users,
   LayoutGrid,
@@ -455,7 +455,10 @@ export const CollaboratorsListCard: React.FC<CollaboratorsListCardProps> = ({
                       </span>
                     </div>
 
-                    <div className="text-[11px] font-semibold text-slate-600 dark:text-slate-300 py-1.5 px-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800/80 truncate">
+                    <div
+                      className="text-[11px] font-semibold text-slate-600 dark:text-slate-300 py-1.5 px-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800/80 truncate"
+                      title={emp.records.map((r) => getOfficialTestDisplayName(r.testType, r.testTitle)).join(' · ')}
+                    >
                       {executedNames}
                     </div>
 
@@ -565,7 +568,10 @@ export const CollaboratorsListCard: React.FC<CollaboratorsListCardProps> = ({
                         <div className="font-bold text-slate-900 dark:text-white text-xs font-mono tabular-nums">
                           {emp.records.length} {emp.records.length === 1 ? 'teste realizado' : 'testes realizados'}
                         </div>
-                        <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate max-w-[240px]">
+                        <div
+                          className="text-[11px] text-slate-500 dark:text-slate-400 truncate max-w-[240px]"
+                          title={emp.records.map((r) => getOfficialTestDisplayName(r.testType, r.testTitle)).join(' · ')}
+                        >
                           {executedList}
                         </div>
                       </td>
@@ -734,7 +740,7 @@ export const CollaboratorsListCard: React.FC<CollaboratorsListCardProps> = ({
                                     )}
                                   </div>
                                   <div className="font-extrabold text-sm text-slate-900 dark:text-white leading-snug">
-                                    {rec.testTitle || def?.name || rec.testType}
+                                    {getOfficialTestDisplayName(rec.testType, rec.testTitle)}
                                   </div>
                                   <div className="flex items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400 font-mono tabular-nums flex-wrap">
                                     <Calendar className="w-3 h-3" />

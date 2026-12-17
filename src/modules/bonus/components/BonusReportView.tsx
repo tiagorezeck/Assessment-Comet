@@ -33,7 +33,7 @@ import {
   type BonusAssessmentResult,
   type InstrumentCatalogEntry,
 } from '../types/bonus';
-import { getBonusInstrumentById } from '../data/catalog';
+import { formatBonusDisplayTitle, getBonusInstrumentById } from '../data/catalog';
 import {
   analyzeViaVirtueBalanceAndSynergies,
   computeViaVirtueSummaries,
@@ -1335,16 +1335,21 @@ export const BonusReportView: React.FC<BonusReportViewProps> = ({
     [activeResult, catalogEntry, accentHex, viaVirtueData, crossInsights, mbti40Detail]
   );
 
+  const officialInstrumentTitle = formatBonusDisplayTitle(
+    activeResult.instrumentCode,
+    activeResult.instrumentTitle
+  );
+
   return (
     <StandardReportShell
       testId={activeResult.cometTestId}
       testName={activeResult.instrumentCode}
-      instrumentLabel={activeResult.instrumentTitle}
+      instrumentLabel={officialInstrumentTitle}
       reportSubtitle={`${activeResult.categoryLabel} · Biblioteca Bônus COMET`}
       participantName={activeResult.participantName}
       generationDate={generationDate}
       accentHex={accentHex}
-      completeSubtitle={`${activeResult.instrumentTitle} · ${activeResult.categoryLabel}`}
+      completeSubtitle={`${officialInstrumentTitle} · ${activeResult.categoryLabel}`}
       pdfFileNamePrefix={`Relatorio_${activeResult.instrumentCode.replace(/[^a-zA-Z0-9]/g, '_')}`}
       onRetake={onRetake}
       onClose={onClose}
@@ -1361,7 +1366,7 @@ export const BonusReportView: React.FC<BonusReportViewProps> = ({
           }
           scoreBadges={heroBadges}
           summarySubtitle={activeResult.report.primaryMetricLabel}
-          summaryQuote={activeResult.instrumentTitle}
+          summaryQuote={officialInstrumentTitle}
           summaryText={getEnrichedFinalSummary(activeResult)}
           isCompleteMode={ctx.isCompleteMode}
           rightVisual={

@@ -235,13 +235,13 @@ export const TKIReport: React.FC<TKIReportProps> = ({
   return (
     <StandardReportShell
       testId="tki"
-      testName="Gestão de Conflitos TKI"
-      instrumentLabel="TKI · Thomas-Kilmann Conflict Mode Instrument"
+      testName="TKI — Gestão de Conflitos"
+      instrumentLabel="TKI — Gestão de Conflitos"
       reportSubtitle="Relatório Psicométrico Individual"
       participantName={userProfile.fullName || 'Participante'}
       generationDate={completedDate}
       accentHex="#8B5CF6"
-      completeSubtitle="Relatório Completo · Instrumento de Modos de Conflito TKI"
+      completeSubtitle="Relatório Completo · TKI — Gestão de Conflitos"
       onRetake={onReset}
       onClose={onClose}
       sections={sections}

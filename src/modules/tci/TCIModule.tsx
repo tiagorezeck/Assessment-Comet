@@ -98,7 +98,7 @@ export const TCIModule: React.FC<TCIModuleProps> = ({
     const record: CompletedTestRecord = {
       id: recordIdRef.current,
       testType: 'tci',
-      testTitle: 'TCI · Temperamento e Caráter (Cloninger)',
+      testTitle: 'TCI — Temperamento e Caráter',
       participantId: currentUser?.id,
       participantName: res.name || currentUser?.name || 'Participante',
       participantEmail: currentUser?.email || '',

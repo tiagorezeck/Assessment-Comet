@@ -175,8 +175,8 @@ export const INSTRUMENT_CATALOG: InstrumentCatalogEntry[] = [
   },
   {
     id: 'inst:ipip_via_r:v1',
-    code: 'VIA 24 Forças',
-    title: '24 Forças de Caráter & 6 Virtudes Universais (IPIP-VIA-R)',
+    code: 'VIA 24',
+    title: 'VIA 24 — 24 Forças de Caráter e 6 Virtudes',
     shortDescription: 'Mapeia as 24 forças pessoais e 6 virtudes universais em 96 itens balanceados de domínio público.',
     purpose: 'Identificar forças assinatura (Top 5), recursos de apoio e virtudes dominantes.',
     targetAudience: 'Trilha Principal COMET — Mentalidade (Nível 5).',
@@ -476,8 +476,8 @@ export const INSTRUMENT_CATALOG: InstrumentCatalogEntry[] = [
   // =========================================================================
   {
     id: 'inst:comet_engajamento_analitico:v1',
-    code: 'COMET Analítico',
-    title: 'COMET Engajamento Analítico & Curiosidade Intelectual',
+    code: 'Engajamento Analítico',
+    title: 'Engajamento Analítico — Curiosidade e Pensamento Analítico',
     shortDescription: 'Mede sua afinidade natural por problemas complexos, investigação profunda e esforço analítico no trabalho e nos estudos (18 itens PT-BR).',
     purpose: 'Identificar se você rende melhor resolvendo problemas complexos por investigação profunda ou operando em modo prático e direto.',
     targetAudience: 'Público geral adulto em carreira, aprendizagem e decisão.',
@@ -512,8 +512,8 @@ export const INSTRUMENT_CATALOG: InstrumentCatalogEntry[] = [
   },
   {
     id: 'inst:comet_resiliencia:v1',
-    code: 'COMET Resiliência',
-    title: 'COMET Resiliência & Tolerância à Pressão',
+    code: 'Resiliência',
+    title: 'Resiliência — Tolerância à Pressão',
     shortDescription: 'Avalia rapidez de recuperação após frustrações, firmeza para decidir em crises e capacidade de adaptação em 15 itens PT-BR.',
     purpose: 'Mapear como você absorve choques emocionais, mantém clareza sob cobrança e reconfigura rotas quando planos falham.',
     targetAudience: 'Adultos em desenvolvimento pessoal e liderança.',
@@ -548,8 +548,8 @@ export const INSTRUMENT_CATALOG: InstrumentCatalogEntry[] = [
   },
   {
     id: 'inst:comet_proposito:v1',
-    code: 'COMET Propósito',
-    title: 'COMET Propósito & Clareza de Valores',
+    code: 'Propósito',
+    title: 'Propósito — Propósito e Valores Pessoais',
     shortDescription: 'Investiga se sua agenda atual reflete seus valores inegociáveis, direção de futuro e senso de impacto em 15 itens PT-BR.',
     purpose: 'Diagnosticar desalinhamentos silenciosos entre o que você valoriza por dentro e onde tem colocado energia na semana.',
     targetAudience: 'Adultos em transição, carreira e alinhamento de vida.',
@@ -584,8 +584,8 @@ export const INSTRUMENT_CATALOG: InstrumentCatalogEntry[] = [
   },
   {
     id: 'inst:ipip_locus:v1',
-    code: 'Lócus (IPIP)',
-    title: 'Lócus de Controle Multidimensional (IPIP / Levenson)',
+    code: 'Lócus de Controle',
+    title: 'Lócus de Controle — Autonomia e Responsabilidade Pessoal',
     shortDescription: 'Avalia em 24 itens o quanto você atribui seus resultados à própria autoria (Interno), a pessoas com poder ou ao acaso/sorte.',
     purpose: 'Entender seu padrão de protagonismo e responsabilidade frente a conquistas, imprevistos e figuras de autoridade.',
     targetAudience: 'Adultos em carreira, liderança e autoconhecimento.',
@@ -621,7 +621,7 @@ export const INSTRUMENT_CATALOG: InstrumentCatalogEntry[] = [
   {
     id: 'inst:brief_cope:v1',
     code: 'Brief COPE',
-    title: 'Brief COPE — Estratégias de Enfrentamento sob Estresse',
+    title: 'Brief COPE — Estratégias para Lidar com o Estresse',
     shortDescription: 'Mapeia em 28 itens suas 14 táticas práticas de reação a crises, organizadas em Foco no Problema, Emoção & Suporte e Esquiva.',
     purpose: 'Revelar exatamente o que você faz quando a pressão aperta: age e planeja, busca acolhimento/aceitação ou se distrai e se culpa.',
     targetAudience: 'Público geral adulto.',
@@ -1038,7 +1038,7 @@ export const INSTRUMENT_CATALOG: InstrumentCatalogEntry[] = [
   {
     id: 'inst:phq4:v1',
     code: 'PHQ-4',
-    title: 'PHQ-4 — Triagem Relâmpago de Ansiedade e Humor (1 Minuto)',
+    title: 'PHQ-4 — Triagem Rápida de Ansiedade e Depressão',
     shortDescription: 'Triagem ultrabreve de 4 itens combinando GAD-2 (ansiedade) e PHQ-2 (depressão) com quadrante visual 2×2.',
     purpose: 'Abertura rápida em consultas e triagens iniciais para decidir se é necessário aprofundar ansiedade ou humor.',
     targetAudience: 'Adultos sob cuidado profissional CRP/CRM.',
@@ -1079,7 +1079,7 @@ export const INSTRUMENT_CATALOG: InstrumentCatalogEntry[] = [
   {
     id: 'inst:gds15:v1',
     code: 'GDS-15',
-    title: 'GDS-15 — Rastreamento de Depressão Geriátrica',
+    title: 'GDS-15 — Rastreamento de Depressão em Idosos',
     shortDescription: '15 perguntas Sim/Não para rastrear depressão em pessoas idosas (60+), evitando confusão com dores do envelhecimento.',
     purpose: 'Identificar sinais afetivos depressivos em adultos mais velhos sem falso-positivos somáticos.',
     targetAudience: 'Pessoas idosas (60+ anos) sob cuidado profissional CRP/CRM.',
@@ -1120,7 +1120,7 @@ export const INSTRUMENT_CATALOG: InstrumentCatalogEntry[] = [
   {
     id: 'inst:audit:v1',
     code: 'AUDIT',
-    title: 'AUDIT — Rastreamento de Consumo de Álcool (OMS)',
+    title: 'AUDIT — Padrões de Consumo de Álcool',
     shortDescription: 'Instrumento oficial da OMS (10 itens) para classificar consumo de risco, sinais de dependência e danos nas Zonas I a IV.',
     purpose: 'Orientar conduta clínica preventiva ou intervenção breve (SBIRT) frente ao consumo de álcool nos últimos 12 meses.',
     targetAudience: 'Adultos sob cuidado profissional CRP/CRM.',
@@ -1161,8 +1161,8 @@ export const INSTRUMENT_CATALOG: InstrumentCatalogEntry[] = [
   },
   {
     id: 'inst:cbi:v1',
-    code: 'CBI Burnout',
-    title: 'CBI — Inventário de Burnout de Copenhagen',
+    code: 'CBI',
+    title: 'CBI — Esgotamento e Burnout',
     shortDescription: 'Instrumento aberto internacional (19 itens) que separa desgaste Pessoal, Burnout no Trabalho e esgotamento na relação com Pessoas/Clientes.',
     purpose: 'Diferenciar se o esgotamento é difuso na vida pessoal, originado na carga ocupacional ou causado pelo desgaste no atendimento a pessoas.',
     targetAudience: 'Adultos e profissionais em avaliação clínica ou ocupacional (CRP/CRM).',
@@ -1204,7 +1204,7 @@ export const INSTRUMENT_CATALOG: InstrumentCatalogEntry[] = [
   {
     id: 'inst:whoqol_bref:v1',
     code: 'WHOQOL-BREF',
-    title: 'WHOQOL-BREF — Qualidade de Vida Multidimensional (OMS)',
+    title: 'WHOQOL-BREF — Qualidade de Vida',
     shortDescription: 'Instrumento aberto da OMS (26 itens) avaliando 4 domínios completos: Saúde Física, Psicológico, Relações Sociais e Meio Ambiente (0–100).',
     purpose: 'Mapear em quais pilares concretos da vida está concentrado o bem-estar ou o prejuízo funcional do paciente.',
     targetAudience: 'Adultos sob cuidado clínico multidisciplinar (CRP/CRM).',
@@ -1244,8 +1244,8 @@ export const INSTRUMENT_CATALOG: InstrumentCatalogEntry[] = [
   },
   {
     id: 'inst:comet_ansiedade_estado:v1',
-    code: 'COMET Estado',
-    title: 'COMET Ansiedade Momentânea (Estado Atual)',
+    code: 'Ansiedade Momentânea',
+    title: 'Ansiedade Momentânea — Estado Emocional Atual',
     shortDescription: 'Mede o grau exato de tensão, alerta físico e apreensão emocional neste instante (12 itens PT-BR · 12–48).',
     purpose: 'Diferenciar ansiedade situacional do momento (ex.: antes de consulta ou crise aguda) de ansiedade basal crônica.',
     targetAudience: 'Adultos em triagem clínica ou acompanhamento terapêutico (CRP/CRM).',
@@ -1285,8 +1285,8 @@ export const INSTRUMENT_CATALOG: InstrumentCatalogEntry[] = [
   },
   {
     id: 'inst:comet_alimentacao_sono:v1',
-    code: 'COMET Corpo & Sono',
-    title: 'COMET Relação com Alimentação, Corpo & Sono',
+    code: 'Alimentação, Corpo e Sono',
+    title: 'Alimentação, Corpo e Sono — Hábitos e Percepções Pessoais',
     shortDescription: 'Rastreia nas últimas 4 semanas sinais de rigidez/compulsão alimentar, desconforto corporal e privação de sono (16 itens PT-BR).',
     purpose: 'Identificar sofrimento na relação com comida/corpo e desregulação do sono para encaminhamento interdisciplinar.',
     targetAudience: 'Adultos sob cuidado profissional médico, psicológico ou nutricional (CRP/CRM).',
@@ -1326,8 +1326,8 @@ export const INSTRUMENT_CATALOG: InstrumentCatalogEntry[] = [
   },
   {
     id: 'inst:comet_comunicacao_social:v1',
-    code: 'COMET Comunicação Social',
-    title: 'COMET Comunicação & Flexibilidade Social',
+    code: 'Comunicação',
+    title: 'Comunicação — Comunicação e Flexibilidade Social',
     shortDescription: 'Investiga esforço consciente para ler entrelinhas sociais, desgaste após interações e rigidez de rotina/hiperfoco (12 itens PT-BR).',
     purpose: 'Apoiar o profissional CRP/CRM na triagem inicial de traços de rigidez comunicacional ou neurodivergência social.',
     targetAudience: 'Adultos sob avaliação psicológica, psiquiátrica ou neuropsicológica (CRP/CRM).',
@@ -1379,6 +1379,12 @@ export function getBonusInstrumentByCometId(cometTestId: string): InstrumentCata
 
 export function getRunnableBonusCatalogEntries(): InstrumentCatalogEntry[] {
   return INSTRUMENT_CATALOG.filter((item) => Boolean(item.activeConfig) && !item.cometNativeTestId);
+}
+
+export function formatBonusDisplayTitle(code: string, title: string): string {
+  if (title.includes(' — ')) return title;
+  if (!code) return title;
+  return title.startsWith(code) ? title : `${code} — ${title}`;
 }
 
 export function getVisibleBonusCatalogEntries(library?: 'self_knowledge' | 'professional'): InstrumentCatalogEntry[] {

@@ -31,7 +31,7 @@ export const ScarfModule: React.FC<ScarfModuleProps> = ({
     const record: CompletedTestRecord = {
       id: `rec_scarf_${Date.now()}`,
       testType: 'scarf',
-      testTitle: 'SCARF — Mapa de Sensibilidade Social',
+      testTitle: 'SCARF — Motivadores Sociais',
       participantId: currentUser.id,
       participantName: resultData.name || currentUser.name || 'Participante',
       participantEmail: resultData.email || currentUser.email || '',

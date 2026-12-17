@@ -190,7 +190,7 @@ export const ReacaoModule: React.FC<ReacaoModuleProps> = ({
     const record: CompletedTestRecord = {
       id: recordIdRef.current,
       testType: 'reacao',
-      testTitle: 'Padrão de Reação à Frustração',
+      testTitle: 'Frustração — Padrões de Reação à Frustração',
       participantId: currentUser?.id,
       participantName: report.participantName || currentUser?.name || 'Participante',
       participantEmail: currentUser?.email || '',

@@ -2,6 +2,7 @@ import React from 'react';
 import { CompletedTestRecord } from '../../types/auth';
 import { T } from '../../data/discData';
 import { extractCompletedTestSummary } from '../database/testSummaryExtractor';
+import { getOfficialTestDisplayName } from '../tests/registry';
 import {
   exportCompletedTestsToExcel,
   exportCompletedTestsToJson,
@@ -90,7 +91,7 @@ export const MyResultsModal: React.FC<MyResultsModalProps> = ({
                   }}
                   className="px-5 py-2.5 rounded-xl bg-[#F26522] hover:bg-[#d95316] text-white font-bold text-xs transition-colors cursor-pointer shadow-sm"
                 >
-                  Iniciar Avaliação DISC
+                  Iniciar DISC — Perfil Comportamental
                 </button>
               )}
             </div>
@@ -124,8 +125,11 @@ export const MyResultsModal: React.FC<MyResultsModalProps> = ({
                           <span>{summary.dimension}</span>
                         </span>
                       )}
-                      <span className="text-xs font-extrabold text-slate-900 dark:text-white truncate">
-                        {rec.testTitle}
+                      <span
+                        className="text-xs font-extrabold text-slate-900 dark:text-white truncate"
+                        title={getOfficialTestDisplayName(rec.testType, rec.testTitle)}
+                      >
+                        {getOfficialTestDisplayName(rec.testType, rec.testTitle)}
                       </span>
                     </div>
 

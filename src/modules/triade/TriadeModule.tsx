@@ -188,7 +188,7 @@ export const TriadeModule: React.FC<TriadeModuleProps> = ({
     const rec: CompletedTestRecord = {
       id: `rec_triade_${Date.now()}`,
       testType: 'triade',
-      testTitle: 'SD3 — Short Dark Triad (Tríade Obscura)',
+      testTitle: 'SD3 — Tríade Obscura da Personalidade',
       participantId: currentUser?.id,
       participantName: fullReport.participantName,
       participantEmail: currentUser?.email || '',

@@ -465,21 +465,13 @@ export const ResultsReport: React.FC<ResultsReportProps> = ({
   return (
     <StandardReportShell
       testId="ders"
-      testName={
-        results.autorregulacaoResult
-          ? 'DERS-36 + Autorregulação Comportamental'
-          : 'Escala de Regulação Emocional (DERS-36)'
-      }
-      instrumentLabel={
-        results.autorregulacaoResult
-          ? 'DERS-36 · Regulação Emocional & Autorregulação'
-          : 'DERS-36 · Regulação Emocional'
-      }
+      testName="Autorregulação DERS-36 — Regulação Emocional e Autocontrole"
+      instrumentLabel="Autorregulação DERS-36 — Regulação Emocional e Autocontrole"
       reportSubtitle="Relatório Psicométrico Individual · Gratz & Roemer"
       participantName={results.participantName || 'Participante'}
       generationDate={formattedDate}
       accentHex="#14B8A6"
-      completeSubtitle="Regulação Emocional DERS-36 & Autorregulação Comportamental"
+      completeSubtitle="Relatório Completo · Autorregulação DERS-36 — Regulação Emocional e Autocontrole"
       onRetake={onNewTest}
       onClose={onClose}
       defaultTabId={initialSection}

@@ -141,7 +141,7 @@ export const CompanyTestsLinksPanel: React.FC<CompanyTestsLinksPanelProps> = ({
       phaseNumber: 'Fase 01',
       stepIndex: 1,
       trackDesc: 'Como o colaborador age, decide, se comunica e reage sob pressão.',
-      badgeLabel: 'Perfil DISC',
+      badgeLabel: 'DISC',
       icon: <Users className="w-4 h-4" />,
       accentColor: '#F26522',
       accentBg: 'bg-[#F26522]/10 text-[#F26522] border-[#F26522]/30',
@@ -159,12 +159,12 @@ export const CompanyTestsLinksPanel: React.FC<CompanyTestsLinksPanelProps> = ({
       phaseNumber: 'Fase 02',
       stepIndex: 2,
       trackDesc: 'Estrutura profunda da personalidade, estabilidade emocional e padrões fundamentais.',
-      badgeLabel: 'Big Six (OCEAN-H)',
+      badgeLabel: 'BIG SIX',
       icon: <Brain className="w-4 h-4" />,
       accentColor: '#8B5CF6',
       accentBg: 'bg-purple-500/10 text-purple-500 border-purple-500/30',
       accentGlow: 'rgba(139, 92, 246, 0.35)',
-      testName: 'Big Six (OCEAN-H) — Personalidade Completa',
+      testName: 'BIG SIX — Traços de Personalidade',
       estimatedMinutes: 17,
       testDesc: 'Avalia Abertura, Conscienciosidade, Extroversão, Amabilidade, Neuroticismo e Honestidade-Humildade com 34 facetas científicas.',
       methodologyInfo:
@@ -177,12 +177,12 @@ export const CompanyTestsLinksPanel: React.FC<CompanyTestsLinksPanelProps> = ({
       phaseNumber: 'Fase 03',
       stepIndex: 3,
       trackDesc: 'Mapeamento cognitivo dos 4 quadrantes cerebrais e estilos de raciocínio.',
-      badgeLabel: 'Perfil Mental',
+      badgeLabel: 'Mapa do Perfil Mental',
       icon: <Brain className="w-4 h-4" />,
       accentColor: '#06B6D4',
       accentBg: 'bg-cyan-500/10 text-cyan-500 border-cyan-500/30',
       accentGlow: 'rgba(6, 182, 212, 0.35)',
-      testName: 'Mapa do Perfil Mental, Dominância Cerebral & SEI 360°',
+      testName: 'Mapa do Perfil Mental — Estilo de Pensamento e Aprendizagem',
       estimatedMinutes: 25,
       testDesc: 'Integra os quadrantes T, L, E e R (25 itens) ao SEI 360° (VARK, Kolb e Gardner — 75 itens) com cruzamento Cérebro × SEI.',
       methodologyInfo:
@@ -195,12 +195,12 @@ export const CompanyTestsLinksPanel: React.FC<CompanyTestsLinksPanelProps> = ({
       phaseNumber: 'Fase 04',
       stepIndex: 4,
       trackDesc: 'Autoconsciência, gestão emocional, automotivação, empatia e habilidades sociais.',
-      badgeLabel: 'Inteligência Emocional',
+      badgeLabel: 'IE',
       icon: <HeartPulse className="w-4 h-4" />,
       accentColor: '#F43F5E',
       accentBg: 'bg-rose-500/10 text-rose-500 border-rose-500/30',
       accentGlow: 'rgba(244, 63, 94, 0.35)',
-      testName: 'Inteligência Emocional (COMET IE)',
+      testName: 'IE — Inteligência Emocional',
       estimatedMinutes: 10,
       testDesc: 'Instrumento de 40 questões em 5 dimensões com gráfico radar e Plano de Desenvolvimento Individual (PDI).',
       methodologyInfo:
@@ -213,12 +213,12 @@ export const CompanyTestsLinksPanel: React.FC<CompanyTestsLinksPanelProps> = ({
       phaseNumber: 'Fase 05',
       stepIndex: 5,
       trackDesc: 'Tendências inatas, ritmos psicofísicos e reatividade natural.',
-      badgeLabel: 'Matriz Temperamental',
+      badgeLabel: '4 Temperamentos',
       icon: <Compass className="w-4 h-4" />,
       accentColor: '#10B981',
       accentBg: 'bg-emerald-500/10 text-emerald-500 border-emerald-500/30',
       accentGlow: 'rgba(16, 185, 129, 0.35)',
-      testName: 'Matriz Temperamental + Cromático Typix',
+      testName: '4 Temperamentos — Perfil dos Temperamentos',
       estimatedMinutes: 16,
       testDesc: 'Mapeia os 4 Temperamentos Clássicos (40) integrado ao Relatório Cromático Typix Discovery (50).',
       methodologyInfo:
@@ -495,7 +495,10 @@ export const CompanyTestsLinksPanel: React.FC<CompanyTestsLinksPanelProps> = ({
                           className="p-3 rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2"
                         >
                           <div className="min-w-0">
-                            <div className="text-xs font-bold text-slate-900 dark:text-white truncate">
+                            <div
+                              className="text-xs font-bold text-slate-900 dark:text-white truncate"
+                              title={lnk.testIds.map((id) => getTestDefinition(id)?.name || id.toUpperCase()).join(' + ')}
+                            >
                               {testNames}
                             </div>
                             <div className="text-[10px] font-mono text-emerald-700 dark:text-emerald-400 truncate">

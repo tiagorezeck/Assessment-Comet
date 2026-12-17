@@ -35,8 +35,8 @@ function makeConfig(
 export const ASSESSMENT_CONFIGS: Record<string, AssessmentConfig> = {
   disc: makeConfig({
     id: 'disc',
-    title: 'Força & Liderança (DISC)',
-    shortTitle: 'Força & Liderança',
+    title: 'DISC — Perfil Comportamental',
+    shortTitle: 'DISC',
     areaLabel: 'Comportamento',
     subtitle: 'Avaliação integrada de perfil comportamental e forças de liderança',
     accentColor: '#10B981',
@@ -45,7 +45,7 @@ export const ASSESSMENT_CONFIGS: Record<string, AssessmentConfig> = {
     isIntegrated: true,
     blockCount: 3,
     introMessage:
-      'Você irá realizar o teste DISC & Forças de Liderança. Responda com sinceridade e atenção à sua primeira reação espontânea, pois não há respostas certas ou erradas.',
+      'Você irá realizar o teste DISC — Perfil Comportamental. Responda com sinceridade e atenção à sua primeira reação espontânea, pois não há respostas certas ou erradas.',
     instructionBullets: [
       'Bloco 1 (28 telas): escolha 1 palavra MAIS parecida e 1 palavra MENOS parecida com você.',
       'Bloco 2 (48 itens): avalie cada afirmação de liderança de 1 a 5.',
@@ -55,7 +55,7 @@ export const ASSESSMENT_CONFIGS: Record<string, AssessmentConfig> = {
 
   scarf: makeConfig({
     id: 'scarf',
-    title: 'SCARF: Neurociência Social',
+    title: 'SCARF — Motivadores Sociais',
     shortTitle: 'SCARF',
     areaLabel: 'Comportamento',
     subtitle: 'Gatilhos neurais de ameaça e recompensa nas relações e liderança',
@@ -63,7 +63,7 @@ export const ASSESSMENT_CONFIGS: Record<string, AssessmentConfig> = {
     estimatedMinutes: 10,
     totalQuestions: 30,
     introMessage:
-      'Você irá realizar o teste SCARF. Responda com sinceridade e atenção sobre como situações sociais e profissionais impactam seu nível de conforto ou tensão.',
+      'Você irá realizar o teste SCARF — Motivadores Sociais. Responda com sinceridade e atenção sobre como situações sociais e profissionais impactam seu nível de conforto ou tensão.',
     instructionBullets: [
       '30 cenários situacionais com 5 alternativas (A a E) cada.',
       'Pense em como você realmente reage no trabalho e em interações cotidianas.',
@@ -73,15 +73,15 @@ export const ASSESSMENT_CONFIGS: Record<string, AssessmentConfig> = {
 
   tki: makeConfig({
     id: 'tki',
-    title: 'Gestão de Conflitos TKI',
-    shortTitle: 'Conflitos TKI',
+    title: 'TKI — Gestão de Conflitos',
+    shortTitle: 'TKI',
     areaLabel: 'Comportamento',
     subtitle: 'Instrumento Thomas-Kilmann de estilos de gestão de conflitos',
     accentColor: '#8B5CF6',
     estimatedMinutes: 10,
     totalQuestions: 30,
     introMessage:
-      'Você irá realizar o inventário TKI (Thomas-Kilmann). Responda com sinceridade e atenção escolhendo entre os pares A e B aquela atitude que melhor descreve sua conduta habitual.',
+      'Você irá realizar o inventário TKI — Gestão de Conflitos. Responda com sinceridade e atenção escolhendo entre os pares A e B aquela atitude que melhor descreve sua conduta habitual.',
     instructionBullets: [
       '30 pares de afirmações (Opção A ou Opção B) de escolha forçada.',
       'Em muitos pares ambas parecerão válidas; selecione a mais frequente na sua rotina.',
@@ -91,8 +91,8 @@ export const ASSESSMENT_CONFIGS: Record<string, AssessmentConfig> = {
 
   competencia_lideranca: makeConfig({
     id: 'competencia_lideranca',
-    title: 'Competência em Liderança (Northouse 13 Instrumentos)',
-    shortTitle: 'Liderança 360°',
+    title: 'Liderança — Perfil de Competências',
+    shortTitle: 'Liderança',
     areaLabel: 'Comportamento',
     subtitle: 'Bateria executiva em 3 etapas e 6 macro-áreas cobrindo 13 escalas de liderança',
     accentColor: '#4F46E5',
@@ -101,7 +101,7 @@ export const ASSESSMENT_CONFIGS: Record<string, AssessmentConfig> = {
     isIntegrated: true,
     blockCount: 3,
     introMessage:
-      'Você irá realizar a avaliação Competência em Liderança, estruturada em 3 etapas e 13 instrumentos consagrados de Peter G. Northouse (241 itens).',
+      'Você irá realizar a avaliação Liderança — Perfil de Competências, estruturada em 3 etapas e 13 instrumentos consagrados de Peter G. Northouse (241 itens).',
     instructionBullets: [
       'Etapa 1 (Fundamentos & Visão): Traços, Habilidades, Estilos e Cultura/Ética.',
       'Etapa 2 (Ação & Relacionamentos): Liderança Situacional, Meta-Caminho, LMX e Transformacional.',
@@ -111,8 +111,8 @@ export const ASSESSMENT_CONFIGS: Record<string, AssessmentConfig> = {
 
   sei: makeConfig({
     id: 'sei',
-    title: 'Diagnóstico SEI 360°',
-    shortTitle: 'SEI 360°',
+    title: 'Mapa do Perfil Mental — Estilo de Pensamento e Aprendizagem',
+    shortTitle: 'Mapa do Perfil Mental',
     areaLabel: 'Mentalidade',
     subtitle: 'Estilos Sensoriais (VARK), Experienciação (Kolb) e Inteligências (Gardner)',
     accentColor: '#EC4899',
@@ -188,15 +188,15 @@ export const ASSESSMENT_CONFIGS: Record<string, AssessmentConfig> = {
 
   bigfive: makeConfig({
     id: 'bigfive',
-    title: 'Big Six (OCEAN-H): Personalidade Completa',
-    shortTitle: 'Big Six (OCEAN-H)',
+    title: 'BIG SIX — Traços de Personalidade',
+    shortTitle: 'BIG SIX',
     areaLabel: 'Origem',
     subtitle: 'Seis Grandes Fatores de Personalidade e suas 34 Facetas Científicas',
     accentColor: '#8B5CF6',
     estimatedMinutes: 17,
     totalQuestions: 136,
     introMessage:
-      'Você irá realizar o inventário Big Six (OCEAN-H), combinando os cinco grandes fatores do IPIP-NEO-120 com o fator Honestidade-Humildade. Responda com sinceridade e atenção sobre como você costuma ser na maior parte do tempo.',
+      'Você irá realizar o inventário BIG SIX — Traços de Personalidade, combinando os cinco grandes fatores do IPIP-NEO-120 com o fator Honestidade-Humildade. Responda com sinceridade e atenção sobre como você costuma ser na maior parte do tempo.',
     instructionBullets: [
       '136 afirmações curtas na escala de 1 (Discordo totalmente) a 5 (Concordo totalmente).',
       'Descreva quem você é hoje em situações habituais, sem buscar respostas "perfeitas".',
@@ -206,7 +206,7 @@ export const ASSESSMENT_CONFIGS: Record<string, AssessmentConfig> = {
 
   ysq: makeConfig({
     id: 'ysq',
-    title: 'Esquemas Iniciais de Young (YSQ-S3)',
+    title: 'YSQ-S3 — Crenças e Padrões Emocionais',
     shortTitle: 'YSQ-S3',
     areaLabel: 'Origem',
     subtitle: 'Mapeamento dos 18 Esquemas Iniciais Desadaptativos em 5 Domínios',
@@ -214,7 +214,7 @@ export const ASSESSMENT_CONFIGS: Record<string, AssessmentConfig> = {
     estimatedMinutes: 20,
     totalQuestions: 90,
     introMessage:
-      'Você irá realizar o Questionário de Esquemas de Young (YSQ-S3). Responda com sinceridade e atenção avaliando o quanto cada frase descreve sentimentos que persistem ao longo da sua vida.',
+      'Você irá realizar o questionário YSQ-S3 — Crenças e Padrões Emocionais. Responda com sinceridade e atenção avaliando o quanto cada frase descreve sentimentos que persistem ao longo da sua vida.',
     instructionBullets: [
       '90 afirmações avaliadas em escala clínica de 1 (Totalmente Falso) a 6 (Descreve-me Perfeitamente).',
       'Considere como você se sente emocionalmente em profundidade, não apenas racionalmente.',
@@ -224,15 +224,15 @@ export const ASSESSMENT_CONFIGS: Record<string, AssessmentConfig> = {
 
   apego: makeConfig({
     id: 'apego',
-    title: 'Origem & Apego Adulto',
-    shortTitle: 'Apego Adulto',
+    title: 'Origem e Apego Adulto — Vínculos e Padrões Afetivos',
+    shortTitle: 'Origem e Apego Adulto',
     areaLabel: 'Origem',
     subtitle: 'Padrões de vínculo afetivo, segurança emocional, ansiedade e evitação',
     accentColor: '#3B82F6',
     estimatedMinutes: 15,
     totalQuestions: 36,
     introMessage:
-      'Você irá realizar o Inventário de Origem Comportamental e Apego Adulto. Responda com sinceridade e atenção sobre como você vivencia proximidade, confiança e vínculos.',
+      'Você irá realizar o inventário Origem e Apego Adulto — Vínculos e Padrões Afetivos. Responda com sinceridade e atenção sobre como você vivencia proximidade, confiança e vínculos.',
     instructionBullets: [
       '36 afirmações na escala de 1 (Discordo Totalmente) a 5 (Concordo Totalmente).',
       'Considere seu padrão geral em relacionamentos significativos e parcerias.',
@@ -242,15 +242,15 @@ export const ASSESSMENT_CONFIGS: Record<string, AssessmentConfig> = {
 
   triade: makeConfig({
     id: 'triade',
-    title: 'SD3 · Short Dark Triad',
-    shortTitle: 'Tríade Obscura',
+    title: 'SD3 — Tríade Obscura da Personalidade',
+    shortTitle: 'SD3',
     areaLabel: 'Origem',
     subtitle: 'Traços táticos e subclínicos de Maquiavelismo, Narcisismo e Psicopatia',
     accentColor: '#EA580C',
     estimatedMinutes: 8,
     totalQuestions: 27,
     introMessage:
-      'Você irá realizar o inventário SD3 (Tríade Obscura). Responda com sinceridade e atenção avaliando seu grau de concordância com cada afirmação.',
+      'Você irá realizar o inventário SD3 — Tríade Obscura da Personalidade. Responda com sinceridade e atenção avaliando seu grau de concordância com cada afirmação.',
     instructionBullets: [
       '27 afirmações oficiais na escala de 1 (Discordo Totalmente) a 5 (Concordo Totalmente).',
       'Trata-se de mapeamento subclínico confidencial para autoconhecimento e blindagem de liderança.',
@@ -260,8 +260,8 @@ export const ASSESSMENT_CONFIGS: Record<string, AssessmentConfig> = {
 
   mapamental: makeConfig({
     id: 'mapamental',
-    title: 'Mapa do Perfil Mental & SEI 360°',
-    shortTitle: 'Perfil Mental + SEI',
+    title: 'Mapa do Perfil Mental — Estilo de Pensamento e Aprendizagem',
+    shortTitle: 'Mapa do Perfil Mental',
     areaLabel: 'Mentalidade',
     subtitle: 'Dominância Cerebral (T, L, E, R) + Pilar Sensorial (VARK), Experiencial (Kolb) e Inteligências (Gardner)',
     accentColor: '#06B6D4',
@@ -270,7 +270,7 @@ export const ASSESSMENT_CONFIGS: Record<string, AssessmentConfig> = {
     isIntegrated: true,
     blockCount: 4,
     introMessage:
-      'Você irá realizar o Mapa do Perfil Mental & Dominância Cerebral integrado ao Diagnóstico SEI 360° em 4 blocos sequenciais (100 itens), com cruzamento neuro-cognitivo completo.',
+      'Você irá realizar o Mapa do Perfil Mental — Estilo de Pensamento e Aprendizagem integrado em 4 blocos sequenciais (100 itens), com cruzamento neuro-cognitivo completo.',
     instructionBullets: [
       'Bloco 1 (Perfil Mental — 25 questões): identifique sua dominância nos 4 quadrantes cerebrais (T, L, E, R).',
       'Blocos 2, 3 e 4 (SEI 360° — 75 questões): mapeie seus canais VARK (20), Ciclo de Kolb (20) e Inteligências de Gardner (35).',
@@ -279,7 +279,7 @@ export const ASSESSMENT_CONFIGS: Record<string, AssessmentConfig> = {
 
   mindset_top: makeConfig({
     id: 'mindset_top',
-    title: 'Mindset de Crescimento (10 Dimensões)',
+    title: 'Mindset de Crescimento — Mentalidade de Desenvolvimento',
     shortTitle: 'Mindset de Crescimento',
     areaLabel: 'Mentalidade',
     subtitle: 'Avaliação nas 10 dimensões canônicas de Carol Dweck & COMET',
@@ -287,7 +287,7 @@ export const ASSESSMENT_CONFIGS: Record<string, AssessmentConfig> = {
     estimatedMinutes: 12,
     totalQuestions: 40,
     introMessage:
-      'Você irá realizar o diagnóstico de Mindset de Crescimento em 10 Dimensões. Responda com sinceridade e atenção sobre como você enxerga esforço, erros, feedback e potencial.',
+      'Você irá realizar o diagnóstico Mindset de Crescimento — Mentalidade de Desenvolvimento. Responda com sinceridade e atenção sobre como você enxerga esforço, erros, feedback e potencial.',
     instructionBullets: [
       '40 itens mistos (escala Likert e cenários de escolha forçada).',
       'Avalie suas crenças reais diante de desafios difíceis, não respostas socialmente desejáveis.',
@@ -296,8 +296,8 @@ export const ASSESSMENT_CONFIGS: Record<string, AssessmentConfig> = {
 
   sabotadores: makeConfig({
     id: 'sabotadores',
-    title: 'Sabotadores da Mente + Consciência Atencional (MAAS)',
-    shortTitle: 'Sabotadores + MAAS',
+    title: 'MAAS Sabotadores — Padrões Mentais e Autoconsciência',
+    shortTitle: 'MAAS Sabotadores',
     areaLabel: 'Mentalidade',
     subtitle: 'Mapeamento do Crítico Mestre e 9 Sabotadores (45q) + Bloco de Presença Atencional base MAAS (15q)',
     accentColor: '#F59E0B',
@@ -306,7 +306,7 @@ export const ASSESSMENT_CONFIGS: Record<string, AssessmentConfig> = {
     isIntegrated: true,
     blockCount: 2,
     introMessage:
-      'Você irá realizar o Diagnóstico dos Sabotadores da Mente em conjunto com o Bloco de Consciência Atencional (base MAAS). Responda indicando a frequência com que cada padrão mental e atencional ocorre no seu dia a dia.',
+      'Você irá realizar o diagnóstico MAAS Sabotadores — Padrões Mentais e Autoconsciência. Responda indicando a frequência com que cada padrão mental e atencional ocorre no seu dia a dia.',
     instructionBullets: [
       'Bloco 1 (Sabotadores — 45 afirmações): frequência dos padrões sabotadores em escala de 1 (Nunca) a 5 (Sempre).',
       'Bloco 2 (Consciência Atencional MAAS — 15 afirmações): presença atenta no momento atual e piloto automático.',
@@ -315,8 +315,8 @@ export const ASSESSMENT_CONFIGS: Record<string, AssessmentConfig> = {
 
   ancoras: makeConfig({
     id: 'ancoras',
-    title: 'P³ · Perfil Profissional Potencial',
-    shortTitle: 'P³ Profissional',
+    title: 'P³ — Perfil Profissional e Potencial de Carreira',
+    shortTitle: 'P³',
     areaLabel: 'Mentalidade',
     subtitle: 'Sistema Integrado: RIASEC (Descoberta), CABIN (Exploração) e Âncoras de Carreira',
     accentColor: '#6366F1',
@@ -325,7 +325,7 @@ export const ASSESSMENT_CONFIGS: Record<string, AssessmentConfig> = {
     isIntegrated: true,
     blockCount: 3,
     introMessage:
-      'Você irá realizar o instrumento de Âncoras de Carreira do Sistema P³. Responda com sinceridade e atenção sobre quais valores de trajetória profissional são inegociáveis para você.',
+      'Você irá realizar o instrumento de Âncoras de Carreira do P³ — Perfil Profissional e Potencial de Carreira. Responda com sinceridade e atenção sobre quais valores de trajetória profissional são inegociáveis para você.',
     instructionBullets: [
       '40 afirmações em escala de 1 a 6 + etapa final de priorização das 3 afirmações mais verdadeiras.',
       'No sistema integrado P³, cada instrumento concluído (RIASEC, CABIN e Âncoras) fica salvo individualmente.',
@@ -372,15 +372,15 @@ export const ASSESSMENT_CONFIGS: Record<string, AssessmentConfig> = {
 
   ie: makeConfig({
     id: 'ie',
-    title: 'Inteligência Emocional (COMET IE)',
-    shortTitle: 'Inteligência Emocional',
+    title: 'IE — Inteligência Emocional',
+    shortTitle: 'IE',
     areaLabel: 'Emocional',
     subtitle: 'Autoconsciência, Gestão Emocional, Automotivação, Empatia e Habilidades Sociais',
     accentColor: '#F43F5E',
     estimatedMinutes: 10,
     totalQuestions: 40,
     introMessage:
-      'Você irá realizar o teste de Inteligência Emocional COMET. Responda com sinceridade e atenção indicando o quanto cada afirmação reflete sua conduta habitual.',
+      'Você irá realizar o teste IE — Inteligência Emocional. Responda com sinceridade e atenção indicando o quanto cada afirmação reflete sua conduta habitual.',
     instructionBullets: [
       '40 questões distribuídas nas 5 dimensões da Inteligência Emocional (escala 1 a 5).',
       'Ao concluir, você poderá revisar suas escolhas antes de gerar o diagnóstico e PDI.',
@@ -389,8 +389,8 @@ export const ASSESSMENT_CONFIGS: Record<string, AssessmentConfig> = {
 
   ders: makeConfig({
     id: 'ders',
-    title: 'DERS-36 + Autorregulação Comportamental',
-    shortTitle: 'DERS-36 + Autorregulação',
+    title: 'Autorregulação DERS-36 — Regulação Emocional e Autocontrole',
+    shortTitle: 'Autorregulação DERS-36',
     areaLabel: 'Emocional',
     subtitle: 'Dificuldades na Regulação Emocional (36 itens) + Autorregulação Comportamental Executiva (20 itens)',
     accentColor: '#14B8A6',
@@ -399,7 +399,7 @@ export const ASSESSMENT_CONFIGS: Record<string, AssessmentConfig> = {
     isIntegrated: true,
     blockCount: 2,
     introMessage:
-      'Você irá realizar a bateria integrada DERS-36 e Autorregulação Comportamental em 2 blocos (56 itens) para mapear como suas emoções se traduzem em autocontrole prático e execução.',
+      'Você irá realizar o teste Autorregulação DERS-36 — Regulação Emocional e Autocontrole em 2 blocos (56 itens) para mapear como suas emoções se traduzem em autocontrole prático e execução.',
     instructionBullets: [
       'Bloco 1 (DERS-36 — 36 itens): frequência de reações emocionais em 6 subescalas científicas (1 a 5).',
       'Bloco 2 (Autorregulação Comportamental — 20 itens): contenção de impulsos, persistência, ajuste, foco e consistência.',
@@ -408,7 +408,7 @@ export const ASSESSMENT_CONFIGS: Record<string, AssessmentConfig> = {
 
   peap: makeConfig({
     id: 'peap',
-    title: 'PEAP: Mentalidade de Realização',
+    title: 'PEAP — Mentalidade de Realização Pessoal',
     shortTitle: 'PEAP',
     areaLabel: 'Emocional',
     subtitle: 'Avaliação Integrada: P-Scale, ELOT, ASQ de Seligman e Capital Psicológico HERO',
@@ -418,7 +418,7 @@ export const ASSESSMENT_CONFIGS: Record<string, AssessmentConfig> = {
     isIntegrated: true,
     blockCount: 2,
     introMessage:
-      'Você irá realizar o PEAP (Mentalidade de Realização) em 2 Blocos integrados (64 itens). Responda com sinceridade e atenção sobre suas expectativas, estilo explicativo e reservas psicológicas.',
+      'Você irá realizar o PEAP — Mentalidade de Realização Pessoal em 2 Blocos integrados (64 itens). Responda com sinceridade e atenção sobre suas expectativas, estilo explicativo e reservas psicológicas.',
     instructionBullets: [
       'Bloco 1 (28 itens): P-Scale (Positividade) e ELOT (Otimismo & Pessimismo) na escala de 1 a 5.',
       'Bloco 2 (36 itens): ASQ (imagine a causa principal mentalmente e avalie as 3 escalas de 1 a 7) e PCQ-24 (escala de 1 a 6).',
@@ -428,15 +428,15 @@ export const ASSESSMENT_CONFIGS: Record<string, AssessmentConfig> = {
 
   perma: makeConfig({
     id: 'perma',
-    title: 'PERMA: Bem-Estar & Florescimento (+ WHO-5)',
-    shortTitle: 'PERMA + WHO-5',
+    title: 'PERMA — Bem-Estar e Florescimento',
+    shortTitle: 'PERMA',
     areaLabel: 'Emocional',
     subtitle: 'PERMA-Profiler Oficial (Butler & Kern, 2016) integrado ao Índice OMS-5 (WHO-5)',
     accentColor: '#8B5CF6',
     estimatedMinutes: 8,
     totalQuestions: 28,
     introMessage:
-      'Você irá realizar o PERMA-Profiler Oficial integrado ao Índice de Bem-Estar OMS-5 (WHO-5). Responda com sinceridade avaliando os 5 pilares do florescimento e o seu bem-estar subjetivo nas últimas 2 semanas.',
+      'Você irá realizar o teste PERMA — Bem-Estar e Florescimento. Responda com sinceridade avaliando os 5 pilares do florescimento e o seu bem-estar subjetivo nas últimas 2 semanas.',
     instructionBullets: [
       '23 itens PERMA em escala de 0 a 10 (Emoções Positivas, Engajamento, Relacionamentos, Sentido, Realização, Saúde, Solidão e Felicidade).',
       '5 itens finais do Índice WHO-5 da OMS (escala de 0 a 5 referente às últimas 2 semanas), integrados ao relatório sem duplicação.',
@@ -445,8 +445,8 @@ export const ASSESSMENT_CONFIGS: Record<string, AssessmentConfig> = {
 
   temperamento: makeConfig({
     id: 'temperamento',
-    title: '4 Temperamentos & Relatório Cromático',
-    shortTitle: 'Temperamentos & Cromático',
+    title: '4 Temperamentos — Perfil dos Temperamentos',
+    shortTitle: '4 Temperamentos',
     areaLabel: 'Temperamento',
     subtitle: 'Etapa 1: 4 Temperamentos Clássicos (40) · Etapa 2: Typix Discovery Cromático (50)',
     accentColor: '#10B981',
@@ -455,7 +455,7 @@ export const ASSESSMENT_CONFIGS: Record<string, AssessmentConfig> = {
     isIntegrated: true,
     blockCount: 2,
     introMessage:
-      'Você irá realizar a avaliação integrada de Temperamentos Clássicos e Relatório Cromático Typix Discovery em 2 etapas sequenciais (90 questões ao todo). Responda com sinceridade à sua tendência natural.',
+      'Você irá realizar a avaliação 4 Temperamentos — Perfil dos Temperamentos em 2 etapas sequenciais (90 questões ao todo). Responda com sinceridade à sua tendência natural.',
     instructionBullets: [
       'Etapa 1 (40 questões): escolha a característica mais próxima da sua natureza espontânea (Sanguíneo, Colérico, Melancólico, Fleumático).',
       'Etapa 2 (50 questões): selecione a conduta que melhor representa sua energia cromática (Vermelho Fogo, Amarelo Sol, Azul Frio, Verde Terra).',
@@ -464,15 +464,15 @@ export const ASSESSMENT_CONFIGS: Record<string, AssessmentConfig> = {
 
   tci: makeConfig({
     id: 'tci',
-    title: 'TCI: Temperamento & Caráter',
-    shortTitle: 'TCI Cloninger',
+    title: 'TCI — Temperamento e Caráter',
+    shortTitle: 'TCI',
     areaLabel: 'Temperamento',
     subtitle: 'Modelo Psicobiológico de Robert Cloninger em 7 Dimensões (4 Temperamento + 3 Caráter)',
     accentColor: '#059669',
     estimatedMinutes: 10,
     totalQuestions: 28,
     introMessage:
-      'Você irá realizar o inventário TCI de Temperamento & Caráter (Cloninger). Responda com sinceridade e atenção sobre suas inclinações biológicas e maturidade adaptativa.',
+      'Você irá realizar o inventário TCI — Temperamento e Caráter. Responda com sinceridade e atenção sobre suas inclinações biológicas e maturidade adaptativa.',
     instructionBullets: [
       '28 afirmações na escala de 1 (Discordo Totalmente) a 5 (Concordo Totalmente).',
       'Observe sua tendência natural diante de novidades, riscos, vínculos e propósito.',
@@ -481,15 +481,15 @@ export const ASSESSMENT_CONFIGS: Record<string, AssessmentConfig> = {
 
   kts: makeConfig({
     id: 'kts',
-    title: 'KTS-II: Temperamentos de Keirsey',
-    shortTitle: 'Keirsey KTS-II',
+    title: 'KTS-II — Tipos Psicológicos e Temperamentais',
+    shortTitle: 'KTS-II',
     areaLabel: 'Temperamento',
     subtitle: '70 itens oficiais de David Keirsey (Artesão SP, Guardião SJ, Idealista NF, Racional NT)',
     accentColor: '#0D9488',
     estimatedMinutes: 15,
     totalQuestions: 70,
     introMessage:
-      'Você irá realizar o questionário oficial KTS-II de David Keirsey na escala gradual de 1 a 5. Responda com sinceridade e atenção indicando o quanto você se identifica entre as opções A e B.',
+      'Você irá realizar o questionário KTS-II — Tipos Psicológicos e Temperamentais na escala gradual de 1 a 5. Responda com sinceridade e atenção indicando o quanto você se identifica entre as opções A e B.',
     instructionBullets: [
       '70 questões na escala gradual de 1 (Totalmente A) a 5 (Totalmente B), estruturadas nas 7 colunas KTS-II.',
       'Escolha aquilo que reflete quem você é espontaneamente sem esforço.',
@@ -498,8 +498,8 @@ export const ASSESSMENT_CONFIGS: Record<string, AssessmentConfig> = {
 
   reacao: makeConfig({
     id: 'reacao',
-    title: 'Padrão de Reação à Frustração',
-    shortTitle: 'Padrão de Reação',
+    title: 'Frustração — Padrões de Reação à Frustração',
+    shortTitle: 'Frustração',
     areaLabel: 'Temperamento',
     subtitle: 'Mapeamento de 8 dimensões reativas e construtivas diante de obstáculos e contrariedades',
     accentColor: '#14B8A6',
@@ -508,7 +508,7 @@ export const ASSESSMENT_CONFIGS: Record<string, AssessmentConfig> = {
     isIntegrated: true,
     blockCount: 2,
     introMessage:
-      'Você irá realizar o Inventário de Padrão de Reação à Frustração. Responda com sinceridade e atenção escolhendo a reação predominante, a intensidade emocional obrigatória e a frequência.',
+      'Você irá realizar o teste Frustração — Padrões de Reação à Frustração. Responda com sinceridade e atenção escolhendo a reação predominante, a intensidade emocional obrigatória e a frequência.',
     instructionBullets: [
       'Bloco 1 (31 situações cotidianas): escolha 1 das 4 reações (A–D), registre a intensidade emocional (obrigatória) e a frequência (atalhos 1–5).',
       'Bloco 2 (6 reflexões formativas opcionais): explore a origem dos padrões observados.',
@@ -518,15 +518,15 @@ export const ASSESSMENT_CONFIGS: Record<string, AssessmentConfig> = {
 
   eneagrama: makeConfig({
     id: 'eneagrama',
-    title: 'Eneagrama das Personalidades',
+    title: 'Eneagrama — Personalidade e Autoconhecimento',
     shortTitle: 'Eneagrama',
-    areaLabel: 'Bônus',
+    areaLabel: 'Emocional',
     subtitle: 'Mapeamento dos 9 Tipos Essenciais, Asas, Centros de Inteligência e Linhas de Crescimento',
     accentColor: '#D97706',
     estimatedMinutes: 12,
     totalQuestions: 50,
     introMessage:
-      'Você irá realizar o inventário do Eneagrama das Personalidades (Área Bônus). Responda com sinceridade avaliando o quanto cada afirmação descreve suas motivações centrais.',
+      'Você irá realizar o inventário Eneagrama — Personalidade e Autoconhecimento. Responda com sinceridade avaliando o quanto cada afirmação descreve suas motivações centrais.',
     instructionBullets: [
       '50 afirmações avaliadas na escala de 0 (Discordo Totalmente) a 6 (Concordo Totalmente).',
       'Identifica seu tipo dominante, asa adjacente, centro de inteligência e direções de crescimento e estresse.',
@@ -535,9 +535,9 @@ export const ASSESSMENT_CONFIGS: Record<string, AssessmentConfig> = {
 
   origem_disc: makeConfig({
     id: 'origem_disc',
-    title: 'ORIGEM DISC: Influências Familiares & Formação',
+    title: 'ORIGEM DISC — Influências Familiares na Formação do Perfil',
     shortTitle: 'ORIGEM DISC',
-    areaLabel: 'Bônus',
+    areaLabel: 'Origem',
     subtitle: 'Investigação exploratória das referências familiares até os 18 anos em diálogo com o seu DISC',
     accentColor: '#6366F1',
     estimatedMinutes: 15,
@@ -545,7 +545,7 @@ export const ASSESSMENT_CONFIGS: Record<string, AssessmentConfig> = {
     isIntegrated: true,
     blockCount: 4,
     introMessage:
-      'Você irá realizar o ORIGEM DISC (Módulo Bônus). O instrumento analisa suas referências familiares até os 18 anos, reações na infância/adolescência e estilo atual, integrando automaticamente seu DISC concluído sem alterá-lo.',
+      'Você irá realizar o teste ORIGEM DISC — Influências Familiares na Formação do Perfil. O instrumento analisa suas referências familiares até os 18 anos, reações na infância/adolescência e estilo atual, integrando automaticamente seu DISC concluído sem alterá-lo.',
     instructionBullets: [
       'Bloco A (12 situações): avalie cada alternativa de forma independente (Pai, Mãe, Ambos, Nenhum, Não me lembro e outros responsáveis).',
       'Blocos B e C (16 questões): reações até os 18 anos (com opção Não me lembro) e comportamento atual.',

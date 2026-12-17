@@ -527,12 +527,12 @@ export const ReportView: React.FC<ReportViewProps> = ({
   return (
     <StandardReportShell
       testId="apego"
-      testName="Estilo de Apego Adulto"
-      instrumentLabel="Inventário Estendido de Origem Comportamental e Apego (36 Itens)"
+      testName="Origem e Apego Adulto — Vínculos e Padrões Afetivos"
+      instrumentLabel="Origem e Apego Adulto — Vínculos e Padrões Afetivos"
       reportSubtitle="Relatório Psicométrico Individual"
       participantName={participantName}
       accentHex="#3B82F6"
-      completeSubtitle="Relatório Completo · Estilo de Apego Adulto"
+      completeSubtitle="Relatório Completo · Origem e Apego Adulto — Vínculos e Padrões Afetivos"
       onRetake={onRestartTest}
       onClose={onClose}
       sections={sections}

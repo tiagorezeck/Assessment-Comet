@@ -272,7 +272,7 @@ function summarizeRecordInsight(rec: CompletedTestRecord, normId: string): {
     const maasStr = maas
       ? `MAAS Atenção Plena: ${Number(maas.mean || 0).toFixed(2)}/5 (${maas.level || maas.bandLabel || ''})`
       : '';
-    const insight = `${rec.blendKey ? `Sabotadores: ${rec.blendKey}` : 'Sabotadores + MAAS'}`;
+    const insight = `${rec.blendKey ? `MAAS Sabotadores: ${rec.blendKey}` : 'MAAS Sabotadores — Padrões Mentais e Autoconsciência'}`;
     return {
       insight,
       detailedResults: [insight, maasStr].filter(Boolean).join(' | '),
@@ -312,8 +312,8 @@ function summarizeRecordInsight(rec: CompletedTestRecord, normId: string): {
           .join('; ')
       : '';
     const insight = rec.blendKey
-      ? `Inteligência Emocional: ${rec.blendKey}`
-      : 'Inteligência Emocional mapeada em 5 dimensões';
+      ? `IE — Inteligência Emocional: ${rec.blendKey}`
+      : 'IE — Inteligência Emocional mapeada em 5 dimensões';
     return {
       insight,
       detailedResults: [insight, dims ? `Dimensões(${dims})` : '', pdiTitles ? `PDI(${pdiTitles})` : '']
@@ -331,7 +331,7 @@ function summarizeRecordInsight(rec: CompletedTestRecord, normId: string): {
           .map(([k, v]: [string, any]) => `${k}:${typeof v === 'object' ? v.score ?? v : v}`)
           .join(', ')
       : '';
-    const insight = `DERS-36 Total: ${res.totalScore36 ?? '-'}/180 (${res.overallLabel || rec.blendKey || ''})`;
+    const insight = `Autorregulação DERS-36 Total: ${res.totalScore36 ?? '-'}/180 (${res.overallLabel || rec.blendKey || ''})`;
     return {
       insight,
       detailedResults: [
@@ -364,7 +364,7 @@ function summarizeRecordInsight(rec: CompletedTestRecord, normId: string): {
     const metrics = Object.entries(sc)
       .map(([k, v]) => `${k}:${v}`)
       .join(', ');
-    const insight = `PERMA-Profiler + WHO-5 (Overall: ${sc.overall ?? '-'})`;
+    const insight = `PERMA — Bem-Estar e Florescimento (Overall: ${sc.overall ?? '-'})`;
     return {
       insight,
       detailedResults: `${insight}${metrics ? ` | Escalas(${metrics})` : ''}`,
@@ -390,7 +390,7 @@ function summarizeRecordInsight(rec: CompletedTestRecord, normId: string): {
           .map(([k, v]) => `${k}:${v}`)
           .join(', ')
       : '';
-    const insight = `TCI Cloninger: ${res.archetype || rec.blendKey || 'mapeado'}`;
+    const insight = `TCI — Temperamento e Caráter: ${res.archetype || rec.blendKey || 'mapeado'}`;
     return {
       insight,
       detailedResults: `${insight}${sc ? ` | 7 Dimensões(${sc})` : ''}`,
@@ -400,7 +400,7 @@ function summarizeRecordInsight(rec: CompletedTestRecord, normId: string): {
 
   if (normId === 'kts' && rec.ktsResult) {
     const res = rec.ktsResult as any;
-    const insight = `Keirsey KTS-II: ${res.typeCode || '-'} (${res.temperamentName || res.temperamentId || '-'})`;
+    const insight = `KTS-II — Tipos Psicológicos e Temperamentais: ${res.typeCode || '-'} (${res.temperamentName || res.temperamentId || '-'})`;
     const axes = res.axisScores
       ? Object.entries(res.axisScores)
           .map(([k, v]) => `${k}:${v}`)
@@ -419,7 +419,7 @@ function summarizeRecordInsight(rec: CompletedTestRecord, normId: string): {
     const dims = Array.isArray(res?.dimensionScores)
       ? res.dimensionScores.map((d: any) => `${d.name || d.dimensionId}:${d.percentage ?? d.score}%`).join(', ')
       : '';
-    const insight = `Reação à Frustração: ${pred}`;
+    const insight = `Frustração — Padrões de Reação à Frustração: ${pred}`;
     return {
       insight,
       detailedResults: `${insight}${dims ? ` | Dimensões(${dims})` : ''}`,
@@ -689,9 +689,9 @@ export function buildIanContextSnapshot(
       latestDiscRecord.blendKey ? ` · ${latestDiscRecord.blendKey}` : ''
     }).`;
   } else if (latestIeRecord) {
-    pdiSourceSummary = `PDI de Inteligência Emocional disponível (${latestIeRecord.ieResult?.pdiItems?.length || 0} ações).`;
+    pdiSourceSummary = `PDI de IE — Inteligência Emocional disponível (${latestIeRecord.ieResult?.pdiItems?.length || 0} ações).`;
   } else if (latestReacaoRecord) {
-    pdiSourceSummary = `PDI de Reação à Frustração disponível.`;
+    pdiSourceSummary = `PDI de Frustração — Padrões de Reação à Frustração disponível.`;
   }
 
   // Contexto real de oportunidades comerciais (testes avulsos, pacotes e planos)

@@ -85,7 +85,7 @@ export const PEAPModule: React.FC<PEAPModuleProps> = ({
     const record: CompletedTestRecord = {
       id: recordIdRef.current,
       testType: 'peap',
-      testTitle: 'PEAP: Mentalidade de Realização',
+      testTitle: 'PEAP — Mentalidade de Realização Pessoal',
       participantId: currentUser?.id,
       participantName: res.participant.name || currentUser?.name || 'Participante',
       participantEmail: currentUser?.email || '',

@@ -250,13 +250,13 @@ export default function TemperamentResultComponent({
   return (
     <StandardReportShell
       testId="temperamento"
-      testName="Matriz dos 4 Temperamentos"
-      instrumentLabel="AVALIAÇÃO DOS 4 TEMPERAMENTOS · INSTITUTO COMET"
+      testName="4 Temperamentos — Perfil dos Temperamentos"
+      instrumentLabel="4 Temperamentos — Perfil dos Temperamentos"
       reportSubtitle="Relatório Psicométrico Individual · Matriz & Cromático"
       participantName={clienteNome || 'Participante'}
       generationDate={dataRealizacao}
       accentHex="#10B981"
-      completeSubtitle="Relatório Completo · Matriz dos 4 Temperamentos & Relatório Cromático"
+      completeSubtitle="Relatório Completo · 4 Temperamentos — Perfil dos Temperamentos"
       pdfFileNamePrefix="Relatorio_Completo_4_Temperamentos"
       footerLabel="Relatório Completo 4 Temperamentos · COMET"
       onRetake={onRetakeTest}

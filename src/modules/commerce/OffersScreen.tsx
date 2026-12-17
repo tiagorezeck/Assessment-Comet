@@ -786,7 +786,7 @@ export const OffersScreen: React.FC<OffersScreenProps> = ({
                           <div className="text-[10px] font-bold uppercase text-slate-400">
                             {t.dimensionName}
                           </div>
-                          <div className="text-xs font-extrabold truncate">{t.shortName}</div>
+                          <div className="text-xs font-extrabold truncate" title={t.name}>{t.shortName}</div>
                         </div>
                         {selected && <Check className="w-4 h-4 text-[#F26522] shrink-0" />}
                       </button>
@@ -875,7 +875,7 @@ export const OffersScreen: React.FC<OffersScreenProps> = ({
                                 : 'border-slate-200 dark:border-slate-800'
                             }`}
                           >
-                            <span className="truncate">{t.shortName}</span>
+                            <span className="truncate" title={t.name}>{t.shortName}</span>
                             {checked && <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" />}
                           </button>
                         );

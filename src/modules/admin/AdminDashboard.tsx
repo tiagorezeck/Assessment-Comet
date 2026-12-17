@@ -20,6 +20,7 @@ import {
   ALL_DIMENSIONS_ORDER,
   AVAILABLE_TESTS,
   CORE_TESTS,
+  getOfficialTestDisplayName,
   getTestDefinition,
 } from '../tests/registry';
 import {
@@ -829,7 +830,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         </td>
                         <td className="py-4 px-6">
                           <div className="text-slate-800 dark:text-slate-200 font-semibold">
-                            {rec.testTitle || testDef?.shortName || 'DISC'}
+                            {getOfficialTestDisplayName(rec.testType, rec.testTitle)}
                           </div>
                           {testDef?.dimensionName && (
                             <div className="text-[11px] text-slate-400">{testDef.dimensionName}</div>

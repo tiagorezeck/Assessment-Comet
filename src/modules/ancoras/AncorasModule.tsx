@@ -451,7 +451,7 @@ export const AncorasModule: React.FC<AncorasModuleProps> = ({
     const rec: CompletedTestRecord = {
       id: `rec_ancoras_${Date.now()}`,
       testType: 'ancoras',
-      testTitle: 'P³: Perfil Profissional Potencial',
+      testTitle: 'P³ — Perfil Profissional e Potencial de Carreira',
       participantId: currentUser?.id,
       participantName: currentUser?.name || 'Participante',
       participantEmail: currentUser?.email || '',
@@ -1146,7 +1146,7 @@ export const AncorasModule: React.FC<AncorasModuleProps> = ({
                 className="text-left focus:outline-none cursor-pointer group min-w-0"
               >
                 <div className="font-bold text-sm sm:text-base tracking-tight text-slate-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors truncate">
-                  P³: Perfil Profissional Potencial
+                  P³ — Perfil Profissional e Potencial de Carreira
                 </div>
               </button>
             </div>
@@ -2617,7 +2617,7 @@ export const AncorasModule: React.FC<AncorasModuleProps> = ({
                     Realizar Avaliação P³
                   </h3>
                   <p className="text-xs text-slate-500 dark:text-slate-400">
-                    P³: Perfil Profissional Potencial · Escolha o formato desejado
+                    P³ — Perfil Profissional e Potencial de Carreira · Escolha o formato desejado
                   </p>
                 </div>
               </div>

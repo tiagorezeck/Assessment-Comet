@@ -29,6 +29,7 @@ import {
   type ProfessionalAccessState,
 } from '../types/bonus';
 import { getBatteryInstruments } from '../data/clusterBatteries';
+import { formatBonusDisplayTitle } from '../data/catalog';
 import { evaluateInstrument } from '../engine/scoringEngine';
 import { generatePersonalizedReport } from '../engine/reportGenerator';
 import { scrollPageToTop } from '../../../utils/scrollTop';
@@ -360,7 +361,7 @@ export const BonusMultiBlockRunner: React.FC<BonusMultiBlockRunnerProps> = ({
       const record: CompletedTestRecord = {
         id: `rec_${baseTime}_${idx}_${cometTestId}`,
         testType: cometTestId,
-        testTitle: `${entry.code} · ${entry.title}`,
+        testTitle: formatBonusDisplayTitle(entry.code, entry.title),
         participantId,
         participantName,
         participantEmail,
@@ -471,7 +472,7 @@ export const BonusMultiBlockRunner: React.FC<BonusMultiBlockRunnerProps> = ({
                   </span>
                 </div>
                 <h3 className="text-base sm:text-lg font-black text-slate-900 dark:text-white">
-                  {nextInst.code} · {nextInst.title}
+                  {formatBonusDisplayTitle(nextInst.code, nextInst.title)}
                 </h3>
                 <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
                   {nextInst.activeConfig?.instructions}

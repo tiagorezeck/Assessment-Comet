@@ -83,7 +83,7 @@ const SEIModuleContent: React.FC<SEIModuleProps> = ({
     const record: CompletedTestRecord = {
       id: `rec_sei_${Date.now()}`,
       testType: 'sei',
-      testTitle: 'SEI 360° — Sensorial, Experiencial e Inteligências',
+      testTitle: 'Mapa do Perfil Mental — Estilo de Pensamento e Aprendizagem',
       participantId: currentUser.id,
       participantName: currentUser.name || 'Participante',
       participantEmail: currentUser.email || '',
@@ -284,12 +284,12 @@ const SEIModuleContent: React.FC<SEIModuleProps> = ({
     <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors">
       <StandardReportShell
         testId="sei"
-        testName="SEI 360° — Sensorial, Experiencial e Inteligências"
-        instrumentLabel="SEI 360°"
+        testName="Mapa do Perfil Mental — Estilo de Pensamento e Aprendizagem"
+        instrumentLabel="Mapa do Perfil Mental — Estilo de Pensamento e Aprendizagem"
         reportSubtitle="Diagnóstico Neuro-Pedagógico Integrado (VARK · Kolb · Gardner)"
         participantName={currentUser.name || 'Participante'}
         accentHex="#EC4899"
-        completeSubtitle="Matriz Integrada SEI 360° · Sensorial, Experiencial e Inteligências Múltiplas"
+        completeSubtitle="Relatório Completo · Mapa do Perfil Mental — Estilo de Pensamento e Aprendizagem"
         pdfFileNamePrefix="Relatorio_Completo_SEI"
         footerLabel="Relatório Completo SEI 360° · Assessment COMET"
         activeTabId={activeModel}

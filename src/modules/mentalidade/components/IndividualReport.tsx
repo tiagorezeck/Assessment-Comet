@@ -843,16 +843,8 @@ export const IndividualReport: React.FC<IndividualReportProps> = ({
     <LocaleProvider>
       <StandardReportShell
         testId="mapamental"
-        testName={
-          seiResult
-            ? 'Mapa do Perfil Mental, Dominância Cerebral & SEI 360°'
-            : 'Mapa do Perfil Mental'
-        }
-        instrumentLabel={
-          seiResult
-            ? 'Mapa do Perfil Mental & Dominância Cerebral + SEI 360°'
-            : 'Mapa do Perfil Mental & Dominância Cerebral'
-        }
+        testName="Mapa do Perfil Mental — Estilo de Pensamento e Aprendizagem"
+        instrumentLabel="Mapa do Perfil Mental — Estilo de Pensamento e Aprendizagem"
         reportSubtitle={
           seiResult
             ? 'Relatório Psicométrico Integrado (Ned Herrmann + VARK, Kolb & Gardner)'

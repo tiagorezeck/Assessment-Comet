@@ -19,6 +19,7 @@ import {
   analyzeCrossMethodResults,
 } from '../../bonus';
 import type { InstrumentCatalogEntry, BonusBlockBatterySpec } from '../../bonus/types/bonus';
+import { getOfficialTestDisplayName } from '../../tests/registry';
 import { FONT } from '../../../data/discData';
 import {
   Trophy,
@@ -122,7 +123,7 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
           {
             id: 'scarf',
             levelNumber: 2,
-            testName: 'SCARF — Neurociência Social',
+            testName: 'SCARF — Motivadores Sociais',
             shortName: 'SCARF',
             dimensionId: 'comportamento',
             dimensionName: 'Comportamento',
@@ -149,8 +150,8 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
           {
             id: 'tki',
             levelNumber: 3,
-            testName: 'Gestão de Conflitos TKI (Thomas-Kilmann)',
-            shortName: 'Conflitos TKI',
+            testName: 'TKI — Gestão de Conflitos',
+            shortName: 'TKI',
             dimensionId: 'comportamento',
             dimensionName: 'Comportamento',
             accentColor: '#8B5CF6',
@@ -176,8 +177,8 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
           {
             id: 'competencia_lideranca',
             levelNumber: 4,
-            testName: 'Competência em Liderança (13 Instrumentos Northouse)',
-            shortName: 'Liderança 360°',
+            testName: 'Liderança — Perfil de Competências',
+            shortName: 'Liderança',
             dimensionId: 'comportamento',
             dimensionName: 'Comportamento',
             accentColor: '#4F46E5',
@@ -201,8 +202,8 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
           {
             id: 'mbti_integrado',
             levelNumber: 5,
-            testName: 'MBTI Integrado 72 (OEJTS 1.2 + MBTI-40)',
-            shortName: 'MBTI 72',
+            testName: 'MBTI Integrado — Preferências de Personalidade',
+            shortName: 'MBTI Integrado',
             dimensionId: 'comportamento',
             dimensionName: 'Comportamento',
             accentColor: '#EA580C',
@@ -232,9 +233,9 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
               Boolean(testsByType['bonus_oejts12']) !== Boolean(testsByType['bonus_mbti40']),
             resultBadge:
               testsByType['bonus_oejts12'] && testsByType['bonus_mbti40']
-                ? 'MBTI 72 Mapeado'
+                ? 'MBTI Integrado'
                 : testsByType['mbti_integrado']
-                ? testsByType['mbti_integrado'].blendKey || 'MBTI 72'
+                ? testsByType['mbti_integrado'].blendKey || 'MBTI Integrado'
                 : testsByType['bonus_oejts12'] || testsByType['bonus_mbti40']
                 ? '1/2 Blocos'
                 : undefined,
@@ -246,8 +247,8 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
           {
             id: 'bigfive',
             levelNumber: 1,
-            testName: 'Big Six (OCEAN-H) — Personalidade Completa',
-            shortName: 'Big Six',
+            testName: 'BIG SIX — Traços de Personalidade',
+            shortName: 'BIG SIX',
             dimensionId: 'origem',
             dimensionName: 'Origem',
             accentColor: '#8B5CF6',
@@ -269,7 +270,7 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
           {
             id: 'ysq',
             levelNumber: 2,
-            testName: 'Questionário de Esquemas Iniciais de Young (YSQ-S3)',
+            testName: 'YSQ-S3 — Crenças e Padrões Emocionais',
             shortName: 'YSQ-S3',
             dimensionId: 'origem',
             dimensionName: 'Origem',
@@ -292,8 +293,8 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
           {
             id: 'apego',
             levelNumber: 3,
-            testName: 'Inventário Estendido de Origem Comportamental e Apego',
-            shortName: 'Apego Adulto',
+            testName: 'Origem e Apego Adulto — Vínculos e Padrões Afetivos',
+            shortName: 'Origem e Apego Adulto',
             dimensionId: 'origem',
             dimensionName: 'Origem',
             accentColor: '#3B82F6',
@@ -315,8 +316,8 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
           {
             id: 'triade',
             levelNumber: 4,
-            testName: 'SD3 — Short Dark Triad (Tríade Obscura)',
-            shortName: 'Tríade Obscura',
+            testName: 'SD3 — Tríade Obscura da Personalidade',
+            shortName: 'SD3',
             dimensionId: 'origem',
             dimensionName: 'Origem',
             accentColor: '#EA580C',
@@ -340,7 +341,7 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
           {
             id: 'origem_disc',
             levelNumber: 5,
-            testName: 'ORIGEM DISC — Formação & Referências',
+            testName: 'ORIGEM DISC — Influências Familiares na Formação do Perfil',
             shortName: 'ORIGEM DISC',
             dimensionId: 'origem',
             dimensionName: 'Origem',
@@ -373,8 +374,8 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
           {
             id: 'mapamental',
             levelNumber: 1,
-            testName: 'Mapa do Perfil Mental, Dominância Cerebral & SEI 360°',
-            shortName: 'Perfil Mental + SEI',
+            testName: 'Mapa do Perfil Mental — Estilo de Pensamento e Aprendizagem',
+            shortName: 'Mapa do Perfil Mental',
             dimensionId: 'mentalidade',
             dimensionName: 'Mentalidade',
             accentColor: '#06B6D4',
@@ -392,13 +393,13 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
             isCompleted: !!(testsByType['mapamental'] || testsByType['mentalidade']),
             isInProgress: false,
             resultBadge: (testsByType['mapamental'] || testsByType['mentalidade'])
-              ? (testsByType['mapamental'] || testsByType['mentalidade']).blendKey || 'Perfil Mental + SEI'
+              ? (testsByType['mapamental'] || testsByType['mentalidade']).blendKey || 'Mapa do Perfil Mental'
               : undefined,
           },
           {
             id: 'mindset_top',
             levelNumber: 2,
-            testName: 'Mindset de Crescimento Dweck & COMET (10 Dimensões)',
+            testName: 'Mindset de Crescimento — Mentalidade de Desenvolvimento',
             shortName: 'Mindset de Crescimento',
             dimensionId: 'mentalidade',
             dimensionName: 'Mentalidade',
@@ -423,8 +424,8 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
           {
             id: 'sabotadores',
             levelNumber: 3,
-            testName: 'Sabotadores da Mente + Consciência Atencional (MAAS)',
-            shortName: 'Sabotadores + MAAS',
+            testName: 'MAAS Sabotadores — Padrões Mentais e Autoconsciência',
+            shortName: 'MAAS Sabotadores',
             dimensionId: 'mentalidade',
             dimensionName: 'Mentalidade',
             accentColor: '#F59E0B',
@@ -448,8 +449,8 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
           {
             id: 'ancoras',
             levelNumber: 4,
-            testName: 'P³ - Perfil Profissional Potencial',
-            shortName: 'P³ - Perfil Profissional Potencial',
+            testName: 'P³ — Perfil Profissional e Potencial de Carreira',
+            shortName: 'P³',
             dimensionId: 'mentalidade',
             dimensionName: 'Mentalidade',
             accentColor: '#6366F1',
@@ -473,8 +474,8 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
           {
             id: 'ipip_via_r',
             levelNumber: 5,
-            testName: '24 Forças de Caráter & 6 Virtudes (VIA-R)',
-            shortName: 'VIA 24 Forças',
+            testName: 'VIA 24 — 24 Forças de Caráter e 6 Virtudes',
+            shortName: 'VIA 24',
             dimensionId: 'mentalidade',
             dimensionName: 'Mentalidade',
             accentColor: '#0EA5E9',
@@ -507,8 +508,8 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
           {
             id: 'ie',
             levelNumber: 1,
-            testName: 'Inteligência Emocional (COMET IE)',
-            shortName: 'Inteligência Emocional',
+            testName: 'IE — Inteligência Emocional',
+            shortName: 'IE',
             dimensionId: 'emocional',
             dimensionName: 'Emocional',
             accentColor: '#F43F5E',
@@ -530,8 +531,8 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
           {
             id: 'ders',
             levelNumber: 2,
-            testName: 'DERS-36 + Autorregulação Comportamental',
-            shortName: 'DERS-36 + AR',
+            testName: 'Autorregulação DERS-36 — Regulação Emocional e Autocontrole',
+            shortName: 'Autorregulação DERS-36',
             dimensionId: 'emocional',
             dimensionName: 'Emocional',
             accentColor: '#14B8A6',
@@ -549,13 +550,13 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
             isCompleted: !!testsByType['ders'],
             isInProgress: false,
             resultBadge: testsByType['ders']
-              ? testsByType['ders'].blendKey || 'DERS-36 + AR'
+              ? testsByType['ders'].blendKey || 'Autorregulação DERS-36'
               : undefined,
           },
           {
             id: 'peap',
             levelNumber: 3,
-            testName: 'PEAP — Mentalidade de Realização',
+            testName: 'PEAP — Mentalidade de Realização Pessoal',
             shortName: 'PEAP',
             dimensionId: 'emocional',
             dimensionName: 'Emocional',
@@ -593,7 +594,7 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
           {
             id: 'perma',
             levelNumber: 4,
-            testName: 'PERMA — Bem-Estar & Florescimento',
+            testName: 'PERMA — Bem-Estar e Florescimento',
             shortName: 'PERMA',
             dimensionId: 'emocional',
             dimensionName: 'Emocional',
@@ -631,7 +632,7 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
           {
             id: 'eneagrama',
             levelNumber: 5,
-            testName: 'Eneagrama das Personalidades (9 Tipos)',
+            testName: 'Eneagrama — Personalidade e Autoconhecimento',
             shortName: 'Eneagrama',
             dimensionId: 'emocional',
             dimensionName: 'Emocional',
@@ -668,8 +669,8 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
           {
             id: 'temperamento',
             levelNumber: 1,
-            testName: 'Matriz dos 4 Temperamentos Clássicos + Cromático Typix',
-            shortName: 'Temperamento',
+            testName: '4 Temperamentos — Perfil dos Temperamentos',
+            shortName: '4 Temperamentos',
             dimensionId: 'temperamento',
             dimensionName: 'Temperamento',
             accentColor: '#10B981',
@@ -701,7 +702,7 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
           {
             id: 'tci',
             levelNumber: 2,
-            testName: 'TCI — Temperamento & Caráter (Cloninger)',
+            testName: 'TCI — Temperamento e Caráter',
             shortName: 'TCI',
             dimensionId: 'temperamento',
             dimensionName: 'Temperamento',
@@ -726,8 +727,8 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
           {
             id: 'kts',
             levelNumber: 3,
-            testName: 'KTS-II — Temperamentos de Keirsey',
-            shortName: 'Keirsey KTS-II',
+            testName: 'KTS-II — Tipos Psicológicos e Temperamentais',
+            shortName: 'KTS-II',
             dimensionId: 'temperamento',
             dimensionName: 'Temperamento',
             accentColor: '#0D9488',
@@ -751,8 +752,8 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
           {
             id: 'reacao',
             levelNumber: 4,
-            testName: 'Padrão de Reação à Frustração',
-            shortName: 'Padrão de Reação',
+            testName: 'Frustração — Padrões de Reação à Frustração',
+            shortName: 'Frustração',
             dimensionId: 'temperamento',
             dimensionName: 'Temperamento',
             accentColor: '#14B8A6',
@@ -776,8 +777,8 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
           {
             id: 'neurotemperamento',
             levelNumber: 5,
-            testName: 'Neurotemperamento 84 (BIS/BAS + Impulso + Sensibilidade)',
-            shortName: 'Neurotemp. 84',
+            testName: 'Perfil Neurotemperamental (BIS/BAS) — Sensibilidade, Impulsividade e Reatividade',
+            shortName: 'Perfil Neurotemperamental (BIS/BAS)',
             dimensionId: 'temperamento',
             dimensionName: 'Temperamento',
             accentColor: '#0F766E',
@@ -917,7 +918,7 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
             accentColor: '#D97706',
             estimatedMinutes: 10,
             description:
-              'Reúne COMET Resiliência (18 itens) e COMET Propósito (12 itens) em trilha livre de autoconhecimento.',
+              'Reúne Resiliência (18 itens) e Propósito (12 itens) em trilha livre de autoconhecimento.',
             objective:
               'Avaliar sua capacidade de recuperação diante de adversidades e a clareza de sentido e direção de vida.',
             investigates:
@@ -925,8 +926,8 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
             reveals:
               'Relatórios gráficos individuais de Resiliência e Propósito com pontos fortes, alertas e recomendações.',
             structure: [
-              { title: 'COMET Resiliência (18 itens)', desc: 'Adaptação, firmeza sob pressão e recuperação após contratempos.' },
-              { title: 'COMET Propósito (12 itens)', desc: 'Senso de significado, valores e clareza de rumo cotidiano.' },
+              { title: 'Resiliência (18 itens)', desc: 'Adaptação, firmeza sob pressão e recuperação após contratempos.' },
+              { title: 'Propósito (12 itens)', desc: 'Senso de significado, valores e clareza de rumo cotidiano.' },
               { title: 'Acesso Livre Bônus', desc: 'Clique no ícone para iniciar qualquer teste, ler o dossiê ou abrir relatórios.' },
             ],
             bonusCategory: '01_identidade',
@@ -944,7 +945,7 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
             accentColor: '#EA580C',
             estimatedMinutes: 20,
             description:
-              'Integra Engajamento Analítico (18), Lócus de Controle IPIP (24) e Brief COPE (28 itens em 14 estratégias).',
+              'Integra Engajamento Analítico (18), Lócus de Controle (24) e Brief COPE (28 itens em 14 estratégias).',
             objective:
               'Mapear curiosidade intelectual, percepção de controle interno/externo e respostas reais de enfrentamento sob estresse.',
             investigates:
@@ -952,7 +953,7 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
             reveals:
               'Equilíbrio entre coping ativo, adaptativo e evitativo, autonomia decisória e estilo investigativo.',
             structure: [
-              { title: 'COMET Analítico (18 itens)', desc: 'Abertura para investigação profunda e raciocínio complexo.' },
+              { title: 'Engajamento Analítico (18 itens)', desc: 'Abertura para investigação profunda e raciocínio complexo.' },
               { title: 'Lócus de Controle (24 itens)', desc: 'Percepção de agência pessoal vs. fatores externos e acaso.' },
               { title: 'Brief COPE (28 itens)', desc: '14 estratégias clássicas de enfrentamento agrupadas em 3 grandes eixos.' },
             ],
@@ -1002,16 +1003,16 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
             accentColor: '#0D9488',
             estimatedMinutes: 35,
             description:
-              '8 protocolos clínicos (PHQ-4, GDS-15, COMET Estado e 5 baterias diferenciais de humor, ansiedade, trauma e TDAH).',
+              '8 protocolos clínicos (PHQ-4, GDS-15, Ansiedade Momentânea e 5 baterias diferenciais de humor, ansiedade, trauma e atenção).',
             objective:
               'Oferecer rastreamento clínico estruturado e leitura cruzada entre escalas internacionais sob registro CRP/CRM.',
             investigates:
-              'PHQ-9 + CES-D, GAD-7 + DASS-21, K10 + PHQ-15, PC-PTSD-5 + PCL-5, ASRS-6 + diferencial, PHQ-4, GDS-15 e Estado.',
+              'PHQ-9 + CES-D, GAD-7 + DASS-21, K10 + PHQ-15, PC-PTSD-5 + PCL-5, ASRS-6 + GAD-7 + PHQ-9, PHQ-4, GDS-15 e Ansiedade Momentânea.',
             reveals:
               'Faixas oficiais, alertas de segurança automáticos, quadrantes clínicos e relatórios vinculados a registro profissional.',
             structure: [
-              { title: '5 Baterias Clínicas Diferenciais', desc: 'Humor, Ansiedade/Estresse, Somatização, Trauma e TDAH adulto.' },
-              { title: '3 Triagens Diretas (PHQ-4, GDS-15, Estado)', desc: 'Rastreio rápido (1 min), geriátrico (60+) e ansiedade situacional.' },
+              { title: '5 Baterias Clínicas Diferenciais', desc: 'Humor, Ansiedade/Estresse, Desgaste Emocional, Trauma e Atenção.' },
+              { title: '3 Triagens Diretas (PHQ-4, GDS-15, Ansiedade Momentânea)', desc: 'Rastreio rápido (1 min), geriátrico (60+) e estado emocional atual.' },
               { title: 'Validação CRP / CRM', desc: 'Acesso protegido por registro profissional ativo antes da aplicação.' },
             ],
             bonusCategory: '07_profissional',
@@ -1039,17 +1040,17 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
             accentColor: '#0F766E',
             estimatedMinutes: 23,
             description:
-              '5 protocolos ocupacionais e de saúde integral: CBI Burnout, WHOQOL-BREF OMS, AUDIT, Corpo & Sono e Comunicação Social.',
+              '5 protocolos ocupacionais e de saúde integral: CBI, WHOQOL-BREF, AUDIT, Alimentação, Corpo e Sono e Comunicação.',
             objective:
               'Mapear desgaste profissional, qualidade de vida em 4 domínios, comportamento alimentar/sono, álcool e comunicação.',
             investigates:
-              'CBI (19), WHOQOL-BREF (26), AUDIT OMS (10), COMET Corpo & Sono (16) e COMET Comunicação Social (12).',
+              'CBI (19), WHOQOL-BREF (26), AUDIT (10), Alimentação, Corpo e Sono (16) e Comunicação (12).',
             reveals:
               'Perfis por domínio (0–100), zonas de risco OMS, impacto funcional e critérios de encaminhamento sob CRP/CRM.',
             structure: [
-              { title: 'CBI & WHOQOL-BREF OMS', desc: 'Burnout Pessoal/Trabalho/Pessoas e 4 domínios de qualidade de vida.' },
-              { title: 'AUDIT & COMET Corpo & Sono', desc: 'Zonas de risco OMS e relação com alimentação, imagem corporal e sono.' },
-              { title: 'COMET Comunicação Social', desc: 'Esforço de leitura social e flexibilidade de rotina sob supervisão CRP/CRM.' },
+              { title: 'CBI & WHOQOL-BREF OMS', desc: 'Esgotamento e Burnout e 4 domínios de qualidade de vida.' },
+              { title: 'AUDIT & Alimentação, Corpo e Sono', desc: 'Padrões de consumo de álcool e hábitos e percepções pessoais.' },
+              { title: 'Comunicação', desc: 'Comunicação e flexibilidade social sob supervisão CRP/CRM.' },
             ],
             bonusCategory: '07_profissional',
             bonusRequiresProfessional: true,
@@ -1371,7 +1372,7 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
                       >
                         <div className="min-w-0">
                           <div className="text-xs font-bold text-slate-900 dark:text-white truncate">
-                            {rec.bonusResult?.instrumentTitle || rec.testType}
+                            {getOfficialTestDisplayName(rec.testType, rec.bonusResult?.instrumentTitle || rec.testTitle)}
                           </div>
                           <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
                             {rec.bonusResult?.overallLabel || rec.blendKey || 'Relatório pronto'}

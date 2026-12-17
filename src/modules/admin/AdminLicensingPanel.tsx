@@ -1052,7 +1052,7 @@ export const AdminLicensingPanel: React.FC<AdminLicensingPanelProps> = ({
                   className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold text-slate-900 dark:text-white"
                 >
                   {AVAILABLE_TESTS.map((t) => (
-                    <option key={t.id} value={t.id}>
+                    <option key={t.id} value={t.id} title={t.name}>
                       {t.shortName} ({t.dimensionName})
                     </option>
                   ))}
@@ -1122,7 +1122,7 @@ export const AdminLicensingPanel: React.FC<AdminLicensingPanelProps> = ({
                               key={tId}
                               className="flex items-center justify-between text-[11px]"
                             >
-                              <span className="text-slate-600 dark:text-slate-300 truncate">
+                              <span className="text-slate-600 dark:text-slate-300 truncate" title={def?.name || tId}>
                                 {def?.shortName || tId}
                               </span>
                               <span className="font-mono tabular-nums font-bold text-slate-900 dark:text-white shrink-0">
@@ -1246,7 +1246,7 @@ export const AdminLicensingPanel: React.FC<AdminLicensingPanelProps> = ({
                         {selected && <Check className="w-3 h-3" />}
                       </div>
                       <div className="min-w-0">
-                        <div className="text-xs font-bold truncate">{t.shortName}</div>
+                        <div className="text-xs font-bold truncate" title={t.name}>{t.shortName}</div>
                         <div className="text-[10px] text-slate-400 truncate">{t.dimensionName}</div>
                       </div>
                     </button>
@@ -1663,7 +1663,7 @@ export const AdminLicensingPanel: React.FC<AdminLicensingPanelProps> = ({
                           {checked && <Check className="w-3 h-3" />}
                         </div>
                         <div className="min-w-0">
-                          <div className="text-xs font-bold truncate">{t.shortName}</div>
+                          <div className="text-xs font-bold truncate" title={t.name}>{t.shortName}</div>
                           <div className="text-[10px] text-slate-400 truncate">{t.dimensionName}</div>
                         </div>
                       </button>
@@ -1960,7 +1960,7 @@ export const AdminLicensingPanel: React.FC<AdminLicensingPanelProps> = ({
                         }`}
                       >
                         <div className="min-w-0">
-                          <div className="text-xs font-bold text-slate-900 dark:text-white truncate">
+                          <div className="text-xs font-bold text-slate-900 dark:text-white truncate" title={t.name}>
                             {t.shortName}
                           </div>
                           <div className="text-[10px] text-slate-400 truncate">{t.dimensionName}</div>

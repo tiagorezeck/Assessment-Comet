@@ -130,7 +130,7 @@ export const QuestionnaireScreen: React.FC<QuestionnaireScreenProps> = ({
 
   return (
     <QuestionnaireShell
-      title="Inteligência Emocional (COMET IE)"
+      title="IE — Inteligência Emocional"
       subtitle="AVALIAÇÃO DAS 5 DIMENSÕES DA INTELIGÊNCIA EMOCIONAL"
       currentIndex={currentIndex + 1}
       totalItems={QUESTIONS.length}

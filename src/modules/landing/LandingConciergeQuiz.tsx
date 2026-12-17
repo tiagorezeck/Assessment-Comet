@@ -667,15 +667,15 @@ function buildDeterministicRecommendations(
     const extraReasonMap: Record<string, { id: string; reason: string }> = {
       temperamento: {
         id: 'temperamento',
-        reason: 'Lente complementar de natureza emocional inata (4 Temperamentos + Typix).',
+        reason: 'Lente complementar de natureza emocional inata (4 Temperamentos — Perfil dos Temperamentos).',
       },
       aprendizagem: {
         id: 'mapamental',
-        reason: 'Cruza dominância cerebral com seu estilo de aprendizagem SEI 360°.',
+        reason: 'Cruza dominância cerebral com seu estilo de aprendizagem (Mapa do Perfil Mental).',
       },
       reg_pressao: {
         id: 'ders',
-        reason: 'Adiciona leitura prática de regulação emocional sob pressão (DERS-36 + Autorregulação).',
+        reason: 'Adiciona leitura prática de regulação emocional sob pressão (Autorregulação DERS-36).',
       },
       triagem_crp: {
         id: 'bonus_dass21',
@@ -891,37 +891,37 @@ export const LandingConciergeQuiz: React.FC<LandingConciergeQuizProps> = ({
                   {
                     id: 'lideranca_comportamento' as FocusChoice,
                     title: 'Comportamento, Liderança & Comunicação',
-                    desc: 'DISC, gestão de conflitos (TKI), neurociência social (SCARF) e liderança 360°.',
+                    desc: 'DISC, gestão de conflitos (TKI), motivadores sociais (SCARF), Liderança e MBTI Integrado.',
                     icon: <Users className="w-5 h-5 text-[#F26522]" />,
                   },
                   {
                     id: 'emocoes_estresse' as FocusChoice,
                     title: 'Emoções, Estresse & Bem-Estar',
-                    desc: 'Inteligência emocional, regulação sob pressão (DERS), energia e florescimento.',
+                    desc: 'IE — Inteligência Emocional, Autorregulação DERS-36, PEAP, PERMA e Eneagrama.',
                     icon: <HeartPulse className="w-5 h-5 text-rose-500" />,
                   },
                   {
                     id: 'foco_mentalidade' as FocusChoice,
                     title: 'Mentalidade, Foco & Sabotadores',
-                    desc: 'Dominância cerebral, aprendizagem (SEI 360°), mindset, MAAS e autocrítica.',
+                    desc: 'Mapa do Perfil Mental, Mindset de Crescimento e MAAS Sabotadores.',
                     icon: <Brain className="w-5 h-5 text-cyan-600 dark:text-cyan-400" />,
                   },
                   {
                     id: 'carreira_proposito' as FocusChoice,
                     title: 'Carreira, Propósito & Forças',
-                    desc: 'Transição vocacional (RIASEC/Âncoras), valores pessoais e 24 forças VIA.',
+                    desc: 'P³ — Perfil Profissional e Potencial de Carreira, Propósito e VIA 24.',
                     icon: <Briefcase className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />,
                   },
                   {
                     id: 'vinculos_origem' as FocusChoice,
                     title: 'Relacionamentos, Origem & Temperamento',
-                    desc: 'Esquemas emocionais (YSQ), apego adulto, influências familiares e temperamento.',
+                    desc: 'YSQ-S3, Origem e Apego Adulto, ORIGEM DISC e 4 Temperamentos.',
                     icon: <Layers className="w-5 h-5 text-violet-600 dark:text-violet-400" />,
                   },
                   {
                     id: 'saude_clinica' as FocusChoice,
                     title: 'Saúde Mental, Burnout & Triagem Clínica',
-                    desc: 'Burnout (CBI), qualidade de vida (OMS), ansiedade, depressão e TDAH (CRP/CRM).',
+                    desc: 'CBI, WHOQOL-BREF, GAD-7 + DASS-21, PHQ-9 + CES-D e ASRS-6 + GAD-7 + PHQ-9 (CRP/CRM).',
                     icon: <Stethoscope className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />,
                   },
                 ].map((opt) => (
@@ -1078,17 +1078,17 @@ export const LandingConciergeQuiz: React.FC<LandingConciergeQuizProps> = ({
                   {
                     id: 'temperamento',
                     title: 'Temperamento Inato',
-                    desc: 'Base natural dos 4 Temperamentos + leitura cromática Typix.',
+                    desc: '4 Temperamentos — Perfil dos Temperamentos.',
                   },
                   {
                     id: 'aprendizagem',
                     title: 'Estilo Cognitivo & Cérebro',
-                    desc: 'Dominância Cerebral + canais SEI 360° (VARK, Kolb, Gardner).',
+                    desc: 'Mapa do Perfil Mental — Estilo de Pensamento e Aprendizagem.',
                   },
                   {
                     id: 'reg_pressao',
                     title: 'Regulação sob Pressão',
-                    desc: 'Controle de reatividade emocional (DERS-36 + Autorregulação).',
+                    desc: 'Autorregulação DERS-36 — Regulação Emocional e Autocontrole.',
                   },
                   {
                     id: audience === 'profissional' ? 'triagem_crp' : 'nenhum',

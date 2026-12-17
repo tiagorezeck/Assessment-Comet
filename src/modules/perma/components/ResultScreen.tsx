@@ -812,12 +812,8 @@ export const ResultScreen: React.FC<ResultScreenProps> = ({
   return (
     <StandardReportShell
       testId="perma"
-      testName="Bem-Estar & Florescimento (PERMA)"
-      instrumentLabel={
-        scores.who5
-          ? 'PERMA-Profiler (Butler & Kern) + WHO-5 (OMS)'
-          : 'PERMA-Profiler · Butler & Kern (2016)'
-      }
+      testName="PERMA — Bem-Estar e Florescimento"
+      instrumentLabel="PERMA — Bem-Estar e Florescimento"
       reportSubtitle={
         scores.who5
           ? 'Relatório Psicométrico Individual · 28 Itens (PERMA + WHO-5)'
@@ -825,7 +821,7 @@ export const ResultScreen: React.FC<ResultScreenProps> = ({
       }
       participantName={participantDisplay}
       accentHex="#8B5CF6"
-      completeSubtitle="PERMA-Profiler · Florescimento, 5 Pilares e Índice WHO-5"
+      completeSubtitle="Relatório Completo · PERMA — Bem-Estar e Florescimento"
       onRetake={onRetake}
       onClose={onClose}
       sections={sections}

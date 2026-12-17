@@ -707,8 +707,8 @@ export const OrigemDiscReport: React.FC<OrigemDiscReportProps> = ({
   return (
     <StandardReportShell
       testId="origem_disc"
-      testName="ORIGEM DISC · Influências Familiares & Formação"
-      instrumentLabel="ORIGEM DISC COMET"
+      testName="ORIGEM DISC — Influências Familiares na Formação do Perfil"
+      instrumentLabel="ORIGEM DISC — Influências Familiares na Formação do Perfil"
       reportSubtitle="Referências Familiares, Formação Comportamental e Diálogo com o DISC"
       participantName={result.participantName}
       generationDate={new Date(result.completedAt).toLocaleDateString('pt-BR', {
@@ -717,7 +717,7 @@ export const OrigemDiscReport: React.FC<OrigemDiscReportProps> = ({
         year: 'numeric',
       })}
       accentHex="#6366F1"
-      completeSubtitle="Dossiê Completo ORIGEM DISC · 9 Seções Exploratórias"
+      completeSubtitle="Dossiê Completo ORIGEM DISC — Influências Familiares na Formação do Perfil"
       pdfFileNamePrefix="Relatorio_ORIGEM_DISC"
       onRetake={onRetake}
       onClose={onClose}

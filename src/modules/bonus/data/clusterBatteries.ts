@@ -14,7 +14,7 @@ export interface BonusClusterSpec {
 export const BONUS_CLUSTER_SPECS: BonusClusterSpec[] = [
   {
     id: 'cluster_typology',
-    title: 'MBTI Integrado — Tipologia Junguiana (Comportamento Nível 5)',
+    title: 'MBTI Integrado — Preferências de Personalidade',
     category: '01_identidade',
     construct: 'Preferências Psicológicas em 4 Dicotomias (I/E, S/N, F/T, J/P)',
     summary:
@@ -24,7 +24,7 @@ export const BONUS_CLUSTER_SPECS: BonusClusterSpec[] = [
   },
   {
     id: 'cluster_neurotemperamento',
-    title: 'Perfil Neurotemperamental COMET (Temperamento Nível 5)',
+    title: 'Perfil Neurotemperamental (BIS/BAS) — Sensibilidade, Impulsividade e Reatividade',
     category: '03_motivacao',
     construct: 'Motivação BIS/BAS × Controle de Impulso × Sensibilidade Neurosensorial',
     summary:
@@ -38,7 +38,7 @@ export const BONUS_CLUSTER_SPECS: BonusClusterSpec[] = [
   },
   {
     id: 'cluster_autoestima_vida',
-    title: 'COMET Autoestima & Satisfação com a Vida',
+    title: 'Autoestima — Satisfação com a Vida',
     category: '05_autoimagem',
     construct: 'Autovalorização Pessoal × Julgamento Global da Trajetória',
     summary:
@@ -47,7 +47,7 @@ export const BONUS_CLUSTER_SPECS: BonusClusterSpec[] = [
   },
   {
     id: 'cluster_conexao_afetiva',
-    title: 'COMET Conexão Social & Relação Afetiva',
+    title: 'Conexão Social — Vínculos e Relacionamentos',
     category: '06_relacionamentos',
     construct: 'Pertencimento na Rede Social × Sintonia no Vínculo Afetivo Próximo',
     summary:
@@ -56,7 +56,7 @@ export const BONUS_CLUSTER_SPECS: BonusClusterSpec[] = [
   },
   {
     id: 'cluster_mood',
-    title: 'Humor & Afeto (PHQ-9 + CES-D)',
+    title: 'PHQ-9 + CES-D — Humor e Sintomas Depressivos',
     category: '07_profissional',
     construct: 'Humor Deprimido em Janelas Complementares (14 dias vs. 7 dias)',
     summary:
@@ -65,7 +65,7 @@ export const BONUS_CLUSTER_SPECS: BonusClusterSpec[] = [
   },
   {
     id: 'cluster_anxiety_stress',
-    title: 'Ansiedade & Estresse Diferencial (GAD-7 + DASS-21)',
+    title: 'GAD-7 + DASS-21 — Ansiedade e Estresse',
     category: '07_profissional',
     construct: 'Preocupação Mental vs. Sintomas Físicos de Medo e Tensão Crônica',
     summary:
@@ -74,7 +74,7 @@ export const BONUS_CLUSTER_SPECS: BonusClusterSpec[] = [
   },
   {
     id: 'cluster_distress_somatic',
-    title: 'Desgaste Emocional & Somatização (K10 + PHQ-15)',
+    title: 'K10 + PHQ-15 — Desgaste Emocional e Sintomas Físicos',
     category: '07_profissional',
     construct: 'Sofrimento Inespecífico Mensal × Queixas Corporais (30 dias)',
     summary:
@@ -83,7 +83,7 @@ export const BONUS_CLUSTER_SPECS: BonusClusterSpec[] = [
   },
   {
     id: 'cluster_trauma',
-    title: 'Protocolo de Trauma (PC-PTSD-5 + PCL-5)',
+    title: 'PC-PTSD-5 + PCL-5 — Experiências Traumáticas e Sintomas Associados',
     category: '07_profissional',
     construct: 'Filtro de Exposição & 4 Clusters Pós-Traumáticos do DSM-5',
     summary:
@@ -92,7 +92,7 @@ export const BONUS_CLUSTER_SPECS: BonusClusterSpec[] = [
   },
   {
     id: 'cluster_attention_diff',
-    title: 'Atenção Adulta & Diferencial (ASRS-6 + GAD-7 + PHQ-9)',
+    title: 'ASRS-6 + GAD-7 + PHQ-9 — Atenção e Sintomas Associados',
     category: '07_profissional',
     construct: 'Desatenção Executiva (6 meses) × Humor & Ansiedade (2 semanas)',
     summary:
@@ -105,7 +105,7 @@ export const BONUS_BLOCK_BATTERIES: BonusBlockBatterySpec[] = [
   // Core Promoted Batteries (used by Core Level 5 tabs — not shown duplicated inside Bonus Hub)
   {
     id: 'bat:typology_72',
-    title: 'MBTI Integrado (OEJTS 1.2 + MBTI-40)',
+    title: 'MBTI Integrado — Preferências de Personalidade',
     subtitle: '2 blocos independentes integrados em sequência · 72 itens no total',
     category: '01_identidade',
     instrumentIds: ['inst:oejts12:v1', 'inst:mbti40:v1'],
@@ -119,7 +119,7 @@ export const BONUS_BLOCK_BATTERIES: BonusBlockBatterySpec[] = [
   },
   {
     id: 'bat:neurotemperamento_84',
-    title: 'Perfil Neurotemperamental COMET — Motor, Impulso & Sensibilidade',
+    title: 'Perfil Neurotemperamental (BIS/BAS) — Sensibilidade, Impulsividade e Reatividade',
     subtitle: '3 blocos integrados · 84 itens no total · Temperamento Nível 5',
     category: '03_motivacao',
     instrumentIds: [
@@ -139,7 +139,7 @@ export const BONUS_BLOCK_BATTERIES: BonusBlockBatterySpec[] = [
   // 2 BATERIAS UNIFICADAS VISÍVEIS NO BÔNUS AUTOCONHECIMENTO
   {
     id: 'bat:autoestima_vida_15',
-    title: 'COMET Autoestima & Satisfação com a Vida',
+    title: 'Autoestima — Satisfação com a Vida',
     subtitle: '2 blocos complementares · 15 itens no total',
     category: '05_autoimagem',
     instrumentIds: ['inst:comet_autoestima:v1', 'inst:comet_satisfacao_vida:v1'],
@@ -153,7 +153,7 @@ export const BONUS_BLOCK_BATTERIES: BonusBlockBatterySpec[] = [
   },
   {
     id: 'bat:conexao_afetiva_24',
-    title: 'COMET Conexão Social & Relação Afetiva',
+    title: 'Conexão Social — Vínculos e Relacionamentos',
     subtitle: '2 blocos complementares · 24 itens no total',
     category: '06_relacionamentos',
     instrumentIds: ['inst:comet_conexao_social:v1', 'inst:comet_relacao_afetiva:v1'],
@@ -169,7 +169,7 @@ export const BONUS_BLOCK_BATTERIES: BonusBlockBatterySpec[] = [
   // 5 PROTOCOLOS UNIFICADOS VISÍVEIS NO BÔNUS PROFISSIONAL (CRP/CRM)
   {
     id: 'bat:mood_dual_29',
-    title: 'Humor & Afeto (PHQ-9 + CES-D)',
+    title: 'PHQ-9 + CES-D — Humor e Sintomas Depressivos',
     subtitle: '2 blocos · 14 dias vs. 7 dias · 29 itens',
     category: '07_profissional',
     instrumentIds: ['inst:phq9:v1', 'inst:cesd:v1'],
@@ -183,7 +183,7 @@ export const BONUS_BLOCK_BATTERIES: BonusBlockBatterySpec[] = [
   },
   {
     id: 'bat:anxiety_stress_28',
-    title: 'Ansiedade & Estresse Diferencial (GAD-7 + DASS-21)',
+    title: 'GAD-7 + DASS-21 — Ansiedade e Estresse',
     subtitle: '2 blocos · Preocupação vs. Tensão · 28 itens',
     category: '07_profissional',
     instrumentIds: ['inst:gad7:v1', 'inst:dass21:v1'],
@@ -197,7 +197,7 @@ export const BONUS_BLOCK_BATTERIES: BonusBlockBatterySpec[] = [
   },
   {
     id: 'bat:distress_somatic_25',
-    title: 'Desgaste Emocional & Somatização (K10 + PHQ-15)',
+    title: 'K10 + PHQ-15 — Desgaste Emocional e Sintomas Físicos',
     subtitle: '2 blocos · 30 dias emocionais e físicos · 25 itens',
     category: '07_profissional',
     instrumentIds: ['inst:k10:v1', 'inst:phq15:v1'],
@@ -211,7 +211,7 @@ export const BONUS_BLOCK_BATTERIES: BonusBlockBatterySpec[] = [
   },
   {
     id: 'bat:trauma_26',
-    title: 'Protocolo de Trauma (PC-PTSD-5 + PCL-5)',
+    title: 'PC-PTSD-5 + PCL-5 — Experiências Traumáticas e Sintomas Associados',
     subtitle: '2 blocos · Filtro + 4 Clusters DSM-5 · até 26 itens',
     category: '07_profissional',
     instrumentIds: ['inst:pc_ptsd_5:v1', 'inst:pcl5:v1'],
@@ -225,7 +225,7 @@ export const BONUS_BLOCK_BATTERIES: BonusBlockBatterySpec[] = [
   },
   {
     id: 'bat:adhd_diff_22',
-    title: 'Atenção Adulta & Diferencial (ASRS-6 + GAD-7 + PHQ-9)',
+    title: 'ASRS-6 + GAD-7 + PHQ-9 — Atenção e Sintomas Associados',
     subtitle: '3 blocos · Foco vs. Ansiedade/Humor · 22 itens',
     category: '07_profissional',
     instrumentIds: ['inst:asrs6:v1', 'inst:gad7:v1', 'inst:phq9:v1'],

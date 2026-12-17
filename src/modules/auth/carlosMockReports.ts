@@ -612,7 +612,7 @@ export function buildCarlosCompletedTests(): CompletedTestRecord[] {
   const carlosDiscSeedRecord: CompletedTestRecord = {
     id: 'rec_9',
     testType: 'disc',
-    testTitle: 'Avaliação de Perfil DISC',
+    testTitle: 'DISC — Perfil Comportamental',
     participantId: CARLOS_META.participantId,
     participantName: CARLOS_META.participantName,
     participantEmail: CARLOS_META.participantEmail,
@@ -718,7 +718,7 @@ export function buildCarlosCompletedTests(): CompletedTestRecord[] {
     {
       id: 'rec_carlos_temperamento',
       testType: 'temperamento',
-      testTitle: 'Avaliação dos 4 Temperamentos & Matriz Cromática',
+      testTitle: '4 Temperamentos — Perfil dos Temperamentos',
       participantId: CARLOS_META.participantId,
       participantName: CARLOS_META.participantName,
       participantEmail: CARLOS_META.participantEmail,
@@ -731,7 +731,7 @@ export function buildCarlosCompletedTests(): CompletedTestRecord[] {
     {
       id: 'rec_carlos_scarf',
       testType: 'scarf',
-      testTitle: 'SCARF — Mapa de Sensibilidade Social',
+      testTitle: 'SCARF — Motivadores Sociais',
       participantId: CARLOS_META.participantId,
       participantName: CARLOS_META.participantName,
       participantEmail: CARLOS_META.participantEmail,
@@ -752,7 +752,7 @@ export function buildCarlosCompletedTests(): CompletedTestRecord[] {
     {
       id: 'rec_carlos_perma',
       testType: 'perma',
-      testTitle: 'PERMA-Profiler — Bem-Estar & Florescimento',
+      testTitle: 'PERMA — Bem-Estar e Florescimento',
       participantId: CARLOS_META.participantId,
       participantName: CARLOS_META.participantName,
       participantEmail: CARLOS_META.participantEmail,
@@ -765,7 +765,7 @@ export function buildCarlosCompletedTests(): CompletedTestRecord[] {
     {
       id: 'rec_carlos_tki',
       testType: 'tki',
-      testTitle: 'Gestão de Conflitos TKI',
+      testTitle: 'TKI — Gestão de Conflitos',
       participantId: CARLOS_META.participantId,
       participantName: CARLOS_META.participantName,
       participantEmail: CARLOS_META.participantEmail,
@@ -778,7 +778,7 @@ export function buildCarlosCompletedTests(): CompletedTestRecord[] {
     {
       id: 'rec_carlos_competencia_lideranca',
       testType: 'competencia_lideranca',
-      testTitle: 'Competência em Liderança (Northouse 13 Instrumentos)',
+      testTitle: 'Liderança — Perfil de Competências',
       participantId: CARLOS_META.participantId,
       participantName: CARLOS_META.participantName,
       participantEmail: CARLOS_META.participantEmail,
@@ -796,7 +796,7 @@ export function buildCarlosCompletedTests(): CompletedTestRecord[] {
     {
       id: 'rec_carlos_bigfive',
       testType: 'bigfive',
-      testTitle: 'Big Six (OCEAN-H) — Personalidade Completa',
+      testTitle: 'BIG SIX — Traços de Personalidade',
       participantId: CARLOS_META.participantId,
       participantName: CARLOS_META.participantName,
       participantEmail: CARLOS_META.participantEmail,
@@ -809,7 +809,7 @@ export function buildCarlosCompletedTests(): CompletedTestRecord[] {
     {
       id: 'rec_carlos_ysq',
       testType: 'ysq',
-      testTitle: 'YSQ — Schemas & Crenças',
+      testTitle: 'YSQ-S3 — Crenças e Padrões Emocionais',
       participantId: CARLOS_META.participantId,
       participantName: CARLOS_META.participantName,
       participantEmail: CARLOS_META.participantEmail,
@@ -822,7 +822,7 @@ export function buildCarlosCompletedTests(): CompletedTestRecord[] {
     {
       id: 'rec_carlos_apego',
       testType: 'apego',
-      testTitle: 'Estilos de Apego Adulto',
+      testTitle: 'Origem e Apego Adulto — Vínculos e Padrões Afetivos',
       participantId: CARLOS_META.participantId,
       participantName: CARLOS_META.participantName,
       participantEmail: CARLOS_META.participantEmail,
@@ -835,7 +835,7 @@ export function buildCarlosCompletedTests(): CompletedTestRecord[] {
     {
       id: 'rec_carlos_triade',
       testType: 'triade',
-      testTitle: 'SD3 — Short Dark Triad (Tríade Obscura)',
+      testTitle: 'SD3 — Tríade Obscura da Personalidade',
       participantId: CARLOS_META.participantId,
       participantName: CARLOS_META.participantName,
       participantEmail: CARLOS_META.participantEmail,
@@ -848,7 +848,7 @@ export function buildCarlosCompletedTests(): CompletedTestRecord[] {
     {
       id: 'rec_carlos_mapamental',
       testType: 'mapamental',
-      testTitle: 'Mapa do Perfil Mental, Dominância Cerebral & SEI 360°',
+      testTitle: 'Mapa do Perfil Mental — Estilo de Pensamento e Aprendizagem',
       participantId: CARLOS_META.participantId,
       participantName: CARLOS_META.participantName,
       participantEmail: CARLOS_META.participantEmail,
@@ -867,7 +867,7 @@ export function buildCarlosCompletedTests(): CompletedTestRecord[] {
     {
       id: 'rec_carlos_mindset',
       testType: 'mindset_top',
-      testTitle: 'Mindset de Crescimento & Alta Performance',
+      testTitle: 'Mindset de Crescimento — Mentalidade de Desenvolvimento',
       participantId: CARLOS_META.participantId,
       participantName: CARLOS_META.participantName,
       participantEmail: CARLOS_META.participantEmail,
@@ -880,7 +880,7 @@ export function buildCarlosCompletedTests(): CompletedTestRecord[] {
     {
       id: 'rec_carlos_sabotadores',
       testType: 'sabotadores',
-      testTitle: 'Sabotadores da Mente + Consciência Atencional (MAAS)',
+      testTitle: 'MAAS Sabotadores — Padrões Mentais e Autoconsciência',
       participantId: CARLOS_META.participantId,
       participantName: CARLOS_META.participantName,
       participantEmail: CARLOS_META.participantEmail,
@@ -899,7 +899,7 @@ export function buildCarlosCompletedTests(): CompletedTestRecord[] {
     {
       id: 'rec_carlos_ancoras',
       testType: 'ancoras',
-      testTitle: 'P³ — Perfil Profissional Potencial',
+      testTitle: 'P³ — Perfil Profissional e Potencial de Carreira',
       participantId: CARLOS_META.participantId,
       participantName: CARLOS_META.participantName,
       participantEmail: CARLOS_META.participantEmail,
@@ -912,7 +912,7 @@ export function buildCarlosCompletedTests(): CompletedTestRecord[] {
     {
       id: 'rec_carlos_ie',
       testType: 'ie',
-      testTitle: 'QE — Inteligência Emocional',
+      testTitle: 'IE — Inteligência Emocional',
       participantId: CARLOS_META.participantId,
       participantName: CARLOS_META.participantName,
       participantEmail: CARLOS_META.participantEmail,
@@ -925,7 +925,7 @@ export function buildCarlosCompletedTests(): CompletedTestRecord[] {
     {
       id: 'rec_carlos_ders',
       testType: 'ders',
-      testTitle: 'DERS-36 + Autorregulação Comportamental',
+      testTitle: 'Autorregulação DERS-36 — Regulação Emocional e Autocontrole',
       participantId: CARLOS_META.participantId,
       participantName: CARLOS_META.participantName,
       participantEmail: CARLOS_META.participantEmail,
@@ -939,7 +939,7 @@ export function buildCarlosCompletedTests(): CompletedTestRecord[] {
     {
       id: 'rec_carlos_peap',
       testType: 'peap',
-      testTitle: 'PEAP — Mentalidade de Realização',
+      testTitle: 'PEAP — Mentalidade de Realização Pessoal',
       participantId: CARLOS_META.participantId,
       participantName: CARLOS_META.participantName,
       participantEmail: CARLOS_META.participantEmail,
@@ -965,7 +965,7 @@ export function buildCarlosCompletedTests(): CompletedTestRecord[] {
     {
       id: 'rec_carlos_kts',
       testType: 'kts',
-      testTitle: 'KTS-II — Keirsey',
+      testTitle: 'KTS-II — Tipos Psicológicos e Temperamentais',
       participantId: CARLOS_META.participantId,
       participantName: CARLOS_META.participantName,
       participantEmail: CARLOS_META.participantEmail,
@@ -978,7 +978,7 @@ export function buildCarlosCompletedTests(): CompletedTestRecord[] {
     {
       id: 'rec_carlos_reacao',
       testType: 'reacao',
-      testTitle: 'Padrão de Reação à Frustração',
+      testTitle: 'Frustração — Padrões de Reação à Frustração',
       participantId: CARLOS_META.participantId,
       participantName: CARLOS_META.participantName,
       participantEmail: CARLOS_META.participantEmail,
@@ -991,7 +991,7 @@ export function buildCarlosCompletedTests(): CompletedTestRecord[] {
     {
       id: 'rec_carlos_eneagrama',
       testType: 'eneagrama',
-      testTitle: 'Eneagrama das Personalidades',
+      testTitle: 'Eneagrama — Personalidade e Autoconhecimento',
       participantId: CARLOS_META.participantId,
       participantName: CARLOS_META.participantName,
       participantEmail: CARLOS_META.participantEmail,
@@ -1004,7 +1004,7 @@ export function buildCarlosCompletedTests(): CompletedTestRecord[] {
     {
       id: 'rec_carlos_origem_disc',
       testType: 'origem_disc',
-      testTitle: `ORIGEM DISC · Formação & Referências (DISC ${origemDiscSnapshot.blendKey})`,
+      testTitle: 'ORIGEM DISC — Influências Familiares na Formação do Perfil',
       participantId: CARLOS_META.participantId,
       participantName: CARLOS_META.participantName,
       participantEmail: CARLOS_META.participantEmail,

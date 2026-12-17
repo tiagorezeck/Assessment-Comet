@@ -153,7 +153,7 @@ export const TKIModule: React.FC<TKIModuleProps> = ({
     const record: CompletedTestRecord = {
       id: `rec_tki_${Date.now()}`,
       testType: 'tki',
-      testTitle: 'Gestão de Conflitos TKI (Thomas-Kilmann)',
+      testTitle: 'TKI — Gestão de Conflitos',
       participantId: currentUser.id,
       participantName,
       participantEmail: currentUser.email || '',

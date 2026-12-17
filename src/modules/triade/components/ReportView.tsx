@@ -738,13 +738,13 @@ export const ReportView: React.FC<ReportViewProps> = ({
   return (
     <StandardReportShell
       testId="triade"
-      testName="Tríade Obscura (SD3)"
-      instrumentLabel="Short Dark Triad · Mapeamento de Tendências Comportamentais"
+      testName="SD3 — Tríade Obscura da Personalidade"
+      instrumentLabel="SD3 — Tríade Obscura da Personalidade"
       reportSubtitle="Relatório Psicométrico Individual · 27 Itens"
       participantName={report.participantName}
       generationDate={report.formattedDate}
       accentHex="#EA580C"
-      completeSubtitle="Relatório Completo · Tríade Obscura (SD3)"
+      completeSubtitle="Relatório Completo · SD3 — Tríade Obscura da Personalidade"
       onRetake={onNewAssessment}
       onClose={onClose}
       sections={sections}
