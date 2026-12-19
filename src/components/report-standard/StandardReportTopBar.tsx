@@ -64,48 +64,52 @@ export const StandardReportTopBar: React.FC<StandardReportTopBarProps> = ({
   return (
     <div
       ref={headerRef}
-      className="print:hidden bg-slate-900 border-b border-slate-800 text-white px-4 sm:px-6 py-3.5 sticky top-0 z-50 shadow-xl flex flex-wrap items-center justify-between gap-3 mb-5 transition-colors w-full"
+      className="print:hidden bg-slate-900 border-b border-slate-800 text-white px-3 sm:px-5 py-2.5 sm:py-3 sticky top-0 z-50 shadow-xl flex flex-wrap items-center justify-between gap-2 sm:gap-3 mb-4 transition-colors w-full"
     >
       {/* Left: Logo + Title + Complete Mode & Print/PDF */}
-      <div className="flex items-center gap-3 flex-wrap min-w-0">
+      <div className="flex items-center gap-2 sm:gap-3 flex-wrap min-w-0 max-w-full">
         <CometBrandLogo
           variant="compact"
           tone="dark"
-          className="h-8 sm:h-9 w-auto shrink-0"
+          className="h-7 sm:h-8 w-auto shrink-0"
         />
         <div className="hidden sm:block h-5 w-px bg-slate-700 shrink-0" />
-        <div className="min-w-0">
-          <h3 className="text-xs sm:text-sm font-black text-white tracking-wide truncate max-w-[260px] sm:max-w-[380px]">
+        <div className="min-w-0 flex-1 sm:flex-initial">
+          <h3 className="text-xs sm:text-sm font-black text-white tracking-wide truncate max-w-[180px] sm:max-w-[260px] lg:max-w-[360px]">
             {testName}
           </h3>
-          <span className="text-[10px] text-slate-400 font-medium block truncate">
+          <span className="text-[10px] text-slate-400 font-medium hidden sm:block truncate max-w-[260px] lg:max-w-[360px]">
             {isCompleteMode
               ? 'Relatório Completo · A4 Paisagem Contínuo'
               : subtitle || 'Relatório Psicométrico Individual'}
           </span>
         </div>
 
-        <div className="flex items-center gap-2 ml-0 md:ml-4 flex-wrap">
+        <div className="flex items-center gap-1.5 sm:gap-2 ml-0 lg:ml-3 flex-wrap">
           <button
             type="button"
             onClick={onToggleCompleteMode}
-            className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-bold rounded-xl border shadow-2xs transition-colors cursor-pointer whitespace-nowrap ${
+            title={isCompleteMode ? 'Voltar às Abas' : 'Relatório Completo'}
+            className={`inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-1 text-[11px] sm:text-xs font-bold rounded-xl border shadow-2xs transition-colors cursor-pointer whitespace-nowrap ${
               isCompleteMode
                 ? 'bg-indigo-600 text-white border-indigo-500'
                 : 'bg-slate-800 hover:bg-slate-700 text-indigo-300 border-indigo-500/40'
             }`}
           >
             <FileStack className="w-3.5 h-3.5 shrink-0" />
-            <span>{isCompleteMode ? 'Voltar às Abas' : 'Relatório Completo'}</span>
+            <span className="hidden sm:inline">{isCompleteMode ? 'Voltar às Abas' : 'Relatório Completo'}</span>
+            <span className="sm:hidden">{isCompleteMode ? 'Abas' : 'Completo'}</span>
           </button>
 
           <button
             type="button"
             onClick={onPrint}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-lg border border-slate-700 bg-slate-800 hover:bg-slate-700 text-slate-200 shadow-2xs transition-colors cursor-pointer whitespace-nowrap"
+            title="Imprimir / PDF"
+            className="inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-1 text-[11px] sm:text-xs font-medium rounded-lg border border-slate-700 bg-slate-800 hover:bg-slate-700 text-slate-200 shadow-2xs transition-colors cursor-pointer whitespace-nowrap"
           >
             <Printer className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-            <span>Imprimir / PDF</span>
+            <span className="hidden sm:inline">Imprimir / PDF</span>
+            <span className="sm:hidden">PDF</span>
           </button>
 
           {isCompleteMode && onDownloadPdf && (
@@ -113,7 +117,7 @@ export const StandardReportTopBar: React.FC<StandardReportTopBarProps> = ({
               type="button"
               onClick={onDownloadPdf}
               disabled={isExportingPdf}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-bold rounded-lg border border-emerald-500/40 bg-emerald-600/90 hover:bg-emerald-600 disabled:opacity-60 text-white shadow-2xs transition-colors cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-1 text-[11px] sm:text-xs font-bold rounded-lg border border-emerald-500/40 bg-emerald-600/90 hover:bg-emerald-600 disabled:opacity-60 text-white shadow-2xs transition-colors cursor-pointer whitespace-nowrap"
               title="Baixar Relatório Completo Consolidado em PDF"
             >
               {isExportingPdf ? (
@@ -121,23 +125,23 @@ export const StandardReportTopBar: React.FC<StandardReportTopBarProps> = ({
               ) : (
                 <Download className="w-3.5 h-3.5 shrink-0" />
               )}
-              <span>{isExportingPdf ? exportProgress || 'Gerando PDF...' : 'Baixar PDF'}</span>
+              <span>{isExportingPdf ? exportProgress || 'Gerando...' : 'Baixar PDF'}</span>
             </button>
           )}
         </div>
       </div>
 
       {/* Right: Refazer + Theme + Fullscreen + Sair */}
-      <div className="flex items-center gap-2 shrink-0">
+      <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 ml-auto">
         {onRetake && (
           <button
             type="button"
             onClick={onRetake}
-            className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-bold rounded-xl bg-[#F26522] hover:bg-[#d95517] text-white shadow-md transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 text-xs font-bold rounded-xl bg-[#F26522] hover:bg-[#d95517] text-white shadow-md transition-colors cursor-pointer"
             title="Refazer Avaliação"
           >
             <RotateCcw className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Refazer</span>
+            <span className="hidden md:inline">Refazer</span>
           </button>
         )}
 

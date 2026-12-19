@@ -202,7 +202,7 @@ export const CompanyDashboard: React.FC<CompanyDashboardProps> = ({
       className="w-full min-h-[calc(100dvh-56px)] pb-6 px-3 sm:px-6 lg:px-8 space-y-5 transition-all duration-300"
     >
       {/* Navegação Fixa Próxima ao Menu Superior: Colaboradores, Avaliação DISC do Time, Interrelações, Liderança e Testes e Links */}
-      <div className="sticky top-[56px] z-40 -mx-3 sm:-mx-6 lg:-mx-8 px-3 sm:px-6 lg:px-8 pt-2.5 bg-[#F7F8FC]/95 dark:bg-slate-950/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 flex items-center gap-6 overflow-x-auto no-scrollbar">
+      <div className="sticky top-[56px] z-40 -mx-3 sm:-mx-6 lg:-mx-8 px-3 sm:px-6 lg:px-8 pt-2.5 bg-[#F7F8FC]/95 dark:bg-slate-950/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 flex items-center gap-4 sm:gap-6 overflow-x-auto no-scrollbar">
         <button
           type="button"
           onClick={() => handleSelectTab('collaborators')}
@@ -342,8 +342,8 @@ export const CompanyDashboard: React.FC<CompanyDashboardProps> = ({
       {(activeTab === 'collaborators' || activeTab === 'table') && (
         <div className="space-y-6">
           {/* Estatísticas e Distribuição DISC do Time — responsivo mobile até notebook full width */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
-            <div className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 rounded-2xl p-4 sm:p-5 shadow-2xs border border-slate-200/80 dark:border-slate-800 flex flex-col justify-between">
+          <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-3 sm:gap-4">
+            <div className="col-span-2 sm:col-span-1 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 rounded-2xl p-4 sm:p-5 shadow-2xs border border-slate-200/80 dark:border-slate-800 flex flex-col justify-between min-w-0">
               <div>
                 <div className="flex items-center justify-between text-slate-400 dark:text-slate-500 mb-2">
                   <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider truncate">Avaliados</span>

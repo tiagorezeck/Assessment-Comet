@@ -282,13 +282,13 @@ export const ReportsCenterView: React.FC<ReportsCenterViewProps> = ({
               <span className="hidden sm:inline">Painel</span>
             </button>
 
-            <div className="min-w-0">
-              <div className="flex items-center gap-2 flex-wrap">
-                <h1 className="text-base sm:text-lg font-black tracking-tight text-slate-900 dark:text-white leading-tight">
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-col sm:flex-row sm:items-baseline gap-0.5 sm:gap-2 min-w-0">
+                <h1 className="text-base sm:text-lg font-black tracking-tight text-slate-900 dark:text-white leading-tight shrink-0">
                   CENTRAL DE RELATÓRIOS
                 </h1>
-                <span className="hidden md:inline-block text-slate-300 dark:text-slate-700">|</span>
-                <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
+                <span className="hidden lg:inline-block text-slate-300 dark:text-slate-700 shrink-0">|</span>
+                <p className="text-xs text-slate-500 dark:text-slate-400 leading-snug line-clamp-2 sm:truncate min-w-0">
                   Seus resultados organizados em uma jornada integrada de autoconhecimento e desenvolvimento.
                 </p>
               </div>
@@ -330,8 +330,8 @@ export const ReportsCenterView: React.FC<ReportsCenterViewProps> = ({
         {/* Linha Inferior Integrada: Busca + Modo (Sumário / Cards) + Filtros de Área */}
         {data.totalReports > 0 && (
           <div className="pt-2.5 border-t border-slate-100 dark:border-slate-800/80 space-y-2.5">
-            <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-              <div className="relative flex-1 min-w-[180px]">
+            <div className="flex flex-col md:flex-row md:flex-wrap lg:flex-nowrap md:items-center gap-2">
+              <div className="relative flex-1 min-w-0 md:min-w-[200px]">
                 <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="text"
@@ -360,7 +360,7 @@ export const ReportsCenterView: React.FC<ReportsCenterViewProps> = ({
 
               {/* Filtro por Colaborador (visível no módulo Empresa e Admin) */}
               {showCollaboratorFilter && (
-                <div className="relative shrink-0 sm:max-w-[240px]">
+                <div className="relative w-full md:w-auto md:max-w-[240px] shrink-0">
                   <Users className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <select
                     value={effectiveSelectedCollaborator}
@@ -385,7 +385,7 @@ export const ReportsCenterView: React.FC<ReportsCenterViewProps> = ({
                 </div>
               )}
 
-              <div className="flex items-center gap-1.5 shrink-0">
+              <div className="flex items-center justify-between md:justify-end gap-1.5 shrink-0">
                 {/* Seletor de Visualização: Sumário (Lista) vs Cards */}
                 <div
                   className="inline-flex items-center p-0.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-100/80 dark:bg-slate-800/80"
@@ -621,23 +621,24 @@ export const ReportsCenterView: React.FC<ReportsCenterViewProps> = ({
                               <button
                                 type="button"
                                 onClick={() => handleOpenEntry(entry)}
-                                className="flex-1 min-w-0 py-2 flex items-baseline text-left cursor-pointer"
+                                className="flex-1 min-w-0 py-2 flex items-start sm:items-baseline text-left cursor-pointer gap-1"
                               >
-                                <span className="font-mono text-xs text-slate-400 tabular-nums w-7 shrink-0">
+                                <span className="font-mono text-xs text-slate-400 tabular-nums w-7 shrink-0 pt-0.5 sm:pt-0">
                                   {chapter.order}.{idx + 1}
                                 </span>
 
-                                <span className="min-w-0 flex items-baseline gap-x-2 flex-wrap sm:flex-nowrap">
-                                  <span className="text-sm font-bold text-slate-900 dark:text-slate-100 group-hover/item:text-[#F26522] transition-colors">
+                                <span className="min-w-0 flex flex-col lg:flex-row lg:items-baseline lg:gap-x-2 max-w-full">
+                                  <span className="text-sm font-bold text-slate-900 dark:text-slate-100 group-hover/item:text-[#F26522] transition-colors truncate lg:whitespace-nowrap">
                                     {entry.primaryName}
                                   </span>
                                   {entry.complementaryName && (
-                                    <span className="text-xs text-slate-500 dark:text-slate-400 truncate max-w-[340px]">
-                                      — {entry.complementaryName}
+                                    <span className="text-[11px] lg:text-xs text-slate-500 dark:text-slate-400 truncate max-w-full lg:max-w-[230px] xl:max-w-[320px]">
+                                      <span className="hidden lg:inline">— </span>
+                                      {entry.complementaryName}
                                     </span>
                                   )}
                                   {showParticipantTag && (
-                                    <span className="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 shrink-0">
+                                    <span className="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 truncate lg:shrink-0">
                                       ({entry.participantDisplayName})
                                     </span>
                                   )}
@@ -646,16 +647,16 @@ export const ReportsCenterView: React.FC<ReportsCenterViewProps> = ({
                                 {/* Linha pontilhada clássica de sumário de livro */}
                                 <span
                                   aria-hidden="true"
-                                  className="hidden sm:block flex-1 border-b border-dotted border-slate-300 dark:border-slate-700 mx-3 mb-1 min-w-[24px]"
+                                  className="hidden md:block flex-1 border-b border-dotted border-slate-300 dark:border-slate-700 mx-2.5 lg:mx-3 mb-1 min-w-[20px]"
                                 />
 
-                                <span className="hidden md:inline-block text-[11px] text-slate-400 tabular-nums mr-3 shrink-0">
+                                <span className="hidden lg:inline-block text-[11px] text-slate-400 tabular-nums mr-2.5 shrink-0">
                                   {entry.formattedDate}
                                 </span>
 
                                 <span
                                   style={{ color: chapter.accentHex }}
-                                  className="font-mono text-xs font-black tabular-nums shrink-0 inline-flex items-center gap-1 ml-auto sm:ml-0"
+                                  className="font-mono text-xs font-black tabular-nums shrink-0 inline-flex items-center gap-0.5 ml-auto md:ml-0 pt-0.5 sm:pt-0"
                                 >
                                   <span>{padTwo(displayIndex)}</span>
                                   <ArrowUpRight className="w-3.5 h-3.5 opacity-60 group-hover/item:opacity-100 group-hover/item:translate-x-0.5 group-hover/item:-translate-y-0.5 transition-all" />

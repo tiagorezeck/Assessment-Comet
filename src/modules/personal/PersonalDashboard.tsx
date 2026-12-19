@@ -1212,7 +1212,7 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
           
           {/* Linha Condutora de Fundo (Conexão Contínua) */}
           <div
-            className={`hidden md:block absolute top-[68px] ${
+            className={`hidden xl:block absolute top-[68px] ${
               tracks.length === 6 ? 'left-[8%] right-[8%]' : 'left-[10%] right-[10%]'
             } h-1 bg-slate-200 dark:bg-slate-800 rounded-full z-0 overflow-hidden`}
           >
@@ -1227,9 +1227,9 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
 
           {/* Os Marcos da Jornada (Clicáveis: Abrem a Central da Fase) */}
           <div
-            className={`grid grid-cols-1 sm:grid-cols-2 ${
-              tracks.length === 6 ? 'md:grid-cols-6' : 'md:grid-cols-5'
-            } gap-4 relative z-10`}
+            className={`grid grid-cols-2 sm:grid-cols-3 ${
+              tracks.length === 6 ? 'xl:grid-cols-6' : 'xl:grid-cols-5'
+            } gap-3 sm:gap-4 relative z-10`}
           >
             {tracks.map((track, idx) => {
               const isCompleted = !!testsByType[track.id];
@@ -1302,7 +1302,7 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
                     {track.trackName}
                   </h3>
                   
-                  <span className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 truncate max-w-[150px]">
+                  <span className="block w-full text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 truncate max-w-[160px]">
                     {track.testName.split('—')[0].trim()}
                   </span>
 
@@ -1381,8 +1381,8 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
 
         {/* Grade Responsiva das Fases (5 ou 6 colunas quando Fase Bônus habilitada) */}
         <div
-          className={`grid grid-cols-1 sm:grid-cols-2 ${
-            tracks.length === 6 ? 'lg:grid-cols-6' : 'lg:grid-cols-5'
+          className={`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 ${
+            tracks.length === 6 ? 'xl:grid-cols-6' : 'xl:grid-cols-5'
           } gap-3.5 items-stretch`}
         >
           {tracks.map((track) => {

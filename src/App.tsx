@@ -2021,8 +2021,8 @@ export default function App() {
 
       {/* ── TOP MULTI-MODULE NAVBAR (HIDDEN DURING ASSESSMENT, REPORTS & OFFERS) ── */}
       {!activeHistoricalRecord && !isShowingOffersOverlay && view !== 'assessment' && view !== 'report' && (
-        <nav style={{ background: NAVY }} className="sticky top-0 z-50 px-4 md:px-8 h-[56px] min-h-[56px] text-white flex items-center justify-between gap-4 shadow-lg print:hidden backdrop-blur-md">
-        <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
+        <nav style={{ background: NAVY }} className="sticky top-0 z-50 px-2.5 sm:px-4 md:px-6 h-[56px] min-h-[56px] text-white flex items-center justify-between gap-2 sm:gap-3 shadow-lg print:hidden backdrop-blur-md overflow-x-clip">
+        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
           <div
             onClick={() => {
               clearAllActiveHistoricalRecords();
@@ -2034,20 +2034,20 @@ export default function App() {
             <CometBrandLogo
               variant="compact"
               tone="dark"
-              className="h-9 sm:h-10 w-auto shrink-0"
+              className="h-8 sm:h-9 w-auto shrink-0"
             />
           </div>
 
           {activeCompanyHeader && (
-            <div className="flex items-center pl-2.5 sm:pl-3.5 border-l border-white/15 min-w-0">
+            <div className="hidden md:flex items-center pl-3 border-l border-white/15 min-w-0">
               <div className="min-w-0">
                 <div
                   style={{ fontFamily: FONT }}
-                  className="text-xs sm:text-sm font-bold text-white leading-tight truncate max-w-[140px] sm:max-w-[240px] lg:max-w-[320px]"
+                  className="text-xs lg:text-sm font-bold text-white leading-tight truncate max-w-[140px] lg:max-w-[240px] xl:max-w-[320px]"
                 >
                   {activeCompanyHeader.name}
                 </div>
-                <div className="hidden md:flex items-center gap-1.5 text-[11px] text-white/70 font-mono tabular-nums whitespace-nowrap leading-tight">
+                <div className="hidden xl:flex items-center gap-1.5 text-[11px] text-white/70 font-mono tabular-nums whitespace-nowrap leading-tight">
                   <span>Código: {activeCompanyHeader.accessCode}</span>
                   <span aria-hidden="true">·</span>
                   <span>CNPJ: {activeCompanyHeader.cnpj || 'Cadastrado'}</span>
@@ -2058,62 +2058,66 @@ export default function App() {
         </div>
 
         {/* Módulos Selector, Central de Relatórios, Conta, Tema & Tela Cheia (Lado Direito) */}
-        <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           {currentUser && (
             <button
               type="button"
               onClick={handleOpenReportsCenter}
               title="Abrir Central Integrada de Relatórios"
-              className={`px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 border ${
+              aria-label="Central de Relatórios"
+              className={`px-2 sm:px-2.5 xl:px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 border ${
                 view === 'reports_center'
                   ? 'bg-[#F26522] border-[#F26522] text-white shadow-sm'
                   : 'bg-white/10 hover:bg-white/20 border-white/15 text-white'
               }`}
             >
               <BookOpen className="w-3.5 h-3.5 shrink-0" />
-              <span className="hidden md:inline">Central de Relatórios</span>
-              <span className="md:hidden">Relatórios</span>
+              <span className="hidden xl:inline">Central de Relatórios</span>
+              <span className="hidden sm:inline xl:hidden">Relatórios</span>
             </button>
           )}
 
           {/* Quick Module Switcher (Exclusivo para Admin Master ou Sessão Demo) */}
           {(currentUser?.role === 'admin' || isDemoActive || adminSwitcherUnlocked) && (
-            <div className="flex items-center bg-white/10 p-1 rounded-xl border border-white/10 text-xs">
+            <div className="flex items-center bg-white/10 p-0.5 sm:p-1 rounded-xl border border-white/10 text-xs shrink-0">
               <button
                 onClick={() => handleSwitchRole('pessoal')}
                 title="Trocar para módulo Pessoal"
-                className={`px-2 sm:px-3 py-1 rounded-lg font-bold transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 ${
+                aria-label="Módulo Pessoal"
+                className={`px-1.5 sm:px-2 lg:px-2.5 py-1 rounded-lg font-bold transition-all flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0 ${
                   currentUser?.role === 'pessoal'
                     ? 'bg-indigo-600 text-white shadow-2xs'
                     : 'text-white/60 hover:text-white'
                 }`}
               >
-                <User className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">Pessoal</span>
+                <User className="w-3.5 h-3.5 shrink-0" />
+                <span className="hidden lg:inline">Pessoal</span>
               </button>
               <button
                 onClick={() => handleSwitchRole('empresa')}
                 title="Trocar para módulo Empresa"
-                className={`px-2 sm:px-3 py-1 rounded-lg font-bold transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 ${
+                aria-label="Módulo Empresa"
+                className={`px-1.5 sm:px-2 lg:px-2.5 py-1 rounded-lg font-bold transition-all flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0 ${
                   currentUser?.role === 'empresa'
                     ? 'bg-emerald-600 text-white shadow-2xs'
                     : 'text-white/60 hover:text-white'
                 }`}
               >
-                <Building2 className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">Empresa</span>
+                <Building2 className="w-3.5 h-3.5 shrink-0" />
+                <span className="hidden lg:inline">Empresa</span>
               </button>
               <button
                 onClick={() => handleSwitchRole('admin')}
                 title="Trocar para módulo Admin"
-                className={`px-2 sm:px-3 py-1 rounded-lg font-bold transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 ${
+                aria-label="Módulo Admin"
+                className={`px-1.5 sm:px-2 lg:px-2.5 py-1 rounded-lg font-bold transition-all flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0 ${
                   currentUser?.role === 'admin'
                     ? 'bg-rose-600 text-white shadow-2xs'
                     : 'text-white/60 hover:text-white'
                 }`}
               >
-                <ShieldCheck className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">Admin</span>
+                <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
+                <span className="hidden lg:inline">Admin</span>
               </button>
             </div>
           )}
@@ -2121,16 +2125,16 @@ export default function App() {
           {/* Current User Badge & Login / Change Account */}
           <button
             onClick={handleLogout}
-            className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs text-white transition-all cursor-pointer whitespace-nowrap shrink-0"
+            className="flex items-center gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs text-white transition-all cursor-pointer whitespace-nowrap shrink-0"
             title="Alternar módulo ou fazer login com outra conta"
           >
-            <span className="font-semibold max-w-[120px] truncate hidden sm:inline">
+            <span className="font-semibold max-w-[110px] truncate hidden xl:inline">
               {currentUser?.name || 'Entrar'}
             </span>
-            <span className="text-[10px] uppercase font-bold text-white/80">
-              {currentUser?.role === 'admin' ? 'Master' : currentUser?.role === 'empresa' ? 'Empresa' : 'Pessoal'}
+            <span className="text-[10px] uppercase font-bold text-white/85">
+              {currentUser?.role === 'admin' ? 'Master' : currentUser?.role === 'empresa' ? 'Emp.' : 'Pess.'}
             </span>
-            <ChevronDown className="w-3 h-3 text-white/60" />
+            <ChevronDown className="w-3 h-3 text-white/60 shrink-0" />
           </button>
 
           {/* Botão de Modo Claro / Modo Escuro */}
@@ -2152,7 +2156,7 @@ export default function App() {
           <button
             type="button"
             onClick={toggleFullscreen}
-            className="p-1.5 sm:p-2 rounded-xl text-white/80 hover:text-white hover:bg-white/10 active:scale-95 transition-all cursor-pointer border border-white/15 flex items-center justify-center shrink-0"
+            className="hidden sm:flex p-1.5 sm:p-2 rounded-xl text-white/80 hover:text-white hover:bg-white/10 active:scale-95 transition-all cursor-pointer border border-white/15 items-center justify-center shrink-0"
             title={isFullscreen ? 'Recolher tela' : 'Expandir tela'}
             aria-label={isFullscreen ? 'Recolher tela' : 'Expandir tela'}
           >

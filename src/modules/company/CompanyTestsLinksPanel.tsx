@@ -563,7 +563,7 @@ export const CompanyTestsLinksPanel: React.FC<CompanyTestsLinksPanelProps> = ({
 
             {/* Trilha Visual das 6 Fases */}
             <div className="relative z-10 pt-6 pb-2">
-              <div className="hidden md:block absolute top-[68px] left-[8%] right-[8%] h-1 bg-slate-200 dark:bg-slate-800 rounded-full z-0 overflow-hidden">
+              <div className="hidden xl:block absolute top-[68px] left-[8%] right-[8%] h-1 bg-slate-200 dark:bg-slate-800 rounded-full z-0 overflow-hidden">
                 <div
                   className="h-full bg-gradient-to-r from-[#F26522] via-indigo-500 to-emerald-500 rounded-full transition-all duration-700"
                   style={{
@@ -572,7 +572,7 @@ export const CompanyTestsLinksPanel: React.FC<CompanyTestsLinksPanelProps> = ({
                 />
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-6 gap-4 relative z-10">
+              <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-3 sm:gap-4 relative z-10">
                 {tracks.map((track) => {
                   const stats = getPhaseCreditStats(track.trackId);
                   const isFocused = focusedTrackId === track.id;
@@ -630,7 +630,7 @@ export const CompanyTestsLinksPanel: React.FC<CompanyTestsLinksPanelProps> = ({
                         {track.trackName}
                       </h3>
 
-                      <span className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 truncate max-w-[150px]">
+                      <span className="block w-full text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 truncate max-w-[160px]">
                         {track.testName.split('—')[0].trim()}
                       </span>
 
@@ -703,7 +703,7 @@ export const CompanyTestsLinksPanel: React.FC<CompanyTestsLinksPanelProps> = ({
               </span>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3.5 items-stretch">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3.5 items-stretch">
               {tracks.map((track) => {
                 const stats = getPhaseCreditStats(track.trackId);
 
@@ -778,7 +778,7 @@ export const CompanyTestsLinksPanel: React.FC<CompanyTestsLinksPanelProps> = ({
                           {track.testDesc}
                         </p>
 
-                        <div className="pt-1.5 border-t border-slate-200/60 dark:border-slate-800 flex items-center justify-between gap-1">
+                        <div className="pt-1.5 border-t border-slate-200/60 dark:border-slate-800 flex items-center justify-between gap-1 flex-wrap">
                           {stats.hasCredits ? (
                             <span className="inline-flex items-center gap-1 text-[10px] font-black text-emerald-700 dark:text-emerald-400 bg-emerald-100/70 dark:bg-emerald-950/60 px-2 py-0.5 rounded-md">
                               <Link2 className="w-2.5 h-2.5" />
@@ -851,7 +851,7 @@ export const CompanyTestsLinksPanel: React.FC<CompanyTestsLinksPanelProps> = ({
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3">
                 {analytics.phaseAdherence.map((phase) => (
                   <div
                     key={phase.dimensionId}
