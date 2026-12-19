@@ -372,7 +372,7 @@ export function getLeadPackages(): LeadPackage[] {
         ),
         description:
           pkg.id === 'comet_conduct' && pkg.description.includes('SEI 360°')
-            ? pkg.description.replace('SEI 360°', 'Competência em Liderança')
+            ? pkg.description.replace('SEI 360°', 'Liderança — Perfil de Competências')
             : pkg.description,
       }));
     }

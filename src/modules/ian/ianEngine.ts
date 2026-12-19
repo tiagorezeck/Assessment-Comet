@@ -3,7 +3,9 @@ import {
   IanAction,
   IanAvatarDirective,
   IanContextSnapshot,
+  IanMemoryNote,
   IanMessage,
+  IanNavigationContext,
   IanPosture,
   IanRecommendedTest,
   IanVisualWidgetType,
@@ -41,6 +43,8 @@ export async function sendIanTurn(params: {
   audioBase64?: string;
   audioMimeType?: string;
   snapshot: IanContextSnapshot;
+  navigationContext?: IanNavigationContext;
+  memoryNotes?: IanMemoryNote[];
   externalContexts?: Array<{ sourceId: string; label: string; summary: string }>;
 }): Promise<IanTurnResult> {
   const apiMessages = params.history
@@ -60,7 +64,10 @@ export async function sendIanTurn(params: {
         messages: apiMessages,
         audioBase64: params.audioBase64,
         audioMimeType: params.audioMimeType,
-        context: serializeSnapshotForApi(params.snapshot),
+        context: serializeSnapshotForApi(params.snapshot, {
+          navigationContext: params.navigationContext,
+          memoryNotes: params.memoryNotes,
+        }),
         externalContexts: params.externalContexts || [],
       }),
     });

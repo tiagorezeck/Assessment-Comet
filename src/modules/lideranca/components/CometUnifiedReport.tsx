@@ -1,24 +1,19 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
+  AlertTriangle,
   ArrowRight,
   Award,
+  BookOpen,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
   Clock,
   Compass,
-  FileStack,
   HeartHandshake,
+  Info,
   Lightbulb,
-  LogOut,
-  Maximize2,
-  Minimize2,
-  Moon,
   Play,
-  Printer,
-  RotateCcw,
   Scale,
-  Sun,
   User,
   Users,
   XCircle,
@@ -35,6 +30,11 @@ import {
 import { getEffectiveLikertScore } from '../utils/scoring';
 import { ASSESSMENT_STAGES, getStageByQuizId } from '../utils/unifiedReport';
 import {
+  StandardReportSection,
+  StandardReportShell,
+} from '../../../components/report-standard/StandardReportShell';
+import { StandardReportExecutiveHero } from '../../../components/report-standard/StandardReportExecutiveHero';
+import {
   BarComparisonChart,
   CometHeaderTrendChart,
   GaugeChart,
@@ -45,7 +45,12 @@ import {
   SliiMatrixChart,
   StackedInclusiveChart,
 } from './Charts';
-import { CometWheel } from './CometLogo';
+import {
+  computeLeadershipPillars,
+  LeadershipPillarsOverviewCard,
+  LeadershipPillarsRadar,
+  PillarKey,
+} from './LeadershipPillarsRadar';
 
 export type CometTabKey = 'resumo' | MacroAreaKey;
 
@@ -61,17 +66,105 @@ interface CometUnifiedReportProps {
 const TABS: {
   key: CometTabKey;
   label: string;
+  fullTitle: string;
+  subtitle: string;
+  accentColor: string;
   icon: React.FC<{ className?: string }>;
   quizIds?: string[];
 }[] = [
-  { key: 'resumo', label: 'Resumo Geral', icon: User },
-  { key: 'conceito_habilidades', label: 'Conceito & Habilidades', icon: Lightbulb, quizIds: ['quiz_1', 'quiz_3'] },
-  { key: 'estilo_situacao', label: 'Estilo & Situação', icon: Compass, quizIds: ['quiz_4', 'quiz_5', 'quiz_6'] },
-  { key: 'relacoes_lmx', label: 'Relações & LMX', icon: Users, quizIds: ['quiz_7', 'quiz_13'] },
-  { key: 'visao_autenticidade', label: 'Visão & Autenticidade', icon: Award, quizIds: ['quiz_8', 'quiz_9'] },
-  { key: 'servico_adaptacao', label: 'Serviço & Adaptação', icon: HeartHandshake, quizIds: ['quiz_10', 'quiz_11'] },
-  { key: 'inclusao_vieses', label: 'Inclusão & Vieses', icon: Scale, quizIds: ['quiz_12', 'quiz_14'] },
+  {
+    key: 'resumo',
+    label: 'Geral',
+    fullTitle: 'Resumo Geral',
+    subtitle: 'Síntese executiva, mapa das 6 características do líder e visão panorâmica dos 13 instrumentos.',
+    accentColor: '#4F46E5',
+    icon: User,
+  },
+  {
+    key: 'conceito_habilidades',
+    label: 'Conceitos & Habilidades',
+    fullTitle: 'Conceitos & Habilidades',
+    subtitle: 'Como você entende a liderança e equilibra competências técnicas, humanas e conceituais.',
+    accentColor: '#EF4444',
+    icon: Lightbulb,
+    quizIds: ['quiz_1', 'quiz_3'],
+  },
+  {
+    key: 'estilo_situacao',
+    label: 'Estilo & Situações',
+    fullTitle: 'Estilo & Situações',
+    subtitle: 'Equilíbrio entre tarefa e relacionamento, adaptação situacional (SLII®) e caminho-meta.',
+    accentColor: '#F59E0B',
+    icon: Compass,
+    quizIds: ['quiz_4', 'quiz_5', 'quiz_6'],
+  },
+  {
+    key: 'relacoes_lmx',
+    label: 'Relações',
+    fullTitle: 'Relações & Qualidade dos Vínculos (LMX)',
+    subtitle: 'Profundidade de confiança com liderados e dinâmica de protagonismo no seguimento.',
+    accentColor: '#10B981',
+    icon: Users,
+    quizIds: ['quiz_7', 'quiz_13'],
+  },
+  {
+    key: 'visao_autenticidade',
+    label: 'Visão & Autenticidade',
+    fullTitle: 'Visão & Autenticidade',
+    subtitle: 'Capacidade de inspirar propósito, coerência ética e transparência relacional.',
+    accentColor: '#2563EB',
+    icon: Award,
+    quizIds: ['quiz_8', 'quiz_9'],
+  },
+  {
+    key: 'servico_adaptacao',
+    label: 'Adaptação & Serviço',
+    fullTitle: 'Adaptação & Serviço',
+    subtitle: 'Liderança servidora, empoderamento e manejo de desafios complexos ou adaptativos.',
+    accentColor: '#8B5CF6',
+    icon: HeartHandshake,
+    quizIds: ['quiz_10', 'quiz_11'],
+  },
+  {
+    key: 'inclusao_vieses',
+    label: 'Vieses',
+    fullTitle: 'Inclusão & Vieses',
+    subtitle: 'Práticas inclusivas no cotidiano e consciência sobre associações automáticas de perfil.',
+    accentColor: '#0D9488',
+    icon: Scale,
+    quizIds: ['quiz_12', 'quiz_14'],
+  },
 ];
+
+const MACRO_GLOSSARY: Record<
+  string,
+  { shortMeaning: string; everydayExample: string }
+> = {
+  CH: {
+    shortMeaning: 'Base e habilidades (técnica, humana e estratégica)',
+    everydayExample: 'Como você enxerga e resolve problemas no dia a dia.',
+  },
+  ES: {
+    shortMeaning: 'Estilo prático e jogo de cintura por situação',
+    everydayExample: 'Quando você direciona mais ou dá mais autonomia ao time.',
+  },
+  RL: {
+    shortMeaning: 'Qualidade da confiança e parceria com a equipe',
+    everydayExample: 'O nível de troca real, lealdade e iniciativa mútua.',
+  },
+  VA: {
+    shortMeaning: 'Visão de futuro e coerência com seus valores',
+    everydayExample: 'O quanto você inspira propósito e age com transparência.',
+  },
+  SA: {
+    shortMeaning: 'Apoio ao crescimento e liderança sob mudança',
+    everydayExample: 'Como você empodera pessoas e conduz cenários incertos.',
+  },
+  IV: {
+    shortMeaning: 'Escuta inclusiva e cuidado contra vieses',
+    everydayExample: 'Se todos têm voz justa nas decisões e reconhecimentos.',
+  },
+};
 
 const CHART_LABELS: Record<ChartType, string> = {
   radar: 'Radar',
@@ -475,16 +568,13 @@ const ChapterBlockDetail: React.FC<ChapterBlockDetailProps> = ({
 
 export const CometUnifiedReport: React.FC<CometUnifiedReportProps> = ({
   report,
-  theme,
-  onToggleTheme,
   onRetake,
   onExit,
   onContinueStage,
 }) => {
   const [activeTab, setActiveTab] = useState<CometTabKey>('resumo');
-  const [fullReportMode, setFullReportMode] = useState(false);
-  const [confirmRetake, setConfirmRetake] = useState(false);
-  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [showTechSummary, setShowTechSummary] = useState(false);
+  const [hoveredPillarKey, setHoveredPillarKey] = useState<PillarKey | null>(null);
 
   const completedQuizIds = report.completedQuizIds ?? Object.keys(report.quizReports);
   const completedStages =
@@ -495,32 +585,168 @@ export const CometUnifiedReport: React.FC<CometUnifiedReportProps> = ({
   const isReportComplete = report.isComplete ?? completedQuizIds.length === ALL_QUIZZES.length;
   const pendingStages = ASSESSMENT_STAGES.filter((s) => !completedStages.includes(s.id));
 
-  const toggleFullscreen = async () => {
-    try {
-      if (!document.fullscreenElement) {
-        await document.documentElement.requestFullscreen();
-        setIsFullscreen(true);
-      } else {
-        await document.exitFullscreen();
-        setIsFullscreen(false);
-      }
-    } catch {
-      // Ignore fullscreen permission errors inside iframe sandboxes
-    }
-  };
+  const pillarsSummary = useMemo(() => computeLeadershipPillars(report), [report]);
+
+  const completedMacros = useMemo(
+    () =>
+      [...report.macroAreas]
+        .filter((m) => m.status !== 'pending')
+        .sort((a, b) => b.percentage - a.percentage),
+    [report.macroAreas]
+  );
+
+  const topMacro = completedMacros[0] || null;
+  const secondMacro = completedMacros[1] || null;
+  const lowestMacro = completedMacros.length >= 2 ? completedMacros[completedMacros.length - 1] : null;
 
   const formattedDate = new Intl.DateTimeFormat('pt-BR', {
     dateStyle: 'long',
     timeStyle: 'short',
   }).format(new Date(report.completedAt));
 
-  const renderResumoTab = () => (
+  const plainProfileExplanation = useMemo(() => {
+    if (!topMacro) {
+      return 'Assim que você concluir o primeiro bloco de respostas, este resumo traduzirá seu estilo de liderança em linguagem simples e prática.';
+    }
+    const pairText = secondMacro
+      ? `combinando principalmente ${topMacro.label} (${topMacro.code}: ${topMacro.percentage}%) e ${secondMacro.label} (${secondMacro.code}: ${secondMacro.percentage}%)`
+      : `com destaque para ${topMacro.label} (${topMacro.code}: ${topMacro.percentage}%)`;
+    const blindText = pillarsSummary.blindSpot
+      ? ` No dia a dia, o eixo que mais merece atenção agora é ${pillarsSummary.blindSpot.label} (${pillarsSummary.blindSpot.percentage}%).`
+      : '';
+    return `O código ${report.profileBadge.code} resume suas duas maiores áreas atuais: você lidera sobretudo ${pairText}.${blindText}`;
+  }, [topMacro, secondMacro, report.profileBadge.code, pillarsSummary.blindSpot]);
+
+  const renderResumoTab = (isCompleteMode: boolean, switchTab: (tabId: string) => void) => (
     <div className="space-y-6">
+      {/* 1. Hexagonal 6-axis Radar RIGHT AT THE START of Geral */}
+      <LeadershipPillarsOverviewCard summary={pillarsSummary} />
+
+      {/* 2. Intuitive Guide to the Summary & 6 Macro Areas */}
+      <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-7 space-y-5 shadow-xs">
+        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
+          <div className="space-y-1">
+            <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+              <BookOpen className="w-3.5 h-3.5" />
+              Entenda seu resumo de forma simples
+            </div>
+            <h3 className="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+              O que significam as 6 siglas do seu perfil ({report.profileBadge.code})
+            </h3>
+            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-3xl">
+              Cada sigla abaixo representa um grupo de testes da metodologia Northouse. Você pode clicar em qualquer cartão ou aba acima para ver as perguntas, gráficos e explicações detalhadas.
+            </p>
+          </div>
+          {!isCompleteMode && (
+            <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 rounded-lg px-3 py-1.5 shrink-0">
+              {completedQuizIds.length}/13 blocos concluídos
+            </div>
+          )}
+        </div>
+
+        {/* Highlight summary strip */}
+        <div className="grid gap-3 md:grid-cols-3">
+          <div className="rounded-xl border border-indigo-200/80 dark:border-indigo-800/70 bg-indigo-50/50 dark:bg-indigo-950/25 p-4 space-y-1">
+            <div className="text-[10px] font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
+              Seu Estilo Principal
+            </div>
+            <div className="text-sm font-extrabold text-slate-900 dark:text-white">
+              {report.profileBadge.title}
+            </div>
+            <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+              {topMacro && secondMacro
+                ? `Suas duas notas mais altas juntam ${topMacro.code} (${topMacro.percentage}%) e ${secondMacro.code} (${secondMacro.percentage}%), formando o código ${report.profileBadge.code}.`
+                : 'Conclua mais blocos para identificar a combinação dominante do seu perfil.'}
+            </p>
+          </div>
+
+          <div className="rounded-xl border border-emerald-200/80 dark:border-emerald-800/70 bg-emerald-50/50 dark:bg-emerald-950/25 p-4 space-y-1">
+            <div className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
+              Principal Alavanca
+            </div>
+            <div className="text-sm font-extrabold text-slate-900 dark:text-white">
+              {pillarsSummary.strongest
+                ? `${pillarsSummary.strongest.label} (${pillarsSummary.strongest.percentage}%)`
+                : topMacro
+                  ? `${topMacro.label} (${topMacro.percentage}%)`
+                  : 'Em cálculo'}
+            </div>
+            <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+              {pillarsSummary.strongest
+                ? pillarsSummary.strongest.interpretation
+                : 'Esta área concentra seu repertório mais sólido no momento.'}
+            </p>
+          </div>
+
+          <div className="rounded-xl border border-amber-200/80 dark:border-amber-800/70 bg-amber-50/60 dark:bg-amber-950/25 p-4 space-y-1">
+            <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300">
+              <AlertTriangle className="w-3 h-3" />
+              Foco de Evolução
+            </div>
+            <div className="text-sm font-extrabold text-slate-900 dark:text-white">
+              {pillarsSummary.blindSpot
+                ? `${pillarsSummary.blindSpot.label} (${pillarsSummary.blindSpot.percentage}%)`
+                : lowestMacro
+                  ? `${lowestMacro.label} (${lowestMacro.percentage}%)`
+                  : 'Em cálculo'}
+            </div>
+            <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+              {pillarsSummary.blindSpot
+                ? pillarsSummary.blindSpot.tip
+                : 'Área com maior oportunidade prática de crescimento.'}
+            </p>
+          </div>
+        </div>
+
+        {/* Visual trend bar + glossary rows */}
+        <div className="grid gap-5 lg:grid-cols-12 items-center pt-1">
+          <div className="lg:col-span-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/50 p-4">
+            <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2 text-center">
+              Comparativo das 6 Macro-Áreas
+            </div>
+            <CometHeaderTrendChart macroAreas={report.macroAreas} />
+          </div>
+
+          <div className="lg:col-span-7 grid gap-2.5 sm:grid-cols-2">
+            {report.macroAreas.map((m) => {
+              const g = MACRO_GLOSSARY[m.code];
+              const isPending = m.status === 'pending';
+              return (
+                <button
+                  key={`glossary-${m.key}`}
+                  type="button"
+                  onClick={() => !isCompleteMode && switchTab(m.key)}
+                  className="text-left rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 hover:border-indigo-300 dark:hover:border-indigo-700 p-3 transition-colors cursor-pointer space-y-1"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span
+                      className="inline-flex items-center gap-1 rounded-md px-2 py-0.5 font-mono text-[11px] font-bold text-white"
+                      style={{ backgroundColor: m.color, opacity: isPending ? 0.5 : 1 }}
+                    >
+                      {m.code}
+                    </span>
+                    <span className="font-mono text-xs font-bold text-slate-800 dark:text-slate-100 tabular-nums">
+                      {isPending ? 'Pendente' : `${m.percentage}%`}
+                    </span>
+                  </div>
+                  <div className="text-xs font-bold text-slate-900 dark:text-white">
+                    {g?.shortMeaning || m.label}
+                  </div>
+                  <div className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
+                    {g?.everydayExample || m.description}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* 3. Classic Macro-Area Radar + 6 detailed clickable area cards */}
       <div className="grid gap-6 lg:grid-cols-12 items-stretch">
-        {/* Macro-Area Radar */}
         <div className="lg:col-span-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 flex flex-col justify-between shadow-xs">
           <div className="space-y-1">
-            <h3 className="font-extrabold tracking-tight text-lg font-bold text-slate-900 dark:text-white">
+            <h3 className="font-extrabold tracking-tight text-lg text-slate-900 dark:text-white">
               Mapa Geral das 6 Áreas de Liderança
             </h3>
             <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -535,12 +761,12 @@ export const CometUnifiedReport: React.FC<CometUnifiedReportProps> = ({
           </div>
         </div>
 
-        {/* 6 Macro-area detailed cards */}
         <div className="lg:col-span-7 grid gap-4 sm:grid-cols-2">
           {report.macroAreas.map((area) => {
             const isPendingArea = area.status === 'pending';
             const firstPendingQuizId = area.quizIds.find((qId) => !report.quizReports[qId]);
             const pendingStage = firstPendingQuizId ? getStageByQuizId(firstPendingQuizId) : undefined;
+            const tabMatch = TABS.find((t) => t.key === area.key);
 
             return (
               <div
@@ -569,7 +795,9 @@ export const CometUnifiedReport: React.FC<CometUnifiedReportProps> = ({
                       </span>
                     )}
                   </div>
-                  <h4 className="text-sm font-bold text-slate-900 dark:text-white">{area.label}</h4>
+                  <h4 className="text-sm font-bold text-slate-900 dark:text-white">
+                    {tabMatch?.label || area.label}
+                  </h4>
                   <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
                     {area.description}
                   </p>
@@ -591,16 +819,16 @@ export const CometUnifiedReport: React.FC<CometUnifiedReportProps> = ({
                       <button
                         type="button"
                         onClick={() => onContinueStage(pendingStage.id, firstPendingQuizId)}
-                        className="no-print font-semibold text-orange-600 dark:text-orange-400 hover:underline cursor-pointer"
+                        className="print:hidden font-semibold text-orange-600 dark:text-orange-400 hover:underline cursor-pointer"
                       >
                         Responder Etapa {pendingStage.number} →
                       </button>
                     ) : (
-                      !fullReportMode && (
+                      !isCompleteMode && (
                         <button
                           type="button"
-                          onClick={() => setActiveTab(area.key)}
-                          className="no-print font-semibold text-indigo-700 dark:text-indigo-400 hover:underline cursor-pointer"
+                          onClick={() => switchTab(area.key)}
+                          className="print:hidden font-semibold text-indigo-700 dark:text-indigo-400 hover:underline cursor-pointer"
                         >
                           Abrir área →
                         </button>
@@ -614,10 +842,10 @@ export const CometUnifiedReport: React.FC<CometUnifiedReportProps> = ({
         </div>
       </div>
 
-      {/* Panoramic 13-Chapter Matrix */}
+      {/* 4. Panoramic 13-Chapter Matrix */}
       <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-8 space-y-4 shadow-xs">
         <div className="space-y-1">
-          <h3 className="font-extrabold tracking-tight text-xl font-bold text-slate-900 dark:text-white">
+          <h3 className="font-extrabold tracking-tight text-xl text-slate-900 dark:text-white">
             Painel Panorâmico dos 13 Instrumentos (3 Etapas · Northouse)
           </h3>
           <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -633,7 +861,7 @@ export const CometUnifiedReport: React.FC<CometUnifiedReportProps> = ({
                 <th className="py-2.5 pr-3">Cap.</th>
                 <th className="py-2.5 pr-4">Instrumento</th>
                 <th className="py-2.5 px-3">Classificação / Status</th>
-                <th className="py-2.5 pl-3 text-right no-print">Ação</th>
+                <th className="py-2.5 pl-3 text-right print:hidden">Ação</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -665,15 +893,11 @@ export const CometUnifiedReport: React.FC<CometUnifiedReportProps> = ({
                         </span>
                       )}
                     </td>
-                    <td className="py-3 pl-3 text-right whitespace-nowrap no-print">
+                    <td className="py-3 pl-3 text-right whitespace-nowrap print:hidden">
                       {rep && tabMatch ? (
                         <button
                           type="button"
-                          onClick={() => {
-                            setFullReportMode(false);
-                            setActiveTab(tabMatch.key);
-                            window.scrollTo({ top: 360, behavior: 'smooth' });
-                          }}
+                          onClick={() => switchTab(tabMatch.key)}
                           className="text-xs font-semibold text-indigo-700 dark:text-indigo-400 hover:underline cursor-pointer"
                         >
                           {tabMatch.label}
@@ -716,7 +940,7 @@ export const CometUnifiedReport: React.FC<CometUnifiedReportProps> = ({
                 {macro.code}
               </span>
               <div>
-                <h3 className="text-base font-bold text-slate-900 dark:text-white">{macro.label}</h3>
+                <h3 className="text-base font-bold text-slate-900 dark:text-white">{tab.fullTitle}</h3>
                 <p className="text-xs text-slate-600 dark:text-slate-400">{macro.description}</p>
               </div>
             </div>
@@ -747,7 +971,7 @@ export const CometUnifiedReport: React.FC<CometUnifiedReportProps> = ({
                 <div className="text-xs font-mono text-slate-400 dark:text-slate-500">
                   Capítulo {quiz.chapter} · Pendente na Etapa {stage?.number}
                 </div>
-                <h4 className="font-extrabold tracking-tight text-lg font-bold text-slate-900 dark:text-white">
+                <h4 className="font-extrabold tracking-tight text-lg text-slate-900 dark:text-white">
                   {quiz.title}
                 </h4>
                 <p className="text-xs text-slate-600 dark:text-slate-400">{quiz.purpose}</p>
@@ -756,7 +980,7 @@ export const CometUnifiedReport: React.FC<CometUnifiedReportProps> = ({
                 <button
                   type="button"
                   onClick={() => onContinueStage(stage.id, qId)}
-                  className="no-print inline-flex items-center gap-2 rounded-lg bg-orange-500 hover:bg-orange-600 px-4 py-2.5 text-xs font-semibold text-white cursor-pointer whitespace-nowrap shrink-0"
+                  className="print:hidden inline-flex items-center gap-2 rounded-lg bg-orange-500 hover:bg-orange-600 px-4 py-2.5 text-xs font-semibold text-white cursor-pointer whitespace-nowrap shrink-0"
                 >
                   <Play className="h-3.5 w-3.5 fill-current" />
                   Responder na Etapa {stage.number}
@@ -769,222 +993,96 @@ export const CometUnifiedReport: React.FC<CometUnifiedReportProps> = ({
     );
   };
 
+  const sections: StandardReportSection[] = TABS.map((tab, idx) => {
+    const Icon = tab.icon;
+    return {
+      id: tab.key,
+      orderLabel: String(idx + 1).padStart(2, '0'),
+      label: tab.label,
+      title: tab.fullTitle,
+      subtitle: tab.subtitle,
+      accentColor: tab.accentColor,
+      icon: <Icon className="w-3.5 h-3.5" />,
+      render: ({ isCompleteMode, switchTab }) =>
+        tab.key === 'resumo'
+          ? renderResumoTab(isCompleteMode, switchTab)
+          : renderThematicTab(tab.key),
+    };
+  });
+
   return (
-    <div className="min-h-screen bg-[#F1F5F9] dark:bg-slate-950 transition-colors">
-      {/* Dark COMET Top Header Bar (matches attached reference screenshot) */}
-      <header className="no-print sticky top-0 z-30 bg-[#0B1221] text-white border-b border-slate-800">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          {/* Left: COMET Lockup + Assessment Title */}
-          <div className="flex items-center gap-4 min-w-0">
-            <div className="flex items-center gap-2.5 shrink-0">
-              <CometWheel size={32} />
-              <div className="leading-none">
-                <div className="text-[9px] font-semibold tracking-wider text-slate-400">ASSESSMENT</div>
-                <div className="text-sm font-extrabold tracking-tight text-white">COMET</div>
+    <StandardReportShell
+      testId="competencia_lideranca"
+      testName="Liderança — Perfil de Competências"
+      instrumentLabel="Liderança — Perfil de Competências"
+      reportSubtitle="Relatório Psicométrico Individual · Metodologia Northouse (13 Instrumentos)"
+      participantName={report.respondentName || 'Participante'}
+      generationDate={formattedDate}
+      accentHex="#4F46E5"
+      completeSubtitle="Relatório Completo de Liderança · Metodologia Northouse"
+      pdfFileNamePrefix="Relatorio_Lideranca_COMET"
+      onRetake={onRetake}
+      onClose={onExit}
+      sections={sections}
+      defaultTabId="resumo"
+      activeTabId={activeTab}
+      onTabChange={(id) => setActiveTab(id as CometTabKey)}
+      renderExecutiveSummary={({ isCompleteMode, switchTab }) => (
+        <div className="space-y-4">
+          {!isCompleteMode && !isReportComplete && pendingStages.length > 0 && (
+            <div className="print:hidden mx-3 mt-3 sm:mx-6 sm:mt-5 rounded-xl border border-amber-200 dark:border-amber-800/70 bg-amber-50/90 dark:bg-amber-950/30 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="text-xs sm:text-sm text-amber-950 dark:text-amber-200">
+                <strong>Diagnóstico Progressivo ({completedQuizIds.length}/13 blocos concluídos):</strong>{' '}
+                as áreas já respondidas estão exibidas abaixo. Complete as etapas restantes quando desejar para fechar 100% do perfil.
               </div>
-            </div>
-
-            <div className="hidden sm:block h-7 w-px bg-slate-700" />
-
-            <div className="min-w-0">
-              <div className="text-sm font-bold text-white truncate">
-                Avaliação Integral de Liderança
-              </div>
-              <div className="text-[11px] text-slate-400 truncate">
-                Relatório Psicométrico Individual · Metodologia Northouse
-              </div>
-            </div>
-          </div>
-
-          {/* Center: Relatório Completo & Imprimir / PDF */}
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setFullReportMode((v) => !v)}
-              className={`inline-flex items-center gap-1.5 rounded-lg border px-3.5 py-2 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
-                fullReportMode
-                  ? 'border-indigo-400 bg-indigo-600/30 text-white'
-                  : 'border-slate-700 bg-slate-800/80 text-slate-200 hover:bg-slate-800'
-              }`}
-            >
-              <FileStack className="h-3.5 w-3.5" />
-              {fullReportMode ? 'Modo por Abas' : 'Relatório Completo'}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => window.print()}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800/80 px-3.5 py-2 text-xs font-semibold text-slate-200 hover:bg-slate-800 transition-colors cursor-pointer whitespace-nowrap"
-            >
-              <Printer className="h-3.5 w-3.5" />
-              Imprimir / PDF
-            </button>
-          </div>
-
-          {/* Right: Refazer (Orange), Theme, Fullscreen, Sair */}
-          <div className="flex items-center gap-2">
-            {!confirmRetake ? (
-              <button
-                type="button"
-                onClick={() => setConfirmRetake(true)}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-orange-500 hover:bg-orange-600 px-3.5 py-2 text-xs font-semibold text-white transition-colors cursor-pointer whitespace-nowrap"
-              >
-                <RotateCcw className="h-3.5 w-3.5" />
-                Refazer
-              </button>
-            ) : (
-              <div className="inline-flex items-center gap-1.5 rounded-lg bg-slate-800 border border-orange-500 px-2 py-1">
-                <span className="text-[11px] text-slate-200 px-1">Refazer os 13 blocos?</span>
-                <button
-                  type="button"
-                  onClick={onRetake}
-                  className="rounded bg-orange-500 hover:bg-orange-600 px-2 py-1 text-[11px] font-semibold text-white cursor-pointer"
-                >
-                  Sim
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setConfirmRetake(false)}
-                  className="rounded bg-slate-700 hover:bg-slate-600 px-2 py-1 text-[11px] text-slate-200 cursor-pointer"
-                >
-                  Não
-                </button>
-              </div>
-            )}
-
-            <button
-              type="button"
-              onClick={onToggleTheme}
-              aria-label={theme === 'dark' ? 'Ativar modo claro' : 'Ativar modo escuro'}
-              title={theme === 'dark' ? 'Modo claro' : 'Modo escuro'}
-              className="rounded-lg border border-slate-700 bg-slate-800/80 p-2 text-slate-200 hover:bg-slate-800 cursor-pointer"
-            >
-              {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-            </button>
-
-            <button
-              type="button"
-              onClick={toggleFullscreen}
-              aria-label="Alternar tela cheia"
-              title="Tela cheia"
-              className="hidden sm:inline-flex rounded-lg border border-slate-700 bg-slate-800/80 p-2 text-slate-200 hover:bg-slate-800 cursor-pointer"
-            >
-              {isFullscreen ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
-            </button>
-
-            <button
-              type="button"
-              onClick={onExit}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800/80 px-3.5 py-2 text-xs font-semibold text-slate-200 hover:bg-slate-800 transition-colors cursor-pointer whitespace-nowrap"
-            >
-              <LogOut className="h-3.5 w-3.5" />
-              Sair
-            </button>
-          </div>
-        </div>
-      </header>
-
-      {/* Main Content Container */}
-      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 space-y-6">
-        {report.isDemo && (
-          <div className="no-print rounded-xl border border-indigo-200 dark:border-indigo-800 bg-indigo-50 dark:bg-indigo-950/40 px-5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="text-xs sm:text-sm text-indigo-950 dark:text-indigo-200">
-              <strong>Modo Demonstração:</strong> este relatório foi preenchido com respostas simuladas
-              nos 13 blocos para você explorar todas as 6 abas e gráficos do layout COMET.
-            </div>
-            <button
-              type="button"
-              onClick={() => (onContinueStage ? onContinueStage('etapa_1') : onRetake())}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-orange-500 hover:bg-orange-600 px-3.5 py-1.5 text-xs font-semibold text-white cursor-pointer whitespace-nowrap shrink-0"
-            >
-              Iniciar meu teste real (Etapa 1)
-              <ArrowRight className="h-3.5 w-3.5" />
-            </button>
-          </div>
-        )}
-
-        {/* Progressive Banner when not all 3 stages are completed yet */}
-        {!isReportComplete && pendingStages.length > 0 && (
-          <div className="no-print rounded-xl border border-amber-200 dark:border-amber-800/70 bg-amber-50/90 dark:bg-amber-950/30 px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="text-xs sm:text-sm text-amber-950 dark:text-amber-200">
-              <strong>Diagnóstico Progressivo ({completedQuizIds.length}/13 blocos concluídos):</strong>{' '}
-              as áreas já respondidas estão exibidas abaixo. Complete as etapas restantes quando desejar para fechar 100% do perfil.
-            </div>
-            {onContinueStage && (
-              <div className="flex flex-wrap items-center gap-2 shrink-0">
-                {pendingStages.map((st) => (
-                  <button
-                    key={st.id}
-                    type="button"
-                    onClick={() => onContinueStage(st.id)}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-orange-500 hover:bg-orange-600 px-3.5 py-1.5 text-xs font-semibold text-white cursor-pointer whitespace-nowrap"
-                  >
-                    Responder Etapa {st.number}
-                    <ArrowRight className="h-3.5 w-3.5" />
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* Main COMET Summary Card (matches attached print) */}
-        <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs overflow-hidden">
-          <div className="p-6 sm:p-8 space-y-6">
-            {/* Upper 2-column split */}
-            <div className="grid gap-8 lg:grid-cols-12 items-center">
-              {/* Left Identity & Macro Chips */}
-              <div className="lg:col-span-5 space-y-4">
-                <div className="flex items-center gap-3">
-                  <CometWheel size={36} />
-                  <span className="text-lg font-extrabold tracking-tight text-slate-900 dark:text-white">
-                    COMET
-                  </span>
-                  <span className="h-5 w-px bg-slate-300 dark:bg-slate-700" />
-                  <span className="text-sm font-medium text-slate-500 dark:text-slate-400">
-                    Liderança Northouse
-                  </span>
+              {onContinueStage && (
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  {pendingStages.map((st) => (
+                    <button
+                      key={st.id}
+                      type="button"
+                      onClick={() => onContinueStage(st.id)}
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-orange-500 hover:bg-orange-600 px-3.5 py-1.5 text-xs font-semibold text-white cursor-pointer whitespace-nowrap"
+                    >
+                      Responder Etapa {st.number}
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </button>
+                  ))}
                 </div>
+              )}
+            </div>
+          )}
 
-                <div>
-                  <h1 className="font-sans text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-                    {report.respondentName || 'Avaliação Individual de Liderança'}
-                  </h1>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                    {report.respondentRole ? `${report.respondentRole} · ` : ''}
-                    Emitido em {formattedDate}
-                  </p>
-                </div>
+          <StandardReportExecutiveHero
+            accentHex="#4F46E5"
+            participantName={report.respondentName || 'Avaliação Individual de Liderança'}
+            profileCode={report.profileBadge.code}
+            profileTitle={report.profileBadge.title}
+            isCompleteMode={isCompleteMode}
+            leftExtra={
+              <div className="space-y-3 pt-1">
+                <p className="text-xs text-slate-500 dark:text-slate-300">
+                  {report.respondentRole ? `${report.respondentRole} · ` : ''}
+                  {report.isDemo ? 'Demonstração · ' : ''}
+                  Emitido em {formattedDate}
+                </p>
 
-                {/* Archetype summary badge */}
-                <div className="inline-flex items-center gap-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 px-3.5 py-2">
-                  <span className="inline-flex items-center justify-center rounded-md bg-indigo-700 px-2 py-0.5 font-mono text-xs font-bold text-white">
-                    {report.profileBadge.code}
-                  </span>
-                  <span className="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100">
-                    {report.profileBadge.title}
-                  </span>
-                </div>
-
-                {/* 6 clickable macro-area percentage buttons */}
-                <div className="flex flex-wrap gap-2 pt-1">
+                {/* 6 clickable macro-area percentage badges */}
+                <div className="flex flex-wrap gap-2">
                   {report.macroAreas.map((m) => {
                     const isPending = m.status === 'pending';
                     return (
                       <button
                         key={m.key}
                         type="button"
-                        onClick={() => {
-                          setFullReportMode(false);
-                          setActiveTab(m.key);
-                        }}
+                        onClick={() => !isCompleteMode && switchTab(m.key)}
                         className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-mono text-xs font-bold transition-transform hover:-translate-y-0.5 cursor-pointer tabular-nums ${
                           isPending
-                            ? 'border border-dashed border-slate-300 dark:border-slate-600 bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400'
-                            : 'text-white'
+                            ? 'border border-dashed border-slate-300 dark:border-slate-500 bg-slate-100 dark:bg-white/10 text-slate-500 dark:text-slate-300'
+                            : 'text-white shadow-xs'
                         }`}
                         style={!isPending ? { backgroundColor: m.color } : undefined}
-                        title={`Ir para ${m.label}`}
+                        title={`Ir para ${MACRO_GLOSSARY[m.code]?.shortMeaning || m.label}`}
                       >
                         <span>{m.code}:</span>
                         <span>{isPending ? 'Pendente' : `${m.percentage}%`}</span>
@@ -992,165 +1090,244 @@ export const CometUnifiedReport: React.FC<CometUnifiedReportProps> = ({
                     );
                   })}
                 </div>
-              </div>
 
-              {/* Right: "É CARACTERIZADO POR:" + Colored Columns & Trend Line */}
-              <div className="lg:col-span-7 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 p-5">
-                <div className="text-[11px] font-bold tracking-wider text-slate-600 dark:text-slate-300 uppercase mb-3">
-                  É caracterizado por:
+                {/* Compact legend for the 6 acronyms right under the badges */}
+                <div className="flex flex-wrap gap-x-3 gap-y-1 text-[10px] text-slate-500 dark:text-slate-300">
+                  <span><strong className="font-mono">CH</strong> Conceitos</span>
+                  <span><strong className="font-mono">ES</strong> Estilo</span>
+                  <span><strong className="font-mono">RL</strong> Relações</span>
+                  <span><strong className="font-mono">VA</strong> Visão</span>
+                  <span><strong className="font-mono">SA</strong> Adaptação</span>
+                  <span><strong className="font-mono">IV</strong> Vieses</span>
+                </div>
+              </div>
+            }
+            rightVisualClassName="w-full lg:w-[54%] xl:w-[56%] min-w-0"
+            rightVisual={
+              <div className="w-full rounded-2xl border border-slate-200 dark:border-white/15 bg-slate-50/80 dark:bg-slate-900/70 p-4 sm:p-5 text-slate-900 dark:text-white space-y-3">
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <span className="text-[11px] font-bold tracking-wider text-slate-600 dark:text-slate-300 uppercase">
+                    Principais Características do Líder
+                  </span>
+                  {pillarsSummary.blindSpot && (
+                    <span className="inline-flex items-center gap-1 rounded-md border border-amber-300 dark:border-amber-500/50 bg-amber-50 dark:bg-amber-950/50 px-2 py-0.5 text-[10px] font-bold text-amber-800 dark:text-amber-300">
+                      <AlertTriangle className="w-3 h-3" />
+                      Ponto cego: {pillarsSummary.blindSpot.label}
+                    </span>
+                  )}
                 </div>
 
-                <div className="grid gap-5 md:grid-cols-12 items-center">
-                  {/* Alto nível de / Baixo nível de */}
-                  <div className="md:col-span-6 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-4 space-y-3 text-xs">
-                    <div>
-                      <div className="font-bold text-slate-900 dark:text-white mb-1.5">Alto nível de:</div>
-                      {report.highLevelDimensions.length > 0 ? (
-                        <ul className="space-y-1.5">
-                          {report.highLevelDimensions.slice(0, 5).map((item) => (
-                            <li
-                              key={`${item.quizId}-${item.label}`}
-                              className="flex items-center justify-between gap-2 text-slate-700 dark:text-slate-300"
-                            >
-                              <span className="truncate">— {item.label}</span>
-                              <span className="inline-flex items-center gap-1.5 shrink-0 font-mono tabular-nums font-semibold">
-                                <span>{item.percentage}%</span>
-                                <span
-                                  className="inline-flex h-4 min-w-[24px] items-center justify-center rounded-full px-1 text-[9px] font-bold text-white"
-                                  style={{ backgroundColor: item.color }}
-                                >
-                                  {item.code}
-                                </span>
-                              </span>
-                            </li>
-                          ))}
-                        </ul>
-                      ) : (
-                        <div className="text-slate-400 dark:text-slate-500">— Nenhum em faixa alta</div>
-                      )}
-                    </div>
-
-                    <div className="border-t border-slate-100 dark:border-slate-800 pt-2.5">
-                      <div className="font-bold text-slate-900 dark:text-white mb-1.5">Baixo nível de:</div>
-                      {report.lowLevelDimensions.length > 0 ? (
-                        <ul className="space-y-1.5">
-                          {report.lowLevelDimensions.slice(0, 4).map((item) => (
-                            <li
-                              key={`${item.quizId}-${item.label}`}
-                              className="flex items-center justify-between gap-2 text-slate-700 dark:text-slate-300"
-                            >
-                              <span className="truncate">— {item.label}</span>
-                              <span className="inline-flex items-center gap-1.5 shrink-0 font-mono tabular-nums font-semibold">
-                                <span>{item.percentage}%</span>
-                                <span
-                                  className="inline-flex h-4 min-w-[24px] items-center justify-center rounded-full px-1 text-[9px] font-bold text-white"
-                                  style={{ backgroundColor: item.color }}
-                                >
-                                  {item.code}
-                                </span>
-                              </span>
-                            </li>
-                          ))}
-                        </ul>
-                      ) : (
-                        <div className="text-slate-400 dark:text-slate-500">— Nenhum em faixa baixa</div>
-                      )}
-                    </div>
+                <div className="grid gap-4 md:grid-cols-12 items-stretch">
+                  {/* Compact 6-axis Hexagonal Radar */}
+                  <div className="md:col-span-6 flex items-center justify-center rounded-xl border border-slate-200/80 dark:border-white/10 bg-white dark:bg-slate-950/60 p-2">
+                    <LeadershipPillarsRadar
+                      summary={pillarsSummary}
+                      compact
+                      hideHint
+                      onHoverPillar={setHoveredPillarKey}
+                    />
                   </div>
 
-                  {/* Columns + Trend Polyline Chart */}
-                  <div className="md:col-span-6">
-                    <CometHeaderTrendChart macroAreas={report.macroAreas} />
+                  {/* Right column: High/Low highlights + Dynamic radar readout below */}
+                  <div className="md:col-span-6 flex flex-col gap-3 justify-between min-w-0">
+                    <div className="rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-slate-950/60 p-3.5 space-y-2.5 text-xs flex-1">
+                      <div>
+                        <div className="font-bold text-slate-900 dark:text-white mb-1">
+                          Pontos mais altos:
+                        </div>
+                        {report.highLevelDimensions.length > 0 ? (
+                          <ul className="space-y-1">
+                            {report.highLevelDimensions.slice(0, 4).map((item) => (
+                              <li
+                                key={`${item.quizId}-${item.label}`}
+                                className="flex items-center justify-between gap-2 text-slate-700 dark:text-slate-200"
+                              >
+                                <span className="truncate">— {item.label}</span>
+                                <span className="inline-flex items-center gap-1 shrink-0 font-mono tabular-nums font-semibold">
+                                  <span>{item.percentage}%</span>
+                                  <span
+                                    className="inline-flex h-4 min-w-[22px] items-center justify-center rounded-full px-1 text-[9px] font-bold text-white"
+                                    style={{ backgroundColor: item.color }}
+                                  >
+                                    {item.code}
+                                  </span>
+                                </span>
+                              </li>
+                            ))}
+                          </ul>
+                        ) : (
+                          <div className="text-slate-400">— Nenhum em faixa alta</div>
+                        )}
+                      </div>
+
+                      <div className="border-t border-slate-100 dark:border-white/10 pt-2">
+                        <div className="font-bold text-slate-900 dark:text-white mb-1">
+                          Pontos mais baixos:
+                        </div>
+                        {report.lowLevelDimensions.length > 0 ? (
+                          <ul className="space-y-1">
+                            {report.lowLevelDimensions.slice(0, 3).map((item) => (
+                              <li
+                                key={`${item.quizId}-${item.label}`}
+                                className="flex items-center justify-between gap-2 text-slate-700 dark:text-slate-200"
+                              >
+                                <span className="truncate">— {item.label}</span>
+                                <span className="inline-flex items-center gap-1 shrink-0 font-mono tabular-nums font-semibold">
+                                  <span>{item.percentage}%</span>
+                                  <span
+                                    className="inline-flex h-4 min-w-[22px] items-center justify-center rounded-full px-1 text-[9px] font-bold text-white"
+                                    style={{ backgroundColor: item.color }}
+                                  >
+                                    {item.code}
+                                  </span>
+                                </span>
+                              </li>
+                            ))}
+                          </ul>
+                        ) : (
+                          <div className="text-slate-400">— Nenhum em faixa baixa</div>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Dynamic radar vertex readout placed below High/Low card */}
+                    {(() => {
+                      const activePillar = hoveredPillarKey
+                        ? pillarsSummary.pillars.find((p) => p.key === hoveredPillarKey) || null
+                        : null;
+                      return (
+                        <div
+                          className={`rounded-xl border px-3.5 py-2.5 text-[11px] leading-snug transition-colors ${
+                            activePillar
+                              ? activePillar.isBlindSpot
+                                ? 'border-amber-300 dark:border-amber-500/60 bg-amber-50/80 dark:bg-amber-950/35 text-amber-950 dark:text-amber-100'
+                                : 'border-indigo-200 dark:border-indigo-500/50 bg-indigo-50/70 dark:bg-indigo-950/35 text-slate-800 dark:text-slate-100'
+                              : 'border-slate-200 dark:border-white/10 bg-white dark:bg-slate-950/60 text-slate-600 dark:text-slate-300'
+                          }`}
+                        >
+                          {activePillar ? (
+                            <div className="space-y-1">
+                              <div className="flex items-center justify-between gap-2">
+                                <strong className="text-xs font-extrabold text-slate-900 dark:text-white">
+                                  {activePillar.label}
+                                </strong>
+                                <span
+                                  className={`font-mono text-xs font-extrabold tabular-nums ${
+                                    activePillar.isBlindSpot
+                                      ? 'text-amber-700 dark:text-amber-300'
+                                      : 'text-indigo-600 dark:text-indigo-300'
+                                  }`}
+                                >
+                                  {activePillar.status === 'complete' ? `${activePillar.percentage}%` : '—'}
+                                </span>
+                              </div>
+                              {activePillar.status === 'complete' ? (
+                                <p className="text-[11px] text-slate-600 dark:text-slate-300">
+                                  {activePillar.sources
+                                    .map((s) => `${s.label.split(' (')[0]} (${s.percentage}%)`)
+                                    .join(' · ')}
+                                </p>
+                              ) : (
+                                <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                                  Aguardando preenchimento dos blocos deste eixo.
+                                </p>
+                              )}
+                            </div>
+                          ) : (
+                            <div className="space-y-0.5">
+                              <div className="text-slate-500 dark:text-slate-400">
+                                Passe o mouse sobre um vértice do gráfico para ver a composição.
+                              </div>
+                              {pillarsSummary.blindSpot && (
+                                <div>
+                                  Menor índice:{' '}
+                                  <strong className="text-amber-700 dark:text-amber-300">
+                                    {pillarsSummary.blindSpot.label} ({pillarsSummary.blindSpot.percentage}%)
+                                  </strong>
+                                </div>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })()}
                   </div>
                 </div>
               </div>
-            </div>
+            }
+            summarySubtitle={report.narrative.headline}
+            summaryQuote={report.narrative.quote}
+            summaryBody={
+              <div className="space-y-3 pt-1">
+                <p className="text-xs sm:text-sm text-slate-800 dark:text-slate-100 leading-relaxed font-medium">
+                  {plainProfileExplanation}
+                </p>
 
-            {/* Middle Narrative Synthesis Banner */}
-            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 p-5 space-y-2.5">
-              <div className="flex flex-col md:flex-row md:items-center justify-between gap-2">
-                <div className="text-xs font-bold tracking-wide text-indigo-700 dark:text-indigo-400">
-                  {report.narrative.headline}
-                </div>
-                <div className="text-xs italic text-slate-500 dark:text-slate-400">
-                  {report.narrative.quote}
-                </div>
-              </div>
-              <p className="text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
-                {report.narrative.summary}
-              </p>
-            </div>
-          </div>
+                <div className="grid gap-2.5 sm:grid-cols-3 text-xs">
+                  <div className="rounded-xl border border-slate-200 dark:border-white/15 bg-white dark:bg-white/5 px-3.5 py-2.5">
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-indigo-600 dark:text-cyan-300">
+                      Como ler as barras
+                    </div>
+                    <p className="text-slate-600 dark:text-slate-200 mt-0.5 leading-snug">
+                      Notas acima de <strong>80%</strong> indicam força consolidada; de <strong>65% a 79%</strong>, equilíbrio; abaixo de <strong>65%</strong>, espaço de atenção.
+                    </p>
+                  </div>
 
-          {/* Bottom Tab Navigation Bar (matches COMET screenshot) */}
-          <nav
-            aria-label="Áreas do relatório"
-            className="no-print border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 sm:px-6 overflow-x-auto"
-          >
-            <div className="flex items-center justify-between gap-1 min-w-max">
-              {TABS.map((tab) => {
-                const Icon = tab.icon;
-                const isActive = !fullReportMode && activeTab === tab.key;
-                return (
+                  <div className="rounded-xl border border-emerald-200/80 dark:border-emerald-400/25 bg-emerald-50/70 dark:bg-emerald-950/35 px-3.5 py-2.5">
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
+                      Maior força atual
+                    </div>
+                    <p className="text-slate-700 dark:text-slate-100 mt-0.5 leading-snug">
+                      {pillarsSummary.strongest ? (
+                        <>
+                          <strong>{pillarsSummary.strongest.label} ({pillarsSummary.strongest.percentage}%)</strong>{' '}
+                          sustenta sua credibilidade e influência no time.
+                        </>
+                      ) : (
+                        'Complete os primeiros blocos para destacar sua maior força.'
+                      )}
+                    </p>
+                  </div>
+
+                  <div className="rounded-xl border border-amber-200/80 dark:border-amber-400/30 bg-amber-50/70 dark:bg-amber-950/35 px-3.5 py-2.5">
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300">
+                      Ponto cego prioritário
+                    </div>
+                    <p className="text-slate-700 dark:text-slate-100 mt-0.5 leading-snug">
+                      {pillarsSummary.blindSpot ? (
+                        <>
+                          <strong>{pillarsSummary.blindSpot.label} ({pillarsSummary.blindSpot.percentage}%)</strong>{' '}
+                          é a competência com maior retorno se você desenvolver primeiro.
+                        </>
+                      ) : (
+                        'Complete ao menos dois eixos para mapear seu ponto cego.'
+                      )}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Optional expandable full technical Northouse narrative */}
+                <div className="print:block pt-0.5">
                   <button
-                    key={tab.key}
                     type="button"
-                    onClick={() => {
-                      setFullReportMode(false);
-                      setActiveTab(tab.key);
-                    }}
-                    className={`inline-flex items-center gap-2 border-b-2 px-3.5 py-3.5 text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                      isActive
-                        ? 'border-indigo-600 text-indigo-700 dark:text-indigo-400'
-                        : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
-                    }`}
+                    onClick={() => setShowTechSummary((v) => !v)}
+                    className="print:hidden inline-flex items-center gap-1.5 text-[11px] font-semibold text-indigo-700 dark:text-cyan-300 hover:underline cursor-pointer"
                   >
-                    <Icon className="h-4 w-4 shrink-0" />
-                    <span>{tab.label}</span>
+                    <Info className="w-3.5 h-3.5" />
+                    {showTechSummary ? 'Ocultar síntese técnica Northouse' : 'Ver síntese técnica detalhada (Northouse)'}
+                    {showTechSummary ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
                   </button>
-                );
-              })}
-            </div>
-          </nav>
-        </section>
-
-        {/* Active Tab View OR Full Report Stacked Sections */}
-        {!fullReportMode ? (
-          <div className="space-y-6">
-            {activeTab === 'resumo' ? renderResumoTab() : renderThematicTab(activeTab)}
-          </div>
-        ) : (
-          <div className="space-y-10">
-            <section className="space-y-4">
-              <h2 className="font-extrabold tracking-tight text-2xl font-bold text-slate-900 dark:text-white">
-                01. Resumo Geral Integrado
-              </h2>
-              {renderResumoTab()}
-            </section>
-
-            {TABS.filter((t) => t.key !== 'resumo').map((tab, i) => (
-              <section key={tab.key} className="space-y-4">
-                <h2 className="font-extrabold tracking-tight text-2xl font-bold text-slate-900 dark:text-white">
-                  0{i + 2}. {tab.label}
-                </h2>
-                {renderThematicTab(tab.key as MacroAreaKey)}
-              </section>
-            ))}
-          </div>
-        )}
-
-        {/* Print automatically outputs full report sections even if user was on a single tab */}
-        {!fullReportMode && (
-          <div className="hidden print:block space-y-8 pt-6">
-            {TABS.filter((t) => t.key !== 'resumo' && t.key !== activeTab).map((tab) => (
-              <section key={tab.key} className="space-y-4">
-                <h2 className="font-extrabold tracking-tight text-xl font-bold text-slate-900">{tab.label}</h2>
-                {renderThematicTab(tab.key as MacroAreaKey)}
-              </section>
-            ))}
-          </div>
-        )}
-      </main>
-    </div>
+                  {(showTechSummary || isCompleteMode) && (
+                    <p className="mt-2 rounded-lg border border-slate-200 dark:border-white/10 bg-white/80 dark:bg-black/20 p-3 text-xs text-slate-600 dark:text-slate-200 leading-relaxed">
+                      {report.narrative.summary}
+                    </p>
+                  )}
+                </div>
+              </div>
+            }
+          />
+        </div>
+      )}
+    />
   );
 };

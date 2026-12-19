@@ -25,6 +25,8 @@ import {
   IanCompletedRecordSummary,
   IanContextSnapshot,
   IanDimensionProgress,
+  IanMemoryNote,
+  IanNavigationContext,
   IanTeamMemberSummary,
 } from './types';
 
@@ -793,10 +795,80 @@ export function buildIanContextSnapshot(
   };
 }
 
-export function serializeSnapshotForApi(snapshot: IanContextSnapshot) {
+export function serializeSnapshotForApi(
+  snapshot: IanContextSnapshot,
+  options?: {
+    navigationContext?: IanNavigationContext;
+    memoryNotes?: IanMemoryNote[];
+  }
+) {
+  const nav = options?.navigationContext;
+  const activeReport =
+    nav?.isViewingReport || nav?.activeRecordId || nav?.activeReportTitle
+      ? (() => {
+          const matched =
+            (nav.activeRecordId
+              ? snapshot.completedRecords.find((r) => r.recordId === nav.activeRecordId)
+              : undefined) ||
+            (nav.testId
+              ? snapshot.completedRecords.find(
+                  (r) => r.testId.toLowerCase() === nav.testId!.toLowerCase()
+                )
+              : undefined);
+          return {
+            recordId: matched?.recordId || nav.activeRecordId,
+            testId: matched?.testId || nav.testId,
+            reportTitle: nav.activeReportTitle || matched?.testName,
+            sectionId: nav.activeReportSectionId,
+            sectionTitle: nav.activeReportSectionTitle,
+            openedFromReportCenter: Boolean(nav.openedFromReportCenter),
+            summary: matched
+              ? `${matched.testName} (${matched.dimensionName}) · ${matched.keyInsight}`
+              : undefined,
+            detailedResults: matched?.detailedResults,
+          };
+        })()
+      : undefined;
+
+  const completedTestIdsSet = new Set(
+    snapshot.completedRecords.map((r) => r.testId.toLowerCase())
+  );
+  const unlockedSet = new Set(snapshot.unlockedTestIds.map((id) => id.toLowerCase()));
+  const pendingTests = CORE_TESTS.filter(
+    (t) => t.status === 'active' && !completedTestIdsSet.has(t.id.toLowerCase())
+  ).map((t) => ({
+    id: t.id,
+    shortName: t.shortName,
+    name: t.name,
+    dimensionName: t.dimensionName,
+    unlocked: unlockedSet.has(t.id.toLowerCase()),
+  }));
+
+  const safeMemoryNotes = (options?.memoryNotes || []).slice(0, 20).map((n) => ({
+    category: n.category,
+    content: n.content.slice(0, 280),
+    updatedAt: n.updatedAt,
+  }));
+
   return {
     user: snapshot.user,
     permissions: snapshot.permissions,
+    navigationContext: nav
+      ? {
+          area: nav.area,
+          pageLabel: nav.pageLabel,
+          testId: nav.testId,
+          phaseTitle: nav.phaseTitle,
+          offersTab: nav.offersTab,
+          isRunningTest: Boolean(nav.isRunningTest),
+          isViewingReport: Boolean(nav.isViewingReport),
+          justCompletedTestId: nav.justCompletedTestId,
+          openedFromReportCenter: Boolean(nav.openedFromReportCenter),
+        }
+      : undefined,
+    activeReport,
+    memoryNotes: safeMemoryNotes,
+    pendingTests,
     completedRecords: snapshot.completedRecords,
     dimensionProgress: snapshot.dimensionProgress,
     unlockedTestIds: snapshot.unlockedTestIds,

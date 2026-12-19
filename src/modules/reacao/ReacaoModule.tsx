@@ -613,7 +613,7 @@ export const ReacaoModule: React.FC<ReacaoModuleProps> = ({
               Refazer Avaliação?
             </h3>
             <p className="mt-2 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-              Deseja responder novamente às 31 situações do instrumento Padrão de Reação à Frustração? Seu resultado anterior já foi salvo no histórico do COMET.
+              Deseja responder novamente às 31 situações do instrumento Frustração — Padrões de Reação à Frustração? Seu resultado anterior já foi salvo no histórico do COMET.
             </p>
             <div className="mt-6 flex items-center justify-end gap-3">
               <button

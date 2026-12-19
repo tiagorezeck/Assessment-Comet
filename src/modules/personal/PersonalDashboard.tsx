@@ -40,7 +40,12 @@ import { MyResultsModal } from './MyResultsModal';
 import { TestEmblem, EmblemState } from './TestEmblem';
 import { PhaseDetailModal } from './PhaseDetailModal';
 import { PersonalStoreModal } from './PersonalStoreModal';
-import { IanNavigationContext, IanWorkspace } from '../ian';
+import {
+  IanNavigationContext,
+  IanWorkspace,
+  clearIanLiveBridge,
+  registerIanLiveBridge,
+} from '../ian';
 import { AVAILABLE_TESTS, getTestDefinition } from '../tests/registry';
 import {
   isBonusAreaVisibleForUser,
@@ -101,6 +106,8 @@ interface PersonalDashboardProps {
   autoLaunchTestId?: string | null;
   onAutoLaunchConsumed?: () => void;
   onOpenOffers?: () => void;
+  onOpenReportsCenter?: () => void;
+  hideIan?: boolean;
 }
 
 export interface TrackPhase {
@@ -133,8 +140,20 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
   autoLaunchTestId,
   onAutoLaunchConsumed,
   onOpenOffers,
+  onOpenReportsCenter,
+  hideIan = false,
 }) => {
   const [tests, setTests] = useState<CompletedTestRecord[]>(() => getStoredTests());
+  const bridgeHandlersRef = React.useRef<{
+    onViewReport: (rec: CompletedTestRecord, options?: { initialTab?: string; openComplete?: boolean }) => void;
+    onOpenPdi: (rec?: CompletedTestRecord) => void;
+    onOpenArea: (areaId: string) => void;
+    onLaunchTest: (tid: string) => void;
+    onOpenMyResults: () => void;
+    onOpenReportCenter?: () => void;
+    onNavigateSection: (sec: string) => void;
+    onOpenOffers: (tid?: string) => void;
+  } | null>(null);
   const [activeInstrumentId, setActiveInstrumentId] = useState<string | null>(null);
   const [showMyResultsModal, setShowMyResultsModal] = useState(false);
   const [showProfileModal, setShowProfileModal] = useState(false);
@@ -2823,91 +2842,159 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
         }}
       />
 
-      {/* ── AMBIENTE CENTRAL DO IAN (INTELIGÊNCIA ARTIFICIAL DE NEURODESENVOLVIMENTO) ── */}
-      <IanWorkspace
-        currentUser={currentUser}
-        suppressAutoOpen={Boolean(autoLaunchTestId || justUnlockedTestIds.length > 0)}
-        navigationContext={ianNavigationContext}
-        onViewReport={(rec, options) => {
-          const tid = (rec.testType || 'disc').toLowerCase();
-          if (tid === 'disc') {
-            onViewReport(rec, options);
-            return;
-          }
-          if (tid === 'temperamento' || rec.id.includes('temperamento')) setViewingTemperamentoRecord(rec);
-          else if (tid === 'scarf' || rec.id.includes('scarf')) setViewingScarfRecord(rec);
-          else if (tid === 'tki' || rec.id.includes('tki')) setViewingTKIRecord(rec);
-          else if (tid === 'competencia_lideranca' || tid === 'lideranca' || rec.id.includes('lideranca')) setViewingLiderancaRecord(rec);
-          else if (tid === 'sei' || rec.id.includes('sei')) setViewingSEIRecord(rec);
-          else if (tid === 'bigfive' || rec.id.includes('bigfive')) setViewingBigFiveRecord(rec);
-          else if (tid === 'ysq' || rec.id.includes('ysq')) setViewingYSQRecord(rec);
-          else if (tid === 'apego' || rec.id.includes('apego')) setViewingApegoRecord(rec);
-          else if (tid === 'triade' || rec.id.includes('triade')) setViewingTriadeRecord(rec);
-          else if (tid === 'mapamental' || tid === 'mentalidade' || rec.id.includes('mapamental')) setViewingMentalidadeRecord(rec);
-          else if (tid === 'mindset_top' || tid === 'mindset' || rec.id.includes('mindset')) setViewingMindsetTopRecord(rec);
-          else if (tid === 'sabotadores' || rec.id.includes('sabotadores')) setViewingSabotadoresRecord(rec);
-          else if (tid === 'ancoras' || rec.id.includes('ancoras')) setViewingAncorasRecord(rec);
-          else if (tid === 'ie' || rec.id.includes('rec_ie_')) setViewingIERecord(rec);
-          else if (tid === 'ders' || rec.id.includes('rec_ders_')) setViewingDERSRecord(rec);
-          else if (tid === 'peap' || rec.id.includes('rec_peap_')) setViewingPEAPRecord(rec);
-          else if (tid === 'perma' || rec.id.includes('rec_perma_')) setViewingPERMARecord(rec);
-          else if (tid === 'tci' || rec.id.includes('rec_tci_')) setViewingTCIRecord(rec);
-          else if (tid === 'kts' || rec.id.includes('rec_kts_')) setViewingKTSRecord(rec);
-          else if (tid === 'reacao' || rec.id.includes('rec_reacao_')) setViewingReacaoRecord(rec);
-          else if (tid === 'eneagrama' || tid === 'enneagram' || rec.id.includes('eneagram')) setViewingEneagramaRecord(rec);
-          else if (tid === 'origem_disc' || rec.id.includes('origem_disc') || Boolean(rec.origemDiscResult)) setViewingOrigemDiscRecord(rec);
-          else if (tid.startsWith('bonus_') || Boolean(rec.bonusResult)) setViewingBonusRecord(rec);
-          else onViewReport(rec, options);
-        }}
-        onOpenPdi={(rec) => {
-          const discRec = rec && (rec.testType || 'disc') === 'disc' ? rec : testsByType['disc'];
-          if (discRec) {
-            onViewReport(discRec, { initialTab: 'pdi' });
-            return;
-          }
-          if (testsByType['ie']) {
-            setViewingIERecord(testsByType['ie']);
-            return;
-          }
-          if (testsByType['reacao']) {
-            setViewingReacaoRecord(testsByType['reacao']);
-            return;
-          }
-          onStartDiscTest();
-        }}
-        onOpenArea={(areaId) => {
-          const areaMap: Record<string, string> = {
-            comportamento: 'disc',
-            origem: 'bigfive',
-            mentalidade: 'mapamental',
-            emocional: 'ie',
-            temperamento: 'temperamento',
-            bonus: 'bonus_hub',
-          };
-          const phaseId = areaMap[areaId] || areaId;
-          setFocusedTrackId(phaseId);
-          setSelectedPhaseForModal(phaseId);
-        }}
-        onLaunchTest={(tid) => handleLaunchTestById(tid)}
-        onOpenMyResults={() => setShowMyResultsModal(true)}
-        onNavigateSection={(sec) => {
-          if ((sec === 'packages' || sec === 'individual') && !showStoreModal) {
-            if (onOpenOffers) {
-              onOpenOffers();
-            } else {
+      {/* Registro dinâmico do bridge do IAN persistente global */}
+      {(() => {
+        bridgeHandlersRef.current = {
+          onViewReport: (rec, options) => {
+            const tid = (rec.testType || 'disc').toLowerCase();
+            if (tid === 'disc') {
+              onViewReport(rec, options);
+              return;
+            }
+            if (tid === 'temperamento' || rec.id.includes('temperamento')) setViewingTemperamentoRecord(rec);
+            else if (tid === 'scarf' || rec.id.includes('scarf')) setViewingScarfRecord(rec);
+            else if (tid === 'tki' || rec.id.includes('tki')) setViewingTKIRecord(rec);
+            else if (tid === 'competencia_lideranca' || tid === 'lideranca' || rec.id.includes('lideranca')) setViewingLiderancaRecord(rec);
+            else if (tid === 'sei' || rec.id.includes('sei')) setViewingSEIRecord(rec);
+            else if (tid === 'bigfive' || rec.id.includes('bigfive')) setViewingBigFiveRecord(rec);
+            else if (tid === 'ysq' || rec.id.includes('ysq')) setViewingYSQRecord(rec);
+            else if (tid === 'apego' || rec.id.includes('apego')) setViewingApegoRecord(rec);
+            else if (tid === 'triade' || rec.id.includes('triade')) setViewingTriadeRecord(rec);
+            else if (tid === 'mapamental' || tid === 'mentalidade' || rec.id.includes('mapamental')) setViewingMentalidadeRecord(rec);
+            else if (tid === 'mindset_top' || tid === 'mindset' || rec.id.includes('mindset')) setViewingMindsetTopRecord(rec);
+            else if (tid === 'sabotadores' || rec.id.includes('sabotadores')) setViewingSabotadoresRecord(rec);
+            else if (tid === 'ancoras' || rec.id.includes('ancoras')) setViewingAncorasRecord(rec);
+            else if (tid === 'ie' || rec.id.includes('rec_ie_')) setViewingIERecord(rec);
+            else if (tid === 'ders' || rec.id.includes('rec_ders_')) setViewingDERSRecord(rec);
+            else if (tid === 'peap' || rec.id.includes('rec_peap_')) setViewingPEAPRecord(rec);
+            else if (tid === 'perma' || rec.id.includes('rec_perma_')) setViewingPERMARecord(rec);
+            else if (tid === 'tci' || rec.id.includes('rec_tci_')) setViewingTCIRecord(rec);
+            else if (tid === 'kts' || rec.id.includes('rec_kts_')) setViewingKTSRecord(rec);
+            else if (tid === 'reacao' || rec.id.includes('rec_reacao_')) setViewingReacaoRecord(rec);
+            else if (tid === 'eneagrama' || tid === 'enneagram' || rec.id.includes('eneagram')) setViewingEneagramaRecord(rec);
+            else if (tid === 'origem_disc' || rec.id.includes('origem_disc') || Boolean(rec.origemDiscResult)) setViewingOrigemDiscRecord(rec);
+            else if (tid.startsWith('bonus_') || Boolean(rec.bonusResult)) setViewingBonusRecord(rec);
+            else onViewReport(rec, options);
+          },
+          onOpenPdi: (rec) => {
+            const discRec = rec && (rec.testType || 'disc') === 'disc' ? rec : testsByType['disc'];
+            if (discRec) {
+              onViewReport(discRec, { initialTab: 'pdi' });
+              return;
+            }
+            if (testsByType['ie']) {
+              setViewingIERecord(testsByType['ie']);
+              return;
+            }
+            if (testsByType['reacao']) {
+              setViewingReacaoRecord(testsByType['reacao']);
+              return;
+            }
+            onStartDiscTest();
+          },
+          onOpenArea: (areaId) => {
+            const areaMap: Record<string, string> = {
+              comportamento: 'disc',
+              origem: 'bigfive',
+              mentalidade: 'mapamental',
+              emocional: 'ie',
+              temperamento: 'temperamento',
+              bonus: 'bonus_hub',
+            };
+            const phaseId = areaMap[areaId] || areaId;
+            setFocusedTrackId(phaseId);
+            setSelectedPhaseForModal(phaseId);
+          },
+          onLaunchTest: (tid) => handleLaunchTestById(tid),
+          onOpenMyResults: () => setShowMyResultsModal(true),
+          onOpenReportCenter: onOpenReportsCenter,
+          onNavigateSection: (sec) => {
+            if ((sec === 'packages' || sec === 'individual') && !showStoreModal) {
+              if (onOpenOffers) onOpenOffers();
+              else setShowStoreModal(true);
+            }
+          },
+          onOpenOffers: (tid) => {
+            if (onOpenOffers) onOpenOffers();
+            else {
+              setStoreHighlightTestId(tid || null);
               setShowStoreModal(true);
             }
-          }
-        }}
-        onOpenOffers={(tid) => {
-          if (onOpenOffers) {
-            onOpenOffers();
-          } else {
-            setStoreHighlightTestId(tid || null);
-            setShowStoreModal(true);
-          }
-        }}
+          },
+        };
+        return null;
+      })()}
+
+      {/* Sincronização passiva do bridge no mount/navegação interna */}
+      <IanPersonalBridgeSync
+        enabled={hideIan}
+        navigationContext={ianNavigationContext}
+        handlersRef={bridgeHandlersRef}
       />
+
+      {/* ── AMBIENTE CENTRAL DO IAN (INTELIGÊNCIA ARTIFICIAL DE NEURODESENVOLVIMENTO) ── */}
+      {!hideIan && (
+        <IanWorkspace
+          currentUser={currentUser}
+          suppressAutoOpen={Boolean(autoLaunchTestId || justUnlockedTestIds.length > 0)}
+          navigationContext={ianNavigationContext}
+          onViewReport={(rec, options) => bridgeHandlersRef.current?.onViewReport(rec, options)}
+          onOpenPdi={(rec) => bridgeHandlersRef.current?.onOpenPdi(rec)}
+          onOpenArea={(areaId) => bridgeHandlersRef.current?.onOpenArea(areaId)}
+          onLaunchTest={(tid) => bridgeHandlersRef.current?.onLaunchTest(tid)}
+          onOpenMyResults={() => bridgeHandlersRef.current?.onOpenMyResults()}
+          onOpenReportCenter={onOpenReportsCenter}
+          onNavigateSection={(sec) => bridgeHandlersRef.current?.onNavigateSection(sec)}
+          onOpenOffers={(tid) => bridgeHandlersRef.current?.onOpenOffers(tid)}
+        />
+      )}
     </div>
   );
+};
+
+const IanPersonalBridgeSync: React.FC<{
+  enabled: boolean;
+  navigationContext: IanNavigationContext;
+  handlersRef: React.MutableRefObject<{
+    onViewReport: (rec: CompletedTestRecord, options?: { initialTab?: string; openComplete?: boolean }) => void;
+    onOpenPdi: (rec?: CompletedTestRecord) => void;
+    onOpenArea: (areaId: string) => void;
+    onLaunchTest: (tid: string) => void;
+    onOpenMyResults: () => void;
+    onOpenReportCenter?: () => void;
+    onNavigateSection: (sec: string) => void;
+    onOpenOffers: (tid?: string) => void;
+  } | null>;
+}> = ({ enabled, navigationContext, handlersRef }) => {
+  useEffect(() => {
+    if (!enabled) return;
+    registerIanLiveBridge({
+      source: 'personal',
+      navigationContext: {
+        ...navigationContext,
+        pageLabel:
+          navigationContext.pageLabel ||
+          (navigationContext.isRunningTest
+            ? 'Avaliação em andamento'
+            : navigationContext.isViewingReport
+            ? 'Relatório Individual'
+            : 'Painel Pessoal · Jornada'),
+      },
+      onViewReport: (rec, opts) => handlersRef.current?.onViewReport(rec, opts),
+      onOpenPdi: (rec) => handlersRef.current?.onOpenPdi(rec),
+      onOpenArea: (areaId) => handlersRef.current?.onOpenArea(areaId),
+      onLaunchTest: (tid) => handlersRef.current?.onLaunchTest(tid),
+      onOpenMyResults: () => handlersRef.current?.onOpenMyResults(),
+      onOpenReportCenter: () => handlersRef.current?.onOpenReportCenter?.(),
+      onNavigateSection: (sec) => handlersRef.current?.onNavigateSection(sec),
+      onOpenOffers: (tid) => handlersRef.current?.onOpenOffers(tid),
+    });
+  }, [enabled, navigationContext, handlersRef]);
+
+  useEffect(() => {
+    if (!enabled) return;
+    return () => clearIanLiveBridge('personal');
+  }, [enabled]);
+
+  return null;
 };

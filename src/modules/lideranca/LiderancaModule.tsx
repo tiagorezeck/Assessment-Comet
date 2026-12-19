@@ -15,7 +15,7 @@ import {
   computeUnifiedReport,
   getStageStats,
 } from './utils/unifiedReport';
-import { CometWheel } from './components/CometLogo';
+import { CometBrandLogo } from '../../components/CometBrandLogo';
 import { UnifiedAssessmentHub } from './components/UnifiedAssessmentHub';
 import { UnifiedBlockRunner } from './components/UnifiedBlockRunner';
 import { CometUnifiedReport } from './components/CometUnifiedReport';
@@ -216,16 +216,21 @@ export const LiderancaModule: React.FC<LiderancaModuleProps> = ({
 
   return (
     <div className="min-h-dvh bg-[#F1F5F9] dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors flex flex-col">
-      <header className="sticky top-0 z-30 bg-[#0B1221] text-white border-b border-slate-800 shrink-0">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
+      <header className="sticky top-0 z-50 bg-slate-900 text-white border-b border-slate-800 shadow-xl shrink-0">
+        <div className="w-full max-w-[1760px] mx-auto flex items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
           <div className="flex items-center gap-3 min-w-0">
-            <CometWheel size={30} />
+            <CometBrandLogo
+              variant="compact"
+              tone="dark"
+              className="h-8 sm:h-9 w-auto shrink-0"
+            />
+            <div className="hidden sm:block h-5 w-px bg-slate-700 shrink-0" />
             <div className="min-w-0">
-              <div className="text-[10px] font-bold uppercase tracking-wider text-indigo-300 truncate">
-                Comportamento · Northouse 13 Instrumentos
-              </div>
-              <div className="text-sm font-extrabold text-white truncate">
+              <div className="text-xs sm:text-sm font-black text-white tracking-wide truncate">
                 Liderança — Perfil de Competências
+              </div>
+              <div className="text-[10px] text-slate-400 font-medium truncate">
+                Comportamento · Metodologia Northouse (13 Instrumentos)
               </div>
             </div>
           </div>

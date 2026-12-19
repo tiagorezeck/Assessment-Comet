@@ -78,7 +78,12 @@ import {
   Ban,
   Database,
 } from 'lucide-react';
-import { IanNavigationContext, IanWorkspace } from '../ian';
+import {
+  IanNavigationContext,
+  IanWorkspace,
+  clearIanLiveBridge,
+  registerIanLiveBridge,
+} from '../ian';
 
 export type AdminSectionId =
   | 'matrix'
@@ -99,6 +104,7 @@ interface AdminDashboardProps {
   onViewReport: (record: CompletedTestRecord, options?: { initialTab?: string; openComplete?: boolean }) => void;
   onStartTest: (companyId?: string) => void;
   onTestInviteUrl?: (url: string) => void;
+  hideIan?: boolean;
 }
 
 interface SidebarNavGroup {
@@ -116,8 +122,43 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   onViewReport,
   onStartTest,
   onTestInviteUrl,
+  hideIan = false,
 }) => {
   const [activeTab, setActiveTab] = useState<AdminSectionId>('collaborators');
+  const bridgeHandlersRef = React.useRef<{
+    onViewReport: AdminDashboardProps['onViewReport'];
+    onOpenPdi: (rec?: CompletedTestRecord) => void;
+    onNavigateSection: (sec: string) => void;
+    onLaunchTest: (tid: string) => void;
+  } | null>(null);
+
+  useEffect(() => {
+    if (!hideIan) return;
+    const area: IanNavigationContext['area'] =
+      activeTab === 'matrix'
+        ? 'company_matrix'
+        : activeTab === 'interrelations'
+        ? 'company_interrelations'
+        : activeTab === 'leaders'
+        ? 'company_leaders'
+        : 'admin';
+    registerIanLiveBridge({
+      source: 'admin',
+      navigationContext: {
+        area,
+        pageLabel: `Administração · ${activeTab}`,
+      },
+      onViewReport: (rec, opts) => bridgeHandlersRef.current?.onViewReport(rec, opts),
+      onOpenPdi: (rec) => bridgeHandlersRef.current?.onOpenPdi(rec),
+      onNavigateSection: (sec) => bridgeHandlersRef.current?.onNavigateSection(sec),
+      onLaunchTest: (tid) => bridgeHandlersRef.current?.onLaunchTest(tid),
+    });
+  }, [hideIan, activeTab]);
+
+  useEffect(() => {
+    if (!hideIan) return;
+    return () => clearIanLiveBridge('admin');
+  }, [hideIan]);
   const [sidebarPinned, setSidebarPinned] = useState(false);
   const [isSidebarHovered, setIsSidebarHovered] = useState(false);
   const isSidebarExpanded = sidebarPinned || isSidebarHovered;
@@ -1426,58 +1467,98 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         </div>
       )}
 
+      {(() => {
+        bridgeHandlersRef.current = {
+          onViewReport,
+          onOpenPdi: (rec) => {
+            const target =
+              rec ||
+              matrixAnalytics.uniqueDiscMembers[0] ||
+              tests.find((t) => (t.testType || 'disc') === 'disc');
+            if (target) onViewReport(target, { initialTab: 'pdi' });
+            else onStartTest();
+          },
+          onNavigateSection: (sec) => {
+            const mapped = sec === 'link' ? 'licensing' : sec;
+            if (
+              mapped === 'matrix' ||
+              mapped === 'collaborators' ||
+              mapped === 'interrelations' ||
+              mapped === 'leaders' ||
+              mapped === 'tests' ||
+              mapped === 'companies' ||
+              mapped === 'testModules' ||
+              mapped === 'licensing' ||
+              mapped === 'users' ||
+              mapped === 'financial' ||
+              mapped === 'database' ||
+              mapped === 'settings'
+            ) {
+              handleSelectSection(mapped);
+            }
+          },
+          onLaunchTest: (tid) => {
+            if (tid === 'disc') onStartTest();
+            else handleSelectSection('testModules');
+          },
+        };
+        return null;
+      })()}
+
       {/* ── AMBIENTE CENTRAL DO IAN ── */}
-      <IanWorkspace
-        currentUser={currentUser}
-        companyId={matrixCompanyId !== 'all' ? matrixCompanyId : undefined}
-        navigationContext={{
-          area: (activeTab === 'matrix'
-            ? 'company_matrix'
-            : activeTab === 'interrelations'
-            ? 'company_interrelations'
-            : activeTab === 'leaders'
-            ? 'company_leaders'
-            : 'admin') as IanNavigationContext['area'],
-        }}
-        onViewReport={onViewReport}
-        onOpenPdi={(rec) => {
-          const target =
-            rec ||
-            matrixAnalytics.uniqueDiscMembers[0] ||
-            tests.find((t) => (t.testType || 'disc') === 'disc');
-          if (target) {
-            onViewReport(target, { initialTab: 'pdi' });
-          } else {
-            onStartTest();
-          }
-        }}
-        onNavigateSection={(sec) => {
-          const mapped = sec === 'link' ? 'licensing' : sec;
-          if (
-            mapped === 'matrix' ||
-            mapped === 'collaborators' ||
-            mapped === 'interrelations' ||
-            mapped === 'leaders' ||
-            mapped === 'tests' ||
-            mapped === 'companies' ||
-            mapped === 'testModules' ||
-            mapped === 'licensing' ||
-            mapped === 'users' ||
-            mapped === 'financial' ||
-            mapped === 'database' ||
-            mapped === 'settings'
-          ) {
-            handleSelectSection(mapped);
-          }
-        }}
-        onLaunchTest={(tid) => {
-          if (tid === 'disc') {
-            onStartTest();
-          } else {
-            handleSelectSection('testModules');
-          }
-        }}
-      />
+      {!hideIan && (
+        <IanWorkspace
+          currentUser={currentUser}
+          companyId={matrixCompanyId !== 'all' ? matrixCompanyId : undefined}
+          navigationContext={{
+            area: (activeTab === 'matrix'
+              ? 'company_matrix'
+              : activeTab === 'interrelations'
+              ? 'company_interrelations'
+              : activeTab === 'leaders'
+              ? 'company_leaders'
+              : 'admin') as IanNavigationContext['area'],
+          }}
+          onViewReport={onViewReport}
+          onOpenPdi={(rec) => {
+            const target =
+              rec ||
+              matrixAnalytics.uniqueDiscMembers[0] ||
+              tests.find((t) => (t.testType || 'disc') === 'disc');
+            if (target) {
+              onViewReport(target, { initialTab: 'pdi' });
+            } else {
+              onStartTest();
+            }
+          }}
+          onNavigateSection={(sec) => {
+            const mapped = sec === 'link' ? 'licensing' : sec;
+            if (
+              mapped === 'matrix' ||
+              mapped === 'collaborators' ||
+              mapped === 'interrelations' ||
+              mapped === 'leaders' ||
+              mapped === 'tests' ||
+              mapped === 'companies' ||
+              mapped === 'testModules' ||
+              mapped === 'licensing' ||
+              mapped === 'users' ||
+              mapped === 'financial' ||
+              mapped === 'database' ||
+              mapped === 'settings'
+            ) {
+              handleSelectSection(mapped);
+            }
+          }}
+          onLaunchTest={(tid) => {
+            if (tid === 'disc') {
+              onStartTest();
+            } else {
+              handleSelectSection('testModules');
+            }
+          }}
+        />
+      )}
 
     </div>
   );

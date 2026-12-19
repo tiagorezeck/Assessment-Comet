@@ -9,6 +9,14 @@ export { ianInterfaceObserver } from './avatar/ianInterfaceObserver';
 export { IAN_PORTRAIT_ASSETS } from './avatar/ianPortraitAssets';
 export { IanContextualCard } from './avatar/IanContextualCard';
 export {
+  setActiveReportSection,
+  clearActiveReportSection,
+  registerIanLiveBridge,
+  clearIanLiveBridge,
+  getIanActiveContextState,
+  subscribeIanActiveContext,
+} from './ianActiveContextStore';
+export {
   IANDigitalHuman,
   IANModelLoader,
   IANAnimationController,
@@ -47,6 +55,7 @@ export type {
   IanExpression,
   IanExternalContextEnvelope,
   IanInteractionState,
+  IanMemoryNote,
   IanMessage,
   IanMood,
   IanMovement,

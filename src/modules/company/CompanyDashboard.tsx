@@ -30,7 +30,12 @@ import {
 import { InterrelationsTab } from '../interrelations/InterrelationsTab';
 import { computeCompanyAnalytics } from '../interrelations/multiTestEnricher';
 import { CompanyTestsLinksPanel } from './CompanyTestsLinksPanel';
-import { IanNavigationContext, IanWorkspace } from '../ian';
+import {
+  IanNavigationContext,
+  IanWorkspace,
+  clearIanLiveBridge,
+  registerIanLiveBridge,
+} from '../ian';
 import { scrollPageToTop } from '../../utils/scrollTop';
 
 interface CompanyDashboardProps {
@@ -39,6 +44,7 @@ interface CompanyDashboardProps {
   onStartTestAsEmployee: () => void;
   onTestInviteUrl?: (url: string) => void;
   onOpenOffers?: () => void;
+  hideIan?: boolean;
 }
 
 export const CompanyDashboard: React.FC<CompanyDashboardProps> = ({
@@ -47,10 +53,53 @@ export const CompanyDashboard: React.FC<CompanyDashboardProps> = ({
   onStartTestAsEmployee,
   onTestInviteUrl,
   onOpenOffers,
+  hideIan = false,
 }) => {
   const [activeTab, setActiveTab] = useState<'collaborators' | 'matrix' | 'table' | 'interrelations' | 'leaders' | 'link'>('collaborators');
   const [tests, setTests] = useState<CompletedTestRecord[]>(getStoredTests());
   const [, setSyncTick] = useState(0);
+  const bridgeHandlersRef = React.useRef<{
+    onViewReport: CompanyDashboardProps['onViewReport'];
+    onOpenPdi: (rec?: CompletedTestRecord) => void;
+    onNavigateSection: (sec: string) => void;
+    onOpenOffers: () => void;
+    onOpenCompanyTestsLinks: () => void;
+  } | null>(null);
+
+  useEffect(() => {
+    if (!hideIan) return;
+    const areaMap: Record<string, IanNavigationContext['area']> = {
+      matrix: 'company_matrix',
+      interrelations: 'company_interrelations',
+      leaders: 'company_leaders',
+      link: 'company_link',
+    };
+    const labelMap: Record<string, string> = {
+      collaborators: 'Painel Empresa · Colaboradores',
+      matrix: 'Painel Empresa · Matriz do Time',
+      table: 'Painel Empresa · Tabela',
+      interrelations: 'Painel Empresa · Interrelações',
+      leaders: 'Painel Empresa · Lideranças',
+      link: 'Painel Empresa · Testes & Links',
+    };
+    registerIanLiveBridge({
+      source: 'company',
+      navigationContext: {
+        area: areaMap[activeTab] || 'company_collaborators',
+        pageLabel: labelMap[activeTab] || 'Painel Empresa',
+      },
+      onViewReport: (rec, opts) => bridgeHandlersRef.current?.onViewReport(rec, opts),
+      onOpenPdi: (rec) => bridgeHandlersRef.current?.onOpenPdi(rec),
+      onNavigateSection: (sec) => bridgeHandlersRef.current?.onNavigateSection(sec),
+      onOpenOffers: () => bridgeHandlersRef.current?.onOpenOffers(),
+      onOpenCompanyTestsLinks: () => bridgeHandlersRef.current?.onOpenCompanyTestsLinks(),
+    });
+  }, [hideIan, activeTab]);
+
+  useEffect(() => {
+    if (!hideIan) return;
+    return () => clearIanLiveBridge('company');
+  }, [hideIan]);
 
   useEffect(() => {
     const refresh = () => {
@@ -117,6 +166,28 @@ export const CompanyDashboard: React.FC<CompanyDashboardProps> = ({
   const handleSelectTab = (tab: 'collaborators' | 'matrix' | 'interrelations' | 'leaders' | 'link') => {
     setActiveTab(tab);
     scrollPageToTop();
+  };
+
+  bridgeHandlersRef.current = {
+    onViewReport,
+    onOpenPdi: (rec) => {
+      const target = rec || uniqueDiscMembers[0];
+      if (target) onViewReport(target, { initialTab: 'pdi' });
+      else handleSelectTab('matrix');
+    },
+    onNavigateSection: (sec) => {
+      if (
+        sec === 'collaborators' ||
+        sec === 'matrix' ||
+        sec === 'interrelations' ||
+        sec === 'leaders' ||
+        sec === 'link'
+      ) {
+        handleSelectTab(sec);
+      }
+    },
+    onOpenOffers: () => onOpenOffers?.(),
+    onOpenCompanyTestsLinks: () => handleSelectTab('link'),
   };
 
   // Style counts (base DISC deduplicada por colaborador único)
@@ -357,43 +428,45 @@ export const CompanyDashboard: React.FC<CompanyDashboardProps> = ({
       )}
 
       {/* ── AMBIENTE CENTRAL DO IAN ── */}
-      <IanWorkspace
-        currentUser={currentUser}
-        companyId={company.id}
-        navigationContext={{
-          area: (activeTab === 'matrix'
-            ? 'company_matrix'
-            : activeTab === 'interrelations'
-            ? 'company_interrelations'
-            : activeTab === 'leaders'
-            ? 'company_leaders'
-            : activeTab === 'link'
-            ? 'company_link'
-            : 'company_collaborators') as IanNavigationContext['area'],
-        }}
-        onViewReport={onViewReport}
-        onOpenPdi={(rec) => {
-          const target = rec || uniqueDiscMembers[0];
-          if (target) {
-            onViewReport(target, { initialTab: 'pdi' });
-          } else {
-            handleSelectTab('matrix');
-          }
-        }}
-        onNavigateSection={(sec) => {
-          if (
-            sec === 'collaborators' ||
-            sec === 'matrix' ||
-            sec === 'interrelations' ||
-            sec === 'leaders' ||
-            sec === 'link'
-          ) {
-            handleSelectTab(sec);
-          }
-        }}
-        onOpenOffers={() => onOpenOffers?.()}
-        onOpenCompanyTestsLinks={() => handleSelectTab('link')}
-      />
+      {!hideIan && (
+        <IanWorkspace
+          currentUser={currentUser}
+          companyId={company.id}
+          navigationContext={{
+            area: (activeTab === 'matrix'
+              ? 'company_matrix'
+              : activeTab === 'interrelations'
+              ? 'company_interrelations'
+              : activeTab === 'leaders'
+              ? 'company_leaders'
+              : activeTab === 'link'
+              ? 'company_link'
+              : 'company_collaborators') as IanNavigationContext['area'],
+          }}
+          onViewReport={onViewReport}
+          onOpenPdi={(rec) => {
+            const target = rec || uniqueDiscMembers[0];
+            if (target) {
+              onViewReport(target, { initialTab: 'pdi' });
+            } else {
+              handleSelectTab('matrix');
+            }
+          }}
+          onNavigateSection={(sec) => {
+            if (
+              sec === 'collaborators' ||
+              sec === 'matrix' ||
+              sec === 'interrelations' ||
+              sec === 'leaders' ||
+              sec === 'link'
+            ) {
+              handleSelectTab(sec);
+            }
+          }}
+          onOpenOffers={() => onOpenOffers?.()}
+          onOpenCompanyTestsLinks={() => handleSelectTab('link')}
+        />
+      )}
 
     </div>
   );

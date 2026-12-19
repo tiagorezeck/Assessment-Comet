@@ -710,7 +710,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   <li className="flex items-start gap-2.5">
                     <Check className="w-4 h-4 text-emerald-600 shrink-0 mt-1" />
                     <span>
-                      <strong>Radar de Competência em Liderança:</strong> avalie gestores e sucessores
+                      <strong>Radar de Liderança — Perfil de Competências:</strong> avalie gestores e sucessores
                       nos 13 instrumentos de Northouse em 6 macro-áreas de liderança.
                     </span>
                   </li>
@@ -1261,7 +1261,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                     </h3>
                     <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1">
                       Licenciamento corporativo anual com painel de RH, links de convite por
-                      colaborador, DISC do Time, Interrelações e Competência em Liderança.
+                      colaborador, DISC do Time, Interrelações e Liderança — Perfil de Competências.
                     </p>
                   </div>
                   <span className="text-xs font-mono tabular-nums text-slate-500 dark:text-slate-400 whitespace-nowrap shrink-0">

@@ -21,6 +21,7 @@ export type IanActionType =
   | 'open_area'
   | 'launch_test'
   | 'open_my_results'
+  | 'open_report_center'
   | 'open_offers'
   | 'navigate_section';
 
@@ -70,6 +71,14 @@ export interface IanUserStoreState {
   hasCompletedFirstAccess: boolean;
   activeConversationId: string | null;
   conversations: IanConversation[];
+}
+
+export interface IanMemoryNote {
+  id: string;
+  content: string;
+  category: 'objetivo' | 'preferencia' | 'contexto';
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface IanCompletedRecordSummary {
@@ -248,6 +257,7 @@ export interface IanAvatarDirective {
 export interface IanNavigationContext {
   area:
     | 'dashboard'
+    | 'report_center'
     | 'disc'
     | 'origem'
     | 'mentalidade'
@@ -263,12 +273,18 @@ export interface IanNavigationContext {
     | 'company_leaders'
     | 'company_link'
     | 'admin';
+  pageLabel?: string;
   testId?: string;
   phaseTitle?: string;
   offersTab?: 'packages' | 'individual';
   isRunningTest?: boolean;
   isViewingReport?: boolean;
   justCompletedTestId?: string;
+  activeRecordId?: string;
+  activeReportTitle?: string;
+  activeReportSectionId?: string;
+  activeReportSectionTitle?: string;
+  openedFromReportCenter?: boolean;
 }
 
 export interface IanDashboardBridge {
@@ -279,6 +295,7 @@ export interface IanDashboardBridge {
   onOpenArea?: (areaId: string) => void;
   onLaunchTest?: (testId: string) => void;
   onOpenMyResults?: () => void;
+  onOpenReportCenter?: () => void;
   onOpenOffers?: (highlightTestId?: string) => void;
   onNavigateSection?: (sectionId: string) => void;
   onOpenCompanyTestsLinks?: () => void;

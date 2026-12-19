@@ -3,6 +3,8 @@ import {
   AlertCircle,
   ArrowRight,
   ArrowUpRight,
+  BookOpen,
+  Brain,
   Check,
   Compass,
   ExternalLink,
@@ -13,6 +15,8 @@ import {
   Lock,
   Maximize2,
   MessageSquarePlus,
+  Pencil,
+  Plus,
   Mic,
   MicOff,
   Minimize2,
@@ -59,21 +63,32 @@ import {
 import { IanRiveCanvas } from './avatar/IanRiveCanvas';
 import { ianVoiceEngine } from './avatar/ianVoiceEngine';
 import { INTERACTION_STATE_META } from './avatar/riveContract';
+import {
+  getIanActiveContextState,
+  subscribeIanActiveContext,
+} from './ianActiveContextStore';
 import { buildIanContextSnapshot } from './ianContextBuilder';
 import { sendIanTurn } from './ianEngine';
 import {
+  addIanMemoryNote,
+  clearIanMemoryNotes,
   createNewIanConversation,
+  deleteIanMemoryNote,
   deriveConversationTitle,
+  loadIanMemoryNotes,
   loadIanUserStore,
   saveIanUserStore,
   setIanMinimizedForSession,
+  updateIanMemoryNote,
 } from './ianStorage';
 import {
   IanAction,
   IanAvatarDirective,
   IanConversation,
   IanDashboardBridge,
+  IanMemoryNote,
   IanMessage,
+  IanNavigationContext,
   IanRecommendedTest,
   IanUserStoreState,
 } from './types';
@@ -131,6 +146,7 @@ export const IanWorkspace: React.FC<IanWorkspaceProps> = ({
   onOpenArea,
   onLaunchTest,
   onOpenMyResults,
+  onOpenReportCenter,
   onOpenOffers,
   onNavigateSection,
   onOpenCompanyTestsLinks,
@@ -141,6 +157,46 @@ export const IanWorkspace: React.FC<IanWorkspaceProps> = ({
   floatingOnly = false,
 }) => {
   const [contextTick, setContextTick] = useState(0);
+  const [liveContextState, setLiveContextState] = useState(() =>
+    getIanActiveContextState()
+  );
+
+  useEffect(() => {
+    return subscribeIanActiveContext(() => {
+      setLiveContextState(getIanActiveContextState());
+    });
+  }, []);
+
+  const liveBridge = liveContextState.bridge;
+  const liveSection = liveContextState.section;
+
+  const effectiveNavigationContext = useMemo<IanNavigationContext | undefined>(() => {
+    const baseNav = navigationContext || liveBridge?.navigationContext;
+    if (!baseNav && !liveSection.activeReportTestId && !liveSection.activeReportSectionTitle) {
+      return undefined;
+    }
+    return {
+      area: baseNav?.area || 'dashboard',
+      ...baseNav,
+      testId: baseNav?.testId || liveSection.activeReportTestId,
+      activeReportTitle: baseNav?.activeReportTitle || liveSection.activeReportTitle,
+      activeReportSectionId:
+        baseNav?.activeReportSectionId || liveSection.activeReportSectionId,
+      activeReportSectionTitle:
+        baseNav?.activeReportSectionTitle || liveSection.activeReportSectionTitle,
+    };
+  }, [navigationContext, liveBridge?.navigationContext, liveSection]);
+
+  const effectiveOnViewReport = liveBridge?.onViewReport || onViewReport;
+  const effectiveOnOpenPdi = liveBridge?.onOpenPdi || onOpenPdi;
+  const effectiveOnOpenArea = liveBridge?.onOpenArea || onOpenArea;
+  const effectiveOnLaunchTest = liveBridge?.onLaunchTest || onLaunchTest;
+  const effectiveOnOpenMyResults = liveBridge?.onOpenMyResults || onOpenMyResults;
+  const effectiveOnOpenReportCenter = liveBridge?.onOpenReportCenter || onOpenReportCenter;
+  const effectiveOnOpenOffers = liveBridge?.onOpenOffers || onOpenOffers;
+  const effectiveOnNavigateSection = liveBridge?.onNavigateSection || onNavigateSection;
+  const effectiveOnOpenCompanyTestsLinks =
+    liveBridge?.onOpenCompanyTestsLinks || onOpenCompanyTestsLinks;
 
   const snapshot = useMemo(
     () => buildIanContextSnapshot(currentUser, companyId),
@@ -152,6 +208,15 @@ export const IanWorkspace: React.FC<IanWorkspaceProps> = ({
   const [isOpen, setIsOpen] = useState<boolean>(false);
   const [isExpanded, setIsExpanded] = useState<boolean>(true);
   const [showHistoryDrawer, setShowHistoryDrawer] = useState<boolean>(false);
+  const [showMemoryDrawer, setShowMemoryDrawer] = useState<boolean>(false);
+  const [memoryNotes, setMemoryNotes] = useState<IanMemoryNote[]>(() =>
+    loadIanMemoryNotes(currentUser.id, currentUser.role)
+  );
+  const [newMemoryText, setNewMemoryText] = useState('');
+  const [newMemoryCategory, setNewMemoryCategory] =
+    useState<IanMemoryNote['category']>('contexto');
+  const [editingMemoryId, setEditingMemoryId] = useState<string | null>(null);
+  const [editingMemoryText, setEditingMemoryText] = useState('');
   const [confirmClearModal, setConfirmClearModal] = useState<boolean>(false);
   const [dockHint, setDockHint] = useState<string | null>(null);
 
@@ -355,6 +420,10 @@ export const IanWorkspace: React.FC<IanWorkspaceProps> = ({
       setActiveContextualPrompt(null);
       setActiveDirective(undefined);
       setShowHistoryDrawer(false);
+      setShowMemoryDrawer(false);
+      setMemoryNotes(loadIanMemoryNotes(currentUser.id, currentUser.role));
+      setEditingMemoryId(null);
+      setNewMemoryText('');
       setConfirmClearModal(false);
       setErrorState(null);
       setPendingRetryPayload(null);
@@ -396,21 +465,21 @@ export const IanWorkspace: React.FC<IanWorkspaceProps> = ({
   }, []);
 
   // Avalia balões e cards contextuais quando a área ou marco muda
-  const navAreaKey = `${navigationContext?.area || 'dashboard'}:${navigationContext?.testId || ''}:${navigationContext?.justCompletedTestId || ''}:${navigationContext?.isRunningTest ? 'run' : 'idle'}`;
+  const navAreaKey = `${effectiveNavigationContext?.area || 'dashboard'}:${effectiveNavigationContext?.testId || ''}:${effectiveNavigationContext?.justCompletedTestId || ''}:${effectiveNavigationContext?.isRunningTest ? 'run' : 'idle'}`;
   const lastEvaluatedNavRef = useRef<string>('');
 
   useEffect(() => {
     if (suppressAutoOpen || isOpen) return;
-    if (navigationContext?.isRunningTest) {
+    if (effectiveNavigationContext?.isRunningTest) {
       setActiveContextualPrompt(null);
       return;
     }
-    if (avatarPrefs.minimized && navigationContext?.area !== 'offers') return;
+    if (avatarPrefs.minimized && effectiveNavigationContext?.area !== 'offers') return;
     if (lastEvaluatedNavRef.current === navAreaKey) return;
     lastEvaluatedNavRef.current = navAreaKey;
 
     const freshSnap = buildIanContextSnapshot(currentUser, companyId);
-    const prompt = resolveContextualPrompt(navigationContext, freshSnap, avatarPrefs);
+    const prompt = resolveContextualPrompt(effectiveNavigationContext, freshSnap, avatarPrefs);
     if (prompt) {
       // Pequena janela real de leitura/análise contextual antes de virar o olhar e apresentar orientação
       triggerAutonomousExecutionWindow(700, () => {
@@ -733,18 +802,39 @@ export const IanWorkspace: React.FC<IanWorkspaceProps> = ({
     }
     if (action.type === 'open_report') {
       const rec = resolveRecordForAction(action);
-      if (rec && onViewReport) {
+      if (rec && effectiveOnViewReport) {
         handleMinimize(`Relatório aberto: ${action.label}`);
         triggerAutonomousExecutionWindow(1350);
-        onViewReport(rec, {
+        effectiveOnViewReport(rec, {
           openComplete: action.reportMode === 'complete',
         });
         return;
       }
-      if (onOpenMyResults) {
+      if (effectiveOnOpenReportCenter) {
+        handleMinimize('Central de Relatórios aberta');
+        triggerAutonomousExecutionWindow(1250);
+        effectiveOnOpenReportCenter();
+        return;
+      }
+      if (effectiveOnOpenMyResults) {
         handleMinimize('Lista de resultados aberta');
         triggerAutonomousExecutionWindow(1250);
-        onOpenMyResults();
+        effectiveOnOpenMyResults();
+      }
+      return;
+    }
+
+    if (action.type === 'open_report_center') {
+      if (effectiveOnOpenReportCenter) {
+        handleMinimize('Central de Relatórios aberta');
+        triggerAutonomousExecutionWindow(1250);
+        effectiveOnOpenReportCenter();
+        return;
+      }
+      if (effectiveOnOpenMyResults) {
+        handleMinimize('Lista de resultados aberta');
+        triggerAutonomousExecutionWindow(1250);
+        effectiveOnOpenMyResults();
       }
       return;
     }
@@ -756,76 +846,84 @@ export const IanWorkspace: React.FC<IanWorkspaceProps> = ({
         snapshot.latestIeRecord ||
         snapshot.latestReacaoRecord;
 
-      if (onOpenPdi) {
+      if (effectiveOnOpenPdi) {
         handleMinimize('PDI aberto no sistema');
         triggerAutonomousExecutionWindow(1350);
-        onOpenPdi(rec);
+        effectiveOnOpenPdi(rec);
         return;
       }
-      if (rec && onViewReport) {
+      if (rec && effectiveOnViewReport) {
         handleMinimize('PDI aberto no relatório');
         triggerAutonomousExecutionWindow(1350);
-        onViewReport(rec, { initialTab: 'pdi' });
+        effectiveOnViewReport(rec, { initialTab: 'pdi' });
         return;
       }
-      if (onLaunchTest && snapshot.unlockedTestIds.includes('disc')) {
+      if (effectiveOnLaunchTest && snapshot.unlockedTestIds.includes('disc')) {
         handleMinimize('Avaliação DISC iniciada');
         triggerAutonomousExecutionWindow(1250);
-        onLaunchTest('disc');
+        effectiveOnLaunchTest('disc');
       }
       return;
     }
 
-    if (action.type === 'open_area' && action.areaId && onOpenArea) {
+    if (action.type === 'open_area' && action.areaId && effectiveOnOpenArea) {
       handleMinimize(`Área aberta: ${action.label}`);
       triggerAutonomousExecutionWindow(1250);
-      onOpenArea(action.areaId);
+      effectiveOnOpenArea(action.areaId);
       return;
     }
 
-    if (action.type === 'launch_test' && action.testId && onLaunchTest) {
+    if (action.type === 'launch_test' && action.testId && effectiveOnLaunchTest) {
       handleMinimize(`Teste iniciado: ${action.testId.toUpperCase()}`);
       triggerAutonomousExecutionWindow(1250);
-      onLaunchTest(action.testId);
+      effectiveOnLaunchTest(action.testId);
       return;
     }
 
-    if (action.type === 'open_my_results' && onOpenMyResults) {
-      handleMinimize('Meus Resultados aberto');
-      triggerAutonomousExecutionWindow(1250);
-      onOpenMyResults();
+    if (action.type === 'open_my_results') {
+      if (effectiveOnOpenMyResults) {
+        handleMinimize('Meus Resultados aberto');
+        triggerAutonomousExecutionWindow(1250);
+        effectiveOnOpenMyResults();
+        return;
+      }
+      if (effectiveOnOpenReportCenter) {
+        handleMinimize('Central de Relatórios aberta');
+        triggerAutonomousExecutionWindow(1250);
+        effectiveOnOpenReportCenter();
+      }
       return;
     }
 
-    if (action.type === 'open_offers' && onOpenOffers) {
+    if (action.type === 'open_offers' && effectiveOnOpenOffers) {
       handleMinimize('Ofertas & Planos aberto');
       triggerAutonomousExecutionWindow(1250);
-      onOpenOffers(action.testId);
+      effectiveOnOpenOffers(action.testId);
       return;
     }
 
     if (action.type === 'navigate_section' && action.sectionId) {
-      if (action.sectionId === 'link' && onOpenCompanyTestsLinks) {
+      if (action.sectionId === 'link' && effectiveOnOpenCompanyTestsLinks) {
         handleMinimize('Testes e Links aberto');
         triggerAutonomousExecutionWindow(1250);
-        onOpenCompanyTestsLinks();
+        effectiveOnOpenCompanyTestsLinks();
         return;
       }
-      if (onNavigateSection) {
+      if (effectiveOnNavigateSection) {
         const isOffersTab =
           action.sectionId === 'packages' || action.sectionId === 'individual';
         handleMinimize(isOffersTab ? undefined : `Seção aberta: ${action.label}`);
         triggerAutonomousExecutionWindow(1250);
-        onNavigateSection(action.sectionId);
+        effectiveOnNavigateSection(action.sectionId);
         return;
       }
       if (
         (action.sectionId === 'packages' || action.sectionId === 'individual') &&
-        onOpenOffers
+        effectiveOnOpenOffers
       ) {
         handleMinimize();
         triggerAutonomousExecutionWindow(1250);
-        onOpenOffers(action.testId);
+        effectiveOnOpenOffers(action.testId);
       }
     }
   };
@@ -953,6 +1051,8 @@ export const IanWorkspace: React.FC<IanWorkspaceProps> = ({
         audioBase64: params.audioBase64,
         audioMimeType: params.audioMimeType,
         snapshot: freshSnap,
+        navigationContext: effectiveNavigationContext,
+        memoryNotes,
         externalContexts: externalContexts?.map((e) => ({
           sourceId: e.sourceId,
           label: e.label,
@@ -1629,7 +1729,17 @@ export const IanWorkspace: React.FC<IanWorkspaceProps> = ({
                 </span>
               </div>
               <p className="text-xs text-zinc-500 dark:text-zinc-400 truncate">
-                Inteligência Artificial de Neurodesenvolvimento
+                {effectiveNavigationContext?.activeReportTitle
+                  ? `Contexto: ${effectiveNavigationContext.activeReportTitle}${
+                      effectiveNavigationContext.activeReportSectionTitle
+                        ? ` · ${effectiveNavigationContext.activeReportSectionTitle}`
+                        : ''
+                    }`
+                  : effectiveNavigationContext?.pageLabel
+                  ? `Contexto: ${effectiveNavigationContext.pageLabel}`
+                  : effectiveNavigationContext?.area === 'report_center'
+                  ? 'Contexto: Central de Relatórios'
+                  : 'Inteligência Artificial de Neurodesenvolvimento'}
               </p>
             </div>
           </div>
@@ -1672,7 +1782,32 @@ export const IanWorkspace: React.FC<IanWorkspaceProps> = ({
 
             <button
               type="button"
-              onClick={() => setShowHistoryDrawer((v) => !v)}
+              onClick={() => {
+                setShowMemoryDrawer((v) => !v);
+                setShowHistoryDrawer(false);
+              }}
+              className={`px-2.5 sm:px-3 py-1.5 rounded-xl border text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
+                showMemoryDrawer
+                  ? 'border-[#F26522] bg-orange-50 dark:bg-orange-950/30 text-[#F26522]'
+                  : 'border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-900 text-zinc-700 dark:text-zinc-200'
+              }`}
+              title="Gerenciar notas de contexto que o IAN lembra"
+            >
+              <Brain className="w-3.5 h-3.5" />
+              <span className="hidden md:inline">Memória</span>
+              {memoryNotes.length > 0 && (
+                <span className="font-mono tabular-nums text-[11px] text-zinc-400">
+                  {memoryNotes.length}
+                </span>
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setShowHistoryDrawer((v) => !v);
+                setShowMemoryDrawer(false);
+              }}
               className={`px-2.5 sm:px-3 py-1.5 rounded-xl border text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
                 showHistoryDrawer
                   ? 'border-[#F26522] bg-orange-50 dark:bg-orange-950/30 text-[#F26522]'
@@ -1772,6 +1907,182 @@ export const IanWorkspace: React.FC<IanWorkspaceProps> = ({
                   );
                 })}
               </div>
+            </aside>
+          )}
+
+          {/* Drawer lateral de Memória Pessoal Editável */}
+          {showMemoryDrawer && (
+            <aside className="w-full sm:w-80 border-r border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 flex flex-col shrink-0 z-20 absolute sm:relative inset-y-0 left-0 shadow-xl sm:shadow-none">
+              <div className="px-4 py-3.5 border-b border-zinc-100 dark:border-zinc-800 flex items-center justify-between">
+                <div>
+                  <span className="text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 block">
+                    Memória do IAN
+                  </span>
+                  <span className="text-[11px] text-zinc-400">
+                    Notas pessoais editáveis e isoladas
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowMemoryDrawer(false)}
+                  className="p-1 rounded-lg text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div className="p-3 border-b border-zinc-100 dark:border-zinc-800 space-y-2">
+                <div className="flex items-center gap-1.5">
+                  {(['contexto', 'objetivo', 'preferencia'] as const).map((cat) => (
+                    <button
+                      key={cat}
+                      type="button"
+                      onClick={() => setNewMemoryCategory(cat)}
+                      className={`px-2 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider cursor-pointer transition-colors ${
+                        newMemoryCategory === cat
+                          ? 'bg-[#F26522] text-white'
+                          : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 hover:text-zinc-800'
+                      }`}
+                    >
+                      {cat === 'preferencia' ? 'Preferência' : cat === 'objetivo' ? 'Objetivo' : 'Contexto'}
+                    </button>
+                  ))}
+                </div>
+                <textarea
+                  rows={2}
+                  value={newMemoryText}
+                  onChange={(e) => setNewMemoryText(e.target.value)}
+                  maxLength={280}
+                  placeholder="Ex.: Estou assumindo liderança de uma equipe de 8 pessoas..."
+                  className="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 p-2.5 text-xs text-zinc-800 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:border-[#F26522] resize-none"
+                />
+                <button
+                  type="button"
+                  disabled={!newMemoryText.trim()}
+                  onClick={() => {
+                    const updated = addIanMemoryNote(
+                      currentUser.id,
+                      currentUser.role,
+                      newMemoryText,
+                      newMemoryCategory
+                    );
+                    setMemoryNotes(updated);
+                    setNewMemoryText('');
+                  }}
+                  className="w-full py-2 rounded-xl bg-zinc-900 dark:bg-[#F26522] hover:bg-zinc-800 dark:hover:bg-[#dc5618] disabled:opacity-40 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>Salvar nota</span>
+                </button>
+              </div>
+
+              <div className="flex-1 overflow-y-auto p-3 space-y-2">
+                {memoryNotes.length === 0 ? (
+                  <p className="text-xs text-zinc-400 dark:text-zinc-500 text-center py-6 px-2 leading-relaxed">
+                    Nenhuma nota pessoal salva. Seus resultados reais e histórico de conversa continuam disponíveis automaticamente.
+                  </p>
+                ) : (
+                  memoryNotes.map((note) => {
+                    const isEditing = editingMemoryId === note.id;
+                    return (
+                      <div
+                        key={note.id}
+                        className="p-2.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-950/60 space-y-1.5"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[10px] font-bold uppercase tracking-wider text-[#F26522]">
+                            {note.category}
+                          </span>
+                          <div className="flex items-center gap-1">
+                            {!isEditing && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setEditingMemoryId(note.id);
+                                  setEditingMemoryText(note.content);
+                                }}
+                                className="p-1 rounded-md text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 cursor-pointer"
+                                title="Editar nota"
+                              >
+                                <Pencil className="w-3 h-3" />
+                              </button>
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setMemoryNotes(
+                                  deleteIanMemoryNote(currentUser.id, currentUser.role, note.id)
+                                );
+                                if (editingMemoryId === note.id) setEditingMemoryId(null);
+                              }}
+                              className="p-1 rounded-md text-zinc-400 hover:text-rose-600 cursor-pointer"
+                              title="Esquecer nota"
+                            >
+                              <Trash2 className="w-3 h-3" />
+                            </button>
+                          </div>
+                        </div>
+
+                        {isEditing ? (
+                          <div className="space-y-1.5">
+                            <textarea
+                              rows={2}
+                              value={editingMemoryText}
+                              onChange={(e) => setEditingMemoryText(e.target.value)}
+                              maxLength={280}
+                              className="w-full rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-2 text-xs text-zinc-800 dark:text-zinc-100 focus:outline-none focus:border-[#F26522] resize-none"
+                            />
+                            <div className="flex items-center justify-end gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() => setEditingMemoryId(null)}
+                                className="px-2 py-1 rounded-lg text-[11px] font-semibold text-zinc-500 cursor-pointer"
+                              >
+                                Cancelar
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setMemoryNotes(
+                                    updateIanMemoryNote(
+                                      currentUser.id,
+                                      currentUser.role,
+                                      note.id,
+                                      editingMemoryText
+                                    )
+                                  );
+                                  setEditingMemoryId(null);
+                                }}
+                                className="px-2.5 py-1 rounded-lg bg-[#F26522] text-white text-[11px] font-bold cursor-pointer"
+                              >
+                                Atualizar
+                              </button>
+                            </div>
+                          </div>
+                        ) : (
+                          <p className="text-xs text-zinc-700 dark:text-zinc-200 leading-relaxed whitespace-pre-line">
+                            {note.content}
+                          </p>
+                        )}
+                      </div>
+                    );
+                  })
+                )}
+              </div>
+
+              {memoryNotes.length > 0 && (
+                <div className="p-3 border-t border-zinc-100 dark:border-zinc-800">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setMemoryNotes(clearIanMemoryNotes(currentUser.id, currentUser.role))
+                    }
+                    className="w-full py-1.5 rounded-xl border border-zinc-200 dark:border-zinc-700 text-[11px] font-bold text-zinc-500 hover:text-rose-600 hover:border-rose-300 transition-colors cursor-pointer"
+                  >
+                    Esquecer todas as notas
+                  </button>
+                </div>
+              )}
             </aside>
           )}
 
@@ -2006,6 +2317,8 @@ export const IanWorkspace: React.FC<IanWorkspaceProps> = ({
                                       <Target className="w-3.5 h-3.5" />
                                     ) : action.type === 'open_area' ? (
                                       <Layers className="w-3.5 h-3.5" />
+                                    ) : action.type === 'open_report_center' ? (
+                                      <BookOpen className="w-3.5 h-3.5" />
                                     ) : (
                                       <ExternalLink className="w-3.5 h-3.5" />
                                     )}

@@ -28,7 +28,13 @@ import { OffersScreen } from './modules/commerce/OffersScreen';
 import { AdminDashboard } from './modules/admin/AdminDashboard';
 import { CompanyDashboard } from './modules/company/CompanyDashboard';
 import { PersonalDashboard } from './modules/personal/PersonalDashboard';
-import { IanWorkspace } from './modules/ian';
+import { IanNavigationContext, IanWorkspace } from './modules/ian';
+import {
+  ReportCenterEntry,
+  ReportCenterNavBar,
+  ReportsCenterView,
+} from './modules/reports-center';
+import { getOfficialTestDisplayName } from './modules/tests/registry';
 import TemperamentResultComponent from './modules/temperamentos/original/TemperamentResultComponent';
 import { ScarfModule } from './modules/scarf';
 import { TKIModule } from './modules/tki';
@@ -101,6 +107,7 @@ import {
   Moon,
   PlusCircle,
   MinusCircle,
+  BookOpen,
 } from 'lucide-react';
 
 export default function App() {
@@ -248,8 +255,13 @@ export default function App() {
   const [pendingInvite, setPendingInvite] = useState<PendingInviteContext | null>(null);
   const [justUnlockedTestIds, setJustUnlockedTestIds] = useState<string[]>([]);
 
-  // App Views: 'dashboard' | 'assessment' | 'report'
-  const [view, setView] = useState<'dashboard' | 'assessment' | 'report'>('dashboard');
+  // App Views: 'dashboard' | 'assessment' | 'report' | 'reports_center'
+  const [view, setView] = useState<'dashboard' | 'assessment' | 'report' | 'reports_center'>('dashboard');
+
+  // Integrated Reports Center navigation state (cross-area Previous/Next + Summary restore)
+  const [reportCenterPlaylist, setReportCenterPlaylist] = useState<ReportCenterEntry[]>([]);
+  const [activeReportPlaylistIndex, setActiveReportPlaylistIndex] = useState<number>(-1);
+  const [activeDiscRecordId, setActiveDiscRecordId] = useState<string | undefined>(undefined);
 
   // Active Report Data (either from completed test or viewing historical record)
   const [activeReportScores, setActiveReportScores] = useState<Scores | null>(null);
@@ -704,6 +716,10 @@ export default function App() {
     setPendingInvite(null);
     setJustUnlockedTestIds([]);
     setShowOffersScreen(false);
+    clearAllActiveHistoricalRecords();
+    setReportCenterPlaylist([]);
+    setActiveReportPlaylistIndex(-1);
+    setActiveDiscRecordId(undefined);
     setView('dashboard');
     scrollPageToTop();
   };
@@ -723,6 +739,10 @@ export default function App() {
     setPendingInvite(null);
     setJustUnlockedTestIds([]);
     setDemoNotice(null);
+    clearAllActiveHistoricalRecords();
+    setReportCenterPlaylist([]);
+    setActiveReportPlaylistIndex(-1);
+    setActiveDiscRecordId(undefined);
     setView('dashboard');
     setShowLandingPage(true);
     scrollPageToTop();
@@ -1264,10 +1284,86 @@ export default function App() {
     }
   };
 
+  const clearAllActiveHistoricalRecords = () => {
+    setActiveTemperamentRecord(null);
+    setActiveScarfRecord(null);
+    setActiveTKIRecord(null);
+    setActiveLiderancaRecord(null);
+    setActiveSEIRecord(null);
+    setActiveBigFiveRecord(null);
+    setActiveYSQRecord(null);
+    setActiveApegoRecord(null);
+    setActiveTriadeRecord(null);
+    setActiveMentalidadeRecord(null);
+    setActiveMindsetTopRecord(null);
+    setActiveSabotadoresRecord(null);
+    setActiveAncorasRecord(null);
+    setActiveIERecord(null);
+    setActiveDERSRecord(null);
+    setActivePEAPRecord(null);
+    setActivePERMARecord(null);
+    setActiveTCIRecord(null);
+    setActiveKTSRecord(null);
+    setActiveReacaoRecord(null);
+    setActiveEneagramaRecord(null);
+    setActiveOrigemDiscRecord(null);
+    setActiveBonusRecord(null);
+  };
+
+  const closeActiveReportToOrigin = (preserveCenterContext: boolean) => {
+    const returnToCenter = preserveCenterContext && activeReportPlaylistIndex >= 0;
+    clearAllActiveHistoricalRecords();
+    setActiveReportInitialTab(undefined);
+    setActiveReportOpenComplete(false);
+    setActiveDiscRecordId(undefined);
+    if (returnToCenter) {
+      setActiveReportPlaylistIndex(-1);
+      setView('reports_center');
+    } else {
+      setReportCenterPlaylist([]);
+      setActiveReportPlaylistIndex(-1);
+      setView('dashboard');
+      scrollPageToTop();
+    }
+  };
+
+  const openReportFromCenterPlaylist = (
+    entry: ReportCenterEntry,
+    playlist: ReportCenterEntry[],
+    idxOverride?: number
+  ) => {
+    const resolvedIdx =
+      typeof idxOverride === 'number'
+        ? idxOverride
+        : playlist.findIndex((item) => item.recordId === entry.recordId);
+    setReportCenterPlaylist(playlist);
+    setActiveReportPlaylistIndex(resolvedIdx >= 0 ? resolvedIdx : 0);
+    clearAllActiveHistoricalRecords();
+    setShowOffersScreen(false);
+    handleViewHistoricalReport(entry.record, { fromReportCenter: true });
+    scrollPageToTop();
+  };
+
+  const handleOpenReportsCenter = () => {
+    clearAllActiveHistoricalRecords();
+    setShowOffersScreen(false);
+    setActiveReportInitialTab(undefined);
+    setActiveReportOpenComplete(false);
+    setActiveDiscRecordId(undefined);
+    setActiveReportPlaylistIndex(-1);
+    setView('reports_center');
+    scrollPageToTop();
+  };
+
   const handleViewHistoricalReport = (
     record: CompletedTestRecord,
-    options?: { initialTab?: string; openComplete?: boolean }
+    options?: { initialTab?: string; openComplete?: boolean; fromReportCenter?: boolean }
   ) => {
+    if (!options?.fromReportCenter) {
+      setReportCenterPlaylist([]);
+      setActiveReportPlaylistIndex(-1);
+    }
+    clearAllActiveHistoricalRecords();
     if (record.testType === 'temperamento') {
       setActiveTemperamentRecord(record);
       return;
@@ -1364,6 +1460,7 @@ export default function App() {
       setActiveBonusRecord(record);
       return;
     }
+    setActiveDiscRecordId(record.id);
     setActiveReportScores(record.scores);
     setActiveReportBreakdown(record.breakdown);
     setActiveReportName(record.participantName);
@@ -1374,356 +1471,388 @@ export default function App() {
     setView('report');
   };
 
-  if (activeTemperamentRecord) {
-    return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 transition-colors">
-        <TemperamentResultComponent
-          scores={{
-            colerico: activeTemperamentRecord.scores.D ?? 0,
-            sanguineo: activeTemperamentRecord.scores.I ?? 0,
-            fleumatico: activeTemperamentRecord.scores.S ?? 0,
-            melancolico: activeTemperamentRecord.scores.C ?? 0,
-          }}
-          typixResult={activeTemperamentRecord.typixDiscoveryResult || null}
-          clienteNome={activeTemperamentRecord.participantName}
-          dataRealizacao={new Date(activeTemperamentRecord.completedAt).toLocaleDateString('pt-BR')}
-          onBackToComet={() => setActiveTemperamentRecord(null)}
-        />
-      </div>
-    );
-  }
+  const handleCloseHistoricalReport = () => closeActiveReportToOrigin(true);
 
-  if (activeScarfRecord) {
-    const fallbackScores = {
-      status: activeScarfRecord.scores.D ?? 0,
-      relacionamento: activeScarfRecord.scores.I ?? 0,
-      certeza: activeScarfRecord.scores.S ?? 0,
-      justica: activeScarfRecord.scores.C ?? 0,
-      autonomia: 18,
-    };
-    const scarfData = activeScarfRecord.scarfResult || {
-      id: activeScarfRecord.id,
-      name: activeScarfRecord.participantName,
-      email: activeScarfRecord.participantEmail || '',
-      created_at: activeScarfRecord.completedAt,
-      answers: {},
-      scores: fallbackScores,
-      ranking: ['status', 'certeza', 'autonomia', 'relacionamento', 'justica'] as any,
-    };
+  const activeHistoricalRecord: CompletedTestRecord | null =
+    activeTemperamentRecord ||
+    activeScarfRecord ||
+    activeTKIRecord ||
+    activeLiderancaRecord ||
+    activeSEIRecord ||
+    activeBigFiveRecord ||
+    activeYSQRecord ||
+    activeApegoRecord ||
+    activeTriadeRecord ||
+    activeMentalidadeRecord ||
+    activeMindsetTopRecord ||
+    activeSabotadoresRecord ||
+    activeAncorasRecord ||
+    activeIERecord ||
+    activeDERSRecord ||
+    activePEAPRecord ||
+    activePERMARecord ||
+    activeTCIRecord ||
+    activeKTSRecord ||
+    activeReacaoRecord ||
+    activeEneagramaRecord ||
+    (activeOrigemDiscRecord?.origemDiscResult ? activeOrigemDiscRecord : null) ||
+    (activeBonusRecord?.bonusResult ? activeBonusRecord : null) ||
+    null;
 
-    return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 transition-colors">
-        <ScarfModule
-          currentUser={currentUser || DEMO_USERS.pessoal}
-          initialViewMode="result"
-          initialResult={scarfData}
-          onClose={() => setActiveScarfRecord(null)}
-        />
-      </div>
-    );
-  }
+  const renderActiveHistoricalReport = (): React.ReactNode => {
+    if (activeTemperamentRecord) {
+      return (
+        <div className="min-h-screen bg-slate-50 dark:bg-slate-950 transition-colors">
+          <TemperamentResultComponent
+            scores={{
+              colerico: activeTemperamentRecord.scores.D ?? 0,
+              sanguineo: activeTemperamentRecord.scores.I ?? 0,
+              fleumatico: activeTemperamentRecord.scores.S ?? 0,
+              melancolico: activeTemperamentRecord.scores.C ?? 0,
+            }}
+            typixResult={activeTemperamentRecord.typixDiscoveryResult || null}
+            clienteNome={activeTemperamentRecord.participantName}
+            dataRealizacao={new Date(activeTemperamentRecord.completedAt).toLocaleDateString('pt-BR')}
+            onBackToComet={handleCloseHistoricalReport}
+          />
+        </div>
+      );
+    }
 
-  if (activeTKIRecord) {
-    return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors">
-        <TKIModule
-          currentUser={currentUser || DEMO_USERS.pessoal}
-          initialViewMode="result"
-          initialResult={activeTKIRecord.tkiResult || null}
-          onClose={() => setActiveTKIRecord(null)}
-        />
-      </div>
-    );
-  }
+    if (activeScarfRecord) {
+      const fallbackScores = {
+        status: activeScarfRecord.scores.D ?? 0,
+        relacionamento: activeScarfRecord.scores.I ?? 0,
+        certeza: activeScarfRecord.scores.S ?? 0,
+        justica: activeScarfRecord.scores.C ?? 0,
+        autonomia: 18,
+      };
+      const scarfData = activeScarfRecord.scarfResult || {
+        id: activeScarfRecord.id,
+        name: activeScarfRecord.participantName,
+        email: activeScarfRecord.participantEmail || '',
+        created_at: activeScarfRecord.completedAt,
+        answers: {},
+        scores: fallbackScores,
+        ranking: ['status', 'certeza', 'autonomia', 'relacionamento', 'justica'] as any,
+      };
 
-  if (activeLiderancaRecord) {
-    return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 transition-colors">
-        <LiderancaModule
-          currentUser={currentUser || DEMO_USERS.pessoal}
-          initialViewMode="report"
-          initialResult={activeLiderancaRecord.liderancaResult || null}
-          onClose={() => setActiveLiderancaRecord(null)}
-        />
-      </div>
-    );
-  }
+      return (
+        <div className="min-h-screen bg-slate-50 dark:bg-slate-950 transition-colors">
+          <ScarfModule
+            currentUser={currentUser || DEMO_USERS.pessoal}
+            initialViewMode="result"
+            initialResult={scarfData}
+            onClose={handleCloseHistoricalReport}
+          />
+        </div>
+      );
+    }
 
-  if (activeSEIRecord) {
-    return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 transition-colors">
-        <SEIModule
-          currentUser={currentUser || DEMO_USERS.pessoal}
-          initialViewMode="result"
-          initialResult={activeSEIRecord.seiResult || null}
-          onClose={() => setActiveSEIRecord(null)}
-        />
-      </div>
-    );
-  }
+    if (activeTKIRecord) {
+      return (
+        <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors">
+          <TKIModule
+            currentUser={currentUser || DEMO_USERS.pessoal}
+            initialViewMode="result"
+            initialResult={activeTKIRecord.tkiResult || null}
+            onClose={handleCloseHistoricalReport}
+          />
+        </div>
+      );
+    }
 
-  if (activeBigFiveRecord) {
-    return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 transition-colors">
-        <BigFiveModule
-          currentUser={currentUser || DEMO_USERS.pessoal}
-          initialViewMode="results"
-          initialResult={activeBigFiveRecord.bigfiveResult || null}
-          onClose={() => setActiveBigFiveRecord(null)}
-        />
-      </div>
-    );
-  }
+    if (activeLiderancaRecord) {
+      return (
+        <div className="min-h-screen bg-slate-50 dark:bg-slate-950 transition-colors">
+          <LiderancaModule
+            currentUser={currentUser || DEMO_USERS.pessoal}
+            initialViewMode="report"
+            initialResult={activeLiderancaRecord.liderancaResult || null}
+            onClose={handleCloseHistoricalReport}
+          />
+        </div>
+      );
+    }
 
-  if (activeYSQRecord) {
-    return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 transition-colors">
-        <YSQModule
-          currentUser={currentUser || DEMO_USERS.pessoal}
-          initialViewMode="report"
-          initialResult={activeYSQRecord.ysqResult || null}
-          onClose={() => setActiveYSQRecord(null)}
-        />
-      </div>
-    );
-  }
+    if (activeSEIRecord) {
+      return (
+        <div className="min-h-screen bg-slate-50 dark:bg-slate-950 transition-colors">
+          <SEIModule
+            currentUser={currentUser || DEMO_USERS.pessoal}
+            initialViewMode="result"
+            initialResult={activeSEIRecord.seiResult || null}
+            onClose={handleCloseHistoricalReport}
+          />
+        </div>
+      );
+    }
 
-  if (activeApegoRecord) {
-    return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 transition-colors">
-        <ApegoModule
-          currentUser={currentUser || DEMO_USERS.pessoal}
-          initialViewMode="report"
-          initialResult={activeApegoRecord.apegoResult || null}
-          onClose={() => setActiveApegoRecord(null)}
-        />
-      </div>
-    );
-  }
+    if (activeBigFiveRecord) {
+      return (
+        <div className="min-h-screen bg-slate-50 dark:bg-slate-950 transition-colors">
+          <BigFiveModule
+            currentUser={currentUser || DEMO_USERS.pessoal}
+            initialViewMode="results"
+            initialResult={activeBigFiveRecord.bigfiveResult || null}
+            onClose={handleCloseHistoricalReport}
+          />
+        </div>
+      );
+    }
 
-  if (activeTriadeRecord) {
-    return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 transition-colors">
-        <TriadeModule
-          currentUser={currentUser || DEMO_USERS.pessoal}
-          initialViewMode="report"
-          initialResult={activeTriadeRecord.triadeResult || null}
-          onClose={() => setActiveTriadeRecord(null)}
-        />
-      </div>
-    );
-  }
+    if (activeYSQRecord) {
+      return (
+        <div className="min-h-screen bg-slate-50 dark:bg-slate-950 transition-colors">
+          <YSQModule
+            currentUser={currentUser || DEMO_USERS.pessoal}
+            initialViewMode="report"
+            initialResult={activeYSQRecord.ysqResult || null}
+            onClose={handleCloseHistoricalReport}
+          />
+        </div>
+      );
+    }
 
-  if (activeMentalidadeRecord) {
-    return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 transition-colors">
-        <MentalidadeModule
-          currentUser={currentUser || DEMO_USERS.pessoal}
-          initialViewMode="report"
-          initialResult={
-            activeMentalidadeRecord.mapaMentalResult
-              ? {
-                  ...activeMentalidadeRecord.mapaMentalResult,
-                  seiResult:
-                    activeMentalidadeRecord.seiResult ||
-                    activeMentalidadeRecord.mapaMentalResult.seiResult,
-                }
-              : null
-          }
-          onClose={() => setActiveMentalidadeRecord(null)}
-        />
-      </div>
-    );
-  }
+    if (activeApegoRecord) {
+      return (
+        <div className="min-h-screen bg-slate-50 dark:bg-slate-950 transition-colors">
+          <ApegoModule
+            currentUser={currentUser || DEMO_USERS.pessoal}
+            initialViewMode="report"
+            initialResult={activeApegoRecord.apegoResult || null}
+            onClose={handleCloseHistoricalReport}
+          />
+        </div>
+      );
+    }
 
-  if (activeMindsetTopRecord) {
-    return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 transition-colors">
-        <MindsetTopModule
-          currentUser={currentUser || DEMO_USERS.pessoal}
-          initialViewMode="report"
-          initialResult={activeMindsetTopRecord.mindsetTopResult || activeMindsetTopRecord}
-          onClose={() => setActiveMindsetTopRecord(null)}
-        />
-      </div>
-    );
-  }
+    if (activeTriadeRecord) {
+      return (
+        <div className="min-h-screen bg-slate-50 dark:bg-slate-950 transition-colors">
+          <TriadeModule
+            currentUser={currentUser || DEMO_USERS.pessoal}
+            initialViewMode="report"
+            initialResult={activeTriadeRecord.triadeResult || null}
+            onClose={handleCloseHistoricalReport}
+          />
+        </div>
+      );
+    }
 
-  if (activeSabotadoresRecord) {
-    return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 transition-colors">
-        <SabotadoresModule
-          currentUser={currentUser || DEMO_USERS.pessoal}
-          initialViewMode="results"
-          initialResult={
-            activeSabotadoresRecord.sabotadoresResult
-              ? {
-                  ...activeSabotadoresRecord.sabotadoresResult,
-                  maasResult:
-                    activeSabotadoresRecord.maasResult ||
-                    activeSabotadoresRecord.sabotadoresResult.maasResult,
-                }
-              : null
-          }
-          onClose={() => setActiveSabotadoresRecord(null)}
-        />
-      </div>
-    );
-  }
+    if (activeMentalidadeRecord) {
+      return (
+        <div className="min-h-screen bg-slate-50 dark:bg-slate-950 transition-colors">
+          <MentalidadeModule
+            currentUser={currentUser || DEMO_USERS.pessoal}
+            initialViewMode="report"
+            initialResult={
+              activeMentalidadeRecord.mapaMentalResult
+                ? {
+                    ...activeMentalidadeRecord.mapaMentalResult,
+                    seiResult:
+                      activeMentalidadeRecord.seiResult ||
+                      activeMentalidadeRecord.mapaMentalResult.seiResult,
+                  }
+                : null
+            }
+            onClose={handleCloseHistoricalReport}
+          />
+        </div>
+      );
+    }
 
-  if (activeAncorasRecord) {
-    return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 transition-colors">
-        <AncorasModule
-          currentUser={currentUser || DEMO_USERS.pessoal}
-          initialViewMode="result"
-          initialResult={activeAncorasRecord.ancorasResult || null}
-          onClose={() => setActiveAncorasRecord(null)}
-        />
-      </div>
-    );
-  }
+    if (activeMindsetTopRecord) {
+      return (
+        <div className="min-h-screen bg-slate-50 dark:bg-slate-950 transition-colors">
+          <MindsetTopModule
+            currentUser={currentUser || DEMO_USERS.pessoal}
+            initialViewMode="report"
+            initialResult={activeMindsetTopRecord.mindsetTopResult || activeMindsetTopRecord}
+            onClose={handleCloseHistoricalReport}
+          />
+        </div>
+      );
+    }
 
-  if (activeIERecord) {
-    return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 transition-colors">
-        <IEModule
-          currentUser={currentUser || DEMO_USERS.pessoal}
-          initialViewMode="report"
-          initialResult={activeIERecord.ieResult || null}
-          onClose={() => setActiveIERecord(null)}
-        />
-      </div>
-    );
-  }
+    if (activeSabotadoresRecord) {
+      return (
+        <div className="min-h-screen bg-slate-50 dark:bg-slate-950 transition-colors">
+          <SabotadoresModule
+            currentUser={currentUser || DEMO_USERS.pessoal}
+            initialViewMode="results"
+            initialResult={
+              activeSabotadoresRecord.sabotadoresResult
+                ? {
+                    ...activeSabotadoresRecord.sabotadoresResult,
+                    maasResult:
+                      activeSabotadoresRecord.maasResult ||
+                      activeSabotadoresRecord.sabotadoresResult.maasResult,
+                  }
+                : null
+            }
+            onClose={handleCloseHistoricalReport}
+          />
+        </div>
+      );
+    }
 
-  if (activeDERSRecord) {
-    return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 transition-colors">
-        <DERSModule
-          currentUser={currentUser || DEMO_USERS.pessoal}
-          initialViewMode="report"
-          initialResult={
-            activeDERSRecord.dersResult
-              ? {
-                  ...activeDERSRecord.dersResult,
-                  autorregulacaoResult:
-                    activeDERSRecord.autorregulacaoResult ||
-                    activeDERSRecord.dersResult.autorregulacaoResult,
-                }
-              : null
-          }
-          onClose={() => setActiveDERSRecord(null)}
-        />
-      </div>
-    );
-  }
+    if (activeAncorasRecord) {
+      return (
+        <div className="min-h-screen bg-slate-50 dark:bg-slate-950 transition-colors">
+          <AncorasModule
+            currentUser={currentUser || DEMO_USERS.pessoal}
+            initialViewMode="result"
+            initialResult={activeAncorasRecord.ancorasResult || null}
+            onClose={handleCloseHistoricalReport}
+          />
+        </div>
+      );
+    }
 
-  if (activePEAPRecord) {
-    return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 transition-colors">
-        <PEAPModule
-          currentUser={currentUser || DEMO_USERS.pessoal}
-          initialViewMode="report"
-          initialResult={activePEAPRecord.peapResult || null}
-          onClose={() => setActivePEAPRecord(null)}
-        />
-      </div>
-    );
-  }
+    if (activeIERecord) {
+      return (
+        <div className="min-h-screen bg-slate-50 dark:bg-slate-950 transition-colors">
+          <IEModule
+            currentUser={currentUser || DEMO_USERS.pessoal}
+            initialViewMode="report"
+            initialResult={activeIERecord.ieResult || null}
+            onClose={handleCloseHistoricalReport}
+          />
+        </div>
+      );
+    }
 
-  if (activePERMARecord) {
-    return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 transition-colors">
-        <PERMAModule
-          currentUser={currentUser || DEMO_USERS.pessoal}
-          initialViewMode="report"
-          initialResult={activePERMARecord.permaResult || null}
-          onClose={() => setActivePERMARecord(null)}
-        />
-      </div>
-    );
-  }
+    if (activeDERSRecord) {
+      return (
+        <div className="min-h-screen bg-slate-50 dark:bg-slate-950 transition-colors">
+          <DERSModule
+            currentUser={currentUser || DEMO_USERS.pessoal}
+            initialViewMode="report"
+            initialResult={
+              activeDERSRecord.dersResult
+                ? {
+                    ...activeDERSRecord.dersResult,
+                    autorregulacaoResult:
+                      activeDERSRecord.autorregulacaoResult ||
+                      activeDERSRecord.dersResult.autorregulacaoResult,
+                  }
+                : null
+            }
+            onClose={handleCloseHistoricalReport}
+          />
+        </div>
+      );
+    }
 
-  if (activeTCIRecord) {
-    return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 transition-colors">
-        <TCIModule
-          currentUser={currentUser || DEMO_USERS.pessoal}
-          initialViewMode="report"
-          initialResult={activeTCIRecord.tciResult || null}
-          onClose={() => setActiveTCIRecord(null)}
-        />
-      </div>
-    );
-  }
+    if (activePEAPRecord) {
+      return (
+        <div className="min-h-screen bg-slate-50 dark:bg-slate-950 transition-colors">
+          <PEAPModule
+            currentUser={currentUser || DEMO_USERS.pessoal}
+            initialViewMode="report"
+            initialResult={activePEAPRecord.peapResult || null}
+            onClose={handleCloseHistoricalReport}
+          />
+        </div>
+      );
+    }
 
-  if (activeKTSRecord) {
-    return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 transition-colors">
-        <KTSModule
-          currentUser={currentUser || DEMO_USERS.pessoal}
-          initialViewMode="report"
-          initialResult={activeKTSRecord.ktsResult || null}
-          onClose={() => setActiveKTSRecord(null)}
-        />
-      </div>
-    );
-  }
+    if (activePERMARecord) {
+      return (
+        <div className="min-h-screen bg-slate-50 dark:bg-slate-950 transition-colors">
+          <PERMAModule
+            currentUser={currentUser || DEMO_USERS.pessoal}
+            initialViewMode="report"
+            initialResult={activePERMARecord.permaResult || null}
+            onClose={handleCloseHistoricalReport}
+          />
+        </div>
+      );
+    }
 
-  if (activeReacaoRecord) {
-    return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 transition-colors">
-        <ReacaoModule
-          currentUser={currentUser || DEMO_USERS.pessoal}
-          initialViewMode="report"
-          initialResult={activeReacaoRecord.reacaoResult || null}
-          onClose={() => setActiveReacaoRecord(null)}
-        />
-      </div>
-    );
-  }
+    if (activeTCIRecord) {
+      return (
+        <div className="min-h-screen bg-slate-50 dark:bg-slate-950 transition-colors">
+          <TCIModule
+            currentUser={currentUser || DEMO_USERS.pessoal}
+            initialViewMode="report"
+            initialResult={activeTCIRecord.tciResult || null}
+            onClose={handleCloseHistoricalReport}
+          />
+        </div>
+      );
+    }
 
-  if (activeEneagramaRecord) {
-    return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 transition-colors">
-        <EneagramaModule
-          currentUser={currentUser || DEMO_USERS.pessoal}
-          initialViewMode="result"
-          initialResult={
-            activeEneagramaRecord.eneagramaResult ||
-            deriveFallbackEnneagramFromScores(activeEneagramaRecord.scores)
-          }
-          onClose={() => setActiveEneagramaRecord(null)}
-        />
-      </div>
-    );
-  }
+    if (activeKTSRecord) {
+      return (
+        <div className="min-h-screen bg-slate-50 dark:bg-slate-950 transition-colors">
+          <KTSModule
+            currentUser={currentUser || DEMO_USERS.pessoal}
+            initialViewMode="report"
+            initialResult={activeKTSRecord.ktsResult || null}
+            onClose={handleCloseHistoricalReport}
+          />
+        </div>
+      );
+    }
 
-  if (activeOrigemDiscRecord && activeOrigemDiscRecord.origemDiscResult) {
-    return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 transition-colors">
-        <OrigemDiscModule
-          currentUser={currentUser || DEMO_USERS.pessoal}
-          initialViewMode="result"
-          initialResult={activeOrigemDiscRecord.origemDiscResult}
-          onClose={() => setActiveOrigemDiscRecord(null)}
-        />
-      </div>
-    );
-  }
+    if (activeReacaoRecord) {
+      return (
+        <div className="min-h-screen bg-slate-50 dark:bg-slate-950 transition-colors">
+          <ReacaoModule
+            currentUser={currentUser || DEMO_USERS.pessoal}
+            initialViewMode="report"
+            initialResult={activeReacaoRecord.reacaoResult || null}
+            onClose={handleCloseHistoricalReport}
+          />
+        </div>
+      );
+    }
 
-  if (activeBonusRecord && activeBonusRecord.bonusResult) {
-    return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 transition-colors">
-        <BonusReportView
-          result={activeBonusRecord.bonusResult}
-          onSelectBonusRecord={(rec) => setActiveBonusRecord(rec)}
-          onClose={() => setActiveBonusRecord(null)}
-        />
-      </div>
-    );
-  }
+    if (activeEneagramaRecord) {
+      return (
+        <div className="min-h-screen bg-slate-50 dark:bg-slate-950 transition-colors">
+          <EneagramaModule
+            currentUser={currentUser || DEMO_USERS.pessoal}
+            initialViewMode="result"
+            initialResult={
+              activeEneagramaRecord.eneagramaResult ||
+              deriveFallbackEnneagramFromScores(activeEneagramaRecord.scores)
+            }
+            onClose={handleCloseHistoricalReport}
+          />
+        </div>
+      );
+    }
+
+    if (activeOrigemDiscRecord && activeOrigemDiscRecord.origemDiscResult) {
+      return (
+        <div className="min-h-screen bg-slate-50 dark:bg-slate-950 transition-colors">
+          <OrigemDiscModule
+            currentUser={currentUser || DEMO_USERS.pessoal}
+            initialViewMode="result"
+            initialResult={activeOrigemDiscRecord.origemDiscResult}
+            onClose={handleCloseHistoricalReport}
+          />
+        </div>
+      );
+    }
+
+    if (activeBonusRecord && activeBonusRecord.bonusResult) {
+      return (
+        <div className="min-h-screen bg-slate-50 dark:bg-slate-950 transition-colors">
+          <BonusReportView
+            result={activeBonusRecord.bonusResult}
+            onSelectBonusRecord={(rec) => setActiveBonusRecord(rec)}
+            onClose={handleCloseHistoricalReport}
+          />
+        </div>
+      );
+    }
+
+    return null;
+  };
 
   // If user requested login screen, arrived via an invite link, or has no active authenticated user
   if (showLoginModal || pendingInvite || (!showLandingPage && !currentUser)) {
@@ -1783,35 +1912,71 @@ export default function App() {
     );
   }
 
-  if (
+  const isShowingOffersOverlay = Boolean(
     showOffersScreen &&
-    currentUser &&
-    (currentUser.role === 'pessoal' || currentUser.role === 'empresa') &&
-    !isDemoActive &&
-    view === 'dashboard'
-  ) {
-    return (
-      <OffersScreen
-        currentUser={currentUser}
-        onContinueToSystem={() => {
-          setShowOffersScreen(false);
-          setView('dashboard');
-          scrollPageToTop();
-        }}
-        onStartUnlockedTest={(tid) => {
-          const norm = normalizeTestId(tid);
-          setShowOffersScreen(false);
-          if (norm === 'disc') {
-            startAssessment(undefined, currentUser);
-          } else {
-            setView('dashboard');
-            setAutoLaunchTestId(norm);
-          }
-          scrollPageToTop();
-        }}
-      />
-    );
-  }
+      currentUser &&
+      (currentUser.role === 'pessoal' || currentUser.role === 'empresa') &&
+      !isDemoActive &&
+      view === 'dashboard' &&
+      !activeHistoricalRecord
+  );
+
+  const isShowingReport = Boolean(activeHistoricalRecord || (view === 'report' && activeReportScores));
+  const currentCenterEntry =
+    activeReportPlaylistIndex >= 0 &&
+    activeReportPlaylistIndex < reportCenterPlaylist.length
+      ? reportCenterPlaylist[activeReportPlaylistIndex]
+      : null;
+
+  const globalIanNavigationContext: IanNavigationContext | undefined = (() => {
+    if (!currentUser) return undefined;
+    if (isShowingOffersOverlay) {
+      return { area: 'offers', pageLabel: 'Ofertas & Planos' };
+    }
+    if (activeHistoricalRecord) {
+      const tid = activeHistoricalRecord.testType || '';
+      const rTitle = getOfficialTestDisplayName(
+        tid,
+        activeHistoricalRecord.bonusResult?.instrumentTitle || activeHistoricalRecord.testTitle
+      );
+      return {
+        area: 'report',
+        testId: tid,
+        pageLabel: rTitle,
+        activeRecordId: activeHistoricalRecord.id,
+        activeReportTitle: rTitle,
+        isViewingReport: true,
+        openedFromReportCenter: Boolean(currentCenterEntry),
+      };
+    }
+    if (view === 'reports_center') {
+      return {
+        area: 'report_center',
+        pageLabel: 'Central de Relatórios',
+      };
+    }
+    if (view === 'assessment') {
+      return {
+        area: 'disc',
+        testId: 'disc',
+        pageLabel: 'DISC — Avaliação em andamento',
+        isRunningTest: discIntroDone,
+      };
+    }
+    if (view === 'report') {
+      return {
+        area: activeReportInitialTab === 'pdi' ? 'pdi' : 'report',
+        testId: 'disc',
+        pageLabel: 'DISC — Perfil Comportamental',
+        activeRecordId: activeDiscRecordId,
+        activeReportTitle: 'DISC — Perfil Comportamental',
+        isViewingReport: true,
+        justCompletedTestId: justCompletedDisc ? 'disc' : undefined,
+        openedFromReportCenter: Boolean(currentCenterEntry),
+      };
+    }
+    return undefined;
+  })();
 
   const activeCompanyHeader =
     currentUser?.role === 'empresa'
@@ -1854,12 +2019,13 @@ export default function App() {
         </div>
       )}
 
-      {/* ── TOP MULTI-MODULE NAVBAR (HIDDEN DURING ASSESSMENT & REPORT VIEWS) ── */}
-      {view !== 'assessment' && view !== 'report' && (
+      {/* ── TOP MULTI-MODULE NAVBAR (HIDDEN DURING ASSESSMENT, REPORTS & OFFERS) ── */}
+      {!activeHistoricalRecord && !isShowingOffersOverlay && view !== 'assessment' && view !== 'report' && (
         <nav style={{ background: NAVY }} className="sticky top-0 z-50 px-4 md:px-8 h-[56px] min-h-[56px] text-white flex items-center justify-between gap-4 shadow-lg print:hidden backdrop-blur-md">
         <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
           <div
             onClick={() => {
+              clearAllActiveHistoricalRecords();
               setView('dashboard');
               scrollPageToTop();
             }}
@@ -1891,8 +2057,25 @@ export default function App() {
           )}
         </div>
 
-        {/* Módulos Selector, Conta, Tema & Tela Cheia (Lado Direito) */}
+        {/* Módulos Selector, Central de Relatórios, Conta, Tema & Tela Cheia (Lado Direito) */}
         <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+          {currentUser && (
+            <button
+              type="button"
+              onClick={handleOpenReportsCenter}
+              title="Abrir Central Integrada de Relatórios"
+              className={`px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 border ${
+                view === 'reports_center'
+                  ? 'bg-[#F26522] border-[#F26522] text-white shadow-sm'
+                  : 'bg-white/10 hover:bg-white/20 border-white/15 text-white'
+              }`}
+            >
+              <BookOpen className="w-3.5 h-3.5 shrink-0" />
+              <span className="hidden md:inline">Central de Relatórios</span>
+              <span className="md:hidden">Relatórios</span>
+            </button>
+          )}
+
           {/* Quick Module Switcher (Exclusivo para Admin Master ou Sessão Demo) */}
           {(currentUser?.role === 'admin' || isDemoActive || adminSwitcherUnlocked) && (
             <div className="flex items-center bg-white/10 p-1 rounded-xl border border-white/10 text-xs">
@@ -1985,8 +2168,48 @@ export default function App() {
 
       {/* ── VIEW ROUTER ── */}
       <main className="flex-1">
-        {/* VIEW 1: REPORT VIEW */}
-        {view === 'report' && activeReportScores && (
+        {/* OFERTAS OVERLAY (MANTÉM O IAN GLOBAL PERSISTENTE MONTADO) */}
+        {isShowingOffersOverlay && currentUser && (
+          <OffersScreen
+            hideIan
+            currentUser={currentUser}
+            onContinueToSystem={() => {
+              setShowOffersScreen(false);
+              setView('dashboard');
+              scrollPageToTop();
+            }}
+            onStartUnlockedTest={(tid) => {
+              const norm = normalizeTestId(tid);
+              setShowOffersScreen(false);
+              if (norm === 'disc') {
+                startAssessment(undefined, currentUser);
+              } else {
+                setView('dashboard');
+                setAutoLaunchTestId(norm);
+              }
+              scrollPageToTop();
+            }}
+          />
+        )}
+
+        {/* RELATÓRIO HISTÓRICO ORIGINAL (MANTÉM O IAN GLOBAL E A BARRA DA CENTRAL MONTADOS) */}
+        {!isShowingOffersOverlay && activeHistoricalRecord && renderActiveHistoricalReport()}
+
+        {/* VIEW 0: CENTRAL INTEGRADA DE RELATÓRIOS */}
+        {!isShowingOffersOverlay && !activeHistoricalRecord && view === 'reports_center' && currentUser && (
+          <ReportsCenterView
+            currentUser={currentUser}
+            onOpenReport={openReportFromCenterPlaylist}
+            onBackToDashboard={() => {
+              setView('dashboard');
+              scrollPageToTop();
+            }}
+            onStartNewAssessment={() => startAssessment()}
+          />
+        )}
+
+        {/* VIEW 1: REPORT VIEW (DISC ORIGINAL) */}
+        {!isShowingOffersOverlay && !activeHistoricalRecord && view === 'report' && activeReportScores && (
           <div className="w-full print:bg-white">
             <Report
               scores={activeReportScores}
@@ -1995,25 +2218,25 @@ export default function App() {
               onRetake={() => {
                 setActiveReportInitialTab(undefined);
                 setActiveReportOpenComplete(false);
+                setActiveDiscRecordId(undefined);
+                setReportCenterPlaylist([]);
+                setActiveReportPlaylistIndex(-1);
                 startAssessment();
               }}
               strengthsResult={activeReportStrengths}
               initialTab={activeReportInitialTab}
               initialCompleteMode={activeReportOpenComplete}
-              onClose={() => {
-                setActiveReportInitialTab(undefined);
-                setActiveReportOpenComplete(false);
-                setView('dashboard');
-              }}
+              onClose={handleCloseHistoricalReport}
             />
           </div>
         )}
 
         {/* VIEW 2: DASHBOARD VIEW (ADMIN / EMPRESA / PESSOAL) */}
-        {view === 'dashboard' && (
+        {!isShowingOffersOverlay && !activeHistoricalRecord && view === 'dashboard' && (
           <>
             {currentUser?.role === 'admin' && (
               <AdminDashboard
+                hideIan
                 currentUser={currentUser}
                 onViewReport={handleViewHistoricalReport}
                 onStartTest={() => startAssessment()}
@@ -2023,6 +2246,7 @@ export default function App() {
 
             {currentUser?.role === 'empresa' && (
               <CompanyDashboard
+                hideIan
                 currentUser={currentUser}
                 onViewReport={handleViewHistoricalReport}
                 onStartTestAsEmployee={() => startAssessment(currentUser.companyId)}
@@ -2033,6 +2257,7 @@ export default function App() {
 
             {currentUser?.role === 'pessoal' && (
               <PersonalDashboard
+                hideIan
                 currentUser={currentUser}
                 onStartDiscTest={() => startAssessment()}
                 onViewReport={handleViewHistoricalReport}
@@ -2043,6 +2268,7 @@ export default function App() {
                 autoLaunchTestId={autoLaunchTestId}
                 onAutoLaunchConsumed={() => setAutoLaunchTestId(null)}
                 onOpenOffers={!isDemoActive ? () => setShowOffersScreen(true) : undefined}
+                onOpenReportsCenter={handleOpenReportsCenter}
               />
             )}
           </>
@@ -2467,28 +2693,69 @@ export default function App() {
         )}
       </main>
 
-      {currentUser && (view === 'report' || view === 'assessment') && (
+      {/* BARRA INTEGRADA PERMANENTE DA CENTRAL DE RELATÓRIOS (CROSS-AREA PREV/NEXT + SUMÁRIO) */}
+      {isShowingReport && currentCenterEntry && (
+        <ReportCenterNavBar
+          currentEntry={currentCenterEntry}
+          currentIndex={activeReportPlaylistIndex}
+          totalCount={reportCenterPlaylist.length}
+          onBackToSummary={handleCloseHistoricalReport}
+          onPrev={() => {
+            if (activeReportPlaylistIndex > 0) {
+              const prevIdx = activeReportPlaylistIndex - 1;
+              openReportFromCenterPlaylist(
+                reportCenterPlaylist[prevIdx],
+                reportCenterPlaylist,
+                prevIdx
+              );
+            }
+          }}
+          onNext={() => {
+            if (activeReportPlaylistIndex < reportCenterPlaylist.length - 1) {
+              const nextIdx = activeReportPlaylistIndex + 1;
+              openReportFromCenterPlaylist(
+                reportCenterPlaylist[nextIdx],
+                reportCenterPlaylist,
+                nextIdx
+              );
+            }
+          }}
+        />
+      )}
+
+      {/* IAN GLOBAL PERSISTENTE EM TODO O SISTEMA (CONTINUIDADE REAL DE CONVERSA & CONTEXTO) */}
+      {currentUser && (
         <IanWorkspace
           floatingOnly
           currentUser={currentUser}
-          navigationContext={
-            view === 'assessment'
-              ? {
-                  area: 'disc',
-                  testId: 'disc',
-                  isRunningTest: discIntroDone,
-                }
-              : {
-                  area: activeReportInitialTab === 'pdi' ? 'pdi' : 'report',
-                  testId: 'disc',
-                  isViewingReport: true,
-                  justCompletedTestId: justCompletedDisc ? 'disc' : undefined,
-                }
+          companyId={currentUser.role === 'empresa' ? currentUser.companyId : undefined}
+          suppressAutoOpen={
+            view === 'assessment' ||
+            Boolean(autoLaunchTestId || justUnlockedTestIds.length > 0)
           }
-          onViewReport={handleViewHistoricalReport}
-          onLaunchTest={() => startAssessment()}
-          onOpenMyResults={() => setView('dashboard')}
-          onOpenOffers={!isDemoActive ? () => setShowOffersScreen(true) : undefined}
+          navigationContext={globalIanNavigationContext}
+          onViewReport={(rec, options) => handleViewHistoricalReport(rec, options)}
+          onLaunchTest={(tid) => {
+            clearAllActiveHistoricalRecords();
+            setShowOffersScreen(false);
+            if (tid === 'disc') {
+              startAssessment();
+            } else {
+              setView('dashboard');
+              setAutoLaunchTestId(tid);
+            }
+          }}
+          onOpenMyResults={() => {
+            clearAllActiveHistoricalRecords();
+            setShowOffersScreen(false);
+            setView('reports_center');
+          }}
+          onOpenReportCenter={handleOpenReportsCenter}
+          onOpenOffers={!isDemoActive ? () => {
+            clearAllActiveHistoricalRecords();
+            setView('dashboard');
+            setShowOffersScreen(true);
+          } : undefined}
         />
       )}
     </div>

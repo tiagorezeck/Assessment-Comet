@@ -3,12 +3,14 @@ import { readStoreItem, writeStoreItem } from '../auth/demoSessionStore';
 import {
   IanContextSnapshot,
   IanConversation,
+  IanMemoryNote,
   IanMessage,
   IanUserStoreState,
 } from './types';
 
 const IAN_STORE_KEY_PREFIX = 'comet_ian_workspace_v1:';
 const IAN_MINIMIZED_SESSION_PREFIX = 'comet_ian_minimized_session:';
+const IAN_MEMORY_KEY_PREFIX = 'comet_ian_memory_v1:';
 
 export const FIRST_ACCESS_GREETING_TEXT = `Olá! Que bom ter você por aqui.
 
@@ -171,4 +173,90 @@ export function deriveConversationTitle(userMessageText: string): string {
   const cleaned = userMessageText.replace(/\s+/g, ' ').trim();
   if (!cleaned) return 'Conversa com IAN';
   return cleaned.length > 48 ? `${cleaned.slice(0, 45)}...` : cleaned;
+}
+
+function getMemoryKey(userId: string, role: UserRole): string {
+  return `${IAN_MEMORY_KEY_PREFIX}${role}:${userId || 'anon'}`;
+}
+
+export function loadIanMemoryNotes(userId: string, role: UserRole): IanMemoryNote[] {
+  try {
+    const raw = readStoreItem(getMemoryKey(userId, role));
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .filter(
+        (n): n is IanMemoryNote =>
+          Boolean(n && typeof n.id === 'string' && typeof n.content === 'string' && n.content.trim())
+      )
+      .slice(0, 30);
+  } catch {
+    return [];
+  }
+}
+
+export function saveIanMemoryNotes(
+  userId: string,
+  role: UserRole,
+  notes: IanMemoryNote[]
+): void {
+  try {
+    writeStoreItem(getMemoryKey(userId, role), JSON.stringify(notes.slice(0, 30)));
+  } catch {
+    // ignore quota errors
+  }
+}
+
+export function addIanMemoryNote(
+  userId: string,
+  role: UserRole,
+  content: string,
+  category: IanMemoryNote['category'] = 'contexto'
+): IanMemoryNote[] {
+  const clean = content.trim().slice(0, 280);
+  if (!clean) return loadIanMemoryNotes(userId, role);
+  const now = new Date().toISOString();
+  const nextNote: IanMemoryNote = {
+    id: `ian_mem_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+    content: clean,
+    category,
+    createdAt: now,
+    updatedAt: now,
+  };
+  const next = [nextNote, ...loadIanMemoryNotes(userId, role)].slice(0, 30);
+  saveIanMemoryNotes(userId, role, next);
+  return next;
+}
+
+export function updateIanMemoryNote(
+  userId: string,
+  role: UserRole,
+  noteId: string,
+  content: string
+): IanMemoryNote[] {
+  const clean = content.trim().slice(0, 280);
+  const current = loadIanMemoryNotes(userId, role);
+  if (!clean) return current;
+  const now = new Date().toISOString();
+  const next = current.map((n) =>
+    n.id === noteId ? { ...n, content: clean, updatedAt: now } : n
+  );
+  saveIanMemoryNotes(userId, role, next);
+  return next;
+}
+
+export function deleteIanMemoryNote(
+  userId: string,
+  role: UserRole,
+  noteId: string
+): IanMemoryNote[] {
+  const next = loadIanMemoryNotes(userId, role).filter((n) => n.id !== noteId);
+  saveIanMemoryNotes(userId, role, next);
+  return next;
+}
+
+export function clearIanMemoryNotes(userId: string, role: UserRole): IanMemoryNote[] {
+  saveIanMemoryNotes(userId, role, []);
+  return [];
 }

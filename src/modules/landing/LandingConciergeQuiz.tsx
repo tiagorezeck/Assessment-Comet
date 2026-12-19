@@ -548,7 +548,7 @@ function buildDeterministicRecommendations(
         }
       );
       complementares.push(
-        { id: 'kts', reason: 'Classifica seu papel de temperamento (Keirsey KTS-II).' },
+        { id: 'kts', reason: 'Classifica seu papel de temperamento (KTS-II — Tipos Psicológicos e Temperamentais).' },
         { id: 'neurotemperamento', reason: 'Detalha ritmo neural, sensibilidade e controle de impulso.' }
       );
     } else {

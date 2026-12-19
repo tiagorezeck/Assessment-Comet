@@ -11,6 +11,10 @@ import { CompleteReportSectionHeader } from '../complete-report/CompleteReportSe
 import { exportSinglePagePdf } from '../../utils/exportSinglePagePdf';
 import { StandardReportTopBar } from './StandardReportTopBar';
 import { useReportTheme } from './useReportTheme';
+import {
+  clearActiveReportSection,
+  setActiveReportSection,
+} from '../../modules/ian/ianActiveContextStore';
 
 export interface StandardReportSectionContext {
   isCompleteMode: boolean;
@@ -219,6 +223,23 @@ export const StandardReportShell: React.FC<StandardReportShellProps> = ({
     ? [activeSection]
     : [];
 
+  useEffect(() => {
+    setActiveReportSection({
+      activeReportTestId: testId,
+      activeReportTitle: testName,
+      activeReportSectionId: isCompleteMode ? 'complete' : activeSection?.id,
+      activeReportSectionTitle: isCompleteMode
+        ? 'Relatório Completo (todas as seções)'
+        : activeSection?.title || activeSection?.label,
+    });
+  }, [testId, testName, isCompleteMode, activeSection?.id, activeSection?.title, activeSection?.label]);
+
+  useEffect(() => {
+    return () => {
+      clearActiveReportSection(testId);
+    };
+  }, [testId]);
+
   return (
     <div
       ref={reportTopRef}
@@ -281,19 +302,14 @@ export const StandardReportShell: React.FC<StandardReportShellProps> = ({
           {!isCompleteMode && sections.length > 1 && (
             <div
               style={{ top: `${topBarHeight}px` }}
-              className="print:hidden border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md sticky z-40 shadow-sm overflow-x-auto"
+              className="print:hidden mt-2 sm:mt-3 border-t border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md sticky z-40 shadow-sm overflow-x-auto"
             >
               <div
-                style={
-                  sections.length <= 8
-                    ? { gridTemplateColumns: `repeat(${sections.length}, minmax(0, 1fr))` }
-                    : undefined
-                }
-                className={
-                  sections.length <= 8
-                    ? 'flex sm:grid gap-0.5 px-2 md:px-4 w-full mx-auto min-w-max sm:min-w-0'
-                    : 'flex lg:justify-center gap-1 px-2 md:px-4 w-full mx-auto min-w-max'
-                }
+                className={`flex items-stretch gap-1 sm:gap-2 px-3 sm:px-6 w-full min-w-max ${
+                  sections.length <= 3
+                    ? 'justify-start sm:gap-4'
+                    : 'justify-start lg:justify-between'
+                }`}
               >
                 {sections.map((tab) => {
                   const active = resolvedTabId === tab.id;
@@ -302,10 +318,10 @@ export const StandardReportShell: React.FC<StandardReportShellProps> = ({
                       key={tab.id}
                       type="button"
                       onClick={() => handleSelectTab(tab.id)}
-                      className={`flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 py-3 px-2.5 sm:px-2 text-[11px] sm:text-xs font-bold border-b-2 transition-all cursor-pointer whitespace-nowrap ${
+                      className={`shrink-0 inline-flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-3.5 px-3 sm:px-4 text-[11px] sm:text-xs font-bold border-b-2 transition-colors cursor-pointer whitespace-nowrap ${
                         active
-                          ? 'border-indigo-600 text-indigo-700 dark:text-indigo-400 bg-indigo-50/40 dark:bg-indigo-950/40'
-                          : 'border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800'
+                          ? 'border-indigo-600 text-indigo-700 dark:text-indigo-400 bg-indigo-50/45 dark:bg-indigo-950/40'
+                          : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50/80 dark:hover:bg-slate-800/70'
                       }`}
                       title={tab.title}
                     >

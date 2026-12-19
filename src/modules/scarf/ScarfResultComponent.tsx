@@ -1162,7 +1162,7 @@ export const ScarfResultComponent: React.FC<ScarfResultComponentProps> = ({
         <StandardReportExecutiveHero
           accentHex="#3B82F6"
           participantName={data.name || 'Participante'}
-          badgeText="Mapa de Sensibilidade Social · 30 Cenários"
+          badgeText="SCARF — Motivadores Sociais · 30 Cenários"
           profileCode="SCARF"
           profileTitle={pairing.archetype}
           profileLetters={ranking.slice(0, 2).map((d) => ({

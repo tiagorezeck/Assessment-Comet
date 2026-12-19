@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { AuthUser, CompanyPlan, LeadPackage } from '../../types/auth';
 import {
   ALL_DIMENSIONS_ORDER,
@@ -24,7 +24,11 @@ import {
 } from '../auth/licensingStore';
 import { CometBrandLogo } from '../../components/CometBrandLogo';
 import { FONT, SANS } from '../../data/discData';
-import { IanWorkspace } from '../ian';
+import {
+  IanWorkspace,
+  clearIanLiveBridge,
+  registerIanLiveBridge,
+} from '../ian';
 import {
   ArrowRight,
   Building2,
@@ -46,6 +50,7 @@ interface OffersScreenProps {
   currentUser: AuthUser;
   onContinueToSystem: () => void;
   onStartUnlockedTest?: (testId: string) => void;
+  hideIan?: boolean;
 }
 
 const formatBRL = (value: number) =>
@@ -55,12 +60,51 @@ export const OffersScreen: React.FC<OffersScreenProps> = ({
   currentUser,
   onContinueToSystem,
   onStartUnlockedTest,
+  hideIan = false,
 }) => {
   const isCompany = currentUser.role === 'empresa';
   const companyId = currentUser.companyId || `empresa_${currentUser.id}`;
   const companyName = currentUser.companyName || currentUser.name;
 
   const [activeTab, setActiveTab] = useState<'packages' | 'individual'>('packages');
+  const bridgeHandlersRef = React.useRef<{
+    onLaunchTest: (tid: string) => void;
+    onNavigateSection: (sec: string) => void;
+    onOpenMyResults: () => void;
+  } | null>(null);
+  bridgeHandlersRef.current = {
+    onLaunchTest: (tid) => onStartUnlockedTest?.(tid),
+    onNavigateSection: (sec) => {
+      if (sec === 'packages' || sec === 'individual') {
+        setActiveTab(sec);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    },
+    onOpenMyResults: onContinueToSystem,
+  };
+
+  useEffect(() => {
+    if (!hideIan) return;
+    registerIanLiveBridge({
+      source: 'offers',
+      navigationContext: {
+        area: 'offers',
+        offersTab: activeTab,
+        pageLabel:
+          activeTab === 'packages'
+            ? 'Ofertas & Planos · Pacotes'
+            : 'Ofertas & Planos · Testes Individuais',
+      },
+      onLaunchTest: (tid) => bridgeHandlersRef.current?.onLaunchTest(tid),
+      onNavigateSection: (sec) => bridgeHandlersRef.current?.onNavigateSection(sec),
+      onOpenMyResults: () => bridgeHandlersRef.current?.onOpenMyResults(),
+    });
+  }, [hideIan, activeTab]);
+
+  useEffect(() => {
+    if (!hideIan) return;
+    return () => clearIanLiveBridge('offers');
+  }, [hideIan]);
   const [searchTerm, setSearchTerm] = useState('');
   const [dimFilter, setDimFilter] = useState<string>('all');
   const [purchaseNotice, setPurchaseNotice] = useState<string | null>(null);
@@ -902,24 +946,26 @@ export const OffersScreen: React.FC<OffersScreenProps> = ({
       )}
 
       {/* ── MENTOR IAN NA TELA DE OFERTAS: OPORTUNIDADES EM TEMPO REAL ── */}
-      <IanWorkspace
-        currentUser={currentUser}
-        companyId={isCompany ? companyId : undefined}
-        navigationContext={{
-          area: 'offers',
-          offersTab: activeTab,
-        }}
-        onLaunchTest={(tid) => {
-          onStartUnlockedTest?.(tid);
-        }}
-        onNavigateSection={(sec) => {
-          if (sec === 'packages' || sec === 'individual') {
-            setActiveTab(sec);
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-          }
-        }}
-        onOpenMyResults={onContinueToSystem}
-      />
+      {!hideIan && (
+        <IanWorkspace
+          currentUser={currentUser}
+          companyId={isCompany ? companyId : undefined}
+          navigationContext={{
+            area: 'offers',
+            offersTab: activeTab,
+          }}
+          onLaunchTest={(tid) => {
+            onStartUnlockedTest?.(tid);
+          }}
+          onNavigateSection={(sec) => {
+            if (sec === 'packages' || sec === 'individual') {
+              setActiveTab(sec);
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+          }}
+          onOpenMyResults={onContinueToSystem}
+        />
+      )}
     </div>
   );
 };

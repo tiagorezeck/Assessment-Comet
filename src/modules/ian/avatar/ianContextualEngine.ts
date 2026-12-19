@@ -841,6 +841,42 @@ export function resolveContextualPrompt(
     };
   }
 
+  // 8b. Central de Relatórios
+  if (nav.area === 'report_center' && forceManual) {
+    return {
+      id: 'report_center_manual',
+      areaKey: 'report_center',
+      cardType: 'explicativo',
+      headline: 'Central de Relatórios',
+      message: `Você tem ${snapshot.completedRecords.length} relatório(s) concluído(s) disponíveis. Posso cruzar resultados entre áreas, explicar qualquer instrumento ou ajudar a montar seus próximos passos.`,
+      expression: 'explicacao',
+      mood: 'analytical',
+      movement: 'gesture_explain',
+      highlightMode: false,
+      buttons: [
+        {
+          id: 'btn_rc_cross',
+          label: 'Cruzar meus resultados',
+          variant: 'primary',
+          askIanPrompt:
+            'Faça uma síntese integrada cruzando os meus principais relatórios concluídos e apontando convergências, tensões e próximos passos práticos.',
+        },
+        {
+          id: 'btn_rc_pending',
+          label: 'O que ainda falta fazer?',
+          variant: 'secondary',
+          askIanPrompt: 'Quais avaliações ainda não concluí no Assessment COMET?',
+        },
+        {
+          id: 'btn_rc_close',
+          label: 'Agora não',
+          variant: 'ghost',
+          dismissOnly: true,
+        },
+      ],
+    };
+  }
+
   // 9. Dashboard inicial (quando usuário já tem PDI ou testes e ainda não viu na sessão)
   if (nav.area === 'dashboard' && forceManual) {
     if (snapshot.hasAnyPdi) {

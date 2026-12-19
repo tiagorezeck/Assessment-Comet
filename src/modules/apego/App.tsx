@@ -106,7 +106,7 @@ export default function App() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
           <div>
             <span className="font-semibold text-slate-800">
-              Inventário Estendido de Origem Comportamental e Apego
+              Origem e Apego Adulto — Vínculos e Padrões Afetivos
             </span>
             <span className="mx-2">·</span>
             <span>36 Itens Psicométricos</span>

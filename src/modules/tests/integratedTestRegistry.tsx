@@ -947,7 +947,7 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
         <div className="space-y-6 mt-6">
           <div className="border-b border-slate-200 dark:border-slate-800 pb-3">
             <span className="text-[10px] font-black uppercase tracking-widest text-teal-600 dark:text-teal-400">
-              Detalhamento Tipológico Keirsey KTS-II
+              Detalhamento Tipológico KTS-II — Tipos Psicológicos e Temperamentais
             </span>
             <h3 className="text-xl font-black text-slate-900 dark:text-white">
               As 4 Dicotomias &amp; Perfil de Caráter
@@ -1059,7 +1059,7 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
           <div className="p-6 rounded-2xl bg-gradient-to-r from-slate-900 via-teal-950 to-slate-900 text-white border border-slate-800 shadow-sm flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
             <div>
               <div className="text-[10px] font-black uppercase tracking-widest text-teal-400">
-                Padrão de Reação à Frustração · 31 Situações
+                Frustração — Padrões de Reação à Frustração · 31 Situações
               </div>
               <h3 className="text-xl sm:text-2xl font-black mt-1">
                 {rRes?.predominantReactive?.name || record.blendKey || 'Padrão Mapeado'}
@@ -1191,7 +1191,7 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
 
           {triggers.length === 0 && actionPlan.length === 0 && (
             <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-300">
-              Avaliação Padrão de Reação à Frustração registrada para este participante nas 31 situações.
+              Avaliação Frustração — Padrões de Reação à Frustração registrada para este participante nas 31 situações.
             </div>
           )}
         </div>

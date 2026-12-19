@@ -41,8 +41,8 @@ export const INSTRUMENTS_DATA: Record<string, InstrumentConfig> = {
   temperamento: {
     id: 'temperamento',
     trackId: 'temperamento',
-    name: 'Matriz Temperamental & Tipologias',
-    shortName: 'Temperamento',
+    name: '4 Temperamentos — Perfil dos Temperamentos',
+    shortName: '4 Temperamentos',
     trackName: 'Temperamento',
     estimatedMinutes: 8,
     description: 'Identifica as predisposições inatas e a base neuropsíquica dos quatro temperamentos clássicos.',

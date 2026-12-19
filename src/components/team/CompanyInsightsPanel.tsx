@@ -343,7 +343,7 @@ export const CompanyInsightsPanel: React.FC<CompanyInsightsPanelProps> = ({
                   Sua empresa está utilizando apenas o DISC no momento
                 </h4>
                 <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                  Quando colaboradores concluírem os testes de <strong>PERMA (Bem-Estar &amp; Florescimento)</strong>, <strong>DERS-36 (Regulação Emocional)</strong> ou <strong>SCARF (Neurociência Social)</strong>, esta área exibirá automaticamente médias coletivas de clima, sinais de desgaste e principais gatilhos sociais do time — sem expor diagnósticos clínicos individuais.
+                  Quando colaboradores concluírem os testes de <strong>PERMA — Bem-Estar e Florescimento</strong>, <strong>Autorregulação DERS-36</strong> ou <strong>SCARF — Motivadores Sociais</strong>, esta área exibirá automaticamente médias coletivas de clima, sinais de desgaste e principais gatilhos sociais do time — sem expor diagnósticos clínicos individuais.
                 </p>
               </div>
               {onOpenTestsLinks && (
