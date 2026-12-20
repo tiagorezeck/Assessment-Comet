@@ -1,3 +1,4 @@
+import { memoryStore } from '../database/memoryCloudStore';
 import React, { useState, useEffect } from 'react';
 import { QUESTIONS_30 } from './data/questions30';
 import {
@@ -38,19 +39,19 @@ export default function App() {
   // Load state from localStorage on init
   useEffect(() => {
     try {
-      const savedAnswers = localStorage.getItem('tki_answers_map_br');
+      const savedAnswers = memoryStore.getItem('tki_answers_map_br');
       if (savedAnswers) {
         setAnswersMap(JSON.parse(savedAnswers));
       }
 
-      const savedResult = localStorage.getItem('tki_last_result_br');
+      const savedResult = memoryStore.getItem('tki_last_result_br');
       if (savedResult) {
         const parsed = JSON.parse(savedResult);
         setResult(parsed);
         setIsCompleted(true);
       }
 
-      const savedProfile = localStorage.getItem('tki_user_profile_br');
+      const savedProfile = memoryStore.getItem('tki_user_profile_br');
       if (savedProfile) {
         setUserProfile(JSON.parse(savedProfile));
       } else {
@@ -77,7 +78,7 @@ export default function App() {
     setUserProfile(profile);
     setIsOnboardingOpen(false);
     try {
-      localStorage.setItem('tki_user_profile_br', JSON.stringify(profile));
+      memoryStore.setItem('tki_user_profile_br', JSON.stringify(profile));
     } catch (e) {
       console.warn(e);
     }
@@ -93,7 +94,7 @@ export default function App() {
     setUserProfile(prof);
     setIsAuthGateOpen(false);
     try {
-      localStorage.setItem('tki_user_profile_br', JSON.stringify(prof));
+      memoryStore.setItem('tki_user_profile_br', JSON.stringify(prof));
     } catch (e) {
       console.warn(e);
     }
@@ -102,7 +103,7 @@ export default function App() {
       const updated = { ...result, userProfile: prof };
       setResult(updated);
       try {
-        localStorage.setItem('tki_last_result_br', JSON.stringify(updated));
+        memoryStore.setItem('tki_last_result_br', JSON.stringify(updated));
       } catch (e) {
         console.warn(e);
       }
@@ -118,7 +119,7 @@ export default function App() {
     setAnswersMap(nextAnswers);
 
     try {
-      localStorage.setItem('tki_answers_map_br', JSON.stringify(nextAnswers));
+      memoryStore.setItem('tki_answers_map_br', JSON.stringify(nextAnswers));
     } catch (e) {
       console.warn(e);
     }
@@ -156,7 +157,7 @@ export default function App() {
     setIsCompleted(true);
 
     try {
-      localStorage.setItem('tki_last_result_br', JSON.stringify(calculated));
+      memoryStore.setItem('tki_last_result_br', JSON.stringify(calculated));
     } catch (e) {
       console.warn(e);
     }
@@ -201,7 +202,7 @@ export default function App() {
     });
 
     try {
-      localStorage.setItem('tki_user_profile_br', JSON.stringify(updatedProfile));
+      memoryStore.setItem('tki_user_profile_br', JSON.stringify(updatedProfile));
     } catch (e) {
       console.warn(e);
     }
@@ -213,7 +214,7 @@ export default function App() {
     setResult(updatedResult);
 
     try {
-      localStorage.setItem('tki_last_result_br', JSON.stringify(updatedResult));
+      memoryStore.setItem('tki_last_result_br', JSON.stringify(updatedResult));
     } catch (e) {
       console.warn(e);
     }
@@ -229,8 +230,8 @@ export default function App() {
     setIsCompleted(false);
     setCurrentQuestionIndex(0);
     try {
-      localStorage.removeItem('tki_answers_map_br');
-      localStorage.removeItem('tki_last_result_br');
+      memoryStore.removeItem('tki_answers_map_br');
+      memoryStore.removeItem('tki_last_result_br');
     } catch (e) {
       console.warn(e);
     }

@@ -1,3 +1,4 @@
+import { memoryStore } from '../database/memoryCloudStore';
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { AuthUser, CompletedTestRecord, canViewReportAudit } from '../../types/auth';
 import { saveCompletedTest } from '../auth/authStore';
@@ -89,7 +90,7 @@ export const ApegoModule: React.FC<ApegoModuleProps> = ({
     setCurrentIndex(0);
     setVisitedIndices(new Set([0]));
     try {
-      localStorage.removeItem(STORAGE_KEY);
+      memoryStore.removeItem(STORAGE_KEY);
     } catch {
       // ignore
     }

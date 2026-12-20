@@ -1,3 +1,4 @@
+import { memoryStore } from '../database/memoryCloudStore';
 /**
  * @license
  * SPDX-License-Identifier: Apache-2.0
@@ -149,7 +150,7 @@ export default function RiasecApp({
   useEffect(() => {
     if (reportOnly || externalAnswers) return;
     try {
-      const saved = localStorage.getItem(STORAGE_KEY_RIASEC);
+      const saved = memoryStore.getItem(STORAGE_KEY_RIASEC);
       if (saved) {
         const parsed: SavedRiasecState = JSON.parse(saved);
         if (parsed.answers) {
@@ -162,7 +163,7 @@ export default function RiasecApp({
             setAnswers(parsed.answers);
             setCurrentStepIdx(0);
           } else {
-            localStorage.removeItem(STORAGE_KEY_RIASEC);
+            memoryStore.removeItem(STORAGE_KEY_RIASEC);
           }
         }
       }
@@ -205,7 +206,7 @@ export default function RiasecApp({
         answers: newAnswers,
         currentBlock: 12,
       };
-      localStorage.setItem(STORAGE_KEY_RIASEC, JSON.stringify(stateToSave));
+      memoryStore.setItem(STORAGE_KEY_RIASEC, JSON.stringify(stateToSave));
     } catch (e) {
       console.warn('Erro ao salvar conclusão RIASEC:', e);
     }
@@ -296,7 +297,7 @@ export default function RiasecApp({
   };
 
   const handleClearTest = () => {
-    localStorage.removeItem(STORAGE_KEY_RIASEC);
+    memoryStore.removeItem(STORAGE_KEY_RIASEC);
     setAnswers({});
     setCurrentStepIdx(0);
     setVisitedIndices(new Set([0]));

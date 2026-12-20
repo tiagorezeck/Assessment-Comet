@@ -1,3 +1,4 @@
+import { memoryStore } from '../../database/memoryCloudStore';
 /**
  * @license
  * SPDX-License-Identifier: Apache-2.0
@@ -32,9 +33,9 @@ export function saveAssessmentRecord(
   try {
     const existing = getStoredRecords();
     existing.unshift(record);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(existing));
+    memoryStore.setItem(STORAGE_KEY, JSON.stringify(existing));
     // Limpa o rascunho após a conclusão
-    localStorage.removeItem(DRAFT_KEY);
+    memoryStore.removeItem(DRAFT_KEY);
   } catch (e) {
     console.error('Falha ao salvar registro no localStorage', e);
   }
@@ -44,7 +45,7 @@ export function saveAssessmentRecord(
 
 export function getStoredRecords(): AssessmentRecord[] {
   try {
-    const data = localStorage.getItem(STORAGE_KEY);
+    const data = memoryStore.getItem(STORAGE_KEY);
     if (!data) return [];
     return JSON.parse(data) as AssessmentRecord[];
   } catch (e) {
@@ -61,7 +62,7 @@ export function getRecordById(id: string): AssessmentRecord | null {
 export function deleteStoredRecord(id: string): void {
   try {
     const records = getStoredRecords().filter(r => r.id !== id);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+    memoryStore.setItem(STORAGE_KEY, JSON.stringify(records));
   } catch (e) {
     console.error('Falha ao remover registro', e);
   }
@@ -86,7 +87,7 @@ export function saveDraft(
       currentQuestionId,
       lastUpdated: new Date().toISOString()
     };
-    localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+    memoryStore.setItem(DRAFT_KEY, JSON.stringify(draft));
   } catch (e) {
     console.warn('Falha ao salvar rascunho', e);
   }
@@ -94,7 +95,7 @@ export function saveDraft(
 
 export function getDraft(): AssessmentDraft | null {
   try {
-    const data = localStorage.getItem(DRAFT_KEY);
+    const data = memoryStore.getItem(DRAFT_KEY);
     if (!data) return null;
     return JSON.parse(data) as AssessmentDraft;
   } catch (e) {
@@ -104,7 +105,7 @@ export function getDraft(): AssessmentDraft | null {
 
 export function clearDraft(): void {
   try {
-    localStorage.removeItem(DRAFT_KEY);
+    memoryStore.removeItem(DRAFT_KEY);
   } catch (e) {
     // ignore
   }

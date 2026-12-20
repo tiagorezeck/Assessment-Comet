@@ -1,3 +1,4 @@
+import { memoryStore } from '../database/memoryCloudStore';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
@@ -235,7 +236,7 @@ export const IanWorkspace: React.FC<IanWorkspaceProps> = ({
   const speakingTimerRef = useRef<number | null>(null);
   const [isVoiceEnabled, setIsVoiceEnabled] = useState<boolean>(() => {
     try {
-      return window.localStorage.getItem('comet_ian_voice_enabled') === 'true';
+      return memoryStore.getItem('comet_ian_voice_enabled') === 'true';
     } catch {
       return false;
     }
@@ -640,7 +641,7 @@ export const IanWorkspace: React.FC<IanWorkspaceProps> = ({
     setIsVoiceEnabled((prev) => {
       const next = !prev;
       try {
-        window.localStorage.setItem('comet_ian_voice_enabled', String(next));
+        memoryStore.setItem('comet_ian_voice_enabled', String(next));
       } catch {
         // ignore
       }

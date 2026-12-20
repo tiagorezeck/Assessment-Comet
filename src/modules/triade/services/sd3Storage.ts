@@ -6,6 +6,7 @@
 import { SD3ReportData } from '../types/sd3';
 import { calculateCorrectedAnswers, calculateDimensionScores, analyzeTriadPattern } from './sd3Scoring';
 import { generateFullReport } from './sd3Interpreter';
+import { memoryStore } from '../../database/memoryCloudStore';
 
 const STORAGE_KEY_HISTORY = 'comet_sd3_assessments_history';
 const STORAGE_KEY_DRAFT = 'comet_sd3_assessment_draft';
@@ -126,7 +127,7 @@ export function saveReportToHistory(report: SD3ReportData): void {
     const existing = loadHistory();
     const filtered = existing.filter((item) => item.id !== report.id);
     filtered.unshift(report);
-    localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(filtered));
+    memoryStore.setItem(STORAGE_KEY_HISTORY, JSON.stringify(filtered));
   } catch (err) {
     console.error('Falha ao salvar relatório no histórico:', err);
   }
@@ -134,20 +135,20 @@ export function saveReportToHistory(report: SD3ReportData): void {
 
 export function loadHistory(): SD3ReportData[] {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY_HISTORY);
+    const raw = memoryStore.getItem(STORAGE_KEY_HISTORY);
     if (!raw) {
       // Se não houver histórico, cria um teste fake automaticamente para o usuário já ver os relatórios
       const defaultDemo = createFakeAssessment('lider_estrategico');
       const defaultDemo2 = createFakeAssessment('gestora_projetos');
       const initial = [defaultDemo, defaultDemo2];
-      localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(initial));
+      memoryStore.setItem(STORAGE_KEY_HISTORY, JSON.stringify(initial));
       return initial;
     }
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed) || parsed.length === 0) {
       const defaultDemo = createFakeAssessment('lider_estrategico');
       const initial = [defaultDemo];
-      localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(initial));
+      memoryStore.setItem(STORAGE_KEY_HISTORY, JSON.stringify(initial));
       return initial;
     }
     return parsed;
@@ -161,7 +162,7 @@ export function deleteReportFromHistory(id: string): SD3ReportData[] {
   try {
     const existing = loadHistory();
     const updated = existing.filter((item) => item.id !== id);
-    localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(updated));
+    memoryStore.setItem(STORAGE_KEY_HISTORY, JSON.stringify(updated));
     return updated;
   } catch (err) {
     console.error('Falha ao remover item do histórico:', err);
@@ -171,7 +172,7 @@ export function deleteReportFromHistory(id: string): SD3ReportData[] {
 
 export function clearAllHistory(): void {
   try {
-    localStorage.removeItem(STORAGE_KEY_HISTORY);
+    memoryStore.removeItem(STORAGE_KEY_HISTORY);
   } catch (err) {
     console.error('Falha ao limpar histórico:', err);
   }
@@ -179,7 +180,7 @@ export function clearAllHistory(): void {
 
 export function saveDraft(draft: DraftState): void {
   try {
-    localStorage.setItem(STORAGE_KEY_DRAFT, JSON.stringify(draft));
+    memoryStore.setItem(STORAGE_KEY_DRAFT, JSON.stringify(draft));
   } catch (err) {
     console.error('Falha ao salvar rascunho:', err);
   }
@@ -187,7 +188,7 @@ export function saveDraft(draft: DraftState): void {
 
 export function loadDraft(): DraftState | null {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY_DRAFT);
+    const raw = memoryStore.getItem(STORAGE_KEY_DRAFT);
     if (!raw) return null;
     return JSON.parse(raw) as DraftState;
   } catch (err) {
@@ -198,7 +199,7 @@ export function loadDraft(): DraftState | null {
 
 export function clearDraft(): void {
   try {
-    localStorage.removeItem(STORAGE_KEY_DRAFT);
+    memoryStore.removeItem(STORAGE_KEY_DRAFT);
   } catch (err) {
     console.error('Falha ao limpar rascunho:', err);
   }
@@ -227,7 +228,7 @@ export function importHistoryFromJson(jsonString: string): boolean {
       }
     }
     const combined = Array.from(combinedMap.values());
-    localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(combined));
+    memoryStore.setItem(STORAGE_KEY_HISTORY, JSON.stringify(combined));
     return true;
   } catch (err) {
     console.error('Erro na importação do histórico JSON:', err);

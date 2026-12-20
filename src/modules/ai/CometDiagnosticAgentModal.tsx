@@ -1,3 +1,4 @@
+import { apiFetch } from '../database/memoryCloudStore';
 import React, { useEffect, useRef, useState } from 'react';
 import { AuthUser } from '../../types/auth';
 import { getTestSummaryById } from '../tests/catalogSummary';
@@ -327,7 +328,7 @@ export const CometDiagnosticAgentModal: React.FC<CometDiagnosticAgentModalProps>
 
     setIsLoading(true);
     try {
-      const resp = await fetch('/api/ai-recommender', {
+      const resp = await apiFetch('/api/ai-recommender', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

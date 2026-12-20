@@ -1,4 +1,6 @@
-export type CometDatabaseMode = 'local' | 'hybrid';
+import { getCloudMetaSnapshot } from '../modules/database/memoryCloudStore';
+
+export type CometDatabaseMode = 'local' | 'hybrid' | 'cloud';
 
 export interface GasDatabaseConfig {
   webappUrl: string;
@@ -13,20 +15,20 @@ export interface GasDatabaseConfig {
   spreadsheetName?: string;
 }
 
-const STORAGE_KEY_GAS_CONFIG = 'comet_gas_db_config_v1';
 export const GAS_CONFIG_EVENT = 'comet_gas_config_updated';
-
-export const DEFAULT_SYNC_INTERVAL_MS = 30000;
+export const DEFAULT_SYNC_INTERVAL_MS = 10000;
 
 export const DEFAULT_GAS_CONFIG: GasDatabaseConfig = {
   webappUrl: '',
   apiToken: '',
-  storageMode: 'local',
+  storageMode: 'cloud',
   autoSync: true,
   syncIntervalMs: DEFAULT_SYNC_INTERVAL_MS,
-  autoLocalBackup: true,
-  folderName: 'Assessment COMET/AppDatabase_Data',
+  autoLocalBackup: false,
+  folderName: 'Assessment COMET/_Admin_Master',
 };
+
+let serverManagedMeta: Partial<GasDatabaseConfig> = {};
 
 export function normalizeGasUrl(rawUrl: string): string {
   if (!rawUrl) return '';
@@ -39,65 +41,39 @@ export function normalizeGasUrl(rawUrl: string): string {
   return cleaned;
 }
 
+/**
+ * Credenciais do Google Apps Script ficam exclusivamente no servidor (process.env).
+ * O navegador nunca armazena URL secreta ou API token em localStorage.
+ */
 export function getGlobalGasConfig(): GasDatabaseConfig {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY_GAS_CONFIG);
-    if (raw) {
-      const parsed = JSON.parse(raw) as Partial<GasDatabaseConfig>;
-      return {
-        ...DEFAULT_GAS_CONFIG,
-        ...parsed,
-        webappUrl: normalizeGasUrl(parsed.webappUrl || ''),
-        syncIntervalMs:
-          Number(parsed.syncIntervalMs) >= 10000
-            ? Number(parsed.syncIntervalMs)
-            : DEFAULT_SYNC_INTERVAL_MS,
-      };
-    }
-  } catch {
-    // ignore
-  }
-  return { ...DEFAULT_GAS_CONFIG };
+  const cloud = getCloudMetaSnapshot();
+  const isGas = cloud.storageBackend === 'gas';
+  return {
+    ...DEFAULT_GAS_CONFIG,
+    ...serverManagedMeta,
+    webappUrl: isGas ? 'server://GAS_WEBAPP_URL' : '',
+    apiToken: '',
+    storageMode: 'cloud',
+    autoSync: true,
+    autoLocalBackup: false,
+  };
 }
 
 export function saveGlobalGasConfig(
   patch: Partial<GasDatabaseConfig>
 ): GasDatabaseConfig {
-  const current = getGlobalGasConfig();
-  const nextUrl =
-    patch.webappUrl !== undefined
-      ? normalizeGasUrl(patch.webappUrl)
-      : current.webappUrl;
-
-  const updated: GasDatabaseConfig = {
-    ...current,
-    ...patch,
-    webappUrl: nextUrl,
-    storageMode:
-      patch.storageMode !== undefined
-        ? patch.storageMode
-        : nextUrl
-        ? current.storageMode === 'local' && patch.webappUrl
-          ? 'hybrid'
-          : current.storageMode
-        : 'local',
-    syncIntervalMs:
-      Number(patch.syncIntervalMs || current.syncIntervalMs) >= 10000
-        ? Number(patch.syncIntervalMs || current.syncIntervalMs)
-        : DEFAULT_SYNC_INTERVAL_MS,
+  serverManagedMeta = {
+    ...serverManagedMeta,
+    spreadsheetUrl: patch.spreadsheetUrl ?? serverManagedMeta.spreadsheetUrl,
+    spreadsheetId: patch.spreadsheetId ?? serverManagedMeta.spreadsheetId,
+    spreadsheetName: patch.spreadsheetName ?? serverManagedMeta.spreadsheetName,
+    folderName: patch.folderName ?? serverManagedMeta.folderName,
   };
-
-  try {
-    localStorage.setItem(STORAGE_KEY_GAS_CONFIG, JSON.stringify(updated));
-  } catch {
-    // ignore
-  }
-
+  const updated = getGlobalGasConfig();
   try {
     window.dispatchEvent(new CustomEvent(GAS_CONFIG_EVENT, { detail: updated }));
   } catch {
     // ignore
   }
-
   return updated;
 }

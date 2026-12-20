@@ -1,3 +1,4 @@
+import { memoryStore } from '../../modules/database/memoryCloudStore';
 const PREFIX = 'comet_integrated_blocks_v1';
 
 function getKey(userId: string | undefined, testId: string): string {
@@ -10,7 +11,7 @@ export function loadCompletedBlocks<T extends object = Record<string, unknown>>(
   testId: string
 ): Partial<T> {
   try {
-    const raw = localStorage.getItem(getKey(userId, testId));
+    const raw = memoryStore.getItem(getKey(userId, testId));
     if (!raw) return {};
     const parsed = JSON.parse(raw);
     return parsed && typeof parsed === 'object' ? (parsed as Partial<T>) : {};
@@ -31,7 +32,7 @@ export function saveCompletedBlock<
   try {
     const current = loadCompletedBlocks<T>(userId, testId);
     const updated: Partial<T> = { ...current, [blockKey]: value };
-    localStorage.setItem(getKey(userId, testId), JSON.stringify(updated));
+    memoryStore.setItem(getKey(userId, testId), JSON.stringify(updated));
     return updated;
   } catch {
     return {};
@@ -40,7 +41,7 @@ export function saveCompletedBlock<
 
 export function clearCompletedBlocks(userId: string | undefined, testId: string): void {
   try {
-    localStorage.removeItem(getKey(userId, testId));
+    memoryStore.removeItem(getKey(userId, testId));
   } catch {
     // ignore
   }

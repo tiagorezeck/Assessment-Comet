@@ -1,3 +1,4 @@
+import { memoryStore } from '../database/memoryCloudStore';
 import {
   AuthUser,
   CompanyPlan,
@@ -72,7 +73,7 @@ function getDefaultRules(): TestReleaseRule[] {
 
 export function getTestReleaseRules(): TestReleaseRule[] {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY_RULES);
+    const raw = memoryStore.getItem(STORAGE_KEY_RULES);
     if (raw) {
       const parsed: TestReleaseRule[] = JSON.parse(raw);
       // Merge any newly added tests
@@ -97,7 +98,7 @@ export function getTestReleaseRules(): TestReleaseRule[] {
 
 export function saveTestReleaseRules(rules: TestReleaseRule[]) {
   try {
-    localStorage.setItem(STORAGE_KEY_RULES, JSON.stringify(rules));
+    memoryStore.setItem(STORAGE_KEY_RULES, JSON.stringify(rules));
   } catch {
     // ignore
   }
@@ -358,7 +359,7 @@ const INITIAL_LEAD_PACKAGES: LeadPackage[] = [
 
 export function getLeadPackages(): LeadPackage[] {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY_LEAD_PACKAGES);
+    const raw = memoryStore.getItem(STORAGE_KEY_LEAD_PACKAGES);
     if (raw) {
       const parsed: LeadPackage[] = JSON.parse(raw);
       return parsed.map((pkg) => ({
@@ -380,7 +381,7 @@ export function getLeadPackages(): LeadPackage[] {
     // ignore
   }
   try {
-    localStorage.setItem(STORAGE_KEY_LEAD_PACKAGES, JSON.stringify(INITIAL_LEAD_PACKAGES));
+    memoryStore.setItem(STORAGE_KEY_LEAD_PACKAGES, JSON.stringify(INITIAL_LEAD_PACKAGES));
   } catch {
     // ignore
   }
@@ -392,7 +393,7 @@ export function saveLeadPackage(pkg: LeadPackage): LeadPackage[] {
   const exists = current.some((p) => p.id === pkg.id);
   const updated = exists ? current.map((p) => (p.id === pkg.id ? pkg : p)) : [pkg, ...current];
   try {
-    localStorage.setItem(STORAGE_KEY_LEAD_PACKAGES, JSON.stringify(updated));
+    memoryStore.setItem(STORAGE_KEY_LEAD_PACKAGES, JSON.stringify(updated));
   } catch {
     // ignore
   }
@@ -403,7 +404,7 @@ export function saveLeadPackage(pkg: LeadPackage): LeadPackage[] {
 export function deleteLeadPackage(packageId: string): LeadPackage[] {
   const updated = getLeadPackages().filter((p) => p.id !== packageId);
   try {
-    localStorage.setItem(STORAGE_KEY_LEAD_PACKAGES, JSON.stringify(updated));
+    memoryStore.setItem(STORAGE_KEY_LEAD_PACKAGES, JSON.stringify(updated));
   } catch {
     // ignore
   }
@@ -497,7 +498,7 @@ const INITIAL_COMPANY_PLANS: CompanyPlan[] = [
 
 export function getCompanyPlans(): CompanyPlan[] {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY_COMPANY_PLANS);
+    const raw = memoryStore.getItem(STORAGE_KEY_COMPANY_PLANS);
     if (raw) {
       const parsed: CompanyPlan[] = JSON.parse(raw);
       return parsed.map((plan) => {
@@ -514,7 +515,7 @@ export function getCompanyPlans(): CompanyPlan[] {
     // ignore
   }
   try {
-    localStorage.setItem(STORAGE_KEY_COMPANY_PLANS, JSON.stringify(INITIAL_COMPANY_PLANS));
+    memoryStore.setItem(STORAGE_KEY_COMPANY_PLANS, JSON.stringify(INITIAL_COMPANY_PLANS));
   } catch {
     // ignore
   }
@@ -526,7 +527,7 @@ export function saveCompanyPlan(plan: CompanyPlan): CompanyPlan[] {
   const exists = current.some((p) => p.id === plan.id);
   const updated = exists ? current.map((p) => (p.id === plan.id ? plan : p)) : [plan, ...current];
   try {
-    localStorage.setItem(STORAGE_KEY_COMPANY_PLANS, JSON.stringify(updated));
+    memoryStore.setItem(STORAGE_KEY_COMPANY_PLANS, JSON.stringify(updated));
   } catch {
     // ignore
   }
@@ -537,7 +538,7 @@ export function saveCompanyPlan(plan: CompanyPlan): CompanyPlan[] {
 export function deleteCompanyPlan(planId: string): CompanyPlan[] {
   const updated = getCompanyPlans().filter((p) => p.id !== planId);
   try {
-    localStorage.setItem(STORAGE_KEY_COMPANY_PLANS, JSON.stringify(updated));
+    memoryStore.setItem(STORAGE_KEY_COMPANY_PLANS, JSON.stringify(updated));
   } catch {
     // ignore
   }

@@ -1,14 +1,19 @@
-import React, { useState } from 'react';
-import { AuthUser, Company, PendingInviteContext, UserRole } from '../../types/auth';
+import React, { useEffect, useState } from 'react';
+import { AuthUser, PendingInviteContext, UserRole } from '../../types/auth';
 import {
   DEMO_ACCESS_CREDENTIALS,
   getStoredCompanies,
-  saveCompany,
 } from './authStore';
 import { activateLocalDemoSession } from './demoSessionStore';
-import { syncUserOnAuth, validateUserCredentialsOnLogin } from './userAdminStore';
+import { syncUserOnAuth } from './userAdminStore';
 import { getPlatformSettings } from './settingsStore';
 import { getTestDefinition } from '../tests/registry';
+import {
+  apiFetch,
+  bootstrapFromCloud,
+  setAuthMetaState,
+  startRealtimePolling,
+} from '../database/memoryCloudStore';
 import { FONT, SANS } from '../../data/discData';
 import { CometBrandLogo } from '../../components/CometBrandLogo';
 import {
@@ -77,6 +82,33 @@ export const LoginView: React.FC<LoginViewProps> = ({
   const effectiveCompanyName = pendingInvite?.companyName || invitedCompanyName || '';
   const [empresaInput, setEmpresaInput] = useState(effectiveCompanyName);
   const [authError, setAuthError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [needsBootstrap, setNeedsBootstrap] = useState(false);
+  const [bootstrapName, setBootstrapName] = useState('Administrador Master');
+  const [bootstrapEmail, setBootstrapEmail] = useState('proftiagorezeck@gmail.com');
+  const [bootstrapPassword, setBootstrapPassword] = useState('');
+  const [storageBackend, setStorageBackend] = useState<'gas' | 'memory' | 'unknown'>('unknown');
+
+  useEffect(() => {
+    let active = true;
+    void apiFetch('/api/auth/session', { method: 'GET' })
+      .then(async (res) => {
+        if (!res.ok || !active) return;
+        const data = await res.json();
+        if (!active) return;
+        setNeedsBootstrap(Boolean(data.needsInitialAdminSetup));
+        setStorageBackend(data.storageBackend || 'unknown');
+        setAuthMetaState({
+          authenticated: Boolean(data.authenticated),
+          needsInitialAdminSetup: Boolean(data.needsInitialAdminSetup),
+          storageBackend: data.storageBackend,
+        });
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const effectiveMode: 'login' | 'signup' = isInviteRegistration
     ? 'signup'
@@ -100,132 +132,122 @@ export const LoginView: React.FC<LoginViewProps> = ({
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleBootstrapAdmin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setAuthError(null);
+    if (bootstrapPassword.length < 8) {
+      setAuthError('Escolha uma senha forte com pelo menos 8 caracteres.');
+      return;
+    }
+    setSubmitting(true);
+    try {
+      const res = await apiFetch('/api/auth/bootstrap-admin', {
+        method: 'POST',
+        body: JSON.stringify({
+          name: bootstrapName.trim() || 'Administrador Master',
+          email: bootstrapEmail.trim().toLowerCase(),
+          password: bootstrapPassword,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data?.user) {
+        setAuthError(data?.error || 'Não foi possível concluir a configuração inicial.');
+        return;
+      }
+      setNeedsBootstrap(false);
+      setAuthMetaState({
+        authenticated: true,
+        needsInitialAdminSetup: false,
+        storageBackend: data.storageBackend,
+      });
+      await bootstrapFromCloud();
+      startRealtimePolling();
+      const loggedUser: AuthUser = {
+        id: data.user.id,
+        name: data.user.name,
+        email: data.user.email,
+        role: data.user.role,
+      };
+      syncUserOnAuth(loggedUser);
+      onLogin(loggedUser);
+    } catch {
+      setAuthError('Erro de conexão com o servidor ao configurar o Administrador Master.');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setAuthError(null);
     if (inviteBlocked) return;
 
-    const credCheck = validateUserCredentialsOnLogin(email, password, {
-      mode: effectiveMode,
-      expectedRole: selectedRole,
-    });
+    setSubmitting(true);
+    try {
+      const endpoint = effectiveMode === 'signup' ? '/api/auth/register' : '/api/auth/login';
+      const payload =
+        effectiveMode === 'signup'
+          ? {
+              name: name.trim(),
+              email: email.trim().toLowerCase(),
+              password,
+              profissao: profissao.trim() || undefined,
+              whatsapp: whatsapp.trim() || undefined,
+            }
+          : {
+              email: email.trim().toLowerCase(),
+              password,
+            };
 
-    if (!credCheck.allowed) {
-      setAuthError(credCheck.reason || 'Não foi possível validar suas credenciais.');
-      return;
-    }
-
-    const finalCompanyFromInvite = effectiveCompanyName || empresaInput.trim() || undefined;
-    const finalCompanyIdFromInvite = pendingInvite?.companyId || undefined;
-
-    let loggedUser: AuthUser;
-
-    if (effectiveMode === 'login' && credCheck.matchedUser) {
-      const m = credCheck.matchedUser;
-      const targetRole: UserRole =
-        m.role === 'admin'
-          ? 'admin'
-          : selectedRole === 'empresa' && m.role === 'empresa'
-          ? 'empresa'
-          : m.role || selectedRole;
-
-      let resolvedCompanyId = m.companyId;
-      let resolvedCompanyName = m.companyName;
-
-      if (targetRole === 'empresa' && !resolvedCompanyId && companies.length > 0) {
-        const comp = companies.find((c) => c.id === selectedCompanyId) || companies[0];
-        resolvedCompanyId = comp.id;
-        resolvedCompanyName = comp.name;
-      }
-
-      loggedUser = {
-        id: m.id,
-        name: m.name,
-        email: m.email,
-        role: targetRole,
-        profissao: m.profissao,
-        whatsapp: m.whatsapp,
-        companyId: resolvedCompanyId,
-        companyName: resolvedCompanyName,
-      };
-    } else if (selectedRole === 'empresa' && !isInviteRegistration) {
-      let comp: Company | undefined;
-
-      if (companySelectionMode === 'new' || companies.length === 0) {
-        const trimmedName = newCompanyName.trim();
-        if (!trimmedName) {
-          setAuthError('Informe o nome da sua empresa para concluir o cadastro corporativo.');
-          return;
-        }
-        const compId = `empresa_${Date.now()}`;
-        const generatedCode = `${trimmedName
-          .replace(/[^a-zA-Z0-9]/g, '')
-          .slice(0, 5)
-          .toUpperCase() || 'EMP'}-${String(Date.now()).slice(-4)}`;
-        const created: Company = {
-          id: compId,
-          name: trimmedName,
-          cnpj: newCompanyCnpj.trim() || undefined,
-          accessCode: generatedCode,
-          departmentList: ['Geral', 'Liderança', 'Operações', 'Comercial'],
-          createdAt: new Date().toISOString(),
-        };
-        saveCompany(created);
-        comp = created;
-      } else {
-        comp = companies.find((c) => c.id === selectedCompanyId) || companies[0];
-      }
-
-      if (!comp) {
-        setAuthError('Selecione ou cadastre uma empresa antes de continuar.');
+      const res = await apiFetch(endpoint, {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data?.user) {
+        setAuthError(data?.error || 'Credenciais inválidas.');
         return;
       }
 
-      loggedUser = {
-        id: `user_empresa_${Date.now()}`,
-        name: name.trim() || `Gestor - ${comp.name}`,
-        email: email.trim().toLowerCase(),
-        role: 'empresa',
-        companyId: comp.id,
-        companyName: comp.name,
-        profissao: profissao.trim() || 'Gestor Corporativo / RH',
+      if (selectedRole === 'admin' && data.user.role !== 'admin') {
+        await apiFetch('/api/auth/logout', { method: 'POST' }).catch(() => {});
+        setAuthError('Esta conta não possui permissão de Administrador Master.');
+        return;
+      }
+
+      setAuthMetaState({
+        authenticated: true,
+        needsInitialAdminSetup: false,
+        storageBackend: data.storageBackend,
+      });
+      await bootstrapFromCloud();
+      startRealtimePolling();
+
+      const loggedUser: AuthUser = {
+        id: data.user.id,
+        name: data.user.name,
+        email: data.user.email,
+        role: data.user.role,
+        companyId: data.user.companyId || pendingInvite?.companyId || undefined,
+        companyName:
+          data.user.companyName || effectiveCompanyName || empresaInput.trim() || undefined,
+        profissao: profissao.trim() || undefined,
         whatsapp: whatsapp.trim() || undefined,
       };
-    } else {
-      loggedUser = {
-        id: `user_pessoal_${Date.now()}`,
-        name: name.trim() || 'Participante COMET',
-        email: email.trim().toLowerCase(),
-        role: 'pessoal',
-        profissao: profissao.trim() || 'Profissional',
-        companyId: finalCompanyIdFromInvite,
-        companyName: finalCompanyFromInvite,
-        whatsapp: whatsapp.trim() || undefined,
-      };
+      syncUserOnAuth(loggedUser);
+      onLogin(loggedUser);
+    } catch {
+      setAuthError('Erro de conexão com o servidor. Tente novamente.');
+    } finally {
+      setSubmitting(false);
     }
-
-    if (credCheck.isDemoCredential) {
-      activateLocalDemoSession(credCheck.demoCredential?.label || 'Demonstração COMET');
-    }
-
-    syncUserOnAuth(loggedUser, password);
-    onLogin(loggedUser);
   };
 
-  const handlePrefillDemo = (role: UserRole) => {
-    const cred = DEMO_ACCESS_CREDENTIALS[role];
-    setSelectedRole(role);
-    setAuthMode('login');
-    setEmail(cred.username);
-    setPassword(cred.password);
-    setAuthError(null);
-  };
-
-  const handleEnterDemoDirect = (role: UserRole) => {
+  const handleEnterDemoDirect = (role: 'pessoal' | 'empresa') => {
     const cred = DEMO_ACCESS_CREDENTIALS[role];
     setAuthError(null);
     activateLocalDemoSession(cred.label);
-    syncUserOnAuth(cred.user, cred.password);
+    syncUserOnAuth(cred.user);
     onLogin(cred.user);
   };
 
@@ -716,69 +738,96 @@ export const LoginView: React.FC<LoginViewProps> = ({
             </button>
           </form>
 
+          {needsBootstrap && !isInviteRegistration && (
+            <div className="mt-6 p-4 rounded-2xl border border-amber-300 dark:border-amber-800/70 bg-amber-50/70 dark:bg-amber-950/30 space-y-3 text-left">
+              <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-amber-800 dark:text-amber-300">
+                <ShieldCheck className="w-4 h-4" />
+                <span>Primeiro Acesso — Configurar Administrador Master</span>
+              </div>
+              <p className="text-[11px] text-amber-900/80 dark:text-amber-200/80 leading-relaxed">
+                A base real está zerada. Defina a senha inicial do Administrador Master (salva com hash no servidor). Este formulário será bloqueado após o primeiro cadastro.
+              </p>
+              <form onSubmit={handleBootstrapAdmin} className="space-y-2.5">
+                <input
+                  type="text"
+                  required
+                  value={bootstrapName}
+                  onChange={(e) => setBootstrapName(e.target.value)}
+                  placeholder="Nome do Administrador"
+                  className="w-full px-3 py-2 rounded-xl border border-amber-300/80 dark:border-amber-800 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-white"
+                />
+                <input
+                  type="email"
+                  required
+                  value={bootstrapEmail}
+                  onChange={(e) => setBootstrapEmail(e.target.value)}
+                  placeholder="E-mail do Administrador"
+                  className="w-full px-3 py-2 rounded-xl border border-amber-300/80 dark:border-amber-800 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-white"
+                />
+                <input
+                  type="password"
+                  required
+                  minLength={8}
+                  value={bootstrapPassword}
+                  onChange={(e) => setBootstrapPassword(e.target.value)}
+                  placeholder="Criar senha Master (mín. 8 caracteres)"
+                  className="w-full px-3 py-2 rounded-xl border border-amber-300/80 dark:border-amber-800 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-white"
+                />
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="w-full py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold cursor-pointer disabled:opacity-50"
+                >
+                  {submitting ? 'Salvando...' : 'Ativar Administrador Master'}
+                </button>
+              </form>
+            </div>
+          )}
+
           {!isInviteRegistration && effectiveMode === 'login' && (
             <div className="mt-6 pt-5 border-t border-slate-200/80 dark:border-slate-800 space-y-3">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-200">
                   <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-                  <span>Logins Demo por Perfil</span>
+                  <span>Apresentação Comercial (Modo Demo Isolado)</span>
                 </div>
                 <span className="text-[11px] text-slate-500 dark:text-slate-400">
-                  Use Usuário + Senha ou entre direto no Demo
+                  {storageBackend === 'gas' ? 'Drive/Sheets ativo' : 'Sem gravar na base real'}
                 </span>
               </div>
 
-              <div className="grid grid-cols-1 gap-2">
-                {(['pessoal', 'empresa', 'admin'] as UserRole[]).map((role) => {
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {(['pessoal', 'empresa'] as const).map((role) => {
                   const cred = DEMO_ACCESS_CREDENTIALS[role];
                   const accentClass =
                     role === 'pessoal'
                       ? 'border-indigo-200 dark:border-indigo-900/60 bg-indigo-50/50 dark:bg-indigo-950/20'
-                      : role === 'empresa'
-                      ? 'border-emerald-200 dark:border-emerald-900/60 bg-emerald-50/50 dark:bg-emerald-950/20'
-                      : 'border-rose-200 dark:border-rose-900/60 bg-rose-50/50 dark:bg-rose-950/20';
+                      : 'border-emerald-200 dark:border-emerald-900/60 bg-emerald-50/50 dark:bg-emerald-950/20';
                   const btnClass =
                     role === 'pessoal'
                       ? 'bg-indigo-600 hover:bg-indigo-500 text-white'
-                      : role === 'empresa'
-                      ? 'bg-emerald-600 hover:bg-emerald-500 text-white'
-                      : 'bg-rose-600 hover:bg-rose-500 text-white';
+                      : 'bg-emerald-600 hover:bg-emerald-500 text-white';
 
                   return (
                     <div
                       key={role}
-                      className={`p-3 rounded-xl border ${accentClass} flex flex-col sm:flex-row sm:items-center justify-between gap-2.5`}
+                      className={`p-3 rounded-xl border ${accentClass} flex flex-col justify-between gap-2`}
                     >
                       <div className="min-w-0 text-left">
                         <div className="text-xs font-extrabold text-slate-900 dark:text-white">
-                          {role === 'pessoal'
-                            ? 'Login Pessoal'
-                            : role === 'empresa'
-                            ? 'Login Empresa'
-                            : 'Login Admin'}
+                          {cred.label}
                         </div>
-                        <div className="text-[11px] text-slate-600 dark:text-slate-300 font-mono tabular-nums mt-0.5">
-                          Usuário: <strong>{cred.username}</strong> · Senha:{' '}
-                          <strong>{cred.password}</strong>
+                        <div className="text-[11px] text-slate-600 dark:text-slate-300 mt-0.5 leading-snug">
+                          {cred.description}
                         </div>
                       </div>
-
-                      <div className="flex items-center gap-1.5 shrink-0">
-                        <button
-                          type="button"
-                          onClick={() => handlePrefillDemo(role)}
-                          className="px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 text-[11px] font-bold cursor-pointer transition-colors"
-                        >
-                          Preencher
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleEnterDemoDirect(role)}
-                          className={`px-3 py-1.5 rounded-lg text-[11px] font-bold cursor-pointer transition-colors ${btnClass}`}
-                        >
-                          Entrar Demo
-                        </button>
-                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleEnterDemoDirect(role)}
+                        className={`w-full px-3 py-1.5 rounded-lg text-[11px] font-bold cursor-pointer transition-colors ${btnClass}`}
+                      >
+                        Explorar Demo
+                      </button>
                     </div>
                   );
                 })}

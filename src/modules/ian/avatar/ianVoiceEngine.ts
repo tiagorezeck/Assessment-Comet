@@ -1,3 +1,4 @@
+import { apiFetch } from '../../database/memoryCloudStore';
 import { IanExpression } from '../types';
 
 export type IanPtBrVisemeCue =
@@ -196,7 +197,7 @@ class IanVoiceEngine {
     this.activeMessageId = msgId;
 
     try {
-      const response = await fetch('/api/ian/tts', {
+      const response = await apiFetch('/api/ian/tts', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

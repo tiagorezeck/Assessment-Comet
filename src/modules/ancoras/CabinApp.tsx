@@ -1,3 +1,4 @@
+import { memoryStore } from '../database/memoryCloudStore';
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
   CABIN_SCALES,
@@ -126,7 +127,7 @@ export const CabinApp: React.FC<CabinAppProps> = ({
   useEffect(() => {
     if (reportOnly || externalAnswers) return;
     try {
-      const saved = localStorage.getItem(STORAGE_KEY);
+      const saved = memoryStore.getItem(STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved);
         if (parsed && typeof parsed.answers === 'object' && Object.keys(parsed.answers).length >= CABIN_ITEMS.length) {
@@ -135,7 +136,7 @@ export const CabinApp: React.FC<CabinAppProps> = ({
             setStep('report');
           }
         } else {
-          localStorage.removeItem(STORAGE_KEY);
+          memoryStore.removeItem(STORAGE_KEY);
         }
       }
     } catch (e) {
@@ -271,7 +272,7 @@ export const CabinApp: React.FC<CabinAppProps> = ({
     setStep('intro');
     setConfirmResetOpen(false);
     try {
-      localStorage.removeItem(STORAGE_KEY);
+      memoryStore.removeItem(STORAGE_KEY);
     } catch (e) {}
   };
 
@@ -293,7 +294,7 @@ export const CabinApp: React.FC<CabinAppProps> = ({
     }
 
     try {
-      localStorage.setItem(
+      memoryStore.setItem(
         STORAGE_KEY,
         JSON.stringify({
           answers,

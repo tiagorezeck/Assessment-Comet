@@ -1,3 +1,4 @@
+import { memoryStore } from '../../database/memoryCloudStore';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
@@ -96,7 +97,7 @@ function getDraftStorageKey(userId: string): string {
 export function clearOrigemDiscDraft(userId: string): void {
   if (typeof window === 'undefined') return;
   try {
-    window.localStorage.removeItem(getDraftStorageKey(userId));
+    memoryStore.removeItem(getDraftStorageKey(userId));
   } catch {
     // ignore storage quota errors
   }
@@ -159,7 +160,7 @@ export const OrigemDiscQuestionnaire: React.FC<OrigemDiscQuestionnaireProps> = (
     if (hasLoadedDraftRef.current || typeof window === 'undefined') return;
     hasLoadedDraftRef.current = true;
     try {
-      const raw = window.localStorage.getItem(getDraftStorageKey(userId));
+      const raw = memoryStore.getItem(getDraftStorageKey(userId));
       if (!raw) return;
       const parsed = JSON.parse(raw) as OrigemDiscDraft;
       if (parsed && parsed.discRecordId === discSnapshot.recordId && parsed.answers) {
@@ -231,7 +232,7 @@ export const OrigemDiscQuestionnaire: React.FC<OrigemDiscQuestionnaireProps> = (
         answers,
         updatedAt: new Date().toISOString(),
       };
-      window.localStorage.setItem(getDraftStorageKey(userId), JSON.stringify(draft));
+      memoryStore.setItem(getDraftStorageKey(userId), JSON.stringify(draft));
     } catch {
       // ignore storage errors
     }

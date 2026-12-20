@@ -6,11 +6,50 @@ interface ExportHtmlReportOptions {
   reportContainerElement: HTMLElement;
 }
 
+function escapeHtml(raw: string): string {
+  return String(raw || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function sanitizeExportedFragment(sourceEl: HTMLElement): string {
+  const clone = sourceEl.cloneNode(true) as HTMLElement;
+  const blockedTags = clone.querySelectorAll('script, iframe, object, embed, link, meta, base, form');
+  blockedTags.forEach((node) => node.remove());
+
+  const allNodes = clone.querySelectorAll('*');
+  allNodes.forEach((el) => {
+    const attrs = Array.from(el.attributes);
+    attrs.forEach((attr) => {
+      const name = attr.name.toLowerCase();
+      const value = attr.value.trim().toLowerCase();
+      if (name.startsWith('on')) {
+        el.removeAttribute(attr.name);
+        return;
+      }
+      if (
+        (name === 'href' || name === 'src' || name === 'xlink:href' || name === 'formaction') &&
+        (value.startsWith('javascript:') || value.startsWith('vbscript:') || value.startsWith('data:text/html'))
+      ) {
+        el.removeAttribute(attr.name);
+      }
+    });
+  });
+
+  return clone.innerHTML;
+}
+
 export function exportHtmlReport({
   activeUser,
   generationDate,
   reportContainerElement,
 }: ExportHtmlReportOptions) {
+  const rawParticipantName = activeUser.name || 'Participante';
+  const safeParticipantName = escapeHtml(rawParticipantName);
+  const safeGenerationDate = escapeHtml(generationDate);
   const cleanName = activeUser.name
     ? activeUser.name.replace(/[^a-zA-Z0-9à-úÀ-Ú_\s-]/g, '').trim().replace(/\s+/g, '_')
     : 'Participante';
@@ -20,8 +59,8 @@ export function exportHtmlReport({
     typeof document !== 'undefined' &&
     document.documentElement.classList.contains('dark');
 
-  // Extrai o HTML do container do relatório
-  const reportInnerHtml = reportContainerElement.innerHTML;
+  // Extrai e sanitiza o HTML do container do relatório
+  const reportInnerHtml = sanitizeExportedFragment(reportContainerElement);
 
   // Constrói o documento HTML autônomo e responsivo combinando o tema ativo
   const standaloneHtml = `<!doctype html>
@@ -29,7 +68,7 @@ export function exportHtmlReport({
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Relatório Integrado Assessment COMET - ${activeUser.name || 'Participante'}</title>
+    <title>Relatório Integrado Assessment COMET - ${safeParticipantName}</title>
     <meta name="description" content="Relatório Integrado de Avaliação Comportamental e Multidimensão COMET" />
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -56,7 +95,7 @@ export function exportHtmlReport({
     </style>
   </head>
   <body class="${isDark ? 'bg-[#0b1329] text-slate-100' : 'bg-[#f8fafc] text-slate-900'} min-h-screen p-3 sm:p-6 md:p-8">
-    <!-- Header Flutuante de Leitura do Relatório (SEM BOTÃO DE IMPRIMIR CONFORME SOLICITADO) -->
+    <!-- Header Flutuante de Leitura do Relatório -->
     <header class="no-print sticky top-3 z-50 max-w-5xl mx-auto mb-6 p-3.5 rounded-2xl ${
       isDark
         ? 'bg-slate-900/90 border-slate-800 text-white'
@@ -67,14 +106,15 @@ export function exportHtmlReport({
         <div>
           <span class="font-black text-sm block">Relatório Integrado COMET</span>
           <span class="${isDark ? 'text-slate-400' : 'text-slate-500'}">
-            Participante: <strong>${activeUser.name || 'Participante'}</strong> · Emissão: ${generationDate}
+            Participante: <strong>${safeParticipantName}</strong> · Emissão: ${safeGenerationDate}
           </span>
         </div>
       </div>
 
       <div class="flex items-center gap-2">
         <button
-          onclick="window.scrollTo({ top: 0, behavior: 'smooth' })"
+          id="comet-scroll-top"
+          type="button"
           class="px-3.5 py-1.5 rounded-xl ${
             isDark
               ? 'bg-slate-800 hover:bg-slate-700 text-slate-200'
@@ -99,14 +139,17 @@ export function exportHtmlReport({
     </footer>
 
     <script>
-      // Habilita atalhos interativos no documento standalone
       document.addEventListener('DOMContentLoaded', () => {
+        const topBtn = document.getElementById('comet-scroll-top');
+        if (topBtn) {
+          topBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+        }
         const linkItems = document.querySelectorAll('[data-target-page]');
         linkItems.forEach((el) => {
-          el.addEventListener('click', (e) => {
+          el.addEventListener('click', () => {
             const pageNum = el.getAttribute('data-target-page');
             if (pageNum) {
-              const target = document.querySelector('[data-page-number="' + pageNum + '"]') || document.getElementById('report-summary');
+              const target = document.querySelector('[data-page-number="' + String(pageNum).replace(/[^a-zA-Z0-9_-]/g, '') + '"]') || document.getElementById('report-summary');
               if (target) {
                 target.scrollIntoView({ behavior: 'smooth', block: 'start' });
               }

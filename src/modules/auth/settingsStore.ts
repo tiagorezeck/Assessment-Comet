@@ -1,4 +1,5 @@
 import { PlatformSettings } from '../../types/auth';
+import { memoryStore } from '../database/memoryCloudStore';
 
 const STORAGE_KEY_SETTINGS = 'comet_platform_settings_v1';
 export const SETTINGS_EVENT = 'comet_settings_change';
@@ -28,7 +29,7 @@ function emitSettingsChange() {
 
 export function getPlatformSettings(): PlatformSettings {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY_SETTINGS);
+    const raw = memoryStore.getItem(STORAGE_KEY_SETTINGS);
     if (raw) {
       return { ...DEFAULT_PLATFORM_SETTINGS, ...JSON.parse(raw) };
     }
@@ -40,7 +41,7 @@ export function getPlatformSettings(): PlatformSettings {
 
 export function savePlatformSettings(next: PlatformSettings): PlatformSettings {
   try {
-    localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(next));
+    memoryStore.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(next));
   } catch {
     // ignore
   }

@@ -1,3 +1,4 @@
+import { memoryStore } from '../database/memoryCloudStore';
 import { UserRole } from '../../types/auth';
 import { readStoreItem, writeStoreItem } from '../auth/demoSessionStore';
 import {
@@ -30,7 +31,7 @@ function getMinimizedSessionKey(userId: string, role: UserRole): string {
 
 export function shouldAutoOpenIanForSession(userId: string, role: UserRole): boolean {
   try {
-    return sessionStorage.getItem(getMinimizedSessionKey(userId, role)) !== '1';
+    return memoryStore.getItem(getMinimizedSessionKey(userId, role)) !== '1';
   } catch {
     return true;
   }
@@ -44,9 +45,9 @@ export function setIanMinimizedForSession(
   try {
     const key = getMinimizedSessionKey(userId, role);
     if (minimized) {
-      sessionStorage.setItem(key, '1');
+      memoryStore.setItem(key, '1');
     } else {
-      sessionStorage.removeItem(key);
+      memoryStore.removeItem(key);
     }
   } catch {
     // ignore

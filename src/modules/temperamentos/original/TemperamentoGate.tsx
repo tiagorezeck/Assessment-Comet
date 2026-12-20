@@ -2,6 +2,7 @@ import React, { useMemo, useState } from "react";
 import { ArrowRight, Trash2, User, Mail, Phone, Sparkles, Sun, Moon, ArrowLeft } from "lucide-react";
 import { ClienteData } from "./types";
 import { CometBrandLogo } from "../../../components/CometBrandLogo";
+import { memoryStore } from '../../database/memoryCloudStore';
 
 const COOKIE_NAME = "temperamentos_cliente";
 
@@ -76,10 +77,10 @@ export default function TemperamentoGate({
     if (typeof document !== 'undefined') {
       if (next) {
         document.documentElement.classList.add('dark');
-        localStorage.setItem('disc_theme', 'dark');
+        memoryStore.setItem('disc_theme', 'dark');
       } else {
         document.documentElement.classList.remove('dark');
-        localStorage.setItem('disc_theme', 'light');
+        memoryStore.setItem('disc_theme', 'light');
       }
     }
   };

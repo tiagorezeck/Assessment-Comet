@@ -21,9 +21,13 @@ var SPREADSHEET_BACKUP_FOLDER_NAME = "Planilhas";
 var ROOT_FILE_NAME = "database_root.json";
 var TENANT_DATA_FILE_NAME = "tenant_data.json";
 var TENANT_REGISTRY_FILE_NAME = "tenant_registry.json";
+var AUTH_CREDENTIALS_FILE_NAME = "auth_credentials.json";
+var DELTA_LOG_FILE_NAME = "delta_log.json";
+var KV_STORE_FILE_NAME = "kv_store.json";
 var ADMIN_SPREADSHEET_NAME = "ASSESSMENT_COMET_ADMIN_MASTER";
 var LEGACY_SPREADSHEET_NAME = "ASSESSMENT_COMET_DATABASE";
 
+var MAX_DELTA_ENTRIES = 500;
 var CACHE_CHUNK_SIZE = 80000;
 var CACHE_TTL_SECONDS = 1800; // 30 minutos
 var MAX_CACHE_CHUNKS = 30;    // Até ~2.4 MB por escopo em CacheService
@@ -143,7 +147,7 @@ function parseTenantScope_(params, payload) {
     ? payload.tenantScope
     : null;
 
-  var role = String((raw && raw.role) || (params && params.tenantRole) || "admin").trim().toLowerCase();
+  var role = String((raw && raw.role) || (params && params.tenantRole) || "pessoal").trim().toLowerCase();
   var accountType = String((raw && raw.accountType) || (params && params.accountType) || "").trim().toLowerCase();
   var tenantKey = String((raw && raw.tenantKey) || (params && params.tenantKey) || "").trim();
   var folderSlug = String((raw && raw.folderSlug) || (params && params.folderSlug) || "").trim();
@@ -243,12 +247,29 @@ function doGet(e) {
     }
 
     var scope = parseTenantScope_(params, null);
-    var adminOnlyActions = { "list_tenants": true, "sync_all_tenants": true, "SET_API_SECRET": true };
+    var adminOnlyActions = {
+      "list_tenants": true,
+      "sync_all_tenants": true,
+      "SET_API_SECRET": true,
+      "auth_status": true,
+      "auth_get_user": true,
+      "auth_upsert_user": true,
+      "auth_bootstrap_admin": true,
+      "reset_real_database": true
+    };
     if (adminOnlyActions[action] && scope.role !== "admin") {
       return jsonResponse_({ status: "forbidden", statusCode: 403, message: "Ação restrita ao Administrador Master." }, 403);
     }
 
     var cachePrefix = getCachePrefix_(scope.tenantKey);
+
+    // Fast-path ultraleve para polling incremental de versão (sem tocar Drive/Sheets)
+    if (action === "check_version") {
+      var fastVer = readFastVersion_(scope.tenantKey);
+      if (fastVer) {
+        return jsonResponse_(assignObj_({ status: "success", tenantKey: scope.tenantKey, source: "cache" }, fastVer));
+      }
+    }
 
     // Fast-path em CacheService para polling rápido sem tocar Drive/Sheets
     if (action === "get" && params.nocache !== "true" && params.nocache !== "1") {
@@ -304,10 +325,60 @@ function doGet(e) {
         accountType: scope.accountType,
         cacheEnabled: true,
         lockEnabled: true,
-        version: "6.0-CometMultiTenant",
+        version: "7.0-CometBaaS",
         timestamp: new Date().getTime(),
-        message: "Motor Multi-Tenant v6.0 ativo (" + ss.getName() + ")."
+        message: "Motor Multi-Tenant v7.0 BaaS ativo (" + ss.getName() + ")."
       });
+    }
+
+    if (action === "check_version") {
+      var curDbVer = loadJsonFile_(dataFolder, dataFileName, cachePrefix, false);
+      var verObj = {
+        revision: Number(curDbVer && curDbVer.revision) || 0,
+        updatedAt: (curDbVer && curDbVer.updatedAt) || ""
+      };
+      writeFastVersion_(scope.tenantKey, verObj.revision, verObj.updatedAt);
+      return jsonResponse_(assignObj_({ status: "success", tenantKey: scope.tenantKey, source: "drive" }, verObj));
+    }
+
+    if (action === "get_delta") {
+      var sinceRev = Number(params.sinceRevision || 0);
+      var deltaRes = readDeltaSince_(dataFolder, dataFileName, cachePrefix, scope.tenantKey, sinceRev);
+      return jsonResponse_(deltaRes);
+    }
+
+    if (action === "get_kv") {
+      var kvAll = loadKvStore_(dataFolder);
+      var kvNs = String(params.namespace || "").trim();
+      var kvKey = String(params.key || "").trim();
+      if (kvNs && kvKey) {
+        var nsObj = kvAll[kvNs] || {};
+        return jsonResponse_({ status: "success", tenantKey: scope.tenantKey, namespace: kvNs, key: kvKey, value: nsObj.hasOwnProperty(kvKey) ? nsObj[kvKey] : null });
+      }
+      if (kvNs) {
+        return jsonResponse_({ status: "success", tenantKey: scope.tenantKey, namespace: kvNs, entries: kvAll[kvNs] || {} });
+      }
+      return jsonResponse_({ status: "success", tenantKey: scope.tenantKey, entries: kvAll });
+    }
+
+    if (action === "auth_status") {
+      var credStore = loadAuthCredentials_(tree);
+      var hasAdmin = false;
+      var credKeys = Object.keys(credStore);
+      for (var ci = 0; ci < credKeys.length; ci++) {
+        if (credStore[credKeys[ci]] && credStore[credKeys[ci]].role === "admin") {
+          hasAdmin = true;
+          break;
+        }
+      }
+      return jsonResponse_({ status: "success", hasAdminCredential: hasAdmin, totalCredentials: credKeys.length });
+    }
+
+    if (action === "auth_get_user") {
+      var lookupEmail = normalizeEmail_(params.userEmail || "");
+      var allCreds = loadAuthCredentials_(tree);
+      var foundCred = lookupEmail ? (allCreds[lookupEmail] || null) : null;
+      return jsonResponse_({ status: "success", user: foundCred });
     }
 
     if (action === "list_files") {
@@ -379,7 +450,16 @@ function doPost(e) {
     }
 
     var scope = parseTenantScope_(e ? e.parameter : {}, payload);
-    var adminOnlyActions = { "SET_API_SECRET": true, "sync_all_tenants": true, "list_tenants": true };
+    var adminOnlyActions = {
+      "SET_API_SECRET": true,
+      "sync_all_tenants": true,
+      "list_tenants": true,
+      "auth_status": true,
+      "auth_get_user": true,
+      "auth_upsert_user": true,
+      "auth_bootstrap_admin": true,
+      "reset_real_database": true
+    };
     if (adminOnlyActions[action] && scope.role !== "admin") {
       return jsonResponse_({
         status: "forbidden",
@@ -405,12 +485,15 @@ function doPost(e) {
       });
     }
 
-    if (action === "get" || action === "list_tenants") {
+    if (action === "get" || action === "list_tenants" || action === "check_version" || action === "get_delta" || action === "get_kv" || action === "auth_status" || action === "auth_get_user") {
       return doGet({
         parameter: {
           action: action,
           nocache: payload.nocache ? "1" : "",
           token: payload.token || "",
+          sinceRevision: payload.sinceRevision !== undefined ? String(payload.sinceRevision) : "0",
+          namespace: payload.namespace ? String(payload.namespace) : "",
+          key: payload.key ? String(payload.key) : "",
           tenantRole: scope.role,
           accountType: scope.accountType,
           tenantKey: scope.tenantKey,
@@ -605,6 +688,191 @@ function doPost(e) {
       });
     }
 
+    if (action === "auth_bootstrap_admin") {
+      var bootCreds = loadAuthCredentials_(tree);
+      var existsAdmin = false;
+      var bootKeys = Object.keys(bootCreds);
+      for (var bi = 0; bi < bootKeys.length; bi++) {
+        if (bootCreds[bootKeys[bi]] && bootCreds[bootKeys[bi]].role === "admin") {
+          existsAdmin = true;
+          break;
+        }
+      }
+      if (existsAdmin) {
+        return jsonResponse_({ status: "conflict", statusCode: 409, message: "Administrador Master já configurado." }, 409);
+      }
+      var bootEmail = normalizeEmail_(payload.email || "");
+      if (!bootEmail || !payload.passwordHash || !payload.passwordSalt) {
+        return jsonResponse_({ status: "error", statusCode: 400, message: "Dados de configuração inicial incompletos." }, 400);
+      }
+      bootCreds[bootEmail] = {
+        userId: payload.userId || ("usr_admin_" + new Date().getTime()),
+        email: bootEmail,
+        name: String(payload.name || "Administrador Master"),
+        role: "admin",
+        status: "ativo",
+        passwordHash: String(payload.passwordHash),
+        passwordSalt: String(payload.passwordSalt),
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      };
+      saveAuthCredentials_(tree, bootCreds);
+      return jsonResponse_({ status: "success", email: bootEmail, message: "Administrador Master configurado com sucesso." });
+    }
+
+    if (action === "auth_upsert_user") {
+      var upEmail = normalizeEmail_(payload.email || (payload.record && payload.record.email) || "");
+      if (!upEmail || !payload.record) {
+        return jsonResponse_({ status: "error", statusCode: 400, message: "E-mail ou registro de credencial ausente." }, 400);
+      }
+      var curCreds = loadAuthCredentials_(tree);
+      curCreds[upEmail] = assignObj_({}, curCreds[upEmail] || {}, payload.record, {
+        email: upEmail,
+        updatedAt: new Date().toISOString()
+      });
+      saveAuthCredentials_(tree, curCreds);
+      return jsonResponse_({ status: "success", email: upEmail });
+    }
+
+    if (action === "upsert_record" || action === "delete_record") {
+      var colName = String(payload.collection || "").trim();
+      var recId = String(payload.id || "").trim();
+      if (!colName || !recId) {
+        return jsonResponse_({ status: "error", statusCode: 400, message: "Coleção e ID são obrigatórios." }, 400);
+      }
+      var allowedCols = {
+        companies: "array",
+        completedTests: "array",
+        managedUsers: "array",
+        releaseRules: "array",
+        leadPackages: "array",
+        companyPlans: "array",
+        inviteLinks: "array",
+        contracts: "array",
+        invoices: "array",
+        companyLedgers: "map",
+        userEntitlements: "map",
+        platformSettings: "object"
+      };
+      if (!allowedCols[colName]) {
+        return jsonResponse_({ status: "error", statusCode: 400, message: "Coleção inválida: " + colName }, 400);
+      }
+      var recDb = loadJsonFile_(dataFolder, dataFileName, cachePrefix, true) || emptyDatabaseSnapshot_(scope.tenantKey);
+      if (!recDb.collections) recDb.collections = emptyDatabaseSnapshot_(scope.tenantKey).collections;
+
+      if (allowedCols[colName] === "array") {
+        var arr = Array.isArray(recDb.collections[colName]) ? recDb.collections[colName] : [];
+        var matchIdx = -1;
+        for (var ri = 0; ri < arr.length; ri++) {
+          var item = arr[ri] || {};
+          if (String(item.id || item.testId || "") === recId) {
+            matchIdx = ri;
+            break;
+          }
+        }
+        if (action === "delete_record") {
+          if (matchIdx >= 0) arr.splice(matchIdx, 1);
+        } else {
+          if (matchIdx >= 0) arr[matchIdx] = payload.record;
+          else arr.push(payload.record);
+        }
+        recDb.collections[colName] = arr;
+      } else if (allowedCols[colName] === "map") {
+        var mp = (recDb.collections[colName] && typeof recDb.collections[colName] === "object") ? recDb.collections[colName] : {};
+        if (action === "delete_record") delete mp[recId];
+        else mp[recId] = payload.record;
+        recDb.collections[colName] = mp;
+      } else if (allowedCols[colName] === "object" && action === "upsert_record") {
+        recDb.collections[colName] = payload.record;
+      }
+
+      var recRev = (Number(recDb.revision) || 0) + 1;
+      var recNow = new Date().toISOString();
+      recDb.revision = recRev;
+      recDb.updatedAt = recNow;
+      recDb.serverSavedAt = recNow;
+      recDb.tenantKey = scope.tenantKey;
+
+      var recSerialized = JSON.stringify(recDb);
+      upsertJsonFile_(dataFolder, dataFileName, recSerialized);
+      putToChunkedCache_(cachePrefix, recSerialized);
+      writeFastVersion_(scope.tenantKey, recRev, recNow);
+      appendDeltaEntry_(dataFolder, scope.tenantKey, {
+        revision: recRev,
+        collection: colName,
+        op: action === "delete_record" ? "delete" : "upsert",
+        id: recId,
+        record: action === "delete_record" ? null : payload.record,
+        updatedAt: recNow
+      });
+
+      if (payload.syncSheets !== false) {
+        syncCometDataToSheets_(ss, recDb, null, null);
+      }
+      if (scope.role !== "admin") {
+        mergeTenantIntoMasterAndLinkedCompany_(tree, scope, recDb, ss, dataFolder);
+      }
+
+      return jsonResponse_({
+        status: "success",
+        revision: recRev,
+        updatedAt: recNow,
+        tenantKey: scope.tenantKey,
+        collection: colName,
+        id: recId
+      });
+    }
+
+    if (action === "save_kv" || action === "delete_kv") {
+      var kvNamespace = String(payload.namespace || "").trim();
+      var kvKeySave = String(payload.key || "").trim();
+      if (!kvNamespace || !kvKeySave) {
+        return jsonResponse_({ status: "error", statusCode: 400, message: "Namespace e chave são obrigatórios." }, 400);
+      }
+      var curKv = loadKvStore_(dataFolder);
+      if (!curKv[kvNamespace]) curKv[kvNamespace] = {};
+      if (action === "delete_kv") {
+        delete curKv[kvNamespace][kvKeySave];
+      } else {
+        curKv[kvNamespace][kvKeySave] = payload.value;
+      }
+      saveKvStore_(dataFolder, curKv);
+
+      var kvDb = loadJsonFile_(dataFolder, dataFileName, cachePrefix, true) || emptyDatabaseSnapshot_(scope.tenantKey);
+      var kvRev = (Number(kvDb.revision) || 0) + 1;
+      var kvNow = new Date().toISOString();
+      kvDb.revision = kvRev;
+      kvDb.updatedAt = kvNow;
+      var kvSer = JSON.stringify(kvDb);
+      upsertJsonFile_(dataFolder, dataFileName, kvSer);
+      putToChunkedCache_(cachePrefix, kvSer);
+      writeFastVersion_(scope.tenantKey, kvRev, kvNow);
+      appendDeltaEntry_(dataFolder, scope.tenantKey, {
+        revision: kvRev,
+        collection: "kv:" + kvNamespace,
+        op: action === "delete_kv" ? "delete" : "upsert",
+        id: kvKeySave,
+        record: action === "delete_kv" ? null : payload.value,
+        updatedAt: kvNow
+      });
+      return jsonResponse_({ status: "success", revision: kvRev, updatedAt: kvNow, namespace: kvNamespace, key: kvKeySave });
+    }
+
+    if (action === "reset_real_database") {
+      var fresh = emptyDatabaseSnapshot_("_admin_master");
+      fresh.revision = 1;
+      var freshNow = new Date().toISOString();
+      fresh.updatedAt = freshNow;
+      fresh.serverSavedAt = freshNow;
+      var freshSer = JSON.stringify(fresh);
+      upsertJsonFile_(tree.adminData, ROOT_FILE_NAME, freshSer);
+      putToChunkedCache_(getCachePrefix_("_admin_master"), freshSer);
+      writeFastVersion_("_admin_master", 1, freshNow);
+      upsertJsonFile_(tree.adminData, DELTA_LOG_FILE_NAME, JSON.stringify({ tenantKey: "_admin_master", entries: [] }));
+      syncCometDataToSheets_(ss, fresh, null, []);
+      return jsonResponse_({ status: "success", revision: 1, updatedAt: freshNow, message: "Base real zerada com sucesso (credenciais preservadas)." });
+    }
+
     return jsonResponse_({ status: "error", statusCode: 400, message: "Ação desconhecida: " + action }, 400);
   } catch (err) {
     return jsonResponse_({ status: "error", statusCode: 500, message: err.toString() }, 500);
@@ -615,9 +883,127 @@ function doPost(e) {
   }
 }
 
+function emptyDatabaseSnapshot_(tenantKey) {
+  return {
+    schemaVersion: 2,
+    app: "ASSESSMENT_COMET",
+    revision: 0,
+    updatedAt: new Date().toISOString(),
+    tenantKey: tenantKey || "_admin_master",
+    collections: {
+      companies: [],
+      completedTests: [],
+      managedUsers: [],
+      platformSettings: {},
+      releaseRules: [],
+      leadPackages: [],
+      companyPlans: [],
+      companyLedgers: {},
+      inviteLinks: [],
+      userEntitlements: {},
+      contracts: [],
+      invoices: []
+    }
+  };
+}
+
+function writeFastVersion_(tenantKey, revision, updatedAt) {
+  try {
+    CacheService.getScriptCache().put(
+      "comet_ver_" + sanitizeId_(tenantKey || "_admin_master"),
+      JSON.stringify({ revision: Number(revision) || 0, updatedAt: String(updatedAt || "") }),
+      CACHE_TTL_SECONDS
+    );
+  } catch (e) {}
+}
+
+function readFastVersion_(tenantKey) {
+  try {
+    var raw = CacheService.getScriptCache().get("comet_ver_" + sanitizeId_(tenantKey || "_admin_master"));
+    if (!raw) return null;
+    return JSON.parse(raw);
+  } catch (e) {
+    return null;
+  }
+}
+
+function appendDeltaEntry_(folder, tenantKey, entry) {
+  try {
+    var existing = loadJsonFile_(folder, DELTA_LOG_FILE_NAME, null, true) || { tenantKey: tenantKey, entries: [] };
+    if (!Array.isArray(existing.entries)) existing.entries = [];
+    existing.entries.push(entry);
+    if (existing.entries.length > MAX_DELTA_ENTRIES) {
+      existing.entries = existing.entries.slice(existing.entries.length - MAX_DELTA_ENTRIES);
+    }
+    existing.tenantKey = tenantKey;
+    upsertJsonFile_(folder, DELTA_LOG_FILE_NAME, JSON.stringify(existing));
+  } catch (e) {}
+}
+
+function readDeltaSince_(folder, dataFileName, cachePrefix, tenantKey, sinceRev) {
+  var db = loadJsonFile_(folder, dataFileName, cachePrefix, false);
+  var currentRev = Number(db && db.revision) || 0;
+  var updatedAt = (db && db.updatedAt) || "";
+  if (currentRev <= sinceRev) {
+    return { status: "success", tenantKey: tenantKey, revision: currentRev, updatedAt: updatedAt, changes: [], fullResyncRequired: false };
+  }
+  var log = loadJsonFile_(folder, DELTA_LOG_FILE_NAME, null, true);
+  if (!log || !Array.isArray(log.entries) || log.entries.length === 0) {
+    return { status: "success", tenantKey: tenantKey, revision: currentRev, updatedAt: updatedAt, changes: [], fullResyncRequired: true, snapshot: db };
+  }
+  var oldestRev = Number(log.entries[0].revision) || 0;
+  if (sinceRev < oldestRev - 1) {
+    return { status: "success", tenantKey: tenantKey, revision: currentRev, updatedAt: updatedAt, changes: [], fullResyncRequired: true, snapshot: db };
+  }
+  var changes = [];
+  for (var di = 0; di < log.entries.length; di++) {
+    if (Number(log.entries[di].revision) > sinceRev) {
+      changes.push(log.entries[di]);
+    }
+  }
+  return { status: "success", tenantKey: tenantKey, revision: currentRev, updatedAt: updatedAt, changes: changes, fullResyncRequired: false };
+}
+
+function loadKvStore_(folder) {
+  try {
+    var kv = loadJsonFile_(folder, KV_STORE_FILE_NAME, null, true);
+    return (kv && typeof kv === "object") ? kv : {};
+  } catch (e) {
+    return {};
+  }
+}
+
+function saveKvStore_(folder, kvObj) {
+  upsertJsonFile_(folder, KV_STORE_FILE_NAME, JSON.stringify(kvObj || {}));
+}
+
+function loadAuthCredentials_(tree) {
+  try {
+    var creds = loadJsonFile_(tree.adminData, AUTH_CREDENTIALS_FILE_NAME, null, true);
+    return (creds && typeof creds === "object") ? creds : {};
+  } catch (e) {
+    return {};
+  }
+}
+
+function saveAuthCredentials_(tree, credsObj) {
+  upsertJsonFile_(tree.adminData, AUTH_CREDENTIALS_FILE_NAME, JSON.stringify(credsObj || {}));
+}
+
 // =========================================================================
 // ÁRVORE DE PASTAS MULTI-TENANT & MIGRAÇÃO AUTOMÁTICA v5 -> v6
 // =========================================================================
+
+function constantTimeEqual_(a, b) {
+  var sa = String(a || "");
+  var sb = String(b || "");
+  if (sa.length !== sb.length) return false;
+  var diff = 0;
+  for (var i = 0; i < sa.length; i++) {
+    diff |= sa.charCodeAt(i) ^ sb.charCodeAt(i);
+  }
+  return diff === 0;
+}
 
 function validateSecurityToken_(e, payload) {
   var secret = PropertiesService.getScriptProperties().getProperty("API_SECRET");
@@ -628,7 +1014,7 @@ function validateSecurityToken_(e, payload) {
   } else if (e && e.parameter && (e.parameter.token || e.parameter.apiToken)) {
     reqToken = String(e.parameter.token || e.parameter.apiToken);
   }
-  if (reqToken.trim() !== String(secret).trim()) {
+  if (!constantTimeEqual_(reqToken.trim(), String(secret).trim())) {
     return { valid: false, error: "Token de segurança inválido ou ausente (API_SECRET)." };
   }
   return { valid: true };

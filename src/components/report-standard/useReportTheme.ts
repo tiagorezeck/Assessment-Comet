@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react';
+import { memoryStore } from '../../modules/database/memoryCloudStore';
 
 export function getInitialIsDark(): boolean {
   try {
     if (typeof document !== 'undefined' && document.documentElement.classList.contains('dark')) {
       return true;
     }
-    if (typeof localStorage !== 'undefined') {
-      return localStorage.getItem('disc_theme') === 'dark';
+    if (true) {
+      return memoryStore.getItem('disc_theme') === 'dark';
     }
   } catch {
     // ignore
@@ -19,10 +20,10 @@ export function toggleGlobalReportTheme(): boolean {
   try {
     if (nextDark) {
       document.documentElement.classList.add('dark');
-      localStorage.setItem('disc_theme', 'dark');
+      memoryStore.setItem('disc_theme', 'dark');
     } else {
       document.documentElement.classList.remove('dark');
-      localStorage.setItem('disc_theme', 'light');
+      memoryStore.setItem('disc_theme', 'light');
     }
     window.dispatchEvent(new Event('themechange'));
   } catch {

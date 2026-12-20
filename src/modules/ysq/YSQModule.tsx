@@ -1,3 +1,4 @@
+import { memoryStore } from '../database/memoryCloudStore';
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { AuthUser, CompletedTestRecord } from '../../types/auth';
 import { saveCompletedTest } from '../auth/authStore';
@@ -70,7 +71,7 @@ export const YSQModule: React.FC<YSQModuleProps> = ({
   const [report, setReport] = useState<AssessmentReport | null>(initialResult || null);
   const [savedReports, setSavedReports] = useState<AssessmentReport[]>(() => {
     try {
-      const stored = localStorage.getItem(STORAGE_SAVED_REPORTS);
+      const stored = memoryStore.getItem(STORAGE_SAVED_REPORTS);
       return stored ? JSON.parse(stored) : [];
     } catch {
       return [];
@@ -118,8 +119,8 @@ export const YSQModule: React.FC<YSQModuleProps> = ({
     setCurrentIdx(0);
     setVisitedIndices(new Set([0]));
     try {
-      localStorage.removeItem(STORAGE_DRAFT_ANSWERS);
-      localStorage.removeItem(STORAGE_DRAFT_PROFILE);
+      memoryStore.removeItem(STORAGE_DRAFT_ANSWERS);
+      memoryStore.removeItem(STORAGE_DRAFT_PROFILE);
     } catch {
       // ignore
     }
@@ -167,7 +168,7 @@ export const YSQModule: React.FC<YSQModuleProps> = ({
     if (!exists) {
       const updated = [report, ...savedReports];
       setSavedReports(updated);
-      localStorage.setItem(STORAGE_SAVED_REPORTS, JSON.stringify(updated));
+      memoryStore.setItem(STORAGE_SAVED_REPORTS, JSON.stringify(updated));
     }
   };
 
@@ -176,13 +177,13 @@ export const YSQModule: React.FC<YSQModuleProps> = ({
   const handleDeleteReport = (reportId: string) => {
     const updated = savedReports.filter((r) => r.id !== reportId);
     setSavedReports(updated);
-    localStorage.setItem(STORAGE_SAVED_REPORTS, JSON.stringify(updated));
+    memoryStore.setItem(STORAGE_SAVED_REPORTS, JSON.stringify(updated));
   };
 
   const handleImportReport = (importedReport: AssessmentReport) => {
     const updated = [importedReport, ...savedReports.filter((r) => r.id !== importedReport.id)];
     setSavedReports(updated);
-    localStorage.setItem(STORAGE_SAVED_REPORTS, JSON.stringify(updated));
+    memoryStore.setItem(STORAGE_SAVED_REPORTS, JSON.stringify(updated));
     setReport(importedReport);
     setStep('report');
   };
@@ -213,7 +214,7 @@ export const YSQModule: React.FC<YSQModuleProps> = ({
     const updated = [generatedReport, ...savedReports];
     setSavedReports(updated);
     try {
-      localStorage.setItem(STORAGE_SAVED_REPORTS, JSON.stringify(updated));
+      memoryStore.setItem(STORAGE_SAVED_REPORTS, JSON.stringify(updated));
     } catch {
       // ignore
     }

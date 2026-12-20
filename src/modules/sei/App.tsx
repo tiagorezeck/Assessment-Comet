@@ -1,3 +1,4 @@
+import { memoryStore } from '../database/memoryCloudStore';
 /**
  * @license
  * SPDX-License-Identifier: Apache-2.0
@@ -178,7 +179,7 @@ function MainApp() {
 
   const handleClearHistory = () => {
     try {
-      localStorage.removeItem('learnertype_saved_results_v1');
+      memoryStore.removeItem('learnertype_saved_results_v1');
       setSavedResults([]);
     } catch {
       // ignore

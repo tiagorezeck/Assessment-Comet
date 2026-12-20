@@ -1,6 +1,6 @@
 {
-  "name": "DISC Assessment Platform",
-  "description": "Professional DISC personality assessment platform with 200+ question bank, dynamic 68-question sessions, radar chart profiling, and comprehensive 12-section behavioral reports.",
+  "name": "Assessment COMET",
+  "description": "Plataforma integrada multiempresa de avaliações comportamentais, Central de Relatórios, IAN e motor em tempo real Drive/Sheets.",
   "requestFramePermissions": ["microphone"],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

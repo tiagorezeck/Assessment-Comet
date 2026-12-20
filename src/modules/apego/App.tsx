@@ -1,3 +1,4 @@
+import { memoryStore } from '../database/memoryCloudStore';
 import React, { useState, useEffect } from 'react';
 import { Header } from './components/Header';
 import { AssessmentView } from './components/AssessmentView';
@@ -14,7 +15,7 @@ const STORAGE_KEY = 'inventario_apego_respostas_v1';
 export default function App() {
   const [respostas, setRespostas] = useState<Record<number, number>>(() => {
     try {
-      const saved = localStorage.getItem(STORAGE_KEY);
+      const saved = memoryStore.getItem(STORAGE_KEY);
       if (saved) {
         return JSON.parse(saved);
       }
@@ -29,7 +30,7 @@ export default function App() {
   // Save to localStorage
   useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(respostas));
+      memoryStore.setItem(STORAGE_KEY, JSON.stringify(respostas));
     } catch (e) {
       console.error('Falha ao salvar respostas:', e);
     }
@@ -53,7 +54,7 @@ export default function App() {
   const handleClear = () => {
     setRespostas({});
     try {
-      localStorage.removeItem(STORAGE_KEY);
+      memoryStore.removeItem(STORAGE_KEY);
     } catch (e) {
       console.error(e);
     }

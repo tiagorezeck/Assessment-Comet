@@ -1,4 +1,5 @@
 import { TKIAssessmentResult } from '../types/tki';
+import { memoryStore } from '../../database/memoryCloudStore';
 
 export const WEBHOOK_URL =
   ((import.meta as any).env?.VITE_WEBHOOK_URL as string) || '';
@@ -27,9 +28,9 @@ export async function submitTKIAssessmentData(result: TKIAssessmentResult): Prom
 
   // 1. Save backup to LocalStorage
   try {
-    const history = JSON.parse(localStorage.getItem('tki_assessment_history') || '[]');
+    const history = JSON.parse(memoryStore.getItem('tki_assessment_history') || '[]');
     history.push(payload);
-    localStorage.setItem('tki_assessment_history', JSON.stringify(history));
+    memoryStore.setItem('tki_assessment_history', JSON.stringify(history));
   } catch (err) {
     console.warn('Não foi possível salvar no localStorage:', err);
   }

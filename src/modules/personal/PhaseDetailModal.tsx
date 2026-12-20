@@ -1,3 +1,4 @@
+import { memoryStore } from '../database/memoryCloudStore';
 import React, { useState, useEffect } from 'react';
 import { AuthUser, CompletedTestRecord } from '../../types/auth';
 import { FONT, SANS } from '../../data/discData';
@@ -130,11 +131,11 @@ export const PhaseDetailModal: React.FC<PhaseDetailModalProps> = ({
     const isDark = document.documentElement.classList.contains('dark');
     if (isDark) {
       document.documentElement.classList.remove('dark');
-      localStorage.setItem('disc_theme', 'light');
+      memoryStore.setItem('disc_theme', 'light');
       setTheme('light');
     } else {
       document.documentElement.classList.add('dark');
-      localStorage.setItem('disc_theme', 'dark');
+      memoryStore.setItem('disc_theme', 'dark');
       setTheme('dark');
     }
     window.dispatchEvent(new Event('themechange'));

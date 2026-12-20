@@ -1,4 +1,5 @@
 import { QuizReport, UnifiedDraft, UnifiedLeadershipReport } from '../types/quiz';
+import { memoryStore } from '../../database/memoryCloudStore';
 
 const INDIVIDUAL_REPORTS_KEY = 'leaderlens_br_reports_v1';
 const UNIFIED_REPORTS_KEY = 'leaderlens_br_unified_reports_v1';
@@ -8,7 +9,7 @@ const THEME_KEY = 'leaderlens_br_theme_v1';
 // Individual Reports
 export function loadSavedReports(): QuizReport[] {
   try {
-    const raw = localStorage.getItem(INDIVIDUAL_REPORTS_KEY);
+    const raw = memoryStore.getItem(INDIVIDUAL_REPORTS_KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     return Array.isArray(parsed) ? parsed : [];
@@ -21,7 +22,7 @@ export function saveReport(report: QuizReport): QuizReport[] {
   const existing = loadSavedReports();
   const updated = [report, ...existing];
   try {
-    localStorage.setItem(INDIVIDUAL_REPORTS_KEY, JSON.stringify(updated));
+    memoryStore.setItem(INDIVIDUAL_REPORTS_KEY, JSON.stringify(updated));
   } catch {
     // Ignore storage quota errors
   }
@@ -31,7 +32,7 @@ export function saveReport(report: QuizReport): QuizReport[] {
 export function deleteReport(reportId: string): QuizReport[] {
   const updated = loadSavedReports().filter((r) => r.id !== reportId);
   try {
-    localStorage.setItem(INDIVIDUAL_REPORTS_KEY, JSON.stringify(updated));
+    memoryStore.setItem(INDIVIDUAL_REPORTS_KEY, JSON.stringify(updated));
   } catch {
     // Ignore
   }
@@ -40,7 +41,7 @@ export function deleteReport(reportId: string): QuizReport[] {
 
 export function clearAllReports(): void {
   try {
-    localStorage.removeItem(INDIVIDUAL_REPORTS_KEY);
+    memoryStore.removeItem(INDIVIDUAL_REPORTS_KEY);
   } catch {
     // Ignore
   }
@@ -49,7 +50,7 @@ export function clearAllReports(): void {
 // Unified 13-Block Reports
 export function loadUnifiedReports(): UnifiedLeadershipReport[] {
   try {
-    const raw = localStorage.getItem(UNIFIED_REPORTS_KEY);
+    const raw = memoryStore.getItem(UNIFIED_REPORTS_KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     return Array.isArray(parsed) ? parsed : [];
@@ -62,7 +63,7 @@ export function saveUnifiedReport(report: UnifiedLeadershipReport): UnifiedLeade
   const existing = loadUnifiedReports();
   const updated = [report, ...existing];
   try {
-    localStorage.setItem(UNIFIED_REPORTS_KEY, JSON.stringify(updated));
+    memoryStore.setItem(UNIFIED_REPORTS_KEY, JSON.stringify(updated));
   } catch {
     // Ignore
   }
@@ -72,7 +73,7 @@ export function saveUnifiedReport(report: UnifiedLeadershipReport): UnifiedLeade
 export function deleteUnifiedReport(reportId: string): UnifiedLeadershipReport[] {
   const updated = loadUnifiedReports().filter((r) => r.id !== reportId);
   try {
-    localStorage.setItem(UNIFIED_REPORTS_KEY, JSON.stringify(updated));
+    memoryStore.setItem(UNIFIED_REPORTS_KEY, JSON.stringify(updated));
   } catch {
     // Ignore
   }
@@ -81,7 +82,7 @@ export function deleteUnifiedReport(reportId: string): UnifiedLeadershipReport[]
 
 export function clearAllUnifiedReports(): void {
   try {
-    localStorage.removeItem(UNIFIED_REPORTS_KEY);
+    memoryStore.removeItem(UNIFIED_REPORTS_KEY);
   } catch {
     // Ignore
   }
@@ -107,7 +108,7 @@ function draftKey(userId?: string): string {
 
 export function loadUnifiedDraft(userId?: string): UnifiedDraft {
   try {
-    const raw = localStorage.getItem(draftKey(userId));
+    const raw = memoryStore.getItem(draftKey(userId));
     if (!raw) return createEmptyDraft();
     const parsed = JSON.parse(raw);
     if (parsed && typeof parsed === 'object' && parsed.answersByQuiz) {
@@ -121,7 +122,7 @@ export function loadUnifiedDraft(userId?: string): UnifiedDraft {
 
 export function saveUnifiedDraft(draft: UnifiedDraft, userId?: string): void {
   try {
-    localStorage.setItem(
+    memoryStore.setItem(
       draftKey(userId),
       JSON.stringify({ ...draft, updatedAt: new Date().toISOString() })
     );
@@ -133,7 +134,7 @@ export function saveUnifiedDraft(draft: UnifiedDraft, userId?: string): void {
 export function clearUnifiedDraft(userId?: string): UnifiedDraft {
   const fresh = createEmptyDraft();
   try {
-    localStorage.removeItem(draftKey(userId));
+    memoryStore.removeItem(draftKey(userId));
   } catch {
     // Ignore
   }
@@ -143,7 +144,7 @@ export function clearUnifiedDraft(userId?: string): UnifiedDraft {
 // Theme
 export function loadThemePreference(): 'light' | 'dark' {
   try {
-    const val = localStorage.getItem(THEME_KEY);
+    const val = memoryStore.getItem(THEME_KEY);
     return val === 'dark' ? 'dark' : 'light';
   } catch {
     return 'light';
@@ -152,7 +153,7 @@ export function loadThemePreference(): 'light' | 'dark' {
 
 export function saveThemePreference(theme: 'light' | 'dark'): void {
   try {
-    localStorage.setItem(THEME_KEY, theme);
+    memoryStore.setItem(THEME_KEY, theme);
   } catch {
     // Ignore
   }

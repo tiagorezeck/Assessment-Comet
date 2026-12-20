@@ -1,3 +1,4 @@
+import { memoryStore } from '../database/memoryCloudStore';
 import React, { useState, useEffect, useRef } from 'react';
 import { AuthUser, CompletedTestRecord } from '../../types/auth';
 import { saveCompletedTest } from '../auth/authStore';
@@ -72,7 +73,7 @@ interface SavedState {
 const safeStorage = {
   get(): SavedState | null {
     try {
-      const raw = window.localStorage.getItem(STORAGE_KEY);
+      const raw = memoryStore.getItem(STORAGE_KEY);
       return raw ? JSON.parse(raw) : null;
     } catch {
       return null;
@@ -80,14 +81,14 @@ const safeStorage = {
   },
   set(data: SavedState): void {
     try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      memoryStore.setItem(STORAGE_KEY, JSON.stringify(data));
     } catch {
       // Storage blocked (private mode, etc.)
     }
   },
   clear(): void {
     try {
-      window.localStorage.removeItem(STORAGE_KEY);
+      memoryStore.removeItem(STORAGE_KEY);
     } catch {
       // Ignore
     }
@@ -219,11 +220,11 @@ export const AncorasModule: React.FC<AncorasModuleProps> = ({
     const isDark = document.documentElement.classList.contains('dark');
     if (isDark) {
       document.documentElement.classList.remove('dark');
-      localStorage.setItem('disc_theme', 'light');
+      memoryStore.setItem('disc_theme', 'light');
       setTheme('light');
     } else {
       document.documentElement.classList.add('dark');
-      localStorage.setItem('disc_theme', 'dark');
+      memoryStore.setItem('disc_theme', 'dark');
       setTheme('dark');
     }
     window.dispatchEvent(new Event('themechange'));
@@ -268,7 +269,7 @@ export const AncorasModule: React.FC<AncorasModuleProps> = ({
       return resolvedInitialCabin;
     }
     try {
-      const raw = localStorage.getItem('comet_cabin_v1');
+      const raw = memoryStore.getItem('comet_cabin_v1');
       if (raw) {
         const parsed = JSON.parse(raw);
         if (parsed && typeof parsed.answers === 'object' && Object.keys(parsed.answers).length >= 164) {
@@ -286,7 +287,7 @@ export const AncorasModule: React.FC<AncorasModuleProps> = ({
       return resolvedInitialRiasec;
     }
     try {
-      const raw = localStorage.getItem('comet_riasec_v1');
+      const raw = memoryStore.getItem('comet_riasec_v1');
       if (raw) {
         const parsed = JSON.parse(raw);
         if (parsed && typeof parsed.answers === 'object') {
@@ -713,7 +714,7 @@ export const AncorasModule: React.FC<AncorasModuleProps> = ({
     safeStorage.clear();
     setSavedProgress(null);
     try {
-      const completedRaw = window.localStorage.getItem(ANCORAS_COMPLETED_STORAGE_KEY);
+      const completedRaw = memoryStore.getItem(ANCORAS_COMPLETED_STORAGE_KEY);
       if (completedRaw) {
         const parsed = JSON.parse(completedRaw);
         if (parsed && parsed.ratings && Array.isArray(parsed.bonus)) {
@@ -962,7 +963,7 @@ export const AncorasModule: React.FC<AncorasModuleProps> = ({
       };
       setCompletedAncoras(completedPayload);
       try {
-        window.localStorage.setItem(
+        memoryStore.setItem(
           ANCORAS_COMPLETED_STORAGE_KEY,
           JSON.stringify(completedPayload)
         );

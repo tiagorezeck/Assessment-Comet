@@ -1,3 +1,12 @@
+import {
+  apiFetch,
+  AUTH_UNAUTHORIZED_EVENT,
+  bootstrapFromCloud,
+  memoryStore,
+  resetAllCloudStateOnLogout,
+  setAuthMetaState,
+  startRealtimePolling,
+} from './modules/database/memoryCloudStore';
 import React, { useEffect, useState } from 'react';
 import { DiscStyle, ForcedAnswer, ProfileBreakdown, QuestionSet, Scores } from './types/disc';
 import { AuthUser, CompletedTestRecord, PendingInviteContext, UserRole } from './types/auth';
@@ -159,7 +168,7 @@ export default function App() {
           new URLSearchParams(window.location.search).get('convite') ||
           new URLSearchParams(window.location.search).get('empresa')
       );
-      enteredApp = sessionStorage.getItem('comet_entered_app') === '1';
+      enteredApp = memoryStore.getItem('comet_entered_app') === '1';
     } catch {
       // ignore
     }
@@ -181,7 +190,7 @@ export default function App() {
     try {
       return (
         initialBoot.user?.role === 'admin' ||
-        sessionStorage.getItem('comet_admin_switcher') === '1'
+        memoryStore.getItem('comet_admin_switcher') === '1'
       );
     } catch {
       return initialBoot.user?.role === 'admin';
@@ -200,7 +209,7 @@ export default function App() {
   // Theme State ('light' | 'dark')
   const [theme, setTheme] = useState<'light' | 'dark'>(() => {
     try {
-      const stored = localStorage.getItem('disc_theme');
+      const stored = memoryStore.getItem('disc_theme');
       return stored === 'dark' ? 'dark' : 'light';
     } catch {
       return 'light';
@@ -209,7 +218,7 @@ export default function App() {
 
   useEffect(() => {
     try {
-      localStorage.setItem('disc_theme', theme);
+      memoryStore.setItem('disc_theme', theme);
       if (theme === 'dark') {
         document.documentElement.classList.add('dark');
       } else {
@@ -238,7 +247,7 @@ export default function App() {
     const nextTheme = theme === 'light' ? 'dark' : 'light';
     setTheme(nextTheme);
     try {
-      localStorage.setItem('disc_theme', nextTheme);
+      memoryStore.setItem('disc_theme', nextTheme);
       if (nextTheme === 'dark') {
         document.documentElement.classList.add('dark');
       } else {
@@ -495,6 +504,56 @@ export default function App() {
     }
   }, []);
 
+  // Restaurar sessão real via Cookie HttpOnly e iniciar sincronização em tempo real
+  useEffect(() => {
+    let active = true;
+    const handleUnauthorized = () => {
+      if (!active || isDemoSessionActive()) return;
+      resetAllCloudStateOnLogout();
+      setCurrentUser(null);
+      setStoredCurrentUser(null);
+      setShowOffersScreen(false);
+      setShowLoginModal(true);
+    };
+    window.addEventListener(AUTH_UNAUTHORIZED_EVENT, handleUnauthorized);
+
+    if (!isDemoSessionActive()) {
+      void apiFetch('/api/auth/session', { method: 'GET' })
+        .then(async (res) => {
+          if (!res.ok || !active) return;
+          const data = await res.json();
+          if (!active) return;
+          setAuthMetaState({
+            authenticated: Boolean(data.authenticated),
+            needsInitialAdminSetup: Boolean(data.needsInitialAdminSetup),
+            storageBackend: data.storageBackend,
+          });
+          if (data.authenticated && data.user) {
+            await bootstrapFromCloud();
+            startRealtimePolling();
+            const restored: AuthUser = {
+              id: data.user.id,
+              name: data.user.name,
+              email: data.user.email,
+              role: data.user.role,
+              companyId: data.user.companyId,
+              companyName: data.user.companyName,
+            };
+            setCurrentUser(restored);
+            setStoredCurrentUser(restored);
+            setShowLandingPage(false);
+            setShowLoginModal(false);
+          }
+        })
+        .catch(() => {});
+    }
+
+    return () => {
+      active = false;
+      window.removeEventListener(AUTH_UNAUTHORIZED_EVENT, handleUnauthorized);
+    };
+  }, []);
+
   // Listen to fullscreen changes to update icon state and reset scroll top
   useEffect(() => {
     const handleFullscreenChange = () => {
@@ -603,11 +662,11 @@ export default function App() {
 
     const adminActive = user.role === 'admin';
     try {
-      sessionStorage.setItem('comet_entered_app', '1');
+      memoryStore.setItem('comet_entered_app', '1');
       if (adminActive) {
-        sessionStorage.setItem('comet_admin_switcher', '1');
+        memoryStore.setItem('comet_admin_switcher', '1');
       } else {
-        sessionStorage.removeItem('comet_admin_switcher');
+        memoryStore.removeItem('comet_admin_switcher');
       }
     } catch {
       // ignore
@@ -727,7 +786,7 @@ export default function App() {
   const handleExitDemo = () => {
     exitDemoSession();
     try {
-      sessionStorage.removeItem('comet_admin_switcher');
+      memoryStore.removeItem('comet_admin_switcher');
     } catch {
       // ignore
     }
@@ -753,14 +812,17 @@ export default function App() {
       handleExitDemo();
       return;
     }
-    try {
-      sessionStorage.removeItem('comet_admin_switcher');
-    } catch {
-      // ignore
-    }
+    void apiFetch('/api/auth/logout', { method: 'POST' }).catch(() => {});
+    resetAllCloudStateOnLogout();
     setAdminSwitcherUnlocked(false);
     setLoginInitialRole(currentUser?.role || 'pessoal');
+    setCurrentUser(null);
+    setStoredCurrentUser(null);
     setShowOffersScreen(false);
+    clearAllActiveHistoricalRecords();
+    setReportCenterPlaylist([]);
+    setActiveReportPlaylistIndex(-1);
+    setActiveDiscRecordId(undefined);
     setShowLoginModal(true);
   };
 
@@ -1881,7 +1943,7 @@ export default function App() {
           setDemoNotice(null);
           setShowLandingPage(true);
           try {
-            sessionStorage.removeItem('comet_entered_app');
+            memoryStore.removeItem('comet_entered_app');
           } catch {
             // ignore
           }

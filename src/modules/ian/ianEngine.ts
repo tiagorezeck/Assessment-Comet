@@ -1,3 +1,4 @@
+import { apiFetch } from '../database/memoryCloudStore';
 import { serializeSnapshotForApi } from './ianContextBuilder';
 import {
   IanAction,
@@ -57,7 +58,7 @@ export async function sendIanTurn(params: {
   }
 
   try {
-    const response = await fetch('/api/ian', {
+    const response = await apiFetch('/api/ian', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({

@@ -5,6 +5,7 @@
 
 import { VarkModality, KolbDimension, GardnerIntelligence } from '../data/quizData';
 import { VarkScores, KolbScores, GardnerScores } from './scoring';
+import { memoryStore } from '../../database/memoryCloudStore';
 
 export interface SavedResultItem {
   id: string;
@@ -39,7 +40,7 @@ export function saveResult(
       ...(typeof durationSeconds === 'number' ? { durationSeconds } : {}),
     };
     const updated = [item, ...list.filter((x) => x.model !== model)];
-    localStorage.setItem(STORAGE_KEY_SAVED_RESULTS, JSON.stringify(updated));
+    memoryStore.setItem(STORAGE_KEY_SAVED_RESULTS, JSON.stringify(updated));
   } catch (err) {
     console.error('Failed to save result:', err);
   }
@@ -47,7 +48,7 @@ export function saveResult(
 
 export function getSavedResults(): SavedResultItem[] {
   try {
-    const data = localStorage.getItem(STORAGE_KEY_SAVED_RESULTS);
+    const data = memoryStore.getItem(STORAGE_KEY_SAVED_RESULTS);
     if (!data) return [];
     return JSON.parse(data);
   } catch {
@@ -66,7 +67,7 @@ export function saveQuizProgress(
   answers: (VarkModality | KolbDimension | number | string | null)[]
 ): void {
   try {
-    localStorage.setItem(
+    memoryStore.setItem(
       `${STORAGE_KEY_QUIZ_PROGRESS}_${model}`,
       JSON.stringify({ currentIndex, answers, timestamp: Date.now() })
     );
@@ -79,7 +80,7 @@ export function getQuizProgress(
   model: string
 ): { currentIndex: number; answers: (any | null)[] } | null {
   try {
-    const raw = localStorage.getItem(`${STORAGE_KEY_QUIZ_PROGRESS}_${model}`);
+    const raw = memoryStore.getItem(`${STORAGE_KEY_QUIZ_PROGRESS}_${model}`);
     if (!raw) return null;
     const parsed = JSON.parse(raw);
     return parsed;
@@ -90,7 +91,7 @@ export function getQuizProgress(
 
 export function clearQuizProgress(model: string): void {
   try {
-    localStorage.removeItem(`${STORAGE_KEY_QUIZ_PROGRESS}_${model}`);
+    memoryStore.removeItem(`${STORAGE_KEY_QUIZ_PROGRESS}_${model}`);
   } catch {
     // ignore
   }
@@ -170,7 +171,7 @@ export function seedSampleResults(locale: 'pt' | 'en' | 'ko' = 'pt'): SavedResul
 
   const samples = [varkItem, kolbItem, gardnerItem];
   try {
-    localStorage.setItem(STORAGE_KEY_SAVED_RESULTS, JSON.stringify(samples));
+    memoryStore.setItem(STORAGE_KEY_SAVED_RESULTS, JSON.stringify(samples));
   } catch (err) {
     console.error('Failed to seed sample results:', err);
   }

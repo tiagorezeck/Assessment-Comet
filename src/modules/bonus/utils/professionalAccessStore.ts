@@ -1,4 +1,5 @@
 import { ProfessionalAccessState } from '../types/bonus';
+import { memoryStore } from '../../database/memoryCloudStore';
 
 const STORAGE_PREFIX = 'comet_bonus_prof_access_v1';
 export const PROFESSIONAL_ACCESS_EVENT = 'comet_bonus_prof_access_change';
@@ -18,7 +19,7 @@ function getKey(userId?: string): string {
 
 export function getProfessionalAccessState(userId?: string): ProfessionalAccessState {
   try {
-    const raw = localStorage.getItem(getKey(userId));
+    const raw = memoryStore.getItem(getKey(userId));
     if (raw) {
       const parsed = JSON.parse(raw);
       return { ...DEFAULT_STATE, ...parsed };
@@ -34,7 +35,7 @@ export function saveProfessionalAccessState(
   next: ProfessionalAccessState
 ): ProfessionalAccessState {
   try {
-    localStorage.setItem(getKey(userId), JSON.stringify(next));
+    memoryStore.setItem(getKey(userId), JSON.stringify(next));
     window.dispatchEvent(new CustomEvent(PROFESSIONAL_ACCESS_EVENT));
   } catch {
     // ignore
@@ -44,7 +45,7 @@ export function saveProfessionalAccessState(
 
 export function clearProfessionalAccessState(userId?: string): ProfessionalAccessState {
   try {
-    localStorage.removeItem(getKey(userId));
+    memoryStore.removeItem(getKey(userId));
     window.dispatchEvent(new CustomEvent(PROFESSIONAL_ACCESS_EVENT));
   } catch {
     // ignore

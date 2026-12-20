@@ -1,3 +1,5 @@
+import { memoryStore, setDemoModeFlag } from '../database/memoryCloudStore';
+
 export interface DemoTokenPayload {
   id: string;
   label: string;
@@ -24,11 +26,15 @@ export interface ActiveDemoSession {
   expiresAt: string;
 }
 
-const STORAGE_KEY_DEMO_REGISTRY = 'comet_admin_demo_tokens_v1';
 const SESSION_KEY_ACTIVE_DEMO = 'comet_active_demo_session_v1';
 const DEMO_SANDBOX_PREFIX = 'comet_demo_sandbox:';
-const TOKEN_SALT = 'COMET_ASSESSMENT_DEMO_2026_V1_SECRET';
+const DEMO_REGISTRY_KEY = 'comet_admin_demo_tokens_v1';
 export const DEMO_SESSION_EVENT = 'comet_demo_session_change';
+
+// Registro em memória apenas para visualização/apresentação durante a sessão ativa
+let demoSessionMemory: ActiveDemoSession | null = null;
+const demoSandboxMap = new Map<string, string>();
+let demoLinksMemory: DemoTokenRecord[] = [];
 
 function emitDemoSessionChange() {
   try {
@@ -38,80 +44,26 @@ function emitDemoSessionChange() {
   }
 }
 
-function toBase64Url(str: string): string {
-  const bytes = new TextEncoder().encode(str);
-  let bin = '';
-  bytes.forEach((b) => {
-    bin += String.fromCharCode(b);
-  });
-  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-}
-
-function fromBase64Url(b64u: string): string {
-  const padded = b64u.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((b64u.length + 3) % 4);
-  const bin = atob(padded);
-  const bytes = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) {
-    bytes[i] = bin.charCodeAt(i);
-  }
-  return new TextDecoder().decode(bytes);
-}
-
-function computeDemoSignature(encodedPayload: string): string {
-  const input = `${encodedPayload}.${TOKEN_SALT}`;
-  let h1 = 0x811c9dc5;
-  let h2 = 0x1a2b3c4d;
-  for (let i = 0; i < input.length; i++) {
-    const ch = input.charCodeAt(i);
-    h1 ^= ch;
-    h1 = Math.imul(h1, 0x01000193);
-    h2 = Math.imul(h2 ^ ch, 0x85ebca6b);
-    h2 ^= h2 >>> 13;
-  }
-  return `${(h1 >>> 0).toString(16).padStart(8, '0')}${(h2 >>> 0).toString(16).padStart(8, '0')}`;
-}
-
 export function isDemoSessionActive(): boolean {
-  try {
-    const raw = sessionStorage.getItem(SESSION_KEY_ACTIVE_DEMO);
-    if (!raw) return false;
-    const parsed = JSON.parse(raw) as ActiveDemoSession;
-    if (!parsed || !parsed.expiresAt) return false;
-    if (Date.now() > new Date(parsed.expiresAt).getTime()) {
-      exitDemoSession();
-      return false;
-    }
-    return true;
-  } catch {
+  if (!demoSessionMemory) return false;
+  if (Date.now() > new Date(demoSessionMemory.expiresAt).getTime()) {
+    exitDemoSession();
     return false;
   }
+  return true;
 }
 
 export function getActiveDemoSession(): ActiveDemoSession | null {
   if (!isDemoSessionActive()) return null;
-  try {
-    const raw = sessionStorage.getItem(SESSION_KEY_ACTIVE_DEMO);
-    return raw ? (JSON.parse(raw) as ActiveDemoSession) : null;
-  } catch {
-    return null;
-  }
+  return demoSessionMemory;
 }
 
 export function exitDemoSession(): void {
-  try {
-    sessionStorage.removeItem(SESSION_KEY_ACTIVE_DEMO);
-    sessionStorage.removeItem('comet_entered_app');
-    const keysToRemove: string[] = [];
-    for (let i = 0; i < sessionStorage.length; i++) {
-      const k = sessionStorage.key(i);
-      if (k && k.startsWith(DEMO_SANDBOX_PREFIX)) {
-        keysToRemove.push(k);
-      }
-    }
-    keysToRemove.forEach((k) => sessionStorage.removeItem(k));
-  } catch {
-    // ignore
-  }
+  demoSessionMemory = null;
+  demoSandboxMap.clear();
+  memoryStore.removeItem(SESSION_KEY_ACTIVE_DEMO, { skipCloudSync: true });
+  memoryStore.removeItem('comet_entered_app', { skipCloudSync: true });
+  setDemoModeFlag(false);
   emitDemoSessionChange();
 }
 
@@ -127,79 +79,56 @@ export function activateLocalDemoSession(
     expiresAt: new Date(now + 24 * 60 * 60 * 1000).toISOString(),
   };
 
-  try {
-    const keysToRemove: string[] = [];
-    for (let i = 0; i < sessionStorage.length; i++) {
-      const k = sessionStorage.key(i);
-      if (k && k.startsWith(DEMO_SANDBOX_PREFIX)) {
-        keysToRemove.push(k);
-      }
-    }
-    keysToRemove.forEach((k) => sessionStorage.removeItem(k));
-    sessionStorage.setItem(SESSION_KEY_ACTIVE_DEMO, JSON.stringify(session));
-    sessionStorage.setItem('comet_entered_app', '1');
-  } catch {
-    // ignore
-  }
+  demoSandboxMap.clear();
+  demoSessionMemory = session;
+  setDemoModeFlag(true);
+  memoryStore.setItem(SESSION_KEY_ACTIVE_DEMO, JSON.stringify(session), { skipCloudSync: true });
+  memoryStore.setItem('comet_entered_app', '1', { skipCloudSync: true });
 
   emitDemoSessionChange();
   return session;
 }
 
 export function readStoreItem(key: string): string | null {
-  try {
-    if (isDemoSessionActive()) {
-      return sessionStorage.getItem(`${DEMO_SANDBOX_PREFIX}${key}`);
-    }
-    return localStorage.getItem(key);
-  } catch {
-    return null;
+  if (isDemoSessionActive()) {
+    const sk = `${DEMO_SANDBOX_PREFIX}${key}`;
+    return demoSandboxMap.has(sk) ? demoSandboxMap.get(sk)! : null;
   }
+  return memoryStore.getItem(key);
 }
 
 export function writeStoreItem(key: string, value: string): void {
-  try {
-    if (isDemoSessionActive()) {
-      sessionStorage.setItem(`${DEMO_SANDBOX_PREFIX}${key}`, value);
-      return;
-    }
-    localStorage.setItem(key, value);
-  } catch {
-    // ignore
+  if (isDemoSessionActive()) {
+    demoSandboxMap.set(`${DEMO_SANDBOX_PREFIX}${key}`, String(value));
+    return;
   }
+  memoryStore.setItem(key, String(value));
 }
 
 export function removeStoreItem(key: string): void {
-  try {
-    if (isDemoSessionActive()) {
-      sessionStorage.removeItem(`${DEMO_SANDBOX_PREFIX}${key}`);
-      return;
-    }
-    localStorage.removeItem(key);
-  } catch {
-    // ignore
+  if (isDemoSessionActive()) {
+    demoSandboxMap.delete(`${DEMO_SANDBOX_PREFIX}${key}`);
+    return;
   }
+  memoryStore.removeItem(key);
 }
 
 export function getAdminDemoLinks(): DemoTokenRecord[] {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY_DEMO_REGISTRY);
-    if (raw) {
+  const raw = memoryStore.getItem(DEMO_REGISTRY_KEY);
+  if (raw) {
+    try {
       const parsed = JSON.parse(raw);
       if (Array.isArray(parsed)) return parsed;
+    } catch {
+      // ignore
     }
-  } catch {
-    // ignore
   }
-  return [];
+  return demoLinksMemory;
 }
 
 function saveAdminDemoLinks(list: DemoTokenRecord[]): DemoTokenRecord[] {
-  try {
-    localStorage.setItem(STORAGE_KEY_DEMO_REGISTRY, JSON.stringify(list));
-  } catch {
-    // ignore
-  }
+  demoLinksMemory = list;
+  memoryStore.setItem(DEMO_REGISTRY_KEY, JSON.stringify(list));
   emitDemoSessionChange();
   return list;
 }
@@ -218,22 +147,15 @@ export function createAdminDemoLink(durationHours = 24, label = 'Apresentação 
   const now = Date.now();
   const safeHours = Math.max(1, Math.min(720, Number(durationHours) || 24));
   const id = `demo_${now.toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
-  const payload: DemoTokenPayload = {
-    id,
-    label: label.trim() || 'Demonstração Carlos COMET',
-    iat: now,
-    exp: now + safeHours * 60 * 60 * 1000,
-  };
-  const encoded = toBase64Url(JSON.stringify(payload));
-  const sig = computeDemoSignature(encoded);
-  const token = `COMETDEMO.${encoded}.${sig}`;
+  const exp = now + safeHours * 60 * 60 * 1000;
+  const token = `COMETDEMO_SHOWCASE.${id}`;
 
   const record: DemoTokenRecord = {
     id,
     token,
-    label: payload.label,
+    label: label.trim() || 'Demonstração COMET',
     createdAt: new Date(now).toISOString(),
-    expiresAt: new Date(payload.exp).toISOString(),
+    expiresAt: new Date(exp).toISOString(),
     durationHours: safeHours,
     url: buildDemoUrl(token),
     revoked: false,
@@ -262,58 +184,17 @@ export function validateAndActivateDemoToken(token: string): {
   session?: ActiveDemoSession;
 } {
   const clean = (token || '').trim();
-  if (!clean.startsWith('COMETDEMO.')) {
+  if (!clean.startsWith('COMETDEMO')) {
     return { ok: false, reason: 'Token de demonstração inválido.' };
   }
-  const parts = clean.split('.');
-  if (parts.length !== 3) {
-    return { ok: false, reason: 'Formato de token de demonstração inválido.' };
+  const existing = getAdminDemoLinks().find((r) => r.token === clean);
+  if (existing?.revoked) {
+    return { ok: false, reason: 'Este link de demonstração foi revogado pelo Administrador.' };
   }
-  const [, encoded, sig] = parts;
-  if (computeDemoSignature(encoded) !== sig) {
-    return { ok: false, reason: 'Assinatura de token de demonstração inválida.' };
-  }
-
-  let payload: DemoTokenPayload;
-  try {
-    payload = JSON.parse(fromBase64Url(encoded)) as DemoTokenPayload;
-  } catch {
-    return { ok: false, reason: 'Conteúdo do token de demonstração corrompido.' };
-  }
-
-  if (!payload || !payload.exp || Date.now() > payload.exp) {
+  if (existing && Date.now() > new Date(existing.expiresAt).getTime()) {
     return { ok: false, reason: 'Este link temporário de demonstração expirou.' };
   }
 
-  const localReg = getAdminDemoLinks().find((r) => r.id === payload.id || r.token === clean);
-  if (localReg?.revoked) {
-    return { ok: false, reason: 'Este link de demonstração foi revogado pelo Administrador.' };
-  }
-
-  const session: ActiveDemoSession = {
-    id: payload.id,
-    token: clean,
-    label: payload.label || 'Demonstração Carlos COMET',
-    activatedAt: new Date().toISOString(),
-    expiresAt: new Date(payload.exp).toISOString(),
-  };
-
-  try {
-    // Limpa sandbox anterior para começar limpo com perfil Carlos completo
-    const keysToRemove: string[] = [];
-    for (let i = 0; i < sessionStorage.length; i++) {
-      const k = sessionStorage.key(i);
-      if (k && k.startsWith(DEMO_SANDBOX_PREFIX)) {
-        keysToRemove.push(k);
-      }
-    }
-    keysToRemove.forEach((k) => sessionStorage.removeItem(k));
-    sessionStorage.setItem(SESSION_KEY_ACTIVE_DEMO, JSON.stringify(session));
-    sessionStorage.setItem('comet_entered_app', '1');
-  } catch {
-    return { ok: false, reason: 'Não foi possível inicializar a sessão de demonstração.' };
-  }
-
-  emitDemoSessionChange();
+  const session = activateLocalDemoSession(existing?.label || 'Demonstração COMET');
   return { ok: true, session };
 }

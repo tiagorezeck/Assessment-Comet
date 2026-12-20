@@ -1,4 +1,5 @@
 import { UserAuth } from '../types/tki';
+import { memoryStore } from '../../database/memoryCloudStore';
 
 export const AUTH_STORAGE_KEY = 'tki_user_auth_br';
 
@@ -20,12 +21,12 @@ export function normalizeIdentity(str: string): string {
 
 export function getStoredAuth(): UserAuth | null {
   try {
-    const raw = localStorage.getItem(AUTH_STORAGE_KEY);
+    const raw = memoryStore.getItem(AUTH_STORAGE_KEY);
     if (!raw) return null;
     const auth: UserAuth = JSON.parse(raw);
     if (!auth || (auth.status !== 'verified' && auth.status !== 'anonymous')) return null;
     if (auth.expires_at && new Date(auth.expires_at).getTime() < Date.now()) {
-      localStorage.removeItem(AUTH_STORAGE_KEY);
+      memoryStore.removeItem(AUTH_STORAGE_KEY);
       return null;
     }
     return auth;
@@ -50,7 +51,7 @@ export function saveStoredAuth(profile: Partial<UserAuth>): UserAuth {
   };
 
   try {
-    localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(authData));
+    memoryStore.setItem(AUTH_STORAGE_KEY, JSON.stringify(authData));
   } catch (err) {
     console.warn('Não foi possível salvar a sessão no localStorage:', err);
   }
@@ -60,7 +61,7 @@ export function saveStoredAuth(profile: Partial<UserAuth>): UserAuth {
 
 export function clearStoredAuth(): void {
   try {
-    localStorage.removeItem(AUTH_STORAGE_KEY);
+    memoryStore.removeItem(AUTH_STORAGE_KEY);
   } catch (err) {
     console.warn('Erro ao limpar sessão:', err);
   }

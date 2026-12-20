@@ -1,3 +1,4 @@
+import { memoryStore } from '../modules/database/memoryCloudStore';
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import {
   PolarAngleAxis,
@@ -558,10 +559,10 @@ Perfil Atual: D: ${current.D}% | I: ${current.I}% | S: ${current.S}% | C: ${curr
               const isDark = document.documentElement.classList.contains('dark');
               if (isDark) {
                 document.documentElement.classList.remove('dark');
-                localStorage.setItem('disc_theme', 'light');
+                memoryStore.setItem('disc_theme', 'light');
               } else {
                 document.documentElement.classList.add('dark');
-                localStorage.setItem('disc_theme', 'dark');
+                memoryStore.setItem('disc_theme', 'dark');
               }
               window.dispatchEvent(new Event('themechange'));
             }}

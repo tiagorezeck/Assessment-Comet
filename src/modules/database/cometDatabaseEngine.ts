@@ -1,3 +1,5 @@
+import { apiFetch } from './memoryCloudStore';
+import { memoryStore } from './memoryCloudStore';
 import {
   Company,
   CompanyPlan,
@@ -199,10 +201,10 @@ function getTenantRevisionFromMeta(meta: CometSyncMetaState, tenantKey?: string 
 
 function getClientId(): string {
   try {
-    const existing = localStorage.getItem(KEY_CLIENT_ID);
+    const existing = memoryStore.getItem(KEY_CLIENT_ID);
     if (existing) return existing;
     const created = `client_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
-    localStorage.setItem(KEY_CLIENT_ID, created);
+    memoryStore.setItem(KEY_CLIENT_ID, created);
     return created;
   } catch {
     return 'client_browser';
@@ -288,7 +290,7 @@ function emitAllStoreRefreshEvents() {
 
 export function getOfflineQueue(): OfflineMutationEntry[] {
   try {
-    const raw = localStorage.getItem(KEY_OFFLINE_QUEUE);
+    const raw = memoryStore.getItem(KEY_OFFLINE_QUEUE);
     if (raw) {
       const parsed = JSON.parse(raw);
       if (Array.isArray(parsed)) return parsed;
@@ -301,7 +303,7 @@ export function getOfflineQueue(): OfflineMutationEntry[] {
 
 function saveOfflineQueue(queue: OfflineMutationEntry[]) {
   try {
-    localStorage.setItem(KEY_OFFLINE_QUEUE, JSON.stringify(queue.slice(0, 200)));
+    memoryStore.setItem(KEY_OFFLINE_QUEUE, JSON.stringify(queue.slice(0, 200)));
   } catch {
     // ignore
   }
@@ -318,7 +320,7 @@ export function getCometSyncMeta(): CometSyncMetaState {
     : 'idle';
 
   try {
-    const raw = localStorage.getItem(KEY_SYNC_META);
+    const raw = memoryStore.getItem(KEY_SYNC_META);
     if (raw) {
       const parsed = JSON.parse(raw) as Partial<CometSyncMetaState>;
       const revMap =
@@ -391,7 +393,7 @@ function saveCometSyncMeta(patch: Partial<CometSyncMetaState>): CometSyncMetaSta
     isOnline: typeof navigator !== 'undefined' ? navigator.onLine : true,
   };
   try {
-    localStorage.setItem(KEY_SYNC_META, JSON.stringify(updated));
+    memoryStore.setItem(KEY_SYNC_META, JSON.stringify(updated));
   } catch {
     // ignore
   }
@@ -497,18 +499,18 @@ export function hydrateCometDatabaseSnapshot(
 
   isHydratingFromRemote = true;
   try {
-    localStorage.setItem(KEY_COMPANIES, JSON.stringify(nextCollections.companies));
-    localStorage.setItem(KEY_TESTS, JSON.stringify(nextCollections.completedTests));
-    localStorage.setItem(KEY_MANAGED_USERS, JSON.stringify(nextCollections.managedUsers));
-    localStorage.setItem(KEY_SETTINGS, JSON.stringify(nextCollections.platformSettings));
-    localStorage.setItem(KEY_RULES, JSON.stringify(nextCollections.releaseRules));
-    localStorage.setItem(KEY_LEAD_PACKAGES, JSON.stringify(nextCollections.leadPackages));
-    localStorage.setItem(KEY_COMPANY_PLANS, JSON.stringify(nextCollections.companyPlans));
-    localStorage.setItem(KEY_COMPANY_LEDGERS, JSON.stringify(nextCollections.companyLedgers));
-    localStorage.setItem(KEY_INVITE_LINKS, JSON.stringify(nextCollections.inviteLinks));
-    localStorage.setItem(KEY_USER_ENTITLEMENTS, JSON.stringify(nextCollections.userEntitlements));
-    localStorage.setItem(KEY_CONTRACTS, JSON.stringify(nextCollections.contracts));
-    localStorage.setItem(KEY_INVOICES, JSON.stringify(nextCollections.invoices));
+    memoryStore.setItem(KEY_COMPANIES, JSON.stringify(nextCollections.companies));
+    memoryStore.setItem(KEY_TESTS, JSON.stringify(nextCollections.completedTests));
+    memoryStore.setItem(KEY_MANAGED_USERS, JSON.stringify(nextCollections.managedUsers));
+    memoryStore.setItem(KEY_SETTINGS, JSON.stringify(nextCollections.platformSettings));
+    memoryStore.setItem(KEY_RULES, JSON.stringify(nextCollections.releaseRules));
+    memoryStore.setItem(KEY_LEAD_PACKAGES, JSON.stringify(nextCollections.leadPackages));
+    memoryStore.setItem(KEY_COMPANY_PLANS, JSON.stringify(nextCollections.companyPlans));
+    memoryStore.setItem(KEY_COMPANY_LEDGERS, JSON.stringify(nextCollections.companyLedgers));
+    memoryStore.setItem(KEY_INVITE_LINKS, JSON.stringify(nextCollections.inviteLinks));
+    memoryStore.setItem(KEY_USER_ENTITLEMENTS, JSON.stringify(nextCollections.userEntitlements));
+    memoryStore.setItem(KEY_CONTRACTS, JSON.stringify(nextCollections.contracts));
+    memoryStore.setItem(KEY_INVOICES, JSON.stringify(nextCollections.invoices));
 
     emitAllStoreRefreshEvents();
   } finally {
@@ -566,7 +568,7 @@ export async function recoverLocalDatabaseFromVaultAndServer(): Promise<{
       const merged = [...missingFromLocal, ...currentTests];
       isHydratingFromRemote = true;
       try {
-        localStorage.setItem(KEY_TESTS, JSON.stringify(merged));
+        memoryStore.setItem(KEY_TESTS, JSON.stringify(merged));
         emitAllStoreRefreshEvents();
       } finally {
         setTimeout(() => {
@@ -644,7 +646,7 @@ export async function executeCometGasRequest(
   try {
     const controller = new AbortController();
     const tId = setTimeout(() => controller.abort(), timeoutMs);
-    proxyRes = await fetch('/api/drive-proxy', {
+    proxyRes = await apiFetch('/api/drive-proxy', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -742,7 +744,7 @@ export async function executeCometGasRequest(
 
 export function getCachedCloudTenants(): TenantRegistryEntry[] {
   try {
-    const raw = localStorage.getItem(KEY_TENANT_REGISTRY);
+    const raw = memoryStore.getItem(KEY_TENANT_REGISTRY);
     if (raw) {
       const parsed = JSON.parse(raw);
       if (Array.isArray(parsed)) return parsed;
@@ -755,7 +757,7 @@ export function getCachedCloudTenants(): TenantRegistryEntry[] {
 
 function saveCachedCloudTenants(list: TenantRegistryEntry[]) {
   try {
-    localStorage.setItem(KEY_TENANT_REGISTRY, JSON.stringify(list));
+    memoryStore.setItem(KEY_TENANT_REGISTRY, JSON.stringify(list));
   } catch {
     // ignore
   }

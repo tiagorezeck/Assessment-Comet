@@ -1,3 +1,4 @@
+import { memoryStore } from '../database/memoryCloudStore';
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { AuthUser, CompletedTestRecord } from '../../types/auth';
 import { saveCompletedTest } from '../auth/authStore';
@@ -100,8 +101,8 @@ export const BigFiveModule: React.FC<BigFiveModuleProps> = ({
     setCurrentIdx(0);
     setVisitedIndices(new Set([0]));
     try {
-      localStorage.removeItem(STORAGE_KEY_ANSWERS);
-      localStorage.removeItem(STORAGE_KEY_MODE);
+      memoryStore.removeItem(STORAGE_KEY_ANSWERS);
+      memoryStore.removeItem(STORAGE_KEY_MODE);
     } catch {
       // ignore
     }
@@ -123,7 +124,7 @@ export const BigFiveModule: React.FC<BigFiveModuleProps> = ({
     clearPartialAnswers();
     setResults(null);
     try {
-      localStorage.removeItem(STORAGE_KEY_RESULTS);
+      memoryStore.removeItem(STORAGE_KEY_RESULTS);
     } catch {
       // ignore
     }
@@ -167,7 +168,7 @@ export const BigFiveModule: React.FC<BigFiveModuleProps> = ({
     setResults(calculated);
     clearPartialAnswers();
     try {
-      localStorage.setItem(STORAGE_KEY_RESULTS, JSON.stringify(calculated));
+      memoryStore.setItem(STORAGE_KEY_RESULTS, JSON.stringify(calculated));
     } catch {
       // ignore
     }

@@ -5,6 +5,7 @@
 
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { Locale, uiStrings } from '../data/quizData';
+import { memoryStore } from '../../database/memoryCloudStore';
 
 interface LocaleContextType {
   locale: Locale;
@@ -19,7 +20,7 @@ export function LocaleProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     try {
-      const saved = localStorage.getItem('learnertype_locale');
+      const saved = memoryStore.getItem('learnertype_locale');
       if (saved === 'pt' || saved === 'en' || saved === 'ko') {
         setLocaleState(saved as Locale);
       } else {
@@ -43,7 +44,7 @@ export function LocaleProvider({ children }: { children: React.ReactNode }) {
   const setLocale = (newLocale: Locale) => {
     setLocaleState(newLocale);
     try {
-      localStorage.setItem('learnertype_locale', newLocale);
+      memoryStore.setItem('learnertype_locale', newLocale);
       document.documentElement.lang = newLocale === 'pt' ? 'pt-BR' : newLocale;
     } catch {
       // ignore

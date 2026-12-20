@@ -1,3 +1,4 @@
+import { memoryStore } from '../database/memoryCloudStore';
 /**
  * @license
  * Assessment COMET - Central Unificada de Relatórios
@@ -66,7 +67,7 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({
   // Recupera respostas de CABIN e RIASEC do storage se não fornecidas diretamente
   const cabinAnswers: Record<number, number> = propCabinAnswers || (() => {
     try {
-      const saved = localStorage.getItem('comet_cabin_v1');
+      const saved = memoryStore.getItem('comet_cabin_v1');
       return saved ? JSON.parse(saved) : {};
     } catch {
       return {};
@@ -75,7 +76,7 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({
 
   const riasecAnswers: RiasecAnswers = propRiasecAnswers || (() => {
     try {
-      const saved = localStorage.getItem('comet_riasec_v1');
+      const saved = memoryStore.getItem('comet_riasec_v1');
       if (saved) {
         const parsed = JSON.parse(saved);
         return parsed.answers || {};

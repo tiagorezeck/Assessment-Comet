@@ -3,6 +3,7 @@ import { Moon, Sun, LogOut, Maximize2, Minimize2 } from 'lucide-react';
 import { Timer } from '../Timer';
 import { scrollPageToTop } from '../../utils/scrollTop';
 import { CometBrandLogo } from '../CometBrandLogo';
+import { memoryStore } from '../../modules/database/memoryCloudStore';
 
 export interface AssessmentHeaderProps {
   testTitle: string;
@@ -61,7 +62,7 @@ export const AssessmentHeader: React.FC<AssessmentHeaderProps> = ({
   const toggleTheme = () => {
     const nextDark = !document.documentElement.classList.contains('dark');
     try {
-      localStorage.setItem('disc_theme', nextDark ? 'dark' : 'light');
+      memoryStore.setItem('disc_theme', nextDark ? 'dark' : 'light');
       if (nextDark) {
         document.documentElement.classList.add('dark');
       } else {

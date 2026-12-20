@@ -10,6 +10,7 @@ import {
   deleteTestFromIndexedDbVault,
   mirrorTestToIndexedDbVault,
 } from '../database/testVaultDb';
+import { pushRecordToCloud } from '../database/memoryCloudStore';
 
 const STORAGE_KEY_USER = 'disc_current_user';
 const STORAGE_KEY_COMPANIES = 'disc_companies_data';
@@ -92,29 +93,29 @@ export interface DemoAccessCredential {
 export const DEMO_ACCESS_CREDENTIALS: Record<UserRole, DemoAccessCredential> = {
   pessoal: {
     role: 'pessoal',
-    label: 'Login Pessoal (Demo)',
+    label: 'Demonstração Pessoal (Carlos)',
     username: 'Carlos',
-    email: 'carlos.silva@email.com',
-    password: 'carlos123',
-    description: 'Perfil completo do Carlos com todos os relatórios e testes liberados.',
+    email: 'carlos.silva@demo.local',
+    password: '',
+    description: 'Perfil de apresentação do Carlos com relatórios completos em memória isolada.',
     user: DEMO_USERS.pessoal,
   },
   empresa: {
     role: 'empresa',
-    label: 'Login Empresa (Demo)',
+    label: 'Demonstração Empresa (Nexus)',
     username: 'Nexus',
-    email: 'rh@nexuscorp.com.br',
-    password: 'nexus123',
-    description: 'Painel corporativo da Nexus com equipe, colaboradores e relatórios.',
+    email: 'rh@demo.local',
+    password: '',
+    description: 'Painel corporativo de demonstração em memória isolada.',
     user: DEMO_USERS.empresa,
   },
   admin: {
     role: 'admin',
-    label: 'Login Admin',
+    label: 'Administrador Master',
     username: 'Admin',
-    email: 'admin@sistema.com',
-    password: 'admin123',
-    description: 'Painel Administrador Master (planos, banco de dados, links e demo).',
+    email: 'proftiagorezeck@gmail.com',
+    password: '',
+    description: 'Acesso exclusivo por autenticação real verificada no servidor.',
     user: DEMO_USERS.admin,
   },
 };
@@ -347,6 +348,14 @@ export function saveCompany(company: Company) {
     updated = [company, ...current];
   }
   writeStoreItem(STORAGE_KEY_COMPANIES, JSON.stringify(updated));
+  if (!isDemoSessionActive()) {
+    void pushRecordToCloud({
+      op: 'upsert',
+      collection: 'companies',
+      id: company.id,
+      record: company,
+    });
+  }
   emitAuthStoreChange();
   return updated;
 }
@@ -425,6 +434,12 @@ export function saveCompletedTest(test: CompletedTestRecord) {
   writeStoreItem(STORAGE_KEY_TESTS, JSON.stringify(updated));
   if (!isDemoSessionActive()) {
     void mirrorTestToIndexedDbVault(test);
+    void pushRecordToCloud({
+      op: 'upsert',
+      collection: 'completedTests',
+      id: test.id,
+      record: test,
+    });
   }
   emitAuthStoreChange();
   if (!isDemoSessionActive()) {
@@ -445,6 +460,11 @@ export function deleteCompletedTest(testId: string) {
   writeStoreItem(STORAGE_KEY_TESTS, JSON.stringify(updated));
   if (!isDemoSessionActive()) {
     void deleteTestFromIndexedDbVault(testId);
+    void pushRecordToCloud({
+      op: 'delete',
+      collection: 'completedTests',
+      id: testId,
+    });
   }
   emitAuthStoreChange();
   return updated;

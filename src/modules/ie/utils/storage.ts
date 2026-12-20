@@ -1,4 +1,5 @@
 import { AssessmentResult, LikertValue, PDIItem } from '../types/assessment';
+import { memoryStore } from '../../database/memoryCloudStore';
 
 const STORAGE_KEY = 'comet_ie_assessment_state';
 
@@ -25,7 +26,7 @@ const DEFAULT_STATE: SavedAssessmentState = {
 
 export function loadAssessmentState(): SavedAssessmentState {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = memoryStore.getItem(STORAGE_KEY);
     if (!raw) return DEFAULT_STATE;
     const parsed = JSON.parse(raw);
     return {
@@ -47,7 +48,7 @@ export function saveAssessmentState(state: Partial<SavedAssessmentState>): void 
       ...state,
       lastUpdated: new Date().toISOString()
     };
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+    memoryStore.setItem(STORAGE_KEY, JSON.stringify(updated));
   } catch (e) {
     console.error('Falha ao salvar dados locais de avaliação:', e);
   }
@@ -58,7 +59,7 @@ export function savePDIReflections(pdiItems: PDIItem[]): void {
     const current = loadAssessmentState();
     if (current.result) {
       current.result.pdiItems = pdiItems;
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(current));
+      memoryStore.setItem(STORAGE_KEY, JSON.stringify(current));
     }
   } catch (e) {
     console.error('Falha ao atualizar reflexões do PDI:', e);
@@ -67,7 +68,7 @@ export function savePDIReflections(pdiItems: PDIItem[]): void {
 
 export function resetAssessmentState(): void {
   try {
-    localStorage.removeItem(STORAGE_KEY);
+    memoryStore.removeItem(STORAGE_KEY);
   } catch (e) {
     console.error('Falha ao resetar estado local:', e);
   }

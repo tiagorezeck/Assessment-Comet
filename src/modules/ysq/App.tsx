@@ -8,6 +8,7 @@ import { AssessmentReport, ParticipantProfile } from './types/ysq';
 import { calculateAssessmentReport } from './utils/scoring';
 import { DEMO_PRESETS } from './data/ysqData';
 import { scrollPageToTop } from '../../utils/scrollTop';
+import { memoryStore } from '../database/memoryCloudStore';
 
 const STORAGE_SAVED_REPORTS = 'ysq_saved_reports_v1';
 const STORAGE_DRAFT_ANSWERS = 'ysq_draft_answers_v1';
@@ -22,7 +23,7 @@ export default function App() {
   // History & Storage
   const [savedReports, setSavedReports] = useState<AssessmentReport[]>(() => {
     try {
-      const stored = localStorage.getItem(STORAGE_SAVED_REPORTS);
+      const stored = memoryStore.getItem(STORAGE_SAVED_REPORTS);
       return stored ? JSON.parse(stored) : [];
     } catch {
       return [];
@@ -30,7 +31,7 @@ export default function App() {
   });
 
   const [hasDraft, setHasDraft] = useState<boolean>(() => {
-    return !!localStorage.getItem(STORAGE_DRAFT_ANSWERS);
+    return !!memoryStore.getItem(STORAGE_DRAFT_ANSWERS);
   });
 
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
@@ -77,8 +78,8 @@ export default function App() {
   // Auto-save draft when answering in 'test' mode
   useEffect(() => {
     if (step === 'test' && participant && Object.keys(answers).length > 0) {
-      localStorage.setItem(STORAGE_DRAFT_ANSWERS, JSON.stringify(answers));
-      localStorage.setItem(STORAGE_DRAFT_PROFILE, JSON.stringify(participant));
+      memoryStore.setItem(STORAGE_DRAFT_ANSWERS, JSON.stringify(answers));
+      memoryStore.setItem(STORAGE_DRAFT_PROFILE, JSON.stringify(participant));
       setHasDraft(true);
     }
   }, [answers, participant, step]);
@@ -90,7 +91,7 @@ export default function App() {
     if (!exists) {
       const updated = [report, ...savedReports];
       setSavedReports(updated);
-      localStorage.setItem(STORAGE_SAVED_REPORTS, JSON.stringify(updated));
+      memoryStore.setItem(STORAGE_SAVED_REPORTS, JSON.stringify(updated));
     }
   };
 
@@ -100,14 +101,14 @@ export default function App() {
   const handleDeleteReport = (reportId: string) => {
     const updated = savedReports.filter((r) => r.id !== reportId);
     setSavedReports(updated);
-    localStorage.setItem(STORAGE_SAVED_REPORTS, JSON.stringify(updated));
+    memoryStore.setItem(STORAGE_SAVED_REPORTS, JSON.stringify(updated));
   };
 
   // Import external report
   const handleImportReport = (importedReport: AssessmentReport) => {
     const updated = [importedReport, ...savedReports.filter((r) => r.id !== importedReport.id)];
     setSavedReports(updated);
-    localStorage.setItem(STORAGE_SAVED_REPORTS, JSON.stringify(updated));
+    memoryStore.setItem(STORAGE_SAVED_REPORTS, JSON.stringify(updated));
     setReport(importedReport);
     setStep('report');
   };
@@ -123,8 +124,8 @@ export default function App() {
   // Resume draft
   const handleResumeDraft = () => {
     try {
-      const storedAns = localStorage.getItem(STORAGE_DRAFT_ANSWERS);
-      const storedProf = localStorage.getItem(STORAGE_DRAFT_PROFILE);
+      const storedAns = memoryStore.getItem(STORAGE_DRAFT_ANSWERS);
+      const storedProf = memoryStore.getItem(STORAGE_DRAFT_PROFILE);
       if (storedAns && storedProf) {
         setAnswers(JSON.parse(storedAns));
         setParticipant(JSON.parse(storedProf));
@@ -178,14 +179,14 @@ export default function App() {
     setStep('report');
 
     // Clean draft
-    localStorage.removeItem(STORAGE_DRAFT_ANSWERS);
-    localStorage.removeItem(STORAGE_DRAFT_PROFILE);
+    memoryStore.removeItem(STORAGE_DRAFT_ANSWERS);
+    memoryStore.removeItem(STORAGE_DRAFT_PROFILE);
     setHasDraft(false);
 
     // Auto save to history
     const updated = [generatedReport, ...savedReports];
     setSavedReports(updated);
-    localStorage.setItem(STORAGE_SAVED_REPORTS, JSON.stringify(updated));
+    memoryStore.setItem(STORAGE_SAVED_REPORTS, JSON.stringify(updated));
   };
 
   // Cancel test / Reset

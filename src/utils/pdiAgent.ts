@@ -1,3 +1,4 @@
+import { apiFetch } from '../modules/database/memoryCloudStore';
 /**
  * Agente de IA Especialista em Metodologia DISC & PDI Executivo
  * Utiliza endpoint server-side /api/pdi com fallback estruturado local.
@@ -38,7 +39,7 @@ export interface PdiAgentInput {
 // 2. Função Principal do Agente
 export async function executePdiAgent(input: PdiAgentInput): Promise<PdiResponse> {
   try {
-    const response = await fetch('/api/pdi', {
+    const response = await apiFetch('/api/pdi', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

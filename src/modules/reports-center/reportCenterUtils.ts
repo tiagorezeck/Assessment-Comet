@@ -1,3 +1,4 @@
+import { memoryStore } from '../database/memoryCloudStore';
 import { AuthUser, CompletedTestRecord } from '../../types/auth';
 import { DimensionId } from '../tests/types';
 import { getStoredTests } from '../auth/authStore';
@@ -327,7 +328,7 @@ export function getDefaultReportCenterUiState(): ReportCenterUiState {
 
 export function loadReportCenterUiState(userId: string, role: string): ReportCenterUiState {
   try {
-    const raw = sessionStorage.getItem(`${UI_STATE_PREFIX}${role}:${userId || 'anon'}`);
+    const raw = memoryStore.getItem(`${UI_STATE_PREFIX}${role}:${userId || 'anon'}`);
     if (raw) {
       const parsed = JSON.parse(raw) as Partial<ReportCenterUiState>;
       return {
@@ -361,7 +362,7 @@ export function saveReportCenterUiState(
   state: ReportCenterUiState
 ): void {
   try {
-    sessionStorage.setItem(
+    memoryStore.setItem(
       `${UI_STATE_PREFIX}${role}:${userId || 'anon'}`,
       JSON.stringify(state)
     );
