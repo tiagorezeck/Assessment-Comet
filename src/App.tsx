@@ -904,7 +904,8 @@ export default function App() {
   };
 
   const handleSwitchRole = (role: UserRole) => {
-    if (currentUser?.role !== 'admin' && !isDemoActive && !adminSwitcherUnlocked) return;
+    // Alternância rápida permitida apenas no modo Demonstração e sem acesso ao módulo Admin.
+    if (!isDemoActive || role === 'admin') return;
     const demo = DEMO_USERS[role];
     setCurrentUser(demo);
     setStoredCurrentUser(demo);
@@ -2242,10 +2243,10 @@ export default function App() {
             <Sparkles className="w-4 h-4 shrink-0" />
             <span>
               Modo Demonstração (
-              {currentUser?.role === 'admin'
-                ? 'Administrador Master'
-                : currentUser?.role === 'empresa'
+              {currentUser?.role === 'empresa'
                 ? 'Nexus Inovação Corporativa'
+                : currentUser?.role === 'admin'
+                ? 'Carlos Eduardo Silva'
                 : currentUser?.name || 'Carlos Eduardo Silva'}
               ) · Todos os testes e relatórios liberados em sessão temporária isolada.
             </span>
@@ -2318,15 +2319,15 @@ export default function App() {
             </button>
           )}
 
-          {/* Quick Module Switcher (Exclusivo para Admin Master ou Sessão Demo) */}
-          {(currentUser?.role === 'admin' || isDemoActive || adminSwitcherUnlocked) && (
+          {/* Quick Module Switcher (Exclusivo para Modo Demonstração — sem Admin) */}
+          {isDemoActive && (
             <div className="flex items-center bg-white/10 p-0.5 sm:p-1 rounded-xl border border-white/10 text-xs shrink-0">
               <button
                 onClick={() => handleSwitchRole('pessoal')}
                 title="Trocar para módulo Pessoal"
                 aria-label="Módulo Pessoal"
                 className={`px-1.5 sm:px-2 lg:px-2.5 py-1 rounded-lg font-bold transition-all flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0 ${
-                  currentUser?.role === 'pessoal'
+                  currentUser?.role !== 'empresa'
                     ? 'bg-indigo-600 text-white shadow-2xs'
                     : 'text-white/60 hover:text-white'
                 }`}
@@ -2346,19 +2347,6 @@ export default function App() {
               >
                 <Building2 className="w-3.5 h-3.5 shrink-0" />
                 <span className="hidden lg:inline">Empresa</span>
-              </button>
-              <button
-                onClick={() => handleSwitchRole('admin')}
-                title="Trocar para módulo Admin"
-                aria-label="Módulo Admin"
-                className={`px-1.5 sm:px-2 lg:px-2.5 py-1 rounded-lg font-bold transition-all flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0 ${
-                  currentUser?.role === 'admin'
-                    ? 'bg-rose-600 text-white shadow-2xs'
-                    : 'text-white/60 hover:text-white'
-                }`}
-              >
-                <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
-                <span className="hidden lg:inline">Admin</span>
               </button>
             </div>
           )}
@@ -2481,7 +2469,7 @@ export default function App() {
         {/* VIEW 2: DASHBOARD VIEW (ADMIN / EMPRESA / PESSOAL) */}
         {!isShowingOffersOverlay && !activeHistoricalRecord && view === 'dashboard' && (
           <>
-            {currentUser?.role === 'admin' && (
+            {currentUser?.role === 'admin' && !isDemoActive && (
               <AdminDashboard
                 hideIan
                 currentUser={currentUser}
@@ -2502,10 +2490,10 @@ export default function App() {
               />
             )}
 
-            {currentUser?.role === 'pessoal' && (
+            {(currentUser?.role === 'pessoal' || (currentUser?.role === 'admin' && isDemoActive)) && (
               <PersonalDashboard
                 hideIan
-                currentUser={currentUser}
+                currentUser={currentUser?.role === 'admin' ? DEMO_USERS.pessoal : currentUser}
                 onStartDiscTest={() => startAssessment()}
                 onViewReport={handleViewHistoricalReport}
                 invitedCompanyName={invitedCompany?.name}

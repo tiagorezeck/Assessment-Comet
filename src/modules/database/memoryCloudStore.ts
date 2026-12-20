@@ -136,6 +136,28 @@ export function setAuthMetaState(params: {
 /**
  * Cliente HTTP padrão com Cookie HttpOnly + proteção de origem (X-Requested-With)
  */
+let sessionVerifyPromise: Promise<boolean> | null = null;
+
+async function confirmSessionStillInvalid(): Promise<boolean> {
+  if (!sessionVerifyPromise) {
+    sessionVerifyPromise = fetch(`/api/auth/session?t=${Date.now()}`, {
+      method: 'GET',
+      credentials: 'include',
+      cache: 'no-store',
+    })
+      .then(async (r) => {
+        if (!r.ok) return false;
+        const data = await r.json().catch(() => null);
+        return Boolean(data && data.authenticated === false);
+      })
+      .catch(() => false)
+      .finally(() => {
+        sessionVerifyPromise = null;
+      });
+  }
+  return sessionVerifyPromise;
+}
+
 export async function apiFetch(input: string, init?: RequestInit): Promise<Response> {
   const headers = new Headers(init?.headers || {});
   headers.set('X-Requested-With', 'COMET-SPA');
@@ -148,13 +170,20 @@ export async function apiFetch(input: string, init?: RequestInit): Promise<Respo
     headers,
   });
 
-  if (response.status === 401 && !input.startsWith('/api/auth/')) {
-    isAuthenticated = false;
-    stopRealtimePolling();
-    if (typeof window !== 'undefined') {
-      window.dispatchEvent(new CustomEvent(AUTH_UNAUTHORIZED_EVENT));
+  if (
+    response.status === 401 &&
+    !input.startsWith('/api/auth/') &&
+    !input.startsWith('/api/drive-proxy')
+  ) {
+    const trulyLoggedOut = await confirmSessionStillInvalid();
+    if (trulyLoggedOut) {
+      isAuthenticated = false;
+      stopRealtimePolling();
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent(AUTH_UNAUTHORIZED_EVENT));
+      }
+      emitCloudMeta();
     }
-    emitCloudMeta();
   }
 
   return response;

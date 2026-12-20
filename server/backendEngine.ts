@@ -1,4 +1,7 @@
 import crypto from 'crypto';
+import fs from 'fs';
+import os from 'os';
+import path from 'path';
 import type { Request, Response, NextFunction } from 'express';
 
 export type UserRole = 'admin' | 'empresa' | 'pessoal';
@@ -60,11 +63,49 @@ export const SESSION_COOKIE_NAME = 'comet_session';
 const SESSION_TTL_MS = 1000 * 60 * 60 * 24 * 7; // 7 dias
 const MAX_DELTA_ENTRIES = 500;
 
-// Chave de assinatura lida de process.env com fallback aleatório apenas em memória
-const SESSION_SECRET_KEY =
-  process.env.SESSION_SECRET && process.env.SESSION_SECRET.trim().length >= 16
-    ? process.env.SESSION_SECRET.trim()
-    : crypto.randomBytes(32).toString('hex');
+// Chave de assinatura estável entre instâncias serverless e reinícios do servidor
+function resolveSessionSecretKey(): string {
+  const explicit = String(process.env.SESSION_SECRET || '').trim();
+  if (explicit.length >= 16) return explicit;
+
+  // Deriva chave determinística a partir de segredos de servidor já configurados
+  // para evitar logouts aleatórios entre instâncias serverless da Vercel.
+  const seedParts = [
+    process.env.DRIVE_API_SECRET,
+    process.env.GAS_WEBAPP_URL,
+    process.env.ADMIN_MASTER_PASSWORD,
+    process.env.GEMINI_API_KEY,
+  ]
+    .map((v) => String(v || '').trim())
+    .filter(Boolean);
+
+  if (seedParts.length > 0) {
+    return crypto
+      .createHash('sha256')
+      .update(`comet-session-v1:${seedParts.join('|')}`)
+      .digest('hex');
+  }
+
+  // Fallback para dev local sem variáveis configuradas: persiste em /tmp para sobreviver a reinícios
+  if (!process.env.VERCEL) {
+    try {
+      const secretFile = path.join(os.tmpdir(), 'comet-dev-session-secret');
+      if (fs.existsSync(secretFile)) {
+        const saved = fs.readFileSync(secretFile, 'utf8').trim();
+        if (saved.length >= 32) return saved;
+      }
+      const generated = crypto.randomBytes(32).toString('hex');
+      fs.writeFileSync(secretFile, generated, { mode: 0o600, encoding: 'utf8' });
+      return generated;
+    } catch {
+      // ignora erro de permissão em ambientes restritos
+    }
+  }
+
+  return crypto.randomBytes(32).toString('hex');
+}
+
+const SESSION_SECRET_KEY = resolveSessionSecretKey();
 
 const DEFAULT_ADMIN_EMAIL = String(process.env.ADMIN_MASTER_EMAIL || 'proftiagorezeck@gmail.com')
   .trim()
@@ -220,7 +261,31 @@ function parseCookies(header?: string): Record<string, string> {
   return out;
 }
 
-export function setSessionCookie(res: Response, session: Omit<SessionPayload, 'exp'>): SessionPayload {
+function buildSessionCookieAttributes(req?: Request): string {
+  const forwardedProto = String(req?.headers?.['x-forwarded-proto'] || '')
+    .split(',')[0]
+    .trim()
+    .toLowerCase();
+  const isHttps = req
+    ? forwardedProto === 'https' || Boolean(req.secure) || Boolean(process.env.VERCEL)
+    : true;
+
+  if (!isHttps) {
+    return 'Path=/; HttpOnly; SameSite=Lax';
+  }
+  // Na Vercel (mesmo domínio, incluindo PWA instalado no iOS/Safari), SameSite=Lax evita descarte do cookie.
+  // No preview em iframe cross-site (AI Studio), SameSite=None; Partitioned é necessário.
+  if (process.env.VERCEL) {
+    return 'Path=/; HttpOnly; Secure; SameSite=Lax';
+  }
+  return 'Path=/; HttpOnly; Secure; SameSite=None; Partitioned';
+}
+
+export function setSessionCookie(
+  res: Response,
+  session: Omit<SessionPayload, 'exp'>,
+  req?: Request
+): SessionPayload {
   const fullSession: SessionPayload = {
     ...session,
     exp: Date.now() + SESSION_TTL_MS,
@@ -229,15 +294,15 @@ export function setSessionCookie(res: Response, session: Omit<SessionPayload, 'e
   const maxAgeSec = Math.floor(SESSION_TTL_MS / 1000);
   res.setHeader(
     'Set-Cookie',
-    `${SESSION_COOKIE_NAME}=${encodeURIComponent(token)}; Path=/; Max-Age=${maxAgeSec}; HttpOnly; Secure; SameSite=None; Partitioned`
+    `${SESSION_COOKIE_NAME}=${encodeURIComponent(token)}; Max-Age=${maxAgeSec}; ${buildSessionCookieAttributes(req)}`
   );
   return fullSession;
 }
 
-export function clearSessionCookie(res: Response): void {
+export function clearSessionCookie(res: Response, req?: Request): void {
   res.setHeader(
     'Set-Cookie',
-    `${SESSION_COOKIE_NAME}=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=None; Partitioned`
+    `${SESSION_COOKIE_NAME}=; Max-Age=0; ${buildSessionCookieAttributes(req)}`
   );
 }
 

@@ -113,14 +113,18 @@ export function registerAuthAndDataRoutes(app: Express): void {
         role: 'admin',
       });
 
-      const session = setSessionCookie(res, {
-        userId: result.user.userId,
-        email: result.user.email,
-        name: result.user.name,
-        role: 'admin',
-        tenantKey: scope.tenantKey,
-        folderSlug: scope.folderSlug,
-      });
+      const session = setSessionCookie(
+        res,
+        {
+          userId: result.user.userId,
+          email: result.user.email,
+          name: result.user.name,
+          role: 'admin',
+          tenantKey: scope.tenantKey,
+          folderSlug: scope.folderSlug,
+        },
+        req
+      );
 
       return res.status(201).json({
         authenticated: true,
@@ -170,19 +174,23 @@ export function registerAuthAndDataRoutes(app: Express): void {
         companyName: matched.companyName,
       });
 
-      const session = setSessionCookie(res, {
-        userId: matched.userId,
-        email: matched.email,
-        name: matched.name,
-        role: matched.role,
-        companyId: matched.companyId,
-        companyName: matched.companyName,
-        profissao: matched.profissao,
-        whatsapp: matched.whatsapp,
-        birthDate: matched.birthDate,
-        tenantKey: scope.tenantKey,
-        folderSlug: scope.folderSlug,
-      });
+      const session = setSessionCookie(
+        res,
+        {
+          userId: matched.userId,
+          email: matched.email,
+          name: matched.name,
+          role: matched.role,
+          companyId: matched.companyId,
+          companyName: matched.companyName,
+          profissao: matched.profissao,
+          whatsapp: matched.whatsapp,
+          birthDate: matched.birthDate,
+          tenantKey: scope.tenantKey,
+          folderSlug: scope.folderSlug,
+        },
+        req
+      );
 
       return res.json({
         authenticated: true,
@@ -295,19 +303,23 @@ export function registerAuthAndDataRoutes(app: Express): void {
         activityAt: now,
       }).catch(() => {});
 
-      const session = setSessionCookie(res, {
-        userId,
-        email,
-        name,
-        role,
-        companyId,
-        companyName,
-        profissao,
-        whatsapp,
-        birthDate,
-        tenantKey: scope.tenantKey,
-        folderSlug: scope.folderSlug,
-      });
+      const session = setSessionCookie(
+        res,
+        {
+          userId,
+          email,
+          name,
+          role,
+          companyId,
+          companyName,
+          profissao,
+          whatsapp,
+          birthDate,
+          tenantKey: scope.tenantKey,
+          folderSlug: scope.folderSlug,
+        },
+        req
+      );
 
       return res.status(201).json({
         authenticated: true,
@@ -361,8 +373,8 @@ export function registerAuthAndDataRoutes(app: Express): void {
   });
 
   // Logout
-  app.post('/api/auth/logout', (_req: Request, res: Response) => {
-    clearSessionCookie(res);
+  app.post('/api/auth/logout', (req: Request, res: Response) => {
+    clearSessionCookie(res, req);
     return res.json({ authenticated: false, status: 'logged_out' });
   });
 

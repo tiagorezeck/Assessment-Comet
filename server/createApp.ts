@@ -292,7 +292,7 @@ export async function createExpressApp(options?: { isServerless?: boolean }) {
 
       try {
         const parsedJson = JSON.parse(rawText);
-        const statusCode =
+        const rawStatusCode =
           typeof parsedJson.statusCode === 'number' &&
           parsedJson.statusCode >= 400 &&
           parsedJson.statusCode < 600
@@ -300,6 +300,8 @@ export async function createExpressApp(options?: { isServerless?: boolean }) {
             : gasRes.ok
             ? 200
             : gasRes.status;
+        // Nunca propaga 401 do Apps Script como 401 da API — 401 no app indica sessão COMET expirada.
+        const statusCode = rawStatusCode === 401 ? 502 : rawStatusCode;
         return res.status(statusCode).json(parsedJson);
       } catch {
         return res.status(gasRes.ok ? 200 : gasRes.status).json({

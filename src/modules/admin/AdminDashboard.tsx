@@ -37,6 +37,7 @@ import { AdminUsersPanel } from './AdminUsersPanel';
 import { AdminFinancialPanel } from './AdminFinancialPanel';
 import { AdminSettingsPanel } from './AdminSettingsPanel';
 import { AdminDatabasePanel } from './AdminDatabasePanel';
+import { AdminQuickLinksPanel } from './AdminQuickLinksPanel';
 import { scrollPageToTop } from '../../utils/scrollTop';
 import {
   createAdminDemoLink,
@@ -78,6 +79,9 @@ import {
   Ban,
   Database,
   Smartphone,
+  Link2,
+  List,
+  LayoutGrid,
 } from 'lucide-react';
 import { WorkspaceSyncPanel } from '../../components/pwa/WorkspaceSyncPanel';
 import {
@@ -94,6 +98,7 @@ export type AdminSectionId =
   | 'leaders'
   | 'tests'
   | 'companies'
+  | 'quickLinks'
   | 'testModules'
   | 'licensing'
   | 'users'
@@ -172,6 +177,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [copiedCompanyId, setCopiedCompanyId] = useState<string | null>(null);
   const [moduleSearch, setModuleSearch] = useState('');
   const [moduleDimFilter, setModuleDimFilter] = useState<string>('all');
+  const [moduleViewMode, setModuleViewMode] = useState<'list' | 'grid'>('list');
+  const [quickLinksCompanyId, setQuickLinksCompanyId] = useState<string | undefined>(undefined);
+  const [quickLinksSearch, setQuickLinksSearch] = useState<string>('');
 
   // Deep-link context into AdminLicensingPanel
   const [licensingInitialSubTab, setLicensingInitialSubTab] = useState<
@@ -248,6 +256,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     setLicensingInitialSubTab(subTab);
     setLicensingInitialCompanyId(companyId);
     setActiveTab('licensing');
+    setMobileMenuOpen(false);
+    scrollPageToTop();
+  };
+
+  const openQuickLinks = (options?: { companyId?: string; search?: string }) => {
+    setQuickLinksCompanyId(options?.companyId);
+    setQuickLinksSearch(options?.search || '');
+    setActiveTab('quickLinks');
     setMobileMenuOpen(false);
     scrollPageToTop();
   };
@@ -402,7 +418,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     {
       groupLabel: 'Empresas & Catálogo',
       items: [
-        { id: 'companies', label: 'Gestão de Empresas', icon: <Building2 className="w-4 h-4 shrink-0" />, badge: companies.length },
+        { id: 'companies', label: 'Empresas & Instituições', icon: <Building2 className="w-4 h-4 shrink-0" />, badge: companies.length },
+        { id: 'quickLinks', label: 'Links de Testes', icon: <Link2 className="w-4 h-4 shrink-0" />, badge: AVAILABLE_TESTS.length },
         { id: 'testModules', label: 'Módulos de Testes', icon: <Layers className="w-4 h-4 shrink-0" />, badge: AVAILABLE_TESTS.length },
         { id: 'licensing', label: 'Liberação & Planos', icon: <Sliders className="w-4 h-4 shrink-0" /> },
       ],
@@ -447,8 +464,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     },
     companies: {
       group: 'Empresas & Catálogo',
-      title: 'Gestão de Empresas',
-      subtitle: 'Organizações parceiras, planos corporativos ativos e links limpos de convite.',
+      title: 'Empresas & Instituições',
+      subtitle: 'Cadastre escolas, instituições e empresas parceiras e administre planos, turmas e links de teste.',
+    },
+    quickLinks: {
+      group: 'Empresas & Catálogo',
+      title: 'Links Rápidos de Testes',
+      subtitle: 'Copie e envie rapidamente links individuais ou vinculados a qualquer empresa/instituição cadastrada.',
     },
     testModules: {
       group: 'Empresas & Catálogo',
@@ -664,10 +686,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             </button>
             <button
               type="button"
-              onClick={() => onStartTest()}
-              className="px-4 py-2.5 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              onClick={() => openQuickLinks()}
+              className="px-4 py-2.5 rounded-xl text-xs font-bold bg-[#F26522] hover:bg-[#d95517] text-white transition-colors cursor-pointer inline-flex items-center gap-2 whitespace-nowrap shrink-0"
             >
-              Realizar Teste Master
+              <Link2 className="w-3.5 h-3.5" />
+              <span>Links de Testes</span>
             </button>
           </div>
         </header>
@@ -944,10 +967,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             <div className="flex justify-between items-center flex-wrap gap-4">
               <div>
                 <h3 style={{ fontFamily: FONT }} className="text-xl font-bold text-slate-900 dark:text-white">
-                  Empresas Cadastradas &amp; Links Gerados
+                  Empresas &amp; Instituições Cadastradas
                 </h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
-                  Gerencie organizações parceiras, saldo de planos e links limpos de avaliação
+                  Administre empresas, escolas, turmas, saldo de planos e links de todos os testes
                 </p>
               </div>
               <button
@@ -956,7 +979,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-white hover:opacity-90 text-white dark:text-slate-950 font-bold text-xs transition-opacity cursor-pointer whitespace-nowrap"
               >
                 <Plus className="w-4 h-4" />
-                <span>Cadastrar Nova Empresa</span>
+                <span>Nova Empresa / Instituição</span>
               </button>
             </div>
 
@@ -1072,19 +1095,48 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         </button>
                         <button
                           type="button"
-                          onClick={() => openLicensingSection('company_plans', comp.id)}
-                          className="py-2 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-bold transition-colors cursor-pointer flex items-center justify-center gap-1.5"
+                          onClick={() => openQuickLinks({ companyId: comp.id })}
+                          className="py-2 px-3 rounded-xl border border-[#F26522]/40 bg-orange-50 dark:bg-orange-950/30 hover:bg-orange-100 dark:hover:bg-orange-900/40 text-[#c94e14] dark:text-orange-300 text-xs font-bold transition-colors cursor-pointer flex items-center justify-center gap-1.5"
                         >
-                          <CreditCard className="w-3.5 h-3.5 text-[#F26522]" />
-                          <span>Planos &amp; Créditos</span>
+                          <Link2 className="w-3.5 h-3.5" />
+                          <span>Todos os Links</span>
                         </button>
                       </div>
+                      <button
+                        type="button"
+                        onClick={() => openLicensingSection('company_plans', comp.id)}
+                        className="w-full py-2 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-bold transition-colors cursor-pointer flex items-center justify-center gap-1.5"
+                      >
+                        <CreditCard className="w-3.5 h-3.5 text-[#F26522]" />
+                        <span>Planos &amp; Créditos</span>
+                      </button>
                     </div>
                   </div>
                 );
               })}
             </div>
           </div>
+        )}
+
+        {/* 6B. LINKS RÁPIDOS DE TODOS OS TESTES (INDIVIDUAL OU EMPRESA/INSTITUIÇÃO) */}
+        {activeTab === 'quickLinks' && (
+          <AdminQuickLinksPanel
+            companies={companies}
+            initialCompanyId={quickLinksCompanyId}
+            initialSearch={quickLinksSearch}
+            onOpenNewCompanyModal={() => setShowNewCompanyModal(true)}
+            onOpenCompanyMatrix={(companyId) => {
+              setMatrixCompanyId(companyId);
+              setActiveTab('matrix');
+              scrollPageToTop();
+            }}
+            onOpenCompanyCollaborators={(companyId) => {
+              setMatrixCompanyId(companyId);
+              setActiveTab('collaborators');
+              scrollPageToTop();
+            }}
+            onTestInviteUrl={onTestInviteUrl}
+          />
         )}
 
         {/* 7. MÓDULOS DE TESTES */}
@@ -1130,81 +1182,205 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   </select>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => openLicensingSection('rules')}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#F26522] hover:bg-[#d95517] text-white text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0"
-                >
-                  <Sliders className="w-3.5 h-3.5" />
-                  <span>Configurar Preços e Liberação</span>
-                </button>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
-                {visibleModules.map((test) => {
-                  const rule = rulesMap.get(test.id);
-                  const isRuleEnabled = rule ? rule.enabled : test.status === 'active';
-                  const isFree = rule?.accessMode === 'free';
-                  const priceLabel = rule
-                    ? new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(
-                        rule.standalonePrice
-                      )
-                    : '—';
-
-                  return (
-                    <div
-                      key={test.id}
-                      className={`bg-white dark:bg-slate-900 rounded-2xl p-6 border ${
-                        isRuleEnabled
-                          ? 'border-slate-200 dark:border-slate-800'
-                          : 'border-slate-200 dark:border-slate-800 opacity-70'
-                      } space-y-4 flex flex-col justify-between`}
+                <div className="flex items-center gap-3 flex-wrap shrink-0">
+                  <div className="inline-flex items-center p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                    <button
+                      type="button"
+                      onClick={() => setModuleViewMode('list')}
+                      title="Visualizar em lista"
+                      className={`px-3 py-1.5 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
+                        moduleViewMode === 'list'
+                          ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs'
+                          : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                      }`}
                     >
-                      <div className="space-y-2">
-                        <div className="flex items-center justify-between gap-2 text-xs font-semibold text-slate-500 dark:text-slate-400">
-                          <span>
-                            {test.dimensionName} · <span className="font-mono tabular-nums">~{test.estimatedMinutes} min</span>
-                          </span>
-                          <span className="font-mono text-[11px] font-bold text-slate-400">
-                            {test.shortName}
-                          </span>
-                        </div>
-                        <h4 className="font-extrabold text-base text-slate-900 dark:text-white leading-snug">
-                          {test.name}
-                        </h4>
-                        <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                          {test.description}
-                        </p>
-                      </div>
+                      <List className="w-3.5 h-3.5" />
+                      <span>Lista</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setModuleViewMode('grid')}
+                      title="Visualizar em grade"
+                      className={`px-3 py-1.5 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
+                        moduleViewMode === 'grid'
+                          ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs'
+                          : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                      }`}
+                    >
+                      <LayoutGrid className="w-3.5 h-3.5" />
+                      <span>Grade</span>
+                    </button>
+                  </div>
 
-                      <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs gap-2">
-                        <span className="inline-flex items-center gap-1.5 font-semibold text-slate-600 dark:text-slate-300">
-                          {isFree ? (
-                            <>
-                              <Unlock className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                              <span>Gratuito Aberto</span>
-                            </>
-                          ) : (
-                            <>
-                              <Lock className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
-                              <span className="font-mono tabular-nums">Avulso {priceLabel}</span>
-                            </>
-                          )}
-                        </span>
-                        <span
-                          className={`font-bold ${
-                            isRuleEnabled
-                              ? 'text-emerald-700 dark:text-emerald-400'
-                              : 'text-rose-600 dark:text-rose-400'
-                          }`}
-                        >
-                          {isRuleEnabled ? 'Ativo na Plataforma' : 'Desativado'}
-                        </span>
-                      </div>
-                    </div>
-                  );
-                })}
+                  <button
+                    type="button"
+                    onClick={() => openLicensingSection('rules')}
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#F26522] hover:bg-[#d95517] text-white text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                  >
+                    <Sliders className="w-3.5 h-3.5" />
+                    <span>Configurar Preços e Liberação</span>
+                  </button>
+                </div>
               </div>
+
+              {moduleViewMode === 'list' ? (
+                <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-x-auto">
+                  <table className="w-full text-left border-collapse min-w-[780px]">
+                    <thead>
+                      <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                        <th className="py-3 px-4">Teste</th>
+                        <th className="py-3 px-3">Sigla</th>
+                        <th className="py-3 px-3">Dimensão</th>
+                        <th className="py-3 px-3">Tempo</th>
+                        <th className="py-3 px-3">Acesso</th>
+                        <th className="py-3 px-3">Status</th>
+                        <th className="py-3 px-4 text-right">Ação</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-xs">
+                      {visibleModules.map((test) => {
+                        const rule = rulesMap.get(test.id);
+                        const isRuleEnabled = rule ? rule.enabled : test.status === 'active';
+                        const isFree = rule?.accessMode === 'free';
+                        const priceLabel = rule
+                          ? new Intl.NumberFormat('pt-BR', {
+                              style: 'currency',
+                              currency: 'BRL',
+                            }).format(rule.standalonePrice)
+                          : '—';
+
+                        return (
+                          <tr
+                            key={test.id}
+                            className={`hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors ${
+                              isRuleEnabled ? '' : 'opacity-65'
+                            }`}
+                          >
+                            <td className="py-3 px-4">
+                              <div className="font-bold text-slate-900 dark:text-white leading-snug">
+                                {test.name}
+                              </div>
+                              <div className="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-1 max-w-md mt-0.5">
+                                {test.description}
+                              </div>
+                            </td>
+                            <td className="py-3 px-3 font-mono font-bold text-slate-500 dark:text-slate-400 whitespace-nowrap">
+                              {test.shortName}
+                            </td>
+                            <td className="py-3 px-3 text-slate-600 dark:text-slate-300 whitespace-nowrap">
+                              {test.dimensionName}
+                            </td>
+                            <td className="py-3 px-3 font-mono tabular-nums text-slate-600 dark:text-slate-300 whitespace-nowrap">
+                              ~{test.estimatedMinutes} min
+                            </td>
+                            <td className="py-3 px-3 whitespace-nowrap">
+                              <span className="inline-flex items-center gap-1.5 font-semibold text-slate-600 dark:text-slate-300">
+                                {isFree ? (
+                                  <>
+                                    <Unlock className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                                    <span>Gratuito Aberto</span>
+                                  </>
+                                ) : (
+                                  <>
+                                    <Lock className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
+                                    <span className="font-mono tabular-nums">Avulso {priceLabel}</span>
+                                  </>
+                                )}
+                              </span>
+                            </td>
+                            <td className="py-3 px-3 whitespace-nowrap">
+                              <span
+                                className={`font-bold ${
+                                  isRuleEnabled
+                                    ? 'text-emerald-700 dark:text-emerald-400'
+                                    : 'text-rose-600 dark:text-rose-400'
+                                }`}
+                              >
+                                {isRuleEnabled ? 'Ativo' : 'Desativado'}
+                              </span>
+                            </td>
+                            <td className="py-3 px-4 text-right whitespace-nowrap">
+                              <button
+                                type="button"
+                                onClick={() => openQuickLinks({ search: test.shortName })}
+                                className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer"
+                              >
+                                <Link2 className="w-3.5 h-3.5 text-[#F26522]" />
+                                <span>Gerar Link</span>
+                              </button>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+                  {visibleModules.map((test) => {
+                    const rule = rulesMap.get(test.id);
+                    const isRuleEnabled = rule ? rule.enabled : test.status === 'active';
+                    const isFree = rule?.accessMode === 'free';
+                    const priceLabel = rule
+                      ? new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(
+                          rule.standalonePrice
+                        )
+                      : '—';
+
+                    return (
+                      <div
+                        key={test.id}
+                        className={`bg-white dark:bg-slate-900 rounded-2xl p-6 border ${
+                          isRuleEnabled
+                            ? 'border-slate-200 dark:border-slate-800'
+                            : 'border-slate-200 dark:border-slate-800 opacity-70'
+                        } space-y-4 flex flex-col justify-between`}
+                      >
+                        <div className="space-y-2">
+                          <div className="flex items-center justify-between gap-2 text-xs font-semibold text-slate-500 dark:text-slate-400">
+                            <span>
+                              {test.dimensionName} · <span className="font-mono tabular-nums">~{test.estimatedMinutes} min</span>
+                            </span>
+                            <span className="font-mono text-[11px] font-bold text-slate-400">
+                              {test.shortName}
+                            </span>
+                          </div>
+                          <h4 className="font-extrabold text-base text-slate-900 dark:text-white leading-snug">
+                            {test.name}
+                          </h4>
+                          <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                            {test.description}
+                          </p>
+                        </div>
+
+                        <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs gap-2">
+                          <span className="inline-flex items-center gap-1.5 font-semibold text-slate-600 dark:text-slate-300">
+                            {isFree ? (
+                              <>
+                                <Unlock className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                                <span>Gratuito Aberto</span>
+                              </>
+                            ) : (
+                              <>
+                                <Lock className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
+                                <span className="font-mono tabular-nums">Avulso {priceLabel}</span>
+                              </>
+                            )}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => openQuickLinks({ search: test.shortName })}
+                            className="font-bold text-[#F26522] hover:underline inline-flex items-center gap-1 cursor-pointer"
+                          >
+                            <Link2 className="w-3.5 h-3.5" />
+                            <span>Gerar Link</span>
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
             </div>
           );
         })()}
@@ -1246,7 +1422,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           <div className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 rounded-2xl p-6 sm:p-8 max-w-md w-full shadow-2xl border border-slate-200 dark:border-slate-800">
             <div className="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800 mb-6">
               <h3 style={{ fontFamily: FONT }} className="text-xl font-bold text-slate-900 dark:text-white">
-                Cadastrar Nova Empresa
+                Cadastrar Empresa / Instituição
               </h3>
               <button
                 onClick={() => setShowNewCompanyModal(false)}
@@ -1259,14 +1435,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             <form onSubmit={handleCreateCompany} className="space-y-4">
               <div>
                 <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                  Nome da Empresa *
+                  Nome da Empresa, Escola ou Instituição *
                 </label>
                 <input
                   type="text"
                   required
                   value={newCompanyName}
                   onChange={(e) => setNewCompanyName(e.target.value)}
-                  placeholder="Ex: Nexus Corp"
+                  placeholder="Ex: Escola Modelo / Nexus Corp"
                   className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold text-slate-900 dark:text-white"
                 />
               </div>
