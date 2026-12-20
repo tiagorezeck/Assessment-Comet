@@ -1770,6 +1770,35 @@ ${catalogPrompt}`;
         },
         appType: 'spa',
       });
+      // Vite 8.4 still injects transport.connect() to port 24678 in /@vite/client
+      // even when server.hmr and server.ws are false in middlewareMode.
+      // Swap wsTransport for a no-op transport while keeping transport.connect()
+      // and all /@vite/client exports intact so import.meta.hot.send() (e.g. from
+      // vite-plugin-pwa) never throws SendBeforeConnectError.
+      app.get('/@vite/client', async (req, res, next) => {
+        try {
+          const transformed = await vite.transformRequest(
+            req.originalUrl || '/@vite/client'
+          );
+          if (!transformed?.code) {
+            return next();
+          }
+          const patchedCode = transformed.code
+            .replace(
+              /let wsTransport = createWebSocketModuleRunnerTransport\(\{[\s\S]*?\}\);/,
+              'let wsTransport = { connect() {}, disconnect() {}, send() {} };'
+            )
+            .replace(
+              'console.debug("[vite] connecting...");',
+              'console.debug("[vite] HMR disabled in middlewareMode");'
+            );
+          res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
+          res.setHeader('Cache-Control', 'no-cache');
+          return res.send(patchedCode);
+        } catch (err) {
+          return next(err);
+        }
+      });
       app.use(vite.middlewares);
     }
   }
