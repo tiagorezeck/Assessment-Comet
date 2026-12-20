@@ -21,9 +21,12 @@ import {
   requireAdmin,
   requireAuth,
   resetRealDatabaseAdmin,
+  getOrProvisionCompanyWorkspace,
+  listMasterLeads,
   saveInviteResultToCompanyAndUser,
   setSessionCookie,
   upsertCredential,
+  upsertMasterLead,
   verifyEnvMasterOverride,
   verifyPassword,
   verifyRequestOrigin,
@@ -277,6 +280,21 @@ export function registerAuthAndDataRoutes(app: Express): void {
         }).catch(() => {});
       }
 
+      // Captura automática no Banco Total de Leads (conectado ao banco original mestre)
+      await upsertMasterLead({
+        userId,
+        email,
+        name,
+        whatsapp,
+        birthDate,
+        roleTitle: profissao,
+        companyId,
+        companyName,
+        source: companyId ? 'convite_empresa' : 'cadastro_pessoal',
+        originTenantKey: companyId ? `pj_${companyId}` : scope.tenantKey,
+        activityAt: now,
+      }).catch(() => {});
+
       const session = setSessionCookie(res, {
         userId,
         email,
@@ -492,6 +510,49 @@ export function registerAuthAndDataRoutes(app: Express): void {
         }
       }
 
+      // Espelha testes concluídos de qualquer conta (Pessoal ou Empresa) no Banco Total Mestre + Leads
+      if (op === 'upsert' && collection === 'completedTests' && body.record && typeof body.record === 'object') {
+        const rec = body.record as Record<string, any>;
+        const masterScope = buildServerTenantScope({
+          userId: 'system_master',
+          email: 'system@comet',
+          name: 'Master Index',
+          role: 'admin',
+        });
+        const mergedRecord = {
+          ...rec,
+          companyId: rec.companyId || session.companyId,
+          companyName: rec.companyName || session.companyName,
+          participantEmail: normalizeEmail(rec.participantEmail || session.email),
+          participantName: String(rec.participantName || session.name || 'Participante'),
+        };
+        if (session.role !== 'admin') {
+          await mutateScopeRecord(masterScope, {
+            op: 'upsert',
+            collection: 'completedTests',
+            id: id || String(rec.id || `rec_${Date.now()}`),
+            record: mergedRecord,
+          }).catch(() => {});
+        }
+        await upsertMasterLead({
+          userId: String(rec.participantId || session.userId),
+          email: String(mergedRecord.participantEmail || session.email),
+          name: mergedRecord.participantName,
+          whatsapp: rec.participantWhatsapp || session.whatsapp,
+          birthDate: rec.participantBirthDate || session.birthDate,
+          roleTitle: rec.participantRole || rec.department || session.profissao,
+          companyId: mergedRecord.companyId,
+          companyName: mergedRecord.companyName,
+          source: mergedRecord.companyId ? 'convite_empresa' : 'teste_direto',
+          originTenantKey: scope.tenantKey,
+          testId: id || String(rec.id || ''),
+          testType: String(rec.testType || 'disc'),
+          testTitle: String(rec.testTitle || rec.testType || 'Avaliação'),
+          profileSummary: String(rec.blendKey || rec.primaryStyle || ''),
+          activityAt: String(rec.completedAt || new Date().toISOString()),
+        }).catch(() => {});
+      }
+
       return res.json({
         ...result,
         storageBackend: getStorageBackendMode(),
@@ -602,6 +663,122 @@ export function registerAuthAndDataRoutes(app: Express): void {
       });
     } catch {
       return res.status(500).json({ error: 'Erro ao consultar relatório salvo.' });
+    }
+  });
+
+  // =========================================================================
+  // BANCO TOTAL DE LEADS (ADMIN MASTER) + WORKSPACE DRIVE/SHEETS INDIVIDUAL
+  // =========================================================================
+
+  app.get('/api/admin/leads', requireAdmin, async (_req: Request, res: Response) => {
+    try {
+      const data = await listMasterLeads();
+      return res.json({
+        status: 'success',
+        ...data,
+        storageBackend: getStorageBackendMode(),
+      });
+    } catch {
+      return res.status(500).json({ error: 'Erro ao consultar base total de leads.' });
+    }
+  });
+
+  const csvSafeCell = (raw: unknown): string => {
+    let str = String(raw ?? '').replace(/\r?\n/g, ' ').trim();
+    if (/^[=+\-@\t\r]/.test(str)) str = `'${str}`;
+    return `"${str.replace(/"/g, '""')}"`;
+  };
+
+  app.get('/api/admin/leads/export-csv', requireAdmin, async (_req: Request, res: Response) => {
+    try {
+      const data = await listMasterLeads();
+      const headers = [
+        'Nome',
+        'E-mail',
+        'WhatsApp',
+        'Data de Nascimento',
+        'Cargo',
+        'Empresa',
+        'Origem',
+        'Testes Concluídos',
+        'Último Teste',
+        'Último Perfil',
+        'Primeiro Registro',
+        'Última Atividade',
+      ];
+      const rows = data.leads.map((l) => [
+        l.name,
+        l.email,
+        l.whatsapp || '',
+        l.birthDate || '',
+        l.roleTitle || '',
+        l.companyName || 'Pessoal',
+        l.source === 'convite_empresa' ? 'Convite Empresa' : l.source === 'cadastro_pessoal' ? 'Cadastro Pessoal' : 'Teste Direto',
+        l.testsCompleted,
+        l.lastTestTitle || l.lastTestType || '',
+        l.lastProfileSummary || '',
+        l.firstSeenAt,
+        l.lastActivityAt,
+      ]);
+      const csv =
+        '\uFEFF' +
+        [headers.map(csvSafeCell).join(';'), ...rows.map((r) => r.map(csvSafeCell).join(';'))].join('\r\n');
+      res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+      res.setHeader('Content-Disposition', 'attachment; filename="COMET_Base_Total_Leads.csv"');
+      return res.send(csv);
+    } catch {
+      return res.status(500).json({ error: 'Erro ao exportar CSV de leads.' });
+    }
+  });
+
+  app.get('/api/company/workspace/status', requireAuth, async (req: Request, res: Response) => {
+    try {
+      const session = (req as any).cometSession as SessionPayload;
+      if (session.role !== 'empresa' && session.role !== 'admin') {
+        return res.status(403).json({ error: 'Acesso restrito a contas Empresa ou Admin Master.' });
+      }
+      const companyId =
+        session.role === 'admin' && typeof req.query.companyId === 'string' && req.query.companyId.trim()
+          ? req.query.companyId.trim()
+          : session.companyId || session.userId;
+      const companyName =
+        session.role === 'admin' && typeof req.query.companyName === 'string' && req.query.companyName.trim()
+          ? req.query.companyName.trim()
+          : session.companyName || session.name;
+      const workspace = await getOrProvisionCompanyWorkspace({
+        companyId,
+        companyName,
+        provisionNow: false,
+      });
+      return res.json({ status: 'success', workspace });
+    } catch {
+      return res.status(500).json({ error: 'Erro ao consultar espaço individual da empresa.' });
+    }
+  });
+
+  app.post('/api/company/workspace/provision', requireAuth, async (req: Request, res: Response) => {
+    try {
+      const session = (req as any).cometSession as SessionPayload;
+      if (session.role !== 'empresa' && session.role !== 'admin') {
+        return res.status(403).json({ error: 'Acesso restrito a contas Empresa ou Admin Master.' });
+      }
+      const body = req.body && typeof req.body === 'object' ? req.body : {};
+      const companyId =
+        session.role === 'admin' && body.companyId
+          ? String(body.companyId).trim()
+          : session.companyId || session.userId;
+      const companyName =
+        session.role === 'admin' && body.companyName
+          ? String(body.companyName).trim()
+          : session.companyName || session.name;
+      const workspace = await getOrProvisionCompanyWorkspace({
+        companyId,
+        companyName,
+        provisionNow: true,
+      });
+      return res.json({ status: 'success', workspace });
+    } catch {
+      return res.status(500).json({ error: 'Erro ao provisionar Drive e Planilha individuais.' });
     }
   });
 }

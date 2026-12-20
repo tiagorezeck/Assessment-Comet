@@ -34,7 +34,9 @@ import {
   Play,
   Lock,
   FileSpreadsheet,
+  Smartphone,
 } from 'lucide-react';
+import { WorkspaceSyncPanel } from '../../components/pwa/WorkspaceSyncPanel';
 import { InstrumentModal } from './InstrumentModal';
 import { MyResultsModal } from './MyResultsModal';
 import { TestEmblem, EmblemState } from './TestEmblem';
@@ -159,6 +161,7 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
   const [showProfileModal, setShowProfileModal] = useState(false);
   const [showAchievementsModal, setShowAchievementsModal] = useState(false);
   const [showStoreModal, setShowStoreModal] = useState(false);
+  const [showSyncModal, setShowSyncModal] = useState(false);
   const [storeHighlightTestId, setStoreHighlightTestId] = useState<string | null>(null);
   const [activeInfoModal, setActiveInfoModal] = useState<TrackPhase | null>(null);
   const [focusedTrackId, setFocusedTrackId] = useState<string>('disc');
@@ -1011,6 +1014,17 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
           >
             <ShoppingBag className="w-3.5 h-3.5" />
             <span>Ofertas &amp; Planos</span>
+          </button>
+
+          {/* App & Salvamento Local em Documentos */}
+          <button
+            type="button"
+            onClick={() => setShowSyncModal(true)}
+            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-850 hover:bg-slate-50 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700/80 text-xs font-bold text-slate-700 dark:text-slate-300 transition-all cursor-pointer shadow-2xs"
+            title="Instalar app e salvar testes automaticamente em Documentos"
+          >
+            <Smartphone className="w-3.5 h-3.5 text-indigo-500" />
+            <span className="hidden sm:inline">App &amp; Local</span>
           </button>
 
           {/* Atalho Conquistas */}
@@ -2245,6 +2259,35 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
           }}
           onStartUnlockedTest={(testId) => handleLaunchTestById(testId)}
         />
+      )}
+
+      {/* ── MODAL APP (PWA) & SALVAMENTO AUTOMÁTICO EM DOCUMENTOS ── */}
+      {showSyncModal && (
+        <div className="fixed inset-0 z-[90] flex items-center justify-center bg-slate-950/65 backdrop-blur-xs p-3 sm:p-6 overflow-y-auto">
+          <div className="w-full max-w-4xl rounded-3xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
+            <div className="flex items-center justify-between px-5 py-4 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800">
+              <div>
+                <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-white">
+                  Instalar App &amp; Salvar Testes em Documentos
+                </h2>
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  Instale o Assessment COMET no dispositivo e configure o backup automático dos seus resultados.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowSyncModal(false)}
+                className="p-2 rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                aria-label="Fechar"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <div className="p-4 sm:p-6 overflow-y-auto">
+              <WorkspaceSyncPanel mode="personal" testsForBackup={myTests} />
+            </div>
+          </div>
+        </div>
       )}
 
       {/* ── MODAL TESTE TRÍADE OBSCURA SD3 (ÁREA ORIGEM) ── */}

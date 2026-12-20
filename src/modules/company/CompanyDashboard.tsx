@@ -26,10 +26,12 @@ import {
   ShoppingBag,
   Lock,
   FileSpreadsheet,
+  Smartphone,
 } from 'lucide-react';
 import { InterrelationsTab } from '../interrelations/InterrelationsTab';
 import { computeCompanyAnalytics } from '../interrelations/multiTestEnricher';
 import { CompanyTestsLinksPanel } from './CompanyTestsLinksPanel';
+import { WorkspaceSyncPanel } from '../../components/pwa/WorkspaceSyncPanel';
 import {
   IanNavigationContext,
   IanWorkspace,
@@ -55,7 +57,7 @@ export const CompanyDashboard: React.FC<CompanyDashboardProps> = ({
   onOpenOffers,
   hideIan = false,
 }) => {
-  const [activeTab, setActiveTab] = useState<'collaborators' | 'matrix' | 'table' | 'interrelations' | 'leaders' | 'link'>('collaborators');
+  const [activeTab, setActiveTab] = useState<'collaborators' | 'matrix' | 'table' | 'interrelations' | 'leaders' | 'link' | 'sync'>('collaborators');
   const [tests, setTests] = useState<CompletedTestRecord[]>(getStoredTests());
   const [, setSyncTick] = useState(0);
   const bridgeHandlersRef = React.useRef<{
@@ -163,7 +165,7 @@ export const CompanyDashboard: React.FC<CompanyDashboardProps> = ({
     setTests(updated);
   };
 
-  const handleSelectTab = (tab: 'collaborators' | 'matrix' | 'interrelations' | 'leaders' | 'link') => {
+  const handleSelectTab = (tab: 'collaborators' | 'matrix' | 'interrelations' | 'leaders' | 'link' | 'sync') => {
     setActiveTab(tab);
     scrollPageToTop();
   };
@@ -272,6 +274,19 @@ export const CompanyDashboard: React.FC<CompanyDashboardProps> = ({
         >
           <Link2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
           <span>Testes e Links</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => handleSelectTab('sync')}
+          className={`pb-2.5 text-xs sm:text-sm font-bold border-b-2 transition-colors cursor-pointer flex items-center gap-2 whitespace-nowrap shrink-0 ${
+            activeTab === 'sync'
+              ? 'border-[#F26522] text-[#F26522]'
+              : 'border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
+          }`}
+        >
+          <Smartphone className="w-4 h-4 text-[#F26522] shrink-0" />
+          <span>App &amp; Drive</span>
         </button>
 
         {onOpenOffers && (
@@ -424,6 +439,16 @@ export const CompanyDashboard: React.FC<CompanyDashboardProps> = ({
           company={company}
           analytics={analytics}
           onTestInviteUrl={onTestInviteUrl}
+        />
+      )}
+
+      {/* ── ABA 6: APP (PWA), PASTA LOCAL & DRIVE/SHEETS INDIVIDUAL CONECTADO AO MESTRE ── */}
+      {activeTab === 'sync' && (
+        <WorkspaceSyncPanel
+          mode="empresa"
+          companyId={company.id}
+          companyName={company.name}
+          testsForBackup={companyTests}
         />
       )}
 

@@ -1201,3 +1201,328 @@ export async function findInviteResultForUser(params: {
 
   return null;
 }
+
+// =========================================================================
+// BANCO TOTAL DE LEADS (MESTRE CONSOLIDADO) + WORKSPACE DRIVE/SHEETS INDIVIDUAL
+// =========================================================================
+
+export interface MasterLeadRecord {
+  id: string;
+  userId?: string;
+  email: string;
+  name: string;
+  whatsapp?: string;
+  birthDate?: string;
+  roleTitle?: string;
+  companyId?: string;
+  companyName?: string;
+  source: 'convite_empresa' | 'cadastro_pessoal' | 'teste_direto';
+  originTenantKey: string;
+  completedTestIds: string[];
+  testsCompleted: number;
+  lastTestType?: string;
+  lastTestTitle?: string;
+  lastProfileSummary?: string;
+  firstSeenAt: string;
+  lastActivityAt: string;
+}
+
+export async function upsertMasterLead(input: {
+  email: string;
+  name?: string;
+  whatsapp?: string;
+  birthDate?: string;
+  roleTitle?: string;
+  companyId?: string;
+  companyName?: string;
+  source: 'convite_empresa' | 'cadastro_pessoal' | 'teste_direto';
+  originTenantKey: string;
+  userId?: string;
+  testId?: string;
+  testType?: string;
+  testTitle?: string;
+  profileSummary?: string;
+  activityAt?: string;
+}): Promise<MasterLeadRecord | null> {
+  const emailLow = normalizeEmail(input.email);
+  if (!emailLow) return null;
+
+  const safeCompany = sanitizeId(input.companyId || 'pessoal');
+  const leadId = `lead_${safeCompany}__${sanitizeId(emailLow)}`;
+  const now = input.activityAt || new Date().toISOString();
+
+  let existing: MasterLeadRecord | null = null;
+  try {
+    const adminData = await getScopeSnapshotAndKv(ADMIN_INTERNAL_SCOPE);
+    const cols = (adminData.snapshot?.collections || {}) as Record<string, any>;
+    const list: any[] = Array.isArray(cols.masterLeads) ? cols.masterLeads : [];
+    existing = list.find((l) => String(l?.id || '') === leadId) || null;
+  } catch {
+    existing = null;
+  }
+
+  const prevTestIds = Array.isArray(existing?.completedTestIds)
+    ? existing!.completedTestIds.map(String)
+    : [];
+  const nextTestIds = input.testId
+    ? Array.from(new Set([...prevTestIds, String(input.testId)]))
+    : prevTestIds;
+
+  const merged: MasterLeadRecord = {
+    id: leadId,
+    userId: input.userId || existing?.userId,
+    email: emailLow,
+    name: String(input.name || existing?.name || 'Participante').trim(),
+    whatsapp: String(input.whatsapp || existing?.whatsapp || '').trim() || undefined,
+    birthDate: String(input.birthDate || existing?.birthDate || '').trim() || undefined,
+    roleTitle: String(input.roleTitle || existing?.roleTitle || '').trim() || undefined,
+    companyId: input.companyId || existing?.companyId,
+    companyName: input.companyName || existing?.companyName || (input.companyId ? input.companyId : 'Pessoal'),
+    source: existing?.source === 'convite_empresa' ? 'convite_empresa' : input.source,
+    originTenantKey: input.originTenantKey || existing?.originTenantKey || '_admin_master',
+    completedTestIds: nextTestIds,
+    testsCompleted: nextTestIds.length,
+    lastTestType: input.testType || existing?.lastTestType,
+    lastTestTitle: input.testTitle || existing?.lastTestTitle,
+    lastProfileSummary: input.profileSummary || existing?.lastProfileSummary,
+    firstSeenAt: existing?.firstSeenAt || now,
+    lastActivityAt: now,
+  };
+
+  await mutateScopeRecord(ADMIN_INTERNAL_SCOPE, {
+    op: 'upsert',
+    collection: 'masterLeads',
+    id: leadId,
+    record: merged,
+  });
+
+  return merged;
+}
+
+export async function listMasterLeads(): Promise<{
+  leads: MasterLeadRecord[];
+  summary: {
+    totalLeads: number;
+    withWhatsapp: number;
+    totalTestsLinked: number;
+    companiesRepresented: number;
+    byCompany: Array<{ companyId: string; companyName: string; leads: number; tests: number }>;
+  };
+}> {
+  const adminData = await getScopeSnapshotAndKv(ADMIN_INTERNAL_SCOPE);
+  const cols = (adminData.snapshot?.collections || {}) as Record<string, any>;
+  const rawLeads: MasterLeadRecord[] = Array.isArray(cols.masterLeads) ? cols.masterLeads : [];
+  const rawTests: any[] = Array.isArray(cols.completedTests) ? cols.completedTests : [];
+  const rawUsers: any[] = Array.isArray(cols.managedUsers) ? cols.managedUsers : [];
+
+  // Reconcilia também testes/usuários já existentes no banco mestre para nunca perder nenhum lead
+  const map = new Map<string, MasterLeadRecord>();
+  for (const l of rawLeads) {
+    if (l?.id && l?.email) {
+      map.set(l.id, {
+        ...l,
+        completedTestIds: Array.isArray(l.completedTestIds) ? l.completedTestIds : [],
+        testsCompleted: Array.isArray(l.completedTestIds)
+          ? l.completedTestIds.length
+          : Number(l.testsCompleted || 0),
+      });
+    }
+  }
+
+  for (const u of rawUsers) {
+    const emailLow = normalizeEmail(u?.email);
+    if (!emailLow || u?.role === 'admin') continue;
+    const compId = u?.companyId ? String(u.companyId) : undefined;
+    const id = `lead_${sanitizeId(compId || 'pessoal')}__${sanitizeId(emailLow)}`;
+    if (!map.has(id)) {
+      map.set(id, {
+        id,
+        userId: u.id,
+        email: emailLow,
+        name: String(u.name || 'Participante'),
+        whatsapp: u.whatsapp || undefined,
+        birthDate: u.birthDate || undefined,
+        roleTitle: u.profissao || undefined,
+        companyId: compId,
+        companyName: u.companyName || (compId ? compId : 'Pessoal'),
+        source: compId ? 'convite_empresa' : 'cadastro_pessoal',
+        originTenantKey: compId ? `pj_${sanitizeId(compId)}` : `pf_${sanitizeId(emailLow)}`,
+        completedTestIds: [],
+        testsCompleted: 0,
+        firstSeenAt: u.createdAt || new Date().toISOString(),
+        lastActivityAt: u.createdAt || new Date().toISOString(),
+      });
+    }
+  }
+
+  for (const t of rawTests) {
+    const emailLow = normalizeEmail(t?.participantEmail);
+    if (!emailLow) continue;
+    const compId = t?.companyId ? String(t.companyId) : undefined;
+    const id = `lead_${sanitizeId(compId || 'pessoal')}__${sanitizeId(emailLow)}`;
+    const prev = map.get(id);
+    const tid = String(t?.id || '');
+    const ids = prev ? Array.from(new Set([...prev.completedTestIds, ...(tid ? [tid] : [])])) : tid ? [tid] : [];
+    map.set(id, {
+      id,
+      userId: t.participantId || prev?.userId,
+      email: emailLow,
+      name: String(t.participantName || prev?.name || 'Participante'),
+      whatsapp: t.participantWhatsapp || prev?.whatsapp,
+      birthDate: t.participantBirthDate || prev?.birthDate,
+      roleTitle: t.participantRole || t.department || prev?.roleTitle,
+      companyId: compId || prev?.companyId,
+      companyName: t.companyName || prev?.companyName || (compId ? compId : 'Pessoal'),
+      source: compId ? 'convite_empresa' : prev?.source || 'teste_direto',
+      originTenantKey: prev?.originTenantKey || (compId ? `pj_${sanitizeId(compId)}` : `pf_${sanitizeId(emailLow)}`),
+      completedTestIds: ids,
+      testsCompleted: ids.length,
+      lastTestType: t.testType || prev?.lastTestType,
+      lastTestTitle: t.testTitle || prev?.lastTestTitle,
+      lastProfileSummary: String(t.blendKey || t.primaryStyle || prev?.lastProfileSummary || ''),
+      firstSeenAt: prev?.firstSeenAt || t.completedAt || new Date().toISOString(),
+      lastActivityAt:
+        prev?.lastActivityAt && new Date(prev.lastActivityAt) > new Date(t.completedAt || 0)
+          ? prev.lastActivityAt
+          : t.completedAt || new Date().toISOString(),
+    });
+  }
+
+  const leads = Array.from(map.values()).sort(
+    (a, b) => new Date(b.lastActivityAt || 0).getTime() - new Date(a.lastActivityAt || 0).getTime()
+  );
+
+  const byCompanyMap = new Map<string, { companyId: string; companyName: string; leads: number; tests: number }>();
+  let withWhatsapp = 0;
+  let totalTestsLinked = 0;
+  for (const lead of leads) {
+    if (lead.whatsapp && lead.whatsapp.trim().length >= 8) withWhatsapp += 1;
+    totalTestsLinked += lead.testsCompleted;
+    const key = lead.companyId || '_pessoal';
+    const current = byCompanyMap.get(key) || {
+      companyId: key,
+      companyName: lead.companyName || (lead.companyId ? lead.companyId : 'Pessoal'),
+      leads: 0,
+      tests: 0,
+    };
+    current.leads += 1;
+    current.tests += lead.testsCompleted;
+    byCompanyMap.set(key, current);
+  }
+
+  const byCompany = Array.from(byCompanyMap.values()).sort((a, b) => b.leads - a.leads);
+  const companiesRepresented = byCompany.filter((c) => c.companyId !== '_pessoal').length;
+
+  return {
+    leads,
+    summary: {
+      totalLeads: leads.length,
+      withWhatsapp,
+      totalTestsLinked,
+      companiesRepresented,
+      byCompany,
+    },
+  };
+}
+
+export interface WorkspaceProvisionResult {
+  tenantKey: string;
+  folderSlug: string;
+  driveFolderPath: string;
+  spreadsheetName: string;
+  connectedToMaster: boolean;
+  masterBankName: string;
+  storageBackend: 'gas' | 'memory';
+  gasSynced: boolean;
+  completedTests: number;
+  collaborators: number;
+  lastSyncedAt: string;
+  message: string;
+}
+
+export async function getOrProvisionCompanyWorkspace(params: {
+  companyId: string;
+  companyName?: string;
+  provisionNow?: boolean;
+}): Promise<WorkspaceProvisionResult> {
+  const scope = buildCompanyTenantScope(params.companyId, params.companyName);
+  const label = params.companyName || params.companyId;
+  const spreadsheetName = `COMET_Dados_${slugLabel(label, 28)}`;
+  const driveFolderPath = `Assessment COMET/Contas/${scope.folderSlug}`;
+  const now = new Date().toISOString();
+
+  let gasSynced = false;
+  if (params.provisionNow && isGasConfigured()) {
+    try {
+      await callGasEngine('sync_tenant', scope, {
+        tenantKey: scope.tenantKey,
+        folderSlug: scope.folderSlug,
+        companyId: scope.companyId,
+        displayName: label,
+      });
+      gasSynced = true;
+    } catch {
+      gasSynced = false;
+    }
+  }
+
+  let completedTests = 0;
+  let collaborators = 0;
+  try {
+    const scopeData = await getScopeSnapshotAndKv(scope);
+    const cols = (scopeData.snapshot?.collections || {}) as Record<string, any>;
+    completedTests = Array.isArray(cols.completedTests) ? cols.completedTests.length : 0;
+    collaborators = Array.isArray(cols.managedUsers) ? cols.managedUsers.length : 0;
+  } catch {
+    completedTests = 0;
+    collaborators = 0;
+  }
+
+  const descriptor: WorkspaceProvisionResult = {
+    tenantKey: scope.tenantKey,
+    folderSlug: scope.folderSlug,
+    driveFolderPath,
+    spreadsheetName,
+    connectedToMaster: true,
+    masterBankName: 'ASSESSMENT_COMET_ADMIN_MASTER',
+    storageBackend: getStorageBackendMode(),
+    gasSynced,
+    completedTests,
+    collaborators,
+    lastSyncedAt: now,
+    message: isGasConfigured()
+      ? gasSynced
+        ? 'Drive e Planilha individuais criados/sincronizados e conectados ao Banco Total Mestre.'
+        : 'Espaço individual conectado ao Banco Total Mestre. Clique em "Criar / Sincronizar" para atualizar o Drive/Sheets.'
+      : 'Espaço individual ativo e conectado ao Banco Total Mestre no servidor. Conecte a URL do Google Apps Script nas configurações do Admin para espelhar também em pastas e planilhas do Google Drive.',
+  };
+
+  if (params.provisionNow) {
+    await mutateScopeKv(scope, {
+      op: 'save',
+      namespace: 'workspace',
+      key: 'drive_sheets_meta',
+      value: descriptor,
+    }).catch(() => {});
+    await mutateScopeRecord(ADMIN_INTERNAL_SCOPE, {
+      op: 'upsert',
+      collection: 'tenantRegistry',
+      id: scope.tenantKey,
+      record: {
+        tenantKey: scope.tenantKey,
+        companyId: scope.companyId,
+        companyName: label,
+        folderSlug: scope.folderSlug,
+        driveFolderPath,
+        spreadsheetName,
+        connectedToMaster: true,
+        gasSynced,
+        completedTests,
+        collaborators,
+        updatedAt: now,
+      },
+    }).catch(() => {});
+  }
+
+  return descriptor;
+}

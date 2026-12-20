@@ -11,6 +11,7 @@ import {
   mirrorTestToIndexedDbVault,
 } from '../database/testVaultDb';
 import { apiFetch, pushRecordToCloud } from '../database/memoryCloudStore';
+import { saveTestToLocalDocuments } from '../../utils/localDocumentsSync';
 
 const STORAGE_KEY_USER = 'disc_current_user';
 const STORAGE_KEY_COMPANIES = 'disc_companies_data';
@@ -434,6 +435,7 @@ export function saveCompletedTest(test: CompletedTestRecord) {
   writeStoreItem(STORAGE_KEY_TESTS, JSON.stringify(updated));
   if (!isDemoSessionActive()) {
     void mirrorTestToIndexedDbVault(test);
+    void saveTestToLocalDocuments(test);
     if (test.companyId) {
       void apiFetch('/api/invites/submit-result', {
         method: 'POST',

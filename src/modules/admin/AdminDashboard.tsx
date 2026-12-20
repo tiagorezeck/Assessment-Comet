@@ -77,7 +77,9 @@ import {
   Clock,
   Ban,
   Database,
+  Smartphone,
 } from 'lucide-react';
+import { WorkspaceSyncPanel } from '../../components/pwa/WorkspaceSyncPanel';
 import {
   IanNavigationContext,
   IanWorkspace,
@@ -97,6 +99,7 @@ export type AdminSectionId =
   | 'users'
   | 'financial'
   | 'database'
+  | 'leads'
   | 'settings';
 
 interface AdminDashboardProps {
@@ -410,6 +413,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         { id: 'users', label: 'Gestão de Usuários', icon: <UserCog className="w-4 h-4 shrink-0" /> },
         { id: 'financial', label: 'Financeiro', icon: <Wallet className="w-4 h-4 shrink-0" /> },
         { id: 'database', label: 'Banco de Dados', icon: <Database className="w-4 h-4 shrink-0" /> },
+        { id: 'leads', label: 'App & Leads Totais', icon: <Smartphone className="w-4 h-4 shrink-0" /> },
         { id: 'settings', label: 'Configurações', icon: <Settings className="w-4 h-4 shrink-0" /> },
       ],
     },
@@ -470,6 +474,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       group: 'Governança & Controle',
       title: 'Banco de Dados',
       subtitle: 'Sincronização simultânea Nuvem, Planilhas Excel e Cofre Local.',
+    },
+    leads: {
+      group: 'Governança & Controle',
+      title: 'App & Leads Totais',
+      subtitle: 'Instalação PWA, pasta local, Drive/Sheets individuais e base consolidada de leads.',
     },
     settings: {
       group: 'Governança & Controle',
@@ -1218,6 +1227,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
         {/* 11. BANCO DE DADOS */}
         {activeTab === 'database' && <AdminDatabasePanel currentUser={currentUser} />}
+
+        {/* 11B. APP (PWA) & BASE TOTAL DE LEADS */}
+        {activeTab === 'leads' && (
+          <WorkspaceSyncPanel
+            mode="admin"
+            testsForBackup={tests}
+          />
+        )}
 
         {/* 12. CONFIGURAÇÕES */}
         {activeTab === 'settings' && <AdminSettingsPanel currentUser={currentUser} />}

@@ -34,6 +34,8 @@ import { REPORT_LAYOUT_STANDARD } from './config/reportLayoutConfig';
 import { LoginView } from './modules/auth/LoginView';
 import { InviteIntroView } from './modules/auth/InviteIntroView';
 import { SaveLocalCopyPrompt } from './components/SaveLocalCopyPrompt';
+import { PWAInstallButton } from './components/pwa/PWAInstallButton';
+import { OfflineIndicator } from './components/pwa/OfflineIndicator';
 import { exportHtmlReport } from './utils/exportHtmlReport';
 import { LandingPage } from './modules/landing/LandingPage';
 import { OffersScreen } from './modules/commerce/OffersScreen';
@@ -2361,6 +2363,8 @@ export default function App() {
             </div>
           )}
 
+          <PWAInstallButton variant="navbar" />
+
           {/* Current User Badge & Login / Change Account */}
           <button
             onClick={handleLogout}
@@ -3056,6 +3060,7 @@ export default function App() {
           } : undefined}
         />
       )}
+      <OfflineIndicator />
     </div>
   );
 }
