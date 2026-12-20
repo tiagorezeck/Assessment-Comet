@@ -1,16 +1,19 @@
 import type { Express, Request, Response } from 'express';
 import {
   bootstrapAdminCredential,
+  buildCompanyTenantScope,
   buildServerTenantScope,
   checkScopeVersion,
   clearSessionCookie,
   createRateLimiter,
+  findInviteResultForUser,
   getAuthBootstrapStatus,
   getCredentialByEmail,
   getScopeDelta,
   getScopeSnapshotAndKv,
   getStorageBackendMode,
   hashPassword,
+  lookupInviteMetadata,
   mutateScopeKv,
   mutateScopeRecord,
   normalizeEmail,
@@ -18,6 +21,7 @@ import {
   requireAdmin,
   requireAuth,
   resetRealDatabaseAdmin,
+  saveInviteResultToCompanyAndUser,
   setSessionCookie,
   upsertCredential,
   verifyEnvMasterOverride,
@@ -29,6 +33,7 @@ import {
 
 const authLimiter = createRateLimiter({ windowMs: 60_000, max: 20, keyPrefix: 'auth' });
 const pollLimiter = createRateLimiter({ windowMs: 60_000, max: 120, keyPrefix: 'poll' });
+const inviteLimiter = createRateLimiter({ windowMs: 60_000, max: 40, keyPrefix: 'invite' });
 
 function sessionToClientUser(session: SessionPayload) {
   return {
@@ -38,6 +43,9 @@ function sessionToClientUser(session: SessionPayload) {
     role: session.role,
     companyId: session.companyId,
     companyName: session.companyName,
+    profissao: session.profissao,
+    whatsapp: session.whatsapp,
+    birthDate: session.birthDate,
     tenantKey: session.tenantKey,
     folderSlug: session.folderSlug,
   };
@@ -166,6 +174,9 @@ export function registerAuthAndDataRoutes(app: Express): void {
         role: matched.role,
         companyId: matched.companyId,
         companyName: matched.companyName,
+        profissao: matched.profissao,
+        whatsapp: matched.whatsapp,
+        birthDate: matched.birthDate,
         tenantKey: scope.tenantKey,
         folderSlug: scope.folderSlug,
       });
@@ -190,6 +201,11 @@ export function registerAuthAndDataRoutes(app: Express): void {
       const email = normalizeEmail(body.email);
       const name = String(body.name || '').trim();
       const password = String(body.password || '');
+      const profissao = body.profissao ? String(body.profissao).trim().slice(0, 120) : undefined;
+      const whatsapp = body.whatsapp ? String(body.whatsapp).trim().slice(0, 40) : undefined;
+      const birthDate = body.birthDate ? String(body.birthDate).trim().slice(0, 20) : undefined;
+      const companyId = body.companyId ? String(body.companyId).trim().slice(0, 80) : undefined;
+      const companyName = body.companyName ? String(body.companyName).trim().slice(0, 160) : undefined;
 
       if (!name || name.length < 2) {
         return res.status(400).json({ error: 'Informe seu nome completo.' });
@@ -203,7 +219,7 @@ export function registerAuthAndDataRoutes(app: Express): void {
 
       const existing = await getCredentialByEmail(email);
       if (existing) {
-        return res.status(409).json({ error: 'Este e-mail já está cadastrado.' });
+        return res.status(409).json({ error: 'Este e-mail já está cadastrado. Use a aba "Já tenho conta (Entrar)".' });
       }
 
       const { hash, salt } = hashPassword(password);
@@ -217,25 +233,60 @@ export function registerAuthAndDataRoutes(app: Express): void {
         name,
         role,
         status: 'ativo',
+        companyId,
+        companyName,
+        profissao,
+        whatsapp,
+        birthDate,
         passwordHash: hash,
         passwordSalt: salt,
         createdAt: now,
         updatedAt: now,
       });
 
-      const scope = buildServerTenantScope({ userId, email, name, role });
+      const userRecord = {
+        id: userId,
+        name,
+        email,
+        role,
+        status: 'active',
+        companyId,
+        companyName,
+        profissao,
+        whatsapp,
+        birthDate,
+        createdAt: now,
+      };
+
+      const scope = buildServerTenantScope({ userId, email, name, role, companyId, companyName });
       await mutateScopeRecord(scope, {
         op: 'upsert',
         collection: 'managedUsers',
         id: userId,
-        record: { id: userId, name, email, role, status: 'ativo', createdAt: now },
+        record: userRecord,
       }).catch(() => {});
+
+      // Quando o cadastro vem de um link corporativo, registra o colaborador no banco exclusivo da empresa
+      if (companyId) {
+        const companyScope = buildCompanyTenantScope(companyId, companyName);
+        await mutateScopeRecord(companyScope, {
+          op: 'upsert',
+          collection: 'managedUsers',
+          id: userId,
+          record: userRecord,
+        }).catch(() => {});
+      }
 
       const session = setSessionCookie(res, {
         userId,
         email,
         name,
         role,
+        companyId,
+        companyName,
+        profissao,
+        whatsapp,
+        birthDate,
         tenantKey: scope.tenantKey,
         folderSlug: scope.folderSlug,
       });
@@ -414,6 +465,33 @@ export function registerAuthAndDataRoutes(app: Express): void {
         record: body.record,
       });
 
+      // Espelha metadados da própria empresa/links no índice mestre para que links de convite abram em qualquer navegador
+      if (
+        session.role === 'empresa' &&
+        session.companyId &&
+        (collection === 'inviteLinks' || collection === 'companies') &&
+        id
+      ) {
+        const rec = body.record && typeof body.record === 'object' ? (body.record as Record<string, any>) : null;
+        const ownsRecord =
+          (collection === 'companies' && (id === session.companyId || rec?.id === session.companyId)) ||
+          (collection === 'inviteLinks' && rec?.companyId === session.companyId);
+        if (ownsRecord) {
+          const masterScope = buildServerTenantScope({
+            userId: 'system_master',
+            email: 'system@comet',
+            name: 'Master Index',
+            role: 'admin',
+          });
+          await mutateScopeRecord(masterScope, {
+            op,
+            collection,
+            id,
+            record: body.record,
+          }).catch(() => {});
+        }
+      }
+
       return res.json({
         ...result,
         storageBackend: getStorageBackendMode(),
@@ -453,6 +531,77 @@ export function registerAuthAndDataRoutes(app: Express): void {
       return res.json(result);
     } catch (err: any) {
       return res.status(500).json({ error: 'Erro ao zerar base real.' });
+    }
+  });
+
+  // =========================================================================
+  // LINKS DE TESTE CORPORATIVOS (PÁGINA EXPLICATIVA, SUBMISSÃO E REABERTURA)
+  // =========================================================================
+
+  // Consulta pública segura (apenas metadados da empresa/teste — zero PII ou relatórios)
+  app.get('/api/invites/lookup', inviteLimiter, async (req: Request, res: Response) => {
+    try {
+      const info = await lookupInviteMetadata({
+        token: typeof req.query.token === 'string' ? req.query.token : undefined,
+        companyId: typeof req.query.companyId === 'string' ? req.query.companyId : undefined,
+        testId: typeof req.query.testId === 'string' ? req.query.testId : undefined,
+        pathname: typeof req.query.pathname === 'string' ? req.query.pathname : undefined,
+      });
+      return res.json({ status: 'success', invite: info });
+    } catch {
+      return res.status(500).json({ error: 'Não foi possível consultar o link de avaliação.' });
+    }
+  });
+
+  // Salva o resultado concluído no banco específico da empresa + histórico do colaborador
+  app.post('/api/invites/submit-result', requireAuth, inviteLimiter, async (req: Request, res: Response) => {
+    try {
+      const session = (req as any).cometSession as SessionPayload;
+      const body = req.body && typeof req.body === 'object' ? req.body : {};
+      const companyId = String(body.companyId || session.companyId || '').trim();
+      const companyName = body.companyName ? String(body.companyName).trim() : session.companyName;
+      const inviteToken = body.inviteToken ? String(body.inviteToken).trim() : undefined;
+      const record = body.record && typeof body.record === 'object' ? body.record : null;
+
+      if (!companyId || !record) {
+        return res.status(400).json({ error: 'Dados da empresa e do resultado são obrigatórios.' });
+      }
+
+      const saved = await saveInviteResultToCompanyAndUser({
+        session,
+        record,
+        companyId,
+        companyName,
+        inviteToken,
+      });
+
+      return res.json({
+        status: 'success',
+        ...saved,
+        storageBackend: getStorageBackendMode(),
+      });
+    } catch (err: any) {
+      return res.status(500).json({ error: err?.message || 'Erro ao gravar resultado na empresa.' });
+    }
+  });
+
+  // Busca o relatório já concluído pelo colaborador autenticado para este link/empresa
+  app.get('/api/invites/my-result', requireAuth, inviteLimiter, async (req: Request, res: Response) => {
+    try {
+      const session = (req as any).cometSession as SessionPayload;
+      const record = await findInviteResultForUser({
+        session,
+        companyId: typeof req.query.companyId === 'string' ? req.query.companyId : undefined,
+        testType: typeof req.query.testType === 'string' ? req.query.testType : undefined,
+        inviteToken: typeof req.query.token === 'string' ? req.query.token : undefined,
+      });
+      return res.json({
+        status: 'success',
+        found: Boolean(record),
+        record: record || null,
+      });
+    } catch {
+      return res.status(500).json({ error: 'Erro ao consultar relatório salvo.' });
     }
   });
 }

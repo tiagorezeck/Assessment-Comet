@@ -32,6 +32,9 @@ import { Report } from './components/Report';
 import { CometBrandLogo } from './components/CometBrandLogo';
 import { REPORT_LAYOUT_STANDARD } from './config/reportLayoutConfig';
 import { LoginView } from './modules/auth/LoginView';
+import { InviteIntroView } from './modules/auth/InviteIntroView';
+import { SaveLocalCopyPrompt } from './components/SaveLocalCopyPrompt';
+import { exportHtmlReport } from './utils/exportHtmlReport';
 import { LandingPage } from './modules/landing/LandingPage';
 import { OffersScreen } from './modules/commerce/OffersScreen';
 import { AdminDashboard } from './modules/admin/AdminDashboard';
@@ -78,6 +81,7 @@ import {
   TALENTS_META,
 } from './modules/strengths';
 import {
+  COMET_TEST_COMPLETED_EVENT,
   DEMO_USERS,
   getStoredCompanies,
   getStoredCurrentUser,
@@ -259,10 +263,16 @@ export default function App() {
     }
   };
 
-  // Invited Company & Pending Invite Context from URL (?empresa=...&teste=...&convite=...)
+  // Invited Company & Pending Invite Context from URL (?empresa=...&teste=...&convite=... or /assessmentcomet-empresa-teste)
   const [invitedCompanyId, setInvitedCompanyId] = useState<string | null>(null);
   const [pendingInvite, setPendingInvite] = useState<PendingInviteContext | null>(null);
+  const [activeInviteMeta, setActiveInviteMeta] = useState<PendingInviteContext | null>(null);
+  const [inviteIntroAccepted, setInviteIntroAccepted] = useState<boolean>(false);
+  const [inviteAuthMode, setInviteAuthMode] = useState<'signup' | 'login'>('signup');
+  const [showSaveLocalCopyPrompt, setShowSaveLocalCopyPrompt] = useState<boolean>(false);
+  const [isSavingLocalCopy, setIsSavingLocalCopy] = useState<boolean>(false);
   const [justUnlockedTestIds, setJustUnlockedTestIds] = useState<string[]>([]);
+  const activeReportCaptureRef = React.useRef<HTMLDivElement>(null);
 
   // App Views: 'dashboard' | 'assessment' | 'report' | 'reports_center'
   const [view, setView] = useState<'dashboard' | 'assessment' | 'report' | 'reports_center'>('dashboard');
@@ -492,34 +502,105 @@ export default function App() {
     }
   };
 
+  const openCompletedInviteRecord = (rec: CompletedTestRecord, inviteCtx?: PendingInviteContext | null) => {
+    if (inviteCtx) setActiveInviteMeta(inviteCtx);
+    setPendingInvite(null);
+    setInviteIntroAccepted(true);
+    setShowLoginModal(false);
+    setShowLandingPage(false);
+    setShowOffersScreen(false);
+    setShowSaveLocalCopyPrompt(true);
+    handleViewHistoricalReport(rec, { openComplete: false });
+  };
+
+  const tryOpenExistingInviteResult = async (inviteCtx: PendingInviteContext): Promise<boolean> => {
+    try {
+      const firstTid = inviteCtx.testIds[0] ? normalizeTestId(inviteCtx.testIds[0]) : 'disc';
+      const qs = new URLSearchParams();
+      if (inviteCtx.companyId) qs.set('companyId', inviteCtx.companyId);
+      if (firstTid) qs.set('testType', firstTid);
+      if (inviteCtx.token) qs.set('token', inviteCtx.token);
+      const res = await apiFetch(`/api/invites/my-result?${qs.toString()}`, { method: 'GET' });
+      if (!res.ok) return false;
+      const data = await res.json();
+      if (data?.found && data?.record) {
+        openCompletedInviteRecord(data.record as CompletedTestRecord, inviteCtx);
+        return true;
+      }
+      return false;
+    } catch {
+      return false;
+    }
+  };
+
+  const fetchServerInviteMetadata = async (
+    pathname: string,
+    searchStr: string
+  ): Promise<PendingInviteContext | null> => {
+    const params = new URLSearchParams(searchStr);
+    const tokenParam = params.get('convite');
+    const empresaParam = params.get('empresa');
+    const testeParam = params.get('teste');
+    const isCleanPath = pathname.toLowerCase().includes('assessmentcomet-');
+    if (!tokenParam && !empresaParam && !isCleanPath) return null;
+
+    try {
+      const qs = new URLSearchParams();
+      if (tokenParam) qs.set('token', tokenParam);
+      if (empresaParam) qs.set('companyId', empresaParam);
+      if (testeParam) qs.set('testId', testeParam);
+      if (isCleanPath) qs.set('pathname', pathname);
+      const res = await apiFetch(`/api/invites/lookup?${qs.toString()}`, { method: 'GET' });
+      if (!res.ok) return null;
+      const data = await res.json();
+      const info = data?.invite;
+      if (!info) return null;
+      return {
+        token: info.token || undefined,
+        type: info.type === 'company' ? 'company' : 'admin_free',
+        testIds:
+          Array.isArray(info.testIds) && info.testIds.length > 0
+            ? info.testIds.map((t: string) => normalizeTestId(t))
+            : [normalizeTestId(testeParam || 'disc')],
+        companyId: info.companyId || undefined,
+        companyName: info.companyName || undefined,
+        label: info.label || undefined,
+        expiredOrInactive: Boolean(info.expiredOrInactive),
+        quotaExhausted: false,
+      };
+    } catch {
+      return null;
+    }
+  };
+
   // Detect URL invite parameters or clean /assessmentcomet-empresa-teste path on load
   useEffect(() => {
-    const resolved = resolveInviteFromLocation(window.location.pathname, window.location.search);
-    if (resolved) {
-      if (resolved.companyId) {
-        setInvitedCompanyId(resolved.companyId);
-      }
-      setPendingInvite(resolved);
-      setShowLoginModal(true);
-    }
-  }, []);
-
-  // Restaurar sessão real via Cookie HttpOnly e iniciar sincronização em tempo real
-  useEffect(() => {
     let active = true;
-    const handleUnauthorized = () => {
-      if (!active || isDemoSessionActive()) return;
-      resetAllCloudStateOnLogout();
-      setCurrentUser(null);
-      setStoredCurrentUser(null);
-      setShowOffersScreen(false);
-      setShowLoginModal(true);
-    };
-    window.addEventListener(AUTH_UNAUTHORIZED_EVENT, handleUnauthorized);
+    const localResolved = resolveInviteFromLocation(window.location.pathname, window.location.search);
 
-    if (!isDemoSessionActive()) {
-      void apiFetch('/api/auth/session', { method: 'GET' })
-        .then(async (res) => {
+    const bootstrapInviteAndSession = async () => {
+      let resolvedInvite = localResolved;
+      if (!resolvedInvite) {
+        resolvedInvite = await fetchServerInviteMetadata(
+          window.location.pathname,
+          window.location.search
+        );
+      }
+      if (!active) return;
+
+      if (resolvedInvite) {
+        if (resolvedInvite.companyId) {
+          setInvitedCompanyId(resolvedInvite.companyId);
+        }
+        setActiveInviteMeta(resolvedInvite);
+        setPendingInvite(resolvedInvite);
+        setInviteIntroAccepted(false);
+        setShowLoginModal(false);
+      }
+
+      if (!isDemoSessionActive()) {
+        try {
+          const res = await apiFetch('/api/auth/session', { method: 'GET' });
           if (!res.ok || !active) return;
           const data = await res.json();
           if (!active) return;
@@ -538,21 +619,64 @@ export default function App() {
               role: data.user.role,
               companyId: data.user.companyId,
               companyName: data.user.companyName,
+              profissao: data.user.profissao,
+              whatsapp: data.user.whatsapp,
+              birthDate: data.user.birthDate,
             };
             setCurrentUser(restored);
             setStoredCurrentUser(restored);
-            setShowLandingPage(false);
-            setShowLoginModal(false);
+
+            // Se abriu o link de teste da empresa já autenticado e já respondeu:
+            // reabre diretamente o relatório e pergunta se quer salvar cópia local!
+            if (resolvedInvite) {
+              const opened = await tryOpenExistingInviteResult(resolvedInvite);
+              if (opened || !active) return;
+            }
+
+            if (!resolvedInvite) {
+              setShowLandingPage(false);
+              setShowLoginModal(false);
+            }
           }
-        })
-        .catch(() => {});
-    }
+        } catch {
+          // ignore
+        }
+      }
+    };
+
+    const handleUnauthorized = () => {
+      if (!active || isDemoSessionActive()) return;
+      resetAllCloudStateOnLogout();
+      setCurrentUser(null);
+      setStoredCurrentUser(null);
+      setShowOffersScreen(false);
+      setShowLoginModal(true);
+    };
+    window.addEventListener(AUTH_UNAUTHORIZED_EVENT, handleUnauthorized);
+    void bootstrapInviteAndSession();
 
     return () => {
       active = false;
       window.removeEventListener(AUTH_UNAUTHORIZED_EVENT, handleUnauthorized);
     };
   }, []);
+
+  // Quando qualquer outro teste (fora do DISC) concluir dentro de um link corporativo,
+  // abre o relatório imediatamente e solicita salvar cópia local.
+  useEffect(() => {
+    const onTestCompleted = (evt: Event) => {
+      if (!activeInviteMeta) return;
+      const customEvt = evt as CustomEvent<{ test?: CompletedTestRecord }>;
+      const rec = customEvt.detail?.test;
+      if (!rec) return;
+      setShowSaveLocalCopyPrompt(true);
+      if (rec.testType !== 'disc') {
+        handleViewHistoricalReport(rec, { openComplete: false });
+      }
+    };
+    window.addEventListener(COMET_TEST_COMPLETED_EVENT, onTestCompleted);
+    return () => window.removeEventListener(COMET_TEST_COMPLETED_EVENT, onTestCompleted);
+  }, [activeInviteMeta]);
 
   // Listen to fullscreen changes to update icon state and reset scroll top
   useEffect(() => {
@@ -625,39 +749,35 @@ export default function App() {
     let inviteUnlockedIds: string[] = [];
 
     if (activeInvite) {
-      const result = redeemInviteOnRegistration({
-        user,
-        token: activeInvite.token,
-        testIds: activeInvite.testIds,
-        companyId: activeInvite.companyId,
-      });
-
-      if (!result.ok) {
-        setPendingInvite({
-          ...activeInvite,
-          expiredOrInactive:
-            result.reason?.includes('desativado') ||
-            result.reason?.includes('limite') ||
-            activeInvite.expiredOrInactive,
-          quotaExhausted: result.reason?.includes('saldo') || activeInvite.quotaExhausted,
-        });
-        return;
-      }
-
-      inviteUnlockedIds = result.unlockedTestIds;
-      setJustUnlockedTestIds(result.unlockedTestIds);
-      setPendingInvite(null);
+      setActiveInviteMeta(activeInvite);
       if (activeInvite.companyId) {
         setInvitedCompanyId(activeInvite.companyId);
       }
-      try {
-        const nextPath = window.location.pathname.toLowerCase().includes('assessmentcomet-')
-          ? '/'
-          : window.location.pathname;
-        window.history.replaceState({}, '', nextPath);
-      } catch {
-        // ignore
+
+      // Só consome créditos / registra resgate quando não é login de quem já respondeu
+      if (inviteAuthMode === 'signup') {
+        const result = redeemInviteOnRegistration({
+          user,
+          token: activeInvite.token,
+          testIds: activeInvite.testIds,
+          companyId: activeInvite.companyId,
+        });
+
+        if (result.ok) {
+          inviteUnlockedIds = result.unlockedTestIds;
+          setJustUnlockedTestIds(result.unlockedTestIds);
+        } else {
+          // Mesmo que a lista local de créditos não esteja hidratada no navegador do colaborador,
+          // mantém os testes do convite liberados e valida no servidor.
+          inviteUnlockedIds = activeInvite.testIds.map(normalizeTestId);
+          setJustUnlockedTestIds(inviteUnlockedIds);
+        }
+      } else {
+        inviteUnlockedIds = activeInvite.testIds.map(normalizeTestId);
       }
+
+      setPendingInvite(null);
+      setInviteIntroAccepted(true);
     }
 
     const adminActive = user.role === 'admin';
@@ -683,12 +803,25 @@ export default function App() {
     setShowLandingPage(false);
     setShowLoginModal(false);
 
-    const hasWebAccess = getUserPaymentAccessStatus(user).hasWebTestAccess;
-
     if (activeInvite) {
       setShowOffersScreen(false);
-      if (!hasWebAccess) {
-        setView('dashboard');
+      // Se já estiver em modo login ("Já respondi"), aguarda verificação de relatório existente antes de iniciar novo teste
+      if (inviteAuthMode === 'login') {
+        void tryOpenExistingInviteResult(activeInvite).then((opened) => {
+          if (!opened) {
+            const firstTid = inviteUnlockedIds[0]
+              ? normalizeTestId(inviteUnlockedIds[0])
+              : activeInvite.testIds[0]
+              ? normalizeTestId(activeInvite.testIds[0])
+              : null;
+            if (firstTid === 'disc') {
+              startAssessment(activeInvite.companyId, user);
+            } else {
+              setView('dashboard');
+              if (firstTid) setAutoLaunchTestId(firstTid);
+            }
+          }
+        });
         scrollPageToTop();
         return;
       }
@@ -711,6 +844,7 @@ export default function App() {
       return;
     }
 
+    const hasWebAccess = getUserPaymentAccessStatus(user).hasWebTestAccess;
     setView('dashboard');
     if ((user.role === 'pessoal' || user.role === 'empresa') && !isDemoSessionActive() && hasWebAccess) {
       setShowOffersScreen(true);
@@ -755,8 +889,11 @@ export default function App() {
           // ignore
         }
         setShowOffersScreen(false);
+        setActiveInviteMeta(resolved);
         setPendingInvite(resolved);
-        setShowLoginModal(true);
+        setInviteIntroAccepted(false);
+        setInviteAuthMode('signup');
+        setShowLoginModal(false);
         scrollPageToTop();
       }
     } catch {
@@ -1216,8 +1353,11 @@ export default function App() {
     // Calcula o resultado integrado de Força & Liderança
     const strengthsRes = computeStrengthsResult(strengthsAns, s);
 
-    // Determine company binding
+    // Determine company binding (prioriza empresa do link de convite)
     const effectiveCompany =
+      (activeInviteMeta?.companyId
+        ? { id: activeInviteMeta.companyId, name: activeInviteMeta.companyName || invitedCompany?.name || activeInviteMeta.companyId }
+        : null) ||
       invitedCompany ||
       (currentUser?.role === 'empresa' && currentUser.companyId
         ? companies.find((c) => c.id === currentUser.companyId)
@@ -1233,9 +1373,13 @@ export default function App() {
       participantId: currentUser?.id,
       participantName: finalName,
       participantEmail: participantEmail.trim() || currentUser?.email,
+      participantBirthDate: currentUser?.birthDate,
+      participantWhatsapp: currentUser?.whatsapp,
+      participantRole: currentUser?.profissao || 'Geral',
+      inviteToken: activeInviteMeta?.token,
       companyId: effectiveCompany?.id,
       companyName: effectiveCompany?.name,
-      department: 'Geral',
+      department: currentUser?.profissao || 'Geral',
       completedAt: new Date().toISOString(),
       scores: s,
       breakdown,
@@ -1253,6 +1397,9 @@ export default function App() {
     setActiveReportStrengths(strengthsRes);
     setJustCompletedDisc(true);
     setTimerOn(false);
+    if (activeInviteMeta) {
+      setShowSaveLocalCopyPrompt(true);
+    }
     slide(() => setView('report'));
   };
 
@@ -1916,13 +2063,40 @@ export default function App() {
     return null;
   };
 
-  // If user requested login screen, arrived via an invite link, or has no active authenticated user
+  // Quando o colaborador abre um link de teste da empresa, exibe APENAS a página explicativa + "Iniciar Teste"
+  if (pendingInvite && !inviteIntroAccepted && !showLoginModal) {
+    return (
+      <InviteIntroView
+        invite={pendingInvite}
+        onStartTest={() => {
+          setInviteAuthMode('signup');
+          setInviteIntroAccepted(true);
+          setShowLoginModal(true);
+          scrollPageToTop();
+        }}
+        onAlreadyAnswered={() => {
+          setInviteAuthMode('login');
+          setInviteIntroAccepted(true);
+          setShowLoginModal(true);
+          scrollPageToTop();
+        }}
+      />
+    );
+  }
+
+  // If user requested login screen, arrived via an invite link (after intro), or has no active authenticated user
   if (showLoginModal || pendingInvite || (!showLandingPage && !currentUser)) {
     return (
       <LoginView
         onLogin={handleLogin}
         onCancel={
-          currentUser
+          pendingInvite
+            ? () => {
+                setShowLoginModal(false);
+                setInviteIntroAccepted(false);
+                scrollPageToTop();
+              }
+            : currentUser
             ? () => {
                 setShowLoginModal(false);
                 setPendingInvite(null);
@@ -1940,6 +2114,8 @@ export default function App() {
         onBackToLanding={() => {
           setShowLoginModal(false);
           setPendingInvite(null);
+          setActiveInviteMeta(null);
+          setInviteIntroAccepted(false);
           setDemoNotice(null);
           setShowLandingPage(true);
           try {
@@ -1950,6 +2126,7 @@ export default function App() {
           scrollPageToTop();
         }}
         initialRole={pendingInvite ? 'pessoal' : loginInitialRole}
+        initialAuthMode={pendingInvite ? inviteAuthMode : undefined}
         invitedCompanyName={pendingInvite?.companyName || invitedCompany?.name}
         pendingInvite={pendingInvite}
         demoNotice={demoNotice}
@@ -2081,8 +2258,8 @@ export default function App() {
         </div>
       )}
 
-      {/* ── TOP MULTI-MODULE NAVBAR (HIDDEN DURING ASSESSMENT, REPORTS & OFFERS) ── */}
-      {!activeHistoricalRecord && !isShowingOffersOverlay && view !== 'assessment' && view !== 'report' && (
+      {/* ── TOP MULTI-MODULE NAVBAR (HIDDEN DURING ASSESSMENT, REPORTS, INVITES & OFFERS) ── */}
+      {!activeHistoricalRecord && !isShowingOffersOverlay && !activeInviteMeta && view !== 'assessment' && view !== 'report' && (
         <nav style={{ background: NAVY }} className="sticky top-0 z-50 px-2.5 sm:px-4 md:px-6 h-[56px] min-h-[56px] text-white flex items-center justify-between gap-2 sm:gap-3 shadow-lg print:hidden backdrop-blur-md overflow-x-clip">
         <div className="flex items-center gap-2 sm:gap-3 min-w-0">
           <div
@@ -2233,7 +2410,7 @@ export default function App() {
       )}
 
       {/* ── VIEW ROUTER ── */}
-      <main className="flex-1">
+      <main ref={activeReportCaptureRef} className="flex-1">
         {/* OFERTAS OVERLAY (MANTÉM O IAN GLOBAL PERSISTENTE MONTADO) */}
         {isShowingOffersOverlay && currentUser && (
           <OffersScreen
@@ -2789,8 +2966,63 @@ export default function App() {
         />
       )}
 
+      {/* PROMPT PARA SALVAR CÓPIA LOCAL AO ABRIR/CONCLUIR RELATÓRIO PELO LINK DA EMPRESA */}
+      {isShowingReport && activeInviteMeta && (
+        <SaveLocalCopyPrompt
+          open={showSaveLocalCopyPrompt}
+          participantName={activeReportName || currentUser?.name}
+          companyName={activeInviteMeta.companyName}
+          isSaving={isSavingLocalCopy}
+          onDismiss={() => setShowSaveLocalCopyPrompt(false)}
+          onSaveCopy={() => {
+            if (!activeReportCaptureRef.current) return;
+            setIsSavingLocalCopy(true);
+            let handled = false;
+            const finish = () => {
+              setIsSavingLocalCopy(false);
+              setShowSaveLocalCopyPrompt(false);
+            };
+            window.dispatchEvent(
+              new CustomEvent('comet-request-full-html-export', {
+                detail: {
+                  markHandled: () => {
+                    handled = true;
+                  },
+                  onDone: finish,
+                },
+              })
+            );
+            if (!handled) {
+              try {
+                const title =
+                  activeHistoricalRecord?.testTitle ||
+                  (activeReportScores ? 'Relatório Completo DISC' : 'Relatório Assessment COMET');
+                exportHtmlReport({
+                  activeUser: {
+                    name:
+                      activeReportName ||
+                      activeHistoricalRecord?.participantName ||
+                      currentUser?.name ||
+                      'Participante',
+                  },
+                  generationDate: new Date().toLocaleDateString('pt-BR', {
+                    day: '2-digit',
+                    month: 'long',
+                    year: 'numeric',
+                  }),
+                  reportContainerElement: activeReportCaptureRef.current,
+                  reportTitle: title,
+                });
+              } finally {
+                finish();
+              }
+            }
+          }}
+        />
+      )}
+
       {/* IAN GLOBAL PERSISTENTE EM TODO O SISTEMA (CONTINUIDADE REAL DE CONVERSA & CONTEXTO) */}
-      {currentUser && (
+      {currentUser && !activeInviteMeta && (
         <IanWorkspace
           floatingOnly
           currentUser={currentUser}

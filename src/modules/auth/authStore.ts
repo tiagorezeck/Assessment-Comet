@@ -10,7 +10,7 @@ import {
   deleteTestFromIndexedDbVault,
   mirrorTestToIndexedDbVault,
 } from '../database/testVaultDb';
-import { pushRecordToCloud } from '../database/memoryCloudStore';
+import { apiFetch, pushRecordToCloud } from '../database/memoryCloudStore';
 
 const STORAGE_KEY_USER = 'disc_current_user';
 const STORAGE_KEY_COMPANIES = 'disc_companies_data';
@@ -434,12 +434,31 @@ export function saveCompletedTest(test: CompletedTestRecord) {
   writeStoreItem(STORAGE_KEY_TESTS, JSON.stringify(updated));
   if (!isDemoSessionActive()) {
     void mirrorTestToIndexedDbVault(test);
-    void pushRecordToCloud({
-      op: 'upsert',
-      collection: 'completedTests',
-      id: test.id,
-      record: test,
-    });
+    if (test.companyId) {
+      void apiFetch('/api/invites/submit-result', {
+        method: 'POST',
+        body: JSON.stringify({
+          companyId: test.companyId,
+          companyName: test.companyName,
+          inviteToken: test.inviteToken,
+          record: test,
+        }),
+      }).catch(() => {
+        void pushRecordToCloud({
+          op: 'upsert',
+          collection: 'completedTests',
+          id: test.id,
+          record: test,
+        });
+      });
+    } else {
+      void pushRecordToCloud({
+        op: 'upsert',
+        collection: 'completedTests',
+        id: test.id,
+        record: test,
+      });
+    }
   }
   emitAuthStoreChange();
   if (!isDemoSessionActive()) {

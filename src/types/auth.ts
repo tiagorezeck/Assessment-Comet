@@ -24,6 +24,7 @@ export interface AuthUser {
   companyName?: string;
   profissao?: string;
   whatsapp?: string;
+  birthDate?: string;
   avatarUrl?: string;
 }
 
@@ -43,6 +44,10 @@ export interface CompletedTestRecord {
   participantId?: string;
   participantName: string;
   participantEmail?: string;
+  participantBirthDate?: string;
+  participantWhatsapp?: string;
+  participantRole?: string;
+  inviteToken?: string;
   companyId?: string;
   companyName?: string;
   department?: string;
@@ -221,6 +226,7 @@ export interface ManagedUserRecord {
   companyName?: string;
   profissao?: string;
   whatsapp?: string;
+  birthDate?: string;
   createdAt: string;
   lastLoginAt?: string;
   notes?: string;

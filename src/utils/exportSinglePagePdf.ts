@@ -2,7 +2,7 @@ import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas-pro';
 import { createContext, destroyContext, domToJpeg } from 'modern-screenshot';
 
-export type PdfExportMode = 'auto' | 'single' | 'paged';
+export type PdfExportMode = 'single' | 'paged';
 
 export interface SinglePagePdfOptions {
   containerElement: HTMLElement;
@@ -23,88 +23,13 @@ interface CapturedBlock {
   gapAfterMm: number;
 }
 
-interface CaptureProfile {
-  isConstrained: boolean;
-  maxScale: number;
-  maxCanvasDimPx: number;
-  maxCanvasAreaPx: number;
-  jpegQuality: number;
-  fallbackMaxScale: number;
-  timeoutMs: number;
-}
-
 const A4_PORTRAIT_WIDTH_PX = 794; // 210mm @ 96 DPI
 const A4_PORTRAIT_WIDTH_MM = 210;
 const A4_PORTRAIT_HEIGHT_MM = 297;
 const A4_LANDSCAPE_WIDTH_PX = 1123; // 297mm @ 96 DPI
 const A4_LANDSCAPE_WIDTH_MM = 297;
 const A4_LANDSCAPE_HEIGHT_MM = 210;
-const MAX_PDF_AXIS_MM = 4950; // Abaixo do limite ISO 32000 (14.400pt ≈ 5080mm)
-
-function detectConstrainedDevice(): boolean {
-  if (typeof window === 'undefined' || typeof navigator === 'undefined') {
-    return false;
-  }
-
-  const nav = navigator as Navigator & {
-    userAgentData?: { mobile?: boolean };
-    deviceMemory?: number;
-  };
-
-  if (nav.userAgentData?.mobile === true) return true;
-  if (/Android|iPhone|iPad|iPod|IEMobile|Opera Mini|Mobile/i.test(nav.userAgent || '')) {
-    return true;
-  }
-  if (typeof window.matchMedia === 'function') {
-    if (window.matchMedia('(max-width: 767px)').matches) return true;
-    if (window.matchMedia('(pointer: coarse)').matches && window.innerWidth < 1024) {
-      return true;
-    }
-  }
-  if (typeof nav.deviceMemory === 'number' && nav.deviceMemory <= 4) {
-    return true;
-  }
-
-  return false;
-}
-
-function getCaptureProfile(isConstrained: boolean): CaptureProfile {
-  if (isConstrained) {
-    return {
-      isConstrained: true,
-      maxScale: 1.25,
-      maxCanvasDimPx: 4096,
-      maxCanvasAreaPx: 4_194_304, // ~4 MP (seguro para Safari iOS e WebViews Android)
-      jpegQuality: 0.78,
-      fallbackMaxScale: 1.1,
-      timeoutMs: 20000,
-    };
-  }
-
-  return {
-    isConstrained: false,
-    maxScale: 1.85,
-    maxCanvasDimPx: 9500,
-    maxCanvasAreaPx: 25_000_000,
-    jpegQuality: 0.9,
-    fallbackMaxScale: 1.5,
-    timeoutMs: 15000,
-  };
-}
-
-function computeSafeScale(
-  widthPx: number,
-  heightPx: number,
-  maxScale: number,
-  profile: CaptureProfile
-): number {
-  const safeW = Math.max(1, widthPx);
-  const safeH = Math.max(1, heightPx);
-  const byDim = Math.min(profile.maxCanvasDimPx / safeW, profile.maxCanvasDimPx / safeH);
-  const byArea = Math.sqrt(profile.maxCanvasAreaPx / (safeW * safeH));
-  const hardLimit = Math.max(0.25, Math.min(maxScale, byDim, byArea));
-  return hardLimit;
-}
+const MAX_PDF_AXIS_MM = 4950; // Limite compatível com leitores PDF (ISO 32000: 14.400pt ≈ 5080mm)
 
 function releaseCanvasMemory(canvas: HTMLCanvasElement): void {
   try {
@@ -119,9 +44,9 @@ function releaseCanvasMemory(canvas: HTMLCanvasElement): void {
   canvas.height = 0;
 }
 
-function yieldToMainThread(delayMs = 0): Promise<void> {
+function yieldToMainThread(): Promise<void> {
   return new Promise((resolve) => {
-    setTimeout(resolve, delayMs);
+    setTimeout(resolve, 0);
   });
 }
 
@@ -166,11 +91,10 @@ function lockVectorDimensionsInClone(cloned: Node): void {
 }
 
 /**
- * Renderiza cada bloco do relatório em HTML normalizado (largura A4,
- * tema claro isolado e dimensões SVG congeladas) com limites adaptativos de
- * memória e qualidade JPEG. No desktop mantém PDF contínuo de página única;
- * no mobile (ou quando `mode: 'paged'`) usa paginação A4 automática com
- * streaming e liberação imediata de memória por bloco.
+ * Converte cada bloco do relatório em HTML normalizado (largura A4 exata,
+ * tema claro isolado e dimensões SVG congeladas) e gera um PDF CONTÍNUO DE
+ * PÁGINA ÚNICA em alta nitidez — SEM quebras de página, SEM cortes de texto
+ * e SEM dividir cards — liberando a memória de cada bloco após gravá-lo.
  */
 export async function exportSinglePagePdf({
   containerElement,
@@ -180,7 +104,7 @@ export async function exportSinglePagePdf({
   blockSelector = '.complete-report-block',
   gapMm = 4,
   orientation = 'portrait',
-  mode = 'auto',
+  mode = 'single',
   pageMarginMm = 6,
   onProgress,
 }: SinglePagePdfOptions): Promise<void> {
@@ -188,9 +112,6 @@ export async function exportSinglePagePdf({
   const targetWidthPx = isLandscape ? A4_LANDSCAPE_WIDTH_PX : A4_PORTRAIT_WIDTH_PX;
   const targetWidthMm = isLandscape ? A4_LANDSCAPE_WIDTH_MM : A4_PORTRAIT_WIDTH_MM;
   const targetHeightMm = isLandscape ? A4_LANDSCAPE_HEIGHT_MM : A4_PORTRAIT_HEIGHT_MM;
-
-  const isConstrained = detectConstrainedDevice();
-  const profile = getCaptureProfile(isConstrained);
 
   const wasDark =
     typeof document !== 'undefined' &&
@@ -231,61 +152,37 @@ export async function exportSinglePagePdf({
     blockHeight: number,
     drawWidthMm: number
   ): Promise<{ imgData: string; heightMm: number }> => {
-    const primaryScale = computeSafeScale(
-      blockWidth,
-      blockHeight,
-      profile.maxScale,
-      profile
+    const safeScale = Math.max(
+      1,
+      Math.min(1.85, 9500 / Math.max(1, blockHeight))
     );
 
-    const tryNativeCapture = async (scale: number): Promise<string> => {
+    try {
       if (!sharedContext) throw new Error('Shared context unavailable');
       sharedContext.node = el;
       sharedContext.width = blockWidth;
       sharedContext.height = blockHeight;
-      sharedContext.scale = scale;
-      sharedContext.dpi = Math.round(96 * scale);
-      sharedContext.quality = profile.jpegQuality;
+      sharedContext.scale = safeScale;
+      sharedContext.dpi = Math.round(96 * safeScale);
+      sharedContext.quality = 0.94;
+
       const dataUrl = await domToJpeg(sharedContext);
       if (!dataUrl || dataUrl.length < 128) {
         throw new Error('Empty native HTML capture');
       }
-      return dataUrl;
-    };
-
-    try {
-      const imgData = await tryNativeCapture(primaryScale);
       return {
-        imgData,
+        imgData: dataUrl,
         heightMm: (blockHeight * drawWidthMm) / blockWidth,
       };
     } catch (nativeErr) {
-      // Segunda tentativa em escala reduzida antes de acionar html2canvas
-      const retryScale = Math.max(0.25, primaryScale * 0.72);
-      if (retryScale < primaryScale - 0.08) {
-        try {
-          const retryImg = await tryNativeCapture(retryScale);
-          return {
-            imgData: retryImg,
-            heightMm: (blockHeight * drawWidthMm) / blockWidth,
-          };
-        } catch {
-          // Segue para o fallback html2canvas abaixo
-        }
-      }
-
       console.warn(
         `[exportSinglePagePdf] Fallback html2canvas no bloco ${index + 1}:`,
         nativeErr
       );
-
-      const fallbackScale = computeSafeScale(
-        blockWidth,
-        blockHeight,
-        Math.min(profile.fallbackMaxScale, primaryScale),
-        profile
+      const fallbackScale = Math.max(
+        1,
+        Math.min(1.6, 9500 / Math.max(1, blockHeight))
       );
-
       let canvas: HTMLCanvasElement | null = null;
       try {
         canvas = await html2canvas(el, {
@@ -298,7 +195,7 @@ export async function exportSinglePagePdf({
           scrollY: 0,
           windowWidth: targetWidthPx,
         });
-        const imgData = canvas.toDataURL('image/jpeg', profile.jpegQuality);
+        const imgData = canvas.toDataURL('image/jpeg', 0.94);
         const heightMm = (canvas.height * drawWidthMm) / Math.max(1, canvas.width);
         return { imgData, heightMm };
       } finally {
@@ -311,13 +208,13 @@ export async function exportSinglePagePdf({
   };
 
   try {
-    onProgress?.('Preparando HTML e fontes...');
+    onProgress?.('Preparando relatório completo...');
 
     if (wasDark) {
       document.documentElement.classList.remove('dark');
     }
 
-    // Garante layout exato de folha A4 (794px retrato ou 1123px paisagem) independente do dispositivo
+    // Trava exatamente na largura A4 alvo (794px retrato ou 1123px paisagem)
     const currentWidth = containerElement.getBoundingClientRect().width;
     if (currentWidth < targetWidthPx - 4 || currentWidth > targetWidthPx + 4) {
       containerElement.style.width = `${targetWidthPx}px`;
@@ -329,12 +226,12 @@ export async function exportSinglePagePdf({
       await document.fonts.ready;
     }
 
-    // Aguarda 2 frames para reflow de Recharts/grids na largura A4 alvo e tema claro
+    // Aguarda reflow de Recharts/grids na largura A4 alvo e tema claro
     await new Promise((resolve) =>
       requestAnimationFrame(() => requestAnimationFrame(resolve))
     );
 
-    // Congela dimensões reais em px de todos os gráficos SVG / Recharts antes de serializar o HTML
+    // Congela dimensões reais em px de todos os gráficos SVG / Recharts antes da captura
     containerElement
       .querySelectorAll('svg, .recharts-wrapper, .recharts-responsive-container')
       .forEach((node) => {
@@ -352,37 +249,21 @@ export async function exportSinglePagePdf({
     const blocks = foundBlocks.length > 0 ? foundBlocks : [containerElement];
     const total = blocks.length;
 
-    // Estima altura total para decidir modo automático (A4 paginado no mobile ou relatórios acima do limite ISO)
-    const estimatedTotalHeightMm = blocks.reduce((sum, el, idx) => {
-      const rect = el.getBoundingClientRect();
-      const bw = Math.max(1, Math.round(rect.width || targetWidthPx));
-      const bh = Math.max(1, Math.round(el.scrollHeight || rect.height || 800));
-      const isLast = idx === total - 1;
-      return sum + (bh * targetWidthMm) / bw + (isLast ? 0 : gapMm);
-    }, 0);
-
-    const usePagedMode =
-      mode === 'paged' ||
-      (mode === 'auto' &&
-        (isConstrained || estimatedTotalHeightMm > MAX_PDF_AXIS_MM));
-
-    // Inicializa contexto único de renderização HTML nativa (cacheia fontes e /logo.png uma só vez)
     sharedContext = await createContext(blocks[0], {
       autoDestruct: false,
       type: 'image/jpeg',
-      quality: profile.jpegQuality,
+      quality: 0.94,
       backgroundColor: '#f8fafc',
-      maximumCanvasSize: profile.maxCanvasDimPx,
-      drawImageInterval: isConstrained ? 30 : 20,
-      timeout: profile.timeoutMs,
+      maximumCanvasSize: 10000,
+      drawImageInterval: 20,
+      timeout: 20000,
       filter: shouldIncludeNode,
       onCloneNode: lockVectorDimensionsInClone,
     });
 
     const sanitizedFile = fileName.endsWith('.pdf') ? fileName : `${fileName}.pdf`;
 
-    if (usePagedMode) {
-      // MODO A4 PAGINADO (Streaming: insere cada bloco no PDF e libera a imagem imediatamente)
+    if (mode === 'paged') {
       const marginMm = Math.max(0, Math.min(20, pageMarginMm));
       const contentWidthMm = targetWidthMm - marginMm * 2;
       const contentHeightMm = targetHeightMm - marginMm * 2;
@@ -393,28 +274,22 @@ export async function exportSinglePagePdf({
         format: [targetWidthMm, targetHeightMm],
         compress: true,
         putOnlyUsedFonts: true,
-        floatPrecision: 8,
+        floatPrecision: 16,
       });
 
       pdf.setProperties({
         title,
         subject: `${subject} (A4 Paginado)`,
         author: 'Instituto COMET Assessment',
-        creator: 'Sistema COMET Assessment (A4 Paginado · Otimizado)',
+        creator: 'Sistema COMET Assessment',
       });
 
       fillPageBackground(pdf, targetWidthMm, targetHeightMm);
       let yCursorMm = marginMm;
-      let pageCount = 1;
 
       for (let i = 0; i < total; i++) {
         const el = blocks[i];
-        onProgress?.(
-          isConstrained
-            ? `Gerando seção ${i + 1} de ${total} (modo leve)...`
-            : `Gerando seção ${i + 1} de ${total}...`
-        );
-
+        onProgress?.(`Gerando seção ${i + 1} de ${total}...`);
         const rect = el.getBoundingClientRect();
         const blockWidth = Math.max(1, Math.round(rect.width || targetWidthPx));
         const blockHeight = Math.max(
@@ -430,10 +305,8 @@ export async function exportSinglePagePdf({
         let xMm = marginMm;
 
         if (drawHeightMm > contentHeightMm) {
-          // Bloco maior que 1 folha A4: inicia página limpa e ajusta proporcionalmente sem cortar conteúdo
           if (yCursorMm > marginMm + 0.5) {
             pdf.addPage();
-            pageCount++;
             fillPageBackground(pdf, targetWidthMm, targetHeightMm);
             yCursorMm = marginMm;
           }
@@ -446,7 +319,6 @@ export async function exportSinglePagePdf({
           yCursorMm > marginMm + 0.5
         ) {
           pdf.addPage();
-          pageCount++;
           fillPageBackground(pdf, targetWidthMm, targetHeightMm);
           yCursorMm = marginMm;
         }
@@ -461,31 +333,24 @@ export async function exportSinglePagePdf({
           undefined,
           'FAST'
         );
-
-        // Libera imediatamente a string base64 antes de avançar para o próximo bloco
         captured.imgData = '';
         captured = null;
+        yCursorMm =
+          drawHeightMm >= contentHeightMm - 0.5
+            ? targetHeightMm
+            : yCursorMm + drawHeightMm + gapMm;
 
-        if (drawHeightMm >= contentHeightMm - 0.5) {
-          yCursorMm = targetHeightMm;
-        } else {
-          yCursorMm += drawHeightMm + gapMm;
-        }
-
-        // Cede um ciclo ao navegador para liberar buffers de canvas/imagem entre seções
-        await yieldToMainThread(isConstrained ? 16 : 0);
+        await yieldToMainThread();
       }
 
-      // Libera cache de fontes/imagens e restaura DOM antes de serializar o arquivo PDF final
       destroySharedContext();
       restoreDom();
-
-      onProgress?.(`Finalizando PDF (${pageCount} ${pageCount === 1 ? 'página' : 'páginas'})...`);
+      onProgress?.('Finalizando download...');
       await pdf.save(sanitizedFile, { returnPromise: true });
       return;
     }
 
-    // MODO PÁGINA ÚNICA CONTÍNUA (Desktop)
+    // MODO PADRÃO: PÁGINA ÚNICA CONTÍNUA (ZERO DIVISÕES / ZERO CORTES / ALTA NITIDEZ)
     const captures: CapturedBlock[] = [];
 
     for (let i = 0; i < total; i++) {
@@ -507,20 +372,19 @@ export async function exportSinglePagePdf({
         gapAfterMm: isLast ? 0 : gapMm,
       });
 
-      await yieldToMainThread(0);
+      await yieldToMainThread();
     }
 
-    // Contexto HTML não é mais necessário durante a montagem do PDF
     destroySharedContext();
 
-    onProgress?.('Gerando PDF em página única...');
+    onProgress?.('Montando PDF contínuo...');
 
     const totalHeightMm = captures.reduce(
       (sum, item) => sum + item.heightMm + item.gapAfterMm,
       0
     );
 
-    // Mantém proporção exata dentro de 4950mm para garantir compatibilidade em todos os leitores.
+    // Mantém proporção exata dentro de 4950mm para garantir 1 página única compatível em todos os leitores
     const fitScale = totalHeightMm > MAX_PDF_AXIS_MM ? MAX_PDF_AXIS_MM / totalHeightMm : 1;
 
     const pageWidthMm = Number((targetWidthMm * fitScale).toFixed(2));
@@ -532,14 +396,14 @@ export async function exportSinglePagePdf({
       format: [pageWidthMm, pageHeightMm],
       compress: true,
       putOnlyUsedFonts: true,
-      floatPrecision: 8,
+      floatPrecision: 16,
     });
 
     pdf.setProperties({
       title,
       subject,
       author: 'Instituto COMET Assessment',
-      creator: 'Sistema COMET Assessment (HTML -> Motor Nativo -> Página Única)',
+      creator: 'Sistema COMET Assessment (Página Única Contínua)',
     });
 
     fillPageBackground(pdf, pageWidthMm, pageHeightMm);
@@ -559,7 +423,6 @@ export async function exportSinglePagePdf({
         'FAST'
       );
       yCursor += (block.heightMm + block.gapAfterMm) * fitScale;
-      // Descarta imediatamente cada base64 já gravado no documento PDF
       block.imgData = '';
     }
     captures.length = 0;

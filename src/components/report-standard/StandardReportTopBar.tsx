@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import {
   Download,
+  FileCode2,
   FileStack,
   Loader2,
   LogOut,
@@ -21,7 +22,10 @@ export interface StandardReportTopBarProps {
   onToggleCompleteMode: () => void;
   onPrint: () => void;
   onDownloadPdf?: () => void;
+  onExportHtml?: () => void;
+  isPreparingPrint?: boolean;
   isExportingPdf?: boolean;
+  isExportingHtml?: boolean;
   exportProgress?: string;
   onRetake?: () => void;
   onClose?: () => void;
@@ -35,7 +39,10 @@ export const StandardReportTopBar: React.FC<StandardReportTopBarProps> = ({
   onToggleCompleteMode,
   onPrint,
   onDownloadPdf,
+  onExportHtml,
+  isPreparingPrint = false,
   isExportingPdf = false,
+  isExportingHtml = false,
   exportProgress,
   onRetake,
   onClose,
@@ -104,28 +111,55 @@ export const StandardReportTopBar: React.FC<StandardReportTopBarProps> = ({
           <button
             type="button"
             onClick={onPrint}
-            title="Imprimir / PDF"
-            className="inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-1 text-[11px] sm:text-xs font-medium rounded-lg border border-slate-700 bg-slate-800 hover:bg-slate-700 text-slate-200 shadow-2xs transition-colors cursor-pointer whitespace-nowrap"
+            disabled={isPreparingPrint || isExportingPdf}
+            title="Imprimir / Salvar PDF vetorial com todas as seções em sequência"
+            className="inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-1 text-[11px] sm:text-xs font-medium rounded-lg border border-slate-700 bg-slate-800 hover:bg-slate-700 disabled:opacity-60 text-slate-200 shadow-2xs transition-colors cursor-pointer whitespace-nowrap"
           >
-            <Printer className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-            <span className="hidden sm:inline">Imprimir / PDF</span>
-            <span className="sm:hidden">PDF</span>
+            {isPreparingPrint ? (
+              <Loader2 className="w-3.5 h-3.5 animate-spin text-slate-300 shrink-0" />
+            ) : (
+              <Printer className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+            )}
+            <span className="hidden sm:inline">{isPreparingPrint ? 'Preparando...' : 'Imprimir / PDF'}</span>
+            <span className="sm:hidden">{isPreparingPrint ? '...' : 'Imprimir'}</span>
           </button>
 
-          {isCompleteMode && onDownloadPdf && (
+          {onDownloadPdf && (
             <button
               type="button"
               onClick={onDownloadPdf}
-              disabled={isExportingPdf}
+              disabled={isExportingPdf || isPreparingPrint}
               className="inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-1 text-[11px] sm:text-xs font-bold rounded-lg border border-emerald-500/40 bg-emerald-600/90 hover:bg-emerald-600 disabled:opacity-60 text-white shadow-2xs transition-colors cursor-pointer whitespace-nowrap"
-              title="Baixar Relatório Completo Consolidado em PDF"
+              title="Baixar Relatório Completo contínuo em PDF sem divisões ou cortes"
             >
               {isExportingPdf ? (
                 <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
               ) : (
                 <Download className="w-3.5 h-3.5 shrink-0" />
               )}
-              <span>{isExportingPdf ? exportProgress || 'Gerando...' : 'Baixar PDF'}</span>
+              <span className="hidden sm:inline">
+                {isExportingPdf ? exportProgress || 'Gerando...' : 'Baixar PDF'}
+              </span>
+              <span className="sm:hidden">
+                {isExportingPdf ? '...' : 'PDF'}
+              </span>
+            </button>
+          )}
+
+          {onExportHtml && (
+            <button
+              type="button"
+              onClick={onExportHtml}
+              disabled={isExportingHtml || isExportingPdf || isPreparingPrint}
+              className="inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-1 text-[11px] sm:text-xs font-bold rounded-lg border border-sky-500/40 bg-sky-600/90 hover:bg-sky-600 disabled:opacity-60 text-white shadow-2xs transition-colors cursor-pointer whitespace-nowrap"
+              title="Salvar cópia offline vetorial em HTML (ideal para abrir e imprimir/salvar em PDF sem perda)"
+            >
+              {isExportingHtml ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
+              ) : (
+                <FileCode2 className="w-3.5 h-3.5 shrink-0" />
+              )}
+              <span>{isExportingHtml ? 'Salvando...' : 'HTML'}</span>
             </button>
           )}
         </div>

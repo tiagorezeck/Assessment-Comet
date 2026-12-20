@@ -9,6 +9,7 @@ import {
 } from '../complete-report/CompleteReportSummary';
 import { CompleteReportSectionHeader } from '../complete-report/CompleteReportSectionHeader';
 import { exportSinglePagePdf } from '../../utils/exportSinglePagePdf';
+import { exportHtmlReport } from '../../utils/exportHtmlReport';
 import { StandardReportTopBar } from './StandardReportTopBar';
 import { useReportTheme } from './useReportTheme';
 import {
@@ -81,7 +82,9 @@ export const StandardReportShell: React.FC<StandardReportShellProps> = ({
     defaultTabId || sections[0]?.id || ''
   );
   const [isCompleteMode, setIsCompleteMode] = useState<boolean>(false);
+  const [isPreparingPrint, setIsPreparingPrint] = useState<boolean>(false);
   const [isExportingPdf, setIsExportingPdf] = useState<boolean>(false);
+  const [isExportingHtml, setIsExportingHtml] = useState<boolean>(false);
   const [pdfProgress, setPdfProgress] = useState<string>('');
   const [topBarHeight, setTopBarHeight] = useState<number>(60);
 
@@ -165,14 +168,76 @@ export const StandardReportShell: React.FC<StandardReportShellProps> = ({
     requestAnimationFrame(() => scrollToReportTop());
   };
 
-  const handlePrint = () => {
-    window.print();
+  const waitForExpandedLayout = async () => {
+    try {
+      if (typeof document !== 'undefined' && document.fonts?.ready) {
+        await document.fonts.ready;
+      }
+    } catch {
+      // ignore font wait errors
+    }
+    await new Promise<void>((resolve) =>
+      requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
+    );
+    await new Promise<void>((resolve) => setTimeout(resolve, 260));
+  };
+
+  const expandCompleteTemporarily = async (): Promise<() => void> => {
+    const prevComplete = isCompleteMode;
+    const wasDark =
+      typeof document !== 'undefined' &&
+      document.documentElement.classList.contains('dark');
+
+    if (wasDark) {
+      document.documentElement.classList.remove('dark');
+    }
+    if (!prevComplete) {
+      setIsCompleteMode(true);
+    }
+
+    await waitForExpandedLayout();
+
+    return () => {
+      if (wasDark) {
+        document.documentElement.classList.add('dark');
+      }
+      if (!prevComplete) {
+        setIsCompleteMode(false);
+      }
+    };
+  };
+
+  const handlePrint = async () => {
+    if (isPreparingPrint || isExportingPdf) return;
+    setIsPreparingPrint(true);
+    let restore: (() => void) | null = null;
+    try {
+      restore = await expandCompleteTemporarily();
+      let restored = false;
+      const runRestore = () => {
+        if (restored) return;
+        restored = true;
+        restore?.();
+        setIsPreparingPrint(false);
+      };
+      window.addEventListener('afterprint', runRestore, { once: true });
+      window.print();
+      // Fallback para navegadores que não disparam afterprint confiavelmente
+      setTimeout(runRestore, 1500);
+    } catch {
+      restore?.();
+      setIsPreparingPrint(false);
+      window.print();
+    }
   };
 
   const handleDownloadPdf = async () => {
-    if (isExportingPdf || !completeContainerRef.current) return;
+    if (isExportingPdf || isPreparingPrint || !completeContainerRef.current) return;
     setIsExportingPdf(true);
+    let restore: (() => void) | null = null;
     try {
+      restore = await expandCompleteTemporarily();
+      if (!completeContainerRef.current) return;
       const cleanName = (participantName || 'Participante')
         .replace(/[^a-zA-Z0-9à-úÀ-Ú_\s-]/g, '')
         .trim()
@@ -186,16 +251,54 @@ export const StandardReportShell: React.FC<StandardReportShellProps> = ({
         orientation: REPORT_LAYOUT_STANDARD.pdfExport.orientation,
         blockSelector: REPORT_LAYOUT_STANDARD.pdfExport.blockSelector,
         gapMm: REPORT_LAYOUT_STANDARD.pdfExport.gapMm,
+        mode: 'single',
         onProgress: setPdfProgress,
       });
     } catch (err) {
       console.error(`[${testId}] Erro ao exportar PDF contínuo:`, err);
       window.print();
     } finally {
+      restore?.();
       setIsExportingPdf(false);
       setPdfProgress('');
     }
   };
+
+  const handleExportHtml = async () => {
+    if (isExportingHtml || isExportingPdf || !completeContainerRef.current) return;
+    setIsExportingHtml(true);
+    let restore: (() => void) | null = null;
+    try {
+      restore = await expandCompleteTemporarily();
+      if (!completeContainerRef.current) return;
+      exportHtmlReport({
+        activeUser: { name: participantName || 'Participante' },
+        generationDate: effectiveDate,
+        reportContainerElement: completeContainerRef.current,
+        reportTitle: `Relatório Completo ${testName}`,
+      });
+    } finally {
+      restore?.();
+      setIsExportingHtml(false);
+    }
+  };
+
+  useEffect(() => {
+    const onFullHtmlRequest = (ev: Event) => {
+      const customEv = ev as CustomEvent<{
+        markHandled?: () => void;
+        onDone?: () => void;
+      }>;
+      customEv.detail?.markHandled?.();
+      void handleExportHtml().finally(() => {
+        customEv.detail?.onDone?.();
+      });
+    };
+    window.addEventListener('comet-request-full-html-export', onFullHtmlRequest);
+    return () => {
+      window.removeEventListener('comet-request-full-html-export', onFullHtmlRequest);
+    };
+  });
 
   const completeSectionsMeta: CompleteReportSectionMeta[] = useMemo(
     () =>
@@ -256,7 +359,10 @@ export const StandardReportShell: React.FC<StandardReportShellProps> = ({
         onToggleCompleteMode={handleToggleCompleteMode}
         onPrint={handlePrint}
         onDownloadPdf={handleDownloadPdf}
+        onExportHtml={handleExportHtml}
+        isPreparingPrint={isPreparingPrint}
         isExportingPdf={isExportingPdf}
+        isExportingHtml={isExportingHtml}
         exportProgress={pdfProgress}
         onRetake={onRetake}
         onClose={onClose}
@@ -265,7 +371,7 @@ export const StandardReportShell: React.FC<StandardReportShellProps> = ({
       {/* Main 16:9 / A4 Landscape Responsive Container */}
       <div className="w-full max-w-[1760px] mx-auto px-2.5 sm:px-6 lg:px-8 pb-12 print:px-0 print:pb-0 space-y-6">
         <div
-          ref={isCompleteMode ? completeContainerRef : undefined}
+          ref={completeContainerRef}
           className={
             isCompleteMode
               ? REPORT_LAYOUT_STANDARD.containers.completeFlowClass

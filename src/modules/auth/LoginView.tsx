@@ -21,6 +21,7 @@ import {
   ArrowRight,
   Briefcase,
   Building2,
+  Calendar,
   CheckCircle2,
   Gift,
   Lock,
@@ -41,6 +42,7 @@ interface LoginViewProps {
   invitedCompanyName?: string;
   pendingInvite?: PendingInviteContext | null;
   demoNotice?: string | null;
+  initialAuthMode?: 'login' | 'signup';
 }
 
 export const LoginView: React.FC<LoginViewProps> = ({
@@ -51,6 +53,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
   invitedCompanyName,
   pendingInvite,
   demoNotice,
+  initialAuthMode,
 }) => {
   const isInviteRegistration = Boolean(pendingInvite);
   const companies = getStoredCompanies();
@@ -60,12 +63,13 @@ export const LoginView: React.FC<LoginViewProps> = ({
     isInviteRegistration ? 'pessoal' : initialRole
   );
   const [authMode, setAuthMode] = useState<'login' | 'signup'>(
-    isInviteRegistration ? 'signup' : initialRole === 'admin' ? 'login' : 'login'
+    initialAuthMode || (isInviteRegistration ? 'signup' : 'login')
   );
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
+  const [birthDate, setBirthDate] = useState('');
   const [profissao, setProfissao] = useState('');
   const [whatsapp, setWhatsapp] = useState('');
 
@@ -110,11 +114,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
     };
   }, []);
 
-  const effectiveMode: 'login' | 'signup' = isInviteRegistration
-    ? 'signup'
-    : selectedRole === 'admin'
-    ? 'login'
-    : authMode;
+  const effectiveMode: 'login' | 'signup' = selectedRole === 'admin' ? 'login' : authMode;
 
   const inviteBlocked = Boolean(
     pendingInvite?.quotaExhausted || pendingInvite?.expiredOrInactive
@@ -191,8 +191,11 @@ export const LoginView: React.FC<LoginViewProps> = ({
               name: name.trim(),
               email: email.trim().toLowerCase(),
               password,
+              birthDate: birthDate.trim() || undefined,
               profissao: profissao.trim() || undefined,
               whatsapp: whatsapp.trim() || undefined,
+              companyId: pendingInvite?.companyId || undefined,
+              companyName: effectiveCompanyName || empresaInput.trim() || undefined,
             }
           : {
               email: email.trim().toLowerCase(),
@@ -231,8 +234,9 @@ export const LoginView: React.FC<LoginViewProps> = ({
         companyId: data.user.companyId || pendingInvite?.companyId || undefined,
         companyName:
           data.user.companyName || effectiveCompanyName || empresaInput.trim() || undefined,
-        profissao: profissao.trim() || undefined,
-        whatsapp: whatsapp.trim() || undefined,
+        profissao: data.user.profissao || profissao.trim() || undefined,
+        whatsapp: data.user.whatsapp || whatsapp.trim() || undefined,
+        birthDate: data.user.birthDate || birthDate.trim() || undefined,
       };
       syncUserOnAuth(loggedUser);
       onLogin(loggedUser);
@@ -476,6 +480,41 @@ export const LoginView: React.FC<LoginViewProps> = ({
             </>
           )}
 
+          {isInviteRegistration && (
+            <div className="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 mb-6">
+              <button
+                type="button"
+                onClick={() => {
+                  setAuthMode('signup');
+                  setAuthError(null);
+                }}
+                className={`py-2.5 px-3 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                  authMode === 'signup'
+                    ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs'
+                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
+                }`}
+              >
+                <UserPlus className="w-3.5 h-3.5" />
+                <span>Primeiro Acesso</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setAuthMode('login');
+                  setAuthError(null);
+                }}
+                className={`py-2.5 px-3 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                  authMode === 'login'
+                    ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs'
+                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
+                }`}
+              >
+                <LogIn className="w-3.5 h-3.5" />
+                <span>Já respondi (Entrar)</span>
+              </button>
+            </div>
+          )}
+
           {/* Formulário */}
           <form onSubmit={handleSubmit} className="space-y-4">
             {/* Bloco Empresa quando cadastrando em Empresa */}
@@ -583,7 +622,26 @@ export const LoginView: React.FC<LoginViewProps> = ({
 
                 <div>
                   <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-                    Profissão / Cargo Atual: <span className="text-rose-500">*</span>
+                    Data de Nascimento: <span className="text-rose-500">*</span>
+                  </label>
+                  <div className="relative">
+                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                      <Calendar className="w-4 h-4" />
+                    </div>
+                    <input
+                      type="date"
+                      required
+                      value={birthDate}
+                      onChange={(e) => setBirthDate(e.target.value)}
+                      className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-sm focus:outline-hidden focus:ring-2 focus:ring-indigo-500 bg-slate-50/50 dark:bg-slate-800/60"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
+                    {isInviteRegistration ? 'Cargo:' : 'Profissão / Cargo Atual:'}{' '}
+                    <span className="text-rose-500">*</span>
                   </label>
                   <div className="relative">
                     <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
@@ -600,7 +658,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
                   </div>
                 </div>
 
-                {selectedRole === 'pessoal' && (
+                {selectedRole === 'pessoal' && !isInviteRegistration && (
                   <div>
                     <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
                       Empresa {effectiveCompanyName ? '(Vinculada pelo Link)' : '(Opcional)'}:
@@ -624,7 +682,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
                 <div>
                   <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
                     WhatsApp:{' '}
-                    {platformSettings.requireWhatsappOnSignup ? (
+                    {isInviteRegistration || platformSettings.requireWhatsappOnSignup ? (
                       <span className="text-rose-500">*</span>
                     ) : (
                       <span className="text-slate-400 font-normal">(Opcional)</span>
@@ -635,8 +693,8 @@ export const LoginView: React.FC<LoginViewProps> = ({
                       <Phone className="w-4 h-4" />
                     </div>
                     <input
-                      type="text"
-                      required={platformSettings.requireWhatsappOnSignup}
+                      type="tel"
+                      required={isInviteRegistration || platformSettings.requireWhatsappOnSignup}
                       value={whatsapp}
                       onChange={(e) => setWhatsapp(e.target.value)}
                       placeholder="(00) 00000-0000"
@@ -723,7 +781,9 @@ export const LoginView: React.FC<LoginViewProps> = ({
             >
               <span>
                 {isInviteRegistration
-                  ? 'Concluir Cadastro e Responder Avaliação'
+                  ? effectiveMode === 'login'
+                    ? 'Acessar Meu Relatório'
+                    : 'Concluir Cadastro e Responder Teste'
                   : effectiveMode === 'signup'
                   ? `Criar Cadastro ${selectedRole === 'empresa' ? 'Empresarial' : 'Pessoal'}`
                   : `Entrar no Módulo ${

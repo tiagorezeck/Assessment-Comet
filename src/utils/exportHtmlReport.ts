@@ -1,9 +1,10 @@
 import { AuthUser } from '../types/auth';
 
 interface ExportHtmlReportOptions {
-  activeUser: AuthUser;
+  activeUser: Pick<AuthUser, 'name'>;
   generationDate: string;
   reportContainerElement: HTMLElement;
+  reportTitle?: string;
 }
 
 function escapeHtml(raw: string): string {
@@ -15,10 +16,42 @@ function escapeHtml(raw: string): string {
     .replace(/'/g, '&#39;');
 }
 
+function collectEmbeddedStyles(): string {
+  if (typeof document === 'undefined') return '';
+  const chunks: string[] = [];
+  for (let i = 0; i < document.styleSheets.length; i++) {
+    const sheet = document.styleSheets[i];
+    try {
+      const rules = sheet.cssRules;
+      if (!rules) continue;
+      for (let j = 0; j < rules.length; j++) {
+        chunks.push(rules[j].cssText);
+      }
+    } catch {
+      // Folha externa com CORS restrito: ignorada com segurança
+    }
+  }
+  return chunks.join('\n');
+}
+
 function sanitizeExportedFragment(sourceEl: HTMLElement): string {
   const clone = sourceEl.cloneNode(true) as HTMLElement;
-  const blockedTags = clone.querySelectorAll('script, iframe, object, embed, link, meta, base, form');
-  blockedTags.forEach((node) => node.remove());
+  const blockedTags = clone.querySelectorAll(
+    'script, iframe, object, embed, link, meta, base, form, button'
+  );
+  blockedTags.forEach((node) => {
+    if (node.tagName.toLowerCase() === 'button') {
+      // Mantém apenas botões que sejam rótulos visuais? Oculta botões de navegação/ação no arquivo salvo
+      node.remove();
+      return;
+    }
+    node.remove();
+  });
+
+  // Remove elementos marcados como apenas-tela (navbars, sticky tabs, controles de ação)
+  clone
+    .querySelectorAll('.print\\:hidden, .no-print, [data-pdf-ignore="true"]')
+    .forEach((node) => node.remove());
 
   const allNodes = clone.querySelectorAll('*');
   allNodes.forEach((el) => {
@@ -32,7 +65,9 @@ function sanitizeExportedFragment(sourceEl: HTMLElement): string {
       }
       if (
         (name === 'href' || name === 'src' || name === 'xlink:href' || name === 'formaction') &&
-        (value.startsWith('javascript:') || value.startsWith('vbscript:') || value.startsWith('data:text/html'))
+        (value.startsWith('javascript:') ||
+          value.startsWith('vbscript:') ||
+          value.startsWith('data:text/html'))
       ) {
         el.removeAttribute(attr.name);
       }
@@ -46,129 +81,130 @@ export function exportHtmlReport({
   activeUser,
   generationDate,
   reportContainerElement,
+  reportTitle = 'Relatório Assessment COMET',
 }: ExportHtmlReportOptions) {
   const rawParticipantName = activeUser.name || 'Participante';
   const safeParticipantName = escapeHtml(rawParticipantName);
   const safeGenerationDate = escapeHtml(generationDate);
+  const safeReportTitle = escapeHtml(reportTitle);
   const cleanName = activeUser.name
-    ? activeUser.name.replace(/[^a-zA-Z0-9à-úÀ-Ú_\s-]/g, '').trim().replace(/\s+/g, '_')
+    ? activeUser.name
+        .replace(/[^a-zA-Z0-9à-úÀ-Ú_\s-]/g, '')
+        .trim()
+        .replace(/\s+/g, '_')
     : 'Participante';
+  const cleanTitle = reportTitle
+    .replace(/[^a-zA-Z0-9à-úÀ-Ú_\s-]/g, '')
+    .trim()
+    .replace(/\s+/g, '_')
+    .slice(0, 40);
 
-  // Verifica se o sistema está em Modo Escuro ou Modo Claro
-  const isDark =
-    typeof document !== 'undefined' &&
-    document.documentElement.classList.contains('dark');
-
-  // Extrai e sanitiza o HTML do container do relatório
+  // Coleta estilos reais compilados para manter fidelidade total offline (texto e gráficos vetoriais)
+  const embeddedCss = collectEmbeddedStyles();
   const reportInnerHtml = sanitizeExportedFragment(reportContainerElement);
 
-  // Constrói o documento HTML autônomo e responsivo combinando o tema ativo
   const standaloneHtml = `<!doctype html>
-<html lang="pt-BR" class="${isDark ? 'dark' : 'light'}">
+<html lang="pt-BR" class="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Relatório Integrado Assessment COMET - ${safeParticipantName}</title>
-    <meta name="description" content="Relatório Integrado de Avaliação Comportamental e Multidimensão COMET" />
-    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <title>${safeReportTitle} - ${safeParticipantName}</title>
+    <meta name="description" content="Cópia local vetorial do relatório Assessment COMET" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300..900;1,9..40,300..900&display=swap" rel="stylesheet">
+    <style>${embeddedCss}</style>
     <style>
       body {
         font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-        background-color: ${isDark ? '#0b1329' : '#f8fafc'};
-        color: ${isDark ? '#f8fafc' : '#0f172a'};
+        background-color: #f8fafc !important;
+        color: #0f172a !important;
         margin: 0;
         padding: 0;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
       }
-      h1, h2, h3, .font-serif {
-        font-family: 'DM Serif Display', Georgia, serif;
-      }
-      html {
-        scroll-behavior: smooth;
+      html { scroll-behavior: smooth; }
+      .comet-saved-report-wrap {
+        width: 100%;
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 16px;
       }
       @media print {
+        @page { size: A4 landscape; margin: 8mm; }
         .no-print { display: none !important; }
-        body { background-color: #ffffff !important; color: #000000 !important; }
+        body { background-color: #ffffff !important; color: #0f172a !important; }
+        .comet-saved-report-wrap { max-width: 100% !important; padding: 0 !important; }
+        .rounded-2xl, .rounded-3xl, section, svg, .recharts-wrapper, tr {
+          break-inside: avoid !important;
+          page-break-inside: avoid !important;
+        }
+        h1, h2, h3, h4 {
+          break-after: avoid !important;
+          page-break-after: avoid !important;
+        }
       }
     </style>
   </head>
-  <body class="${isDark ? 'bg-[#0b1329] text-slate-100' : 'bg-[#f8fafc] text-slate-900'} min-h-screen p-3 sm:p-6 md:p-8">
-    <!-- Header Flutuante de Leitura do Relatório -->
-    <header class="no-print sticky top-3 z-50 max-w-5xl mx-auto mb-6 p-3.5 rounded-2xl ${
-      isDark
-        ? 'bg-slate-900/90 border-slate-800 text-white'
-        : 'bg-white/95 border-slate-200 text-slate-900 shadow-md'
-    } backdrop-blur-md border shadow-xl flex items-center justify-between gap-4 text-xs">
-      <div class="flex items-center gap-3">
-        <div class="w-2.5 h-2.5 rounded-full bg-[#F26522]"></div>
-        <div>
-          <span class="font-black text-sm block">Relatório Integrado COMET</span>
-          <span class="${isDark ? 'text-slate-400' : 'text-slate-500'}">
-            Participante: <strong>${safeParticipantName}</strong> · Emissão: ${safeGenerationDate}
-          </span>
+  <body class="bg-[#f8fafc] text-slate-900 min-h-screen">
+    <header class="no-print sticky top-0 z-50 bg-slate-900 text-white px-4 py-3 shadow-lg flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <div style="font-weight:800;font-size:14px;">${safeReportTitle}</div>
+        <div style="font-size:11px;color:#cbd5e1;">
+          Participante: <strong>${safeParticipantName}</strong> · Emissão: ${safeGenerationDate}
         </div>
       </div>
-
-      <div class="flex items-center gap-2">
+      <div style="display:flex;gap:8px;align-items:center;">
+        <button
+          id="comet-print-btn"
+          type="button"
+          style="background:#F26522;color:#fff;border:none;border-radius:10px;padding:8px 14px;font-weight:700;font-size:12px;cursor:pointer;"
+        >
+          Imprimir / Salvar em PDF
+        </button>
         <button
           id="comet-scroll-top"
           type="button"
-          class="px-3.5 py-1.5 rounded-xl ${
-            isDark
-              ? 'bg-slate-800 hover:bg-slate-700 text-slate-200'
-              : 'bg-slate-100 hover:bg-slate-200 text-slate-800'
-          } font-bold transition-colors cursor-pointer"
+          style="background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:10px;padding:8px 12px;font-weight:600;font-size:12px;cursor:pointer;"
         >
-          ↑ Voltar ao Topo
+          ↑ Topo
         </button>
       </div>
     </header>
 
-    <!-- Conteúdo do Relatório Integrado em Fluxo Contínuo -->
-    <main class="w-full max-w-5xl mx-auto space-y-8">
+    <main class="comet-saved-report-wrap">
       ${reportInnerHtml}
     </main>
 
-    <!-- Footer Autônomo -->
-    <footer class="max-w-5xl mx-auto mt-12 pt-6 border-t ${
-      isDark ? 'border-slate-800 text-slate-500' : 'border-slate-200 text-slate-400'
-    } text-center text-xs pb-12">
-      <p>© 2026 Instituto COMET de Desenvolvimento Humano. Todos os direitos reservados.</p>
+    <footer class="no-print" style="text-align:center;font-size:11px;color:#94a3b8;padding:24px 12px;">
+      Cópia local gerada pelo Assessment COMET · Texto e gráficos preservados em formato vetorial.
     </footer>
 
     <script>
-      document.addEventListener('DOMContentLoaded', () => {
-        const topBtn = document.getElementById('comet-scroll-top');
-        if (topBtn) {
-          topBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+      document.addEventListener('DOMContentLoaded', function () {
+        var printBtn = document.getElementById('comet-print-btn');
+        if (printBtn) {
+          printBtn.addEventListener('click', function () { window.print(); });
         }
-        const linkItems = document.querySelectorAll('[data-target-page]');
-        linkItems.forEach((el) => {
-          el.addEventListener('click', () => {
-            const pageNum = el.getAttribute('data-target-page');
-            if (pageNum) {
-              const target = document.querySelector('[data-page-number="' + String(pageNum).replace(/[^a-zA-Z0-9_-]/g, '') + '"]') || document.getElementById('report-summary');
-              if (target) {
-                target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-              }
-            }
+        var topBtn = document.getElementById('comet-scroll-top');
+        if (topBtn) {
+          topBtn.addEventListener('click', function () {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
           });
-        });
+        }
       });
     </script>
   </body>
 </html>`;
 
-  // Dispara o download do arquivo .html autônomo
   const blob = new Blob([standaloneHtml], { type: 'text/html;charset=utf-8' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `Relatorio_Integrado_COMET_${cleanName}.html`;
+  a.download = `${cleanTitle || 'Relatorio_COMET'}_${cleanName}.html`;
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
-  URL.revokeObjectURL(url);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

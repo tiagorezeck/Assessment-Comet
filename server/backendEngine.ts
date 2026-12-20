@@ -10,6 +10,9 @@ export interface SessionPayload {
   role: UserRole;
   companyId?: string;
   companyName?: string;
+  profissao?: string;
+  whatsapp?: string;
+  birthDate?: string;
   tenantKey: string;
   folderSlug: string;
   exp: number;
@@ -23,6 +26,9 @@ export interface StoredCredential {
   status: 'ativo' | 'bloqueado' | 'pendente';
   companyId?: string;
   companyName?: string;
+  profissao?: string;
+  whatsapp?: string;
+  birthDate?: string;
   passwordHash: string;
   passwordSalt: string;
   createdAt: string;
@@ -837,4 +843,361 @@ export async function resetRealDatabaseAdmin() {
     updatedAt: fresh.updatedAt,
     message: 'Base real zerada com sucesso (credenciais preservadas).',
   };
+}
+
+// =========================================================================
+// CONVITES CORPORATIVOS ISOLADOS POR EMPRESA (CONSULTA + RESULTADOS)
+// =========================================================================
+
+export function buildCompanyTenantScope(companyId: string, companyName?: string): TenantScopeInfo {
+  const safeCid = sanitizeId(companyId);
+  const label = companyName || companyId;
+  return {
+    role: 'empresa',
+    accountType: 'pj',
+    tenantKey: `pj_${safeCid}`,
+    displayName: label,
+    folderSlug: `PJ_${slugLabel(label, 28)}__${safeCid.slice(0, 24)}`,
+    companyId: safeCid,
+  };
+}
+
+function slugifySegmentServer(raw: string): string {
+  return String(raw || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+function getAllKnownCompaniesAndLinksMemory(): {
+  companies: any[];
+  links: any[];
+} {
+  const companiesMap = new Map<string, any>();
+  const linksMap = new Map<string, any>();
+  Object.values(memoryRuntime.snapshots).forEach((snap) => {
+    const cols = snap.collections as Record<string, any>;
+    if (Array.isArray(cols.companies)) {
+      cols.companies.forEach((c: any) => {
+        if (c?.id) companiesMap.set(String(c.id), c);
+      });
+    }
+    if (Array.isArray(cols.inviteLinks)) {
+      cols.inviteLinks.forEach((l: any) => {
+        const key = String(l?.token || l?.id || '');
+        if (key) linksMap.set(key, l);
+      });
+    }
+  });
+  return {
+    companies: Array.from(companiesMap.values()),
+    links: Array.from(linksMap.values()),
+  };
+}
+
+export async function lookupInviteMetadata(params: {
+  token?: string;
+  companyId?: string;
+  testId?: string;
+  pathname?: string;
+}): Promise<{
+  found: boolean;
+  type: 'company' | 'admin_free';
+  token?: string;
+  companyId?: string;
+  companyName?: string;
+  testIds: string[];
+  label?: string;
+  expiredOrInactive?: boolean;
+}> {
+  const token = String(params.token || '').trim();
+  const companyParam = String(params.companyId || '').trim();
+  const testParam = String(params.testId || 'disc').trim().toLowerCase() || 'disc';
+  const pathname = String(params.pathname || '').trim().replace(/^\/+|\/+$/g, '').toLowerCase();
+
+  let companies: any[] = [];
+  let links: any[] = [];
+
+  if (isGasConfigured()) {
+    try {
+      const adminData = await getScopeSnapshotAndKv(ADMIN_INTERNAL_SCOPE);
+      const cols = (adminData.snapshot?.collections || {}) as Record<string, any>;
+      companies = Array.isArray(cols.companies) ? cols.companies : [];
+      links = Array.isArray(cols.inviteLinks) ? cols.inviteLinks : [];
+    } catch {
+      // fallback vazio caso GAS indisponível momentaneamente
+    }
+  } else {
+    const gathered = getAllKnownCompaniesAndLinksMemory();
+    companies = gathered.companies;
+    links = gathered.links;
+  }
+
+  if (token) {
+    const matchedLink = links.find((l) => String(l?.token || '') === token);
+    if (matchedLink) {
+      const comp = matchedLink.companyId
+        ? companies.find(
+            (c) => c.id === matchedLink.companyId || c.accessCode === matchedLink.companyId
+          )
+        : undefined;
+      const expired =
+        !matchedLink.active ||
+        (matchedLink.maxUses !== null &&
+          typeof matchedLink.maxUses === 'number' &&
+          Number(matchedLink.usedCount || 0) >= matchedLink.maxUses);
+      return {
+        found: true,
+        type: matchedLink.type === 'company' ? 'company' : 'admin_free',
+        token: matchedLink.token,
+        companyId: matchedLink.companyId,
+        companyName: matchedLink.companyName || comp?.name,
+        testIds:
+          Array.isArray(matchedLink.testIds) && matchedLink.testIds.length > 0
+            ? matchedLink.testIds.map((t: any) => String(t).toLowerCase())
+            : [testParam],
+        label: matchedLink.label,
+        expiredOrInactive: expired,
+      };
+    }
+  }
+
+  if (pathname.startsWith('assessmentcomet-')) {
+    const rest = pathname.slice('assessmentcomet-'.length);
+    const knownCompany = companies.find((c) => {
+      const candidates = [
+        slugifySegmentServer(c.name || ''),
+        slugifySegmentServer(c.id || ''),
+        slugifySegmentServer(c.accessCode || ''),
+        slugifySegmentServer(String(c.accessCode || '').replace(/-20\d{2}$/i, '')),
+      ].filter(Boolean);
+      return candidates.some((slug) => rest.startsWith(`${slug}-`));
+    });
+    if (knownCompany) {
+      const matchedSlug =
+        [
+          slugifySegmentServer(knownCompany.name || ''),
+          slugifySegmentServer(knownCompany.id || ''),
+          slugifySegmentServer(knownCompany.accessCode || ''),
+          slugifySegmentServer(String(knownCompany.accessCode || '').replace(/-20\d{2}$/i, '')),
+        ]
+          .filter(Boolean)
+          .find((slug) => rest.startsWith(`${slug}-`)) || '';
+      const testSlug = rest.slice(matchedSlug.length + 1) || testParam;
+      const matchedLink = links.find(
+        (l) =>
+          l.type === 'company' &&
+          l.companyId === knownCompany.id &&
+          l.active &&
+          Array.isArray(l.testIds) &&
+          l.testIds.some((t: any) => slugifySegmentServer(String(t)) === testSlug)
+      );
+      return {
+        found: true,
+        type: 'company',
+        token: matchedLink?.token,
+        companyId: knownCompany.id,
+        companyName: knownCompany.name,
+        testIds:
+          matchedLink && Array.isArray(matchedLink.testIds) && matchedLink.testIds.length > 0
+            ? matchedLink.testIds.map((t: any) => String(t).toLowerCase())
+            : [testSlug.replace(/-/g, '_')],
+        label: matchedLink?.label,
+        expiredOrInactive: false,
+      };
+    }
+  }
+
+  if (companyParam) {
+    const comp = companies.find(
+      (c) => c.id === companyParam || c.accessCode === companyParam
+    );
+    return {
+      found: Boolean(comp),
+      type: 'company',
+      token: token || undefined,
+      companyId: comp?.id || companyParam,
+      companyName: comp?.name || companyParam,
+      testIds: [testParam],
+      expiredOrInactive: false,
+    };
+  }
+
+  return {
+    found: false,
+    type: 'admin_free',
+    token: token || undefined,
+    testIds: [testParam],
+    expiredOrInactive: Boolean(token),
+  };
+}
+
+function buildInviteResultKey(companyId: string | undefined, testType: string): string {
+  const safeCompany = sanitizeId(companyId || 'geral');
+  const safeTest = sanitizeId(testType || 'disc');
+  return `${safeCompany}__${safeTest}`;
+}
+
+export async function saveInviteResultToCompanyAndUser(params: {
+  session: SessionPayload;
+  record: Record<string, any>;
+  companyId: string;
+  companyName?: string;
+  inviteToken?: string;
+}): Promise<{ ok: boolean; recordId: string; companyTenantKey: string }> {
+  const userScope = buildServerTenantScope(params.session);
+  const companyScope = buildCompanyTenantScope(params.companyId, params.companyName);
+  const recordId = String(params.record.id || `rec_${Date.now()}`);
+  const testType = String(params.record.testType || 'disc').toLowerCase();
+
+  const normalizedRecord = {
+    ...params.record,
+    id: recordId,
+    testType,
+    participantId: params.session.userId,
+    participantEmail: normalizeEmail(params.session.email),
+    participantName: String(params.record.participantName || params.session.name || 'Participante'),
+    participantBirthDate: params.record.participantBirthDate || params.session.birthDate || undefined,
+    participantWhatsapp: params.record.participantWhatsapp || params.session.whatsapp || undefined,
+    participantRole:
+      params.record.participantRole ||
+      params.record.department ||
+      params.session.profissao ||
+      'Geral',
+    department:
+      params.record.department ||
+      params.record.participantRole ||
+      params.session.profissao ||
+      'Geral',
+    companyId: companyScope.companyId,
+    companyName: params.companyName || params.record.companyName || companyScope.companyId,
+    inviteToken: params.inviteToken || params.record.inviteToken || undefined,
+    completedAt: params.record.completedAt || new Date().toISOString(),
+  };
+
+  const inviteKey = buildInviteResultKey(companyScope.companyId, testType);
+
+  await Promise.all([
+    // 1. Banco de dados específico e isolado da empresa
+    mutateScopeRecord(companyScope, {
+      op: 'upsert',
+      collection: 'completedTests',
+      id: recordId,
+      record: normalizedRecord,
+    }),
+    // 2. Histórico do próprio colaborador
+    mutateScopeRecord(userScope, {
+      op: 'upsert',
+      collection: 'completedTests',
+      id: recordId,
+      record: normalizedRecord,
+    }),
+    // 3. Vínculo rápido para reabrir automaticamente o relatório ao voltar no link
+    mutateScopeKv(userScope, {
+      op: 'save',
+      namespace: 'invite_results',
+      key: inviteKey,
+      value: {
+        recordId,
+        companyId: companyScope.companyId,
+        companyName: normalizedRecord.companyName,
+        testType,
+        inviteToken: normalizedRecord.inviteToken || '',
+        completedAt: normalizedRecord.completedAt,
+      },
+    }),
+    // 4. Índice consolidado do Administrador Master
+    mutateScopeRecord(ADMIN_INTERNAL_SCOPE, {
+      op: 'upsert',
+      collection: 'completedTests',
+      id: recordId,
+      record: normalizedRecord,
+    }),
+  ]);
+
+  if (params.inviteToken) {
+    await mutateScopeKv(userScope, {
+      op: 'save',
+      namespace: 'invite_results',
+      key: `token__${sanitizeId(params.inviteToken)}`,
+      value: {
+        recordId,
+        companyId: companyScope.companyId,
+        companyName: normalizedRecord.companyName,
+        testType,
+        inviteToken: params.inviteToken,
+        completedAt: normalizedRecord.completedAt,
+      },
+    }).catch(() => {});
+  }
+
+  return { ok: true, recordId, companyTenantKey: companyScope.tenantKey };
+}
+
+export async function findInviteResultForUser(params: {
+  session: SessionPayload;
+  companyId?: string;
+  testType?: string;
+  inviteToken?: string;
+}): Promise<Record<string, any> | null> {
+  const userScope = buildServerTenantScope(params.session);
+  const emailLow = normalizeEmail(params.session.email);
+  const targetTest = params.testType ? String(params.testType).toLowerCase() : '';
+  const safeComp = params.companyId ? sanitizeId(params.companyId) : '';
+
+  const candidateScopes: TenantScopeInfo[] = [userScope];
+  if (safeComp) {
+    candidateScopes.push(buildCompanyTenantScope(safeComp));
+  }
+
+  for (const scope of candidateScopes) {
+    try {
+      const data = await getScopeSnapshotAndKv(scope);
+      const kvMap = (data.kv?.invite_results || {}) as Record<string, any>;
+      const cols = (data.snapshot?.collections || {}) as Record<string, any>;
+      const tests: any[] = Array.isArray(cols.completedTests) ? cols.completedTests : [];
+
+      let targetRecordId = '';
+      if (params.inviteToken) {
+        const ptr = kvMap[`token__${sanitizeId(params.inviteToken)}`];
+        if (ptr?.recordId) targetRecordId = String(ptr.recordId);
+      }
+      if (!targetRecordId && safeComp && targetTest) {
+        const ptr = kvMap[buildInviteResultKey(safeComp, targetTest)];
+        if (ptr?.recordId) targetRecordId = String(ptr.recordId);
+      }
+
+      if (targetRecordId) {
+        const exact = tests.find((t) => String(t?.id || '') === targetRecordId);
+        if (exact && normalizeEmail(exact.participantEmail) === emailLow) {
+          return exact;
+        }
+      }
+
+      const matched = tests
+        .filter((t) => {
+          const sameEmail = normalizeEmail(t?.participantEmail) === emailLow;
+          const sameUser = String(t?.participantId || '') === params.session.userId;
+          if (!sameEmail && !sameUser) return false;
+          if (params.inviteToken && t?.inviteToken && t.inviteToken === params.inviteToken) {
+            return true;
+          }
+          const compOk = !safeComp || sanitizeId(String(t?.companyId || '')) === safeComp;
+          const testOk = !targetTest || String(t?.testType || '').toLowerCase() === targetTest;
+          return compOk && testOk;
+        })
+        .sort(
+          (a, b) =>
+            new Date(b.completedAt || 0).getTime() - new Date(a.completedAt || 0).getTime()
+        )[0];
+
+      if (matched) return matched;
+    } catch {
+      // continua buscando nos demais escopos
+    }
+  }
+
+  return null;
 }

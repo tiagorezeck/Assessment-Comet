@@ -61,7 +61,9 @@ import {
   TrendingDown,
   AlertTriangle,
   FileStack,
+  FileCode2,
   Download,
+  Loader2,
   ArrowLeft,
   Sun,
   Moon,
@@ -74,6 +76,7 @@ import { IntegratedReportBackCover } from './integrated-report/IntegratedReportB
 import { CompleteReportSummary, CompleteReportSectionMeta } from './complete-report/CompleteReportSummary';
 import { CompleteReportSectionHeader } from './complete-report/CompleteReportSectionHeader';
 import { exportSinglePagePdf } from '../utils/exportSinglePagePdf';
+import { exportHtmlReport } from '../utils/exportHtmlReport';
 import { REPORT_LAYOUT_STANDARD } from '../config/reportLayoutConfig';
 
 export interface ReportProps {
@@ -102,7 +105,9 @@ export const Report: React.FC<ReportProps> = ({
   const [activeTab, setActiveTab] = useState<TabKey>(initialTab || 'perfil');
   const [isCompleteMode, setIsCompleteMode] = useState(Boolean(initialCompleteMode));
   const [pdiRequested, setPdiRequested] = useState(initialTab === 'pdi');
+  const [isPreparingPrint, setIsPreparingPrint] = useState(false);
   const [isExportingSinglePdf, setIsExportingSinglePdf] = useState(false);
+  const [isExportingHtml, setIsExportingHtml] = useState(false);
   const [singlePdfProgress, setSinglePdfProgress] = useState('');
   const [copied, setCopied] = useState(false);
   const reportTopRef = useRef<HTMLDivElement>(null);
@@ -370,8 +375,66 @@ export const Report: React.FC<ReportProps> = ({
     return baixos;
   }, [pontosFortesIntegrados]);
 
-  const handlePrint = () => {
-    window.print();
+  const waitForExpandedLayout = async () => {
+    try {
+      if (typeof document !== 'undefined' && document.fonts?.ready) {
+        await document.fonts.ready;
+      }
+    } catch {
+      // ignore font wait errors
+    }
+    await new Promise<void>((resolve) =>
+      requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
+    );
+    await new Promise<void>((resolve) => setTimeout(resolve, 260));
+  };
+
+  const expandCompleteTemporarily = async (): Promise<() => void> => {
+    const prevComplete = isCompleteMode;
+    const wasDark =
+      typeof document !== 'undefined' &&
+      document.documentElement.classList.contains('dark');
+
+    if (wasDark) {
+      document.documentElement.classList.remove('dark');
+    }
+    if (!prevComplete) {
+      setIsCompleteMode(true);
+    }
+
+    await waitForExpandedLayout();
+
+    return () => {
+      if (wasDark) {
+        document.documentElement.classList.add('dark');
+      }
+      if (!prevComplete) {
+        setIsCompleteMode(false);
+      }
+    };
+  };
+
+  const handlePrint = async () => {
+    if (isPreparingPrint || isExportingSinglePdf) return;
+    setIsPreparingPrint(true);
+    let restore: (() => void) | null = null;
+    try {
+      restore = await expandCompleteTemporarily();
+      let restored = false;
+      const runRestore = () => {
+        if (restored) return;
+        restored = true;
+        restore?.();
+        setIsPreparingPrint(false);
+      };
+      window.addEventListener('afterprint', runRestore, { once: true });
+      window.print();
+      setTimeout(runRestore, 1500);
+    } catch {
+      restore?.();
+      setIsPreparingPrint(false);
+      window.print();
+    }
   };
 
   const handleCopySummary = async () => {
@@ -476,9 +539,12 @@ Perfil Atual: D: ${current.D}% | I: ${current.I}% | S: ${current.S}% | C: ${curr
   };
 
   const handleDownloadCompleteSinglePdf = async () => {
-    if (isExportingSinglePdf || !completeContainerRef.current) return;
+    if (isExportingSinglePdf || isPreparingPrint || !completeContainerRef.current) return;
     setIsExportingSinglePdf(true);
+    let restore: (() => void) | null = null;
     try {
+      restore = await expandCompleteTemporarily();
+      if (!completeContainerRef.current) return;
       const cleanName = name
         ? name.replace(/[^a-zA-Z0-9à-úÀ-Ú_\s-]/g, '').trim().replace(/\s+/g, '_')
         : 'Participante';
@@ -490,16 +556,54 @@ Perfil Atual: D: ${current.D}% | I: ${current.I}% | S: ${current.S}% | C: ${curr
         orientation: REPORT_LAYOUT_STANDARD.pdfExport.orientation,
         blockSelector: REPORT_LAYOUT_STANDARD.pdfExport.blockSelector,
         gapMm: REPORT_LAYOUT_STANDARD.pdfExport.gapMm,
+        mode: 'single',
         onProgress: setSinglePdfProgress,
       });
     } catch (err) {
       console.error('Erro ao gerar PDF contínuo em página única:', err);
       window.print();
     } finally {
+      restore?.();
       setIsExportingSinglePdf(false);
       setSinglePdfProgress('');
     }
   };
+
+  const handleExportHtml = async () => {
+    if (isExportingHtml || isExportingSinglePdf || !completeContainerRef.current) return;
+    setIsExportingHtml(true);
+    let restore: (() => void) | null = null;
+    try {
+      restore = await expandCompleteTemporarily();
+      if (!completeContainerRef.current) return;
+      exportHtmlReport({
+        activeUser: { name: name || 'Participante' },
+        generationDate,
+        reportContainerElement: completeContainerRef.current,
+        reportTitle: 'Relatório Completo DISC',
+      });
+    } finally {
+      restore?.();
+      setIsExportingHtml(false);
+    }
+  };
+
+  useEffect(() => {
+    const onFullHtmlRequest = (ev: Event) => {
+      const customEv = ev as CustomEvent<{
+        markHandled?: () => void;
+        onDone?: () => void;
+      }>;
+      customEv.detail?.markHandled?.();
+      void handleExportHtml().finally(() => {
+        customEv.detail?.onDone?.();
+      });
+    };
+    window.addEventListener('comet-request-full-html-export', onFullHtmlRequest);
+    return () => {
+      window.removeEventListener('comet-request-full-html-export', onFullHtmlRequest);
+    };
+  });
 
   const isSectionVisible = (tabId: TabKey) => isCompleteMode || activeTab === tabId;
 
@@ -520,24 +624,65 @@ Perfil Atual: D: ${current.D}% | I: ${current.I}% | S: ${current.S}% | C: ${curr
             </span>
           </div>
 
-          <div className="hidden md:flex items-center gap-2 ml-4 flex-wrap">
+          <div className="flex items-center gap-1.5 sm:gap-2 ml-0 lg:ml-4 flex-wrap">
             <button
               type="button"
               onClick={handleToggleCompleteMode}
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-bold rounded-xl border shadow-2xs transition-colors cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-1 text-[11px] sm:text-xs font-bold rounded-xl border shadow-2xs transition-colors cursor-pointer whitespace-nowrap ${
                 isCompleteMode ? 'bg-indigo-600 text-white border-indigo-500' : 'bg-slate-800 text-indigo-300 border-indigo-500/40'
               }`}
             >
-              <FileStack className="w-3.5 h-3.5" />
-              <span>{isCompleteMode ? 'Voltar às Abas' : 'Relatório Completo'}</span>
+              <FileStack className="w-3.5 h-3.5 shrink-0" />
+              <span className="hidden sm:inline">{isCompleteMode ? 'Voltar às Abas' : 'Relatório Completo'}</span>
+              <span className="sm:hidden">{isCompleteMode ? 'Abas' : 'Completo'}</span>
             </button>
             <button
               type="button"
               onClick={handlePrint}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-lg border border-slate-700 bg-slate-800 hover:bg-slate-750 text-slate-200 shadow-2xs transition-colors cursor-pointer"
+              disabled={isPreparingPrint || isExportingSinglePdf}
+              title="Imprimir / Salvar PDF vetorial com todas as seções em sequência"
+              className="inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-1 text-[11px] sm:text-xs font-medium rounded-lg border border-slate-700 bg-slate-800 hover:bg-slate-700 disabled:opacity-60 text-slate-200 shadow-2xs transition-colors cursor-pointer whitespace-nowrap"
             >
-              <Printer className="w-3.5 h-3.5 text-slate-400" />
-              <span>Imprimir / PDF</span>
+              {isPreparingPrint ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin text-slate-300 shrink-0" />
+              ) : (
+                <Printer className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+              )}
+              <span className="hidden sm:inline">{isPreparingPrint ? 'Preparando...' : 'Imprimir / PDF'}</span>
+              <span className="sm:hidden">{isPreparingPrint ? '...' : 'Imprimir'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={handleDownloadCompleteSinglePdf}
+              disabled={isExportingSinglePdf || isPreparingPrint}
+              title="Baixar Relatório Completo contínuo em PDF sem divisões ou cortes"
+              className="inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-1 text-[11px] sm:text-xs font-bold rounded-lg border border-emerald-500/40 bg-emerald-600/90 hover:bg-emerald-600 disabled:opacity-60 text-white shadow-2xs transition-colors cursor-pointer whitespace-nowrap"
+            >
+              {isExportingSinglePdf ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
+              ) : (
+                <Download className="w-3.5 h-3.5 shrink-0" />
+              )}
+              <span className="hidden sm:inline">
+                {isExportingSinglePdf ? singlePdfProgress || 'Gerando...' : 'Baixar PDF'}
+              </span>
+              <span className="sm:hidden">
+                {isExportingSinglePdf ? '...' : 'PDF'}
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={handleExportHtml}
+              disabled={isExportingHtml || isExportingSinglePdf || isPreparingPrint}
+              title="Salvar cópia offline vetorial em HTML (ideal para abrir e imprimir/salvar em PDF sem perda)"
+              className="inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-1 text-[11px] sm:text-xs font-bold rounded-lg border border-sky-500/40 bg-sky-600/90 hover:bg-sky-600 disabled:opacity-60 text-white shadow-2xs transition-colors cursor-pointer whitespace-nowrap"
+            >
+              {isExportingHtml ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
+              ) : (
+                <FileCode2 className="w-3.5 h-3.5 shrink-0" />
+              )}
+              <span>{isExportingHtml ? 'Salvando...' : 'HTML'}</span>
             </button>
           </div>
         </div>
@@ -605,7 +750,7 @@ Perfil Atual: D: ${current.D}% | I: ${current.I}% | S: ${current.S}% | C: ${curr
       {/* Main Report Container Wrapper */}
       <div className="w-full max-w-[1760px] mx-auto px-2.5 sm:px-6 lg:px-8 pb-12 print:px-0 print:pb-0 space-y-6">
         <div
-          ref={isCompleteMode ? completeContainerRef : undefined}
+          ref={completeContainerRef}
           className={
             isCompleteMode
               ? REPORT_LAYOUT_STANDARD.containers.completeFlowClass

@@ -18,8 +18,8 @@
 
 @media print {
   @page {
-    size: A4 portrait;
-    margin: 10mm 12mm;
+    size: A4 landscape;
+    margin: 8mm;
   }
 
   html, body {
@@ -50,20 +50,35 @@
     background: #ffffff !important;
   }
 
-  /* Evita corte apenas em blocos explícitos; relatórios contínuos fluem sem quebras forçadas */
+  /* Protege cards, gráficos, linhas de tabela e blocos marcados contra corte no meio */
   .card-avoid-break,
   .break-inside-avoid,
-  .print\:avoid-break {
+  .print\:avoid-break,
+  .rounded-2xl,
+  .rounded-3xl,
+  svg,
+  .recharts-wrapper,
+  figure,
+  tr {
     break-inside: avoid !important;
     page-break-inside: avoid !important;
   }
 
-  .complete-report-flow,
-  .complete-report-flow * {
-    break-inside: auto !important;
-    page-break-inside: auto !important;
-    break-before: auto !important;
-    break-after: auto !important;
+  /* Evita títulos órfãos no fim da página */
+  h1, h2, h3, h4 {
+    break-after: avoid !important;
+    page-break-after: avoid !important;
+  }
+
+  p, li {
+    orphans: 3;
+    widows: 3;
+  }
+
+  /* Mantém blocos de seção fluindo sem gerar folhas quase vazias quando maiores que 1 página */
+  .complete-report-block {
+    break-inside: auto;
+    page-break-inside: auto;
   }
 }
 
