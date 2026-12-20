@@ -95,16 +95,20 @@ export const LoginView: React.FC<LoginViewProps> = ({
 
   useEffect(() => {
     let active = true;
-    void apiFetch('/api/auth/session', { method: 'GET' })
+    void apiFetch(`/api/auth/session?t=${Date.now()}`, {
+      method: 'GET',
+      cache: 'no-store',
+    })
       .then(async (res) => {
         if (!res.ok || !active) return;
         const data = await res.json();
         if (!active) return;
-        setNeedsBootstrap(Boolean(data.needsInitialAdminSetup));
+        const need = Boolean(data.needsInitialAdminSetup);
+        setNeedsBootstrap(need);
         setStorageBackend(data.storageBackend || 'unknown');
         setAuthMetaState({
           authenticated: Boolean(data.authenticated),
-          needsInitialAdminSetup: Boolean(data.needsInitialAdminSetup),
+          needsInitialAdminSetup: need,
           storageBackend: data.storageBackend,
         });
       })
@@ -346,6 +350,22 @@ export const LoginView: React.FC<LoginViewProps> = ({
 
       <div className="sm:mx-auto sm:w-full sm:max-w-xl">
         <div className="bg-white dark:bg-slate-900 py-8 px-6 sm:px-10 shadow-xl rounded-3xl border border-slate-200/80 dark:border-slate-800">
+          {needsBootstrap && !isInviteRegistration && selectedRole !== 'admin' && (
+            <div className="mb-5 p-3.5 rounded-2xl border border-amber-300 dark:border-amber-700/80 bg-amber-50 dark:bg-amber-950/40 flex flex-wrap items-center justify-between gap-2.5 text-left">
+              <div className="flex items-center gap-2 text-xs font-bold text-amber-900 dark:text-amber-200 min-w-0">
+                <ShieldCheck className="w-4 h-4 shrink-0 text-amber-600 dark:text-amber-400" />
+                <span>Primeiro acesso detectado: nenhum Administrador Master cadastrado ainda.</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => handleSelectRole('admin')}
+                className="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-extrabold cursor-pointer shrink-0 transition-colors"
+              >
+                Cadastrar Admin
+              </button>
+            </div>
+          )}
+
           {!isInviteRegistration && (
             <>
               {/* Seletor de Perfil de Acesso */}
@@ -471,10 +491,15 @@ export const LoginView: React.FC<LoginViewProps> = ({
                     <span>Criar Cadastro</span>
                   </button>
                 </div>
+              ) : needsBootstrap ? (
+                <div className="mb-5 p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800 text-xs text-amber-900 dark:text-amber-200 font-semibold flex items-center gap-2">
+                  <ShieldCheck className="w-4 h-4 shrink-0 text-amber-600 dark:text-amber-400" />
+                  <span>Primeiro Acesso: crie abaixo a senha do seu Administrador Master.</span>
+                </div>
               ) : (
                 <div className="mb-5 p-3 rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/50 text-xs text-rose-800 dark:text-rose-200 font-semibold flex items-center gap-2">
                   <ShieldCheck className="w-4 h-4 shrink-0 text-rose-600 dark:text-rose-400" />
-                  <span>Acesso do Administrador Master com usuário ("Admin") ou e-mail e senha.</span>
+                  <span>Acesso do Administrador Master com e-mail e senha.</span>
                 </div>
               )}
             </>
@@ -515,7 +540,78 @@ export const LoginView: React.FC<LoginViewProps> = ({
             </div>
           )}
 
-          {/* Formulário */}
+          {/* Formulário: quando primeiro acesso no perfil Admin, exibe diretamente o cadastro Master */}
+          {needsBootstrap && !isInviteRegistration && selectedRole === 'admin' ? (
+            <form onSubmit={handleBootstrapAdmin} className="space-y-4">
+              <div className="p-4 rounded-2xl border border-amber-300 dark:border-amber-800/80 bg-amber-50/70 dark:bg-amber-950/30 space-y-3 text-left">
+                <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-amber-800 dark:text-amber-300">
+                  <ShieldCheck className="w-4 h-4" />
+                  <span>Configurar Administrador Master</span>
+                </div>
+                <p className="text-[11px] text-amber-900/85 dark:text-amber-200/85 leading-relaxed">
+                  A base real está zerada. Defina nome, e-mail e senha inicial (mínimo 8 caracteres). Após ativar, este formulário de primeiro acesso é bloqueado automaticamente.
+                </p>
+                <div className="space-y-3">
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">
+                      Nome do Administrador <span className="text-rose-500">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={bootstrapName}
+                      onChange={(e) => setBootstrapName(e.target.value)}
+                      placeholder="Nome do Administrador"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-amber-300/80 dark:border-amber-800 bg-white dark:bg-slate-900 text-sm text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-amber-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">
+                      E-mail do Administrador <span className="text-rose-500">*</span>
+                    </label>
+                    <input
+                      type="email"
+                      required
+                      value={bootstrapEmail}
+                      onChange={(e) => setBootstrapEmail(e.target.value)}
+                      placeholder="seu@email.com"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-amber-300/80 dark:border-amber-800 bg-white dark:bg-slate-900 text-sm text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-amber-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">
+                      Criar Senha Master (mín. 8 caracteres) <span className="text-rose-500">*</span>
+                    </label>
+                    <input
+                      type="password"
+                      required
+                      minLength={8}
+                      value={bootstrapPassword}
+                      onChange={(e) => setBootstrapPassword(e.target.value)}
+                      placeholder="Mínimo 8 caracteres"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-amber-300/80 dark:border-amber-800 bg-white dark:bg-slate-900 text-sm text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-amber-500"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {authError && (
+                <div className="p-3 rounded-xl border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 text-xs font-bold flex items-start gap-2">
+                  <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+                  <span>{authError}</span>
+                </div>
+              )}
+
+              <button
+                type="submit"
+                disabled={submitting}
+                className="w-full py-3.5 px-4 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-extrabold text-xs uppercase tracking-wider shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+              >
+                <span>{submitting ? 'Ativando...' : 'Ativar Administrador Master'}</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </form>
+          ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
             {/* Bloco Empresa quando cadastrando em Empresa */}
             {effectiveMode === 'signup' && selectedRole === 'empresa' && !isInviteRegistration && (
@@ -797,51 +893,6 @@ export const LoginView: React.FC<LoginViewProps> = ({
               <ArrowRight className="w-4 h-4" />
             </button>
           </form>
-
-          {needsBootstrap && !isInviteRegistration && (
-            <div className="mt-6 p-4 rounded-2xl border border-amber-300 dark:border-amber-800/70 bg-amber-50/70 dark:bg-amber-950/30 space-y-3 text-left">
-              <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-amber-800 dark:text-amber-300">
-                <ShieldCheck className="w-4 h-4" />
-                <span>Primeiro Acesso — Configurar Administrador Master</span>
-              </div>
-              <p className="text-[11px] text-amber-900/80 dark:text-amber-200/80 leading-relaxed">
-                A base real está zerada. Defina a senha inicial do Administrador Master (salva com hash no servidor). Este formulário será bloqueado após o primeiro cadastro.
-              </p>
-              <form onSubmit={handleBootstrapAdmin} className="space-y-2.5">
-                <input
-                  type="text"
-                  required
-                  value={bootstrapName}
-                  onChange={(e) => setBootstrapName(e.target.value)}
-                  placeholder="Nome do Administrador"
-                  className="w-full px-3 py-2 rounded-xl border border-amber-300/80 dark:border-amber-800 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-white"
-                />
-                <input
-                  type="email"
-                  required
-                  value={bootstrapEmail}
-                  onChange={(e) => setBootstrapEmail(e.target.value)}
-                  placeholder="E-mail do Administrador"
-                  className="w-full px-3 py-2 rounded-xl border border-amber-300/80 dark:border-amber-800 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-white"
-                />
-                <input
-                  type="password"
-                  required
-                  minLength={8}
-                  value={bootstrapPassword}
-                  onChange={(e) => setBootstrapPassword(e.target.value)}
-                  placeholder="Criar senha Master (mín. 8 caracteres)"
-                  className="w-full px-3 py-2 rounded-xl border border-amber-300/80 dark:border-amber-800 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-white"
-                />
-                <button
-                  type="submit"
-                  disabled={submitting}
-                  className="w-full py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold cursor-pointer disabled:opacity-50"
-                >
-                  {submitting ? 'Salvando...' : 'Ativar Administrador Master'}
-                </button>
-              </form>
-            </div>
           )}
 
           {!isInviteRegistration && effectiveMode === 'login' && (
