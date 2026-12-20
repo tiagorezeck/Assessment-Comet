@@ -976,6 +976,10 @@ export async function lookupInviteMetadata(params: {
   testIds: string[];
   label?: string;
   expiredOrInactive?: boolean;
+  paymentMode?: 'free' | 'paid';
+  amountPaid?: number;
+  recipientName?: string;
+  paymentNotes?: string;
 }> {
   const token = String(params.token || '').trim();
   const companyParam = String(params.companyId || '').trim();
@@ -1008,11 +1012,15 @@ export async function lookupInviteMetadata(params: {
             (c) => c.id === matchedLink.companyId || c.accessCode === matchedLink.companyId
           )
         : undefined;
+      const isDirectAdmin = matchedLink.type !== 'company';
       const expired =
         !matchedLink.active ||
-        (matchedLink.maxUses !== null &&
+        (!isDirectAdmin &&
+          matchedLink.maxUses !== null &&
           typeof matchedLink.maxUses === 'number' &&
           Number(matchedLink.usedCount || 0) >= matchedLink.maxUses);
+      const amountNum = Number(matchedLink.amountPaid);
+      const hasPaidAmount = Number.isFinite(amountNum) && amountNum > 0;
       return {
         found: true,
         type: matchedLink.type === 'company' ? 'company' : 'admin_free',
@@ -1025,6 +1033,10 @@ export async function lookupInviteMetadata(params: {
             : [testParam],
         label: matchedLink.label,
         expiredOrInactive: expired,
+        paymentMode: matchedLink.paymentMode === 'paid' || hasPaidAmount ? 'paid' : 'free',
+        amountPaid: hasPaidAmount ? amountNum : undefined,
+        recipientName: matchedLink.recipientName ? String(matchedLink.recipientName) : undefined,
+        paymentNotes: matchedLink.paymentNotes ? String(matchedLink.paymentNotes) : undefined,
       };
     }
   }

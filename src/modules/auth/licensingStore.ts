@@ -1198,21 +1198,37 @@ function generateToken(prefix: string): string {
 export function createAdminFreeInviteLink(params: {
   label: string;
   testIds: string[];
-  maxUses: number | null;
+  maxUses?: number | null;
+  paymentMode?: 'free' | 'paid';
+  amountPaid?: number;
+  recipientName?: string;
+  paymentNotes?: string;
 }): InviteLink {
   const normalizedIds = params.testIds.map(normalizeTestId);
   const firstCode = (normalizedIds[0] || 'COMET').toUpperCase().slice(0, 6);
+  const parsedAmount = Number(params.amountPaid || 0);
+  const isPaid = params.paymentMode === 'paid' && Number.isFinite(parsedAmount) && parsedAmount > 0;
+  const prefix = isPaid ? `PAGO-${firstCode}` : `FREE-${firstCode}`;
+  const defaultLabel = isPaid
+    ? `Link Avulso Pago (R$ ${parsedAmount.toFixed(2).replace('.', ',')}) — ${normalizedIds.length} teste${normalizedIds.length > 1 ? 's' : ''}`
+    : `Convite Gratuito (${normalizedIds.length} teste${normalizedIds.length > 1 ? 's' : ''})`;
   const newLink: InviteLink = {
-    id: `inv_free_${Date.now()}`,
-    token: generateToken(`FREE-${firstCode}`),
+    id: `inv_free_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+    token: generateToken(prefix),
     type: 'admin_free',
-    label: params.label.trim() || `Convite Gratuito (${normalizedIds.length} teste${normalizedIds.length > 1 ? 's' : ''})`,
+    label: params.label.trim() || defaultLabel,
     testIds: normalizedIds,
-    maxUses: params.maxUses,
+    // Link direto do Admin não tem limite de uso (nunca fica esgotado)
+    maxUses: null,
     usedCount: 0,
     active: true,
     createdAt: new Date().toISOString(),
     redeemedUsers: [],
+    paymentMode: isPaid ? 'paid' : 'free',
+    amountPaid: isPaid ? Number(parsedAmount.toFixed(2)) : undefined,
+    recipientName: params.recipientName?.trim() || undefined,
+    paymentNotes: params.paymentNotes?.trim() || undefined,
+    isDirectAdminLink: true,
   };
   saveInviteLinks([newLink, ...getInviteLinks()]);
   return newLink;
@@ -1535,7 +1551,7 @@ export function redeemInviteOnRegistration(params: {
     if (!link.active) {
       return { ok: false, reason: 'Este link de convite foi desativado.', unlockedTestIds: [] };
     }
-    if (link.maxUses !== null && link.usedCount >= link.maxUses) {
+    if (link.type === 'company' && link.maxUses !== null && link.usedCount >= link.maxUses) {
       return { ok: false, reason: 'Este link de convite atingiu o limite máximo de cadastros.', unlockedTestIds: [] };
     }
   }

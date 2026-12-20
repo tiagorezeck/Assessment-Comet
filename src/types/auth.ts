@@ -181,6 +181,11 @@ export interface InviteLink {
   active: boolean;
   createdAt: string;
   redeemedUsers: InviteRedemption[];
+  paymentMode?: 'free' | 'paid';
+  amountPaid?: number;
+  recipientName?: string;
+  paymentNotes?: string;
+  isDirectAdminLink?: boolean;
 }
 
 export interface LeadPurchaseRecord {
@@ -210,6 +215,10 @@ export interface PendingInviteContext {
   label?: string;
   quotaExhausted?: boolean;
   expiredOrInactive?: boolean;
+  paymentMode?: 'free' | 'paid';
+  amountPaid?: number;
+  recipientName?: string;
+  paymentNotes?: string;
 }
 
 export type UserStatus = 'active' | 'blocked';

@@ -13,13 +13,17 @@ import {
 import {
   ALL_DIMENSIONS_ORDER,
   AVAILABLE_TESTS,
+  getTestDefinition,
 } from '../tests/registry';
 import { FONT } from '../../data/discData';
 import {
   Building2,
   CheckCheck,
   Copy,
+  CreditCard,
+  Gift,
   Globe2,
+  Infinity as InfinityIcon,
   LayoutGrid,
   Link2,
   List,
@@ -33,27 +37,49 @@ import {
   Unlock,
   Users,
   BarChart3,
+  Wallet,
 } from 'lucide-react';
+
+export type QuickLinksSubTab = 'catalog' | 'sent';
 
 interface AdminQuickLinksPanelProps {
   companies: Company[];
   initialCompanyId?: string;
   initialSearch?: string;
+  initialSubTab?: QuickLinksSubTab;
   onOpenNewCompanyModal: () => void;
   onOpenCompanyMatrix?: (companyId: string) => void;
   onOpenCompanyCollaborators?: (companyId: string) => void;
   onTestInviteUrl?: (url: string) => void;
 }
 
+const formatBRL = (value: number) =>
+  new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
+
+const parseBRLInput = (raw: string): number => {
+  const cleaned = raw.replace(/[^\d.,]/g, '').trim();
+  if (!cleaned) return 0;
+  // Se tiver vírgula, assume formato BR (1.234,56)
+  if (cleaned.includes(',')) {
+    const normalized = cleaned.replace(/\./g, '').replace(',', '.');
+    const num = Number(normalized);
+    return Number.isFinite(num) && num > 0 ? num : 0;
+  }
+  const num = Number(cleaned);
+  return Number.isFinite(num) && num > 0 ? num : 0;
+};
+
 export const AdminQuickLinksPanel: React.FC<AdminQuickLinksPanelProps> = ({
   companies,
   initialCompanyId,
   initialSearch = '',
+  initialSubTab = 'catalog',
   onOpenNewCompanyModal,
   onOpenCompanyMatrix,
   onOpenCompanyCollaborators,
   onTestInviteUrl,
 }) => {
+  const [subTab, setSubTab] = useState<QuickLinksSubTab>(initialSubTab);
   const [targetMode, setTargetMode] = useState<'individual' | 'company'>(
     initialCompanyId ? 'company' : 'individual'
   );
@@ -61,6 +87,16 @@ export const AdminQuickLinksPanel: React.FC<AdminQuickLinksPanelProps> = ({
     initialCompanyId || companies[0]?.id || ''
   );
   const [groupLabel, setGroupLabel] = useState<string>('');
+  const [directPaymentMode, setDirectPaymentMode] = useState<'free' | 'paid'>('free');
+  const [directAmountInput, setDirectAmountInput] = useState<string>('30,00');
+  const [directRecipientName, setDirectRecipientName] = useState<string>('');
+  const [directPaymentNotes, setDirectPaymentNotes] = useState<string>('');
+
+  // Form da sub-aba "Links Avulsos Enviados"
+  const [customTestId, setCustomTestId] = useState<string>('disc');
+  const [sentFilter, setSentFilter] = useState<'all' | 'free' | 'paid'>('all');
+  const [sentSearch, setSentSearch] = useState<string>('');
+
   const [searchTerm, setSearchTerm] = useState<string>(initialSearch);
   const [dimFilter, setDimFilter] = useState<string>('all');
   const [viewMode, setViewMode] = useState<'list' | 'grid'>('list');
@@ -70,13 +106,19 @@ export const AdminQuickLinksPanel: React.FC<AdminQuickLinksPanelProps> = ({
     testName: string;
     url: string;
     destinationLabel: string;
+    paymentBadge?: string;
   } | null>(null);
   const [tick, setTick] = useState(0);
+
+  React.useEffect(() => {
+    setSubTab(initialSubTab);
+  }, [initialSubTab]);
 
   React.useEffect(() => {
     if (initialCompanyId) {
       setTargetMode('company');
       setSelectedCompanyId(initialCompanyId);
+      setSubTab('catalog');
     }
   }, [initialCompanyId]);
 
@@ -105,6 +147,50 @@ export const AdminQuickLinksPanel: React.FC<AdminQuickLinksPanelProps> = ({
   );
   const inviteLinks = useMemo(() => getInviteLinks(), [tick]);
 
+  const directAdminLinks = useMemo(
+    () =>
+      inviteLinks
+        .filter((l) => l.type === 'admin_free')
+        .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()),
+    [inviteLinks]
+  );
+
+  const directStats = useMemo(() => {
+    let activeCount = 0;
+    let freeCount = 0;
+    let paidCount = 0;
+    let totalPaidAmount = 0;
+    for (const l of directAdminLinks) {
+      if (l.active) activeCount += 1;
+      const amt = Number(l.amountPaid || 0);
+      if (l.paymentMode === 'paid' && amt > 0) {
+        paidCount += 1;
+        totalPaidAmount += amt;
+      } else {
+        freeCount += 1;
+      }
+    }
+    return { activeCount, freeCount, paidCount, totalPaidAmount };
+  }, [directAdminLinks]);
+
+  const filteredDirectLinks = useMemo(() => {
+    const q = sentSearch.trim().toLowerCase();
+    return directAdminLinks.filter((l) => {
+      const amt = Number(l.amountPaid || 0);
+      const isPaid = l.paymentMode === 'paid' && amt > 0;
+      if (sentFilter === 'free' && isPaid) return false;
+      if (sentFilter === 'paid' && !isPaid) return false;
+      if (!q) return true;
+      return (
+        l.label.toLowerCase().includes(q) ||
+        l.token.toLowerCase().includes(q) ||
+        (l.recipientName || '').toLowerCase().includes(q) ||
+        (l.paymentNotes || '').toLowerCase().includes(q) ||
+        l.testIds.some((tid) => tid.toLowerCase().includes(q))
+      );
+    });
+  }, [directAdminLinks, sentFilter, sentSearch]);
+
   const selectedCompany = useMemo(
     () => companies.find((c) => c.id === selectedCompanyId),
     [companies, selectedCompanyId]
@@ -124,22 +210,14 @@ export const AdminQuickLinksPanel: React.FC<AdminQuickLinksPanelProps> = ({
     });
   }, [searchTerm, dimFilter]);
 
-  const recentLinks = useMemo(() => {
-    const sorted = [...inviteLinks].sort(
-      (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-    );
-    if (targetMode === 'company' && selectedCompany) {
-      return sorted.filter(
-        (l) => l.type === 'company' && l.companyId === selectedCompany.id
-      );
-    }
-    return sorted.slice(0, 12);
-  }, [inviteLinks, targetMode, selectedCompany]);
-
-  const createOrReuseLinkForTest = (testId: string, testName: string): InviteLink => {
+  const createOrReuseLinkForTest = (
+    testId: string,
+    testName: string,
+    opts?: { forceNew?: boolean }
+  ): InviteLink => {
     const customLabel = groupLabel.trim();
 
-    if (targetMode === 'company' && selectedCompany) {
+    if (targetMode === 'company' && selectedCompany && !opts?.forceNew) {
       return createCompanyTestInviteLink({
         companyId: selectedCompany.id,
         companyName: selectedCompany.name,
@@ -150,52 +228,91 @@ export const AdminQuickLinksPanel: React.FC<AdminQuickLinksPanelProps> = ({
       });
     }
 
-    const existingIndividual = inviteLinks.find(
-      (l) =>
-        l.type === 'admin_free' &&
-        l.active &&
-        l.testIds.length === 1 &&
-        l.testIds[0] === testId &&
-        (!customLabel || l.label.toLowerCase().includes(customLabel.toLowerCase()))
-    );
-    if (existingIndividual && !customLabel) {
-      return existingIndividual;
+    const parsedAmount = parseBRLInput(directAmountInput);
+    const isPaid = directPaymentMode === 'paid' && parsedAmount > 0;
+    const recipient = directRecipientName.trim();
+    const notes = directPaymentNotes.trim();
+
+    if (!opts?.forceNew && !isPaid && !customLabel && !recipient && !notes) {
+      const existingFree = directAdminLinks.find(
+        (l) =>
+          l.active &&
+          l.paymentMode !== 'paid' &&
+          !l.amountPaid &&
+          l.testIds.length === 1 &&
+          l.testIds[0] === testId
+      );
+      if (existingFree) return existingFree;
     }
 
+    const labelParts: string[] = [];
+    if (customLabel) labelParts.push(customLabel);
+    if (recipient) labelParts.push(recipient);
+    labelParts.push(testName);
+    if (isPaid) labelParts.push(`Pago ${formatBRL(parsedAmount)}`);
+
     return createAdminFreeInviteLink({
-      label: customLabel
-        ? `${customLabel} — ${testName}`
-        : `Link Rápido Individual — ${testName}`,
+      label: labelParts.join(' — '),
       testIds: [testId],
       maxUses: null,
+      paymentMode: isPaid ? 'paid' : 'free',
+      amountPaid: isPaid ? parsedAmount : undefined,
+      recipientName: recipient || undefined,
+      paymentNotes: notes || undefined,
     });
   };
 
-  const handleGenerateAndCopy = async (testId: string, testName: string) => {
-    const link = createOrReuseLinkForTest(testId, testName);
+  const handleGenerateAndCopy = async (testId: string, testName: string, forceNew = false) => {
+    const link = createOrReuseLinkForTest(testId, testName, { forceNew });
     const url = buildInviteUrl(link);
-    const destinationLabel =
-      targetMode === 'company' && selectedCompany
-        ? selectedCompany.name
-        : 'Individual / Livre';
-    setLastGeneratedInfo({ testName, url, destinationLabel });
+    const isCompany = !forceNew && targetMode === 'company' && selectedCompany;
+    const destinationLabel = isCompany ? selectedCompany.name : 'Link Direto do Admin (Sem limite)';
+    const amt = Number(link.amountPaid || 0);
+    const paymentBadge =
+      isCompany
+        ? undefined
+        : link.paymentMode === 'paid' && amt > 0
+        ? `Pago ${formatBRL(amt)}`
+        : 'Gratuito';
+
+    setLastGeneratedInfo({ testName, url, destinationLabel, paymentBadge });
+    setTick((v) => v + 1);
     try {
       await navigator.clipboard.writeText(url);
       setCopiedTestId(testId);
       setTimeout(() => setCopiedTestId(null), 2400);
     } catch {
-      // mantém exibido no banner abaixo para cópia manual
+      // exibido no banner para cópia manual
     }
+  };
+
+  const handleCreateCustomStandaloneLink = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const def = getTestDefinition(customTestId);
+    const testName = def?.name || customTestId.toUpperCase();
+    await handleGenerateAndCopy(customTestId, testName, true);
+    setDirectRecipientName('');
+    setDirectPaymentNotes('');
   };
 
   const handleOpenInvitePreview = (testId: string, testName: string) => {
     const link = createOrReuseLinkForTest(testId, testName);
     const url = buildInviteUrl(link);
-    const destinationLabel =
-      targetMode === 'company' && selectedCompany
-        ? selectedCompany.name
-        : 'Individual / Livre';
-    setLastGeneratedInfo({ testName, url, destinationLabel });
+    const amt = Number(link.amountPaid || 0);
+    setLastGeneratedInfo({
+      testName,
+      url,
+      destinationLabel:
+        targetMode === 'company' && selectedCompany
+          ? selectedCompany.name
+          : 'Link Direto do Admin (Sem limite)',
+      paymentBadge:
+        targetMode === 'company'
+          ? undefined
+          : link.paymentMode === 'paid' && amt > 0
+          ? `Pago ${formatBRL(amt)}`
+          : 'Gratuito',
+    });
     if (onTestInviteUrl) {
       onTestInviteUrl(url);
     }
@@ -208,10 +325,12 @@ export const AdminQuickLinksPanel: React.FC<AdminQuickLinksPanelProps> = ({
       setCopiedLinkId(link.id);
       setTimeout(() => setCopiedLinkId(null), 2400);
     } catch {
+      const amt = Number(link.amountPaid || 0);
       setLastGeneratedInfo({
         testName: link.label,
         url,
-        destinationLabel: link.companyName || 'Individual / Livre',
+        destinationLabel: link.companyName || 'Link Direto do Admin (Sem limite)',
+        paymentBadge: link.paymentMode === 'paid' && amt > 0 ? `Pago ${formatBRL(amt)}` : 'Gratuito',
       });
     }
   };
@@ -226,314 +345,824 @@ export const AdminQuickLinksPanel: React.FC<AdminQuickLinksPanelProps> = ({
     setTick((v) => v + 1);
   };
 
+  const parsedPreviewAmount = parseBRLInput(directAmountInput);
+
   return (
     <div className="space-y-6">
-      {/* Bloco de configuração rápida do destino dos links */}
-      <section className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 space-y-5">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="space-y-1">
-            <h2
-              style={{ fontFamily: FONT }}
-              className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white"
-            >
-              Gerador Rápido de Links (Todos os {AVAILABLE_TESTS.length} Testes)
-            </h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              Escolha se o link será <strong>individual</strong> ou vinculado a uma{' '}
-              <strong>empresa / instituição</strong> (escola, turma, clínica ou organização).
-            </p>
+      {/* Navegação interna: Catálogo de 51 Testes vs Links Avulsos Enviados */}
+      <div className="flex flex-wrap items-center gap-2 p-1.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 w-fit">
+        <button
+          type="button"
+          onClick={() => setSubTab('catalog')}
+          className={`px-4 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-2 transition-colors cursor-pointer ${
+            subTab === 'catalog'
+              ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-950 shadow-xs'
+              : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+          }`}
+        >
+          <Link2 className="w-3.5 h-3.5" />
+          <span>Gerar Links ({AVAILABLE_TESTS.length} Testes)</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setSubTab('sent')}
+          className={`px-4 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-2 transition-colors cursor-pointer ${
+            subTab === 'sent'
+              ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-950 shadow-xs'
+              : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+          }`}
+        >
+          <Gift className="w-3.5 h-3.5" />
+          <span>Links Avulsos (Gratuitos &amp; Pagos)</span>
+          <span className="font-mono tabular-nums opacity-75">{directAdminLinks.length}</span>
+        </button>
+      </div>
+
+      {/* Confirmação do último link gerado (visível em ambas as abas) */}
+      {lastGeneratedInfo && (
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 py-3.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/70">
+          <div className="min-w-0 space-y-0.5">
+            <div className="text-xs font-bold text-emerald-800 dark:text-emerald-300 flex flex-wrap items-center gap-1.5">
+              <CheckCheck className="w-4 h-4 shrink-0" />
+              <span>
+                Link pronto: {lastGeneratedInfo.testName} · {lastGeneratedInfo.destinationLabel}
+              </span>
+              {lastGeneratedInfo.paymentBadge && (
+                <span className="px-2 py-0.5 rounded-md bg-emerald-700/15 dark:bg-emerald-400/20 font-mono text-[11px]">
+                  {lastGeneratedInfo.paymentBadge}
+                </span>
+              )}
+            </div>
+            <div className="text-[11px] font-mono text-emerald-900 dark:text-emerald-200 truncate select-all">
+              {lastGeneratedInfo.url}
+            </div>
           </div>
-
-          <button
-            type="button"
-            onClick={onOpenNewCompanyModal}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-white hover:opacity-90 text-white dark:text-slate-950 font-bold text-xs transition-opacity cursor-pointer whitespace-nowrap shrink-0"
-          >
-            <Plus className="w-4 h-4" />
-            <span>Nova Empresa / Instituição</span>
-          </button>
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={async () => {
+                try {
+                  await navigator.clipboard.writeText(lastGeneratedInfo.url);
+                } catch {
+                  // ignore
+                }
+              }}
+              className="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold cursor-pointer inline-flex items-center gap-1.5"
+            >
+              <Copy className="w-3.5 h-3.5" />
+              <span>Copiar</span>
+            </button>
+            {onTestInviteUrl && (
+              <button
+                type="button"
+                onClick={() => onTestInviteUrl(lastGeneratedInfo.url)}
+                className="px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-emerald-300 dark:border-emerald-700 text-emerald-800 dark:text-emerald-300 text-xs font-bold cursor-pointer inline-flex items-center gap-1.5"
+              >
+                <Play className="w-3.5 h-3.5" />
+                <span>Abrir Prévia</span>
+              </button>
+            )}
+          </div>
         </div>
+      )}
 
-        {/* Seletor de Destino + Campo de Turma/Grupo */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-end pt-2 border-t border-slate-100 dark:border-slate-800">
-          <div className="lg:col-span-4 space-y-1.5">
-            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
-              Destino do Link
-            </label>
-            <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
-              <button
-                type="button"
-                onClick={() => setTargetMode('individual')}
-                className={`px-3 py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
-                  targetMode === 'individual'
-                    ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs'
-                    : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
-                }`}
-              >
-                <Globe2 className="w-3.5 h-3.5 shrink-0" />
-                <span>Individual</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setTargetMode('company')}
-                className={`px-3 py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
-                  targetMode === 'company'
-                    ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs'
-                    : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
-                }`}
-              >
-                <Building2 className="w-3.5 h-3.5 shrink-0" />
-                <span>Empresa / Escola</span>
-              </button>
+      {/* ════════════════════════════════════════════════════════════════ */}
+      {/* SUB-ABA 2: LINKS AVULSOS ENVIADOS (GRATUITOS & PAGOS, SEM LIMITE) */}
+      {/* ════════════════════════════════════════════════════════════════ */}
+      {subTab === 'sent' && (
+        <div className="space-y-6">
+          {/* KPIs */}
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            <div className="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800">
+              <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 mb-1.5">
+                <span className="text-xs font-semibold">Links Ativos</span>
+                <InfinityIcon className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+              </div>
+              <div style={{ fontFamily: FONT }} className="text-2xl font-extrabold font-mono tabular-nums text-slate-900 dark:text-white">
+                {directStats.activeCount}
+              </div>
+              <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                Sem limite de usos
+              </div>
+            </div>
+
+            <div className="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800">
+              <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 mb-1.5">
+                <span className="text-xs font-semibold">Gratuitos</span>
+                <Gift className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+              </div>
+              <div style={{ fontFamily: FONT }} className="text-2xl font-extrabold font-mono tabular-nums text-slate-900 dark:text-white">
+                {directStats.freeCount}
+              </div>
+              <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                Cortesias enviadas
+              </div>
+            </div>
+
+            <div className="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800">
+              <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 mb-1.5">
+                <span className="text-xs font-semibold">Links Pagos</span>
+                <CreditCard className="w-4 h-4 text-[#F26522]" />
+              </div>
+              <div style={{ fontFamily: FONT }} className="text-2xl font-extrabold font-mono tabular-nums text-slate-900 dark:text-white">
+                {directStats.paidCount}
+              </div>
+              <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                Com valor registrado
+              </div>
+            </div>
+
+            <div className="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800">
+              <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 mb-1.5">
+                <span className="text-xs font-semibold">Total Registrado</span>
+                <Wallet className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+              </div>
+              <div style={{ fontFamily: FONT }} className="text-2xl font-extrabold font-mono tabular-nums text-emerald-700 dark:text-emerald-400">
+                {formatBRL(directStats.totalPaidAmount)}
+              </div>
+              <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                Soma dos links pagos
+              </div>
             </div>
           </div>
 
-          {targetMode === 'company' ? (
-            <div className="lg:col-span-4 space-y-1.5">
-              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
-                Empresa / Instituição Selecionada
-              </label>
-              {companies.length > 0 ? (
+          {/* Formulário rápido para gerar novo link avulso (gratuito ou com valor pago) */}
+          <form
+            onSubmit={handleCreateCustomStandaloneLink}
+            className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 space-y-5"
+          >
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h2 style={{ fontFamily: FONT }} className="text-lg font-bold text-slate-900 dark:text-white">
+                  Novo Link Avulso (Gratuito ou Pago)
+                </h2>
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  Links diretos do Admin são <strong>ilimitados (nunca ficam esgotados)</strong>. Se você cobrou um valor, ele aparece na abertura do teste (ex.: &ldquo;Pagou R$ 30,00&rdquo;).
+                </p>
+              </div>
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold text-indigo-700 dark:text-indigo-300 shrink-0">
+                <InfinityIcon className="w-4 h-4" />
+                <span>Sem limite de usos</span>
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+              <div className="md:col-span-5 space-y-1.5">
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
+                  Teste Liberado *
+                </label>
                 <select
-                  value={selectedCompanyId}
-                  onChange={(e) => setSelectedCompanyId(e.target.value)}
+                  value={customTestId}
+                  onChange={(e) => setCustomTestId(e.target.value)}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold text-slate-900 dark:text-white cursor-pointer"
                 >
-                  {companies.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name} ({c.accessCode})
+                  {AVAILABLE_TESTS.map((t) => (
+                    <option key={t.id} value={t.id}>
+                      {t.name} ({t.shortName})
                     </option>
                   ))}
                 </select>
-              ) : (
+              </div>
+
+              <div className="md:col-span-4 space-y-1.5">
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
+                  Tipo de Liberação
+                </label>
+                <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                  <button
+                    type="button"
+                    onClick={() => setDirectPaymentMode('free')}
+                    className={`px-3 py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
+                      directPaymentMode === 'free'
+                        ? 'bg-white dark:bg-slate-900 text-emerald-700 dark:text-emerald-400 shadow-xs'
+                        : 'text-slate-600 dark:text-slate-300'
+                    }`}
+                  >
+                    <Gift className="w-3.5 h-3.5" />
+                    <span>Gratuito</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDirectPaymentMode('paid')}
+                    className={`px-3 py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
+                      directPaymentMode === 'paid'
+                        ? 'bg-white dark:bg-slate-900 text-[#F26522] shadow-xs'
+                        : 'text-slate-600 dark:text-slate-300'
+                    }`}
+                  >
+                    <CreditCard className="w-3.5 h-3.5" />
+                    <span>Pago (R$)</span>
+                  </button>
+                </div>
+              </div>
+
+              <div className="md:col-span-3 space-y-1.5">
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
+                  Valor Pago (R$)
+                </label>
+                <input
+                  type="text"
+                  disabled={directPaymentMode !== 'paid'}
+                  value={directPaymentMode === 'paid' ? directAmountInput : '0,00'}
+                  onChange={(e) => setDirectAmountInput(e.target.value)}
+                  placeholder="30,00"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 disabled:opacity-50 text-xs font-mono font-bold text-slate-900 dark:text-white"
+                />
+              </div>
+
+              <div className="md:col-span-5 space-y-1.5">
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
+                  Nome da Pessoa / Destinatário (opcional)
+                </label>
+                <input
+                  type="text"
+                  value={directRecipientName}
+                  onChange={(e) => setDirectRecipientName(e.target.value)}
+                  placeholder="Ex: Maria Souza"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-slate-900 dark:text-white"
+                />
+              </div>
+
+              <div className="md:col-span-4 space-y-1.5">
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
+                  Observação / Forma de Pagamento (opcional)
+                </label>
+                <input
+                  type="text"
+                  value={directPaymentNotes}
+                  onChange={(e) => setDirectPaymentNotes(e.target.value)}
+                  placeholder="Ex: PIX confirmado / Cortesia aula"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-slate-900 dark:text-white"
+                />
+              </div>
+
+              <div className="md:col-span-3">
                 <button
-                  type="button"
-                  onClick={onOpenNewCompanyModal}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 text-xs font-bold text-[#F26522] hover:bg-orange-50 dark:hover:bg-orange-950/20 cursor-pointer transition-colors text-left"
+                  type="submit"
+                  className="w-full py-2.5 px-4 rounded-xl bg-[#F26522] hover:bg-[#d95517] text-white text-xs font-bold transition-colors cursor-pointer inline-flex items-center justify-center gap-2 whitespace-nowrap"
                 >
-                  + Cadastre a primeira empresa ou escola
+                  <Link2 className="w-4 h-4" />
+                  <span>
+                    {directPaymentMode === 'paid' && parsedPreviewAmount > 0
+                      ? `Gerar (${formatBRL(parsedPreviewAmount)})`
+                      : 'Gerar Link Gratuito'}
+                  </span>
                 </button>
-              )}
-            </div>
-          ) : (
-            <div className="lg:col-span-4 space-y-1.5">
-              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
-                Modo Individual Ativo
-              </label>
-              <div className="px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 text-xs text-slate-600 dark:text-slate-300">
-                Cada pessoa responde com acesso liberado e relatório próprio.
               </div>
             </div>
-          )}
+          </form>
 
-          <div className="lg:col-span-4 space-y-1.5">
-            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
-              Identificação / Turma (opcional)
-            </label>
-            <input
-              type="text"
-              value={groupLabel}
-              onChange={(e) => setGroupLabel(e.target.value)}
-              placeholder="Ex: Turma 3º Ano A ou Seleção 2026"
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-slate-900 dark:text-white"
-            />
+          {/* Filtros + Tabela de Links Avulsos */}
+          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+            <div className="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="relative flex-1 max-w-sm">
+                <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
+                <input
+                  type="text"
+                  value={sentSearch}
+                  onChange={(e) => setSentSearch(e.target.value)}
+                  placeholder="Buscar por pessoa, teste ou código..."
+                  className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs text-slate-900 dark:text-white"
+                />
+              </div>
+              <div className="inline-flex items-center p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 self-start sm:self-auto">
+                {(['all', 'free', 'paid'] as const).map((f) => (
+                  <button
+                    key={f}
+                    type="button"
+                    onClick={() => setSentFilter(f)}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer transition-colors ${
+                      sentFilter === f
+                        ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs'
+                        : 'text-slate-600 dark:text-slate-300'
+                    }`}
+                  >
+                    {f === 'all' ? 'Todos' : f === 'free' ? 'Gratuitos' : 'Pagos'}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {filteredDirectLinks.length === 0 ? (
+              <div className="p-10 text-center text-xs text-slate-500 dark:text-slate-400">
+                Nenhum link avulso encontrado ainda. Use o formulário acima para enviar um teste gratuito ou com valor pago registrado.
+              </div>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse min-w-[760px]">
+                  <thead>
+                    <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                      <th className="py-3 px-4">Teste / Identificação</th>
+                      <th className="py-3 px-3">Destinatário</th>
+                      <th className="py-3 px-3">Modalidade</th>
+                      <th className="py-3 px-3">Usos</th>
+                      <th className="py-3 px-3">Status</th>
+                      <th className="py-3 px-4 text-right">Ações</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-xs">
+                    {filteredDirectLinks.map((link) => {
+                      const amt = Number(link.amountPaid || 0);
+                      const isPaid = link.paymentMode === 'paid' && amt > 0;
+                      const isCopied = copiedLinkId === link.id;
+                      return (
+                        <tr key={link.id} className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40">
+                          <td className="py-3 px-4">
+                            <div className="font-bold text-slate-900 dark:text-white leading-snug">
+                              {link.label}
+                            </div>
+                            <div className="text-[11px] font-mono text-slate-500 dark:text-slate-400 mt-0.5">
+                              {link.testIds.map((t) => t.toUpperCase()).join(', ')} · {link.token}
+                            </div>
+                          </td>
+                          <td className="py-3 px-3 text-slate-700 dark:text-slate-300">
+                            <div>{link.recipientName || 'Qualquer pessoa com o link'}</div>
+                            {link.paymentNotes && (
+                              <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                                {link.paymentNotes}
+                              </div>
+                            )}
+                          </td>
+                          <td className="py-3 px-3 whitespace-nowrap">
+                            {isPaid ? (
+                              <span className="inline-flex items-center gap-1.5 font-bold font-mono tabular-nums text-[#c94e14] dark:text-orange-300">
+                                <CreditCard className="w-3.5 h-3.5" />
+                                <span>Pagou {formatBRL(amt)}</span>
+                              </span>
+                            ) : (
+                              <span className="inline-flex items-center gap-1.5 font-bold text-emerald-700 dark:text-emerald-400">
+                                <Gift className="w-3.5 h-3.5" />
+                                <span>Gratuito</span>
+                              </span>
+                            )}
+                          </td>
+                          <td className="py-3 px-3 font-mono tabular-nums text-slate-600 dark:text-slate-300 whitespace-nowrap">
+                            {link.usedCount} · Ilimitado
+                          </td>
+                          <td className="py-3 px-3 whitespace-nowrap">
+                            <span
+                              className={
+                                link.active
+                                  ? 'font-bold text-emerald-700 dark:text-emerald-400'
+                                  : 'font-bold text-rose-600 dark:text-rose-400'
+                              }
+                            >
+                              {link.active ? 'Ativo' : 'Pausado'}
+                            </span>
+                          </td>
+                          <td className="py-3 px-4 text-right whitespace-nowrap">
+                            <div className="inline-flex items-center gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() => handleCopyExistingLink(link)}
+                                className="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 font-bold text-slate-700 dark:text-slate-200 inline-flex items-center gap-1 cursor-pointer"
+                              >
+                                {isCopied ? (
+                                  <CheckCheck className="w-3.5 h-3.5 text-emerald-600" />
+                                ) : (
+                                  <Copy className="w-3.5 h-3.5 text-slate-400" />
+                                )}
+                                <span>{isCopied ? 'Copiado' : 'Copiar'}</span>
+                              </button>
+                              {onTestInviteUrl && (
+                                <button
+                                  type="button"
+                                  onClick={() => onTestInviteUrl(buildInviteUrl(link))}
+                                  title="Abrir prévia"
+                                  className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 cursor-pointer"
+                                >
+                                  <Play className="w-3.5 h-3.5" />
+                                </button>
+                              )}
+                              <button
+                                type="button"
+                                onClick={() => handleToggleLink(link.id)}
+                                title={link.active ? 'Pausar link' : 'Reativar link'}
+                                className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 cursor-pointer"
+                              >
+                                {link.active ? (
+                                  <PauseCircle className="w-3.5 h-3.5" />
+                                ) : (
+                                  <PlayCircle className="w-3.5 h-3.5 text-emerald-600" />
+                                )}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleDeleteLink(link.id)}
+                                title="Excluir link"
+                                className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
           </div>
         </div>
+      )}
 
-        {/* Atalhos administrativos diretos da empresa/instituição selecionada */}
-        {targetMode === 'company' && selectedCompany && (
-          <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
-            <div className="flex items-center gap-2.5 text-xs">
-              <Building2 className="w-4 h-4 text-[#F26522] shrink-0" />
-              <span className="font-bold text-slate-900 dark:text-white">
-                {selectedCompany.name}
-              </span>
-              <span className="font-mono text-slate-500 dark:text-slate-400">
-                · {selectedCompany.accessCode}
-              </span>
-            </div>
-            <div className="flex items-center gap-2 flex-wrap">
-              {onOpenCompanyCollaborators && (
-                <button
-                  type="button"
-                  onClick={() => onOpenCompanyCollaborators(selectedCompany.id)}
-                  className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200 inline-flex items-center gap-1.5 cursor-pointer"
+      {/* ════════════════════════════════════════════════════════════════ */}
+      {/* SUB-ABA 1: CATÁLOGO RÁPIDO DE TODOS OS 51 TESTES                */}
+      {/* ════════════════════════════════════════════════════════════════ */}
+      {subTab === 'catalog' && (
+        <>
+          <section className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 space-y-5">
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+              <div className="space-y-1">
+                <h2
+                  style={{ fontFamily: FONT }}
+                  className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white"
                 >
-                  <Users className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
-                  <span>Ver Participantes</span>
-                </button>
-              )}
-              {onOpenCompanyMatrix && (
-                <button
-                  type="button"
-                  onClick={() => onOpenCompanyMatrix(selectedCompany.id)}
-                  className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200 inline-flex items-center gap-1.5 cursor-pointer"
-                >
-                  <BarChart3 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                  <span>Ver Matriz</span>
-                </button>
-              )}
-            </div>
-          </div>
-        )}
+                  Gerador Rápido de Links (Todos os {AVAILABLE_TESTS.length} Testes)
+                </h2>
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  Envie links diretos do Admin (<strong>gratuitos ou com valor pago registrado, sem limite</strong>) ou vinculados a uma <strong>empresa / instituição</strong>.
+                </p>
+              </div>
 
-        {/* Confirmação do último link gerado */}
-        {lastGeneratedInfo && (
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 py-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/70">
-            <div className="min-w-0 space-y-0.5">
-              <div className="text-xs font-bold text-emerald-800 dark:text-emerald-300 flex items-center gap-1.5">
-                <CheckCheck className="w-4 h-4 shrink-0" />
-                <span>
-                  Link pronto: {lastGeneratedInfo.testName} · {lastGeneratedInfo.destinationLabel}
-                </span>
-              </div>
-              <div className="text-[11px] font-mono text-emerald-900 dark:text-emerald-200 truncate select-all">
-                {lastGeneratedInfo.url}
-              </div>
-            </div>
-            <div className="flex items-center gap-2 shrink-0">
               <button
                 type="button"
-                onClick={async () => {
-                  try {
-                    await navigator.clipboard.writeText(lastGeneratedInfo.url);
-                  } catch {
-                    // ignore
-                  }
-                }}
-                className="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold cursor-pointer inline-flex items-center gap-1.5"
+                onClick={onOpenNewCompanyModal}
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-white hover:opacity-90 text-white dark:text-slate-950 font-bold text-xs transition-opacity cursor-pointer whitespace-nowrap shrink-0"
               >
-                <Copy className="w-3.5 h-3.5" />
-                <span>Copiar</span>
+                <Plus className="w-4 h-4" />
+                <span>Nova Empresa / Instituição</span>
               </button>
-              {onTestInviteUrl && (
-                <button
-                  type="button"
-                  onClick={() => onTestInviteUrl(lastGeneratedInfo.url)}
-                  className="px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-emerald-300 dark:border-emerald-700 text-emerald-800 dark:text-emerald-300 text-xs font-bold cursor-pointer inline-flex items-center gap-1.5"
-                >
-                  <Play className="w-3.5 h-3.5" />
-                  <span>Abrir Prévia</span>
-                </button>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-end pt-2 border-t border-slate-100 dark:border-slate-800">
+              <div className="lg:col-span-4 space-y-1.5">
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
+                  Destino do Link
+                </label>
+                <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                  <button
+                    type="button"
+                    onClick={() => setTargetMode('individual')}
+                    className={`px-3 py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
+                      targetMode === 'individual'
+                        ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs'
+                        : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                    }`}
+                  >
+                    <Globe2 className="w-3.5 h-3.5 shrink-0" />
+                    <span>Individual</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setTargetMode('company')}
+                    className={`px-3 py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
+                      targetMode === 'company'
+                        ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs'
+                        : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                    }`}
+                  >
+                    <Building2 className="w-3.5 h-3.5 shrink-0" />
+                    <span>Empresa / Escola</span>
+                  </button>
+                </div>
+              </div>
+
+              {targetMode === 'company' ? (
+                <div className="lg:col-span-4 space-y-1.5">
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
+                    Empresa / Instituição Selecionada
+                  </label>
+                  {companies.length > 0 ? (
+                    <select
+                      value={selectedCompanyId}
+                      onChange={(e) => setSelectedCompanyId(e.target.value)}
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold text-slate-900 dark:text-white cursor-pointer"
+                    >
+                      {companies.map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {c.name} ({c.accessCode})
+                        </option>
+                      ))}
+                    </select>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={onOpenNewCompanyModal}
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 text-xs font-bold text-[#F26522] hover:bg-orange-50 dark:hover:bg-orange-950/20 cursor-pointer transition-colors text-left"
+                    >
+                      + Cadastre a primeira empresa ou escola
+                    </button>
+                  )}
+                </div>
+              ) : (
+                <div className="lg:col-span-4 space-y-1.5">
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
+                    Cobrança do Link Individual (Sem limite)
+                  </label>
+                  <div className="flex items-center gap-2">
+                    <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => setDirectPaymentMode('free')}
+                        className={`px-2.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${
+                          directPaymentMode === 'free'
+                            ? 'bg-white dark:bg-slate-900 text-emerald-700 dark:text-emerald-400 shadow-xs'
+                            : 'text-slate-600 dark:text-slate-300'
+                        }`}
+                      >
+                        Gratuito
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setDirectPaymentMode('paid')}
+                        className={`px-2.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${
+                          directPaymentMode === 'paid'
+                            ? 'bg-white dark:bg-slate-900 text-[#F26522] shadow-xs'
+                            : 'text-slate-600 dark:text-slate-300'
+                        }`}
+                      >
+                        Pago
+                      </button>
+                    </div>
+                    {directPaymentMode === 'paid' && (
+                      <input
+                        type="text"
+                        value={directAmountInput}
+                        onChange={(e) => setDirectAmountInput(e.target.value)}
+                        placeholder="R$ 30,00"
+                        aria-label="Valor pago em reais"
+                        className="w-full min-w-[90px] px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-mono font-bold text-slate-900 dark:text-white"
+                      />
+                    )}
+                  </div>
+                </div>
               )}
+
+              <div className="lg:col-span-4 space-y-1.5">
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
+                  {targetMode === 'individual'
+                    ? 'Nome / Rótulo (opcional)'
+                    : 'Identificação / Turma (opcional)'}
+                </label>
+                <input
+                  type="text"
+                  value={targetMode === 'individual' ? directRecipientName : groupLabel}
+                  onChange={(e) =>
+                    targetMode === 'individual'
+                      ? setDirectRecipientName(e.target.value)
+                      : setGroupLabel(e.target.value)
+                  }
+                  placeholder={
+                    targetMode === 'individual'
+                      ? 'Ex: João Silva (PIX R$ 30)'
+                      : 'Ex: Turma 3º Ano A ou Seleção 2026'
+                  }
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-slate-900 dark:text-white"
+                />
+              </div>
+            </div>
+
+            {targetMode === 'company' && selectedCompany && (
+              <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+                <div className="flex items-center gap-2.5 text-xs">
+                  <Building2 className="w-4 h-4 text-[#F26522] shrink-0" />
+                  <span className="font-bold text-slate-900 dark:text-white">
+                    {selectedCompany.name}
+                  </span>
+                  <span className="font-mono text-slate-500 dark:text-slate-400">
+                    · {selectedCompany.accessCode}
+                  </span>
+                </div>
+                <div className="flex items-center gap-2 flex-wrap">
+                  {onOpenCompanyCollaborators && (
+                    <button
+                      type="button"
+                      onClick={() => onOpenCompanyCollaborators(selectedCompany.id)}
+                      className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200 inline-flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <Users className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
+                      <span>Ver Participantes</span>
+                    </button>
+                  )}
+                  {onOpenCompanyMatrix && (
+                    <button
+                      type="button"
+                      onClick={() => onOpenCompanyMatrix(selectedCompany.id)}
+                      className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200 inline-flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <BarChart3 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                      <span>Ver Matriz</span>
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
+          </section>
+
+          {/* Barra de busca, dimensão e alternância Lista / Grade */}
+          <div className="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div className="flex flex-wrap items-center gap-3 flex-1">
+              <div className="relative flex-1 min-w-[220px] max-w-sm">
+                <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
+                <input
+                  type="text"
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  placeholder="Buscar teste por nome, sigla ou dimensão..."
+                  className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs text-slate-900 dark:text-white"
+                />
+              </div>
+
+              <select
+                value={dimFilter}
+                onChange={(e) => setDimFilter(e.target.value)}
+                className="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold text-slate-800 dark:text-slate-100 cursor-pointer"
+              >
+                <option value="all">Todas as Dimensões ({AVAILABLE_TESTS.length})</option>
+                {ALL_DIMENSIONS_ORDER.map((dim) => (
+                  <option key={dim.id} value={dim.id}>
+                    {dim.name}
+                  </option>
+                ))}
+              </select>
+
+              <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 font-mono tabular-nums">
+                {visibleTests.length} {visibleTests.length === 1 ? 'teste' : 'testes'}
+              </span>
+            </div>
+
+            <div className="inline-flex items-center p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 self-start lg:self-auto shrink-0">
+              <button
+                type="button"
+                onClick={() => setViewMode('list')}
+                title="Visualizar em lista"
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
+                  viewMode === 'list'
+                    ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs'
+                    : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                }`}
+              >
+                <List className="w-3.5 h-3.5" />
+                <span>Lista</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode('grid')}
+                title="Visualizar em grade"
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
+                  viewMode === 'grid'
+                    ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs'
+                    : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                }`}
+              >
+                <LayoutGrid className="w-3.5 h-3.5" />
+                <span>Grade</span>
+              </button>
             </div>
           </div>
-        )}
-      </section>
 
-      {/* Barra de busca, dimensão e alternância Lista / Grade */}
-      <div className="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div className="flex flex-wrap items-center gap-3 flex-1">
-          <div className="relative flex-1 min-w-[220px] max-w-sm">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
-            <input
-              type="text"
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="Buscar teste por nome, sigla ou dimensão..."
-              className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs text-slate-900 dark:text-white"
-            />
-          </div>
+          {/* Catálogo em LISTA */}
+          {viewMode === 'list' ? (
+            <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-x-auto">
+              <table className="w-full text-left border-collapse min-w-[760px]">
+                <thead>
+                  <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                    <th className="py-3 px-4">Teste</th>
+                    <th className="py-3 px-3">Sigla</th>
+                    <th className="py-3 px-3">Dimensão</th>
+                    <th className="py-3 px-3">Duração</th>
+                    <th className="py-3 px-3">Preço Loja</th>
+                    <th className="py-3 px-4 text-right">Link Rápido</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-xs">
+                  {visibleTests.map((test) => {
+                    const rule = rulesMap.get(test.id);
+                    const isFree = rule?.accessMode === 'free';
+                    const priceLabel = rule ? formatBRL(rule.standalonePrice) : '—';
+                    const isCopied = copiedTestId === test.id;
+                    const companyDisabled = targetMode === 'company' && !selectedCompany;
 
-          <select
-            value={dimFilter}
-            onChange={(e) => setDimFilter(e.target.value)}
-            className="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold text-slate-800 dark:text-slate-100 cursor-pointer"
-          >
-            <option value="all">Todas as Dimensões ({AVAILABLE_TESTS.length})</option>
-            {ALL_DIMENSIONS_ORDER.map((dim) => (
-              <option key={dim.id} value={dim.id}>
-                {dim.name}
-              </option>
-            ))}
-          </select>
-
-          <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 font-mono tabular-nums">
-            {visibleTests.length} {visibleTests.length === 1 ? 'teste' : 'testes'}
-          </span>
-        </div>
-
-        <div className="inline-flex items-center p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 self-start lg:self-auto shrink-0">
-          <button
-            type="button"
-            onClick={() => setViewMode('list')}
-            title="Visualizar em lista"
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
-              viewMode === 'list'
-                ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs'
-                : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
-            }`}
-          >
-            <List className="w-3.5 h-3.5" />
-            <span>Lista</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setViewMode('grid')}
-            title="Visualizar em grade"
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
-              viewMode === 'grid'
-                ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs'
-                : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
-            }`}
-          >
-            <LayoutGrid className="w-3.5 h-3.5" />
-            <span>Grade</span>
-          </button>
-        </div>
-      </div>
-
-      {/* Catálogo de Links Rápidos — Modo LISTA */}
-      {viewMode === 'list' ? (
-        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-x-auto">
-          <table className="w-full text-left border-collapse min-w-[760px]">
-            <thead>
-              <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                <th className="py-3 px-4">Teste</th>
-                <th className="py-3 px-3">Sigla</th>
-                <th className="py-3 px-3">Dimensão</th>
-                <th className="py-3 px-3">Duração</th>
-                <th className="py-3 px-3">Acesso</th>
-                <th className="py-3 px-4 text-right">Link Rápido</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-xs">
+                    return (
+                      <tr
+                        key={test.id}
+                        className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors"
+                      >
+                        <td className="py-3 px-4">
+                          <div className="font-bold text-slate-900 dark:text-white leading-snug">
+                            {test.name}
+                          </div>
+                          <div className="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-1 max-w-md mt-0.5">
+                            {test.description}
+                          </div>
+                        </td>
+                        <td className="py-3 px-3 font-mono font-bold text-slate-600 dark:text-slate-300 whitespace-nowrap">
+                          {test.shortName}
+                        </td>
+                        <td className="py-3 px-3 text-slate-600 dark:text-slate-300 whitespace-nowrap">
+                          {test.dimensionName}
+                        </td>
+                        <td className="py-3 px-3 font-mono tabular-nums text-slate-600 dark:text-slate-300 whitespace-nowrap">
+                          ~{test.estimatedMinutes} min
+                        </td>
+                        <td className="py-3 px-3 whitespace-nowrap">
+                          <span className="inline-flex items-center gap-1.5 font-semibold text-slate-700 dark:text-slate-300">
+                            {isFree ? (
+                              <>
+                                <Unlock className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                                <span>Gratuito</span>
+                              </>
+                            ) : (
+                              <>
+                                <Lock className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
+                                <span className="font-mono tabular-nums">{priceLabel}</span>
+                              </>
+                            )}
+                          </span>
+                        </td>
+                        <td className="py-3 px-4 text-right whitespace-nowrap">
+                          <div className="inline-flex items-center gap-2">
+                            <button
+                              type="button"
+                              disabled={companyDisabled}
+                              onClick={() => handleGenerateAndCopy(test.id, test.name)}
+                              className={`px-3 py-1.5 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
+                                isCopied
+                                  ? 'bg-emerald-600 text-white'
+                                  : 'bg-[#F26522] hover:bg-[#d95517] text-white'
+                              }`}
+                            >
+                              {isCopied ? (
+                                <>
+                                  <CheckCheck className="w-3.5 h-3.5" />
+                                  <span>Copiado!</span>
+                                </>
+                              ) : (
+                                <>
+                                  <Copy className="w-3.5 h-3.5" />
+                                  <span>
+                                    {targetMode === 'individual' &&
+                                    directPaymentMode === 'paid' &&
+                                    parsedPreviewAmount > 0
+                                      ? `Link (${formatBRL(parsedPreviewAmount)})`
+                                      : 'Copiar Link'}
+                                  </span>
+                                </>
+                              )}
+                            </button>
+                            {onTestInviteUrl && (
+                              <button
+                                type="button"
+                                disabled={companyDisabled}
+                                onClick={() => handleOpenInvitePreview(test.id, test.name)}
+                                title="Abrir prévia do link"
+                                className="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-bold inline-flex items-center gap-1 cursor-pointer disabled:opacity-40"
+                              >
+                                <Play className="w-3.5 h-3.5" />
+                                <span>Abrir</span>
+                              </button>
+                            )}
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
               {visibleTests.map((test) => {
                 const rule = rulesMap.get(test.id);
                 const isFree = rule?.accessMode === 'free';
-                const priceLabel = rule
-                  ? new Intl.NumberFormat('pt-BR', {
-                      style: 'currency',
-                      currency: 'BRL',
-                    }).format(rule.standalonePrice)
-                  : '—';
+                const priceLabel = rule ? formatBRL(rule.standalonePrice) : '—';
                 const isCopied = copiedTestId === test.id;
                 const companyDisabled = targetMode === 'company' && !selectedCompany;
 
                 return (
-                  <tr
+                  <div
                     key={test.id}
-                    className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors"
+                    className="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 flex flex-col justify-between gap-4"
                   >
-                    <td className="py-3 px-4">
-                      <div className="font-bold text-slate-900 dark:text-white leading-snug">
+                    <div className="space-y-1.5">
+                      <div className="flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+                        <span>
+                          {test.dimensionName} · <span className="font-mono">~{test.estimatedMinutes} min</span>
+                        </span>
+                        <span className="font-mono font-bold text-slate-400">{test.shortName}</span>
+                      </div>
+                      <h4 className="font-extrabold text-sm text-slate-900 dark:text-white leading-snug">
                         {test.name}
-                      </div>
-                      <div className="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-1 max-w-md mt-0.5">
+                      </h4>
+                      <p className="text-xs text-slate-600 dark:text-slate-300 line-clamp-2">
                         {test.description}
-                      </div>
-                    </td>
-                    <td className="py-3 px-3 font-mono font-bold text-slate-600 dark:text-slate-300 whitespace-nowrap">
-                      {test.shortName}
-                    </td>
-                    <td className="py-3 px-3 text-slate-600 dark:text-slate-300 whitespace-nowrap">
-                      {test.dimensionName}
-                    </td>
-                    <td className="py-3 px-3 font-mono tabular-nums text-slate-600 dark:text-slate-300 whitespace-nowrap">
-                      ~{test.estimatedMinutes} min
-                    </td>
-                    <td className="py-3 px-3 whitespace-nowrap">
-                      <span className="inline-flex items-center gap-1.5 font-semibold text-slate-700 dark:text-slate-300">
+                      </p>
+                    </div>
+
+                    <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300">
                         {isFree ? (
                           <>
                             <Unlock className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
@@ -546,233 +1175,40 @@ export const AdminQuickLinksPanel: React.FC<AdminQuickLinksPanelProps> = ({
                           </>
                         )}
                       </span>
-                    </td>
-                    <td className="py-3 px-4 text-right whitespace-nowrap">
-                      <div className="inline-flex items-center gap-2">
+
+                      <div className="flex items-center gap-1.5">
                         <button
                           type="button"
                           disabled={companyDisabled}
                           onClick={() => handleGenerateAndCopy(test.id, test.name)}
-                          className={`px-3 py-1.5 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
+                          className={`px-3 py-1.5 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-40 ${
                             isCopied
                               ? 'bg-emerald-600 text-white'
                               : 'bg-[#F26522] hover:bg-[#d95517] text-white'
                           }`}
                         >
-                          {isCopied ? (
-                            <>
-                              <CheckCheck className="w-3.5 h-3.5" />
-                              <span>Copiado!</span>
-                            </>
-                          ) : (
-                            <>
-                              <Copy className="w-3.5 h-3.5" />
-                              <span>Copiar Link</span>
-                            </>
-                          )}
+                          {isCopied ? <CheckCheck className="w-3.5 h-3.5" /> : <Link2 className="w-3.5 h-3.5" />}
+                          <span>{isCopied ? 'Copiado!' : 'Copiar Link'}</span>
                         </button>
                         {onTestInviteUrl && (
                           <button
                             type="button"
                             disabled={companyDisabled}
                             onClick={() => handleOpenInvitePreview(test.id, test.name)}
-                            title="Abrir prévia do link"
-                            className="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-bold inline-flex items-center gap-1 cursor-pointer disabled:opacity-40"
+                            title="Abrir prévia"
+                            className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 cursor-pointer disabled:opacity-40"
                           >
                             <Play className="w-3.5 h-3.5" />
-                            <span>Abrir</span>
                           </button>
                         )}
                       </div>
-                    </td>
-                  </tr>
+                    </div>
+                  </div>
                 );
               })}
-            </tbody>
-          </table>
-        </div>
-      ) : (
-        /* Catálogo de Links Rápidos — Modo GRADE */
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-          {visibleTests.map((test) => {
-            const rule = rulesMap.get(test.id);
-            const isFree = rule?.accessMode === 'free';
-            const priceLabel = rule
-              ? new Intl.NumberFormat('pt-BR', {
-                  style: 'currency',
-                  currency: 'BRL',
-                }).format(rule.standalonePrice)
-              : '—';
-            const isCopied = copiedTestId === test.id;
-            const companyDisabled = targetMode === 'company' && !selectedCompany;
-
-            return (
-              <div
-                key={test.id}
-                className="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 flex flex-col justify-between gap-4"
-              >
-                <div className="space-y-1.5">
-                  <div className="flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
-                    <span>
-                      {test.dimensionName} · <span className="font-mono">~{test.estimatedMinutes} min</span>
-                    </span>
-                    <span className="font-mono font-bold text-slate-400">{test.shortName}</span>
-                  </div>
-                  <h4 className="font-extrabold text-sm text-slate-900 dark:text-white leading-snug">
-                    {test.name}
-                  </h4>
-                  <p className="text-xs text-slate-600 dark:text-slate-300 line-clamp-2">
-                    {test.description}
-                  </p>
-                </div>
-
-                <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300">
-                    {isFree ? (
-                      <>
-                        <Unlock className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                        <span>Gratuito</span>
-                      </>
-                    ) : (
-                      <>
-                        <Lock className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
-                        <span className="font-mono tabular-nums">{priceLabel}</span>
-                      </>
-                    )}
-                  </span>
-
-                  <div className="flex items-center gap-1.5">
-                    <button
-                      type="button"
-                      disabled={companyDisabled}
-                      onClick={() => handleGenerateAndCopy(test.id, test.name)}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-40 ${
-                        isCopied
-                          ? 'bg-emerald-600 text-white'
-                          : 'bg-[#F26522] hover:bg-[#d95517] text-white'
-                      }`}
-                    >
-                      {isCopied ? <CheckCheck className="w-3.5 h-3.5" /> : <Link2 className="w-3.5 h-3.5" />}
-                      <span>{isCopied ? 'Copiado!' : 'Copiar Link'}</span>
-                    </button>
-                    {onTestInviteUrl && (
-                      <button
-                        type="button"
-                        disabled={companyDisabled}
-                        onClick={() => handleOpenInvitePreview(test.id, test.name)}
-                        title="Abrir prévia"
-                        className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 cursor-pointer disabled:opacity-40"
-                      >
-                        <Play className="w-3.5 h-3.5" />
-                      </button>
-                    )}
-                  </div>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      )}
-
-      {/* Histórico compacto dos links criados */}
-      {recentLinks.length > 0 && (
-        <section className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
-          <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
-            <div>
-              <h3 className="text-sm font-extrabold text-slate-900 dark:text-white">
-                {targetMode === 'company' && selectedCompany
-                  ? `Links Criados — ${selectedCompany.name}`
-                  : 'Links Recentes Criados pelo Admin'}
-              </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                Gerencie, copie, pause ou remova links enviados.
-              </p>
             </div>
-            <span className="text-xs font-mono tabular-nums font-bold text-slate-500 dark:text-slate-400">
-              {recentLinks.length}
-            </span>
-          </div>
-
-          <div className="divide-y divide-slate-100 dark:divide-slate-800">
-            {recentLinks.map((link) => {
-              const isCopied = copiedLinkId === link.id;
-              return (
-                <div
-                  key={link.id}
-                  className="px-5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
-                >
-                  <div className="min-w-0 space-y-0.5">
-                    <div className="font-bold text-slate-900 dark:text-white truncate">
-                      {link.label}
-                    </div>
-                    <div className="text-[11px] text-slate-500 dark:text-slate-400 flex flex-wrap items-center gap-2">
-                      <span>{link.companyName || 'Individual / Livre'}</span>
-                      <span aria-hidden="true">·</span>
-                      <span className="font-mono tabular-nums">
-                        {link.usedCount} uso(s)
-                      </span>
-                      <span aria-hidden="true">·</span>
-                      <span
-                        className={
-                          link.active
-                            ? 'font-bold text-emerald-700 dark:text-emerald-400'
-                            : 'font-bold text-rose-600 dark:text-rose-400'
-                        }
-                      >
-                        {link.active ? 'Ativo' : 'Pausado'}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-1.5 shrink-0">
-                    <button
-                      type="button"
-                      onClick={() => handleCopyExistingLink(link)}
-                      className="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 font-bold text-slate-700 dark:text-slate-200 inline-flex items-center gap-1 cursor-pointer"
-                    >
-                      {isCopied ? (
-                        <CheckCheck className="w-3.5 h-3.5 text-emerald-600" />
-                      ) : (
-                        <Copy className="w-3.5 h-3.5 text-slate-400" />
-                      )}
-                      <span>{isCopied ? 'Copiado' : 'Copiar'}</span>
-                    </button>
-                    {onTestInviteUrl && (
-                      <button
-                        type="button"
-                        onClick={() => onTestInviteUrl(buildInviteUrl(link))}
-                        title="Abrir prévia"
-                        className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 cursor-pointer"
-                      >
-                        <Play className="w-3.5 h-3.5" />
-                      </button>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => handleToggleLink(link.id)}
-                      title={link.active ? 'Pausar link' : 'Reativar link'}
-                      className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 cursor-pointer"
-                    >
-                      {link.active ? (
-                        <PauseCircle className="w-3.5 h-3.5" />
-                      ) : (
-                        <PlayCircle className="w-3.5 h-3.5 text-emerald-600" />
-                      )}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleDeleteLink(link.id)}
-                      title="Excluir link"
-                      className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </section>
+          )}
+        </>
       )}
     </div>
   );

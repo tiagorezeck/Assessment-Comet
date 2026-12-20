@@ -9,10 +9,12 @@ import {
   Building2,
   CheckCircle2,
   Clock,
+  CreditCard,
   FileText,
   Lock,
   Play,
   ShieldCheck,
+  Sparkles,
 } from 'lucide-react';
 
 interface InviteIntroViewProps {
@@ -31,7 +33,15 @@ export const InviteIntroView: React.FC<InviteIntroViewProps> = ({
     def: getTestDefinition(id),
   }));
 
-  const isBlocked = Boolean(invite.expiredOrInactive || invite.quotaExhausted);
+  const isDirectAdmin = invite.type === 'admin_free' && !invite.companyId;
+  const amountPaid = Number(invite.amountPaid || 0);
+  const isPaidDirectLink = isDirectAdmin && (invite.paymentMode === 'paid' || amountPaid > 0) && amountPaid > 0;
+  const formattedAmountPaid = isPaidDirectLink
+    ? new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(amountPaid)
+    : null;
+  const isBlocked = isDirectAdmin
+    ? Boolean(invite.expiredOrInactive)
+    : Boolean(invite.expiredOrInactive || invite.quotaExhausted);
   const companyLabel = invite.companyName || 'Empresa Parceira';
 
   return (
@@ -43,19 +53,26 @@ export const InviteIntroView: React.FC<InviteIntroViewProps> = ({
         <div className="h-1.5 w-full bg-gradient-to-r from-[#0f172a] via-indigo-600 to-[#F26522]" />
 
         <div className="p-6 sm:p-10 space-y-6">
-          {/* Topo: Logo + Empresa */}
+          {/* Topo: Logo + Origem */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <CometBrandLogo variant="full" tone="auto" className="h-11 sm:h-12 w-auto" />
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 text-xs font-bold self-start sm:self-auto">
-              <Building2 className="w-3.5 h-3.5 shrink-0" />
-              <span className="truncate max-w-[220px]">{companyLabel}</span>
-            </div>
+            {isDirectAdmin ? (
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200 dark:border-indigo-800 text-indigo-800 dark:text-indigo-300 text-xs font-bold self-start sm:self-auto">
+                <Sparkles className="w-3.5 h-3.5 shrink-0" />
+                <span>{isPaidDirectLink ? 'Acesso Individual Pago' : 'Convite Individual Gratuito'}</span>
+              </div>
+            ) : (
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 text-xs font-bold self-start sm:self-auto">
+                <Building2 className="w-3.5 h-3.5 shrink-0" />
+                <span className="truncate max-w-[220px]">{companyLabel}</span>
+              </div>
+            )}
           </div>
 
           {/* Título e explicação principal */}
           <div className="space-y-2">
             <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#F26522]">
-              Avaliação Corporativa Individual
+              {isDirectAdmin ? 'Avaliação Individual — Acesso Direto' : 'Avaliação Corporativa Individual'}
             </span>
             <h1
               style={{ fontFamily: FONT }}
@@ -123,10 +140,45 @@ export const InviteIntroView: React.FC<InviteIntroViewProps> = ({
                 <span>Envio seguro</span>
               </div>
               <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-snug">
-                Seus resultados ficam salvos de forma isolada no banco da empresa <strong>{companyLabel}</strong>.
+                {isDirectAdmin ? (
+                  <>Seu relatório fica vinculado de forma segura à sua conta pessoal e salvo localmente se desejar.</>
+                ) : (
+                  <>Seus resultados ficam salvos de forma isolada no banco da empresa <strong>{companyLabel}</strong>.</>
+                )}
               </p>
             </div>
           </div>
+
+          {/* Destaque do valor pago ou acesso gratuito no link avulso do Admin */}
+          {isDirectAdmin && (
+            isPaidDirectLink && formattedAmountPaid ? (
+              <div className="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div className="flex items-center gap-2.5 text-emerald-800 dark:text-emerald-200">
+                  <CreditCard className="w-5 h-5 shrink-0" />
+                  <div>
+                    <div className="text-xs font-extrabold">
+                      Pagamento confirmado · Acesso liberado
+                    </div>
+                    <div className="text-[11px] text-emerald-700 dark:text-emerald-300">
+                      {invite.recipientName ? `Participante: ${invite.recipientName}` : 'Link individual liberado pelo administrador'}
+                      {invite.paymentNotes ? ` · ${invite.paymentNotes}` : ''}
+                    </div>
+                  </div>
+                </div>
+                <div className="text-lg font-black font-mono tabular-nums text-emerald-800 dark:text-emerald-200 shrink-0">
+                  Pagou {formattedAmountPaid}
+                </div>
+              </div>
+            ) : (
+              <div className="p-3.5 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200/80 dark:border-indigo-800/70 flex items-center gap-2.5 text-xs text-indigo-800 dark:text-indigo-200 font-semibold">
+                <CheckCircle2 className="w-4 h-4 shrink-0 text-indigo-600 dark:text-indigo-400" />
+                <span>
+                  Acesso gratuito liberado diretamente pelo administrador
+                  {invite.recipientName ? ` para ${invite.recipientName}` : ''}.
+                </span>
+              </div>
+            )
+          )}
 
           {isBlocked && (
             <div className="p-4 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-xs font-bold flex items-start gap-2.5">
@@ -134,7 +186,7 @@ export const InviteIntroView: React.FC<InviteIntroViewProps> = ({
               <span>
                 {invite.quotaExhausted
                   ? 'A empresa não possui créditos disponíveis para este teste no momento. Solicite ao gestor a liberação de novos créditos.'
-                  : 'Este link de convite está inativo ou atingiu o limite máximo de participantes.'}
+                  : 'Este link de convite está temporariamente pausado pelo administrador.'}
               </span>
             </div>
           )}

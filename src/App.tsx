@@ -455,9 +455,12 @@ export default function App() {
         const testIds = link.testIds.length > 0
           ? link.testIds.map(normalizeTestId)
           : [normalizeTestId(testeParam || 'disc')];
-        const expiredOrInactive = !link.active || (link.maxUses !== null && link.usedCount >= link.maxUses);
+        const isDirectAdmin = link.type === 'admin_free';
+        const expiredOrInactive =
+          !link.active ||
+          (!isDirectAdmin && link.maxUses !== null && link.usedCount >= link.maxUses);
         const quotaExhausted =
-          link.type === 'company' && link.companyId
+          !isDirectAdmin && link.type === 'company' && link.companyId
             ? testIds.some((tid) => getCompanyTestBalance(link.companyId!, tid).remaining <= 0)
             : false;
 
@@ -470,6 +473,14 @@ export default function App() {
           label: link.label,
           expiredOrInactive,
           quotaExhausted,
+          paymentMode:
+            link.paymentMode === 'paid' || Number(link.amountPaid || 0) > 0
+              ? 'paid'
+              : 'free',
+          amountPaid:
+            Number(link.amountPaid || 0) > 0 ? Number(link.amountPaid) : undefined,
+          recipientName: link.recipientName,
+          paymentNotes: link.paymentNotes,
         };
       }
 
@@ -569,6 +580,14 @@ export default function App() {
         label: info.label || undefined,
         expiredOrInactive: Boolean(info.expiredOrInactive),
         quotaExhausted: false,
+        paymentMode:
+          info.paymentMode === 'paid' || Number(info.amountPaid || 0) > 0
+            ? 'paid'
+            : 'free',
+        amountPaid:
+          Number(info.amountPaid || 0) > 0 ? Number(info.amountPaid) : undefined,
+        recipientName: info.recipientName || undefined,
+        paymentNotes: info.paymentNotes || undefined,
       };
     } catch {
       return null;

@@ -37,7 +37,7 @@ import { AdminUsersPanel } from './AdminUsersPanel';
 import { AdminFinancialPanel } from './AdminFinancialPanel';
 import { AdminSettingsPanel } from './AdminSettingsPanel';
 import { AdminDatabasePanel } from './AdminDatabasePanel';
-import { AdminQuickLinksPanel } from './AdminQuickLinksPanel';
+import { AdminQuickLinksPanel, QuickLinksSubTab } from './AdminQuickLinksPanel';
 import { scrollPageToTop } from '../../utils/scrollTop';
 import {
   createAdminDemoLink,
@@ -99,6 +99,7 @@ export type AdminSectionId =
   | 'tests'
   | 'companies'
   | 'quickLinks'
+  | 'standaloneLinks'
   | 'testModules'
   | 'licensing'
   | 'users'
@@ -180,6 +181,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [moduleViewMode, setModuleViewMode] = useState<'list' | 'grid'>('list');
   const [quickLinksCompanyId, setQuickLinksCompanyId] = useState<string | undefined>(undefined);
   const [quickLinksSearch, setQuickLinksSearch] = useState<string>('');
+  const [quickLinksSubTab, setQuickLinksSubTab] = useState<QuickLinksSubTab>('catalog');
 
   // Deep-link context into AdminLicensingPanel
   const [licensingInitialSubTab, setLicensingInitialSubTab] = useState<
@@ -260,10 +262,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     scrollPageToTop();
   };
 
-  const openQuickLinks = (options?: { companyId?: string; search?: string }) => {
+  const openQuickLinks = (options?: { companyId?: string; search?: string; subTab?: QuickLinksSubTab }) => {
     setQuickLinksCompanyId(options?.companyId);
     setQuickLinksSearch(options?.search || '');
-    setActiveTab('quickLinks');
+    setQuickLinksSubTab(options?.subTab || 'catalog');
+    setActiveTab(options?.subTab === 'sent' ? 'standaloneLinks' : 'quickLinks');
     setMobileMenuOpen(false);
     scrollPageToTop();
   };
@@ -420,6 +423,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       items: [
         { id: 'companies', label: 'Empresas & Instituições', icon: <Building2 className="w-4 h-4 shrink-0" />, badge: companies.length },
         { id: 'quickLinks', label: 'Links de Testes', icon: <Link2 className="w-4 h-4 shrink-0" />, badge: AVAILABLE_TESTS.length },
+        { id: 'standaloneLinks', label: 'Links Avulsos', icon: <CreditCard className="w-4 h-4 shrink-0" /> },
         { id: 'testModules', label: 'Módulos de Testes', icon: <Layers className="w-4 h-4 shrink-0" />, badge: AVAILABLE_TESTS.length },
         { id: 'licensing', label: 'Liberação & Planos', icon: <Sliders className="w-4 h-4 shrink-0" /> },
       ],
@@ -470,7 +474,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     quickLinks: {
       group: 'Empresas & Catálogo',
       title: 'Links Rápidos de Testes',
-      subtitle: 'Copie e envie rapidamente links individuais ou vinculados a qualquer empresa/instituição cadastrada.',
+      subtitle: 'Copie e envie rapidamente links individuais (gratuitos ou pagos, sem limite) ou vinculados a qualquer empresa/instituição.',
+    },
+    standaloneLinks: {
+      group: 'Empresas & Catálogo',
+      title: 'Links Avulsos (Gratuitos & Pagos)',
+      subtitle: 'Gerencie todos os testes avulsos enviados pelo Admin — sem limite de usos e com registro de valor pago.',
     },
     testModules: {
       group: 'Empresas & Catálogo',
@@ -1118,12 +1127,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           </div>
         )}
 
-        {/* 6B. LINKS RÁPIDOS DE TODOS OS TESTES (INDIVIDUAL OU EMPRESA/INSTITUIÇÃO) */}
-        {activeTab === 'quickLinks' && (
+        {/* 6B. LINKS RÁPIDOS DE TODOS OS TESTES & LINKS AVULSOS (GRATUITOS / PAGOS) */}
+        {(activeTab === 'quickLinks' || activeTab === 'standaloneLinks') && (
           <AdminQuickLinksPanel
             companies={companies}
             initialCompanyId={quickLinksCompanyId}
             initialSearch={quickLinksSearch}
+            initialSubTab={activeTab === 'standaloneLinks' ? 'sent' : quickLinksSubTab}
             onOpenNewCompanyModal={() => setShowNewCompanyModal(true)}
             onOpenCompanyMatrix={(companyId) => {
               setMatrixCompanyId(companyId);
