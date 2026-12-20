@@ -7,7 +7,7 @@ import { fileURLToPath } from 'url';
 import {
   ALL_COMET_TESTS_SUMMARY,
   getCatalogPromptForAI,
-} from '../src/modules/tests/catalogSummary.ts';
+} from './catalogSummary.js';
 import {
   createRateLimiter,
   getStorageBackendMode,

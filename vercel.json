@@ -11,6 +11,6 @@
   },
   "rewrites": [
     { "source": "/api/(.*)", "destination": "/api/[...route]" },
-    { "source": "/((?!api/|assets/|logo\\.png|favicon\\.ico).*)", "destination": "/index.html" }
+    { "source": "/((?!api/|assets/|favicons/|logo\\.png|favicon\\.ico|manifest\\.webmanifest|sw\\.js|workbox-.*\\.js|pwa-.*\\.png|apple-touch-icon\\.png).*)", "destination": "/index.html" }
   ]
 }
