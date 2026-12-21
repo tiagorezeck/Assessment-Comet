@@ -241,6 +241,15 @@ export function registerAuthAndDataRoutes(app: Express): void {
       const birthDate = body.birthDate ? String(body.birthDate).trim().slice(0, 20) : undefined;
       const companyId = body.companyId ? String(body.companyId).trim().slice(0, 80) : undefined;
       const companyName = body.companyName ? String(body.companyName).trim().slice(0, 160) : undefined;
+      const rawAvatar = typeof body.avatarUrl === 'string' ? body.avatarUrl.trim() : '';
+      const avatarUrl =
+        rawAvatar && rawAvatar.length <= 280000 && /^(https?:\/\/|data:image\/)/i.test(rawAvatar)
+          ? rawAvatar
+          : undefined;
+      const city = body.city ? String(body.city).trim().slice(0, 80) : undefined;
+      const state = body.state ? String(body.state).trim().slice(0, 8).toUpperCase() : undefined;
+      const document = body.document ? String(body.document).trim().slice(0, 40) : undefined;
+      const website = body.website ? String(body.website).trim().slice(0, 200) : undefined;
 
       if (!name || name.length < 2) {
         return res.status(400).json({ error: 'Informe seu nome completo.' });
@@ -288,6 +297,11 @@ export function registerAuthAndDataRoutes(app: Express): void {
         companyId,
         companyName,
         profissao,
+        avatarUrl,
+        city,
+        state,
+        document,
+        website,
         whatsapp,
         birthDate,
         createdAt: now,

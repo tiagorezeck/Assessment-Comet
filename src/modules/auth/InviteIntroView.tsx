@@ -72,7 +72,11 @@ export const InviteIntroView: React.FC<InviteIntroViewProps> = ({
           {/* Título e explicação principal */}
           <div className="space-y-2">
             <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#F26522]">
-              {isDirectAdmin ? 'Avaliação Individual — Acesso Direto' : 'Avaliação Corporativa Individual'}
+              {invite.audience === 'candidato'
+                ? `Processo Seletivo — Candidato${invite.jobTitle ? ` · ${invite.jobTitle}` : ''}`
+                : isDirectAdmin
+                ? 'Avaliação Individual — Acesso Direto'
+                : 'Avaliação Corporativa Individual'}
             </span>
             <h1
               style={{ fontFamily: FONT }}

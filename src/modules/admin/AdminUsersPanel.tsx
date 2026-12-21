@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Company, ManagedUserRecord, UserRole, UserStatus } from '../../types/auth';
+import { COMMON_ROLE_OPTIONS, Company, ManagedUserRecord, UserRole, UserStatus } from '../../types/auth';
+import { ImageUploadAdjuster } from '../../components/ui/ImageUploadAdjuster';
 import { ALL_DIMENSIONS_ORDER, AVAILABLE_TESTS } from '../tests/registry';
 import {
   getUserEntitlements,
@@ -64,6 +65,11 @@ export const AdminUsersPanel: React.FC<AdminUsersPanelProps> = ({ companies }) =
   const [formWhatsapp, setFormWhatsapp] = useState('');
   const [formPassword, setFormPassword] = useState('');
   const [formNotes, setFormNotes] = useState('');
+  const [formAvatarUrl, setFormAvatarUrl] = useState<string | undefined>(undefined);
+  const [formCity, setFormCity] = useState('');
+  const [formState, setFormState] = useState('');
+  const [formDocument, setFormDocument] = useState('');
+  const [formWebsite, setFormWebsite] = useState('');
 
   // Modal: Alterar Senha
   const [passwordTarget, setPasswordTarget] = useState<ManagedUserRecord | null>(null);
@@ -135,6 +141,11 @@ export const AdminUsersPanel: React.FC<AdminUsersPanelProps> = ({ companies }) =
     setFormWhatsapp('');
     setFormPassword('comet@2026');
     setFormNotes('');
+    setFormAvatarUrl(undefined);
+    setFormCity('');
+    setFormState('');
+    setFormDocument('');
+    setFormWebsite('');
     setShowUserModal(true);
   };
 
@@ -150,6 +161,11 @@ export const AdminUsersPanel: React.FC<AdminUsersPanelProps> = ({ companies }) =
     setFormWhatsapp(u.whatsapp || '');
     setFormPassword(u.password || 'comet@2026');
     setFormNotes(u.notes || '');
+    setFormAvatarUrl(u.avatarUrl || undefined);
+    setFormCity(u.city || '');
+    setFormState(u.state || '');
+    setFormDocument(u.document || '');
+    setFormWebsite(u.website || '');
     setShowUserModal(true);
   };
 
@@ -173,6 +189,11 @@ export const AdminUsersPanel: React.FC<AdminUsersPanelProps> = ({ companies }) =
       createdAt: editingUser?.createdAt || new Date().toISOString(),
       lastLoginAt: editingUser?.lastLoginAt,
       notes: formNotes.trim() || undefined,
+      avatarUrl: formAvatarUrl || undefined,
+      city: formCity.trim() || undefined,
+      state: formState.trim().toUpperCase() || undefined,
+      document: formDocument.trim() || undefined,
+      website: formWebsite.trim() || undefined,
     };
 
     const next = saveManagedUser(record);
@@ -399,11 +420,26 @@ export const AdminUsersPanel: React.FC<AdminUsersPanelProps> = ({ companies }) =
                     }`}
                   >
                     <td className="py-3.5 px-5">
-                      <div className="font-bold text-sm text-slate-900 dark:text-white">{u.name}</div>
-                      <div className="text-slate-500 dark:text-slate-400 text-[11px]">
-                        {u.username ? <span className="font-semibold text-slate-700 dark:text-slate-300">@{u.username} · </span> : null}
-                        {u.email}
-                        {u.profissao ? ` · ${u.profissao}` : ''}
+                      <div className="flex items-center gap-2.5">
+                        {u.avatarUrl ? (
+                          <img
+                            src={u.avatarUrl}
+                            alt={u.name}
+                            className="w-9 h-9 rounded-full object-cover border border-slate-200 dark:border-slate-700 shrink-0"
+                          />
+                        ) : (
+                          <div className="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold text-xs flex items-center justify-center shrink-0">
+                            {(u.name || 'U').slice(0, 2).toUpperCase()}
+                          </div>
+                        )}
+                        <div className="min-w-0">
+                          <div className="font-bold text-sm text-slate-900 dark:text-white truncate">{u.name}</div>
+                          <div className="text-slate-500 dark:text-slate-400 text-[11px] truncate">
+                            {u.username ? <span className="font-semibold text-slate-700 dark:text-slate-300">@{u.username} · </span> : null}
+                            {u.email}
+                            {u.profissao ? ` · ${u.profissao}` : ''}
+                          </div>
+                        </div>
                       </div>
                     </td>
 
@@ -638,6 +674,15 @@ export const AdminUsersPanel: React.FC<AdminUsersPanelProps> = ({ companies }) =
             </div>
 
             <form onSubmit={handleSaveUser} className="space-y-4 text-xs">
+              <ImageUploadAdjuster
+                value={formAvatarUrl}
+                onChange={setFormAvatarUrl}
+                label="Foto de Perfil"
+                helperText="Envie uma foto ou cole um link (URL) e ajuste o zoom/posição."
+                defaultShape="circle"
+                compact
+              />
+
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block font-bold text-slate-600 dark:text-slate-300 mb-1">
@@ -734,15 +779,21 @@ export const AdminUsersPanel: React.FC<AdminUsersPanelProps> = ({ companies }) =
                   </label>
                   <input
                     type="text"
+                    list="comet-role-options"
                     value={formProfissao}
                     onChange={(e) => setFormProfissao(e.target.value)}
-                    placeholder="Ex: Diretor Comercial"
+                    placeholder="Ex: Empresário, Gestor, Líder, Analista de RH..."
                     className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white"
                   />
+                  <datalist id="comet-role-options">
+                    {COMMON_ROLE_OPTIONS.filter((o) => o !== 'Outro').map((opt) => (
+                      <option key={opt} value={opt} />
+                    ))}
+                  </datalist>
                 </div>
                 <div>
                   <label className="block font-bold text-slate-600 dark:text-slate-300 mb-1">
-                    WhatsApp
+                    WhatsApp / Contato
                   </label>
                   <input
                     type="text"
@@ -752,6 +803,59 @@ export const AdminUsersPanel: React.FC<AdminUsersPanelProps> = ({ companies }) =
                     className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white"
                   />
                 </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                <div className="sm:col-span-5">
+                  <label className="block font-bold text-slate-600 dark:text-slate-300 mb-1">
+                    Cidade
+                  </label>
+                  <input
+                    type="text"
+                    value={formCity}
+                    onChange={(e) => setFormCity(e.target.value)}
+                    placeholder="Ex: São Paulo"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white"
+                  />
+                </div>
+                <div className="sm:col-span-2">
+                  <label className="block font-bold text-slate-600 dark:text-slate-300 mb-1">
+                    UF
+                  </label>
+                  <input
+                    type="text"
+                    maxLength={2}
+                    value={formState}
+                    onChange={(e) => setFormState(e.target.value.toUpperCase())}
+                    placeholder="SP"
+                    className="w-full px-2.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white uppercase"
+                  />
+                </div>
+                <div className="sm:col-span-5">
+                  <label className="block font-bold text-slate-600 dark:text-slate-300 mb-1">
+                    CPF / Registro (Opcional)
+                  </label>
+                  <input
+                    type="text"
+                    value={formDocument}
+                    onChange={(e) => setFormDocument(e.target.value)}
+                    placeholder="000.000.000-00"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block font-bold text-slate-600 dark:text-slate-300 mb-1">
+                  LinkedIn / Instagram / Site (Opcional)
+                </label>
+                <input
+                  type="text"
+                  value={formWebsite}
+                  onChange={(e) => setFormWebsite(e.target.value)}
+                  placeholder="https://... ou @perfil"
+                  className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white"
+                />
               </div>
 
               <div>

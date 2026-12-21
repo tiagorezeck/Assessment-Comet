@@ -14,6 +14,7 @@ import {
   Link2,
   List,
   Mail,
+  MapPin,
   Pencil,
   Phone,
   Play,
@@ -22,6 +23,8 @@ import {
   Sparkles,
   Stethoscope,
   Trash2,
+  UserCheck,
+  UserPlus,
   Users,
 } from 'lucide-react';
 import {
@@ -46,12 +49,13 @@ import {
 } from '../interrelations/multiTestEnricher';
 import { TeamMatrixView } from '../../components/team/TeamMatrixView';
 import { CollaboratorsListCard } from '../../components/team/CollaboratorsListCard';
+import { CandidatesPanel } from '../../components/team/CandidatesPanel';
 import { InterrelationsTab } from '../interrelations/InterrelationsTab';
 import { LeadershipDiagnosis } from '../../components/team/LeadershipDiagnosis';
 import { ChallengeMap } from '../personal/challenge-map/ChallengeMap';
 
 export type CadastrosMode = 'companies' | 'professionals' | 'people';
-type OrgWorkspaceTab = 'collaborators' | 'matrix' | 'interrelations' | 'leaders' | 'tests';
+type OrgWorkspaceTab = 'collaborators' | 'matrix' | 'interrelations' | 'leaders' | 'tests' | 'candidates';
 
 interface AdminCadastrosPanelProps {
   mode: CadastrosMode;
@@ -90,6 +94,9 @@ interface PersonSummary {
   email: string;
   whatsapp?: string;
   profissao?: string;
+  avatarUrl?: string;
+  city?: string;
+  state?: string;
   status: 'active' | 'blocked';
   tests: CompletedTestRecord[];
   dimensionsCompleted: number;
@@ -190,9 +197,19 @@ export const AdminCadastrosPanel: React.FC<AdminCadastrosPanelProps> = ({
     [companies, selectedOrgId]
   );
 
-  const selectedOrgTests = useMemo(
+  const selectedOrgAllTests = useMemo(
     () => (selectedOrg ? tests.filter((t) => t.companyId === selectedOrg.id) : []),
     [tests, selectedOrg]
+  );
+
+  const selectedOrgTests = useMemo(
+    () => selectedOrgAllTests.filter((t) => t.audience !== 'candidato'),
+    [selectedOrgAllTests]
+  );
+
+  const selectedOrgCandidates = useMemo(
+    () => selectedOrgAllTests.filter((t) => t.audience === 'candidato'),
+    [selectedOrgAllTests]
   );
 
   const selectedOrgAnalytics = useMemo(() => {
@@ -215,6 +232,9 @@ export const AdminCadastrosPanel: React.FC<AdminCadastrosPanelProps> = ({
           email: u.email,
           whatsapp: u.whatsapp,
           profissao: u.profissao,
+          avatarUrl: u.avatarUrl,
+          city: u.city,
+          state: u.state,
           status: u.status,
           tests: [],
           dimensionsCompleted: 0,
@@ -235,6 +255,7 @@ export const AdminCadastrosPanel: React.FC<AdminCadastrosPanelProps> = ({
             email: t.participantEmail || 'Sem e-mail',
             whatsapp: t.participantWhatsapp,
             profissao: t.participantRole,
+            avatarUrl: t.avatarUrl,
             status: 'active',
             tests: [],
             dimensionsCompleted: 0,
@@ -242,6 +263,7 @@ export const AdminCadastrosPanel: React.FC<AdminCadastrosPanelProps> = ({
           };
           map.set(key, entry);
         }
+        if (!entry.avatarUrl && t.avatarUrl) entry.avatarUrl = t.avatarUrl;
         entry.tests.push(t);
         if (!entry.lastActivityAt || t.completedAt > entry.lastActivityAt) {
           entry.lastActivityAt = t.completedAt;
@@ -330,6 +352,12 @@ export const AdminCadastrosPanel: React.FC<AdminCadastrosPanelProps> = ({
         icon: <ClipboardList className="w-4 h-4" />,
         count: selectedOrgTests.length,
       },
+      {
+        id: 'candidates',
+        label: 'Candidatos',
+        icon: <UserPlus className="w-4 h-4" />,
+        count: selectedOrgCandidates.length,
+      },
     ];
 
     return (
@@ -346,6 +374,23 @@ export const AdminCadastrosPanel: React.FC<AdminCadastrosPanelProps> = ({
                 <ArrowLeft className="w-3.5 h-3.5" />
                 <span>Voltar</span>
               </button>
+              {selectedOrg.logoUrl ? (
+                <img
+                  src={selectedOrg.logoUrl}
+                  alt={selectedOrg.name}
+                  className={`w-12 h-12 object-cover border border-slate-200 dark:border-slate-700 shrink-0 ${
+                    kind === 'profissional' ? 'rounded-full' : 'rounded-xl'
+                  }`}
+                />
+              ) : (
+                <div
+                  className={`w-12 h-12 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-extrabold text-sm flex items-center justify-center shrink-0 ${
+                    kind === 'profissional' ? 'rounded-full' : 'rounded-xl'
+                  }`}
+                >
+                  {(selectedOrg.name || 'E').slice(0, 2).toUpperCase()}
+                </div>
+              )}
               <div className="min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
                   <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg border text-[11px] font-bold ${badge.cls}`}>
@@ -364,10 +409,37 @@ export const AdminCadastrosPanel: React.FC<AdminCadastrosPanelProps> = ({
                 <h2 style={{ fontFamily: FONT }} className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white mt-1 truncate">
                   {selectedOrg.name}
                 </h2>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
-                  {selectedOrg.cnpj ? `Doc: ${selectedOrg.cnpj} · ` : ''}
-                  {ledger?.activePlanName ? `Plano: ${ledger.activePlanName}` : 'Sem plano ativo'}
-                </p>
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                  {selectedOrg.responsibleName && (
+                    <span className="inline-flex items-center gap-1 font-semibold text-slate-700 dark:text-slate-300">
+                      <UserCheck className="w-3 h-3 text-indigo-500" />
+                      {selectedOrg.responsibleName}
+                      {selectedOrg.responsibleRole ? ` (${selectedOrg.responsibleRole})` : ''}
+                    </span>
+                  )}
+                  {selectedOrg.email && (
+                    <span className="inline-flex items-center gap-1">
+                      <Mail className="w-3 h-3" />
+                      {selectedOrg.email}
+                    </span>
+                  )}
+                  {selectedOrg.phone && (
+                    <span className="inline-flex items-center gap-1">
+                      <Phone className="w-3 h-3" />
+                      {selectedOrg.phone}
+                    </span>
+                  )}
+                  {(selectedOrg.city || selectedOrg.state) && (
+                    <span className="inline-flex items-center gap-1">
+                      <MapPin className="w-3 h-3" />
+                      {[selectedOrg.city, selectedOrg.state].filter(Boolean).join(' / ')}
+                    </span>
+                  )}
+                  <span>
+                    {selectedOrg.cnpj ? `Doc: ${selectedOrg.cnpj} · ` : ''}
+                    {ledger?.activePlanName ? `Plano: ${ledger.activePlanName}` : 'Sem plano ativo'}
+                  </span>
+                </div>
               </div>
             </div>
 
@@ -577,6 +649,19 @@ export const AdminCadastrosPanel: React.FC<AdminCadastrosPanelProps> = ({
               </div>
             )}
           </div>
+        )}
+
+        {orgWorkspaceTab === 'candidates' && (
+          <CandidatesPanel
+            candidates={selectedOrgCandidates}
+            companyName={selectedOrg.name}
+            onViewReport={onViewReport}
+            onDeleteRecord={onDeleteTest}
+            onPromoteToCollaborator={(rec) =>
+              onAddMemberToCompany(selectedOrg.id, { ...rec, audience: 'colaborador' })
+            }
+            onOpenCandidateLinkGenerator={() => onOpenQuickLinks(selectedOrg.id)}
+          />
         )}
       </div>
     );
@@ -818,20 +903,45 @@ export const AdminCadastrosPanel: React.FC<AdminCadastrosPanelProps> = ({
                         {comp.accessCode}
                       </span>
                     </div>
-                    <div>
-                      <h4 className="font-extrabold text-base text-slate-900 dark:text-white leading-snug">
-                        {comp.name}
-                      </h4>
-                      {comp.specialty && (
-                        <div className="text-xs font-semibold text-violet-600 dark:text-violet-400 mt-0.5">
-                          {comp.specialty}
+                    <div className="flex items-start gap-3">
+                      {comp.logoUrl ? (
+                        <img
+                          src={comp.logoUrl}
+                          alt={comp.name}
+                          className={`w-12 h-12 object-cover border border-slate-200 dark:border-slate-700 shrink-0 ${
+                            kind === 'profissional' ? 'rounded-full' : 'rounded-xl'
+                          }`}
+                        />
+                      ) : (
+                        <div
+                          className={`w-12 h-12 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-extrabold text-sm flex items-center justify-center shrink-0 ${
+                            kind === 'profissional' ? 'rounded-full' : 'rounded-xl'
+                          }`}
+                        >
+                          {(comp.name || 'E').slice(0, 2).toUpperCase()}
                         </div>
                       )}
-                      {comp.cnpj && (
-                        <div className="text-[11px] text-slate-500 font-mono mt-0.5">
-                          Doc: {comp.cnpj}
-                        </div>
-                      )}
+                      <div className="min-w-0 flex-1">
+                        <h4 className="font-extrabold text-base text-slate-900 dark:text-white leading-snug truncate">
+                          {comp.name}
+                        </h4>
+                        {comp.specialty && (
+                          <div className="text-xs font-semibold text-violet-600 dark:text-violet-400 mt-0.5 truncate">
+                            {comp.specialty}
+                          </div>
+                        )}
+                        {comp.responsibleName && (
+                          <div className="text-[11px] text-slate-600 dark:text-slate-300 mt-0.5 truncate">
+                            Resp.: <strong>{comp.responsibleName}</strong>
+                            {comp.responsibleRole ? ` · ${comp.responsibleRole}` : ''}
+                          </div>
+                        )}
+                        {(comp.phone || comp.email || comp.city) && (
+                          <div className="text-[11px] text-slate-400 mt-0.5 truncate">
+                            {[comp.phone, comp.email, [comp.city, comp.state].filter(Boolean).join('/')].filter(Boolean).join(' · ')}
+                          </div>
+                        )}
+                      </div>
                     </div>
                     <div className="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-1 text-xs">
                       <div className="flex justify-between text-slate-600 dark:text-slate-300">
@@ -913,10 +1023,37 @@ export const AdminCadastrosPanel: React.FC<AdminCadastrosPanelProps> = ({
                         className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 cursor-pointer"
                       >
                         <td className="py-3.5 px-5">
-                          <div className="font-bold text-slate-900 dark:text-white">{comp.name}</div>
-                          {comp.specialty && (
-                            <div className="text-[11px] text-violet-600 dark:text-violet-400">{comp.specialty}</div>
-                          )}
+                          <div className="flex items-center gap-2.5">
+                            {comp.logoUrl ? (
+                              <img
+                                src={comp.logoUrl}
+                                alt={comp.name}
+                                className={`w-8 h-8 object-cover border border-slate-200 dark:border-slate-700 shrink-0 ${
+                                  kind === 'profissional' ? 'rounded-full' : 'rounded-lg'
+                                }`}
+                              />
+                            ) : (
+                              <div
+                                className={`w-8 h-8 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[10px] font-bold flex items-center justify-center shrink-0 ${
+                                  kind === 'profissional' ? 'rounded-full' : 'rounded-lg'
+                                }`}
+                              >
+                                {(comp.name || 'E').slice(0, 2).toUpperCase()}
+                              </div>
+                            )}
+                            <div className="min-w-0">
+                              <div className="font-bold text-slate-900 dark:text-white truncate">{comp.name}</div>
+                              {comp.responsibleName && (
+                                <div className="text-[11px] text-slate-500 truncate">
+                                  {comp.responsibleName}
+                                  {comp.responsibleRole ? ` · ${comp.responsibleRole}` : ''}
+                                </div>
+                              )}
+                              {!comp.responsibleName && comp.specialty && (
+                                <div className="text-[11px] text-violet-600 dark:text-violet-400 truncate">{comp.specialty}</div>
+                              )}
+                            </div>
+                          </div>
                         </td>
                         <td className="py-3.5 px-5">
                           <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border text-[10px] font-bold ${badge.cls}`}>
@@ -985,13 +1122,26 @@ export const AdminCadastrosPanel: React.FC<AdminCadastrosPanelProps> = ({
               >
                 <div className="space-y-2">
                   <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0">
-                      <h4 className="font-extrabold text-sm text-slate-900 dark:text-white truncate">
-                        {p.name}
-                      </h4>
-                      {p.profissao && (
-                        <div className="text-[11px] font-semibold text-slate-500">{p.profissao}</div>
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      {p.avatarUrl ? (
+                        <img
+                          src={p.avatarUrl}
+                          alt={p.name}
+                          className="w-10 h-10 rounded-full object-cover border border-slate-200 dark:border-slate-700 shrink-0"
+                        />
+                      ) : (
+                        <div className="w-10 h-10 rounded-full bg-orange-50 dark:bg-orange-950/50 text-[#F26522] font-extrabold text-xs flex items-center justify-center shrink-0">
+                          {(p.name || 'P').slice(0, 2).toUpperCase()}
+                        </div>
                       )}
+                      <div className="min-w-0">
+                        <h4 className="font-extrabold text-sm text-slate-900 dark:text-white truncate">
+                          {p.name}
+                        </h4>
+                        {p.profissao && (
+                          <div className="text-[11px] font-semibold text-slate-500 truncate">{p.profissao}</div>
+                        )}
+                      </div>
                     </div>
                     <span
                       className={`px-2 py-0.5 rounded-lg text-[10px] font-bold shrink-0 ${
@@ -1049,8 +1199,23 @@ export const AdminCadastrosPanel: React.FC<AdminCadastrosPanelProps> = ({
                       className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 cursor-pointer"
                     >
                       <td className="py-3.5 px-5">
-                        <div className="font-bold text-slate-900 dark:text-white">{p.name}</div>
-                        {p.profissao && <div className="text-[11px] text-slate-400">{p.profissao}</div>}
+                        <div className="flex items-center gap-2.5">
+                          {p.avatarUrl ? (
+                            <img
+                              src={p.avatarUrl}
+                              alt={p.name}
+                              className="w-8 h-8 rounded-full object-cover border border-slate-200 dark:border-slate-700 shrink-0"
+                            />
+                          ) : (
+                            <div className="w-8 h-8 rounded-full bg-orange-50 dark:bg-orange-950/50 text-[#F26522] font-bold text-[10px] flex items-center justify-center shrink-0">
+                              {(p.name || 'P').slice(0, 2).toUpperCase()}
+                            </div>
+                          )}
+                          <div className="min-w-0">
+                            <div className="font-bold text-slate-900 dark:text-white truncate">{p.name}</div>
+                            {p.profissao && <div className="text-[11px] text-slate-400 truncate">{p.profissao}</div>}
+                          </div>
+                        </div>
                       </td>
                       <td className="py-3.5 px-5 text-slate-600 dark:text-slate-300">
                         <div>{p.email}</div>

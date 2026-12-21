@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { AuthUser, PendingInviteContext, UserRole } from '../../types/auth';
+import { AuthUser, COMMON_ROLE_OPTIONS, PendingInviteContext, UserRole } from '../../types/auth';
+import { ImageUploadAdjuster } from '../../components/ui/ImageUploadAdjuster';
 import {
   DEMO_ACCESS_CREDENTIALS,
   getStoredCompanies,
@@ -72,6 +73,10 @@ export const LoginView: React.FC<LoginViewProps> = ({
   const [birthDate, setBirthDate] = useState('');
   const [profissao, setProfissao] = useState('');
   const [whatsapp, setWhatsapp] = useState('');
+  const [avatarUrl, setAvatarUrl] = useState<string | undefined>(undefined);
+  const [city, setCity] = useState('');
+  const [stateUf, setStateUf] = useState('');
+  const [website, setWebsite] = useState('');
 
   // Company signup / selection state
   const [companySelectionMode, setCompanySelectionMode] = useState<'new' | 'existing'>(
@@ -188,6 +193,16 @@ export const LoginView: React.FC<LoginViewProps> = ({
     setAuthError(null);
     if (inviteBlocked) return;
 
+    if (
+      effectiveMode === 'signup' &&
+      isInviteRegistration &&
+      pendingInvite?.requirePhoto &&
+      !avatarUrl
+    ) {
+      setAuthError('A foto de perfil é obrigatória para iniciar esta avaliação. Anexe e ajuste sua foto acima.');
+      return;
+    }
+
     setSubmitting(true);
     try {
       const endpoint = effectiveMode === 'signup' ? '/api/auth/register' : '/api/auth/login';
@@ -200,6 +215,11 @@ export const LoginView: React.FC<LoginViewProps> = ({
               birthDate: birthDate.trim() || undefined,
               profissao: profissao.trim() || undefined,
               whatsapp: whatsapp.trim() || undefined,
+              avatarUrl:
+                isInviteRegistration && !pendingInvite?.requirePhoto ? undefined : avatarUrl || undefined,
+              city: city.trim() || undefined,
+              state: stateUf.trim().toUpperCase() || undefined,
+              website: website.trim() || undefined,
               companyId: pendingInvite?.companyId || undefined,
               companyName: effectiveCompanyName || empresaInput.trim() || undefined,
             }
@@ -243,6 +263,12 @@ export const LoginView: React.FC<LoginViewProps> = ({
         profissao: data.user.profissao || profissao.trim() || undefined,
         whatsapp: data.user.whatsapp || whatsapp.trim() || undefined,
         birthDate: data.user.birthDate || birthDate.trim() || undefined,
+        avatarUrl:
+          data.user.avatarUrl ||
+          (isInviteRegistration && !pendingInvite?.requirePhoto ? undefined : avatarUrl),
+        city: data.user.city || city.trim() || undefined,
+        state: data.user.state || stateUf.trim().toUpperCase() || undefined,
+        website: data.user.website || website.trim() || undefined,
       };
       syncUserOnAuth(loggedUser);
       onLogin(loggedUser);
@@ -716,6 +742,37 @@ export const LoginView: React.FC<LoginViewProps> = ({
             {/* Campos de Cadastro (apenas quando em mode === 'signup') */}
             {effectiveMode === 'signup' && (
               <>
+                {isInviteRegistration && pendingInvite?.audience === 'candidato' && (
+                  <div className="p-3 rounded-xl border border-sky-200 dark:border-sky-800 bg-sky-50/70 dark:bg-sky-950/40 text-xs text-sky-900 dark:text-sky-200 font-bold flex items-center gap-2">
+                    <Briefcase className="w-4 h-4 text-sky-600 shrink-0" />
+                    <span>
+                      Cadastro de Candidato à Vaga
+                      {pendingInvite.jobTitle ? ` · ${pendingInvite.jobTitle}` : ''}
+                    </span>
+                  </div>
+                )}
+
+                {/* REGRA ESTRITA DE FOTO: em links de convite, SÓ aparece se requirePhoto === true */}
+                {(!isInviteRegistration || Boolean(pendingInvite?.requirePhoto)) && (
+                  <ImageUploadAdjuster
+                    value={avatarUrl}
+                    onChange={setAvatarUrl}
+                    label={
+                      selectedRole === 'empresa' && !isInviteRegistration
+                        ? 'Foto do Responsável ou Logo'
+                        : 'Foto de Perfil'
+                    }
+                    helperText={
+                      isInviteRegistration && pendingInvite?.requirePhoto
+                        ? 'Foto obrigatória para iniciar esta avaliação. Envie ou cole um link e ajuste o enquadramento.'
+                        : 'Opcional — envie uma foto ou cole um link (URL) e ajuste o zoom.'
+                    }
+                    required={Boolean(isInviteRegistration && pendingInvite?.requirePhoto)}
+                    defaultShape="circle"
+                    compact
+                  />
+                )}
+
                 <div>
                   <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
                     Nome Completo: <span className="text-rose-500">*</span>
@@ -764,12 +821,18 @@ export const LoginView: React.FC<LoginViewProps> = ({
                     </div>
                     <input
                       type="text"
+                      list="signup-role-suggestions"
                       required
                       value={profissao}
                       onChange={(e) => setProfissao(e.target.value)}
-                      placeholder="Ex: Analista, Coordenador, Gestor de RH..."
+                      placeholder="Ex: Empresário, Gestor, Líder, Analista de RH..."
                       className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-sm focus:outline-hidden focus:ring-2 focus:ring-indigo-500 bg-slate-50/50 dark:bg-slate-800/60"
                     />
+                    <datalist id="signup-role-suggestions">
+                      {COMMON_ROLE_OPTIONS.filter((o) => o !== 'Outro').map((opt) => (
+                        <option key={opt} value={opt} />
+                      ))}
+                    </datalist>
                   </div>
                 </div>
 
@@ -817,6 +880,48 @@ export const LoginView: React.FC<LoginViewProps> = ({
                     />
                   </div>
                 </div>
+
+                {!isInviteRegistration && (
+                  <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                    <div className="sm:col-span-5">
+                      <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
+                        Cidade <span className="text-slate-400 font-normal">(Opcional)</span>
+                      </label>
+                      <input
+                        type="text"
+                        value={city}
+                        onChange={(e) => setCity(e.target.value)}
+                        placeholder="Ex: São Paulo"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-sm bg-slate-50/50 dark:bg-slate-800/60"
+                      />
+                    </div>
+                    <div className="sm:col-span-2">
+                      <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
+                        UF
+                      </label>
+                      <input
+                        type="text"
+                        maxLength={2}
+                        value={stateUf}
+                        onChange={(e) => setStateUf(e.target.value.toUpperCase())}
+                        placeholder="SP"
+                        className="w-full px-2.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-sm uppercase bg-slate-50/50 dark:bg-slate-800/60"
+                      />
+                    </div>
+                    <div className="sm:col-span-5">
+                      <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
+                        LinkedIn / Site <span className="text-slate-400 font-normal">(Opcional)</span>
+                      </label>
+                      <input
+                        type="text"
+                        value={website}
+                        onChange={(e) => setWebsite(e.target.value)}
+                        placeholder="https://... ou @perfil"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-sm bg-slate-50/50 dark:bg-slate-800/60"
+                      />
+                    </div>
+                  </div>
+                )}
               </>
             )}
 

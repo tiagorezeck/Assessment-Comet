@@ -463,6 +463,9 @@ export default function App() {
           label: cleanMatch.link?.label,
           expiredOrInactive,
           quotaExhausted,
+          audience: cleanMatch.link?.audience === 'candidato' ? 'candidato' : 'colaborador',
+          jobTitle: cleanMatch.link?.jobTitle,
+          requirePhoto: Boolean(cleanMatch.link?.requirePhoto),
         };
       }
 
@@ -509,6 +512,9 @@ export default function App() {
             Number(link.amountPaid || 0) > 0 ? Number(link.amountPaid) : undefined,
           recipientName: link.recipientName,
           paymentNotes: link.paymentNotes,
+          audience: link.audience === 'candidato' ? 'candidato' : 'colaborador',
+          jobTitle: link.jobTitle,
+          requirePhoto: Boolean(link.requirePhoto),
         };
       }
 
@@ -613,6 +619,9 @@ export default function App() {
           Number(info.amountPaid || 0) > 0 ? Number(info.amountPaid) : undefined,
         recipientName: info.recipientName || undefined,
         paymentNotes: info.paymentNotes || undefined,
+        audience: info.audience === 'candidato' ? 'candidato' : 'colaborador',
+        jobTitle: info.jobTitle || undefined,
+        requirePhoto: Boolean(info.requirePhoto),
       };
     } catch {
       return null;
@@ -1452,11 +1461,14 @@ export default function App() {
       participantEmail: participantEmail.trim() || currentUser?.email,
       participantBirthDate: currentUser?.birthDate,
       participantWhatsapp: currentUser?.whatsapp,
-      participantRole: currentUser?.profissao || 'Geral',
+      participantRole: activeInviteMeta?.jobTitle || currentUser?.profissao || 'Geral',
       inviteToken: activeInviteMeta?.token,
       companyId: effectiveCompany?.id,
       companyName: effectiveCompany?.name,
       department: currentUser?.profissao || 'Geral',
+      avatarUrl: currentUser?.avatarUrl,
+      audience: activeInviteMeta?.audience || 'colaborador',
+      jobTitle: activeInviteMeta?.jobTitle,
       completedAt: new Date().toISOString(),
       scores: s,
       breakdown,

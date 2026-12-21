@@ -1213,12 +1213,16 @@ export function createAdminFreeInviteLink(params: {
   amountPaid?: number;
   recipientName?: string;
   paymentNotes?: string;
+  audience?: 'colaborador' | 'candidato';
+  jobTitle?: string;
+  requirePhoto?: boolean;
 }): InviteLink {
   const normalizedIds = params.testIds.map(normalizeTestId);
   const firstCode = (normalizedIds[0] || 'COMET').toUpperCase().slice(0, 6);
   const parsedAmount = Number(params.amountPaid || 0);
   const isPaid = params.paymentMode === 'paid' && Number.isFinite(parsedAmount) && parsedAmount > 0;
-  const prefix = isPaid ? `PAGO-${firstCode}` : `FREE-${firstCode}`;
+  const audience = params.audience === 'candidato' ? 'candidato' : 'colaborador';
+  const prefix = isPaid ? `PAGO-${firstCode}` : audience === 'candidato' ? `CAND-${firstCode}` : `FREE-${firstCode}`;
   const defaultLabel = isPaid
     ? `Link Avulso Pago (R$ ${parsedAmount.toFixed(2).replace('.', ',')}) — ${normalizedIds.length} teste${normalizedIds.length > 1 ? 's' : ''}`
     : `Convite Gratuito (${normalizedIds.length} teste${normalizedIds.length > 1 ? 's' : ''})`;
@@ -1239,6 +1243,9 @@ export function createAdminFreeInviteLink(params: {
     recipientName: params.recipientName?.trim() || undefined,
     paymentNotes: params.paymentNotes?.trim() || undefined,
     isDirectAdminLink: true,
+    audience,
+    jobTitle: audience === 'candidato' ? params.jobTitle?.trim() || undefined : undefined,
+    requirePhoto: Boolean(params.requirePhoto),
   };
   saveInviteLinks([newLink, ...getInviteLinks()]);
   if (!isDemoSessionActive()) {
@@ -1434,6 +1441,9 @@ export function createCompanyTestInviteLink(params: {
   testId?: string;
   testIds?: string[];
   label?: string;
+  audience?: 'colaborador' | 'candidato';
+  jobTitle?: string;
+  requirePhoto?: boolean;
 }): InviteLink {
   const rawList =
     params.testIds && params.testIds.length > 0
@@ -1442,22 +1452,32 @@ export function createCompanyTestInviteLink(params: {
       ? [params.testId]
       : ['disc'];
   const normalizedIds = Array.from(new Set(rawList.map(normalizeTestId)));
+  const audience = params.audience === 'candidato' ? 'candidato' : 'colaborador';
+  const jobTitle = audience === 'candidato' ? params.jobTitle?.trim() || undefined : undefined;
+  const requirePhoto = Boolean(params.requirePhoto);
+
   const existing = getInviteLinks().find(
     (l) =>
       l.type === 'company' &&
       l.companyId === params.companyId &&
       l.active &&
+      (l.audience || 'colaborador') === audience &&
+      Boolean(l.requirePhoto) === requirePhoto &&
+      (l.jobTitle || '') === (jobTitle || '') &&
       l.testIds.length === normalizedIds.length &&
       normalizedIds.every((id) => l.testIds.map(normalizeTestId).includes(id))
   );
   if (existing) return existing;
 
   const firstSlug = normalizedIds[0] || 'disc';
+  const prefix = audience === 'candidato' ? 'CAND' : 'EMP';
   const newLink: InviteLink = {
-    id: `inv_emp_${Date.now()}_${firstSlug}`,
-    token: generateToken(`EMP-${firstSlug.toUpperCase().slice(0, 5)}`),
+    id: `inv_emp_${Date.now()}_${firstSlug}_${Math.random().toString(36).slice(2, 5)}`,
+    token: generateToken(`${prefix}-${firstSlug.toUpperCase().slice(0, 5)}`),
     type: 'company',
-    label: params.label || `${params.companyName} — ${firstSlug.toUpperCase()}`,
+    label:
+      params.label ||
+      `${params.companyName} — ${firstSlug.toUpperCase()}${audience === 'candidato' ? ` (Candidato${jobTitle ? `: ${jobTitle}` : ''})` : ''}`,
     testIds: normalizedIds,
     companyId: params.companyId,
     companyName: params.companyName,
@@ -1466,6 +1486,9 @@ export function createCompanyTestInviteLink(params: {
     active: true,
     createdAt: new Date().toISOString(),
     redeemedUsers: [],
+    audience,
+    jobTitle,
+    requirePhoto,
   };
   saveInviteLinks([newLink, ...getInviteLinks()]);
   if (!isDemoSessionActive()) {
@@ -1558,7 +1581,9 @@ export function buildCompanyCleanInviteUrl(params: {
 }
 
 export function buildInviteUrl(link: InviteLink): string {
-  if (link.type === 'company' && link.companyId && link.testIds.length > 0) {
+  const hasCustomOptions =
+    link.audience === 'candidato' || Boolean(link.requirePhoto) || Boolean(link.jobTitle);
+  if (link.type === 'company' && link.companyId && link.testIds.length > 0 && !hasCustomOptions) {
     return buildCompanyCleanInviteUrl({
       companyId: link.companyId,
       companyName: link.companyName,

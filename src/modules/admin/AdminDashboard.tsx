@@ -49,6 +49,7 @@ import { AdminDatabasePanel } from './AdminDatabasePanel';
 import { AdminQuickLinksPanel, QuickLinksSubTab } from './AdminQuickLinksPanel';
 import { AdminOverviewDashboard } from './AdminOverviewDashboard';
 import { AdminCadastrosPanel } from './AdminCadastrosPanel';
+import { OrganizationProfileModal } from '../../components/ui/OrganizationProfileModal';
 import { scrollPageToTop } from '../../utils/scrollTop';
 import {
   createAdminDemoLink,
@@ -306,49 +307,20 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
   const openNewOrgModal = (defaultKind: OrganizationKind = 'empresa') => {
     setEditingCompanyId(null);
-    setNewCompanyName('');
-    setNewCompanyCnpj('');
-    setNewCompanyCode('');
     setNewCompanyKind(defaultKind);
-    setNewCompanySpecialty('');
     setShowNewCompanyModal(true);
   };
 
   const openEditOrgModal = (comp: Company) => {
     setEditingCompanyId(comp.id);
-    setNewCompanyName(comp.name);
-    setNewCompanyCnpj(comp.cnpj || '');
-    setNewCompanyCode(comp.accessCode);
     setNewCompanyKind(getOrganizationKind(comp));
-    setNewCompanySpecialty(comp.specialty || '');
     setShowNewCompanyModal(true);
   };
 
-  const handleCreateCompany = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newCompanyName.trim()) return;
-
-    const existing = editingCompanyId ? companies.find((c) => c.id === editingCompanyId) : undefined;
-    const id = existing?.id || `empresa_${Date.now()}`;
-    const code = (newCompanyCode || existing?.accessCode || newCompanyName.slice(0, 4).toUpperCase() + '-2026').trim();
-    const newComp: Company = {
-      id,
-      name: newCompanyName.trim(),
-      cnpj: newCompanyCnpj.trim() || undefined,
-      accessCode: code,
-      departmentList: existing?.departmentList || ['Geral', 'Operações', 'Comercial'],
-      createdAt: existing?.createdAt || new Date().toISOString(),
-      organizationType: newCompanyKind,
-      specialty: newCompanyKind === 'profissional' ? newCompanySpecialty.trim() || undefined : undefined,
-    };
-
+  const handleSaveOrgProfile = (newComp: Company) => {
     const updated = saveCompany(newComp);
     setCompanies(updated);
     setEditingCompanyId(null);
-    setNewCompanyName('');
-    setNewCompanyCnpj('');
-    setNewCompanyCode('');
-    setNewCompanySpecialty('');
     setShowNewCompanyModal(false);
   };
 
@@ -1419,124 +1391,17 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         )}
       </div>
 
-      {/* Modal para Cadastrar / Editar Empresa, Instituição, Recrutador ou Profissional */}
-      {showNewCompanyModal && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 z-50">
-          <div className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 rounded-2xl p-6 sm:p-8 max-w-md w-full shadow-2xl border border-slate-200 dark:border-slate-800">
-            <div className="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800 mb-6">
-              <h3 style={{ fontFamily: FONT }} className="text-xl font-bold text-slate-900 dark:text-white">
-                {editingCompanyId ? 'Editar Cadastro' : 'Novo Cadastro'}
-              </h3>
-              <button
-                type="button"
-                onClick={() => setShowNewCompanyModal(false)}
-                className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center text-slate-500 cursor-pointer"
-              >
-                <span className="font-bold">×</span>
-              </button>
-            </div>
-
-            <form onSubmit={handleCreateCompany} className="space-y-4">
-              <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                  Tipo de Cadastro *
-                </label>
-                <select
-                  value={newCompanyKind}
-                  onChange={(e) => setNewCompanyKind(e.target.value as OrganizationKind)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold text-slate-900 dark:text-white cursor-pointer"
-                >
-                  {(Object.keys(ORGANIZATION_KIND_LABELS) as OrganizationKind[]).map((kind) => (
-                    <option key={kind} value={kind}>
-                      {ORGANIZATION_KIND_LABELS[kind]}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              {newCompanyKind === 'profissional' && (
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                    Especialidade / Atuação
-                  </label>
-                  <input
-                    type="text"
-                    value={newCompanySpecialty}
-                    onChange={(e) => setNewCompanySpecialty(e.target.value)}
-                    placeholder="Ex: Psicólogo(a), Psicanalista, Coach, Terapeuta..."
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold text-slate-900 dark:text-white"
-                  />
-                </div>
-              )}
-
-              <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                  {newCompanyKind === 'profissional'
-                    ? 'Nome Completo ou Clínica / Consultório *'
-                    : 'Nome da Empresa, Escola ou Recrutador *'}
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={newCompanyName}
-                  onChange={(e) => setNewCompanyName(e.target.value)}
-                  placeholder={
-                    newCompanyKind === 'profissional'
-                      ? 'Ex: Dra. Ana Paula / Espaço Mente'
-                      : 'Ex: Escola Modelo / Nexus Corp'
-                  }
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold text-slate-900 dark:text-white"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                  {newCompanyKind === 'profissional' ? 'CPF / CNPJ ou Registro CRP/CRM (Opcional)' : 'CNPJ (Opcional)'}
-                </label>
-                <input
-                  type="text"
-                  value={newCompanyCnpj}
-                  onChange={(e) => setNewCompanyCnpj(e.target.value)}
-                  placeholder={
-                    newCompanyKind === 'profissional' ? 'Ex: CRP 06/123456' : '00.000.000/0001-00'
-                  }
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold text-slate-900 dark:text-white"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                  Código de Acesso (Opcional)
-                </label>
-                <input
-                  type="text"
-                  value={newCompanyCode}
-                  onChange={(e) => setNewCompanyCode(e.target.value)}
-                  placeholder="Ex: NEXUS-2026"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold text-slate-900 dark:text-white"
-                />
-              </div>
-
-              <div className="flex justify-end gap-3 pt-4 border-t border-slate-100 dark:border-slate-800">
-                <button
-                  type="button"
-                  onClick={() => setShowNewCompanyModal(false)}
-                  className="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
-                >
-                  Cancelar
-                </button>
-                <button
-                  type="submit"
-                  style={{ background: NAVY }}
-                  className="px-5 py-2.5 rounded-xl text-white font-bold text-xs shadow-md cursor-pointer hover:opacity-95"
-                >
-                  {editingCompanyId ? 'Salvar Alterações' : 'Salvar Cadastro'}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
+      {/* Modal Completo para Cadastrar / Editar Empresa, Instituição, Recrutador ou Profissional */}
+      <OrganizationProfileModal
+        open={showNewCompanyModal}
+        editingCompany={editingCompanyId ? companies.find((c) => c.id === editingCompanyId) || null : null}
+        defaultKind={newCompanyKind}
+        onClose={() => {
+          setShowNewCompanyModal(false);
+          setEditingCompanyId(null);
+        }}
+        onSave={handleSaveOrgProfile}
+      />
 
       {/* Modal Admin: Gerador de Link Temporário Demo (Carlos Completo) */}
       {showDemoModal && (

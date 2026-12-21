@@ -16,6 +16,7 @@ import { FONT, SANS, T } from '../../data/discData';
 import { DiscStyle } from '../../types/disc';
 import { TeamMatrixView } from '../../components/team/TeamMatrixView';
 import { CollaboratorsListCard } from '../../components/team/CollaboratorsListCard';
+import { CandidatesPanel } from '../../components/team/CandidatesPanel';
 import { LeadershipDiagnosis } from '../../components/team/LeadershipDiagnosis';
 import {
   Users,
@@ -27,6 +28,7 @@ import {
   Lock,
   FileSpreadsheet,
   Smartphone,
+  UserPlus,
 } from 'lucide-react';
 import { InterrelationsTab } from '../interrelations/InterrelationsTab';
 import { computeCompanyAnalytics } from '../interrelations/multiTestEnricher';
@@ -57,7 +59,7 @@ export const CompanyDashboard: React.FC<CompanyDashboardProps> = ({
   onOpenOffers,
   hideIan = false,
 }) => {
-  const [activeTab, setActiveTab] = useState<'collaborators' | 'matrix' | 'table' | 'interrelations' | 'leaders' | 'link' | 'sync'>('collaborators');
+  const [activeTab, setActiveTab] = useState<'collaborators' | 'matrix' | 'table' | 'interrelations' | 'leaders' | 'link' | 'candidates' | 'sync'>('collaborators');
   const [tests, setTests] = useState<CompletedTestRecord[]>(getStoredTests());
   const [, setSyncTick] = useState(0);
   const bridgeHandlersRef = React.useRef<{
@@ -138,9 +140,19 @@ export const CompanyDashboard: React.FC<CompanyDashboardProps> = ({
       createdAt: new Date().toISOString(),
     };
 
-  const companyTests = useMemo(
+  const companyTestsAll = useMemo(
     () => tests.filter((t) => t.companyId === company.id),
     [tests, company.id]
+  );
+
+  const companyTests = useMemo(
+    () => companyTestsAll.filter((t) => t.audience !== 'candidato'),
+    [companyTestsAll]
+  );
+
+  const candidateTests = useMemo(
+    () => companyTestsAll.filter((t) => t.audience === 'candidato'),
+    [companyTestsAll]
   );
 
   const analytics = useMemo(
@@ -155,8 +167,14 @@ export const CompanyDashboard: React.FC<CompanyDashboardProps> = ({
       ...newMember,
       companyId: company.id,
       companyName: company.name,
+      audience: 'colaborador',
     };
     const updated = saveCompletedTest(withCompany);
+    setTests(updated);
+  };
+
+  const handlePromoteCandidate = (rec: CompletedTestRecord) => {
+    const updated = saveCompletedTest({ ...rec, audience: 'colaborador' });
     setTests(updated);
   };
 
@@ -165,7 +183,7 @@ export const CompanyDashboard: React.FC<CompanyDashboardProps> = ({
     setTests(updated);
   };
 
-  const handleSelectTab = (tab: 'collaborators' | 'matrix' | 'interrelations' | 'leaders' | 'link' | 'sync') => {
+  const handleSelectTab = (tab: 'collaborators' | 'matrix' | 'interrelations' | 'leaders' | 'link' | 'candidates' | 'sync') => {
     setActiveTab(tab);
     scrollPageToTop();
   };
@@ -274,6 +292,22 @@ export const CompanyDashboard: React.FC<CompanyDashboardProps> = ({
         >
           <Link2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
           <span>Testes e Links</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => handleSelectTab('candidates')}
+          className={`pb-2.5 text-xs sm:text-sm font-bold border-b-2 transition-colors cursor-pointer flex items-center gap-2 whitespace-nowrap shrink-0 ${
+            activeTab === 'candidates'
+              ? 'border-sky-600 text-sky-700 dark:border-sky-400 dark:text-sky-300'
+              : 'border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
+          }`}
+        >
+          <UserPlus className="w-4 h-4 text-sky-600 dark:text-sky-400 shrink-0" />
+          <span>Candidatos</span>
+          <span className="text-xs font-mono tabular-nums text-slate-500 dark:text-slate-400">
+            · {candidateTests.length}
+          </span>
         </button>
 
         <button
@@ -442,13 +476,25 @@ export const CompanyDashboard: React.FC<CompanyDashboardProps> = ({
         />
       )}
 
+      {/* ── ABA 5B: CANDIDATOS A VAGAS DE EMPREGO ── */}
+      {activeTab === 'candidates' && (
+        <CandidatesPanel
+          candidates={candidateTests}
+          companyName={company.name}
+          onViewReport={onViewReport}
+          onDeleteRecord={handleDeleteMember}
+          onPromoteToCollaborator={handlePromoteCandidate}
+          onOpenCandidateLinkGenerator={() => handleSelectTab('link')}
+        />
+      )}
+
       {/* ── ABA 6: APP (PWA), PASTA LOCAL & DRIVE/SHEETS INDIVIDUAL CONECTADO AO MESTRE ── */}
       {activeTab === 'sync' && (
         <WorkspaceSyncPanel
           mode="empresa"
           companyId={company.id}
           companyName={company.name}
-          testsForBackup={companyTests}
+          testsForBackup={companyTestsAll}
         />
       )}
 

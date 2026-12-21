@@ -94,6 +94,9 @@ export const AdminQuickLinksPanel: React.FC<AdminQuickLinksPanelProps> = ({
   const [directAmountInput, setDirectAmountInput] = useState<string>('30,00');
   const [directRecipientName, setDirectRecipientName] = useState<string>('');
   const [directPaymentNotes, setDirectPaymentNotes] = useState<string>('');
+  const [linkAudience, setLinkAudience] = useState<'colaborador' | 'candidato'>('colaborador');
+  const [linkJobTitle, setLinkJobTitle] = useState<string>('');
+  const [linkRequirePhoto, setLinkRequirePhoto] = useState<boolean>(false);
 
   // Form da sub-aba "Links Avulsos Enviados"
   const [customTestId, setCustomTestId] = useState<string>('disc');
@@ -396,7 +399,10 @@ export const AdminQuickLinksPanel: React.FC<AdminQuickLinksPanelProps> = ({
         testId,
         label: customLabel
           ? `${selectedCompany.name} — ${customLabel} (${testName})`
-          : `${selectedCompany.name} — ${testName}`,
+          : `${selectedCompany.name} — ${testName}${linkAudience === 'candidato' ? ` (Candidato${linkJobTitle.trim() ? `: ${linkJobTitle.trim()}` : ''})` : ''}`,
+        audience: linkAudience,
+        jobTitle: linkAudience === 'candidato' ? linkJobTitle.trim() || undefined : undefined,
+        requirePhoto: linkRequirePhoto,
       });
     }
 
@@ -405,12 +411,14 @@ export const AdminQuickLinksPanel: React.FC<AdminQuickLinksPanelProps> = ({
     const recipient = directRecipientName.trim();
     const notes = directPaymentNotes.trim();
 
-    if (!opts?.forceNew && !isPaid && !customLabel && !recipient && !notes) {
+    if (!opts?.forceNew && !isPaid && !customLabel && !recipient && !notes && linkAudience === 'colaborador' && !linkRequirePhoto) {
       const existingFree = directAdminLinks.find(
         (l) =>
           l.active &&
           l.paymentMode !== 'paid' &&
           !l.amountPaid &&
+          (l.audience || 'colaborador') === 'colaborador' &&
+          !l.requirePhoto &&
           l.testIds.length === 1 &&
           l.testIds[0] === testId
       );
@@ -421,6 +429,7 @@ export const AdminQuickLinksPanel: React.FC<AdminQuickLinksPanelProps> = ({
     if (customLabel) labelParts.push(customLabel);
     if (recipient) labelParts.push(recipient);
     labelParts.push(testName);
+    if (linkAudience === 'candidato') labelParts.push(`Candidato${linkJobTitle.trim() ? `: ${linkJobTitle.trim()}` : ''}`);
     if (isPaid) labelParts.push(`Pago ${formatBRL(parsedAmount)}`);
 
     return createAdminFreeInviteLink({
@@ -431,6 +440,9 @@ export const AdminQuickLinksPanel: React.FC<AdminQuickLinksPanelProps> = ({
       amountPaid: isPaid ? parsedAmount : undefined,
       recipientName: recipient || undefined,
       paymentNotes: notes || undefined,
+      audience: linkAudience,
+      jobTitle: linkAudience === 'candidato' ? linkJobTitle.trim() || undefined : undefined,
+      requirePhoto: linkRequirePhoto,
     });
   };
 
@@ -907,6 +919,67 @@ export const AdminQuickLinksPanel: React.FC<AdminQuickLinksPanelProps> = ({
                   </span>
                 </button>
               </div>
+              <div className="md:col-span-12 grid grid-cols-1 md:grid-cols-12 gap-3 pt-2 border-t border-slate-100 dark:border-slate-800 items-center">
+                <div className="md:col-span-4 space-y-1">
+                  <span className="block text-[11px] font-bold text-slate-700 dark:text-slate-300">
+                    Público do Link
+                  </span>
+                  <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                    <button
+                      type="button"
+                      onClick={() => setLinkAudience('colaborador')}
+                      className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold cursor-pointer ${
+                        linkAudience === 'colaborador'
+                          ? 'bg-white dark:bg-slate-900 text-emerald-700 dark:text-emerald-400 shadow-xs'
+                          : 'text-slate-600 dark:text-slate-300'
+                      }`}
+                    >
+                      Colaborador / Pessoa
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setLinkAudience('candidato')}
+                      className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold cursor-pointer ${
+                        linkAudience === 'candidato'
+                          ? 'bg-sky-600 text-white shadow-xs'
+                          : 'text-slate-600 dark:text-slate-300'
+                      }`}
+                    >
+                      Candidato (Vaga)
+                    </button>
+                  </div>
+                </div>
+
+                {linkAudience === 'candidato' && (
+                  <div className="md:col-span-4 space-y-1">
+                    <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300">
+                      Vaga / Processo Seletivo (opcional)
+                    </label>
+                    <input
+                      type="text"
+                      value={linkJobTitle}
+                      onChange={(e) => setLinkJobTitle(e.target.value)}
+                      placeholder="Ex: Analista Comercial"
+                      className="w-full px-3 py-2 rounded-xl border border-sky-200 dark:border-sky-800 bg-white dark:bg-slate-800 text-xs text-slate-900 dark:text-white"
+                    />
+                  </div>
+                )}
+
+                <label className={`${linkAudience === 'candidato' ? 'md:col-span-4' : 'md:col-span-8'} flex items-center gap-2.5 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 cursor-pointer`}>
+                  <input
+                    type="checkbox"
+                    checked={linkRequirePhoto}
+                    onChange={(e) => setLinkRequirePhoto(e.target.checked)}
+                    className="accent-[#F26522]"
+                  />
+                  <span className="text-[11px] leading-snug text-slate-700 dark:text-slate-200">
+                    <strong>Exigir foto antes do teste</strong>{' '}
+                    <span className="text-slate-500 dark:text-slate-400">
+                      (se desmarcado, o campo nem aparece no cadastro)
+                    </span>
+                  </span>
+                </label>
+              </div>
             </div>
           </form>
 
@@ -1219,6 +1292,67 @@ export const AdminQuickLinksPanel: React.FC<AdminQuickLinksPanelProps> = ({
                   }
                   className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-slate-900 dark:text-white"
                 />
+              </div>
+              <div className="lg:col-span-12 grid grid-cols-1 md:grid-cols-12 gap-3 pt-3 border-t border-slate-100 dark:border-slate-800 items-center">
+                <div className="md:col-span-4 space-y-1">
+                  <span className="block text-[11px] font-bold text-slate-700 dark:text-slate-300">
+                    Este link é para:
+                  </span>
+                  <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                    <button
+                      type="button"
+                      onClick={() => setLinkAudience('colaborador')}
+                      className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold cursor-pointer ${
+                        linkAudience === 'colaborador'
+                          ? 'bg-white dark:bg-slate-900 text-emerald-700 dark:text-emerald-400 shadow-xs'
+                          : 'text-slate-600 dark:text-slate-300'
+                      }`}
+                    >
+                      Colaborador
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setLinkAudience('candidato')}
+                      className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold cursor-pointer ${
+                        linkAudience === 'candidato'
+                          ? 'bg-sky-600 text-white shadow-xs'
+                          : 'text-slate-600 dark:text-slate-300'
+                      }`}
+                    >
+                      Candidato (Vaga)
+                    </button>
+                  </div>
+                </div>
+
+                {linkAudience === 'candidato' && (
+                  <div className="md:col-span-4 space-y-1">
+                    <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300">
+                      Vaga / Processo Seletivo (opcional)
+                    </label>
+                    <input
+                      type="text"
+                      value={linkJobTitle}
+                      onChange={(e) => setLinkJobTitle(e.target.value)}
+                      placeholder="Ex: Assistente Administrativo"
+                      className="w-full px-3 py-2 rounded-xl border border-sky-200 dark:border-sky-800 bg-white dark:bg-slate-800 text-xs text-slate-900 dark:text-white"
+                    />
+                  </div>
+                )}
+
+                <label className={`${linkAudience === 'candidato' ? 'md:col-span-4' : 'md:col-span-8'} flex items-center gap-2.5 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 cursor-pointer`}>
+                  <input
+                    type="checkbox"
+                    checked={linkRequirePhoto}
+                    onChange={(e) => setLinkRequirePhoto(e.target.checked)}
+                    className="accent-[#F26522]"
+                  />
+                  <span className="text-[11px] leading-snug text-slate-700 dark:text-slate-200">
+                    <strong>Exigir foto obrigatória antes do teste</strong>{' '}
+                    <span className="text-slate-500 dark:text-slate-400">
+                      (se desmarcado, o campo de foto fica oculto no cadastro)
+                    </span>
+                  </span>
+                </label>
               </div>
             </div>
 

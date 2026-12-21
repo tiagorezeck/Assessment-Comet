@@ -26,7 +26,31 @@ export interface AuthUser {
   whatsapp?: string;
   birthDate?: string;
   avatarUrl?: string;
+  city?: string;
+  state?: string;
+  document?: string;
+  website?: string;
 }
+
+export type InviteAudience = 'colaborador' | 'candidato';
+
+export const COMMON_ROLE_OPTIONS: string[] = [
+  'Empresário(a)',
+  'Sócio(a) / Diretor(a)',
+  'Gestor(a)',
+  'Líder de Equipe',
+  'Analista de RH',
+  'Coordenador(a) de RH / People',
+  'Recrutador(a) / Headhunter',
+  'Profissional Liberal / Autônomo',
+  'Psicólogo(a)',
+  'Psicanalista',
+  'Coach / Mentor(a)',
+  'Terapeuta',
+  'Professor(a) / Educador(a)',
+  'Consultor(a)',
+  'Outro',
+];
 
 export type OrganizationKind = 'empresa' | 'instituicao' | 'recrutador' | 'profissional';
 
@@ -59,6 +83,15 @@ export interface Company {
   createdAt: string;
   organizationType?: OrganizationKind;
   specialty?: string;
+  responsibleName?: string;
+  responsibleRole?: string;
+  logoUrl?: string;
+  email?: string;
+  phone?: string;
+  city?: string;
+  state?: string;
+  website?: string;
+  notes?: string;
 }
 
 export interface CompletedTestRecord {
@@ -108,6 +141,8 @@ export interface CompletedTestRecord {
   rodaVidaCompetenciasResult?: import('../modules/roda_vida_competencias/types').RodaVidaCompetenciasResult;
   bonusResult?: import('../modules/bonus/types/bonus').BonusAssessmentResult;
   avatarUrl?: string;
+  audience?: InviteAudience;
+  jobTitle?: string;
 }
 
 export interface TestReleaseRule {
@@ -211,6 +246,9 @@ export interface InviteLink {
   recipientName?: string;
   paymentNotes?: string;
   isDirectAdminLink?: boolean;
+  audience?: InviteAudience;
+  jobTitle?: string;
+  requirePhoto?: boolean;
 }
 
 export interface LeadPurchaseRecord {
@@ -244,6 +282,9 @@ export interface PendingInviteContext {
   amountPaid?: number;
   recipientName?: string;
   paymentNotes?: string;
+  audience?: InviteAudience;
+  jobTitle?: string;
+  requirePhoto?: boolean;
 }
 
 export type UserStatus = 'active' | 'blocked';
@@ -264,6 +305,11 @@ export interface ManagedUserRecord {
   createdAt: string;
   lastLoginAt?: string;
   notes?: string;
+  avatarUrl?: string;
+  city?: string;
+  state?: string;
+  document?: string;
+  website?: string;
 }
 
 export type ContractStatus = 'ativo' | 'renovacao' | 'suspenso' | 'encerrado';

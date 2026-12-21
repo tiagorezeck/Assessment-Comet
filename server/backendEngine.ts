@@ -1017,6 +1017,9 @@ export async function lookupInviteMetadata(params: {
   amountPaid?: number;
   recipientName?: string;
   paymentNotes?: string;
+  audience?: 'colaborador' | 'candidato';
+  jobTitle?: string;
+  requirePhoto?: boolean;
 }> {
   const token = String(params.token || '').trim();
   const companyParam = String(params.companyId || '').trim();
@@ -1084,6 +1087,9 @@ export async function lookupInviteMetadata(params: {
         amountPaid: hasPaidAmount ? amountNum : undefined,
         recipientName: matchedLink.recipientName ? String(matchedLink.recipientName) : undefined,
         paymentNotes: matchedLink.paymentNotes ? String(matchedLink.paymentNotes) : undefined,
+        audience: matchedLink.audience === 'candidato' ? 'candidato' : 'colaborador',
+        jobTitle: matchedLink.jobTitle ? String(matchedLink.jobTitle) : undefined,
+        requirePhoto: Boolean(matchedLink.requirePhoto),
       };
     }
   }

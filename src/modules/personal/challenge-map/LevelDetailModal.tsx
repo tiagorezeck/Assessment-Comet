@@ -33,6 +33,7 @@ import {
 } from 'lucide-react';
 import {
   buildCompanyCleanInviteUrl,
+  buildInviteUrl,
   createCompanyTestInviteLink,
   getCompanyTestBalance,
   getInviteLinks,
@@ -145,6 +146,9 @@ export const LevelDetailModal: React.FC<LevelDetailModalProps> = ({
   const [showTechnicalDrawer, setShowTechnicalDrawer] = React.useState(false);
   const [copiedShareKey, setCopiedShareKey] = React.useState<string | null>(null);
   const [, setShareSyncTick] = React.useState(0);
+  const [shareAudience, setShareAudience] = React.useState<'colaborador' | 'candidato'>('colaborador');
+  const [shareJobTitle, setShareJobTitle] = React.useState('');
+  const [shareRequirePhoto, setShareRequirePhoto] = React.useState(false);
   const [profAccess, setProfAccess] = React.useState<ProfessionalAccessState>(() =>
     getProfessionalAccessState(userId)
   );
@@ -206,20 +210,25 @@ export const LevelDetailModal: React.FC<LevelDetailModalProps> = ({
     const remaining = Math.min(...balances.map((b) => b.remaining));
     const allocated = balances[0]?.allocated || 0;
     const used = balances[0]?.used || 0;
-    const url = buildCompanyCleanInviteUrl({
-      companyId: companyShareContext.companyId,
-      companyName: companyShareContext.companyName,
-      testIds,
-    });
-    const existingLink = getInviteLinks().find(
+    const link = getInviteLinks().find(
       (l) =>
         l.type === 'company' &&
         l.companyId === companyShareContext.companyId &&
         l.active &&
+        (l.audience || 'colaborador') === shareAudience &&
+        Boolean(l.requirePhoto) === shareRequirePhoto &&
+        (l.jobTitle || '') === (shareAudience === 'candidato' ? shareJobTitle.trim() : '') &&
         l.testIds.length === testIds.length &&
         testIds.every((id) => l.testIds.includes(id))
     );
-    return { isUnlimited, hasCredit, remaining, allocated, used, url, existingLink };
+    const url = link
+      ? buildInviteUrl(link)
+      : buildCompanyCleanInviteUrl({
+          companyId: companyShareContext.companyId,
+          companyName: companyShareContext.companyName,
+          testIds,
+        });
+    return { isUnlimited, hasCredit, remaining, allocated, used, url, existingLink: link };
   };
 
   const companyReadOnlyBlocked = Boolean(
@@ -245,13 +254,16 @@ export const LevelDetailModal: React.FC<LevelDetailModalProps> = ({
       companyId: companyShareContext.companyId,
       companyName: companyShareContext.companyName,
       testIds,
-      label: `${companyShareContext.companyName} — ${label}`,
+      label: `${companyShareContext.companyName} — ${label}${
+        shareAudience === 'candidato'
+          ? ` (Candidato${shareJobTitle.trim() ? `: ${shareJobTitle.trim()}` : ''})`
+          : ''
+      }`,
+      audience: shareAudience,
+      jobTitle: shareAudience === 'candidato' ? shareJobTitle.trim() || undefined : undefined,
+      requirePhoto: shareRequirePhoto,
     });
-    const url = buildCompanyCleanInviteUrl({
-      companyId: companyShareContext.companyId,
-      companyName: companyShareContext.companyName,
-      testIds: link.testIds,
-    });
+    const url = buildInviteUrl(link);
     try {
       await navigator.clipboard.writeText(url);
     } catch {
@@ -273,13 +285,16 @@ export const LevelDetailModal: React.FC<LevelDetailModalProps> = ({
       companyId: companyShareContext.companyId,
       companyName: companyShareContext.companyName,
       testIds,
-      label: `${companyShareContext.companyName} — ${label}`,
+      label: `${companyShareContext.companyName} — ${label}${
+        shareAudience === 'candidato'
+          ? ` (Candidato${shareJobTitle.trim() ? `: ${shareJobTitle.trim()}` : ''})`
+          : ''
+      }`,
+      audience: shareAudience,
+      jobTitle: shareAudience === 'candidato' ? shareJobTitle.trim() || undefined : undefined,
+      requirePhoto: shareRequirePhoto,
     });
-    const url = buildCompanyCleanInviteUrl({
-      companyId: companyShareContext.companyId,
-      companyName: companyShareContext.companyName,
-      testIds: link.testIds,
-    });
+    const url = buildInviteUrl(link);
     onClose();
     companyShareContext.onTestInviteUrl?.(url);
   };
@@ -888,7 +903,11 @@ export const LevelDetailModal: React.FC<LevelDetailModalProps> = ({
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
                           <Link2 className="w-3.5 h-3.5" />
-                          <span>Link Exclusivo do Colaborador</span>
+                          <span>
+                            {shareAudience === 'candidato'
+                              ? 'Link Exclusivo para Candidato'
+                              : 'Link Exclusivo do Colaborador'}
+                          </span>
                         </div>
                         <span className="text-[11px] font-mono tabular-nums font-bold text-emerald-800 dark:text-emerald-200 bg-white/80 dark:bg-slate-900/80 px-2.5 py-0.5 rounded-lg border border-emerald-200 dark:border-emerald-800/60">
                           {heroCompanyShare.isUnlimited
@@ -897,6 +916,73 @@ export const LevelDetailModal: React.FC<LevelDetailModalProps> = ({
                           · {heroCompanyShare.used} realizado(s)
                         </span>
                       </div>
+
+                      {/* Pergunta obrigatória: Colaborador ou Candidato + Foto obrigatória */}
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                        <div className="space-y-1">
+                          <div className="text-[11px] font-bold text-slate-700 dark:text-slate-200">
+                            Este link é para:
+                          </div>
+                          <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800/70">
+                            <button
+                              type="button"
+                              onClick={() => setShareAudience('colaborador')}
+                              className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold cursor-pointer transition-colors ${
+                                shareAudience === 'colaborador'
+                                  ? 'bg-emerald-600 text-white'
+                                  : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                              }`}
+                            >
+                              Colaborador
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setShareAudience('candidato')}
+                              className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold cursor-pointer transition-colors ${
+                                shareAudience === 'candidato'
+                                  ? 'bg-sky-600 text-white'
+                                  : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                              }`}
+                            >
+                              Candidato
+                            </button>
+                          </div>
+                        </div>
+
+                        {shareAudience === 'candidato' && (
+                          <div className="space-y-1">
+                            <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-200">
+                              Vaga / Processo Seletivo (opcional)
+                            </label>
+                            <input
+                              type="text"
+                              value={shareJobTitle}
+                              onChange={(e) => setShareJobTitle(e.target.value)}
+                              placeholder="Ex: Analista Comercial"
+                              className="w-full px-3 py-1.5 rounded-xl border border-sky-200 dark:border-sky-800 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-white"
+                            />
+                          </div>
+                        )}
+                      </div>
+
+                      <label className="flex items-start gap-2.5 p-2.5 rounded-xl bg-white/80 dark:bg-slate-900/70 border border-emerald-200/80 dark:border-emerald-800/60 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={shareRequirePhoto}
+                          onChange={(e) => setShareRequirePhoto(e.target.checked)}
+                          className="mt-0.5 accent-[#F26522]"
+                        />
+                        <div className="text-[11px] leading-snug">
+                          <div className="font-bold text-slate-800 dark:text-slate-100">
+                            Solicitar e exigir foto no cadastro antes do teste
+                          </div>
+                          <div className="text-slate-500 dark:text-slate-400">
+                            {shareRequirePhoto
+                              ? 'Obrigatório: o participante precisará anexar e ajustar uma foto para iniciar.'
+                              : 'Desmarcado: o campo de foto nem aparece no cadastro antes do teste.'}
+                          </div>
+                        </div>
+                      </label>
 
                       <div className="px-3 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800/60 font-mono text-xs text-slate-700 dark:text-slate-200 break-all select-all">
                         {heroCompanyShare.url}
