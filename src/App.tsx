@@ -36,6 +36,7 @@ import { InviteIntroView } from './modules/auth/InviteIntroView';
 import { SaveLocalCopyPrompt } from './components/SaveLocalCopyPrompt';
 import { PWAInstallButton } from './components/pwa/PWAInstallButton';
 import { OfflineIndicator } from './components/pwa/OfflineIndicator';
+import { CloudAutoUpdateToast } from './components/CloudAutoUpdateToast';
 import { exportHtmlReport } from './utils/exportHtmlReport';
 import { LandingPage } from './modules/landing/LandingPage';
 import { OffersScreen } from './modules/commerce/OffersScreen';
@@ -3093,6 +3094,7 @@ export default function App() {
         />
       )}
       <OfflineIndicator />
+      <CloudAutoUpdateToast />
     </div>
   );
 }

@@ -64,6 +64,8 @@ export function saveGlobalGasConfig(
 ): GasDatabaseConfig {
   serverManagedMeta = {
     ...serverManagedMeta,
+    autoSync: patch.autoSync ?? serverManagedMeta.autoSync,
+    syncIntervalMs: patch.syncIntervalMs ?? serverManagedMeta.syncIntervalMs,
     spreadsheetUrl: patch.spreadsheetUrl ?? serverManagedMeta.spreadsheetUrl,
     spreadsheetId: patch.spreadsheetId ?? serverManagedMeta.spreadsheetId,
     spreadsheetName: patch.spreadsheetName ?? serverManagedMeta.spreadsheetName,

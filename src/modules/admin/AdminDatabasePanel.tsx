@@ -814,6 +814,7 @@ export const AdminDatabasePanel: React.FC<AdminDatabasePanelProps> = ({ currentU
                   }
                   className="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold text-slate-800 dark:text-slate-100 cursor-pointer"
                 >
+                  <option value={10000}>10s</option>
                   <option value={15000}>15s</option>
                   <option value={30000}>30s</option>
                   <option value={60000}>1 min</option>

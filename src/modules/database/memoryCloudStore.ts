@@ -7,7 +7,28 @@
 
 export const MEMORY_STORE_EVENT = 'comet_memory_store_updated';
 export const CLOUD_SYNC_STATUS_EVENT = 'comet_cloud_sync_status';
+export const CLOUD_DATA_UPDATED_EVENT = 'comet_cloud_data_updated';
 export const AUTH_UNAUTHORIZED_EVENT = 'comet_auth_unauthorized';
+export const REALTIME_POLL_INTERVAL_MS = 10_000;
+
+export interface CloudDataUpdatedDetail {
+  source: 'poll' | 'test_upload' | 'app_update' | 'upload_error';
+  message: string;
+  collections?: string[];
+  newTestsCount?: number;
+  revision?: number;
+}
+
+export function emitCloudDataUpdated(detail: CloudDataUpdatedDetail): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.dispatchEvent(
+      new CustomEvent<CloudDataUpdatedDetail>(CLOUD_DATA_UPDATED_EVENT, { detail })
+    );
+  } catch {
+    // ignore
+  }
+}
 
 export type CloudSyncState =
   | 'idle'
@@ -67,18 +88,18 @@ const COLLECTION_TO_STORE_KEY: Record<string, string> = Object.fromEntries(
 );
 
 const COLLECTION_EVENTS: Record<string, string> = {
-  companies: 'disc_auth_store_updated',
-  completedTests: 'disc_auth_store_updated',
-  managedUsers: 'comet_users_admin_updated',
-  platformSettings: 'comet_settings_updated',
-  releaseRules: 'comet_licensing_updated',
-  leadPackages: 'comet_licensing_updated',
-  companyPlans: 'comet_licensing_updated',
-  companyLedgers: 'comet_licensing_updated',
-  inviteLinks: 'comet_licensing_updated',
-  userEntitlements: 'comet_licensing_updated',
-  contracts: 'comet_financial_updated',
-  invoices: 'comet_financial_updated',
+  companies: 'comet_auth_store_change',
+  completedTests: 'comet_auth_store_change',
+  managedUsers: 'comet_users_admin_change',
+  platformSettings: 'comet_settings_change',
+  releaseRules: 'comet_licensing_change',
+  leadPackages: 'comet_licensing_change',
+  companyPlans: 'comet_licensing_change',
+  companyLedgers: 'comet_licensing_change',
+  inviteLinks: 'comet_licensing_change',
+  userEntitlements: 'comet_licensing_change',
+  contracts: 'comet_financial_change',
+  invoices: 'comet_financial_change',
 };
 
 function emitCloudMeta() {
@@ -310,6 +331,15 @@ export async function pushRecordToCloud(params: {
       currentSyncState = 'error';
       lastError = data?.error || 'Falha ao salvar alteração na nuvem.';
       emitCloudMeta();
+      if (params.collection === 'completedTests' && params.op === 'upsert') {
+        emitCloudDataUpdated({
+          source: 'upload_error',
+          message:
+            lastError ||
+            'Falha ao enviar o teste para a base de dados. Tentaremos novamente automaticamente.',
+          collections: [params.collection],
+        });
+      }
       return { ok: false, error: lastError ?? undefined };
     }
     if (typeof data.revision === 'number') {
@@ -320,11 +350,27 @@ export async function pushRecordToCloud(params: {
     lastError = null;
     currentSyncState = 'synced';
     emitCloudMeta();
+    if (params.collection === 'completedTests' && params.op === 'upsert') {
+      emitCloudDataUpdated({
+        source: 'test_upload',
+        message: 'Novo teste enviado na hora e salvo na base de dados!',
+        collections: ['completedTests'],
+        newTestsCount: 1,
+        revision: currentRevision,
+      });
+    }
     return { ok: true, revision: currentRevision };
   } catch (err: any) {
     currentSyncState = 'error';
     lastError = err?.message || 'Erro de rede ao salvar na nuvem.';
     emitCloudMeta();
+    if (params.collection === 'completedTests' && params.op === 'upsert') {
+      emitCloudDataUpdated({
+        source: 'upload_error',
+        message: 'Sem conexão para enviar o teste agora. Verifique sua internet.',
+        collections: [params.collection],
+      });
+    }
     return { ok: false, error: lastError ?? undefined };
   }
 }
@@ -344,7 +390,21 @@ function dispatchCollectionEvents(touchedCollections: Set<string>) {
   }
 }
 
-function applySnapshotToMemory(snapshot: any, kvEntries?: Record<string, Record<string, unknown>>) {
+function countTestsInRawJson(raw?: string): number {
+  if (!raw) return 0;
+  try {
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.length : 0;
+  } catch {
+    return 0;
+  }
+}
+
+function applySnapshotToMemory(
+  snapshot: any,
+  kvEntries?: Record<string, Record<string, unknown>>
+): { touched: Set<string>; newTestsCount: number } {
+  const prevTestsCount = countTestsInRawJson(memoryMap.get('disc_completed_tests'));
   const touched = new Set<string>();
   const cols = snapshot?.collections || {};
   Object.entries(COLLECTION_TO_STORE_KEY).forEach(([colName, storeKey]) => {
@@ -370,7 +430,10 @@ function applySnapshotToMemory(snapshot: any, kvEntries?: Record<string, Record<
   if (typeof snapshot?.revision === 'number') {
     currentRevision = Math.max(currentRevision, snapshot.revision);
   }
+  const nextTestsCount = countTestsInRawJson(memoryMap.get('disc_completed_tests'));
+  const newTestsCount = Math.max(0, nextTestsCount - prevTestsCount);
   dispatchCollectionEvents(touched);
+  return { touched, newTestsCount };
 }
 
 function applyDeltaEntriesToMemory(entries: Array<{
@@ -379,8 +442,9 @@ function applyDeltaEntriesToMemory(entries: Array<{
   op: 'upsert' | 'delete';
   id: string;
   record: any;
-}>) {
+}>): { touched: Set<string>; newTestsCount: number } {
   const touched = new Set<string>();
+  let newTestsCount = 0;
   for (const entry of entries) {
     if (entry.collection.startsWith('kv:')) {
       const ns = entry.collection.slice(3);
@@ -443,11 +507,15 @@ function applyDeltaEntriesToMemory(entries: Array<{
       curArr[idx] = entry.record;
     } else {
       curArr.push(entry.record);
+      if (entry.collection === 'completedTests') {
+        newTestsCount += 1;
+      }
     }
     memoryMap.set(storeKey, JSON.stringify(curArr));
   }
 
   dispatchCollectionEvents(touched);
+  return { touched, newTestsCount };
 }
 
 /**
@@ -506,14 +574,34 @@ export async function pollCloudOnce(): Promise<void> {
       const deltaRes = await apiFetch(`/api/data/delta?since=${currentRevision}`, { method: 'GET' });
       if (!deltaRes.ok) return;
       const delta = await deltaRes.json();
+      let applied: { touched: Set<string>; newTestsCount: number } = {
+        touched: new Set<string>(),
+        newTestsCount: 0,
+      };
       if (delta.fullResyncRequired && delta.snapshot) {
-        applySnapshotToMemory(delta.snapshot);
+        applied = applySnapshotToMemory(delta.snapshot);
       } else if (Array.isArray(delta.changes) && delta.changes.length > 0) {
-        applyDeltaEntriesToMemory(delta.changes);
+        applied = applyDeltaEntriesToMemory(delta.changes);
       }
       currentRevision = Math.max(currentRevision, Number(delta.revision || remoteRev));
       lastChangeAt = Date.now();
       currentSyncState = 'synced';
+
+      if (applied.touched.size > 0) {
+        const message =
+          applied.newTestsCount === 1
+            ? 'Novo teste recebido — tela atualizada automaticamente.'
+            : applied.newTestsCount > 1
+            ? `${applied.newTestsCount} novos testes recebidos — tela atualizada automaticamente.`
+            : 'Novos dados recebidos da base — tela atualizada automaticamente.';
+        emitCloudDataUpdated({
+          source: 'poll',
+          message,
+          collections: Array.from(applied.touched),
+          newTestsCount: applied.newTestsCount,
+          revision: currentRevision,
+        });
+      }
     }
     lastSyncedAt = Date.now();
     lastError = null;
@@ -529,13 +617,11 @@ function scheduleNextPoll() {
   if (pollTimer) clearTimeout(pollTimer);
   if (!pollingRunning || !isAuthenticated || isDemoModeActive) return;
 
-  const idleMs = Date.now() - lastChangeAt;
-  const intervalMs = idleMs < 60_000 ? 5000 : idleMs < 300_000 ? 10_000 : 20_000;
-
+  // Atualização contínua fixa a cada 10 segundos para novos dados e testes
   pollTimer = setTimeout(async () => {
     await pollCloudOnce();
     scheduleNextPoll();
-  }, intervalMs);
+  }, REALTIME_POLL_INTERVAL_MS);
 }
 
 export function startRealtimePolling(): void {

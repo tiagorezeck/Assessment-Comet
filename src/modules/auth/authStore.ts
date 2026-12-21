@@ -10,7 +10,11 @@ import {
   deleteTestFromIndexedDbVault,
   mirrorTestToIndexedDbVault,
 } from '../database/testVaultDb';
-import { apiFetch, pushRecordToCloud } from '../database/memoryCloudStore';
+import {
+  apiFetch,
+  emitCloudDataUpdated,
+  pushRecordToCloud,
+} from '../database/memoryCloudStore';
 import { saveTestToLocalDocuments } from '../../utils/localDocumentsSync';
 
 const STORAGE_KEY_USER = 'disc_current_user';
@@ -437,22 +441,46 @@ export function saveCompletedTest(test: CompletedTestRecord) {
     void mirrorTestToIndexedDbVault(test);
     void saveTestToLocalDocuments(test);
     if (test.companyId) {
-      void apiFetch('/api/invites/submit-result', {
-        method: 'POST',
-        body: JSON.stringify({
-          companyId: test.companyId,
-          companyName: test.companyName,
-          inviteToken: test.inviteToken,
-          record: test,
-        }),
-      }).catch(() => {
-        void pushRecordToCloud({
-          op: 'upsert',
-          collection: 'completedTests',
-          id: test.id,
-          record: test,
-        });
-      });
+      void (async () => {
+        try {
+          const res = await apiFetch('/api/invites/submit-result', {
+            method: 'POST',
+            body: JSON.stringify({
+              companyId: test.companyId,
+              companyName: test.companyName,
+              inviteToken: test.inviteToken,
+              record: test,
+            }),
+          });
+          if (!res.ok) {
+            await pushRecordToCloud({
+              op: 'upsert',
+              collection: 'completedTests',
+              id: test.id,
+              record: test,
+            });
+            return;
+          }
+          emitCloudDataUpdated({
+            source: 'test_upload',
+            message: 'Novo teste enviado na hora e salvo na base de dados!',
+            collections: ['completedTests'],
+            newTestsCount: 1,
+          });
+          try {
+            window.dispatchEvent(new CustomEvent('comet_database_sync_updated'));
+          } catch {
+            // ignore
+          }
+        } catch {
+          await pushRecordToCloud({
+            op: 'upsert',
+            collection: 'completedTests',
+            id: test.id,
+            record: test,
+          });
+        }
+      })();
     } else {
       void pushRecordToCloud({
         op: 'upsert',
