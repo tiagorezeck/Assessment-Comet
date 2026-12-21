@@ -15,6 +15,8 @@ import {
   AVAILABLE_TESTS,
   getTestDefinition,
 } from '../tests/registry';
+import { getPlatformSettings } from '../auth/settingsStore';
+import { getCloudMetaSnapshot } from '../database/memoryCloudStore';
 import { FONT } from '../../data/discData';
 import {
   Building2,
@@ -102,6 +104,7 @@ export const AdminQuickLinksPanel: React.FC<AdminQuickLinksPanelProps> = ({
   const [viewMode, setViewMode] = useState<'list' | 'grid'>('list');
   const [copiedTestId, setCopiedTestId] = useState<string | null>(null);
   const [copiedLinkId, setCopiedLinkId] = useState<string | null>(null);
+  const [copiedDirectKey, setCopiedDirectKey] = useState<string | null>(null);
   const [lastGeneratedInfo, setLastGeneratedInfo] = useState<{
     testName: string;
     url: string;
@@ -109,6 +112,45 @@ export const AdminQuickLinksPanel: React.FC<AdminQuickLinksPanelProps> = ({
     paymentBadge?: string;
   } | null>(null);
   const [tick, setTick] = useState(0);
+
+  const directAccessBaseUrl = useMemo(() => {
+    const configured = getPlatformSettings().inviteBaseUrl?.trim();
+    const raw = configured || (typeof window !== 'undefined' ? window.location.origin : '');
+    return raw.replace(/\/+$/, '');
+  }, [tick]);
+
+  const cloudMeta = getCloudMetaSnapshot();
+  const directAccessLinks = [
+    {
+      key: 'login',
+      label: 'Login Geral (Pessoal / Empresa / Admin)',
+      url: `${directAccessBaseUrl}/?acesso=login`,
+    },
+    {
+      key: 'empresa',
+      label: 'Acesso Direto — Empresa',
+      url: `${directAccessBaseUrl}/?acesso=empresa`,
+    },
+    {
+      key: 'admin',
+      label: 'Acesso Direto — Admin Master',
+      url: `${directAccessBaseUrl}/?acesso=admin`,
+    },
+  ];
+
+  const handleCopyDirectAccess = async (key: string, url: string) => {
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopiedDirectKey(key);
+      setTimeout(() => setCopiedDirectKey(null), 2400);
+    } catch {
+      setLastGeneratedInfo({
+        testName: 'Link de Acesso Direto',
+        url,
+        destinationLabel: 'Abre direto no login com e-mail e senha',
+      });
+    }
+  };
 
   React.useEffect(() => {
     setSubTab(initialSubTab);
@@ -349,6 +391,67 @@ export const AdminQuickLinksPanel: React.FC<AdminQuickLinksPanelProps> = ({
 
   return (
     <div className="space-y-6">
+      {/* Acesso Direto em Outros Dispositivos (sem senha na URL) */}
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 space-y-3">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h3 style={{ fontFamily: FONT }} className="text-sm sm:text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+              <Globe2 className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" />
+              <span>Link de Acesso Direto (Outro Dispositivo)</span>
+            </h3>
+            <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+              Abre direto na tela de login (sem página inicial) para entrar apenas com e-mail e senha. Nenhuma senha ou chave é colocada no link.
+            </p>
+          </div>
+          <span
+            className={`text-[11px] font-bold px-2.5 py-1 rounded-lg border shrink-0 w-fit ${
+              cloudMeta.storageBackend === 'gas'
+                ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
+                : 'bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-800'
+            }`}
+          >
+            {cloudMeta.storageBackend === 'gas'
+              ? 'Banco na nuvem ativo (Apps Script)'
+              : 'Memória temporária (configure GAS_WEBAPP_URL)'}
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+          {directAccessLinks.map((item) => (
+            <div
+              key={item.key}
+              className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 flex flex-col justify-between gap-2"
+            >
+              <div className="min-w-0">
+                <div className="text-[11px] font-bold text-slate-800 dark:text-slate-100 truncate">
+                  {item.label}
+                </div>
+                <div className="text-[10px] font-mono text-slate-500 dark:text-slate-400 truncate mt-0.5 select-all">
+                  {item.url}
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => handleCopyDirectAccess(item.key, item.url)}
+                className="w-full py-1.5 px-2.5 rounded-lg bg-slate-900 dark:bg-white hover:opacity-90 text-white dark:text-slate-950 text-[11px] font-bold cursor-pointer inline-flex items-center justify-center gap-1.5 transition-opacity"
+              >
+                {copiedDirectKey === item.key ? (
+                  <>
+                    <CheckCheck className="w-3.5 h-3.5 text-emerald-400 dark:text-emerald-600" />
+                    <span>Link Copiado</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="w-3.5 h-3.5" />
+                    <span>Copiar Link</span>
+                  </>
+                )}
+              </button>
+            </div>
+          ))}
+        </div>
+      </div>
+
       {/* Navegação interna: Catálogo de 51 Testes vs Links Avulsos Enviados */}
       <div className="flex flex-wrap items-center gap-2 p-1.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 w-fit">
         <button

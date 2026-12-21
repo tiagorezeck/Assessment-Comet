@@ -583,6 +583,7 @@ export async function getAuthBootstrapStatus(): Promise<{
   needsInitialAdminSetup: boolean;
   hasEnvAdminPassword: boolean;
   storageBackend: 'gas' | 'memory';
+  databaseWarning?: string;
 }> {
   const hasEnvAdminPassword = Boolean(process.env.ADMIN_MASTER_PASSWORD && process.env.ADMIN_MASTER_PASSWORD.trim().length > 0);
   if (hasEnvAdminPassword) {
@@ -594,12 +595,37 @@ export async function getAuthBootstrapStatus(): Promise<{
   }
 
   if (isGasConfigured()) {
-    const res = await callGasEngine('auth_status', ADMIN_INTERNAL_SCOPE);
-    return {
-      needsInitialAdminSetup: !Boolean(res?.hasAdminCredential),
-      hasEnvAdminPassword: false,
-      storageBackend: 'gas',
-    };
+    try {
+      const res = await callGasEngine('auth_status', ADMIN_INTERNAL_SCOPE);
+      if (
+        res?.status === 'unauthorized' ||
+        res?.status === 'error' ||
+        Number(res?.statusCode || 0) >= 400
+      ) {
+        return {
+          needsInitialAdminSetup: false,
+          hasEnvAdminPassword: false,
+          storageBackend: 'gas',
+          databaseWarning:
+            res?.status === 'unauthorized'
+              ? 'Apps Script recusou o token de segurança. Verifique se DRIVE_API_SECRET no servidor é igual ao configurado no Google Apps Script.'
+              : res?.message || 'Erro retornado pelo Google Apps Script ao verificar o banco.',
+        };
+      }
+      return {
+        needsInitialAdminSetup: !Boolean(res?.hasAdminCredential),
+        hasEnvAdminPassword: false,
+        storageBackend: 'gas',
+      };
+    } catch (err: any) {
+      return {
+        needsInitialAdminSetup: false,
+        hasEnvAdminPassword: false,
+        storageBackend: 'gas',
+        databaseWarning:
+          err?.message || 'Não foi possível conectar ao Google Apps Script (verifique GAS_WEBAPP_URL).',
+      };
+    }
   }
 
   const hasMemAdmin = Object.values(memoryRuntime.credentials).some((c) => c.role === 'admin');
@@ -616,6 +642,14 @@ export async function getCredentialByEmail(email: string): Promise<StoredCredent
 
   if (isGasConfigured()) {
     const res = await callGasEngine('auth_get_user', ADMIN_INTERNAL_SCOPE, { userEmail: cleanEmail });
+    if (res?.status === 'unauthorized' || Number(res?.statusCode || 0) === 401) {
+      throw new Error(
+        'GAS_UNAUTHORIZED: Apps Script recusou a leitura de credenciais. Confira se DRIVE_API_SECRET no servidor corresponde ao script.'
+      );
+    }
+    if (res?.status === 'error' || Number(res?.statusCode || 0) >= 400) {
+      throw new Error(res?.message || 'Erro ao consultar credencial no Google Apps Script.');
+    }
     return (res?.user as StoredCredential) || null;
   }
 
@@ -625,10 +659,13 @@ export async function getCredentialByEmail(email: string): Promise<StoredCredent
 export async function upsertCredential(cred: StoredCredential): Promise<void> {
   const cleanEmail = normalizeEmail(cred.email);
   if (isGasConfigured()) {
-    await callGasEngine('auth_upsert_user', ADMIN_INTERNAL_SCOPE, {
+    const res = await callGasEngine('auth_upsert_user', ADMIN_INTERNAL_SCOPE, {
       email: cleanEmail,
       record: { ...cred, email: cleanEmail },
     });
+    if (res?.status === 'unauthorized' || res?.status === 'error' || Number(res?.statusCode || 0) >= 400) {
+      throw new Error(res?.message || 'Erro ao salvar credencial no Google Apps Script.');
+    }
     return;
   }
   memoryRuntime.credentials[cleanEmail] = { ...cred, email: cleanEmail };

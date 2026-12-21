@@ -66,6 +66,7 @@ export function registerAuthAndDataRoutes(app: Express): void {
           user: null,
           needsInitialAdminSetup: status.needsInitialAdminSetup,
           storageBackend: status.storageBackend,
+          databaseWarning: status.databaseWarning,
         });
       }
       return res.json({
@@ -73,6 +74,7 @@ export function registerAuthAndDataRoutes(app: Express): void {
         user: sessionToClientUser(session),
         needsInitialAdminSetup: false,
         storageBackend: status.storageBackend,
+        databaseWarning: status.databaseWarning,
       });
     } catch (err: any) {
       return res.status(500).json({
@@ -155,6 +157,18 @@ export function registerAuthAndDataRoutes(app: Express): void {
       if (!matched) {
         const stored = await getCredentialByEmail(email);
         if (!stored || stored.status === 'bloqueado') {
+          const status = await getAuthBootstrapStatus().catch(() => null);
+          if (status?.storageBackend === 'memory' && status?.needsInitialAdminSetup) {
+            return res.status(401).json({
+              error:
+                'Nenhuma conta está cadastrada neste servidor ainda (modo memória temporária). Clique em "Admin" para cadastrar o acesso inicial ou configure GAS_WEBAPP_URL no servidor.',
+            });
+          }
+          if (!email.includes('@')) {
+            return res.status(401).json({
+              error: 'Use o e-mail completo cadastrado (não apenas o primeiro nome).',
+            });
+          }
           return res.status(401).json({ error: 'E-mail ou senha inválidos.' });
         }
         const ok = verifyPassword(password, stored.passwordHash, stored.passwordSalt);
@@ -198,6 +212,12 @@ export function registerAuthAndDataRoutes(app: Express): void {
         storageBackend: getStorageBackendMode(),
       });
     } catch (err: any) {
+      const msg = String(err?.message || '');
+      if (msg.includes('GAS_UNAUTHORIZED') || msg.includes('Apps Script')) {
+        return res.status(502).json({
+          error: msg.replace('GAS_UNAUTHORIZED: ', ''),
+        });
+      }
       return res.status(500).json({ error: 'Erro interno ao autenticar.' });
     }
   });

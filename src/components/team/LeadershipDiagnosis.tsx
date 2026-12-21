@@ -17,24 +17,62 @@ interface LeadershipDiagnosisProps {
   members: CompletedTestRecord[];
 }
 
+const VALID_DISC_STYLES = new Set<DiscStyle>(['D', 'I', 'S', 'C']);
+
+function normalizeDiscStyle(raw?: string | null): DiscStyle | null {
+  const upper = String(raw || '').trim().toUpperCase();
+  return VALID_DISC_STYLES.has(upper as DiscStyle) ? (upper as DiscStyle) : null;
+}
+
 export const LeadershipDiagnosis: React.FC<LeadershipDiagnosisProps> = ({ members }) => {
+  const safeMembers = Array.isArray(members)
+    ? members
+        .map((m) => {
+          const style = normalizeDiscStyle(m?.primaryStyle);
+          if (!m || !style) return null;
+          return { ...m, primaryStyle: style };
+        })
+        .filter((m): m is CompletedTestRecord & { primaryStyle: DiscStyle } => Boolean(m))
+    : [];
+
   // Let user designate the leader or default to first member with D or first member
   const defaultLeader =
-    members.find((m) => m.primaryStyle === 'D') || members[0];
+    safeMembers.find((m) => m.primaryStyle === 'D') || safeMembers[0];
   const [selectedLeaderId, setSelectedLeaderId] = useState<string>(
     defaultLeader?.id || ''
   );
 
-  const leader = members.find((m) => m.id === selectedLeaderId) || defaultLeader;
-  const leaderStyle: DiscStyle = leader?.primaryStyle || 'D';
+  if (safeMembers.length === 0 || !defaultLeader) {
+    return (
+      <div
+        style={{ fontFamily: SANS }}
+        className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 rounded-3xl p-8 sm:p-10 shadow-sm border border-slate-200/80 dark:border-slate-800 text-center space-y-3"
+      >
+        <div className="w-12 h-12 rounded-2xl bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-800/70 flex items-center justify-center mx-auto text-indigo-600 dark:text-indigo-400">
+          <Crown className="w-6 h-6" />
+        </div>
+        <h3 style={{ fontFamily: FONT }} className="text-xl font-bold text-slate-900 dark:text-white">
+          Diagnóstico Estratégico da Liderança
+        </h3>
+        <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto leading-relaxed">
+          Nenhuma avaliação DISC concluída foi encontrada nesta seleção ainda. Envie um link do teste DISC em{' '}
+          <strong className="text-slate-700 dark:text-slate-200">Links de Testes</strong> ou selecione outra empresa/instituição acima para visualizar o fit da liderança.
+        </p>
+      </div>
+    );
+  }
+
+  const leader = safeMembers.find((m) => m.id === selectedLeaderId) || defaultLeader;
+  const leaderStyle: DiscStyle = leader.primaryStyle;
+  const leaderName = leader.participantName || 'Líder';
 
   // Calculate percentage of each style in the team
   const counts: Record<DiscStyle, number> = { D: 0, I: 0, S: 0, C: 0 };
-  members.forEach((m) => {
-    if (m.primaryStyle) counts[m.primaryStyle] = (counts[m.primaryStyle] || 0) + 1;
+  safeMembers.forEach((m) => {
+    counts[m.primaryStyle] = (counts[m.primaryStyle] || 0) + 1;
   });
 
-  const total = members.length || 1;
+  const total = safeMembers.length || 1;
   const pD = Math.round((counts.D / total) * 100);
   const pI = Math.round((counts.I / total) * 100);
   const pS = Math.round((counts.S / total) * 100);
@@ -53,7 +91,7 @@ export const LeadershipDiagnosis: React.FC<LeadershipDiagnosisProps> = ({ member
       isLeaderDim: leaderStyle === 'D',
       status: leaderStyle === 'D' ? 'forca_lideranca' : counts.D >= 1 ? 'forca_time' : 'lacuna_critica',
       diagnostico: {
-        forca_lideranca: `Como o líder (${leader?.participantName || 'Líder'}) é o Executor (D), a gestão destaca-se pela praticidade, foco total na execução, agilidade nas decisões e busca implacável por resultados rápidos e diretos.`,
+        forca_lideranca: `Como o líder (${leaderName}) é o Executor (D), a gestão destaca-se pela praticidade, foco total na execução, agilidade nas decisões e busca implacável por resultados rápidos e diretos.`,
         forca_time: `A liderança possui outro perfil, mas a equipe conta com ${counts.D} Executor(es) (D), garantindo tração e ímpeto prático nas entregas.`,
         lacuna_critica: `Alerta de Fraqueza: Ausência de perfil Executor (D) na liderança e no time. Risco de lentidão em escolhas cruciais, excesso de deliberação sem ação e falta de cobrança firme de prazos.`,
       },
@@ -73,7 +111,7 @@ export const LeadershipDiagnosis: React.FC<LeadershipDiagnosisProps> = ({ member
       isLeaderDim: leaderStyle === 'I',
       status: leaderStyle === 'I' ? 'forca_lideranca' : counts.I >= 1 ? 'forca_time' : 'lacuna_critica',
       diagnostico: {
-        forca_lideranca: `Como o líder (${leader?.participantName || 'Líder'}) é o Comunicador (I), a equipe é liderada com inspiração, entusiasmo contagiante, articulação magnética e forte engajamento humano.`,
+        forca_lideranca: `Como o líder (${leaderName}) é o Comunicador (I), a equipe é liderada com inspiração, entusiasmo contagiante, articulação magnética e forte engajamento humano.`,
         forca_time: `O líder possui outro perfil, mas o time conta com ${counts.I} Comunicador(es) (I), mantendo o clima inspirador e a conexão empática com clientes e parceiros.`,
         lacuna_critica: `Lacuna de Influência (I): Risco de reuniões frias, comunicação puramente transacional e baixa motivação espontânea.`,
       },
@@ -93,7 +131,7 @@ export const LeadershipDiagnosis: React.FC<LeadershipDiagnosisProps> = ({ member
       isLeaderDim: leaderStyle === 'S',
       status: leaderStyle === 'S' ? 'forca_lideranca' : counts.S >= 1 ? 'forca_time' : 'lacuna_critica',
       diagnostico: {
-        forca_lideranca: `Como o líder (${leader?.participantName || 'Líder'}) é o Planejador (S), a equipe é conduzida com serenidade, lealdade inabalável e empatia, apoiando-se em planejamentos bem construídos, motivação e incentivo humano contínuo.`,
+        forca_lideranca: `Como o líder (${leaderName}) é o Planejador (S), a equipe é conduzida com serenidade, lealdade inabalável e empatia, apoiando-se em planejamentos bem construídos, motivação e incentivo humano contínuo.`,
         forca_time: `O líder conduz de forma dinâmica, e o time conta com ${counts.S} Planejador(es) (S) para assegurar a constância operacional e a retenção de talentos.`,
         lacuna_critica: `Lacuna de Estabilidade (S): Risco de ritmo estressante contínuo sem consolidação, alta rotatividade e falta de suporte humanizado.`,
       },
@@ -113,7 +151,7 @@ export const LeadershipDiagnosis: React.FC<LeadershipDiagnosisProps> = ({ member
       isLeaderDim: leaderStyle === 'C',
       status: leaderStyle === 'C' ? 'forca_lideranca' : counts.C >= 1 ? 'forca_time' : 'lacuna_critica',
       diagnostico: {
-        forca_lideranca: `Como o líder (${leader?.participantName || 'Líder'}) é o Analista (C), a gestão destaca-se pelo rigor técnico impecável, métodos estruturados, análises precisas e excelência orientada a dados.`,
+        forca_lideranca: `Como o líder (${leaderName}) é o Analista (C), a gestão destaca-se pelo rigor técnico impecável, métodos estruturados, análises precisas e excelência orientada a dados.`,
         forca_time: `O time conta com ${counts.C} Analista(s) (C) para auditar a qualidade e proteger os projetos contra erros operacionais.`,
         lacuna_critica: `Alerta Crítico de Conformidade (C): Baixa presença de rigor técnico e métodos formais. Risco de retrabalho, prazos perdidos por falta de validação e desatenção a detalhes críticos.`,
       },
@@ -149,13 +187,13 @@ export const LeadershipDiagnosis: React.FC<LeadershipDiagnosisProps> = ({ member
             Líder Avaliado:
           </span>
           <select
-            value={selectedLeaderId}
+            value={leader.id}
             onChange={(e) => setSelectedLeaderId(e.target.value)}
             className="px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold text-slate-900 dark:text-white focus:ring-2 focus:ring-slate-900 cursor-pointer"
           >
-            {members.map((m) => (
+            {safeMembers.map((m) => (
               <option key={m.id} value={m.id}>
-                {m.participantName} ({m.primaryStyle} · {T[m.primaryStyle].tag})
+                {m.participantName || 'Participante'} ({m.primaryStyle} · {T[m.primaryStyle].tag})
               </option>
             ))}
           </select>
@@ -167,8 +205,8 @@ export const LeadershipDiagnosis: React.FC<LeadershipDiagnosisProps> = ({ member
         <span className="text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider shrink-0 mr-1">
           Simular Liderança:
         </span>
-        {members.map((m) => {
-          const isSel = m.id === (leader?.id || selectedLeaderId);
+        {safeMembers.map((m) => {
+          const isSel = m.id === leader.id;
           return (
             <button
               key={m.id}
@@ -186,7 +224,7 @@ export const LeadershipDiagnosis: React.FC<LeadershipDiagnosisProps> = ({ member
               >
                 {m.primaryStyle}
               </span>
-              <span>{m.participantName} ({T[m.primaryStyle].tag})</span>
+              <span>{m.participantName || 'Participante'} ({T[m.primaryStyle].tag})</span>
             </button>
           );
         })}
@@ -331,7 +369,7 @@ export const LeadershipDiagnosis: React.FC<LeadershipDiagnosisProps> = ({ member
                 {/* Caixa de Impacto do Líder Selecionado */}
                 <div className="pt-2.5 border-t border-slate-200/60 dark:border-slate-800 text-[11px] text-slate-600 dark:text-slate-400 leading-snug bg-white/70 dark:bg-slate-900/70 p-2.5 rounded-xl border border-slate-200/50 dark:border-slate-800/50">
                   <span className="font-bold text-slate-900 dark:text-white block mb-0.5">
-                    Força / Fraqueza do Líder ({leader.participantName}):
+                    Força / Fraqueza do Líder ({leaderName}):
                   </span>
                   <span>{dim.leaderImpact}</span>
                 </div>

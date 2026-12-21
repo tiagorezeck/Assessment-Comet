@@ -168,11 +168,31 @@ export default function App() {
 
     let hasInvite = false;
     let enteredApp = false;
+    let directLoginRole: UserRole | null = null;
     try {
+      const searchParams = new URLSearchParams(window.location.search);
+      const cleanPath = window.location.pathname.replace(/\/+$/, '').toLowerCase();
+      const acessoParam = (searchParams.get('acesso') || '').trim().toLowerCase();
+
+      if (acessoParam === 'admin') {
+        directLoginRole = 'admin';
+      } else if (acessoParam === 'empresa' || acessoParam === 'pj') {
+        directLoginRole = 'empresa';
+      } else if (
+        acessoParam === 'login' ||
+        acessoParam === 'entrar' ||
+        acessoParam === 'pessoal' ||
+        acessoParam === 'pf' ||
+        cleanPath === '/entrar' ||
+        cleanPath === '/login'
+      ) {
+        directLoginRole = 'pessoal';
+      }
+
       hasInvite = Boolean(
         resolveCompanyCleanInvitePath(window.location.pathname) ||
-          new URLSearchParams(window.location.search).get('convite') ||
-          new URLSearchParams(window.location.search).get('empresa')
+          searchParams.get('convite') ||
+          searchParams.get('empresa')
       );
       enteredApp = memoryStore.getItem('comet_entered_app') === '1';
     } catch {
@@ -180,12 +200,14 @@ export default function App() {
     }
     const activeDemo = isDemoSessionActive();
     const storedUser = getStoredCurrentUser() || (activeDemo ? DEMO_USERS.pessoal : null);
+    const shouldOpenDirectLogin = Boolean(directLoginRole && !hasInvite && !activeDemo && !storedUser);
     return {
       user: storedUser,
       demoActive: activeDemo,
       demoNotice: null as string | null,
-      showLanding: hasInvite || activeDemo ? false : !enteredApp,
-      showLogin: false,
+      showLanding: hasInvite || activeDemo || Boolean(directLoginRole) ? false : !enteredApp,
+      showLogin: shouldOpenDirectLogin,
+      directLoginRole,
     };
   });
 
@@ -207,7 +229,10 @@ export default function App() {
   const [showLoginModal, setShowLoginModal] = useState<boolean>(initialBoot.showLogin);
   const [showOffersScreen, setShowOffersScreen] = useState<boolean>(false);
   const [autoLaunchTestId, setAutoLaunchTestId] = useState<string | null>(null);
-  const [loginInitialRole, setLoginInitialRole] = useState<UserRole>('pessoal');
+  const [loginInitialRole, setLoginInitialRole] = useState<UserRole>(
+    initialBoot.directLoginRole || 'pessoal'
+  );
+  const [directLoginRequested] = useState<boolean>(Boolean(initialBoot.directLoginRole));
 
   // Fullscreen State
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -2148,7 +2173,7 @@ export default function App() {
           scrollPageToTop();
         }}
         initialRole={pendingInvite ? 'pessoal' : loginInitialRole}
-        initialAuthMode={pendingInvite ? inviteAuthMode : undefined}
+        initialAuthMode={pendingInvite ? inviteAuthMode : directLoginRequested ? 'login' : undefined}
         invitedCompanyName={pendingInvite?.companyName || invitedCompany?.name}
         pendingInvite={pendingInvite}
         demoNotice={demoNotice}
