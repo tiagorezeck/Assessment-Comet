@@ -408,7 +408,22 @@ export const AVAILABLE_TESTS: TestDefinition[] = [
     defaultPrice: 119,
   },
 
-  // ── ÁREA BÔNUS (20 MÓDULOS COMPLEMENTARES & PROFISSIONAIS CRP/CRM) ──
+  // ── ÁREA BÔNUS (MÓDULOS COMPLEMENTARES & PROFISSIONAIS CRP/CRM) ──
+  {
+    id: 'roda_vida_competencias',
+    name: 'Roda da Vida & Roda das Competências',
+    shortName: 'Rodas (Vida + Competências)',
+    category: 'Bônus',
+    dimensionId: 'bonus',
+    dimensionName: 'Bônus',
+    description:
+      'Autoavaliação integrada que reúne sempre as duas rodas juntas (96 itens): 12 pilares da vida (escala 1–10) e 12 competências comportamentais (escala 1–5), com relatório radar, explicações e PDI.',
+    status: 'active',
+    questionCount: 96,
+    estimatedMinutes: 18,
+    badgeColor: '#E11D48',
+    defaultPrice: 99,
+  },
   ...getRunnableBonusCatalogEntries()
     .filter((item) => !item.isCorePromoted)
     .map((item): TestDefinition => ({
@@ -449,6 +464,11 @@ export function getTestDefinition(testId: string): TestDefinition | undefined {
       ? 'neurotemperamento'
       : testId === 'origem-disc'
       ? 'origem_disc'
+      : testId === 'roda-vida-competencias' ||
+        testId === 'roda_da_vida' ||
+        testId === 'roda_competencias' ||
+        testId === 'roda-da-vida'
+      ? 'roda_vida_competencias'
       : testId;
   return AVAILABLE_TESTS.find((t) => t.id === normalized);
 }

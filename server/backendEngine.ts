@@ -1033,7 +1033,17 @@ export async function lookupInviteMetadata(params: {
       companies = Array.isArray(cols.companies) ? cols.companies : [];
       links = Array.isArray(cols.inviteLinks) ? cols.inviteLinks : [];
     } catch {
-      // fallback vazio caso GAS indisponível momentaneamente
+      // fallback para cache em memória se GAS indisponível momentaneamente
+      const gathered = getAllKnownCompaniesAndLinksMemory();
+      companies = gathered.companies;
+      links = gathered.links;
+    }
+    if (links.length === 0) {
+      const gathered = getAllKnownCompaniesAndLinksMemory();
+      if (gathered.links.length > 0) links = gathered.links;
+      if (companies.length === 0 && gathered.companies.length > 0) {
+        companies = gathered.companies;
+      }
     }
   } else {
     const gathered = getAllKnownCompaniesAndLinksMemory();
@@ -1640,3 +1650,252 @@ export async function getOrProvisionCompanyWorkspace(params: {
 
   return descriptor;
 }
+
+// =========================================================================
+// LINKS DE ACESSO DIRETO (LOGIN) PERSISTIDOS NO BANCO DE DADOS
+// =========================================================================
+
+export type DirectLoginLinkKey = 'login' | 'empresa' | 'admin';
+
+export interface DirectLoginLinkRecord {
+  id: string;
+  key: DirectLoginLinkKey;
+  label: string;
+  role: UserRole;
+  baseUrl: string;
+  url: string;
+  active: boolean;
+  updatedAt: string;
+}
+
+const DIRECT_LOGIN_KV_NAMESPACE = 'app_state';
+const DIRECT_LOGIN_KV_KEY = 'comet_direct_login_links_v1';
+
+const DEFAULT_DIRECT_LOGIN_TEMPLATES: Array<{
+  key: DirectLoginLinkKey;
+  label: string;
+  role: UserRole;
+}> = [
+  { key: 'login', label: 'Login Geral (Pessoal / Empresa / Admin)', role: 'pessoal' },
+  { key: 'empresa', label: 'Acesso Direto — Empresa', role: 'empresa' },
+  { key: 'admin', label: 'Acesso Direto — Admin Master', role: 'admin' },
+];
+
+export function sanitizeDirectLoginBaseUrl(raw?: string, fallbackOrigin?: string): string {
+  const candidate = String(raw || fallbackOrigin || '').trim();
+  if (!candidate) return '';
+  try {
+    const parsed = new URL(candidate);
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+      return '';
+    }
+    return parsed.origin;
+  } catch {
+    return '';
+  }
+}
+
+function buildDirectLoginUrl(baseUrl: string, key: DirectLoginLinkKey): string {
+  const cleanBase = baseUrl.replace(/\/+$/, '');
+  return cleanBase ? `${cleanBase}/?acesso=${key}` : `/?acesso=${key}`;
+}
+
+function parseStoredDirectLoginLinks(raw: unknown): DirectLoginLinkRecord[] | null {
+  try {
+    const parsed = typeof raw === 'string' ? JSON.parse(raw) : raw;
+    if (!Array.isArray(parsed) || parsed.length === 0) return null;
+    const validKeys = new Set<DirectLoginLinkKey>(['login', 'empresa', 'admin']);
+    const normalized = parsed
+      .filter((item: any) => item && validKeys.has(item.key))
+      .map((item: any): DirectLoginLinkRecord => {
+        const key = item.key as DirectLoginLinkKey;
+        const tpl = DEFAULT_DIRECT_LOGIN_TEMPLATES.find((t) => t.key === key)!;
+        const baseUrl = sanitizeDirectLoginBaseUrl(item.baseUrl, '') || '';
+        return {
+          id: String(item.id || `direct_login_${key}`),
+          key,
+          label: String(item.label || tpl.label).trim().slice(0, 120) || tpl.label,
+          role: tpl.role,
+          baseUrl,
+          url: buildDirectLoginUrl(baseUrl, key),
+          active: item.active !== false,
+          updatedAt: String(item.updatedAt || new Date().toISOString()),
+        };
+      });
+    return normalized.length > 0 ? normalized : null;
+  } catch {
+    return null;
+  }
+}
+
+function buildDefaultDirectLoginLinks(baseUrl: string): DirectLoginLinkRecord[] {
+  const now = new Date().toISOString();
+  const safeBase = sanitizeDirectLoginBaseUrl(baseUrl, '');
+  return DEFAULT_DIRECT_LOGIN_TEMPLATES.map((tpl) => ({
+    id: `direct_login_${tpl.key}`,
+    key: tpl.key,
+    label: tpl.label,
+    role: tpl.role,
+    baseUrl: safeBase,
+    url: buildDirectLoginUrl(safeBase, tpl.key),
+    active: true,
+    updatedAt: now,
+  }));
+}
+
+export async function getDirectLoginLinks(fallbackOrigin?: string): Promise<{
+  links: DirectLoginLinkRecord[];
+  baseUrl: string;
+  storageBackend: 'gas' | 'memory';
+}> {
+  const safeFallback = sanitizeDirectLoginBaseUrl(fallbackOrigin, '');
+  let existing: DirectLoginLinkRecord[] | null = null;
+  let storageBackend: 'gas' | 'memory' = isGasConfigured() ? 'gas' : 'memory';
+
+  try {
+    const adminData = await getScopeSnapshotAndKv(ADMIN_INTERNAL_SCOPE);
+    storageBackend = adminData.storageBackend;
+    const rawVal = (adminData.kv as Record<string, any>)?.[DIRECT_LOGIN_KV_NAMESPACE]?.[DIRECT_LOGIN_KV_KEY];
+    existing = parseStoredDirectLoginLinks(rawVal);
+
+    if (!existing) {
+      const settingsObj = (adminData.snapshot?.collections as Record<string, any>)?.platformSettings;
+      const configuredBase = sanitizeDirectLoginBaseUrl(settingsObj?.inviteBaseUrl, safeFallback);
+      const seeded = buildDefaultDirectLoginLinks(configuredBase);
+      await mutateScopeKv(ADMIN_INTERNAL_SCOPE, {
+        op: 'save',
+        namespace: DIRECT_LOGIN_KV_NAMESPACE,
+        key: DIRECT_LOGIN_KV_KEY,
+        value: JSON.stringify(seeded),
+      }).catch(() => {});
+      return { links: seeded, baseUrl: configuredBase, storageBackend };
+    }
+  } catch {
+    if (!existing) {
+      const seeded = buildDefaultDirectLoginLinks(safeFallback);
+      return { links: seeded, baseUrl: safeFallback, storageBackend };
+    }
+  }
+
+  // Garante sempre as 3 entradas oficiais (login, empresa, admin)
+  const merged = DEFAULT_DIRECT_LOGIN_TEMPLATES.map((tpl) => {
+    const found = existing!.find((l) => l.key === tpl.key);
+    const effectiveBase = found?.baseUrl || safeFallback;
+    if (found) {
+      return {
+        ...found,
+        baseUrl: effectiveBase,
+        url: buildDirectLoginUrl(effectiveBase, tpl.key),
+      };
+    }
+    return {
+      id: `direct_login_${tpl.key}`,
+      key: tpl.key,
+      label: tpl.label,
+      role: tpl.role,
+      baseUrl: effectiveBase,
+      url: buildDirectLoginUrl(effectiveBase, tpl.key),
+      active: true,
+      updatedAt: new Date().toISOString(),
+    };
+  });
+
+  const resolvedBase = merged.find((l) => l.baseUrl)?.baseUrl || safeFallback;
+  return { links: merged, baseUrl: resolvedBase, storageBackend };
+}
+
+export async function saveDirectLoginLinksConfig(params: {
+  baseUrl?: string;
+  links?: Array<{ key: string; label?: string; active?: boolean }>;
+  fallbackOrigin?: string;
+}): Promise<{
+  links: DirectLoginLinkRecord[];
+  baseUrl: string;
+  storageBackend: 'gas' | 'memory';
+}> {
+  const current = await getDirectLoginLinks(params.fallbackOrigin);
+  const rawBase = params.baseUrl !== undefined ? String(params.baseUrl).trim() : current.baseUrl;
+  if (rawBase && !sanitizeDirectLoginBaseUrl(rawBase, '')) {
+    throw new Error('Informe uma URL base válida começando com https:// ou http://');
+  }
+  const safeBase = rawBase ? sanitizeDirectLoginBaseUrl(rawBase, '') : sanitizeDirectLoginBaseUrl(params.fallbackOrigin, '');
+  const now = new Date().toISOString();
+
+  const updated = current.links.map((item) => {
+    const patch = params.links?.find((p) => p.key === item.key);
+    return {
+      ...item,
+      label: patch?.label !== undefined ? String(patch.label).trim().slice(0, 120) || item.label : item.label,
+      active: patch?.active !== undefined ? Boolean(patch.active) : item.active,
+      baseUrl: safeBase,
+      url: buildDirectLoginUrl(safeBase, item.key),
+      updatedAt: now,
+    };
+  });
+
+  await mutateScopeKv(ADMIN_INTERNAL_SCOPE, {
+    op: 'save',
+    namespace: DIRECT_LOGIN_KV_NAMESPACE,
+    key: DIRECT_LOGIN_KV_KEY,
+    value: JSON.stringify(updated),
+  });
+
+  return {
+    links: updated,
+    baseUrl: safeBase,
+    storageBackend: isGasConfigured() ? 'gas' : 'memory',
+  };
+}
+
+export async function toggleDirectLoginLink(params: {
+  key: string;
+  fallbackOrigin?: string;
+}): Promise<{
+  links: DirectLoginLinkRecord[];
+  baseUrl: string;
+  storageBackend: 'gas' | 'memory';
+}> {
+  const normalizedKey = String(params.key || '').trim().toLowerCase();
+  if (normalizedKey !== 'login' && normalizedKey !== 'empresa' && normalizedKey !== 'admin') {
+    throw new Error('Tipo de link de login inválido.');
+  }
+  const current = await getDirectLoginLinks(params.fallbackOrigin);
+  const target = current.links.find((l) => l.key === normalizedKey);
+  if (!target) {
+    throw new Error('Link de acesso direto não encontrado.');
+  }
+  return saveDirectLoginLinksConfig({
+    baseUrl: current.baseUrl,
+    links: [{ key: normalizedKey, active: !target.active }],
+    fallbackOrigin: params.fallbackOrigin,
+  });
+}
+
+export async function lookupDirectLoginLink(
+  rawKey: string,
+  fallbackOrigin?: string
+): Promise<{
+  found: boolean;
+  key: DirectLoginLinkKey;
+  label: string;
+  role: UserRole;
+  url: string;
+  active: boolean;
+  baseUrl: string;
+}> {
+  const k = String(rawKey || '').trim().toLowerCase();
+  const key: DirectLoginLinkKey =
+    k === 'admin' ? 'admin' : k === 'empresa' || k === 'pj' ? 'empresa' : 'login';
+  const data = await getDirectLoginLinks(fallbackOrigin);
+  const matched = data.links.find((l) => l.key === key) || data.links[0];
+  return {
+    found: Boolean(matched),
+    key: matched.key,
+    label: matched.label,
+    role: matched.role,
+    url: matched.url,
+    active: matched.active,
+    baseUrl: matched.baseUrl,
+  };
+}
+

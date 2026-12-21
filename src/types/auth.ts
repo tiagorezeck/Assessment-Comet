@@ -81,6 +81,7 @@ export interface CompletedTestRecord {
   typixDiscoveryResult?: import('../modules/temperamentos/typixDiscoveryData').TypixDiscoveryResult;
   eneagramaResult?: import('../modules/eneagrama/eneagramaData').EnneagramResult;
   origemDiscResult?: import('../modules/origem_disc/types').OrigemDiscResult;
+  rodaVidaCompetenciasResult?: import('../modules/roda_vida_competencias/types').RodaVidaCompetenciasResult;
   bonusResult?: import('../modules/bonus/types/bonus').BonusAssessmentResult;
   avatarUrl?: string;
 }

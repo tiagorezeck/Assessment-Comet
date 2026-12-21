@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { AuthUser, CompletedTestRecord } from '../../types/auth';
-import { AUTH_STORE_EVENT, getStoredTests } from '../auth/authStore';
+import { AUTH_STORE_EVENT, getStoredTests, saveCompletedTest } from '../auth/authStore';
 import { scrollPageToTop } from '../../utils/scrollTop';
 import { FONT, SANS } from '../../data/discData';
 import {
@@ -81,6 +81,7 @@ import { KTSModule } from '../kts';
 import { ReacaoModule } from '../reacao';
 import { EneagramaModule, deriveFallbackEnneagramFromScores } from '../eneagrama';
 import { OrigemDiscModule } from '../origem_disc';
+import { RodaVidaCompetenciasModule } from '../roda_vida_competencias';
 import {
   BonusTestRunner,
   BonusMultiBlockRunner,
@@ -209,6 +210,8 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
   const [showEneagramaRunner, setShowEneagramaRunner] = useState(false);
   const [viewingOrigemDiscRecord, setViewingOrigemDiscRecord] = useState<CompletedTestRecord | null>(null);
   const [showOrigemDiscRunner, setShowOrigemDiscRunner] = useState(false);
+  const [viewingRodaVidaCompetenciasRecord, setViewingRodaVidaCompetenciasRecord] = useState<CompletedTestRecord | null>(null);
+  const [showRodaVidaCompetenciasRunner, setShowRodaVidaCompetenciasRunner] = useState(false);
   const [activeBonusInstrument, setActiveBonusInstrument] = useState<InstrumentCatalogEntry | null>(null);
   const [activeBonusBattery, setActiveBonusBattery] = useState<BonusBlockBatterySpec | null>(null);
   const [viewingBonusRecord, setViewingBonusRecord] = useState<CompletedTestRecord | null>(null);
@@ -282,6 +285,7 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
       showReacaoRunner ||
       showEneagramaRunner ||
       showOrigemDiscRunner ||
+      showRodaVidaCompetenciasRunner ||
       activeBonusInstrument ||
       activeBonusBattery
   );
@@ -354,6 +358,7 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
           viewingReacaoRecord ||
           viewingEneagramaRecord ||
           viewingOrigemDiscRecord ||
+          viewingRodaVidaCompetenciasRecord ||
           viewingBonusRecord
       ),
       justCompletedTestId,
@@ -386,6 +391,7 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
     viewingReacaoRecord,
     viewingEneagramaRecord,
     viewingOrigemDiscRecord,
+    viewingRodaVidaCompetenciasRecord,
     viewingBonusRecord,
   ]);
 
@@ -439,6 +445,8 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
       showEneagramaRunner ||
       viewingOrigemDiscRecord ||
       showOrigemDiscRunner ||
+      viewingRodaVidaCompetenciasRecord ||
+      showRodaVidaCompetenciasRunner ||
       activeBonusInstrument ||
       activeBonusBattery ||
       viewingBonusRecord ||
@@ -487,6 +495,14 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
       }
       if (primaryType === 'origem_disc' || primaryType === 'origem-disc' || t.id.includes('origem_disc')) {
         assignType('origem_disc');
+      }
+      if (
+        primaryType === 'roda_vida_competencias' ||
+        primaryType === 'roda-vida-competencias' ||
+        t.id.includes('roda_vida_competencias') ||
+        Boolean(t.rodaVidaCompetenciasResult)
+      ) {
+        assignType('roda_vida_competencias');
       }
       if (t.id.includes('bigfive')) assignType('bigfive');
       if (t.id.includes('ysq')) assignType('ysq');
@@ -766,6 +782,14 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
       if (bat) setActiveBonusBattery(bat);
     } else if (id === 'eneagrama') setShowEneagramaRunner(true);
     else if (id === 'origem_disc' || id === 'origem-disc') setShowOrigemDiscRunner(true);
+    else if (
+      id === 'roda_vida_competencias' ||
+      id === 'roda-vida-competencias' ||
+      id === 'roda_da_vida' ||
+      id === 'roda_competencias'
+    ) {
+      setShowRodaVidaCompetenciasRunner(true);
+    }
     else if (id === 'bonus_hub') setSelectedPhaseForModal('bonus_hub');
     else if (id.startsWith('bonus_')) {
       const entry = getBonusInstrumentByCometId(id);
@@ -2102,6 +2126,13 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
             } else if (rec.testType === 'origem_disc' || rec.id.includes('origem_disc') || Boolean(rec.origemDiscResult)) {
               setSelectedPhaseForModal(null);
               setViewingOrigemDiscRecord(rec);
+            } else if (
+              rec.testType === 'roda_vida_competencias' ||
+              rec.id.includes('roda_vida_competencias') ||
+              Boolean(rec.rodaVidaCompetenciasResult)
+            ) {
+              setSelectedPhaseForModal(null);
+              setViewingRodaVidaCompetenciasRecord(rec);
             } else if (rec.testType.startsWith('bonus_') || Boolean(rec.bonusResult)) {
               setSelectedPhaseForModal(null);
               setViewingBonusRecord(rec);
@@ -2788,6 +2819,57 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
         </div>
       )}
 
+      {/* ── MODAL TESTE RODA DA VIDA & RODA DAS COMPETÊNCIAS (BÔNUS NÍVEL 3) ── */}
+      {showRodaVidaCompetenciasRunner && (
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-50 dark:bg-slate-950 transition-colors">
+          <RodaVidaCompetenciasModule
+            participantName={currentUser.name}
+            onCancel={() => {
+              setShowRodaVidaCompetenciasRunner(false);
+              setTests(getStoredTests());
+            }}
+            onExit={() => {
+              setShowRodaVidaCompetenciasRunner(false);
+              setTests(getStoredTests());
+            }}
+            onComplete={(computed) => {
+              const newRecord: CompletedTestRecord = {
+                id: `rec_roda_vida_competencias_${Date.now()}`,
+                participantId: currentUser.id,
+                participantName: currentUser.name,
+                participantEmail: currentUser.email,
+                companyId: currentUser.companyId,
+                companyName: companyDisplay,
+                testType: 'roda_vida_competencias',
+                testTitle: 'Roda da Vida & Roda das Competências',
+                completedAt: computed.completedAt,
+                scores: { D: 0, I: 0, S: 0, C: 0 },
+                primaryStyle: 'S',
+                blendKey: `Vida ${computed.wheelAverage.toFixed(1)} · Comp ${computed.competenceAverage.toFixed(1)}`,
+                rodaVidaCompetenciasResult: computed,
+              };
+              saveCompletedTest(newRecord);
+              setTests(getStoredTests());
+              setJustCompletedTestId('roda_vida_competencias');
+            }}
+          />
+        </div>
+      )}
+
+      {/* ── MODAL VISUALIZAÇÃO DO RELATÓRIO RODA DA VIDA & COMPETÊNCIAS ── */}
+      {viewingRodaVidaCompetenciasRecord && viewingRodaVidaCompetenciasRecord.rodaVidaCompetenciasResult && (
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-50 dark:bg-slate-950 transition-colors">
+          <RodaVidaCompetenciasModule
+            participantName={viewingRodaVidaCompetenciasRecord.participantName || currentUser.name}
+            initialResult={viewingRodaVidaCompetenciasRecord.rodaVidaCompetenciasResult}
+            onExit={() => {
+              setViewingRodaVidaCompetenciasRecord(null);
+              setTests(getStoredTests());
+            }}
+          />
+        </div>
+      )}
+
       {/* ── MODAL RUNNER INSTRUMENTOS BÔNUS (7 ÁREAS TEMÁTICAS) ── */}
       {activeBonusInstrument && (
         <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-50 dark:bg-slate-950 transition-colors">
@@ -2916,6 +2998,7 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
             else if (tid === 'reacao' || rec.id.includes('rec_reacao_')) setViewingReacaoRecord(rec);
             else if (tid === 'eneagrama' || tid === 'enneagram' || rec.id.includes('eneagram')) setViewingEneagramaRecord(rec);
             else if (tid === 'origem_disc' || rec.id.includes('origem_disc') || Boolean(rec.origemDiscResult)) setViewingOrigemDiscRecord(rec);
+            else if (tid === 'roda_vida_competencias' || rec.id.includes('roda_vida_competencias') || Boolean(rec.rodaVidaCompetenciasResult)) setViewingRodaVidaCompetenciasRecord(rec);
             else if (tid.startsWith('bonus_') || Boolean(rec.bonusResult)) setViewingBonusRecord(rec);
             else onViewReport(rec, options);
           },

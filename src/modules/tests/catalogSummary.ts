@@ -134,6 +134,22 @@ const TEST_METADATA_MAP: Record<string, RichTestMeta> = {
   },
 
   // BÔNUS AUTOCONHECIMENTO
+  roda_vida_competencias: {
+    bestFor: [
+      'Autoavaliação completa de si mesmo reunindo vida pessoal e competências comportamentais',
+      'Identificar desalinhamentos entre pilares de vida (12 áreas) e práticas diárias (12 competências)',
+      'Montar Plano de Desenvolvimento Individual (PDI) com prioridades claras',
+    ],
+    triggers: [
+      'roda da vida',
+      'roda das competencias',
+      'equilibrio de vida',
+      'autoavaliacao',
+      'pilares da vida',
+      'competencias comportamentais',
+      'pdi',
+    ],
+  },
   bonus_comet_autoestima: {
     bestFor: ['Autoestima global e redução da autocrítica severa'],
     triggers: ['autoestima', 'inseguranca', 'valor proprio', 'autoimagem'],

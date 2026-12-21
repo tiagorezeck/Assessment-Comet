@@ -552,10 +552,36 @@ export const ASSESSMENT_CONFIGS: Record<string, AssessmentConfig> = {
       'Bloco D (4 questões): percepção consciente de aprendizados, diferenciação e escolhas pessoais.',
     ],
   }),
+  roda_vida_competencias: makeConfig({
+    id: 'roda_vida_competencias',
+    title: 'Roda da Vida & Roda das Competências',
+    shortTitle: 'Rodas (Vida + Competências)',
+    areaLabel: 'Bônus · Nível 3',
+    subtitle: 'Autoavaliação integrada em 2 blocos inseparáveis (96 itens)',
+    accentColor: '#E11D48',
+    estimatedMinutes: 18,
+    totalQuestions: 96,
+    isIntegrated: true,
+    blockCount: 2,
+    introMessage:
+      'Você realiza sempre as duas rodas juntas para construir uma visão integrada de si mesmo: primeiro os 12 pilares da sua vida (escala 1 a 10) e, em seguida, 12 competências comportamentais essenciais (escala 1 a 5). Ao final, o relatório traz resumo, gráficos radar, explicações e PDI.',
+    instructionBullets: [
+      'Bloco 1 — Roda da Vida (12 áreas × 5 itens = 60 questões, escala 1 a 10).',
+      'Bloco 2 — Roda das Competências (12 competências × 3 itens = 36 questões, escala 1 a 5).',
+      'Relatório integrado com resumo executivo, gráficos radar, barras por eixo, explicações e plano de ação (PDI).',
+    ],
+  }),
 };
 
 export function getAssessmentConfig(id: string): AssessmentConfig {
   if (id === 'enneagram') return ASSESSMENT_CONFIGS.eneagrama;
   if (id === 'origem-disc') return ASSESSMENT_CONFIGS.origem_disc;
+  if (
+    id === 'roda-vida-competencias' ||
+    id === 'roda_da_vida' ||
+    id === 'roda_competencias'
+  ) {
+    return ASSESSMENT_CONFIGS.roda_vida_competencias;
+  }
   return ASSESSMENT_CONFIGS[id] || ASSESSMENT_CONFIGS.disc;
 }

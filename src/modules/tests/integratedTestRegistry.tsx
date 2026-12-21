@@ -48,6 +48,7 @@ import {
   FamilyComparisonChart,
   IntegratedFormationMapChart,
 } from '../origem_disc/components/OrigemDiscCharts';
+import { RadarWheelChart } from '../roda_vida_competencias';
 import { AtributosMarcantesCard } from '../../components/AtributosMarcantesCard';
 import { IndicadoresAdaptacaoCard } from '../../components/IndicadoresAdaptacaoCard';
 import { CamadasComportamentoAdaptacao } from '../../components/CamadasComportamentoAdaptacao';
@@ -3378,6 +3379,168 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
       },
     };
   }),
+
+  // ── BÔNUS NÍVEL 3: RODA DA VIDA & RODA DAS COMPETÊNCIAS (96 ITENS) ──
+  {
+    id: 'roda_vida_competencias',
+    name: 'Roda da Vida & Roda das Competências',
+    shortName: 'Rodas (Vida + Competências)',
+    areaId: 'bonus',
+    areaName: 'Bônus',
+    order: 89.5,
+    badgeColor: '#E11D48',
+    estimatedMinutes: 18,
+    description:
+      'Autoavaliação integrada reunindo sempre as duas rodas juntas (96 itens): 12 pilares da vida (escala 1–10) e 12 competências comportamentais (escala 1–5), com gráficos radar, síntese cruzada e PDI.',
+    status: 'active',
+    pageCount: 2,
+    checkStatus: (allTests, user) => {
+      const userTests = allTests.filter(
+        (t) =>
+          (t.testType === 'roda_vida_competencias' ||
+            t.id.includes('roda_vida_competencias') ||
+            Boolean(t.rodaVidaCompetenciasResult)) &&
+          (t.participantId === user.id ||
+            (user.email && t.participantEmail === user.email) ||
+            t.participantName === user.name)
+      );
+      if (userTests.length === 0) return { status: 'not_started' };
+      const sorted = [...userTests].sort(
+        (a, b) => new Date(b.completedAt).getTime() - new Date(a.completedAt).getTime()
+      );
+      return { status: 'completed', record: sorted[0] };
+    },
+    renderSummary: (record) => {
+      const res = record.rodaVidaCompetenciasResult;
+      if (!res) {
+        return (
+          <div className="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 text-xs text-slate-500">
+            Roda da Vida &amp; Roda das Competências concluída em{' '}
+            {new Date(record.completedAt).toLocaleDateString('pt-BR')}.
+          </div>
+        );
+      }
+      return (
+        <div className="space-y-5">
+          <div className="p-5 rounded-2xl bg-gradient-to-r from-slate-900 via-rose-950/75 to-indigo-950/75 text-white border border-slate-800 shadow-sm space-y-3">
+            <div className="text-[10px] font-black uppercase tracking-widest text-rose-300">
+              Bônus · Nível 3 · Autoavaliação Integrada (96 itens)
+            </div>
+            <h3 className="text-lg sm:text-xl font-black">
+              Roda da Vida &amp; Roda das Competências
+            </h3>
+            <p className="text-xs text-slate-200 leading-relaxed">
+              {res.overallSummary}
+            </p>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1 text-xs">
+              <div className="px-3 py-2 rounded-xl bg-white/10 border border-white/15">
+                <div className="text-[10px] uppercase text-rose-200 font-bold">Média Vida</div>
+                <div className="font-black text-base">{res.wheelAverage.toFixed(1)}/10</div>
+              </div>
+              <div className="px-3 py-2 rounded-xl bg-white/10 border border-white/15">
+                <div className="text-[10px] uppercase text-amber-200 font-bold">Harmonia</div>
+                <div className="font-black text-base">{res.harmonyScore.toFixed(1)}/10</div>
+              </div>
+              <div className="px-3 py-2 rounded-xl bg-white/10 border border-white/15">
+                <div className="text-[10px] uppercase text-indigo-200 font-bold">Competências</div>
+                <div className="font-black text-base">{res.competenceAverage.toFixed(1)}/10</div>
+              </div>
+              <div className="px-3 py-2 rounded-xl bg-white/10 border border-white/15">
+                <div className="text-[10px] uppercase text-emerald-200 font-bold">Destaques</div>
+                <div className="font-black text-base">
+                  {res.competenceStrengths.length}/{res.competenceScores.length}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <RadarWheelChart
+              title="Roda da Vida (12 Áreas)"
+              accentColor="#E11D48"
+              compact
+              data={res.wheelScores.map((w) => ({
+                key: w.key,
+                label: w.label,
+                score: w.score,
+                level: w.level,
+              }))}
+            />
+            <RadarWheelChart
+              title="Roda das Competências (12 Eixos)"
+              accentColor="#4F46E5"
+              compact
+              data={res.competenceScores.map((c) => ({
+                key: String(c.competenceId),
+                label: c.name,
+                score: c.finalScore,
+                level: c.level,
+              }))}
+            />
+          </div>
+        </div>
+      );
+    },
+    renderDetails: (record) => {
+      const res = record.rodaVidaCompetenciasResult;
+      if (!res) return null;
+      return (
+        <div className="space-y-4">
+          {res.crossInsights.length > 0 && (
+            <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 space-y-2">
+              <div className="text-[10px] font-black uppercase tracking-wider text-rose-600 dark:text-rose-400">
+                Leitura Integrada Entre as Duas Rodas
+              </div>
+              {res.crossInsights.map((ins, i) => (
+                <div key={i} className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+                  <strong>{ins.title}:</strong> {ins.description}
+                </div>
+              ))}
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-2">
+              <div className="text-[10px] font-black uppercase tracking-wider text-rose-600 dark:text-rose-400">
+                Prioridades da Roda da Vida (PDI)
+              </div>
+              {res.wheelPdiPriorities.slice(0, 3).map((p, i) => (
+                <div key={i} className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+                  <strong>{p.areaLabel} ({p.score.toFixed(1)}):</strong> {p.actionPlan}
+                </div>
+              ))}
+            </div>
+            <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-2">
+              <div className="text-[10px] font-black uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+                Prioridades de Competências (PDI)
+              </div>
+              {res.competenceActionPlan.slice(0, 3).map((p, i) => (
+                <div key={i} className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+                  <strong>{p.name} ({p.displayScore}):</strong> {p.action}
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      );
+    },
+    renderPages: (record, user, startPage) => {
+      const self = ASSESSMENT_TESTS_REGISTRY.find((t) => t.id === 'roda_vida_competencias');
+      return (
+        <A4PageWrapper
+          pageNumber={startPage}
+          areaName="BÔNUS · NÍVEL 3"
+          testName="Roda da Vida & Roda das Competências"
+          participantName={user.name || record.participantName}
+        >
+          <div className="space-y-4">
+            {self?.renderSummary(record, user)}
+            {self?.renderDetails(record, user)}
+          </div>
+        </A4PageWrapper>
+      );
+    },
+  },
 ];
 
 // ─────────────────────────────────────────────────────────────────────────────

@@ -1,4 +1,4 @@
-import { memoryStore } from '../database/memoryCloudStore';
+import { memoryStore, pushRecordToCloud } from '../database/memoryCloudStore';
 import {
   AuthUser,
   CompanyPlan,
@@ -1190,6 +1190,16 @@ function saveInviteLinks(links: InviteLink[]) {
   return links;
 }
 
+export async function syncInviteLinkToCloud(link: InviteLink): Promise<{ ok: boolean; error?: string }> {
+  if (isDemoSessionActive()) return { ok: true };
+  return pushRecordToCloud({
+    op: 'upsert',
+    collection: 'inviteLinks',
+    id: link.id,
+    record: link,
+  });
+}
+
 function generateToken(prefix: string): string {
   const rand = Math.random().toString(36).substring(2, 7).toUpperCase();
   return `${prefix}-${rand}`;
@@ -1231,6 +1241,14 @@ export function createAdminFreeInviteLink(params: {
     isDirectAdminLink: true,
   };
   saveInviteLinks([newLink, ...getInviteLinks()]);
+  if (!isDemoSessionActive()) {
+    void pushRecordToCloud({
+      op: 'upsert',
+      collection: 'inviteLinks',
+      id: newLink.id,
+      record: newLink,
+    });
+  }
   return newLink;
 }
 
@@ -1450,17 +1468,43 @@ export function createCompanyTestInviteLink(params: {
     redeemedUsers: [],
   };
   saveInviteLinks([newLink, ...getInviteLinks()]);
+  if (!isDemoSessionActive()) {
+    void pushRecordToCloud({
+      op: 'upsert',
+      collection: 'inviteLinks',
+      id: newLink.id,
+      record: newLink,
+    });
+  }
   return newLink;
 }
 
 export function toggleInviteLinkActive(linkId: string): InviteLink[] {
   const updated = getInviteLinks().map((l) => (l.id === linkId ? { ...l, active: !l.active } : l));
-  return saveInviteLinks(updated);
+  const saved = saveInviteLinks(updated);
+  const toggled = saved.find((l) => l.id === linkId);
+  if (toggled && !isDemoSessionActive()) {
+    void pushRecordToCloud({
+      op: 'upsert',
+      collection: 'inviteLinks',
+      id: toggled.id,
+      record: toggled,
+    });
+  }
+  return saved;
 }
 
 export function deleteInviteLink(linkId: string): InviteLink[] {
   const updated = getInviteLinks().filter((l) => l.id !== linkId);
-  return saveInviteLinks(updated);
+  const saved = saveInviteLinks(updated);
+  if (!isDemoSessionActive()) {
+    void pushRecordToCloud({
+      op: 'delete',
+      collection: 'inviteLinks',
+      id: linkId,
+    });
+  }
+  return saved;
 }
 
 export function getInviteLinkByToken(token: string): InviteLink | undefined {
@@ -1620,6 +1664,19 @@ export function redeemInviteOnRegistration(params: {
         : l
     );
     saveInviteLinks(updatedLinks);
+    const updatedLink = updatedLinks.find((l) => l.id === link.id);
+    if (
+      updatedLink &&
+      !isDemoSessionActive() &&
+      (params.user.role === 'admin' || params.user.role === 'empresa')
+    ) {
+      void pushRecordToCloud({
+        op: 'upsert',
+        collection: 'inviteLinks',
+        id: updatedLink.id,
+        record: updatedLink,
+      });
+    }
   }
 
   return { ok: true, unlockedTestIds: normalizedTests };

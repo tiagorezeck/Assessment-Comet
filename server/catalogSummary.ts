@@ -1161,6 +1161,31 @@ export const ALL_COMET_TESTS_SUMMARY: CometTestCatalogSummary[] = [
     "requiresCRP": true,
     "questionCount": 12,
     "estimatedMinutes": 4
+  },
+  {
+    "id": "roda_vida_competencias",
+    "name": "Roda da Vida & Roda das Competências",
+    "shortName": "Rodas (Vida + Competências)",
+    "dimensionId": "bonus",
+    "dimensionName": "Bônus",
+    "summary": "Autoavaliação integrada que reúne sempre as duas rodas juntas (96 itens): 12 pilares da vida (escala 1–10) e 12 competências comportamentais (escala 1–5), com relatório radar, explicações e PDI.",
+    "bestFor": [
+      "Autoavaliação completa de si mesmo reunindo vida pessoal e competências comportamentais",
+      "Identificar desalinhamentos entre pilares de vida (12 áreas) e práticas diárias (12 competências)",
+      "Montar Plano de Desenvolvimento Individual (PDI) com prioridades claras"
+    ],
+    "triggers": [
+      "roda da vida",
+      "roda das competencias",
+      "equilibrio de vida",
+      "autoavaliacao",
+      "pilares da vida",
+      "competencias comportamentais",
+      "pdi"
+    ],
+    "requiresCRP": false,
+    "questionCount": 96,
+    "estimatedMinutes": 18
   }
 ];
 

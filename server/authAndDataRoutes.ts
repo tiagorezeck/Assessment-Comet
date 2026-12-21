@@ -9,10 +9,12 @@ import {
   findInviteResultForUser,
   getAuthBootstrapStatus,
   getCredentialByEmail,
+  getDirectLoginLinks,
   getScopeDelta,
   getScopeSnapshotAndKv,
   getStorageBackendMode,
   hashPassword,
+  lookupDirectLoginLink,
   lookupInviteMetadata,
   mutateScopeKv,
   mutateScopeRecord,
@@ -23,8 +25,10 @@ import {
   resetRealDatabaseAdmin,
   getOrProvisionCompanyWorkspace,
   listMasterLeads,
+  saveDirectLoginLinksConfig,
   saveInviteResultToCompanyAndUser,
   setSessionCookie,
+  toggleDirectLoginLink,
   upsertCredential,
   upsertMasterLead,
   verifyEnvMasterOverride,
@@ -507,6 +511,9 @@ export function registerAuthAndDataRoutes(app: Express): void {
       if (session.role !== 'admin' && adminOnlyCollections.has(collection)) {
         return res.status(403).json({ error: 'Coleção restrita ao Administrador Master.' });
       }
+      if (collection === 'inviteLinks' && session.role === 'pessoal') {
+        return res.status(403).json({ error: 'Apenas Administrador ou Empresa pode alterar links de convite.' });
+      }
 
       const result = await mutateScopeRecord(scope, {
         op,
@@ -811,6 +818,71 @@ export function registerAuthAndDataRoutes(app: Express): void {
       return res.json({ status: 'success', workspace });
     } catch {
       return res.status(500).json({ error: 'Erro ao provisionar Drive e Planilha individuais.' });
+    }
+  });
+
+  // =========================================================================
+  // LINKS DE ACESSO DIRETO (LOGIN) — PERSISTIDOS NO BANCO DE DADOS
+  // =========================================================================
+
+  const resolveRequestOrigin = (req: Request): string => {
+    const xfProto = String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim();
+    const xfHost = String(req.headers['x-forwarded-host'] || '').split(',')[0].trim();
+    const proto = xfProto || req.protocol || 'https';
+    const host = xfHost || req.get('host') || '';
+    return host ? `${proto}://${host}` : '';
+  };
+
+  // Consulta pública segura (apenas metadados do link de login — sem senhas ou chaves)
+  app.get('/api/auth/direct-links/lookup', inviteLimiter, async (req: Request, res: Response) => {
+    try {
+      const key = typeof req.query.acesso === 'string' ? req.query.acesso : 'login';
+      const info = await lookupDirectLoginLink(key, resolveRequestOrigin(req));
+      return res.json({ status: 'success', link: info });
+    } catch {
+      return res.status(500).json({ error: 'Não foi possível validar o link de acesso direto.' });
+    }
+  });
+
+  app.get('/api/admin/direct-links', requireAdmin, async (req: Request, res: Response) => {
+    try {
+      const data = await getDirectLoginLinks(resolveRequestOrigin(req));
+      return res.json({ status: 'success', ...data });
+    } catch (err: any) {
+      return res.status(500).json({ error: err?.message || 'Erro ao carregar links de login do banco.' });
+    }
+  });
+
+  app.post('/api/admin/direct-links/save', requireAdmin, async (req: Request, res: Response) => {
+    if (!verifyRequestOrigin(req)) {
+      return res.status(403).json({ error: 'Origem da requisição não autorizada.' });
+    }
+    try {
+      const body = req.body && typeof req.body === 'object' ? req.body : {};
+      const data = await saveDirectLoginLinksConfig({
+        baseUrl: typeof body.baseUrl === 'string' ? body.baseUrl : undefined,
+        links: Array.isArray(body.links) ? body.links : undefined,
+        fallbackOrigin: resolveRequestOrigin(req),
+      });
+      return res.json({ status: 'success', ...data });
+    } catch (err: any) {
+      return res.status(400).json({ error: err?.message || 'Erro ao salvar links de login no banco.' });
+    }
+  });
+
+  app.post('/api/admin/direct-links/toggle', requireAdmin, async (req: Request, res: Response) => {
+    if (!verifyRequestOrigin(req)) {
+      return res.status(403).json({ error: 'Origem da requisição não autorizada.' });
+    }
+    try {
+      const body = req.body && typeof req.body === 'object' ? req.body : {};
+      const data = await toggleDirectLoginLink({
+        key: String(body.key || ''),
+        fallbackOrigin: resolveRequestOrigin(req),
+      });
+      return res.json({ status: 'success', ...data });
+    } catch (err: any) {
+      return res.status(400).json({ error: err?.message || 'Erro ao atualizar status do link de login.' });
     }
   });
 }

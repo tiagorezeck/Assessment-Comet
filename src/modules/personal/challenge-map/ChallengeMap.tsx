@@ -835,6 +835,20 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
           let latestRecord: CompletedTestRecord | undefined;
 
           itemKeys.forEach((key) => {
+            if (key === 'roda_vida_competencias') {
+              const rec = testsByType['roda_vida_competencias'];
+              if (rec) {
+                anyDone = true;
+                completedModules += 1;
+                if (
+                  !latestRecord ||
+                  new Date(rec.completedAt).getTime() > new Date(latestRecord.completedAt).getTime()
+                ) {
+                  latestRecord = rec;
+                }
+              }
+              return;
+            }
             const found = allBonusItems.find((item) => item.key === key);
             const instIds = found ? found.instrumentIds : [key];
             const recs = instIds
@@ -886,7 +900,7 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
           'inst:brief_cope:v1',
         ]);
         const area3 = buildBonusAreaState(
-          ['bat:autoestima_vida_15', 'bat:conexao_afetiva_24'],
+          ['bat:autoestima_vida_15', 'bat:conexao_afetiva_24', 'roda_vida_competencias'],
           true
         );
         const area4 = buildBonusAreaState([
@@ -974,23 +988,23 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
             dimensionId: 'bonus',
             dimensionName: 'Bônus',
             accentColor: '#E11D48',
-            estimatedMinutes: 12,
+            estimatedMinutes: 30,
             description:
-              '2 baterias integradas: Autoestima & Satisfação com a Vida (15 itens) e Conexão Social & Relação Afetiva (24 itens).',
+              '3 módulos integrados: Autoestima & Satisfação com a Vida (15 itens), Conexão Social & Relação Afetiva (24 itens) e Roda da Vida & Roda das Competências (96 itens).',
             objective:
-              'Cruzar autovalorização e satisfação com a fase atual junto ao pertencimento social e sintonia afetiva.',
+              'Cruzar autovalorização, satisfação, vínculos afetivos e autoavaliação completa de vida e competências.',
             investigates:
-              'Autoestima (10), Satisfação com a Vida (5), Conexão Social (14) e Relação Afetiva (10) em blocos sequenciais.',
+              'Autoestima (10), Satisfação com a Vida (5), Conexão Social (14), Relação Afetiva (10), 12 áreas da Roda da Vida (60) e 12 Competências (36).',
             reveals:
-              'Análise cruzada diferenciando autocrítica interna de desgaste prático e mapeando suporte relacional.',
+              'Análise cruzada relacional e relatório completo das duas rodas (resumo, gráficos radar, explicações e PDI).',
             structure: [
               { title: 'Autoestima & Satisfação (15 itens)', desc: '2 blocos integrando autovalorização e satisfação global.' },
               { title: 'Conexão & Relação Afetiva (24 itens)', desc: '2 blocos avaliando pertencimento social e vínculo próximo.' },
-              { title: 'Síntese Cruzada Automática', desc: 'Comparativo direto entre os blocos ao concluir cada bateria.' },
+              { title: 'Roda da Vida & Competências (96 itens)', desc: 'Autoavaliação completa com as duas rodas sempre juntas, gráficos radar, explicações e PDI.' },
             ],
             bonusCategory: '05_autoimagem',
-            bonusItemKeys: ['bat:autoestima_vida_15', 'bat:conexao_afetiva_24'],
-            bonusOptionCount: 2,
+            bonusItemKeys: ['bat:autoestima_vida_15', 'bat:conexao_afetiva_24', 'roda_vida_competencias'],
+            bonusOptionCount: 3,
             ...area3,
           },
           {
@@ -1082,6 +1096,45 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
 
     return activeBonusArea.bonusItemKeys
       .map((itemKey, idx): ChallengeLevelItem | null => {
+        if (itemKey === 'roda_vida_competencias') {
+          const rec = testsByType['roda_vida_competencias'];
+          const isDone = Boolean(rec);
+          const avgBadge = rec?.rodaVidaCompetenciasResult
+            ? `Vida ${rec.rodaVidaCompetenciasResult.wheelAverage.toFixed(1)} · Comp ${rec.rodaVidaCompetenciasResult.competenceAverage.toFixed(1)}`
+            : isDone
+            ? 'Concluído'
+            : undefined;
+          return {
+            id: 'roda_vida_competencias',
+            levelNumber: idx + 1,
+            testName: 'Roda da Vida & Roda das Competências',
+            shortName: 'Rodas (Vida + Comp.)',
+            dimensionId: 'bonus',
+            dimensionName: activeBonusArea.shortName,
+            accentColor: '#E11D48',
+            estimatedMinutes: 18,
+            description:
+              'Autoavaliação completa realizada sempre com as duas rodas juntas (96 itens): 12 pilares da vida (escala 1–10) e 12 competências comportamentais (escala 1–5).',
+            objective:
+              'Oferecer uma fotografia integrada de quem você é hoje em equilíbrio de vida e maturidade de competências.',
+            investigates:
+              '12 áreas da Roda da Vida (60 questões) em sequência com 12 competências comportamentais (36 questões, incluindo itens invertidos).',
+            reveals:
+              'Resumo executivo, gráficos radar duplos, barras por eixo, explicações detalhadas, síntese cruzada e Plano de Ação (PDI).',
+            structure: [
+              { title: 'Bloco 1 · Roda da Vida (60 itens)', desc: '12 pilares fundamentais da vida avaliados em escala de 1 a 10.' },
+              { title: 'Bloco 2 · Roda das Competências (36 itens)', desc: '12 competências comportamentais avaliadas em escala de 1 a 5 (nota 0–10).' },
+              { title: 'Relatório Integrado & PDI', desc: 'Resumo, gráficos radar, explicações por eixo e prioridades práticas.' },
+            ],
+            record: rec,
+            isCompleted: isDone,
+            isInProgress: false,
+            resultBadge: avgBadge,
+            bonusCategory: '05_autoimagem',
+            bonusRequiresProfessional: false,
+          };
+        }
+
         const unified = allBonusItems.find((u) => u.key === itemKey);
         if (!unified) return null;
 
@@ -1183,12 +1236,13 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
 
   const completedBonusModulesCount = React.useMemo(() => {
     if (dimensionId !== 'bonus') return 0;
-    return allBonusItems.filter((item) => {
+    const bonusDone = allBonusItems.filter((item) => {
       const recs = item.instrumentIds
         .map((id) => testsByType[toCometBonusTestId(id)])
         .filter(Boolean);
       return recs.length === item.instrumentIds.length && item.instrumentIds.length > 0;
     }).length;
+    return bonusDone + (testsByType['roda_vida_competencias'] ? 1 : 0);
   }, [dimensionId, allBonusItems, testsByType]);
 
   const completedBonusRecordsList = React.useMemo(() => {
@@ -1235,6 +1289,11 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
     if (lvl.bonusItemKeys && lvl.bonusItemKeys.length > 0) {
       let availableCount = 0;
       lvl.bonusItemKeys.forEach((key) => {
+        if (key === 'roda_vida_competencias') {
+          const b = getCompanyTestBalance(companyShareContext.companyId, 'roda_vida_competencias');
+          if (b.isUnlimited || b.remaining > 0) availableCount += 1;
+          return;
+        }
         const found = allBonusItems.find((item) => item.key === key);
         const ids = found ? found.instrumentIds : [key];
         const ok = ids.every((instId) => {

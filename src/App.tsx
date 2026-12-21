@@ -72,6 +72,7 @@ import { KTSModule } from './modules/kts';
 import { ReacaoModule } from './modules/reacao';
 import { EneagramaModule, deriveFallbackEnneagramFromScores } from './modules/eneagrama';
 import { OrigemDiscModule } from './modules/origem_disc';
+import { RodaVidaCompetenciasModule } from './modules/roda_vida_competencias';
 import { BonusReportView } from './modules/bonus';
 import {
   STRENGTHS_ASSESSMENT_BLOCKS,
@@ -438,6 +439,7 @@ export default function App() {
   const [activeReacaoRecord, setActiveReacaoRecord] = useState<CompletedTestRecord | null>(null);
   const [activeEneagramaRecord, setActiveEneagramaRecord] = useState<CompletedTestRecord | null>(null);
   const [activeOrigemDiscRecord, setActiveOrigemDiscRecord] = useState<CompletedTestRecord | null>(null);
+  const [activeRodaVidaCompetenciasRecord, setActiveRodaVidaCompetenciasRecord] = useState<CompletedTestRecord | null>(null);
   const [activeBonusRecord, setActiveBonusRecord] = useState<CompletedTestRecord | null>(null);
 
   const resolveInviteFromLocation = (pathname: string, searchStr: string): PendingInviteContext | null => {
@@ -527,12 +529,9 @@ export default function App() {
       }
 
       if (tokenParam) {
-        return {
-          token: tokenParam,
-          type: 'admin_free',
-          testIds: [normalizeTestId(testeParam || 'disc')],
-          expiredOrInactive: true,
-        };
+        // Não encontrado na memória desta aba (ex.: nova aba ou outro dispositivo):
+        // retorna null para forçar consulta autoritativa no banco via /api/invites/lookup.
+        return null;
       }
 
       return null;
@@ -627,13 +626,43 @@ export default function App() {
 
     const bootstrapInviteAndSession = async () => {
       let resolvedInvite = localResolved;
-      if (!resolvedInvite) {
-        resolvedInvite = await fetchServerInviteMetadata(
+      if (!resolvedInvite || resolvedInvite.expiredOrInactive) {
+        const serverInvite = await fetchServerInviteMetadata(
           window.location.pathname,
           window.location.search
         );
+        if (serverInvite) {
+          resolvedInvite = serverInvite;
+        }
       }
       if (!active) return;
+
+      // Valida links de acesso direto (?acesso=login|empresa|admin) no banco de dados
+      if (!resolvedInvite && initialBoot.directLoginRole) {
+        try {
+          const sp = new URLSearchParams(window.location.search);
+          const acessoKey = (sp.get('acesso') || '').trim().toLowerCase() ||
+            (initialBoot.directLoginRole === 'admin'
+              ? 'admin'
+              : initialBoot.directLoginRole === 'empresa'
+              ? 'empresa'
+              : 'login');
+          const dRes = await apiFetch(
+            `/api/auth/direct-links/lookup?acesso=${encodeURIComponent(acessoKey)}`,
+            { method: 'GET' }
+          );
+          if (dRes.ok && active) {
+            const dData = await dRes.json().catch(() => null);
+            if (dData?.link && dData.link.active === false) {
+              setDemoNotice(
+                'Este link de acesso direto está temporariamente pausado pelo administrador.'
+              );
+            }
+          }
+        } catch {
+          // ignore
+        }
+      }
 
       if (resolvedInvite) {
         if (resolvedInvite.companyId) {
@@ -1564,6 +1593,7 @@ export default function App() {
     setActiveReacaoRecord(null);
     setActiveEneagramaRecord(null);
     setActiveOrigemDiscRecord(null);
+    setActiveRodaVidaCompetenciasRecord(null);
     setActiveBonusRecord(null);
   };
 
@@ -1713,6 +1743,14 @@ export default function App() {
       setActiveOrigemDiscRecord(record);
       return;
     }
+    if (
+      record.testType === 'roda_vida_competencias' ||
+      record.id.includes('roda_vida_competencias') ||
+      Boolean(record.rodaVidaCompetenciasResult)
+    ) {
+      setActiveRodaVidaCompetenciasRecord(record);
+      return;
+    }
     if (record.testType.startsWith('bonus_') || Boolean(record.bonusResult)) {
       setActiveBonusRecord(record);
       return;
@@ -1753,6 +1791,7 @@ export default function App() {
     activeReacaoRecord ||
     activeEneagramaRecord ||
     (activeOrigemDiscRecord?.origemDiscResult ? activeOrigemDiscRecord : null) ||
+    (activeRodaVidaCompetenciasRecord?.rodaVidaCompetenciasResult ? activeRodaVidaCompetenciasRecord : null) ||
     (activeBonusRecord?.bonusResult ? activeBonusRecord : null) ||
     null;
 
@@ -2091,6 +2130,18 @@ export default function App() {
             initialViewMode="result"
             initialResult={activeOrigemDiscRecord.origemDiscResult}
             onClose={handleCloseHistoricalReport}
+          />
+        </div>
+      );
+    }
+
+    if (activeRodaVidaCompetenciasRecord && activeRodaVidaCompetenciasRecord.rodaVidaCompetenciasResult) {
+      return (
+        <div className="min-h-screen bg-slate-50 dark:bg-slate-950 transition-colors">
+          <RodaVidaCompetenciasModule
+            participantName={activeRodaVidaCompetenciasRecord.participantName || currentUser?.name || 'Participante'}
+            initialResult={activeRodaVidaCompetenciasRecord.rodaVidaCompetenciasResult}
+            onExit={handleCloseHistoricalReport}
           />
         </div>
       );
