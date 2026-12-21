@@ -1,6 +1,18 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { COMMON_ROLE_OPTIONS, Company, ManagedUserRecord, UserRole, UserStatus } from '../../types/auth';
 import { ImageUploadAdjuster } from '../../components/ui/ImageUploadAdjuster';
+import { WhatsAppWebLink } from '../../components/ui/WhatsAppWebLink';
+import {
+  formatCpfOrCnpj,
+  formatPhoneBR,
+  isValidCpfOrCnpj,
+  isValidEmail,
+  isValidPhoneBR,
+  isValidStateUF,
+  isValidWebsiteOrSocial,
+  normalizeStateUF,
+  normalizeWebsiteOrSocial,
+} from '../../utils/contactValidation';
 import { ALL_DIMENSIONS_ORDER, AVAILABLE_TESTS } from '../tests/registry';
 import {
   getUserEntitlements,
@@ -17,6 +29,7 @@ import {
 } from '../auth/userAdminStore';
 import { FONT, SANS } from '../../data/discData';
 import {
+  AlertTriangle,
   Building2,
   Check,
   CheckCircle2,
@@ -70,6 +83,7 @@ export const AdminUsersPanel: React.FC<AdminUsersPanelProps> = ({ companies }) =
   const [formState, setFormState] = useState('');
   const [formDocument, setFormDocument] = useState('');
   const [formWebsite, setFormWebsite] = useState('');
+  const [userFormError, setUserFormError] = useState<string | null>(null);
 
   // Modal: Alterar Senha
   const [passwordTarget, setPasswordTarget] = useState<ManagedUserRecord | null>(null);
@@ -146,6 +160,7 @@ export const AdminUsersPanel: React.FC<AdminUsersPanelProps> = ({ companies }) =
     setFormState('');
     setFormDocument('');
     setFormWebsite('');
+    setUserFormError(null);
     setShowUserModal(true);
   };
 
@@ -158,42 +173,78 @@ export const AdminUsersPanel: React.FC<AdminUsersPanelProps> = ({ companies }) =
     setFormStatus(u.status);
     setFormCompanyId(u.companyId || '');
     setFormProfissao(u.profissao || '');
-    setFormWhatsapp(u.whatsapp || '');
+    setFormWhatsapp(formatPhoneBR(u.whatsapp || ''));
     setFormPassword(u.password || 'comet@2026');
     setFormNotes(u.notes || '');
     setFormAvatarUrl(u.avatarUrl || undefined);
     setFormCity(u.city || '');
-    setFormState(u.state || '');
-    setFormDocument(u.document || '');
+    setFormState(normalizeStateUF(u.state || ''));
+    setFormDocument(u.document ? formatCpfOrCnpj(u.document) : '');
     setFormWebsite(u.website || '');
+    setUserFormError(null);
     setShowUserModal(true);
   };
 
   const handleSaveUser = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formName.trim() || !formEmail.trim()) return;
+    setUserFormError(null);
+
+    if (!formName.trim() || formName.trim().length < 2) {
+      setUserFormError('Informe o nome completo do usuário.');
+      return;
+    }
+
+    const cleanEmail = formEmail.trim().toLowerCase();
+    if (!isValidEmail(cleanEmail)) {
+      setUserFormError('Informe um e-mail válido no padrão nome@dominio.com.');
+      return;
+    }
+
+    const cleanPhone = formWhatsapp.trim();
+    if (cleanPhone && !isValidPhoneBR(cleanPhone)) {
+      setUserFormError('Informe um WhatsApp/telefone válido no padrão (00) 00000-0000 ou (00) 0000-0000.');
+      return;
+    }
+
+    const cleanDoc = formDocument.trim();
+    if (cleanDoc && !isValidCpfOrCnpj(cleanDoc)) {
+      setUserFormError('CPF/CNPJ inválido. Use o padrão 000.000.000-00 ou 00.000.000/0001-00.');
+      return;
+    }
+
+    const cleanUf = normalizeStateUF(formState);
+    if (cleanUf && !isValidStateUF(cleanUf)) {
+      setUserFormError('Informe uma UF brasileira válida (ex: SP, RJ, MG).');
+      return;
+    }
+
+    const cleanWebsite = formWebsite.trim();
+    if (cleanWebsite && !isValidWebsiteOrSocial(cleanWebsite)) {
+      setUserFormError('Site/rede inválido. Informe um link válido (ex: https://site.com.br) ou @perfil.');
+      return;
+    }
 
     const comp = formCompanyId ? companies.find((c) => c.id === formCompanyId) : undefined;
     const record: ManagedUserRecord = {
       id: editingUser?.id || `user_${formRole}_${Date.now()}`,
       name: formName.trim(),
       username: formUsername.trim() || undefined,
-      email: formEmail.trim().toLowerCase(),
+      email: cleanEmail,
       role: formRole,
       status: formStatus,
       password: formPassword.trim() || 'comet@2026',
       companyId: comp?.id || (formRole === 'empresa' ? companies[0]?.id : undefined),
       companyName: comp?.name || (formRole === 'empresa' ? companies[0]?.name : undefined),
       profissao: formProfissao.trim() || undefined,
-      whatsapp: formWhatsapp.trim() || undefined,
+      whatsapp: cleanPhone ? formatPhoneBR(cleanPhone) : undefined,
       createdAt: editingUser?.createdAt || new Date().toISOString(),
       lastLoginAt: editingUser?.lastLoginAt,
       notes: formNotes.trim() || undefined,
       avatarUrl: formAvatarUrl || undefined,
       city: formCity.trim() || undefined,
-      state: formState.trim().toUpperCase() || undefined,
-      document: formDocument.trim() || undefined,
-      website: formWebsite.trim() || undefined,
+      state: cleanUf || undefined,
+      document: cleanDoc ? formatCpfOrCnpj(cleanDoc) : undefined,
+      website: cleanWebsite ? normalizeWebsiteOrSocial(cleanWebsite) : undefined,
     };
 
     const next = saveManagedUser(record);
@@ -439,6 +490,11 @@ export const AdminUsersPanel: React.FC<AdminUsersPanelProps> = ({ companies }) =
                             {u.email}
                             {u.profissao ? ` · ${u.profissao}` : ''}
                           </div>
+                          {u.whatsapp && (
+                            <div className="mt-0.5 text-[11px]">
+                              <WhatsAppWebLink phone={u.whatsapp} contactName={u.name} />
+                            </div>
+                          )}
                         </div>
                       </div>
                     </td>
@@ -602,6 +658,11 @@ export const AdminUsersPanel: React.FC<AdminUsersPanelProps> = ({ companies }) =
                   <div className="min-w-0">
                     <div className="font-bold text-sm text-slate-900 dark:text-white truncate">{u.name}</div>
                     <div className="text-xs text-slate-500 dark:text-slate-400 truncate">{u.email}</div>
+                    {u.whatsapp && (
+                      <div className="text-[11px] mt-0.5">
+                        <WhatsAppWebLink phone={u.whatsapp} contactName={u.name} />
+                      </div>
+                    )}
                     <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
                       {u.role === 'empresa' ? 'Empresa' : u.role === 'admin' ? 'Admin' : 'Pessoal'}
                       {u.companyName ? ` · ${u.companyName}` : ''}
@@ -674,6 +735,12 @@ export const AdminUsersPanel: React.FC<AdminUsersPanelProps> = ({ companies }) =
             </div>
 
             <form onSubmit={handleSaveUser} className="space-y-4 text-xs">
+              {userFormError && (
+                <div className="p-3 rounded-xl border border-rose-300 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/50 text-rose-800 dark:text-rose-200 text-xs font-bold flex items-center gap-2">
+                  <AlertTriangle className="w-4 h-4 shrink-0" />
+                  <span>{userFormError}</span>
+                </div>
+              )}
               <ImageUploadAdjuster
                 value={formAvatarUrl}
                 onChange={setFormAvatarUrl}
@@ -796,11 +863,13 @@ export const AdminUsersPanel: React.FC<AdminUsersPanelProps> = ({ companies }) =
                     WhatsApp / Contato
                   </label>
                   <input
-                    type="text"
+                    type="tel"
+                    inputMode="tel"
                     value={formWhatsapp}
-                    onChange={(e) => setFormWhatsapp(e.target.value)}
-                    placeholder="(11) 99999-9999"
-                    className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white"
+                    onChange={(e) => setFormWhatsapp(formatPhoneBR(e.target.value))}
+                    placeholder="(00) 00000-0000"
+                    maxLength={15}
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white font-mono"
                   />
                 </div>
               </div>
@@ -826,21 +895,23 @@ export const AdminUsersPanel: React.FC<AdminUsersPanelProps> = ({ companies }) =
                     type="text"
                     maxLength={2}
                     value={formState}
-                    onChange={(e) => setFormState(e.target.value.toUpperCase())}
+                    onChange={(e) => setFormState(normalizeStateUF(e.target.value))}
                     placeholder="SP"
                     className="w-full px-2.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white uppercase"
                   />
                 </div>
                 <div className="sm:col-span-5">
                   <label className="block font-bold text-slate-600 dark:text-slate-300 mb-1">
-                    CPF / Registro (Opcional)
+                    CPF / CNPJ (Opcional)
                   </label>
                   <input
                     type="text"
+                    inputMode="numeric"
                     value={formDocument}
-                    onChange={(e) => setFormDocument(e.target.value)}
+                    onChange={(e) => setFormDocument(formatCpfOrCnpj(e.target.value))}
                     placeholder="000.000.000-00"
-                    className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white"
+                    maxLength={18}
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white font-mono"
                   />
                 </div>
               </div>

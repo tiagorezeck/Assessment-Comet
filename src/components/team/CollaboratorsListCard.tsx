@@ -4,6 +4,7 @@ import { DiscStyle } from '../../types/disc';
 import { FONT, T, SANS } from '../../data/discData';
 import { PROFILE_SYNTHESIS } from '../../data/synergyData';
 import { ALL_DIMENSIONS_ORDER, getOfficialTestDisplayName, getTestDefinition } from '../../modules/tests/registry';
+import { WhatsAppWebLink } from '../ui/WhatsAppWebLink';
 import {
   Users,
   LayoutGrid,
@@ -31,6 +32,7 @@ interface EmployeeGroup {
   key: string;
   participantName: string;
   participantEmail?: string;
+  participantWhatsapp?: string;
   department?: string;
   avatarUrl?: string;
   latestCompletedAt: string;
@@ -158,6 +160,7 @@ export const CollaboratorsListCard: React.FC<CollaboratorsListCardProps> = ({
         key,
         participantName: primaryRecord.participantName,
         participantEmail: primaryRecord.participantEmail,
+        participantWhatsapp: sorted.find((r) => r.participantWhatsapp)?.participantWhatsapp,
         department: primaryRecord.department,
         avatarUrl: sorted.find((r) => r.avatarUrl)?.avatarUrl,
         latestCompletedAt: sorted[0].completedAt,
@@ -538,6 +541,14 @@ export const CollaboratorsListCard: React.FC<CollaboratorsListCardProps> = ({
                             <div className="text-[10px] text-slate-400 dark:text-slate-500 truncate">
                               {emp.participantEmail || 'Sem e-mail'}
                             </div>
+                            {emp.participantWhatsapp && (
+                              <div className="text-[10px] mt-0.5">
+                                <WhatsAppWebLink
+                                  phone={emp.participantWhatsapp}
+                                  contactName={emp.participantName}
+                                />
+                              </div>
+                            )}
                           </div>
                         </div>
                       </td>
@@ -611,9 +622,18 @@ export const CollaboratorsListCard: React.FC<CollaboratorsListCardProps> = ({
                 <h3 style={{ fontFamily: FONT }} className="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white truncate">
                   {selectedEmployee.participantName}
                 </h3>
-                <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate">
-                  {selectedEmployee.department || 'Colaborador'}
-                  {selectedEmployee.participantEmail ? ` · ${selectedEmployee.participantEmail}` : ''}
+                <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                  <span className="truncate">
+                    {selectedEmployee.department || 'Colaborador'}
+                    {selectedEmployee.participantEmail ? ` · ${selectedEmployee.participantEmail}` : ''}
+                  </span>
+                  {selectedEmployee.participantWhatsapp && (
+                    <WhatsAppWebLink
+                      phone={selectedEmployee.participantWhatsapp}
+                      contactName={selectedEmployee.participantName}
+                      compact
+                    />
+                  )}
                 </div>
               </div>
 

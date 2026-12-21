@@ -10,6 +10,7 @@ import { getContracts, getInvoices } from '../auth/financialStore';
 import { getStoredCompanies, getStoredTests } from '../auth/authStore';
 import { resetSystemKeepPlansAndAdmin } from '../auth/systemResetStore';
 import { isDemoSessionActive } from '../auth/demoSessionStore';
+import { formatPhoneBR, isValidEmail, isValidPhoneBR } from '../../utils/contactValidation';
 import { FONT, SANS } from '../../data/discData';
 import {
   AlertTriangle,
@@ -48,6 +49,7 @@ export const AdminSettingsPanel: React.FC<AdminSettingsPanelProps> = ({
   }, [initialSubTab]);
   const [form, setForm] = useState<PlatformSettings>(() => getPlatformSettings());
   const [savedNotice, setSavedNotice] = useState<string | null>(null);
+  const [formError, setFormError] = useState<string | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
   const [showSystemWipeModal, setShowSystemWipeModal] = useState(false);
   const [wipeConfirmText, setWipeConfirmText] = useState('');
@@ -55,7 +57,30 @@ export const AdminSettingsPanel: React.FC<AdminSettingsPanelProps> = ({
 
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
-    savePlatformSettings(form);
+    setFormError(null);
+    if (form.supportEmail.trim() && !isValidEmail(form.supportEmail)) {
+      setFormError('E-mail de Suporte inválido. Use o padrão nome@dominio.com.');
+      setSubTab('general');
+      return;
+    }
+    if (form.billingCopyEmail.trim() && !isValidEmail(form.billingCopyEmail)) {
+      setFormError('E-mail Cópia Financeira inválido. Use o padrão nome@dominio.com.');
+      setSubTab('general');
+      return;
+    }
+    if (form.supportWhatsapp.trim() && !isValidPhoneBR(form.supportWhatsapp)) {
+      setFormError('WhatsApp Comercial inválido. Use o padrão (00) 00000-0000 ou (00) 0000-0000.');
+      setSubTab('general');
+      return;
+    }
+    const normalized: PlatformSettings = {
+      ...form,
+      supportEmail: form.supportEmail.trim().toLowerCase(),
+      billingCopyEmail: form.billingCopyEmail.trim().toLowerCase(),
+      supportWhatsapp: form.supportWhatsapp.trim() ? formatPhoneBR(form.supportWhatsapp) : '',
+    };
+    setForm(normalized);
+    savePlatformSettings(normalized);
     setSavedNotice('Configurações salvas e aplicadas em toda a plataforma.');
     setTimeout(() => setSavedNotice(null), 3500);
   };
@@ -113,6 +138,12 @@ export const AdminSettingsPanel: React.FC<AdminSettingsPanelProps> = ({
 
   return (
     <div style={{ fontFamily: SANS }} className="space-y-6">
+      {formError && (
+        <div className="px-4 py-3 rounded-xl border border-rose-300 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/50 text-rose-800 dark:text-rose-200 text-xs font-semibold flex items-center gap-2">
+          <AlertTriangle className="w-4 h-4 shrink-0" />
+          <span>{formError}</span>
+        </div>
+      )}
       {savedNotice && (
         <div className="px-4 py-3 rounded-xl border border-emerald-300 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-200 text-xs font-semibold flex items-center gap-2">
           <CheckCircle2 className="w-4 h-4 shrink-0" />
@@ -231,10 +262,13 @@ export const AdminSettingsPanel: React.FC<AdminSettingsPanelProps> = ({
                   WhatsApp Comercial / Suporte
                 </label>
                 <input
-                  type="text"
+                  type="tel"
+                  inputMode="tel"
                   value={form.supportWhatsapp}
-                  onChange={(e) => setForm({ ...form, supportWhatsapp: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white"
+                  onChange={(e) => setForm({ ...form, supportWhatsapp: formatPhoneBR(e.target.value) })}
+                  placeholder="(00) 00000-0000"
+                  maxLength={15}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white font-mono"
                 />
               </div>
             </div>

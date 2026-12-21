@@ -16,6 +16,7 @@ import {
 import { CompletedTestRecord } from '../../types/auth';
 import { FONT, SANS, T } from '../../data/discData';
 import { getOfficialTestDisplayName } from '../../modules/tests/registry';
+import { WhatsAppWebLink } from '../ui/WhatsAppWebLink';
 
 interface CandidatesPanelProps {
   candidates: CompletedTestRecord[];
@@ -286,8 +287,11 @@ export const CandidatesPanel: React.FC<CandidatesPanelProps> = ({
                     )}
                     {rec.participantWhatsapp && (
                       <div className="flex items-center gap-1.5">
-                        <Phone className="w-3 h-3 shrink-0" />
-                        <span>{rec.participantWhatsapp}</span>
+                        <WhatsAppWebLink
+                          phone={rec.participantWhatsapp}
+                          contactName={rec.participantName}
+                          message={`Olá ${rec.participantName}, tudo bem? Sobre o processo seletivo${rec.jobTitle ? ` para a vaga de ${rec.jobTitle}` : ''} na ${companyName}:`}
+                        />
                       </div>
                     )}
                   </div>
@@ -386,6 +390,15 @@ export const CandidatesPanel: React.FC<CandidatesPanelProps> = ({
                             <div className="text-[11px] text-slate-400 truncate">
                               {rec.participantEmail || '—'}
                             </div>
+                            {rec.participantWhatsapp && (
+                              <div className="text-[11px] mt-0.5">
+                                <WhatsAppWebLink
+                                  phone={rec.participantWhatsapp}
+                                  contactName={rec.participantName}
+                                  message={`Olá ${rec.participantName}, tudo bem? Sobre o processo seletivo${rec.jobTitle ? ` para a vaga de ${rec.jobTitle}` : ''} na ${companyName}:`}
+                                />
+                              </div>
+                            )}
                           </div>
                         </div>
                       </td>

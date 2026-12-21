@@ -237,7 +237,17 @@ export function registerAuthAndDataRoutes(app: Express): void {
       const name = String(body.name || '').trim();
       const password = String(body.password || '');
       const profissao = body.profissao ? String(body.profissao).trim().slice(0, 120) : undefined;
-      const whatsapp = body.whatsapp ? String(body.whatsapp).trim().slice(0, 40) : undefined;
+      const rawWhatsapp = body.whatsapp ? String(body.whatsapp).trim().slice(0, 40) : '';
+      let phoneDigits = rawWhatsapp.replace(/\D/g, '');
+      if ((phoneDigits.length === 12 || phoneDigits.length === 13) && phoneDigits.startsWith('55')) {
+        phoneDigits = phoneDigits.slice(2);
+      }
+      const whatsapp =
+        phoneDigits.length === 11
+          ? `(${phoneDigits.slice(0, 2)}) ${phoneDigits.slice(2, 7)}-${phoneDigits.slice(7, 11)}`
+          : phoneDigits.length === 10
+          ? `(${phoneDigits.slice(0, 2)}) ${phoneDigits.slice(2, 6)}-${phoneDigits.slice(6, 10)}`
+          : rawWhatsapp || undefined;
       const birthDate = body.birthDate ? String(body.birthDate).trim().slice(0, 20) : undefined;
       const companyId = body.companyId ? String(body.companyId).trim().slice(0, 80) : undefined;
       const companyName = body.companyName ? String(body.companyName).trim().slice(0, 160) : undefined;
@@ -247,15 +257,23 @@ export function registerAuthAndDataRoutes(app: Express): void {
           ? rawAvatar
           : undefined;
       const city = body.city ? String(body.city).trim().slice(0, 80) : undefined;
-      const state = body.state ? String(body.state).trim().slice(0, 8).toUpperCase() : undefined;
+      const rawState = body.state ? String(body.state).toUpperCase().replace(/[^A-Z]/g, '').slice(0, 2) : '';
+      const state = rawState || undefined;
       const document = body.document ? String(body.document).trim().slice(0, 40) : undefined;
-      const website = body.website ? String(body.website).trim().slice(0, 200) : undefined;
+      const rawWebsite = body.website ? String(body.website).trim().slice(0, 200) : '';
+      const website = rawWebsite || undefined;
 
       if (!name || name.length < 2) {
         return res.status(400).json({ error: 'Informe seu nome completo.' });
       }
-      if (!email || !email.includes('@')) {
-        return res.status(400).json({ error: 'Informe um e-mail válido.' });
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+        return res.status(400).json({ error: 'Informe um e-mail válido no padrão nome@dominio.com.' });
+      }
+      if (rawWhatsapp && (phoneDigits.length !== 10 && phoneDigits.length !== 11 || /^(\d)\1+$/.test(phoneDigits))) {
+        return res.status(400).json({ error: 'Informe um WhatsApp/telefone válido no padrão (00) 00000-0000.' });
+      }
+      if (rawWebsite && !rawWebsite.startsWith('@') && !/^(https?:\/\/)?[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+([/?#].*)?$/i.test(rawWebsite)) {
+        return res.status(400).json({ error: 'Informe um site/rede válido (ex: https://site.com.br ou @perfil).' });
       }
       if (password.length < 8) {
         return res.status(400).json({ error: 'A senha deve ter pelo menos 8 caracteres.' });

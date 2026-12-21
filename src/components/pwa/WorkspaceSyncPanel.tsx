@@ -19,6 +19,7 @@ import {
 import type { CompletedTestRecord } from '../../types/auth';
 import { apiFetch } from '../../modules/database/memoryCloudStore';
 import { PWAInstallButton } from './PWAInstallButton';
+import { WhatsAppWebLink } from '../ui/WhatsAppWebLink';
 import {
   connectLocalDocumentsFolder,
   disconnectLocalDocumentsFolder,
@@ -536,7 +537,11 @@ export const WorkspaceSyncPanel: React.FC<WorkspaceSyncPanelProps> = ({
                         {lead.email}
                       </td>
                       <td className="py-2.5 px-3 text-slate-600 dark:text-slate-300 whitespace-nowrap">
-                        {lead.whatsapp || '—'}
+                        {lead.whatsapp ? (
+                          <WhatsAppWebLink phone={lead.whatsapp} contactName={lead.name} />
+                        ) : (
+                          '—'
+                        )}
                       </td>
                       <td className="py-2.5 px-3 text-slate-600 dark:text-slate-300 whitespace-nowrap">
                         {lead.roleTitle || '—'}

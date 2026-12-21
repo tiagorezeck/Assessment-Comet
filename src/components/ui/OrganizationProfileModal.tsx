@@ -8,12 +8,21 @@ import {
 } from '../../types/auth';
 import { FONT, NAVY, SANS } from '../../data/discData';
 import { ImageUploadAdjuster } from './ImageUploadAdjuster';
-import { Building2, Globe, Mail, MapPin, Phone, UserCheck, X } from 'lucide-react';
+import {
+  BR_STATE_UFS,
+  formatOrgDocument,
+  formatPhoneBR,
+  isValidEmail,
+  isValidOrgDocument,
+  isValidPhoneBR,
+  isValidStateUF,
+  isValidWebsiteOrSocial,
+  normalizeStateUF,
+  normalizeWebsiteOrSocial,
+} from '../../utils/contactValidation';
+import { AlertTriangle, Building2, Globe, Mail, MapPin, Phone, UserCheck, X } from 'lucide-react';
 
-const BR_STATES = [
-  'AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MT', 'MS', 'MG',
-  'PA', 'PB', 'PR', 'PE', 'PI', 'RJ', 'RN', 'RS', 'RO', 'RR', 'SC', 'SP', 'SE', 'TO',
-];
+const BR_STATES = BR_STATE_UFS;
 
 interface OrganizationProfileModalProps {
   open: boolean;
@@ -45,13 +54,20 @@ export const OrganizationProfileModal: React.FC<OrganizationProfileModalProps> =
   const [stateUf, setStateUf] = useState('');
   const [website, setWebsite] = useState('');
   const [notes, setNotes] = useState('');
+  const [formError, setFormError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!open) return;
+    setFormError(null);
     if (editingCompany) {
       setKind(getOrganizationKind(editingCompany));
       setName(editingCompany.name || '');
-      setCnpj(editingCompany.cnpj || '');
+      setCnpj(
+        formatOrgDocument(
+          editingCompany.cnpj || '',
+          getOrganizationKind(editingCompany) === 'profissional'
+        )
+      );
       setAccessCode(editingCompany.accessCode || '');
       setSpecialty(editingCompany.specialty || '');
       setResponsibleName(editingCompany.responsibleName || '');
@@ -65,9 +81,9 @@ export const OrganizationProfileModal: React.FC<OrganizationProfileModalProps> =
       }
       setLogoUrl(editingCompany.logoUrl || undefined);
       setEmail(editingCompany.email || '');
-      setPhone(editingCompany.phone || '');
+      setPhone(formatPhoneBR(editingCompany.phone || ''));
       setCity(editingCompany.city || '');
-      setStateUf(editingCompany.state || '');
+      setStateUf(normalizeStateUF(editingCompany.state || ''));
       setWebsite(editingCompany.website || '');
       setNotes(editingCompany.notes || '');
     } else {
@@ -95,7 +111,45 @@ export const OrganizationProfileModal: React.FC<OrganizationProfileModalProps> =
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim()) return;
+    setFormError(null);
+    if (!name.trim() || name.trim().length < 2) {
+      setFormError('Informe o nome completo da empresa ou profissional.');
+      return;
+    }
+
+    const cleanEmail = email.trim().toLowerCase();
+    if (cleanEmail && !isValidEmail(cleanEmail)) {
+      setFormError('Informe um e-mail válido no padrão nome@dominio.com.');
+      return;
+    }
+
+    const cleanPhone = phone.trim();
+    if (cleanPhone && !isValidPhoneBR(cleanPhone)) {
+      setFormError('Informe um WhatsApp/telefone válido no padrão (00) 00000-0000 ou (00) 0000-0000.');
+      return;
+    }
+
+    const cleanDoc = cnpj.trim();
+    if (cleanDoc && !isValidOrgDocument(cleanDoc, isProf)) {
+      setFormError(
+        isProf
+          ? 'Documento inválido. Informe um CPF, CNPJ ou registro de conselho válido (ex: CRP 06/123456).'
+          : 'CNPJ/CPF inválido. Use o padrão 00.000.000/0001-00 ou 000.000.000-00.'
+      );
+      return;
+    }
+
+    const cleanUf = normalizeStateUF(stateUf);
+    if (cleanUf && !isValidStateUF(cleanUf)) {
+      setFormError('Selecione uma UF brasileira válida.');
+      return;
+    }
+
+    const cleanWebsite = website.trim();
+    if (cleanWebsite && !isValidWebsiteOrSocial(cleanWebsite)) {
+      setFormError('Site/rede inválido. Informe um link válido (ex: https://site.com.br) ou @perfil.');
+      return;
+    }
 
     const finalRole =
       rolePreset === 'Outro' ? customRole.trim() : rolePreset.trim();
@@ -109,7 +163,7 @@ export const OrganizationProfileModal: React.FC<OrganizationProfileModalProps> =
     onSave({
       id,
       name: name.trim(),
-      cnpj: cnpj.trim() || undefined,
+      cnpj: cleanDoc ? formatOrgDocument(cleanDoc, isProf) : undefined,
       accessCode: generatedCode,
       departmentList: editingCompany?.departmentList || ['Geral', 'Operações', 'Comercial'],
       createdAt: editingCompany?.createdAt || new Date().toISOString(),
@@ -118,11 +172,11 @@ export const OrganizationProfileModal: React.FC<OrganizationProfileModalProps> =
       responsibleName: responsibleName.trim() || undefined,
       responsibleRole: finalRole || undefined,
       logoUrl: logoUrl || undefined,
-      email: email.trim().toLowerCase() || undefined,
-      phone: phone.trim() || undefined,
+      email: cleanEmail || undefined,
+      phone: cleanPhone ? formatPhoneBR(cleanPhone) : undefined,
       city: city.trim() || undefined,
-      state: stateUf.trim().toUpperCase() || undefined,
-      website: website.trim() || undefined,
+      state: cleanUf || undefined,
+      website: cleanWebsite ? normalizeWebsiteOrSocial(cleanWebsite) : undefined,
       notes: notes.trim() || undefined,
     });
   };
@@ -154,6 +208,12 @@ export const OrganizationProfileModal: React.FC<OrganizationProfileModalProps> =
 
         {/* Body */}
         <form id="org-profile-form" onSubmit={handleSubmit} className="flex-1 overflow-y-auto px-6 py-5 space-y-6">
+          {formError && (
+            <div className="p-3 rounded-xl border border-rose-300 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/50 text-rose-800 dark:text-rose-200 text-xs font-bold flex items-center gap-2">
+              <AlertTriangle className="w-4 h-4 shrink-0" />
+              <span>{formError}</span>
+            </div>
+          )}
           {/* Bloco 1: Imagem / Logo + Tipo */}
           <div className="space-y-4">
             <ImageUploadAdjuster
@@ -247,9 +307,10 @@ export const OrganizationProfileModal: React.FC<OrganizationProfileModalProps> =
                 <input
                   type="text"
                   value={cnpj}
-                  onChange={(e) => setCnpj(e.target.value)}
-                  placeholder={isProf ? 'Ex: CRP 06/123456' : '00.000.000/0001-00'}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-slate-900 dark:text-white"
+                  onChange={(e) => setCnpj(formatOrgDocument(e.target.value, isProf))}
+                  placeholder={isProf ? '000.000.000-00 ou CRP 06/123456' : '00.000.000/0001-00'}
+                  maxLength={isProf ? 24 : 18}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-mono text-slate-900 dark:text-white"
                 />
               </div>
             </div>
@@ -358,10 +419,12 @@ export const OrganizationProfileModal: React.FC<OrganizationProfileModalProps> =
                   <Phone className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-3 pointer-events-none" />
                   <input
                     type="tel"
+                    inputMode="tel"
                     value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    placeholder="(11) 99999-9999"
-                    className="w-full pl-9 pr-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-slate-900 dark:text-white"
+                    onChange={(e) => setPhone(formatPhoneBR(e.target.value))}
+                    placeholder="(00) 00000-0000"
+                    maxLength={15}
+                    className="w-full pl-9 pr-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-mono text-slate-900 dark:text-white"
                   />
                 </div>
               </div>

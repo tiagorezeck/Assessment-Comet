@@ -2,6 +2,16 @@ import React, { useEffect, useState } from 'react';
 import { AuthUser, COMMON_ROLE_OPTIONS, PendingInviteContext, UserRole } from '../../types/auth';
 import { ImageUploadAdjuster } from '../../components/ui/ImageUploadAdjuster';
 import {
+  formatCnpj,
+  formatPhoneBR,
+  isValidEmail,
+  isValidPhoneBR,
+  isValidStateUF,
+  isValidWebsiteOrSocial,
+  normalizeStateUF,
+  normalizeWebsiteOrSocial,
+} from '../../utils/contactValidation';
+import {
   DEMO_ACCESS_CREDENTIALS,
   getStoredCompanies,
 } from './authStore';
@@ -146,6 +156,10 @@ export const LoginView: React.FC<LoginViewProps> = ({
   const handleBootstrapAdmin = async (e: React.FormEvent) => {
     e.preventDefault();
     setAuthError(null);
+    if (!isValidEmail(bootstrapEmail)) {
+      setAuthError('Informe um e-mail válido no padrão nome@dominio.com.');
+      return;
+    }
     if (bootstrapPassword.length < 8) {
       setAuthError('Escolha uma senha forte com pelo menos 8 caracteres.');
       return;
@@ -203,6 +217,38 @@ export const LoginView: React.FC<LoginViewProps> = ({
       return;
     }
 
+    if (effectiveMode === 'signup') {
+      if (!name.trim() || name.trim().length < 2) {
+        setAuthError('Informe seu nome completo.');
+        return;
+      }
+      if (!isValidEmail(email)) {
+        setAuthError('Informe um e-mail válido no padrão nome@dominio.com.');
+        return;
+      }
+      const cleanPhone = whatsapp.trim();
+      const phoneRequired = isInviteRegistration || platformSettings.requireWhatsappOnSignup;
+      if (phoneRequired && !cleanPhone) {
+        setAuthError('Informe seu número de WhatsApp no padrão (00) 00000-0000.');
+        return;
+      }
+      if (cleanPhone && !isValidPhoneBR(cleanPhone)) {
+        setAuthError('WhatsApp inválido. Use o padrão (00) 00000-0000 ou (00) 0000-0000.');
+        return;
+      }
+      if (stateUf.trim() && !isValidStateUF(stateUf)) {
+        setAuthError('Informe uma UF brasileira válida (ex: SP, RJ, MG).');
+        return;
+      }
+      if (website.trim() && !isValidWebsiteOrSocial(website)) {
+        setAuthError('Site/rede inválido. Informe um link válido (ex: https://site.com.br) ou @perfil.');
+        return;
+      }
+    } else if (email.includes('@') && !isValidEmail(email)) {
+      setAuthError('Informe um e-mail válido no padrão nome@dominio.com.');
+      return;
+    }
+
     setSubmitting(true);
     try {
       const endpoint = effectiveMode === 'signup' ? '/api/auth/register' : '/api/auth/login';
@@ -214,12 +260,12 @@ export const LoginView: React.FC<LoginViewProps> = ({
               password,
               birthDate: birthDate.trim() || undefined,
               profissao: profissao.trim() || undefined,
-              whatsapp: whatsapp.trim() || undefined,
+              whatsapp: whatsapp.trim() ? formatPhoneBR(whatsapp) : undefined,
               avatarUrl:
                 isInviteRegistration && !pendingInvite?.requirePhoto ? undefined : avatarUrl || undefined,
               city: city.trim() || undefined,
-              state: stateUf.trim().toUpperCase() || undefined,
-              website: website.trim() || undefined,
+              state: normalizeStateUF(stateUf) || undefined,
+              website: website.trim() ? normalizeWebsiteOrSocial(website) : undefined,
               companyId: pendingInvite?.companyId || undefined,
               companyName: effectiveCompanyName || empresaInput.trim() || undefined,
             }
@@ -728,10 +774,12 @@ export const LoginView: React.FC<LoginViewProps> = ({
                       </label>
                       <input
                         type="text"
+                        inputMode="numeric"
                         value={newCompanyCnpj}
-                        onChange={(e) => setNewCompanyCnpj(e.target.value)}
+                        onChange={(e) => setNewCompanyCnpj(formatCnpj(e.target.value))}
                         placeholder="00.000.000/0001-00"
-                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm text-slate-900 dark:text-white"
+                        maxLength={18}
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-mono text-slate-900 dark:text-white"
                       />
                     </div>
                   </div>
@@ -872,11 +920,13 @@ export const LoginView: React.FC<LoginViewProps> = ({
                     </div>
                     <input
                       type="tel"
+                      inputMode="tel"
                       required={isInviteRegistration || platformSettings.requireWhatsappOnSignup}
                       value={whatsapp}
-                      onChange={(e) => setWhatsapp(e.target.value)}
+                      onChange={(e) => setWhatsapp(formatPhoneBR(e.target.value))}
                       placeholder="(00) 00000-0000"
-                      className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-sm focus:outline-hidden focus:ring-2 focus:ring-indigo-500 bg-slate-50/50 dark:bg-slate-800/60"
+                      maxLength={15}
+                      className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-sm font-mono focus:outline-hidden focus:ring-2 focus:ring-indigo-500 bg-slate-50/50 dark:bg-slate-800/60"
                     />
                   </div>
                 </div>
@@ -903,7 +953,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
                         type="text"
                         maxLength={2}
                         value={stateUf}
-                        onChange={(e) => setStateUf(e.target.value.toUpperCase())}
+                        onChange={(e) => setStateUf(normalizeStateUF(e.target.value))}
                         placeholder="SP"
                         className="w-full px-2.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-sm uppercase bg-slate-50/50 dark:bg-slate-800/60"
                       />

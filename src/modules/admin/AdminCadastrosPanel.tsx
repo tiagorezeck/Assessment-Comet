@@ -53,6 +53,7 @@ import { CandidatesPanel } from '../../components/team/CandidatesPanel';
 import { InterrelationsTab } from '../interrelations/InterrelationsTab';
 import { LeadershipDiagnosis } from '../../components/team/LeadershipDiagnosis';
 import { ChallengeMap } from '../personal/challenge-map/ChallengeMap';
+import { WhatsAppWebLink } from '../../components/ui/WhatsAppWebLink';
 
 export type CadastrosMode = 'companies' | 'professionals' | 'people';
 type OrgWorkspaceTab = 'collaborators' | 'matrix' | 'interrelations' | 'leaders' | 'tests' | 'candidates';
@@ -424,10 +425,10 @@ export const AdminCadastrosPanel: React.FC<AdminCadastrosPanelProps> = ({
                     </span>
                   )}
                   {selectedOrg.phone && (
-                    <span className="inline-flex items-center gap-1">
-                      <Phone className="w-3 h-3" />
-                      {selectedOrg.phone}
-                    </span>
+                    <WhatsAppWebLink
+                      phone={selectedOrg.phone}
+                      contactName={selectedOrg.responsibleName || selectedOrg.name}
+                    />
                   )}
                   {(selectedOrg.city || selectedOrg.state) && (
                     <span className="inline-flex items-center gap-1">
@@ -699,7 +700,12 @@ export const AdminCadastrosPanel: React.FC<AdminCadastrosPanelProps> = ({
                 </h2>
                 <div className="text-xs text-slate-500 dark:text-slate-400 flex flex-wrap items-center gap-3">
                   <span>{selectedPerson.email}</span>
-                  {selectedPerson.whatsapp && <span>{selectedPerson.whatsapp}</span>}
+                  {selectedPerson.whatsapp && (
+                    <WhatsAppWebLink
+                      phone={selectedPerson.whatsapp}
+                      contactName={selectedPerson.name}
+                    />
+                  )}
                   {selectedPerson.profissao && <span>{selectedPerson.profissao}</span>}
                 </div>
               </div>
@@ -937,8 +943,19 @@ export const AdminCadastrosPanel: React.FC<AdminCadastrosPanelProps> = ({
                           </div>
                         )}
                         {(comp.phone || comp.email || comp.city) && (
-                          <div className="text-[11px] text-slate-400 mt-0.5 truncate">
-                            {[comp.phone, comp.email, [comp.city, comp.state].filter(Boolean).join('/')].filter(Boolean).join(' · ')}
+                          <div className="text-[11px] text-slate-400 mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                            {comp.phone && (
+                              <WhatsAppWebLink
+                                phone={comp.phone}
+                                contactName={comp.responsibleName || comp.name}
+                              />
+                            )}
+                            {comp.email && <span className="truncate">{comp.email}</span>}
+                            {(comp.city || comp.state) && (
+                              <span className="truncate">
+                                {[comp.city, comp.state].filter(Boolean).join('/')}
+                              </span>
+                            )}
                           </div>
                         )}
                       </div>
@@ -1052,6 +1069,14 @@ export const AdminCadastrosPanel: React.FC<AdminCadastrosPanelProps> = ({
                               {!comp.responsibleName && comp.specialty && (
                                 <div className="text-[11px] text-violet-600 dark:text-violet-400 truncate">{comp.specialty}</div>
                               )}
+                              {comp.phone && (
+                                <div className="text-[11px] mt-0.5">
+                                  <WhatsAppWebLink
+                                    phone={comp.phone}
+                                    contactName={comp.responsibleName || comp.name}
+                                  />
+                                </div>
+                              )}
                             </div>
                           </div>
                         </td>
@@ -1160,8 +1185,7 @@ export const AdminCadastrosPanel: React.FC<AdminCadastrosPanelProps> = ({
                     </div>
                     {p.whatsapp && (
                       <div className="flex items-center gap-1.5">
-                        <Phone className="w-3 h-3 shrink-0" />
-                        <span>{p.whatsapp}</span>
+                        <WhatsAppWebLink phone={p.whatsapp} contactName={p.name} />
                       </div>
                     )}
                   </div>
@@ -1219,7 +1243,11 @@ export const AdminCadastrosPanel: React.FC<AdminCadastrosPanelProps> = ({
                       </td>
                       <td className="py-3.5 px-5 text-slate-600 dark:text-slate-300">
                         <div>{p.email}</div>
-                        {p.whatsapp && <div className="text-[11px] text-slate-400">{p.whatsapp}</div>}
+                        {p.whatsapp && (
+                          <div className="text-[11px] mt-0.5">
+                            <WhatsAppWebLink phone={p.whatsapp} contactName={p.name} />
+                          </div>
+                        )}
                       </td>
                       <td className="py-3.5 px-5">
                         <span
