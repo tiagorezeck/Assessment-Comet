@@ -1,5 +1,12 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { AuthUser, Company, CompletedTestRecord } from '../../types/auth';
+import {
+  AuthUser,
+  Company,
+  CompletedTestRecord,
+  getOrganizationKind,
+  ORGANIZATION_KIND_LABELS,
+  OrganizationKind,
+} from '../../types/auth';
 import {
   AUTH_STORE_EVENT,
   deleteCompletedTest,
@@ -8,6 +15,8 @@ import {
   saveCompany,
   saveCompletedTest,
 } from '../auth/authStore';
+import { getManagedUsers, USERS_ADMIN_EVENT } from '../auth/userAdminStore';
+import { FINANCIAL_EVENT, getContracts, getInvoices } from '../auth/financialStore';
 import {
   buildInviteUrl,
   createCompanyTestInviteLink,
@@ -35,9 +44,11 @@ import { LeadershipDiagnosis } from '../../components/team/LeadershipDiagnosis';
 import { AdminLicensingPanel } from './AdminLicensingPanel';
 import { AdminUsersPanel } from './AdminUsersPanel';
 import { AdminFinancialPanel } from './AdminFinancialPanel';
-import { AdminSettingsPanel } from './AdminSettingsPanel';
+import { AdminSettingsPanel, AdminSettingsSubTab } from './AdminSettingsPanel';
 import { AdminDatabasePanel } from './AdminDatabasePanel';
 import { AdminQuickLinksPanel, QuickLinksSubTab } from './AdminQuickLinksPanel';
+import { AdminOverviewDashboard } from './AdminOverviewDashboard';
+import { AdminCadastrosPanel } from './AdminCadastrosPanel';
 import { scrollPageToTop } from '../../utils/scrollTop';
 import {
   createAdminDemoLink,
@@ -82,6 +93,9 @@ import {
   Link2,
   List,
   LayoutGrid,
+  LayoutDashboard,
+  Stethoscope,
+  UserCircle2,
 } from 'lucide-react';
 import { WorkspaceSyncPanel } from '../../components/pwa/WorkspaceSyncPanel';
 import {
@@ -92,12 +106,15 @@ import {
 } from '../ian';
 
 export type AdminSectionId =
+  | 'dashboard'
+  | 'companies'
+  | 'professionals'
+  | 'people'
   | 'matrix'
   | 'collaborators'
   | 'interrelations'
   | 'leaders'
   | 'tests'
-  | 'companies'
   | 'quickLinks'
   | 'standaloneLinks'
   | 'testModules'
@@ -133,7 +150,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   onTestInviteUrl,
   hideIan = false,
 }) => {
-  const [activeTab, setActiveTab] = useState<AdminSectionId>('collaborators');
+  const [activeTab, setActiveTab] = useState<AdminSectionId>('dashboard');
+  const [settingsSubTab, setSettingsSubTab] = useState<AdminSettingsSubTab>('database');
   const bridgeHandlersRef = React.useRef<{
     onViewReport: AdminDashboardProps['onViewReport'];
     onOpenPdi: (rec?: CompletedTestRecord) => void;
@@ -191,14 +209,20 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     undefined
   );
 
-  // New company form modal state
+  // New / Edit organization form modal state
   const [showNewCompanyModal, setShowNewCompanyModal] = useState(false);
+  const [editingCompanyId, setEditingCompanyId] = useState<string | null>(null);
   const [newCompanyName, setNewCompanyName] = useState('');
   const [newCompanyCnpj, setNewCompanyCnpj] = useState('');
   const [newCompanyCode, setNewCompanyCode] = useState('');
+  const [newCompanyKind, setNewCompanyKind] = useState<OrganizationKind>('empresa');
+  const [newCompanySpecialty, setNewCompanySpecialty] = useState('');
 
   const [companies, setCompanies] = useState<Company[]>(getStoredCompanies());
   const [tests, setTests] = useState<CompletedTestRecord[]>(getStoredTests());
+  const [managedUsers, setManagedUsers] = useState(() => getManagedUsers());
+  const [contracts, setContracts] = useState(() => getContracts());
+  const [invoices, setInvoices] = useState(() => getInvoices());
   const [licensingTick, setLicensingTick] = useState(0);
 
   // Admin-only Temporary Demo Links modal state
@@ -215,14 +239,23 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       setTests(getStoredTests());
       setLicensingTick((v) => v + 1);
     };
+    const syncUsers = () => setManagedUsers(getManagedUsers());
+    const syncFinancial = () => {
+      setContracts(getContracts());
+      setInvoices(getInvoices());
+    };
     const syncDemoLinks = () => setDemoLinks(getAdminDemoLinks());
     window.addEventListener(LICENSING_EVENT, syncLicensing);
     window.addEventListener(AUTH_STORE_EVENT, syncStorage);
+    window.addEventListener(USERS_ADMIN_EVENT, syncUsers);
+    window.addEventListener(FINANCIAL_EVENT, syncFinancial);
     window.addEventListener(DEMO_SESSION_EVENT, syncDemoLinks);
     window.addEventListener('storage', syncStorage);
     return () => {
       window.removeEventListener(LICENSING_EVENT, syncLicensing);
       window.removeEventListener(AUTH_STORE_EVENT, syncStorage);
+      window.removeEventListener(USERS_ADMIN_EVENT, syncUsers);
+      window.removeEventListener(FINANCIAL_EVENT, syncFinancial);
       window.removeEventListener(DEMO_SESSION_EVENT, syncDemoLinks);
       window.removeEventListener('storage', syncStorage);
     };
@@ -271,26 +304,51 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     scrollPageToTop();
   };
 
+  const openNewOrgModal = (defaultKind: OrganizationKind = 'empresa') => {
+    setEditingCompanyId(null);
+    setNewCompanyName('');
+    setNewCompanyCnpj('');
+    setNewCompanyCode('');
+    setNewCompanyKind(defaultKind);
+    setNewCompanySpecialty('');
+    setShowNewCompanyModal(true);
+  };
+
+  const openEditOrgModal = (comp: Company) => {
+    setEditingCompanyId(comp.id);
+    setNewCompanyName(comp.name);
+    setNewCompanyCnpj(comp.cnpj || '');
+    setNewCompanyCode(comp.accessCode);
+    setNewCompanyKind(getOrganizationKind(comp));
+    setNewCompanySpecialty(comp.specialty || '');
+    setShowNewCompanyModal(true);
+  };
+
   const handleCreateCompany = (e: React.FormEvent) => {
     e.preventDefault();
     if (!newCompanyName.trim()) return;
 
-    const id = `empresa_${Date.now()}`;
-    const code = (newCompanyCode || newCompanyName.slice(0, 4).toUpperCase() + '-2026').trim();
+    const existing = editingCompanyId ? companies.find((c) => c.id === editingCompanyId) : undefined;
+    const id = existing?.id || `empresa_${Date.now()}`;
+    const code = (newCompanyCode || existing?.accessCode || newCompanyName.slice(0, 4).toUpperCase() + '-2026').trim();
     const newComp: Company = {
       id,
       name: newCompanyName.trim(),
       cnpj: newCompanyCnpj.trim() || undefined,
       accessCode: code,
-      departmentList: ['Geral', 'Operações', 'Comercial'],
-      createdAt: new Date().toISOString(),
+      departmentList: existing?.departmentList || ['Geral', 'Operações', 'Comercial'],
+      createdAt: existing?.createdAt || new Date().toISOString(),
+      organizationType: newCompanyKind,
+      specialty: newCompanyKind === 'profissional' ? newCompanySpecialty.trim() || undefined : undefined,
     };
 
     const updated = saveCompany(newComp);
     setCompanies(updated);
+    setEditingCompanyId(null);
     setNewCompanyName('');
     setNewCompanyCnpj('');
     setNewCompanyCode('');
+    setNewCompanySpecialty('');
     setShowNewCompanyModal(false);
   };
 
@@ -397,31 +455,52 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
   if (!currentUser) return null;
 
+  const companiesOnlyCount = companies.filter((c) => getOrganizationKind(c) !== 'profissional').length;
+  const professionalsCount = companies.filter((c) => getOrganizationKind(c) === 'profissional').length;
+  const peopleCount = (() => {
+    const keys = new Set<string>();
+    managedUsers.filter((u) => u.role === 'pessoal').forEach((u) => keys.add((u.email || u.id).toLowerCase()));
+    tests.filter((t) => !t.companyId).forEach((t) => keys.add((t.participantEmail || t.participantId || getCollaboratorCanonicalKey(t)).toLowerCase()));
+    return keys.size;
+  })();
+
   const navGroups: SidebarNavGroup[] = [
     {
-      groupLabel: 'Operação & Equipes',
+      groupLabel: 'Visão Geral',
       items: [
         {
-          id: 'collaborators',
-          label: 'Colaboradores',
-          icon: <Users className="w-4 h-4 shrink-0" />,
-          badge: matrixAnalytics.totalUniqueCollaborators,
+          id: 'dashboard',
+          label: 'Dashboard',
+          icon: <LayoutDashboard className="w-4 h-4 shrink-0" />,
         },
-        {
-          id: 'matrix',
-          label: 'Avaliação DISC do Time',
-          icon: <Sparkles className="w-4 h-4 shrink-0" />,
-          badge: matrixAnalytics.uniqueDiscMembers.length,
-        },
-        { id: 'interrelations', label: 'Interrelações', icon: <GitFork className="w-4 h-4 shrink-0" /> },
-        { id: 'leaders', label: 'Liderança', icon: <Crown className="w-4 h-4 shrink-0" /> },
-        { id: 'tests', label: 'Todos os Testes', icon: <ClipboardList className="w-4 h-4 shrink-0" />, badge: tests.length },
       ],
     },
     {
-      groupLabel: 'Empresas & Catálogo',
+      groupLabel: 'Cadastros',
       items: [
-        { id: 'companies', label: 'Empresas & Instituições', icon: <Building2 className="w-4 h-4 shrink-0" />, badge: companies.length },
+        {
+          id: 'companies',
+          label: 'Empresas',
+          icon: <Building2 className="w-4 h-4 shrink-0" />,
+          badge: companiesOnlyCount,
+        },
+        {
+          id: 'professionals',
+          label: 'Profissionais',
+          icon: <Stethoscope className="w-4 h-4 shrink-0" />,
+          badge: professionalsCount,
+        },
+        {
+          id: 'people',
+          label: 'Pessoas',
+          icon: <UserCircle2 className="w-4 h-4 shrink-0" />,
+          badge: peopleCount,
+        },
+      ],
+    },
+    {
+      groupLabel: 'Catálogo & Links',
+      items: [
         { id: 'quickLinks', label: 'Links de Testes', icon: <Link2 className="w-4 h-4 shrink-0" />, badge: AVAILABLE_TESTS.length },
         { id: 'standaloneLinks', label: 'Links Avulsos', icon: <CreditCard className="w-4 h-4 shrink-0" /> },
         { id: 'testModules', label: 'Módulos de Testes', icon: <Layers className="w-4 h-4 shrink-0" />, badge: AVAILABLE_TESTS.length },
@@ -431,63 +510,77 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     {
       groupLabel: 'Governança & Controle',
       items: [
+        { id: 'tests', label: 'Todos os Testes', icon: <ClipboardList className="w-4 h-4 shrink-0" />, badge: tests.length },
         { id: 'users', label: 'Gestão de Usuários', icon: <UserCog className="w-4 h-4 shrink-0" /> },
         { id: 'financial', label: 'Financeiro', icon: <Wallet className="w-4 h-4 shrink-0" /> },
-        { id: 'database', label: 'Banco de Dados', icon: <Database className="w-4 h-4 shrink-0" /> },
-        { id: 'leads', label: 'App & Leads Totais', icon: <Smartphone className="w-4 h-4 shrink-0" /> },
         { id: 'settings', label: 'Configurações', icon: <Settings className="w-4 h-4 shrink-0" /> },
       ],
     },
   ];
 
   const sectionMeta: Record<AdminSectionId, { title: string; subtitle: string; group: string }> = {
+    dashboard: {
+      group: 'Visão Geral',
+      title: 'Dashboard Executivo',
+      subtitle: 'Usuários por área, testes concluídos por dimensão, financeiro total e indicadores do sistema.',
+    },
+    companies: {
+      group: 'Cadastros',
+      title: 'Empresas',
+      subtitle: 'Clique em uma empresa, instituição ou recrutador para abrir sua visão completa (colaboradores, avaliação, interrelações, liderança e testes).',
+    },
+    professionals: {
+      group: 'Cadastros',
+      title: 'Profissionais',
+      subtitle: 'Psicólogos, psicanalistas, coaches e autônomos com a mesma visão de painel da empresa.',
+    },
+    people: {
+      group: 'Cadastros',
+      title: 'Pessoas',
+      subtitle: 'Visualize em cards ou lista todas as pessoas cadastradas e abra a trilha individual de cada uma.',
+    },
     collaborators: {
-      group: 'Operação & Equipes',
+      group: 'Cadastros',
       title: 'Colaboradores',
       subtitle: 'Dossiês agrupados por participante e por área com todos os testes concluídos.',
     },
     matrix: {
-      group: 'Operação & Equipes',
+      group: 'Cadastros',
       title: 'Avaliação DISC do Time',
       subtitle: 'Matriz comportamental deduplicada, indicadores por setor, aderência e sinergia.',
     },
     interrelations: {
-      group: 'Operação & Equipes',
+      group: 'Cadastros',
       title: 'Interrelações',
       subtitle: 'Mapa de compatibilidade com base DISC e enriquecimento progressivo multi-teste.',
     },
     leaders: {
-      group: 'Operação & Equipes',
+      group: 'Cadastros',
       title: 'Liderança',
       subtitle: 'Diagnóstico estratégico de liderança e aderência de estilo sobre base única.',
     },
     tests: {
-      group: 'Operação & Equipes',
+      group: 'Governança & Controle',
       title: 'Todos os Testes',
       subtitle: 'Histórico global de avaliações individuais e corporativas concluídas.',
     },
-    companies: {
-      group: 'Empresas & Catálogo',
-      title: 'Empresas & Instituições',
-      subtitle: 'Cadastre escolas, instituições e empresas parceiras e administre planos, turmas e links de teste.',
-    },
     quickLinks: {
-      group: 'Empresas & Catálogo',
+      group: 'Catálogo & Links',
       title: 'Links Rápidos de Testes',
       subtitle: 'Copie e envie rapidamente links individuais (gratuitos ou pagos, sem limite) ou vinculados a qualquer empresa/instituição.',
     },
     standaloneLinks: {
-      group: 'Empresas & Catálogo',
+      group: 'Catálogo & Links',
       title: 'Links Avulsos (Gratuitos & Pagos)',
       subtitle: 'Gerencie todos os testes avulsos enviados pelo Admin — sem limite de usos e com registro de valor pago.',
     },
     testModules: {
-      group: 'Empresas & Catálogo',
+      group: 'Catálogo & Links',
       title: 'Módulos de Testes',
       subtitle: `Catálogo completo com ${CORE_TESTS.length} testes core em 5 dimensões + ${AVAILABLE_TESTS.length - CORE_TESTS.length} módulos Bônus.`,
     },
     licensing: {
-      group: 'Empresas & Catálogo',
+      group: 'Catálogo & Links',
       title: 'Liberação & Planos',
       subtitle: 'Regras de compra por teste, pacotes para leads, planos empresa e links gratuitos.',
     },
@@ -513,13 +606,21 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     },
     settings: {
       group: 'Governança & Controle',
-      title: 'Configurações do Sistema',
-      subtitle: 'Parâmetros de cadastro, suporte, sessões de teste e padrões de faturamento.',
+      title: 'Configurações',
+      subtitle: 'Banco de dados, App (PWA), Leads Totais e parâmetros gerais da plataforma.',
     },
   };
 
   const handleSelectSection = (id: AdminSectionId) => {
-    setActiveTab(id);
+    if (id === 'database') {
+      setSettingsSubTab('database');
+      setActiveTab('settings');
+    } else if (id === 'leads') {
+      setSettingsSubTab('app_leads');
+      setActiveTab('settings');
+    } else {
+      setActiveTab(id);
+    }
     setMobileMenuOpen(false);
     scrollPageToTop();
   };
@@ -703,6 +804,25 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             </button>
           </div>
         </header>
+
+        {/* 0. DASHBOARD EXECUTIVO */}
+        {activeTab === 'dashboard' && (
+          <AdminOverviewDashboard
+            companies={companies}
+            tests={tests}
+            managedUsers={managedUsers}
+            inviteLinks={inviteLinks}
+            contracts={contracts}
+            invoices={invoices}
+            companyLedgers={companyLedgers}
+            onNavigate={(sec) => {
+              if (sec === 'settings') {
+                setSettingsSubTab('database');
+              }
+              handleSelectSection(sec);
+            }}
+          />
+        )}
 
         {/* KPIs Globais nas abas operacionais */}
         {(activeTab === 'matrix' || activeTab === 'collaborators' || activeTab === 'interrelations' || activeTab === 'leaders' || activeTab === 'tests') && (
@@ -970,161 +1090,37 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           </div>
         )}
 
-        {/* 6. GESTÃO DE EMPRESAS */}
-        {activeTab === 'companies' && (
-          <div className="space-y-6">
-            <div className="flex justify-between items-center flex-wrap gap-4">
-              <div>
-                <h3 style={{ fontFamily: FONT }} className="text-xl font-bold text-slate-900 dark:text-white">
-                  Empresas &amp; Instituições Cadastradas
-                </h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
-                  Administre empresas, escolas, turmas, saldo de planos e links de todos os testes
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setShowNewCompanyModal(true)}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-white hover:opacity-90 text-white dark:text-slate-950 font-bold text-xs transition-opacity cursor-pointer whitespace-nowrap"
-              >
-                <Plus className="w-4 h-4" />
-                <span>Nova Empresa / Instituição</span>
-              </button>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
-              {companies.map((comp) => {
-                const compTests = tests.filter((t) => t.companyId === comp.id);
-                const compUniquePeople = new Set(compTests.map((t) => getCollaboratorCanonicalKey(t))).size;
-                const ledger = companyLedgers[comp.id];
-                const discUnlimited =
-                  Boolean(ledger?.unlimitedTests?.includes('disc')) ||
-                  ledger?.monthlyPeopleLimit === null;
-                const discRemaining = discUnlimited
-                  ? null
-                  : Math.max(0, (ledger?.allocated?.disc || 0) - (ledger?.used?.disc || 0));
-                const cleanDiscUrl = getCleanDiscInviteUrl(comp);
-                const cleanDiscPath = (() => {
-                  try {
-                    return new URL(cleanDiscUrl).pathname;
-                  } catch {
-                    return cleanDiscUrl;
-                  }
-                })();
-                const isCopied = copiedCompanyId === comp.id;
-
-                return (
-                  <div
-                    key={comp.id}
-                    className="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 space-y-4 flex flex-col justify-between"
-                  >
-                    <div className="space-y-2.5">
-                      <div className="flex items-start justify-between gap-2">
-                        <h4 className="font-extrabold text-base text-slate-900 dark:text-white">
-                          {comp.name}
-                        </h4>
-                        <span className="text-xs font-bold text-indigo-700 dark:text-indigo-300 font-mono shrink-0">
-                          {comp.accessCode}
-                        </span>
-                      </div>
-                      {comp.cnpj && (
-                        <div className="text-xs text-slate-500 dark:text-slate-400 font-mono">CNPJ: {comp.cnpj}</div>
-                      )}
-
-                      <div className="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-1.5 text-xs">
-                        <div className="flex items-center justify-between text-slate-600 dark:text-slate-300">
-                          <span>Colaboradores / Testes</span>
-                          <strong className="text-slate-900 dark:text-white font-mono tabular-nums">
-                            {compUniquePeople} pessoas · {compTests.length} testes
-                          </strong>
-                        </div>
-                        <div className="flex items-center justify-between text-slate-600 dark:text-slate-300">
-                          <span>Plano Ativo</span>
-                          <strong className="text-emerald-700 dark:text-emerald-400 truncate max-w-[180px]">
-                            {ledger?.activePlanName || 'Sem plano ativo'}
-                          </strong>
-                        </div>
-                        <div className="flex items-center justify-between text-slate-600 dark:text-slate-300">
-                          <span>Saldo DISC</span>
-                          <strong className="text-slate-900 dark:text-white font-mono tabular-nums">
-                            {discUnlimited ? 'Ilimitado ∞' : `${discRemaining ?? 0} crédito(s)`}
-                            {ledger?.includesBonusTests ? ' · +Bônus' : ''}
-                          </strong>
-                        </div>
-                      </div>
-
-                      <div className="px-3 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-800 text-[11px] font-mono text-slate-600 dark:text-slate-300 truncate">
-                        {cleanDiscPath}
-                      </div>
-                    </div>
-
-                    <div className="space-y-2 pt-1">
-                      <div className="flex items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={() => handleCopyLink(comp)}
-                          className="flex-1 py-2 px-3 rounded-xl bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold transition-colors cursor-pointer flex items-center justify-center gap-2 border border-slate-200 dark:border-slate-700"
-                        >
-                          {isCopied ? (
-                            <>
-                              <CheckCheck className="w-4 h-4 text-emerald-600" />
-                              <span className="text-emerald-600">Link Copiado!</span>
-                            </>
-                          ) : (
-                            <>
-                              <Copy className="w-4 h-4 text-slate-400" />
-                              <span>Copiar Link DISC</span>
-                            </>
-                          )}
-                        </button>
-                        {onTestInviteUrl && (
-                          <button
-                            type="button"
-                            onClick={() => onTestInviteUrl(cleanDiscUrl)}
-                            title="Testar link de convite corporativo"
-                            className="py-2 px-3 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 text-xs font-bold transition-colors cursor-pointer flex items-center gap-1.5 shrink-0"
-                          >
-                            <Play className="w-3.5 h-3.5" />
-                            <span>Testar</span>
-                          </button>
-                        )}
-                      </div>
-
-                      <div className="grid grid-cols-2 gap-2">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setMatrixCompanyId(comp.id);
-                            setActiveTab('matrix');
-                            scrollPageToTop();
-                          }}
-                          className="py-2 px-3 rounded-xl bg-slate-900 dark:bg-slate-800 hover:bg-slate-800 dark:hover:bg-slate-700 text-white text-xs font-bold transition-colors cursor-pointer text-center"
-                        >
-                          Ver Matriz
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => openQuickLinks({ companyId: comp.id })}
-                          className="py-2 px-3 rounded-xl border border-[#F26522]/40 bg-orange-50 dark:bg-orange-950/30 hover:bg-orange-100 dark:hover:bg-orange-900/40 text-[#c94e14] dark:text-orange-300 text-xs font-bold transition-colors cursor-pointer flex items-center justify-center gap-1.5"
-                        >
-                          <Link2 className="w-3.5 h-3.5" />
-                          <span>Todos os Links</span>
-                        </button>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => openLicensingSection('company_plans', comp.id)}
-                        className="w-full py-2 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-bold transition-colors cursor-pointer flex items-center justify-center gap-1.5"
-                      >
-                        <CreditCard className="w-3.5 h-3.5 text-[#F26522]" />
-                        <span>Planos &amp; Créditos</span>
-                      </button>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
+        {/* 6. CADASTROS: EMPRESAS, PROFISSIONAIS & PESSOAS */}
+        {(activeTab === 'companies' || activeTab === 'professionals' || activeTab === 'people') && (
+          <AdminCadastrosPanel
+            mode={activeTab}
+            companies={companies}
+            tests={tests}
+            managedUsers={managedUsers}
+            inviteLinks={inviteLinks}
+            companyLedgers={companyLedgers}
+            onViewReport={onViewReport}
+            onStartTest={onStartTest}
+            onAddMemberToCompany={(companyId, newMember) => {
+              const comp = companies.find((c) => c.id === companyId);
+              const withComp: CompletedTestRecord = {
+                ...newMember,
+                companyId,
+                companyName: comp?.name,
+              };
+              const updated = saveCompletedTest(withComp);
+              setTests(updated);
+            }}
+            onDeleteTest={handleDeleteMember}
+            onOpenNewOrgModal={(defaultKind) => openNewOrgModal(defaultKind)}
+            onEditOrgModal={(comp) => openEditOrgModal(comp)}
+            onOpenQuickLinks={(companyId) => openQuickLinks({ companyId })}
+            onOpenLicensing={(companyId) => openLicensingSection('company_plans', companyId)}
+            onCopyOrgInviteLink={(comp) => void handleCopyLink(comp)}
+            copiedCompanyId={copiedCompanyId}
+            getOrgInviteUrl={getCleanDiscInviteUrl}
+            onTestInviteUrl={onTestInviteUrl}
+          />
         )}
 
         {/* 6B. LINKS RÁPIDOS DE TODOS OS TESTES & LINKS AVULSOS (GRATUITOS / PAGOS) */}
@@ -1134,7 +1130,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             initialCompanyId={quickLinksCompanyId}
             initialSearch={quickLinksSearch}
             initialSubTab={activeTab === 'standaloneLinks' ? 'sent' : quickLinksSubTab}
-            onOpenNewCompanyModal={() => setShowNewCompanyModal(true)}
+            onOpenNewCompanyModal={() => openNewOrgModal('empresa')}
             onOpenCompanyMatrix={(companyId) => {
               setMatrixCompanyId(companyId);
               setActiveTab('matrix');
@@ -1411,30 +1407,28 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         {/* 10. FINANCEIRO */}
         {activeTab === 'financial' && <AdminFinancialPanel companies={companies} />}
 
-        {/* 11. BANCO DE DADOS */}
-        {activeTab === 'database' && <AdminDatabasePanel currentUser={currentUser} />}
-
-        {/* 11B. APP (PWA) & BASE TOTAL DE LEADS */}
-        {activeTab === 'leads' && (
-          <WorkspaceSyncPanel
-            mode="admin"
+        {/* 12. CONFIGURAÇÕES (CONSOLIDADO: BANCO DE DADOS, APP & LEADS TOTAIS, PARÂMETROS GERAIS) */}
+        {(activeTab === 'settings' || activeTab === 'database' || activeTab === 'leads') && (
+          <AdminSettingsPanel
+            currentUser={currentUser}
+            initialSubTab={
+              activeTab === 'leads' ? 'app_leads' : activeTab === 'database' ? 'database' : settingsSubTab
+            }
             testsForBackup={tests}
           />
         )}
-
-        {/* 12. CONFIGURAÇÕES */}
-        {activeTab === 'settings' && <AdminSettingsPanel currentUser={currentUser} />}
       </div>
 
-      {/* Modal para Cadastrar Nova Empresa */}
+      {/* Modal para Cadastrar / Editar Empresa, Instituição, Recrutador ou Profissional */}
       {showNewCompanyModal && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 z-50">
           <div className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 rounded-2xl p-6 sm:p-8 max-w-md w-full shadow-2xl border border-slate-200 dark:border-slate-800">
             <div className="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800 mb-6">
               <h3 style={{ fontFamily: FONT }} className="text-xl font-bold text-slate-900 dark:text-white">
-                Cadastrar Empresa / Instituição
+                {editingCompanyId ? 'Editar Cadastro' : 'Novo Cadastro'}
               </h3>
               <button
+                type="button"
                 onClick={() => setShowNewCompanyModal(false)}
                 className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center text-slate-500 cursor-pointer"
               >
@@ -1445,27 +1439,67 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             <form onSubmit={handleCreateCompany} className="space-y-4">
               <div>
                 <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                  Nome da Empresa, Escola ou Instituição *
+                  Tipo de Cadastro *
+                </label>
+                <select
+                  value={newCompanyKind}
+                  onChange={(e) => setNewCompanyKind(e.target.value as OrganizationKind)}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold text-slate-900 dark:text-white cursor-pointer"
+                >
+                  {(Object.keys(ORGANIZATION_KIND_LABELS) as OrganizationKind[]).map((kind) => (
+                    <option key={kind} value={kind}>
+                      {ORGANIZATION_KIND_LABELS[kind]}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {newCompanyKind === 'profissional' && (
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                    Especialidade / Atuação
+                  </label>
+                  <input
+                    type="text"
+                    value={newCompanySpecialty}
+                    onChange={(e) => setNewCompanySpecialty(e.target.value)}
+                    placeholder="Ex: Psicólogo(a), Psicanalista, Coach, Terapeuta..."
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold text-slate-900 dark:text-white"
+                  />
+                </div>
+              )}
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                  {newCompanyKind === 'profissional'
+                    ? 'Nome Completo ou Clínica / Consultório *'
+                    : 'Nome da Empresa, Escola ou Recrutador *'}
                 </label>
                 <input
                   type="text"
                   required
                   value={newCompanyName}
                   onChange={(e) => setNewCompanyName(e.target.value)}
-                  placeholder="Ex: Escola Modelo / Nexus Corp"
+                  placeholder={
+                    newCompanyKind === 'profissional'
+                      ? 'Ex: Dra. Ana Paula / Espaço Mente'
+                      : 'Ex: Escola Modelo / Nexus Corp'
+                  }
                   className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold text-slate-900 dark:text-white"
                 />
               </div>
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                  CNPJ (Opcional)
+                  {newCompanyKind === 'profissional' ? 'CPF / CNPJ ou Registro CRP/CRM (Opcional)' : 'CNPJ (Opcional)'}
                 </label>
                 <input
                   type="text"
                   value={newCompanyCnpj}
                   onChange={(e) => setNewCompanyCnpj(e.target.value)}
-                  placeholder="00.000.000/0001-00"
+                  placeholder={
+                    newCompanyKind === 'profissional' ? 'Ex: CRP 06/123456' : '00.000.000/0001-00'
+                  }
                   className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold text-slate-900 dark:text-white"
                 />
               </div>
@@ -1496,7 +1530,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   style={{ background: NAVY }}
                   className="px-5 py-2.5 rounded-xl text-white font-bold text-xs shadow-md cursor-pointer hover:opacity-95"
                 >
-                  Salvar Empresa
+                  {editingCompanyId ? 'Salvar Alterações' : 'Salvar Cadastro'}
                 </button>
               </div>
             </form>

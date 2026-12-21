@@ -97,6 +97,9 @@ import { extractDiscSnapshot } from '../origem_disc/utils/discIntegration';
 import { processOrigemDisc } from '../origem_disc/utils/scoring';
 import type { CustomGuardian, OrigemDiscAnswers } from '../origem_disc/types';
 import { buildCarlosBonusTests } from '../bonus/data/bonusMockReports';
+import { WHEEL_AREAS } from '../roda_vida_competencias/data/lifeWheelData';
+import { COMPETENCE_QUESTIONS } from '../roda_vida_competencias/data/competenciesData';
+import { computeRodaVidaCompetenciasResult } from '../roda_vida_competencias/scoring';
 
 const CARLOS_META = {
   participantId: 'user_pessoal_carlos',
@@ -700,6 +703,55 @@ export function buildCarlosCompletedTests(): CompletedTestRecord[] {
     answers: origemDiscAnswers,
   });
 
+  const carlosWheelByArea: Record<string, number[]> = {
+    espiritualidade: [6, 6, 7, 7, 6],
+    saudeFisica: [5, 4, 6, 5, 5],
+    saudeEmocional: [7, 6, 7, 6, 7],
+    desenvolvimento: [9, 9, 8, 8, 9],
+    familia: [7, 8, 7, 6, 7],
+    conjugal: [7, 7, 6, 7, 6],
+    social: [9, 8, 9, 8, 8],
+    carreira: [8, 9, 8, 8, 9],
+    financas: [5, 4, 6, 5, 5],
+    negocios: [8, 7, 6, 7, 8],
+    lazer: [5, 4, 5, 4, 5],
+    proposito: [8, 8, 9, 8, 8],
+  };
+  const carlosWheelAnswers: Record<string, number> = {};
+  WHEEL_AREAS.forEach((area) => {
+    const preset = carlosWheelByArea[area.key] || [7, 7, 7, 7, 7];
+    area.questions.forEach((_, idx) => {
+      carlosWheelAnswers[`${area.key}-${idx}`] = preset[idx] ?? 7;
+    });
+  });
+
+  // Valores corrigidos desejados (1–5) por competência; itens invertidos são convertidos automaticamente para rawScore.
+  const carlosCompTargetById: Record<number, [number, number, number]> = {
+    1: [4, 4, 3], // Pensamento Analítico (Consistente)
+    2: [4, 3, 4], // Tomada de Decisão (Consistente)
+    3: [5, 5, 4], // Criatividade e Inovação (Destaque)
+    4: [2, 3, 2], // Planejamento e Organização (Em Desenvolvimento)
+    5: [4, 4, 4], // Comunicação Assertiva (Consistente)
+    6: [3, 2, 2], // Inteligência Emocional e Conflitos (Em Desenvolvimento)
+    7: [4, 4, 4], // Empatia (Consistente)
+    8: [5, 4, 5], // Colaboração e Vínculos (Destaque)
+    9: [3, 3, 2], // Liderança e Desenvolvimento (Em Desenvolvimento)
+    10: [4, 4, 4], // Adaptabilidade (Consistente)
+    11: [5, 4, 5], // Proatividade e Iniciativa (Destaque)
+    12: [5, 5, 4], // Aprendizagem Contínua (Destaque)
+  };
+  const carlosCompetenceAnswers: Record<number, number> = {};
+  COMPETENCE_QUESTIONS.forEach((q) => {
+    const pos = (q.id - 1) % 3;
+    const desired = carlosCompTargetById[q.competenceId]?.[pos] ?? 3;
+    carlosCompetenceAnswers[q.id] = q.isInverted ? 6 - desired : desired;
+  });
+
+  const rodaVidaCompetenciasResult = {
+    ...computeRodaVidaCompetenciasResult(carlosWheelAnswers, carlosCompetenceAnswers),
+    completedAt: '2026-10-13T15:00:00Z',
+  };
+
   return [
     {
       id: 'rec_9',
@@ -1013,6 +1065,19 @@ export function buildCarlosCompletedTests(): CompletedTestRecord[] {
       primaryStyle: 'I',
       blendKey: origemDiscSnapshot.blendKey,
       origemDiscResult,
+    },
+    {
+      id: 'rec_carlos_roda_vida_competencias',
+      testType: 'roda_vida_competencias',
+      testTitle: 'Roda da Vida & Roda das Competências',
+      participantId: CARLOS_META.participantId,
+      participantName: CARLOS_META.participantName,
+      participantEmail: CARLOS_META.participantEmail,
+      completedAt: rodaVidaCompetenciasResult.completedAt,
+      scores: CARLOS_DISC_SCORES,
+      primaryStyle: 'I',
+      blendKey: `Vida ${rodaVidaCompetenciasResult.wheelAverage.toFixed(1)} · Comp ${rodaVidaCompetenciasResult.competenceAverage.toFixed(1)}`,
+      rodaVidaCompetenciasResult,
     },
     ...buildCarlosBonusTests(CARLOS_META),
   ];

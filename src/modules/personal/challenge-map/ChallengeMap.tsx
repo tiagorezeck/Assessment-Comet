@@ -1130,7 +1130,6 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
             isCompleted: isDone,
             isInProgress: false,
             resultBadge: avgBadge,
-            bonusCategory: '05_autoimagem',
             bonusRequiresProfessional: false,
           };
         }
@@ -1591,6 +1590,8 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
               : isCompleted ||
                 (level.bonusCategory
                   ? isBonusAreaVisibleForUser(currentUser)
+                  : level.id === 'roda_vida_competencias'
+                  ? isBonusAreaVisibleForUser(currentUser) || isTestUnlockedForUser(currentUser, level.id)
                   : isTestUnlockedForUser(currentUser, level.id));
 
             return (
@@ -1854,6 +1855,8 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
           isLocked={
             selectedCompletedLevel.bonusCategory || selectedCompletedLevel.bonusItemKeys
               ? !isBonusAreaVisibleForUser(currentUser)
+              : selectedCompletedLevel.id === 'roda_vida_competencias'
+              ? !(isBonusAreaVisibleForUser(currentUser) || isTestUnlockedForUser(currentUser, selectedCompletedLevel.id))
               : !isTestUnlockedForUser(currentUser, selectedCompletedLevel.id)
           }
           userId={currentUser.id}

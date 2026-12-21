@@ -28,6 +28,28 @@ export interface AuthUser {
   avatarUrl?: string;
 }
 
+export type OrganizationKind = 'empresa' | 'instituicao' | 'recrutador' | 'profissional';
+
+export const ORGANIZATION_KIND_LABELS: Record<OrganizationKind, string> = {
+  empresa: 'Empresa',
+  instituicao: 'Instituição / Escola',
+  recrutador: 'Recrutador',
+  profissional: 'Profissional Liberal / Autônomo',
+};
+
+export function getOrganizationKind(
+  comp?: Pick<Company, 'organizationType'> | null
+): OrganizationKind {
+  if (
+    comp?.organizationType === 'profissional' ||
+    comp?.organizationType === 'recrutador' ||
+    comp?.organizationType === 'instituicao'
+  ) {
+    return comp.organizationType;
+  }
+  return 'empresa';
+}
+
 export interface Company {
   id: string;
   name: string;
@@ -35,6 +57,8 @@ export interface Company {
   accessCode: string;
   departmentList: string[];
   createdAt: string;
+  organizationType?: OrganizationKind;
+  specialty?: string;
 }
 
 export interface CompletedTestRecord {

@@ -46,7 +46,13 @@ export const TestEmblem: React.FC<TestEmblemProps> = ({
 
   // Imagem central de cada uma das Fases
   const getEmblemImage = () => {
-    if (testId.startsWith('bonus_') || testId === 'bonus_hub') {
+    if (
+      testId.startsWith('bonus_') ||
+      testId.startsWith('inst:') ||
+      testId.startsWith('bat:') ||
+      testId === 'bonus_hub' ||
+      testId === 'roda_vida_competencias'
+    ) {
       return '/assets/aistudio/Emblema_Dourado_do_Autoconhecimento_9f5f9791.png';
     }
     switch (testId) {

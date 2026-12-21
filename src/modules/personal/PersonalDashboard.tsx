@@ -2866,6 +2866,10 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
               setViewingRodaVidaCompetenciasRecord(null);
               setTests(getStoredTests());
             }}
+            onRetake={() => {
+              setViewingRodaVidaCompetenciasRecord(null);
+              setShowRodaVidaCompetenciasRunner(true);
+            }}
           />
         </div>
       )}

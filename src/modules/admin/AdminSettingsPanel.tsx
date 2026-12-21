@@ -20,17 +20,32 @@ import {
   Save,
   Settings,
   ShieldCheck,
+  Smartphone,
   Trash2,
   Wallet,
 } from 'lucide-react';
 import { AdminDatabasePanel } from './AdminDatabasePanel';
+import { WorkspaceSyncPanel } from '../../components/pwa/WorkspaceSyncPanel';
+import type { CompletedTestRecord } from '../../types/auth';
+
+export type AdminSettingsSubTab = 'database' | 'app_leads' | 'general';
 
 interface AdminSettingsPanelProps {
   currentUser: AuthUser;
+  initialSubTab?: AdminSettingsSubTab;
+  testsForBackup?: CompletedTestRecord[];
 }
 
-export const AdminSettingsPanel: React.FC<AdminSettingsPanelProps> = ({ currentUser }) => {
-  const [subTab, setSubTab] = useState<'database' | 'general'>('database');
+export const AdminSettingsPanel: React.FC<AdminSettingsPanelProps> = ({
+  currentUser,
+  initialSubTab = 'database',
+  testsForBackup = [],
+}) => {
+  const [subTab, setSubTab] = useState<AdminSettingsSubTab>(initialSubTab);
+
+  React.useEffect(() => {
+    setSubTab(initialSubTab);
+  }, [initialSubTab]);
   const [form, setForm] = useState<PlatformSettings>(() => getPlatformSettings());
   const [savedNotice, setSavedNotice] = useState<string | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
@@ -117,7 +132,20 @@ export const AdminSettingsPanel: React.FC<AdminSettingsPanelProps> = ({ currentU
             }`}
           >
             <Database className="w-3.5 h-3.5 text-[#F26522]" />
-            <span>Banco de Dados (Apps Script · Sheets · Drive)</span>
+            <span>Banco de Dados</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setSubTab('app_leads')}
+            className={`px-4 py-2 rounded-lg text-xs font-bold inline-flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap ${
+              subTab === 'app_leads'
+                ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-2xs'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+            }`}
+          >
+            <Smartphone className="w-3.5 h-3.5 text-indigo-500" />
+            <span>App &amp; Leads Totais</span>
           </button>
 
           <button
@@ -151,6 +179,8 @@ export const AdminSettingsPanel: React.FC<AdminSettingsPanelProps> = ({ currentU
 
       {subTab === 'database' ? (
         <AdminDatabasePanel currentUser={currentUser} />
+      ) : subTab === 'app_leads' ? (
+        <WorkspaceSyncPanel mode="admin" testsForBackup={testsForBackup} />
       ) : (
         <form onSubmit={handleSave} className="space-y-6">
           {savedNotice && (

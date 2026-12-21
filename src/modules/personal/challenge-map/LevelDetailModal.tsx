@@ -1195,8 +1195,13 @@ export const LevelDetailModal: React.FC<LevelDetailModalProps> = ({
                     Testes &amp; Protocolos Desta Área
                   </div>
                   <h4 className="text-sm sm:text-base font-black text-slate-900 dark:text-white">
-                    {level.testName} ({level.bonusItemKeys ? levelUnifiedItems.length : bonusEntries.length}{' '}
-                    {(level.bonusItemKeys ? levelUnifiedItems.length : bonusEntries.length) === 1 ? 'módulo' : 'módulos'})
+                    {(() => {
+                      const hasNativeRodas = Boolean(level.bonusItemKeys?.includes('roda_vida_competencias'));
+                      const moduleCount = level.bonusItemKeys
+                        ? levelUnifiedItems.length + (hasNativeRodas ? 1 : 0)
+                        : bonusEntries.length;
+                      return `${level.testName} (${moduleCount} ${moduleCount === 1 ? 'módulo' : 'módulos'})`;
+                    })()}
                   </h4>
                 </div>
 
@@ -1417,6 +1422,80 @@ export const LevelDetailModal: React.FC<LevelDetailModalProps> = ({
               {level.bonusItemKeys && level.bonusItemKeys.length > 0 ? (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   {levelUnifiedItems.map(renderUnifiedBonusItemCard)}
+                  {level.bonusItemKeys.includes('roda_vida_competencias') && (() => {
+                    const rodasRec = testsByType['roda_vida_competencias'];
+                    const rodasResult = rodasRec?.rodaVidaCompetenciasResult;
+                    return (
+                      <div
+                        key="roda_vida_competencias"
+                        className="p-4 rounded-xl bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-900/60 shadow-xs flex flex-col justify-between gap-3"
+                      >
+                        <div className="space-y-1.5">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-[10px] font-black uppercase tracking-wider text-rose-600 dark:text-rose-400">
+                              Autoavaliação Dupla · 96 itens
+                            </span>
+                            {rodasRec && (
+                              <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded-md border border-emerald-200 dark:border-emerald-800/60">
+                                <CheckCircle2 className="w-3 h-3" />
+                                <span>Concluído</span>
+                              </span>
+                            )}
+                          </div>
+                          <h5 className="text-sm font-extrabold text-slate-900 dark:text-white leading-snug">
+                            Roda da Vida &amp; Roda das Competências
+                          </h5>
+                          <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                            12 áreas da vida (60 itens, escala 1–10) e 12 competências comportamentais (36 itens, escala 1–5) realizados sempre juntos.
+                          </p>
+                          {rodasResult && (
+                            <p className="text-[11px] font-mono tabular-nums font-bold text-rose-700 dark:text-rose-300">
+                              Média Vida {rodasResult.wheelAverage.toFixed(1)} · Comp. {rodasResult.competenceAverage.toFixed(1)}
+                            </p>
+                          )}
+                        </div>
+                        <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+                          {rodasRec && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                onClose();
+                                onViewReport(rodasRec);
+                              }}
+                              className="px-3 py-1.5 rounded-lg bg-gradient-to-r from-[#F26522] to-amber-500 hover:from-[#e55919] hover:to-amber-600 text-white font-bold text-[11px] flex items-center gap-1.5 cursor-pointer"
+                            >
+                              <ExternalLink className="w-3.5 h-3.5" />
+                              <span>Ver Relatório</span>
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => {
+                              onClose();
+                              onStartNativeTest?.('roda_vida_competencias');
+                            }}
+                            className={`px-3 py-1.5 rounded-lg font-bold text-[11px] flex items-center gap-1.5 cursor-pointer ${
+                              rodasRec
+                                ? 'bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200'
+                                : 'bg-rose-600 hover:bg-rose-700 text-white'
+                            }`}
+                          >
+                            {rodasRec ? (
+                              <>
+                                <RotateCcw className="w-3.5 h-3.5" />
+                                <span>Refazer Teste</span>
+                              </>
+                            ) : (
+                              <>
+                                <Sparkles className="w-3.5 h-3.5" />
+                                <span>Iniciar Teste</span>
+                              </>
+                            )}
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })()}
                 </div>
               ) : level.bonusCategory === '07_profissional' ? (
                 <div className="space-y-5">

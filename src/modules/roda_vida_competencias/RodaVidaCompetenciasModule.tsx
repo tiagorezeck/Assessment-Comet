@@ -32,6 +32,7 @@ interface RodaVidaCompetenciasModuleProps {
   onComplete?: (result: RodaVidaCompetenciasResult) => void;
   onCancel?: () => void;
   onExit?: () => void;
+  onRetake?: () => void;
 }
 
 export const RodaVidaCompetenciasModule: React.FC<RodaVidaCompetenciasModuleProps> = ({
@@ -40,6 +41,7 @@ export const RodaVidaCompetenciasModule: React.FC<RodaVidaCompetenciasModuleProp
   onComplete,
   onCancel,
   onExit,
+  onRetake,
 }) => {
   const assessmentConfig = useMemo(() => getAssessmentConfig('roda_vida_competencias'), []);
   const [stage, setStage] = useState<'intro' | 'wheel' | 'competences' | 'report'>(
@@ -179,21 +181,13 @@ export const RodaVidaCompetenciasModule: React.FC<RodaVidaCompetenciasModuleProp
 
   if (stage === 'report' && result) {
     return (
-      <div className="min-h-screen bg-[#F7F8FC] dark:bg-slate-950 transition-colors">
-        <AssessmentHeader
-          testTitle={assessmentConfig.title}
-          isReportMode
-          onExit={onExit || onCancel || (() => {})}
-          accentColor="#E11D48"
-        />
-        <RodaVidaCompetenciasReport
-          result={result}
-          participantName={participantName}
-          completedAt={result.completedAt}
-          onBack={onExit || onCancel}
-          onRetake={initialResult ? undefined : handleRetake}
-        />
-      </div>
+      <RodaVidaCompetenciasReport
+        result={result}
+        participantName={participantName}
+        completedAt={result.completedAt}
+        onBack={onExit || onCancel}
+        onRetake={onRetake || (initialResult ? undefined : handleRetake)}
+      />
     );
   }
 
