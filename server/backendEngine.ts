@@ -51,6 +51,7 @@ export interface DeltaEntry {
 export interface TenantScopeInfo {
   role: UserRole;
   accountType: 'admin' | 'pj' | 'pf';
+  organizationType?: 'empresa' | 'profissional' | 'recrutador' | 'instituicao';
   tenantKey: string;
   displayName: string;
   folderSlug: string;
@@ -951,15 +952,22 @@ export async function resetRealDatabaseAdmin() {
 // CONVITES CORPORATIVOS ISOLADOS POR EMPRESA (CONSULTA + RESULTADOS)
 // =========================================================================
 
-export function buildCompanyTenantScope(companyId: string, companyName?: string): TenantScopeInfo {
+export function buildCompanyTenantScope(
+  companyId: string,
+  companyName?: string,
+  organizationType?: 'empresa' | 'profissional' | 'recrutador' | 'instituicao'
+): TenantScopeInfo {
   const safeCid = sanitizeId(companyId);
   const label = companyName || companyId;
+  const isProf = organizationType === 'profissional';
+  const prefix = isProf ? 'PROF_' : 'PJ_';
   return {
     role: 'empresa',
     accountType: 'pj',
+    organizationType: organizationType || 'empresa',
     tenantKey: `pj_${safeCid}`,
     displayName: label,
-    folderSlug: `PJ_${slugLabel(label, 28)}__${safeCid.slice(0, 24)}`,
+    folderSlug: `${prefix}${slugLabel(label, 28)}__${safeCid.slice(0, 24)}`,
     companyId: safeCid,
   };
 }
@@ -1559,13 +1567,20 @@ export interface WorkspaceProvisionResult {
   tenantKey: string;
   folderSlug: string;
   driveFolderPath: string;
+  folderUrl?: string;
+  folderId?: string;
   spreadsheetName: string;
+  spreadsheetId?: string;
+  spreadsheetUrl?: string;
+  exportXlsxUrl?: string;
+  organizationType?: 'empresa' | 'profissional' | 'recrutador' | 'instituicao';
   connectedToMaster: boolean;
   masterBankName: string;
   storageBackend: 'gas' | 'memory';
   gasSynced: boolean;
   completedTests: number;
   collaborators: number;
+  candidates: number;
   lastSyncedAt: string;
   message: string;
 }
@@ -1573,24 +1588,61 @@ export interface WorkspaceProvisionResult {
 export async function getOrProvisionCompanyWorkspace(params: {
   companyId: string;
   companyName?: string;
+  organizationType?: 'empresa' | 'profissional' | 'recrutador' | 'instituicao';
   provisionNow?: boolean;
 }): Promise<WorkspaceProvisionResult> {
-  const scope = buildCompanyTenantScope(params.companyId, params.companyName);
+  const resolvedOrgType =
+    params.organizationType === 'profissional' ||
+    params.organizationType === 'recrutador' ||
+    params.organizationType === 'instituicao'
+      ? params.organizationType
+      : 'empresa';
+  const scope = buildCompanyTenantScope(params.companyId, params.companyName, resolvedOrgType);
   const label = params.companyName || params.companyId;
-  const spreadsheetName = `COMET_Dados_${slugLabel(label, 28)}`;
-  const driveFolderPath = `Assessment COMET/Contas/${scope.folderSlug}`;
+  const categoryFolder = resolvedOrgType === 'profissional' ? 'Profissionais' : 'Empresas';
+  let spreadsheetName = `COMET_Dados_${slugLabel(label, 28)}`;
+  let driveFolderPath = `Assessment COMET/Clientes/${categoryFolder}/${scope.folderSlug}`;
+  let folderUrl: string | undefined;
+  let folderId: string | undefined;
+  let spreadsheetId: string | undefined;
+  let spreadsheetUrl: string | undefined;
+  let exportXlsxUrl: string | undefined;
   const now = new Date().toISOString();
 
   let gasSynced = false;
   if (params.provisionNow && isGasConfigured()) {
     try {
-      await callGasEngine('sync_tenant', scope, {
+      const gasRes = (await callGasEngine('sync_tenant', scope, {
         tenantKey: scope.tenantKey,
         folderSlug: scope.folderSlug,
         companyId: scope.companyId,
         displayName: label,
-      });
-      gasSynced = true;
+        organizationType: resolvedOrgType,
+      })) as Record<string, any> | null;
+      if (gasRes && gasRes.status !== 'error') {
+        gasSynced = true;
+        if (typeof gasRes.folderUrl === 'string' && gasRes.folderUrl.trim()) {
+          folderUrl = gasRes.folderUrl.trim();
+        }
+        if (typeof gasRes.folderId === 'string' && gasRes.folderId.trim()) {
+          folderId = gasRes.folderId.trim();
+        }
+        if (typeof gasRes.spreadsheetUrl === 'string' && gasRes.spreadsheetUrl.trim()) {
+          spreadsheetUrl = gasRes.spreadsheetUrl.trim();
+        }
+        if (typeof gasRes.spreadsheetId === 'string' && gasRes.spreadsheetId.trim()) {
+          spreadsheetId = gasRes.spreadsheetId.trim();
+        }
+        if (typeof gasRes.spreadsheetName === 'string' && gasRes.spreadsheetName.trim()) {
+          spreadsheetName = gasRes.spreadsheetName.trim();
+        }
+        if (typeof gasRes.driveFolderPath === 'string' && gasRes.driveFolderPath.trim()) {
+          driveFolderPath = gasRes.driveFolderPath.trim();
+        }
+        if (typeof gasRes.exportXlsxUrl === 'string' && gasRes.exportXlsxUrl.trim()) {
+          exportXlsxUrl = gasRes.exportXlsxUrl.trim();
+        }
+      }
     } catch {
       gasSynced = false;
     }
@@ -1598,31 +1650,52 @@ export async function getOrProvisionCompanyWorkspace(params: {
 
   let completedTests = 0;
   let collaborators = 0;
+  let candidates = 0;
   try {
     const scopeData = await getScopeSnapshotAndKv(scope);
     const cols = (scopeData.snapshot?.collections || {}) as Record<string, any>;
-    completedTests = Array.isArray(cols.completedTests) ? cols.completedTests.length : 0;
+    const allTests = Array.isArray(cols.completedTests) ? cols.completedTests : [];
+    completedTests = allTests.length;
+    candidates = allTests.filter((t: any) => t?.audience === 'candidato').length;
     collaborators = Array.isArray(cols.managedUsers) ? cols.managedUsers.length : 0;
+
+    // Preserva URLs já conhecidas se não acabou de sincronizar no GAS
+    const prevMeta = (scopeData.kv && scopeData.kv['workspace:drive_sheets_meta']) as Record<string, any> | undefined;
+    if (prevMeta) {
+      if (!folderUrl && typeof prevMeta.folderUrl === 'string') folderUrl = prevMeta.folderUrl;
+      if (!folderId && typeof prevMeta.folderId === 'string') folderId = prevMeta.folderId;
+      if (!spreadsheetUrl && typeof prevMeta.spreadsheetUrl === 'string') spreadsheetUrl = prevMeta.spreadsheetUrl;
+      if (!spreadsheetId && typeof prevMeta.spreadsheetId === 'string') spreadsheetId = prevMeta.spreadsheetId;
+      if (!exportXlsxUrl && typeof prevMeta.exportXlsxUrl === 'string') exportXlsxUrl = prevMeta.exportXlsxUrl;
+    }
   } catch {
     completedTests = 0;
     collaborators = 0;
+    candidates = 0;
   }
 
   const descriptor: WorkspaceProvisionResult = {
     tenantKey: scope.tenantKey,
     folderSlug: scope.folderSlug,
     driveFolderPath,
+    folderUrl,
+    folderId,
     spreadsheetName,
+    spreadsheetId,
+    spreadsheetUrl,
+    exportXlsxUrl,
+    organizationType: resolvedOrgType,
     connectedToMaster: true,
     masterBankName: 'ASSESSMENT_COMET_ADMIN_MASTER',
     storageBackend: getStorageBackendMode(),
     gasSynced,
     completedTests,
     collaborators,
+    candidates,
     lastSyncedAt: now,
     message: isGasConfigured()
       ? gasSynced
-        ? 'Drive e Planilha individuais criados/sincronizados e conectados ao Banco Total Mestre.'
+        ? `Pasta (${categoryFolder}) e Planilha com abas separadas criadas/sincronizadas no Google Drive e conectadas ao Master.`
         : 'Espaço individual conectado ao Banco Total Mestre. Clique em "Criar / Sincronizar" para atualizar o Drive/Sheets.'
       : 'Espaço individual ativo e conectado ao Banco Total Mestre no servidor. Conecte a URL do Google Apps Script nas configurações do Admin para espelhar também em pastas e planilhas do Google Drive.',
   };
@@ -1642,13 +1715,20 @@ export async function getOrProvisionCompanyWorkspace(params: {
         tenantKey: scope.tenantKey,
         companyId: scope.companyId,
         companyName: label,
+        organizationType: resolvedOrgType,
         folderSlug: scope.folderSlug,
         driveFolderPath,
+        folderId,
+        folderUrl,
         spreadsheetName,
+        spreadsheetId,
+        spreadsheetUrl,
+        exportXlsxUrl,
         connectedToMaster: true,
         gasSynced,
         completedTests,
         collaborators,
+        candidates,
         updatedAt: now,
       },
     }).catch(() => {});

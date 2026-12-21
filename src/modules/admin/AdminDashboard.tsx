@@ -51,6 +51,7 @@ import { AdminOverviewDashboard } from './AdminOverviewDashboard';
 import { AdminCadastrosPanel } from './AdminCadastrosPanel';
 import { OrganizationProfileModal } from '../../components/ui/OrganizationProfileModal';
 import { scrollPageToTop } from '../../utils/scrollTop';
+import { apiFetch } from '../database/memoryCloudStore';
 import {
   createAdminDemoLink,
   deleteAdminDemoLink,
@@ -317,11 +318,57 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     setShowNewCompanyModal(true);
   };
 
+  const provisionOrgWorkspace = async (
+    comp: Company
+  ): Promise<{ ok: boolean; message: string; workspace?: any }> => {
+    try {
+      const res = await apiFetch('/api/company/workspace/provision', {
+        method: 'POST',
+        body: JSON.stringify({
+          companyId: comp.id,
+          companyName: comp.name,
+          organizationType: getOrganizationKind(comp),
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data?.workspace) {
+        return {
+          ok: false,
+          message: data?.error || 'Não foi possível criar/sincronizar a pasta e planilha no Drive.',
+        };
+      }
+      const ws = data.workspace;
+      const latest = getStoredCompanies().find((c) => c.id === comp.id) || comp;
+      const enriched: Company = {
+        ...latest,
+        driveFolderPath: ws.driveFolderPath || latest.driveFolderPath,
+        driveFolderUrl: ws.folderUrl || latest.driveFolderUrl,
+        spreadsheetUrl: ws.spreadsheetUrl || latest.spreadsheetUrl,
+        spreadsheetName: ws.spreadsheetName || latest.spreadsheetName,
+        spreadsheetId: ws.spreadsheetId || latest.spreadsheetId,
+      };
+      const updatedList = saveCompany(enriched);
+      setCompanies(updatedList);
+      return {
+        ok: true,
+        message: ws.message || 'Pasta e planilha sincronizadas com sucesso.',
+        workspace: ws,
+      };
+    } catch {
+      return {
+        ok: false,
+        message: 'Erro de comunicação ao sincronizar pasta e planilha.',
+      };
+    }
+  };
+
   const handleSaveOrgProfile = (newComp: Company) => {
     const updated = saveCompany(newComp);
     setCompanies(updated);
     setEditingCompanyId(null);
     setShowNewCompanyModal(false);
+    // Provisiona/sincroniza automaticamente a pasta e planilha separadas (Clientes/Empresas ou Profissionais)
+    void provisionOrgWorkspace(newComp);
   };
 
   const getCleanDiscInviteUrl = (comp: Company): string => {
@@ -1092,6 +1139,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             copiedCompanyId={copiedCompanyId}
             getOrgInviteUrl={getCleanDiscInviteUrl}
             onTestInviteUrl={onTestInviteUrl}
+            onProvisionOrgWorkspace={provisionOrgWorkspace}
           />
         )}
 

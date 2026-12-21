@@ -26,7 +26,7 @@ export default defineConfig(() => {
           description:
             'Plataforma multiempresa de avaliações comportamentais, inteligência emocional, liderança e relatórios completos.',
           theme_color: '#0B1120',
-          background_color: '#0B1120',
+          background_color: '#FFFFFF',
           display: 'standalone',
           orientation: 'any',
           lang: 'pt-BR',
@@ -34,19 +34,19 @@ export default defineConfig(() => {
           scope: '/',
           icons: [
             {
-              src: '/pwa-192x192.png',
+              src: '/pwa-192x192.png?v=2',
               sizes: '192x192',
               type: 'image/png',
               purpose: 'any',
             },
             {
-              src: '/pwa-512x512.png',
+              src: '/pwa-512x512.png?v=2',
               sizes: '512x512',
               type: 'image/png',
               purpose: 'any',
             },
             {
-              src: '/pwa-maskable-512x512.png',
+              src: '/pwa-maskable-512x512.png?v=2',
               sizes: '512x512',
               type: 'image/png',
               purpose: 'maskable',
@@ -54,7 +54,7 @@ export default defineConfig(() => {
           ],
         },
         workbox: {
-          globPatterns: ['**/*.{css,html,ico,woff,woff2}', 'pwa-*.png', 'apple-touch-icon.png', 'logo.png'],
+          globPatterns: ['**/*.{css,html,ico,woff,woff2}', 'pwa-*.png', 'apple-touch-icon.png', 'logo.png', 'favicons/favicon.png'],
           globIgnores: ['**/assets/aistudio/**', '**/*.pdf'],
           maximumFileSizeToCacheInBytes: 20 * 1024 * 1024,
           navigateFallback: '/index.html',

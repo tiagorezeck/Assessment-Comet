@@ -35,6 +35,7 @@ import { LoginView } from './modules/auth/LoginView';
 import { InviteIntroView } from './modules/auth/InviteIntroView';
 import { SaveLocalCopyPrompt } from './components/SaveLocalCopyPrompt';
 import { PWAInstallButton } from './components/pwa/PWAInstallButton';
+import { PWAInstallPopup } from './components/pwa/PWAInstallPopup';
 import { OfflineIndicator } from './components/pwa/OfflineIndicator';
 import { CloudAutoUpdateToast } from './components/CloudAutoUpdateToast';
 import { exportHtmlReport } from './utils/exportHtmlReport';
@@ -2198,67 +2199,73 @@ export default function App() {
   // If user requested login screen, arrived via an invite link (after intro), or has no active authenticated user
   if (showLoginModal || pendingInvite || (!showLandingPage && !currentUser)) {
     return (
-      <LoginView
-        onLogin={handleLogin}
-        onCancel={
-          pendingInvite
-            ? () => {
-                setShowLoginModal(false);
-                setInviteIntroAccepted(false);
-                scrollPageToTop();
-              }
-            : currentUser
-            ? () => {
-                setShowLoginModal(false);
-                setPendingInvite(null);
-                setDemoNotice(null);
-                try {
-                  if (window.location.search) {
-                    window.history.replaceState({}, '', window.location.pathname);
-                  }
-                } catch {
-                  // ignore
+      <>
+        <LoginView
+          onLogin={handleLogin}
+          onCancel={
+            pendingInvite
+              ? () => {
+                  setShowLoginModal(false);
+                  setInviteIntroAccepted(false);
+                  scrollPageToTop();
                 }
-              }
-            : undefined
-        }
-        onBackToLanding={() => {
-          setShowLoginModal(false);
-          setPendingInvite(null);
-          setActiveInviteMeta(null);
-          setInviteIntroAccepted(false);
-          setDemoNotice(null);
-          setShowLandingPage(true);
-          try {
-            memoryStore.removeItem('comet_entered_app');
-          } catch {
-            // ignore
+              : currentUser
+              ? () => {
+                  setShowLoginModal(false);
+                  setPendingInvite(null);
+                  setDemoNotice(null);
+                  try {
+                    if (window.location.search) {
+                      window.history.replaceState({}, '', window.location.pathname);
+                    }
+                  } catch {
+                    // ignore
+                  }
+                }
+              : undefined
           }
-          scrollPageToTop();
-        }}
-        initialRole={pendingInvite ? 'pessoal' : loginInitialRole}
-        initialAuthMode={pendingInvite ? inviteAuthMode : directLoginRequested ? 'login' : undefined}
-        invitedCompanyName={pendingInvite?.companyName || invitedCompany?.name}
-        pendingInvite={pendingInvite}
-        demoNotice={demoNotice}
-      />
+          onBackToLanding={() => {
+            setShowLoginModal(false);
+            setPendingInvite(null);
+            setActiveInviteMeta(null);
+            setInviteIntroAccepted(false);
+            setDemoNotice(null);
+            setShowLandingPage(true);
+            try {
+              memoryStore.removeItem('comet_entered_app');
+            } catch {
+              // ignore
+            }
+            scrollPageToTop();
+          }}
+          initialRole={pendingInvite ? 'pessoal' : loginInitialRole}
+          initialAuthMode={pendingInvite ? inviteAuthMode : directLoginRequested ? 'login' : undefined}
+          invitedCompanyName={pendingInvite?.companyName || invitedCompany?.name}
+          pendingInvite={pendingInvite}
+          demoNotice={demoNotice}
+        />
+        <PWAInstallPopup />
+      </>
     );
   }
 
   if (showLandingPage) {
     return (
-      <LandingPage
-        onEnterLogin={(preferredRole) => {
-          setLoginInitialRole(preferredRole || 'pessoal');
-          setDemoNotice(null);
-          setShowLoginModal(true);
-          scrollPageToTop();
-        }}
-        theme={theme}
-        onToggleTheme={toggleTheme}
-        isFullscreen={isFullscreen}
-        onToggleFullscreen={toggleFullscreen}
-      />
+      <>
+        <LandingPage
+          onEnterLogin={(preferredRole) => {
+            setLoginInitialRole(preferredRole || 'pessoal');
+            setDemoNotice(null);
+            setShowLoginModal(true);
+            scrollPageToTop();
+          }}
+          theme={theme}
+          onToggleTheme={toggleTheme}
+          isFullscreen={isFullscreen}
+          onToggleFullscreen={toggleFullscreen}
+        />
+        <PWAInstallPopup />
+      </>
     );
   }
 
@@ -3157,6 +3164,7 @@ export default function App() {
         />
       )}
       <OfflineIndicator />
+      <PWAInstallPopup />
       <CloudAutoUpdateToast />
     </div>
   );

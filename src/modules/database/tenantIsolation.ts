@@ -9,6 +9,7 @@ export type TenantAccountType = 'admin' | 'pj' | 'pf';
 export interface TenantScope {
   role: 'admin' | 'empresa' | 'pessoal';
   accountType: TenantAccountType;
+  organizationType?: 'empresa' | 'profissional' | 'recrutador' | 'instituicao';
   tenantKey: string;
   displayName: string;
   folderSlug: string;
@@ -20,12 +21,14 @@ export interface TenantScope {
 export interface TenantRegistryEntry {
   tenantKey: string;
   accountType: 'pj' | 'pf';
+  organizationType?: 'empresa' | 'profissional' | 'recrutador' | 'instituicao';
   displayName: string;
   ownerEmail?: string;
   companyId?: string;
   userId?: string;
   folderId?: string;
   folderName: string;
+  driveFolderPath?: string;
   folderUrl?: string;
   spreadsheetId?: string;
   spreadsheetName?: string;
@@ -66,18 +69,22 @@ function normalizeEmail(raw?: string): string {
 export function buildPjTenantScope(params: {
   companyId: string;
   companyName?: string;
+  organizationType?: 'empresa' | 'profissional' | 'recrutador' | 'instituicao';
   ownerEmail?: string;
   userId?: string;
 }): TenantScope {
   const cid = sanitizeIdentifier(params.companyId);
   const label = params.companyName || params.companyId || 'Empresa';
   const slug = slugifyFolderLabel(label, 28);
+  const isProf = params.organizationType === 'profissional';
+  const prefix = isProf ? 'PROF_' : 'PJ_';
   return {
     role: 'empresa',
     accountType: 'pj',
+    organizationType: params.organizationType || 'empresa',
     tenantKey: `pj_${cid}`,
     displayName: label,
-    folderSlug: `PJ_${slug}__${cid.slice(0, 24)}`,
+    folderSlug: `${prefix}${slug}__${cid.slice(0, 24)}`,
     companyId: params.companyId,
     userEmail: params.ownerEmail,
     userId: params.userId,

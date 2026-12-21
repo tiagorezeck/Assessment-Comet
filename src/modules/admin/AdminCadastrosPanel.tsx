@@ -4,21 +4,26 @@ import {
   Briefcase,
   Building2,
   CheckCheck,
+  CheckCircle2,
   ClipboardList,
   Copy,
   CreditCard,
   Crown,
   ExternalLink,
+  FileSpreadsheet,
+  FolderOpen,
   GitFork,
   LayoutGrid,
   Link2,
   List,
+  Loader2,
   Mail,
   MapPin,
   Pencil,
   Phone,
   Play,
   Plus,
+  RefreshCw,
   Search,
   Sparkles,
   Stethoscope,
@@ -77,6 +82,9 @@ interface AdminCadastrosPanelProps {
   copiedCompanyId: string | null;
   getOrgInviteUrl: (comp: Company) => string;
   onTestInviteUrl?: (url: string) => void;
+  onProvisionOrgWorkspace?: (
+    comp: Company
+  ) => Promise<{ ok: boolean; message: string; workspace?: any }>;
 }
 
 const DIMENSION_TAGLINES: Record<string, string> = {
@@ -152,6 +160,7 @@ export const AdminCadastrosPanel: React.FC<AdminCadastrosPanelProps> = ({
   copiedCompanyId,
   getOrgInviteUrl,
   onTestInviteUrl,
+  onProvisionOrgWorkspace,
 }) => {
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [search, setSearch] = useState('');
@@ -160,6 +169,12 @@ export const AdminCadastrosPanel: React.FC<AdminCadastrosPanelProps> = ({
   // Selected Company / Professional workspace state
   const [selectedOrgId, setSelectedOrgId] = useState<string | null>(null);
   const [orgWorkspaceTab, setOrgWorkspaceTab] = useState<OrgWorkspaceTab>('collaborators');
+  const [syncingOrgId, setSyncingOrgId] = useState<string | null>(null);
+  const [orgSyncFeedback, setOrgSyncFeedback] = useState<{
+    companyId: string;
+    ok: boolean;
+    message: string;
+  } | null>(null);
 
   // Selected Person trail state
   const [selectedPersonKey, setSelectedPersonKey] = useState<string | null>(null);
@@ -171,7 +186,24 @@ export const AdminCadastrosPanel: React.FC<AdminCadastrosPanelProps> = ({
     setSelectedPersonKey(null);
     setSearch('');
     setKindFilter('all');
+    setOrgSyncFeedback(null);
   }, [mode]);
+
+  const handleTriggerOrgSync = async (comp: Company) => {
+    if (!onProvisionOrgWorkspace || syncingOrgId === comp.id) return;
+    setSyncingOrgId(comp.id);
+    setOrgSyncFeedback(null);
+    try {
+      const result = await onProvisionOrgWorkspace(comp);
+      setOrgSyncFeedback({
+        companyId: comp.id,
+        ok: result.ok,
+        message: result.message,
+      });
+    } finally {
+      setSyncingOrgId(null);
+    }
+  };
 
   const orgsForMode = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -498,6 +530,76 @@ export const AdminCadastrosPanel: React.FC<AdminCadastrosPanelProps> = ({
               )}
             </div>
           </div>
+
+          {/* Barra Google Drive & Planilha Individual (Pasta isolada da Empresa / Profissional) */}
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100 dark:border-slate-800">
+            <div className="min-w-0 flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
+              <FolderOpen className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+              <div className="min-w-0 truncate">
+                <span className="font-bold text-slate-800 dark:text-slate-100">Pasta &amp; Planilha isoladas: </span>
+                <span className="font-mono text-[11px] text-slate-500 dark:text-slate-400">
+                  {selectedOrg.driveFolderPath ||
+                    `Assessment COMET/Clientes/${kind === 'profissional' ? 'Profissionais' : 'Empresas'}/...`}
+                </span>
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              {selectedOrg.spreadsheetUrl && (
+                <a
+                  href={selectedOrg.spreadsheetUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-3 py-1.5 rounded-xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 text-xs font-bold inline-flex items-center gap-1.5 transition-colors"
+                >
+                  <FileSpreadsheet className="w-3.5 h-3.5" />
+                  <span>Abrir Planilha</span>
+                  <ExternalLink className="w-3 h-3 opacity-70" />
+                </a>
+              )}
+              {selectedOrg.driveFolderUrl && (
+                <a
+                  href={selectedOrg.driveFolderUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-3 py-1.5 rounded-xl border border-sky-200 dark:border-sky-800 bg-sky-50 dark:bg-sky-950/40 text-sky-800 dark:text-sky-300 hover:bg-sky-100 dark:hover:bg-sky-900/60 text-xs font-bold inline-flex items-center gap-1.5 transition-colors"
+                >
+                  <FolderOpen className="w-3.5 h-3.5" />
+                  <span>Pasta Drive</span>
+                  <ExternalLink className="w-3 h-3 opacity-70" />
+                </a>
+              )}
+              {onProvisionOrgWorkspace && (
+                <button
+                  type="button"
+                  disabled={syncingOrgId === selectedOrg.id}
+                  onClick={() => void handleTriggerOrgSync(selectedOrg)}
+                  className="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+                >
+                  {syncingOrgId === selectedOrg.id ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    <RefreshCw className="w-3.5 h-3.5" />
+                  )}
+                  <span>
+                    {selectedOrg.spreadsheetUrl ? 'Sincronizar Drive & Sheets' : 'Criar / Sincronizar Drive & Sheets'}
+                  </span>
+                </button>
+              )}
+            </div>
+          </div>
+
+          {orgSyncFeedback && orgSyncFeedback.companyId === selectedOrg.id && (
+            <div
+              className={`rounded-xl px-3.5 py-2.5 text-xs font-semibold flex items-center gap-2 border ${
+                orgSyncFeedback.ok
+                  ? 'bg-emerald-50 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300'
+                  : 'bg-amber-50 dark:bg-amber-950/30 border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-300'
+              }`}
+            >
+              <CheckCircle2 className="w-4 h-4 shrink-0" />
+              <span>{orgSyncFeedback.message}</span>
+            </div>
+          )}
 
           {/* Botões exatamente iguais à visão da Empresa */}
           <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
@@ -973,6 +1075,34 @@ export const AdminCadastrosPanel: React.FC<AdminCadastrosPanelProps> = ({
                           {ledger?.activePlanName || 'Sem plano ativo'}
                         </strong>
                       </div>
+                      {(comp.spreadsheetUrl || comp.driveFolderUrl) && (
+                        <div className="flex items-center gap-2 pt-1.5" onClick={(e) => e.stopPropagation()}>
+                          {comp.spreadsheetUrl && (
+                            <a
+                              href={comp.spreadsheetUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-[11px] font-bold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100"
+                              title="Abrir planilha Google Sheets deste cadastro"
+                            >
+                              <FileSpreadsheet className="w-3 h-3" />
+                              <span>Planilha</span>
+                            </a>
+                          )}
+                          {comp.driveFolderUrl && (
+                            <a
+                              href={comp.driveFolderUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800 text-[11px] font-bold text-sky-700 dark:text-sky-300 hover:bg-sky-100"
+                              title="Abrir pasta no Google Drive"
+                            >
+                              <FolderOpen className="w-3 h-3" />
+                              <span>Drive</span>
+                            </a>
+                          )}
+                        </div>
+                      )}
                     </div>
                   </div>
 
@@ -1098,6 +1228,28 @@ export const AdminCadastrosPanel: React.FC<AdminCadastrosPanelProps> = ({
                         </td>
                         <td className="py-3.5 px-5 text-right" onClick={(e) => e.stopPropagation()}>
                           <div className="inline-flex items-center gap-1.5">
+                            {comp.spreadsheetUrl && (
+                              <a
+                                href={comp.spreadsheetUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="p-1.5 rounded-lg border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300"
+                                title="Abrir Planilha"
+                              >
+                                <FileSpreadsheet className="w-3.5 h-3.5" />
+                              </a>
+                            )}
+                            {comp.driveFolderUrl && (
+                              <a
+                                href={comp.driveFolderUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="p-1.5 rounded-lg border border-sky-200 dark:border-sky-800 bg-sky-50 dark:bg-sky-950/40 text-sky-700 dark:text-sky-300"
+                                title="Abrir Pasta Drive"
+                              >
+                                <FolderOpen className="w-3.5 h-3.5" />
+                              </a>
+                            )}
                             <button
                               type="button"
                               onClick={() => {

@@ -1,20 +1,30 @@
-// Código completo do Google Apps Script (Code.gs) para o Assessment COMET (v6.0 Multi-Tenant)
-// Arquitetura isolada por conta:
+// Código completo do Google Apps Script (Code.gs) para o Assessment COMET (v6.1 Multi-Tenant)
+// Arquitetura isolada e categorizada por tipo de conta:
 //   Assessment COMET/
 //     ├── _Admin_Master/ (visão total consolidada + tenant_registry.json + ASSESSMENT_COMET_ADMIN_MASTER)
-//     └── Contas/
-//           ├── PJ_<Empresa>__<companyId>/ (tenant_data.json + COMET_Dados_<Empresa> + Backups/)
-//           └── PF_<Nome>__<emailOuId>/     (tenant_data.json + COMET_Dados_<Nome> + Backups/)
+//     └── Clientes/
+//           ├── Empresas/
+//           │     └── PJ_<Empresa>__<companyId>/     (tenant_data.json + COMET_Dados_<Empresa> + Backups/)
+//           ├── Profissionais/
+//           │     └── PROF_<Nome>__<companyId>/      (tenant_data.json + COMET_Dados_<Nome> + Backups/)
+//           └── Pessoas/
+//                 └── PF_<Nome>__<emailOuId>/        (tenant_data.json + COMET_Dados_<Nome> + Backups/)
+// (Compatibilidade automática: pastas legadas em Assessment COMET/Contas/ continuam sendo reutilizadas.)
 
 export const COMET_APPS_SCRIPT_CODE = `// =========================================================================
-// ASSESSMENT COMET — MOTOR MULTI-TENANT DRIVE + SHEETS (v6.0 COMET)
-// Isolamento por Usuário (PF) e Empresa (PJ) + Visão Consolidada Admin Master
+// ASSESSMENT COMET — MOTOR MULTI-TENANT DRIVE + SHEETS (v6.1 COMET)
+// Pastas separadas: Clientes/Empresas | Clientes/Profissionais | Clientes/Pessoas
+// Abas separadas por público: COLABORADORES (ou PACIENTES_CLIENTES) + CANDIDATOS
 // =========================================================================
 
 var ROOT_FOLDER_NAME = "Assessment COMET";
 var ADMIN_FOLDER_NAME = "_Admin_Master";
 var LEGACY_DATA_FOLDER_NAME = "AppDatabase_Data";
-var CONTAS_FOLDER_NAME = "Contas";
+var CONTAS_FOLDER_NAME = "Contas"; // legado (compatibilidade)
+var CLIENTES_FOLDER_NAME = "Clientes";
+var EMPRESAS_SUBFOLDER_NAME = "Empresas";
+var PROFISSIONAIS_SUBFOLDER_NAME = "Profissionais";
+var PESSOAS_SUBFOLDER_NAME = "Pessoas";
 var BACKUP_FOLDER_NAME = "Backups";
 var SPREADSHEET_BACKUP_FOLDER_NAME = "Planilhas";
 
@@ -37,10 +47,13 @@ var SHEET_TEXT_COLS = {
   EMPRESAS: [1, 3, 4, 6],
   USUARIOS: [1, 3, 8, 9, 10],
   AVALIACOES: [1, 2, 3, 5, 6, 15],
+  COLABORADORES: [1, 2, 3, 5, 6, 11],
+  PACIENTES_CLIENTES: [1, 2, 3, 5, 6, 11],
+  CANDIDATOS: [1, 2, 3, 5, 6, 12],
   RESULTADOS_DETALHES: [1, 2, 4, 5],
   LINKS_CONVITE: [1, 2, 10],
   CONTRATOS_FATURAS: [2, 3, 7],
-  CONTAS_ISOLADAS: [1, 2, 4, 5, 10]
+  CONTAS_ISOLADAS: [1, 2, 3, 5, 6, 12]
 };
 
 // =========================================================================
@@ -149,6 +162,7 @@ function parseTenantScope_(params, payload) {
 
   var role = String((raw && raw.role) || (params && params.tenantRole) || "pessoal").trim().toLowerCase();
   var accountType = String((raw && raw.accountType) || (params && params.accountType) || "").trim().toLowerCase();
+  var organizationType = String((raw && raw.organizationType) || (params && params.organizationType) || (payload && payload.organizationType) || "").trim().toLowerCase();
   var tenantKey = String((raw && raw.tenantKey) || (params && params.tenantKey) || "").trim();
   var folderSlug = String((raw && raw.folderSlug) || (params && params.folderSlug) || "").trim();
   var displayName = String((raw && raw.displayName) || (params && params.displayName) || "").trim();
@@ -160,6 +174,7 @@ function parseTenantScope_(params, payload) {
     return {
       role: "admin",
       accountType: "admin",
+      organizationType: "",
       tenantKey: "_admin_master",
       folderSlug: ADMIN_FOLDER_NAME,
       displayName: displayName || "Administrador Master",
@@ -169,15 +184,20 @@ function parseTenantScope_(params, payload) {
     };
   }
 
-  if (role === "empresa" || accountType === "pj") {
+  if (role === "empresa" || accountType === "pj" || organizationType === "profissional") {
     var cid = companyId || sanitizeId_(userEmail || userId || tenantKey);
     var safeCid = sanitizeId_(cid);
     var labelPj = displayName || cid || "Empresa";
+    var resolvedOrg = (organizationType === "profissional" || organizationType === "recrutador" || organizationType === "instituicao")
+      ? organizationType
+      : (folderSlug && folderSlug.indexOf("PROF_") === 0 ? "profissional" : "empresa");
+    var prefixPj = resolvedOrg === "profissional" ? "PROF_" : "PJ_";
     return {
       role: "empresa",
       accountType: "pj",
+      organizationType: resolvedOrg,
       tenantKey: tenantKey ? sanitizeId_(tenantKey) : ("pj_" + safeCid),
-      folderSlug: folderSlug ? sanitizeFolderSlug_(folderSlug) : ("PJ_" + slugLabel_(labelPj, 28) + "__" + safeCid.substring(0, 24)),
+      folderSlug: folderSlug ? sanitizeFolderSlug_(folderSlug) : (prefixPj + slugLabel_(labelPj, 28) + "__" + safeCid.substring(0, 24)),
       displayName: labelPj,
       companyId: companyId || cid,
       userEmail: userEmail,
@@ -191,6 +211,7 @@ function parseTenantScope_(params, payload) {
   return {
     role: "pessoal",
     accountType: "pf",
+    organizationType: "",
     tenantKey: tenantKey ? sanitizeId_(tenantKey) : ("pf_" + safePfId.substring(0, 48)),
     folderSlug: folderSlug ? sanitizeFolderSlug_(folderSlug) : ("PF_" + slugLabel_(labelPf, 28) + "__" + safePfId.substring(0, 24)),
     displayName: labelPf,
@@ -200,14 +221,19 @@ function parseTenantScope_(params, payload) {
   };
 }
 
-function buildPjScope_(companyId, companyName, ownerEmail, userId) {
+function buildPjScope_(companyId, companyName, ownerEmail, userId, organizationType) {
   var safeCid = sanitizeId_(companyId);
   var label = companyName || companyId || "Empresa";
+  var resolvedOrg = (organizationType === "profissional" || organizationType === "recrutador" || organizationType === "instituicao")
+    ? organizationType
+    : "empresa";
+  var prefix = resolvedOrg === "profissional" ? "PROF_" : "PJ_";
   return {
     role: "empresa",
     accountType: "pj",
+    organizationType: resolvedOrg,
     tenantKey: "pj_" + safeCid,
-    folderSlug: "PJ_" + slugLabel_(label, 28) + "__" + safeCid.substring(0, 24),
+    folderSlug: prefix + slugLabel_(label, 28) + "__" + safeCid.substring(0, 24),
     displayName: label,
     companyId: companyId,
     userEmail: normalizeEmail_(ownerEmail),
@@ -223,6 +249,7 @@ function buildPfScope_(userId, email, name) {
   return {
     role: "pessoal",
     accountType: "pf",
+    organizationType: "",
     tenantKey: "pf_" + safeId.substring(0, 48),
     folderSlug: "PF_" + slugLabel_(label, 28) + "__" + safeId.substring(0, 24),
     displayName: label,
@@ -556,6 +583,39 @@ function doPost(e) {
       });
     }
 
+    if (action === "sync_tenant") {
+      var targetOrgType = String(payload.organizationType || scope.organizationType || "empresa").trim().toLowerCase();
+      var targetCompId = String(payload.companyId || scope.companyId || "").trim();
+      var targetDisplay = String(payload.displayName || scope.displayName || targetCompId || "Conta").trim();
+      var targetScope = (scope.role === "empresa" || targetCompId)
+        ? buildPjScope_(targetCompId || scope.tenantKey, targetDisplay, scope.userEmail || "", scope.userId || "", targetOrgType)
+        : scope;
+      if (payload.folderSlug && String(payload.folderSlug).trim()) {
+        targetScope.folderSlug = sanitizeFolderSlug_(String(payload.folderSlug).trim());
+      }
+
+      var masterRef = loadJsonFile_(tree.adminData, ROOT_FILE_NAME, getCachePrefix_("_admin_master"), true);
+      var targetFolders = getScopedFolderBundle_(tree, targetScope);
+      var tenantDbForSync = null;
+      if (masterRef && masterRef.collections) {
+        tenantDbForSync = sliceMasterForScope_(masterRef, targetScope);
+      } else {
+        tenantDbForSync = loadJsonFile_(targetFolders.data, TENANT_DATA_FILE_NAME, getCachePrefix_(targetScope.tenantKey), true);
+      }
+      if (!tenantDbForSync || !tenantDbForSync.collections) {
+        tenantDbForSync = emptyDatabaseSnapshot_(targetScope.tenantKey);
+      }
+
+      var singleEntry = syncSingleTenantFolderAndSheet_(tree, targetScope, tenantDbForSync, true);
+      var regAfter = upsertTenantRegistryEntry_(loadTenantRegistry_(tree), singleEntry);
+      saveTenantRegistry_(tree, regAfter);
+
+      return jsonResponse_(assignObj_({
+        status: "success",
+        message: "Pasta (" + (singleEntry.driveFolderPath || targetScope.folderSlug) + ") e planilha sincronizadas."
+      }, singleEntry));
+    }
+
     var scopedFolders = getScopedFolderBundle_(tree, scope);
     var dataFolder = scopedFolders.data;
     var dataFileName = scope.role === "admin" ? ROOT_FILE_NAME : TENANT_DATA_FILE_NAME;
@@ -604,8 +664,8 @@ function doPost(e) {
         syncCometDataToSheets_(ss, toPersist, currentDb, registryList);
       } else {
         // Conta PJ ou PF grava primeiro sua própria planilha isolada e mescla com segurança no Master
-        syncCometDataToSheets_(ss, toPersist, currentDb, null);
-        mergeTenantIntoMasterAndLinkedCompany_(tree, scope, toPersist, ss, dataFolder);
+        syncCometDataToSheets_(ss, toPersist, currentDb, null, scope);
+        mergeTenantIntoMasterAndLinkedCompany_(tree, scope, toPersist, ss, dataFolder, scopedFolders.driveFolderPath);
       }
 
       setupDailyBackupTrigger_();
@@ -615,6 +675,7 @@ function doPost(e) {
         revision: nextRev,
         updatedAt: nowIso,
         tenantKey: scope.tenantKey,
+        driveFolderPath: scopedFolders.driveFolderPath || "",
         folderUrl: dataFolder.getUrl(),
         spreadsheetUrl: ss.getUrl(),
         spreadsheetName: ss.getName(),
@@ -622,7 +683,7 @@ function doPost(e) {
         tenantsCount: registryList ? registryList.length : undefined,
         message: scope.role === "admin"
           ? ("Banco Master + " + (registryList ? registryList.length : 0) + " contas sincronizadas (Rev #" + nextRev + ").")
-          : ("Dados salvos na pasta isolada " + scope.folderSlug + " (Rev #" + nextRev + ").")
+          : ("Dados salvos na pasta isolada " + (scopedFolders.driveFolderPath || scope.folderSlug) + " (Rev #" + nextRev + ").")
       });
     }
 
@@ -1026,18 +1087,50 @@ function getOrCreateSubfolder_(parent, name) {
   return parent.createFolder(name);
 }
 
+function findExistingLegacyTenantFolder_(legacyContasFolder, scope) {
+  if (!legacyContasFolder) return null;
+  try {
+    var byExact = legacyContasFolder.getFoldersByName(scope.folderSlug);
+    if (byExact.hasNext()) return byExact.next();
+    if (scope.companyId) {
+      var suffix = "__" + sanitizeId_(scope.companyId).substring(0, 24);
+      var allIt = legacyContasFolder.getFolders();
+      while (allIt.hasNext()) {
+        var f = allIt.next();
+        var nm = f.getName();
+        if (nm.indexOf(suffix) !== -1 && nm.indexOf(suffix) === nm.length - suffix.length) {
+          return f;
+        }
+      }
+    }
+  } catch (e) {}
+  return null;
+}
+
 function getCometTree_() {
   var root = getOrCreateSubfolder_(DriveApp.getRootFolder(), ROOT_FOLDER_NAME);
   var adminData = getOrCreateSubfolder_(root, ADMIN_FOLDER_NAME);
   var adminBackups = getOrCreateSubfolder_(adminData, BACKUP_FOLDER_NAME);
   var adminSheetBackups = getOrCreateSubfolder_(adminBackups, SPREADSHEET_BACKUP_FOLDER_NAME);
-  var contas = getOrCreateSubfolder_(root, CONTAS_FOLDER_NAME);
+  var clientes = getOrCreateSubfolder_(root, CLIENTES_FOLDER_NAME);
+  var clientesEmpresas = getOrCreateSubfolder_(clientes, EMPRESAS_SUBFOLDER_NAME);
+  var clientesProfissionais = getOrCreateSubfolder_(clientes, PROFISSIONAIS_SUBFOLDER_NAME);
+  var clientesPessoas = getOrCreateSubfolder_(clientes, PESSOAS_SUBFOLDER_NAME);
+  var legacyContas = null;
+  var contasIt = root.getFoldersByName(CONTAS_FOLDER_NAME);
+  if (contasIt.hasNext()) {
+    legacyContas = contasIt.next();
+  }
   return {
     root: root,
     adminData: adminData,
     adminBackups: adminBackups,
     adminSheetBackups: adminSheetBackups,
-    contas: contas
+    clientes: clientes,
+    clientesEmpresas: clientesEmpresas,
+    clientesProfissionais: clientesProfissionais,
+    clientesPessoas: clientesPessoas,
+    contas: legacyContas
   };
 }
 
@@ -1046,16 +1139,38 @@ function getScopedFolderBundle_(tree, scope) {
     return {
       data: tree.adminData,
       backups: tree.adminBackups,
-      spreadsheetBackups: tree.adminSheetBackups
+      spreadsheetBackups: tree.adminSheetBackups,
+      categoryName: ADMIN_FOLDER_NAME,
+      driveFolderPath: ROOT_FOLDER_NAME + "/" + ADMIN_FOLDER_NAME
     };
   }
-  var tenantFolder = getOrCreateSubfolder_(tree.contas, scope.folderSlug);
+
+  // Compatibilidade: se a conta já possuía pasta legada em Contas/, reutiliza sem perder histórico
+  var legacyFolder = findExistingLegacyTenantFolder_(tree.contas, scope);
+  var categoryName = PESSOAS_SUBFOLDER_NAME;
+  var parentFolder = tree.clientesPessoas;
+  if (scope.role === "empresa" || scope.accountType === "pj") {
+    if (scope.organizationType === "profissional") {
+      categoryName = PROFISSIONAIS_SUBFOLDER_NAME;
+      parentFolder = tree.clientesProfissionais;
+    } else {
+      categoryName = EMPRESAS_SUBFOLDER_NAME;
+      parentFolder = tree.clientesEmpresas;
+    }
+  }
+
+  var tenantFolder = legacyFolder || getOrCreateSubfolder_(parentFolder, scope.folderSlug);
+  var driveFolderPath = legacyFolder
+    ? (ROOT_FOLDER_NAME + "/" + CONTAS_FOLDER_NAME + "/" + legacyFolder.getName())
+    : (ROOT_FOLDER_NAME + "/" + CLIENTES_FOLDER_NAME + "/" + categoryName + "/" + tenantFolder.getName());
   var tenantBackups = getOrCreateSubfolder_(tenantFolder, BACKUP_FOLDER_NAME);
   var tenantSheetBackups = getOrCreateSubfolder_(tenantBackups, SPREADSHEET_BACKUP_FOLDER_NAME);
   return {
     data: tenantFolder,
     backups: tenantBackups,
-    spreadsheetBackups: tenantSheetBackups
+    spreadsheetBackups: tenantSheetBackups,
+    categoryName: categoryName,
+    driveFolderPath: driveFolderPath
   };
 }
 
@@ -1327,7 +1442,7 @@ function partitionMasterToTenantScopes_(masterDb) {
         break;
       }
     }
-    scopes.push(buildPjScope_(comp.id, comp.name, mgr ? mgr.email : "", mgr ? mgr.id : ""));
+    scopes.push(buildPjScope_(comp.id, comp.name, mgr ? mgr.email : "", mgr ? mgr.id : "", comp.organizationType || "empresa"));
   }
 
   var pfMap = {};
@@ -1425,7 +1540,7 @@ function syncSingleTenantFolderAndSheet_(tree, scope, tenantDb, forceSheetSync) 
   if (forceSheetSync || !prevTenantDb || prevSerialized !== compareSerialized) {
     upsertJsonFile_(folders.data, TENANT_DATA_FILE_NAME, nextSerialized);
     putToChunkedCache_(cachePrefix, nextSerialized);
-    syncCometDataToSheets_(ss, tenantDb, prevTenantDb, null);
+    syncCometDataToSheets_(ss, tenantDb, prevTenantDb, null, scope);
   }
 
   var tCol = tenantDb.collections || {};
@@ -1433,12 +1548,14 @@ function syncSingleTenantFolderAndSheet_(tree, scope, tenantDb, forceSheetSync) 
   return {
     tenantKey: scope.tenantKey,
     accountType: scope.accountType,
+    organizationType: scope.organizationType || "",
     displayName: scope.displayName,
     ownerEmail: scope.userEmail || "",
     companyId: scope.companyId || "",
     userId: scope.userId || "",
     folderId: folders.data.getId(),
-    folderName: scope.folderSlug,
+    folderName: folders.data.getName(),
+    driveFolderPath: folders.driveFolderPath || scope.folderSlug,
     folderUrl: folders.data.getUrl(),
     spreadsheetId: ss.getId(),
     spreadsheetName: ss.getName(),
@@ -1467,7 +1584,7 @@ function syncAllTenantsFromMaster_(tree, masterDb, forceSheets) {
   };
 }
 
-function mergeTenantIntoMasterAndLinkedCompany_(tree, scope, tenantDb, tenantSs, tenantFolder) {
+function mergeTenantIntoMasterAndLinkedCompany_(tree, scope, tenantDb, tenantSs, tenantFolder, driveFolderPath) {
   var masterPrefix = getCachePrefix_("_admin_master");
   var prevMaster = loadJsonFile_(tree.adminData, ROOT_FILE_NAME, masterPrefix, true);
   var baseMaster = prevMaster || {
@@ -1531,12 +1648,14 @@ function mergeTenantIntoMasterAndLinkedCompany_(tree, scope, tenantDb, tenantSs,
   registry = upsertTenantRegistryEntry_(registry, {
     tenantKey: scope.tenantKey,
     accountType: scope.accountType,
+    organizationType: scope.organizationType || "",
     displayName: scope.displayName,
     ownerEmail: scope.userEmail || "",
     companyId: scope.companyId || "",
     userId: scope.userId || "",
     folderId: tenantFolder.getId(),
-    folderName: scope.folderSlug,
+    folderName: tenantFolder.getName(),
+    driveFolderPath: driveFolderPath || scope.folderSlug,
     folderUrl: tenantFolder.getUrl(),
     spreadsheetId: tenantSs.getId(),
     spreadsheetName: tenantSs.getName(),
@@ -1547,7 +1666,7 @@ function mergeTenantIntoMasterAndLinkedCompany_(tree, scope, tenantDb, tenantSs,
     lastUpdatedAt: nowIso
   });
 
-  // Se usuário PF realizou teste ligado a uma Empresa (via link de convite), atualiza a pasta e planilha PJ correspondente!
+  // Se usuário PF realizou teste ligado a uma Empresa/Profissional (via link de convite), atualiza a pasta e planilha correspondente!
   if (scope.role === "pessoal" && selfTests.length > 0) {
     var linkedCompanyIds = {};
     for (var i = 0; i < selfTests.length; i++) {
@@ -1559,7 +1678,7 @@ function mergeTenantIntoMasterAndLinkedCompany_(tree, scope, tenantDb, tenantSs,
       var compObj = mergedCompanies.filter(function(item) { return item.id === targetCid; })[0];
       if (compObj) {
         var mgr = mergedUsers.filter(function(u) { return u.role === "empresa" && u.companyId === targetCid; })[0];
-        var pjScope = buildPjScope_(compObj.id, compObj.name, mgr ? mgr.email : "", mgr ? mgr.id : "");
+        var pjScope = buildPjScope_(compObj.id, compObj.name, mgr ? mgr.email : "", mgr ? mgr.id : "", compObj.organizationType || "empresa");
         var pjSliced = sliceMasterForScope_(nextMaster, pjScope);
         var pjEntry = syncSingleTenantFolderAndSheet_(tree, pjScope, pjSliced, true);
         registry = upsertTenantRegistryEntry_(registry, pjEntry);
@@ -1720,7 +1839,7 @@ function syncSheetTab_(ss, tabName, headers, rows) {
   }
 }
 
-function syncCometDataToSheets_(ss, db, prevDb, tenantRegistry) {
+function syncCometDataToSheets_(ss, db, prevDb, tenantRegistry, scopeOpt) {
   try {
     var col = (db && db.collections) ? db.collections : {};
     var prevCol = (prevDb && prevDb.collections) ? prevDb.collections : {};
@@ -1737,11 +1856,17 @@ function syncCometDataToSheets_(ss, db, prevDb, tenantRegistry) {
     var contracts = Array.isArray(col.contracts) ? col.contracts : [];
     var invoices = Array.isArray(col.invoices) ? col.invoices : [];
     var settings = col.platformSettings || {};
+    var isProfessionalTenant = Boolean(
+      (scopeOpt && scopeOpt.organizationType === "profissional") ||
+      (!Array.isArray(tenantRegistry) && companies.length === 1 && companies[0] && companies[0].organizationType === "profissional")
+    );
+    var peopleTabName = isProfessionalTenant ? "PACIENTES_CLIENTES" : "COLABORADORES";
 
     syncSheetTab_(ss, "CONFIG", ["Chave", "Valor"], [
       ["Revisao", db.revision || 1],
       ["AtualizadoEm", db.updatedAt || ""],
       ["Escopo", db.tenantKey || "_admin_master"],
+      ["Categoria", isProfessionalTenant ? "Profissional Liberal / Autonomo" : (Array.isArray(tenantRegistry) ? "Admin Master" : (scopeOpt && scopeOpt.role === "pessoal" ? "Pessoa Fisica" : "Empresa / Instituicao"))],
       ["Plataforma", settings.platformName || "Assessment COMET"],
       ["EmailSuporte", settings.supportEmail || ""],
       ["WhatsAppSuporte", settings.supportWhatsapp || ""]
@@ -1751,14 +1876,19 @@ function syncCometDataToSheets_(ss, db, prevDb, tenantRegistry) {
       syncSheetTab_(
         ss,
         "CONTAS_ISOLADAS",
-        ["ChaveConta", "Tipo", "Nome", "EmailTitular", "PastaDrive", "LinkPasta", "Planilha", "LinkPlanilha", "TestesSalvos", "AtualizadoEm"],
+        ["ChaveConta", "Tipo", "Categoria", "Nome", "EmailTitular", "PastaDrive", "CaminhoDrive", "LinkPasta", "Planilha", "LinkPlanilha", "TestesSalvos", "AtualizadoEm"],
         tenantRegistry.map(function(tr) {
+          var catLabel = tr.organizationType === "profissional"
+            ? "Profissional"
+            : (tr.accountType === "pj" ? "Empresa" : "Pessoa");
           return [
             tr.tenantKey || "",
             String(tr.accountType || "").toUpperCase(),
+            catLabel,
             tr.displayName || "",
             tr.ownerEmail || "",
             tr.folderName || "",
+            tr.driveFolderPath || tr.folderName || "",
             tr.folderUrl || "",
             tr.spreadsheetName || "",
             tr.spreadsheetUrl || "",
@@ -1769,13 +1899,22 @@ function syncCometDataToSheets_(ss, db, prevDb, tenantRegistry) {
       );
     }
 
-    if (!ss.getSheetByName("AVALIACOES") || !ss.getSheetByName("RESULTADOS_DETALHES") || sheetCollectionChanged_(tests, prevCol.completedTests)) {
+    if (
+      !ss.getSheetByName("AVALIACOES") ||
+      !ss.getSheetByName("RESULTADOS_DETALHES") ||
+      !ss.getSheetByName(peopleTabName) ||
+      !ss.getSheetByName("CANDIDATOS") ||
+      sheetCollectionChanged_(tests, prevCol.completedTests)
+    ) {
       var avalRows = [];
       var detailRows = [];
+      var peopleRows = [];
+      var candidateRows = [];
       for (var ti = 0; ti < tests.length; ti++) {
         var t = tests[ti];
         var s = t.scores || {};
         var ext = extractTestSheetSummary_(t);
+        var isCand = String(t.audience || "").toLowerCase() === "candidato";
         avalRows.push([
           t.id || "",
           t.testType || "",
@@ -1794,6 +1933,36 @@ function syncCometDataToSheets_(ss, db, prevDb, tenantRegistry) {
           s.C || 0,
           t.completedAt || ""
         ]);
+        if (isCand) {
+          candidateRows.push([
+            t.id || "",
+            t.testType || "",
+            ext.dimension,
+            t.testTitle || "",
+            t.participantName || "",
+            t.participantEmail || "",
+            t.participantWhatsapp || "",
+            t.jobTitle || t.department || "",
+            ext.synthesis,
+            ext.metrics,
+            t.primaryStyle || "",
+            t.completedAt || ""
+          ]);
+        } else {
+          peopleRows.push([
+            t.id || "",
+            t.testType || "",
+            ext.dimension,
+            t.testTitle || "",
+            t.participantName || "",
+            t.participantEmail || "",
+            t.department || t.participantRole || "",
+            ext.synthesis,
+            ext.metrics,
+            t.primaryStyle || "",
+            t.completedAt || ""
+          ]);
+        }
         detailRows.push([
           t.id || "",
           t.testType || "",
@@ -1805,6 +1974,20 @@ function syncCometDataToSheets_(ss, db, prevDb, tenantRegistry) {
           ext.fullPayload
         ]);
       }
+
+      syncSheetTab_(
+        ss,
+        peopleTabName,
+        ["ID", "TesteID", "Dimensao", "Titulo", isProfessionalTenant ? "Paciente_Cliente" : "Colaborador", "Email", isProfessionalTenant ? "Area_Contexto" : "Departamento_Cargo", "Sintese", "Metricas", "PerfilDISC", "ConcluidoEm"],
+        peopleRows
+      );
+
+      syncSheetTab_(
+        ss,
+        "CANDIDATOS",
+        ["ID", "TesteID", "Dimensao", "Titulo", "Candidato", "Email", "WhatsApp", "Vaga", "Sintese", "Metricas", "PerfilDISC", "ConcluidoEm"],
+        candidateRows
+      );
 
       syncSheetTab_(
         ss,

@@ -92,6 +92,11 @@ export interface Company {
   state?: string;
   website?: string;
   notes?: string;
+  driveFolderUrl?: string;
+  driveFolderPath?: string;
+  spreadsheetUrl?: string;
+  spreadsheetName?: string;
+  spreadsheetId?: string;
 }
 
 export interface CompletedTestRecord {

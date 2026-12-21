@@ -816,9 +816,15 @@ export function registerAuthAndDataRoutes(app: Express): void {
         session.role === 'admin' && typeof req.query.companyName === 'string' && req.query.companyName.trim()
           ? req.query.companyName.trim()
           : session.companyName || session.name;
+      const rawOrgType = typeof req.query.organizationType === 'string' ? req.query.organizationType.trim() : '';
+      const organizationType =
+        rawOrgType === 'profissional' || rawOrgType === 'recrutador' || rawOrgType === 'instituicao' || rawOrgType === 'empresa'
+          ? rawOrgType
+          : undefined;
       const workspace = await getOrProvisionCompanyWorkspace({
         companyId,
         companyName,
+        organizationType,
         provisionNow: false,
       });
       return res.json({ status: 'success', workspace });
@@ -842,9 +848,15 @@ export function registerAuthAndDataRoutes(app: Express): void {
         session.role === 'admin' && body.companyName
           ? String(body.companyName).trim()
           : session.companyName || session.name;
+      const rawOrgType = typeof body.organizationType === 'string' ? body.organizationType.trim() : '';
+      const organizationType =
+        rawOrgType === 'profissional' || rawOrgType === 'recrutador' || rawOrgType === 'instituicao' || rawOrgType === 'empresa'
+          ? rawOrgType
+          : undefined;
       const workspace = await getOrProvisionCompanyWorkspace({
         companyId,
         companyName,
+        organizationType,
         provisionNow: true,
       });
       return res.json({ status: 'success', workspace });

@@ -26,6 +26,7 @@ import {
   Wallet,
 } from 'lucide-react';
 import { AdminDatabasePanel } from './AdminDatabasePanel';
+import { DirectAccessLinksCard } from './DirectAccessLinksCard';
 import { WorkspaceSyncPanel } from '../../components/pwa/WorkspaceSyncPanel';
 import type { CompletedTestRecord } from '../../types/auth';
 
@@ -209,7 +210,10 @@ export const AdminSettingsPanel: React.FC<AdminSettingsPanelProps> = ({
       </div>
 
       {subTab === 'database' ? (
-        <AdminDatabasePanel currentUser={currentUser} />
+        <div className="space-y-6">
+          <DirectAccessLinksCard />
+          <AdminDatabasePanel currentUser={currentUser} />
+        </div>
       ) : subTab === 'app_leads' ? (
         <WorkspaceSyncPanel mode="admin" testsForBackup={testsForBackup} />
       ) : (
