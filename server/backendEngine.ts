@@ -481,25 +481,74 @@ function appendMemoryDelta(tenantKey: string, entry: DeltaEntry) {
   }
 }
 
-export async function callGasEngine(
-  action: string,
-  scope: TenantScopeInfo,
-  payload?: Record<string, unknown>
-): Promise<any> {
-  const rawUrl = String(process.env.GAS_WEBAPP_URL || '').trim();
-  if (!rawUrl) {
-    throw new Error('GAS_WEBAPP_URL não configurada no servidor.');
+export interface TenantMotorConfig {
+  mode: 'global' | 'dedicated';
+  dedicatedGasUrl?: string;
+  dedicatedSecret?: string;
+  updatedAt?: string;
+}
+
+export interface TenantMotorStatus {
+  companyId: string;
+  mode: 'global' | 'dedicated';
+  dedicatedGasUrl: string;
+  dedicatedSecretConfigured: boolean;
+  gasConfigured: boolean;
+  pendingInboxCount: number;
+  processedCount: number;
+  lastConsolidatedAt: string | null;
+  driveFolderPath?: string;
+  folderUrl?: string;
+  updatedAt: string | null;
+  message?: string;
+}
+
+const tenantMotorCache = new Map<string, TenantMotorConfig>();
+
+function normalizeAndValidateGasUrl(rawUrl: string): string {
+  const cleaned = String(rawUrl || '').trim().replace(/\/u\/\d+\//g, '/');
+  if (!cleaned) {
+    throw new Error('URL do Google Apps Script (/exec) não informada.');
   }
-  const parsedUrl = new URL(rawUrl.replace(/\/u\/\d+\//g, '/'));
+  const parsedUrl = new URL(cleaned);
   if (
     parsedUrl.protocol !== 'https:' ||
     (parsedUrl.hostname !== 'script.google.com' &&
       parsedUrl.hostname !== 'script.googleusercontent.com')
   ) {
-    throw new Error('GAS_WEBAPP_URL inválida: use URL HTTPS oficial do Google Apps Script.');
+    throw new Error('URL inválida: use um link HTTPS oficial do Google Apps Script (script.google.com).');
   }
+  return parsedUrl.toString();
+}
 
-  const secret = String(process.env.DRIVE_API_SECRET || '').trim();
+function getDedicatedMotorForScope(scope?: TenantScopeInfo): { url: string; secret: string } | null {
+  if (!scope || scope.role === 'admin' || !scope.companyId) return null;
+  const cid = sanitizeId(scope.companyId);
+  const cfg = tenantMotorCache.get(cid);
+  if (cfg && cfg.mode === 'dedicated' && cfg.dedicatedGasUrl) {
+    return {
+      url: cfg.dedicatedGasUrl,
+      secret: String(cfg.dedicatedSecret || '').trim(),
+    };
+  }
+  return null;
+}
+
+export function isGasConfiguredForScope(scope?: TenantScopeInfo): boolean {
+  if (getDedicatedMotorForScope(scope)) return true;
+  return isGasConfigured();
+}
+
+async function callRawGasEngine(
+  rawUrl: string,
+  secret: string,
+  action: string,
+  scope: TenantScopeInfo,
+  payload?: Record<string, unknown>
+): Promise<any> {
+  const validUrl = normalizeAndValidateGasUrl(rawUrl);
+  const parsedUrl = new URL(validUrl);
+
   const isGet = new Set([
     'ping',
     'test',
@@ -510,6 +559,7 @@ export async function callGasEngine(
     'check_version',
     'get_delta',
     'get_kv',
+    'inbox_status',
     'auth_status',
     'auth_get_user',
   ]).has(action);
@@ -525,6 +575,7 @@ export async function callGasEngine(
       if (secret) urlObj.searchParams.set('token', secret);
       urlObj.searchParams.set('tenantRole', scope.role);
       urlObj.searchParams.set('accountType', scope.accountType);
+      if (scope.organizationType) urlObj.searchParams.set('organizationType', scope.organizationType);
       urlObj.searchParams.set('tenantKey', scope.tenantKey);
       urlObj.searchParams.set('folderSlug', scope.folderSlug);
       urlObj.searchParams.set('displayName', scope.displayName);
@@ -566,6 +617,30 @@ export async function callGasEngine(
   } finally {
     clearTimeout(timer);
   }
+}
+
+export async function callGasEngine(
+  action: string,
+  scope: TenantScopeInfo,
+  payload?: Record<string, unknown>
+): Promise<any> {
+  // Se a organização tiver um motor Drive/Apps Script próprio configurado, roteia automaticamente para ele
+  if (scope?.companyId && !tenantMotorCache.has(sanitizeId(scope.companyId))) {
+    // Pré-carrega apenas quando não estamos já consultando o próprio KV global
+    if (action !== 'get_kv' && action !== 'save_kv') {
+      await hydrateCompanyMotorFromMaster(scope.companyId).catch(() => null);
+    }
+  }
+  const dedicated = getDedicatedMotorForScope(scope);
+  if (dedicated) {
+    return callRawGasEngine(dedicated.url, dedicated.secret, action, scope, payload);
+  }
+  const rawUrl = String(process.env.GAS_WEBAPP_URL || '').trim();
+  if (!rawUrl) {
+    throw new Error('GAS_WEBAPP_URL não configurada no servidor.');
+  }
+  const secret = String(process.env.DRIVE_API_SECRET || '').trim();
+  return callRawGasEngine(rawUrl, secret, action, scope, payload);
 }
 
 const ADMIN_INTERNAL_SCOPE: TenantScopeInfo = {
@@ -1184,7 +1259,7 @@ export async function saveInviteResultToCompanyAndUser(params: {
   companyId: string;
   companyName?: string;
   inviteToken?: string;
-}): Promise<{ ok: boolean; recordId: string; companyTenantKey: string }> {
+}): Promise<{ ok: boolean; recordId: string; companyTenantKey: string; queuedToInbox?: boolean }> {
   const userScope = buildServerTenantScope(params.session);
   const companyScope = buildCompanyTenantScope(params.companyId, params.companyName);
   const recordId = String(params.record.id || `rec_${Date.now()}`);
@@ -1217,21 +1292,44 @@ export async function saveInviteResultToCompanyAndUser(params: {
 
   const inviteKey = buildInviteResultKey(companyScope.companyId, testType);
 
-  await Promise.all([
-    // 1. Banco de dados específico e isolado da empresa
-    mutateScopeRecord(companyScope, {
+  const enqueueOrUpsert = async (
+    targetScope: TenantScopeInfo,
+    eventId: string,
+    record: Record<string, any>
+  ) => {
+    if (isGasConfiguredForScope(targetScope)) {
+      try {
+        const res = await callGasEngine('enqueue_inbox', targetScope, {
+          eventId,
+          operation: 'upsert_record',
+          collection: 'completedTests',
+          id: recordId,
+          companyId: targetScope.companyId,
+          displayName: targetScope.displayName,
+          organizationType: targetScope.organizationType,
+          record,
+        });
+        if (res && (res.status === 'queued_inbox' || res.status === 'success')) {
+          return res;
+        }
+      } catch {
+        // fallback abaixo para scripts v6.0/v6.1 ainda não atualizados
+      }
+    }
+    return mutateScopeRecord(targetScope, {
       op: 'upsert',
       collection: 'completedTests',
       id: recordId,
-      record: normalizedRecord,
-    }),
+      record,
+    });
+  };
+
+  const baseEventId = `test_${sanitizeId(recordId)}_${Date.now()}`;
+  const [compRes] = await Promise.all([
+    // 1. Banco de dados específico e isolado da empresa (via Inbox rápida v7.0 se disponível)
+    enqueueOrUpsert(companyScope, `${baseEventId}_pj`, normalizedRecord),
     // 2. Histórico do próprio colaborador
-    mutateScopeRecord(userScope, {
-      op: 'upsert',
-      collection: 'completedTests',
-      id: recordId,
-      record: normalizedRecord,
-    }),
+    enqueueOrUpsert(userScope, `${baseEventId}_pf`, normalizedRecord),
     // 3. Vínculo rápido para reabrir automaticamente o relatório ao voltar no link
     mutateScopeKv(userScope, {
       op: 'save',
@@ -1247,13 +1345,9 @@ export async function saveInviteResultToCompanyAndUser(params: {
       },
     }),
     // 4. Índice consolidado do Administrador Master
-    mutateScopeRecord(ADMIN_INTERNAL_SCOPE, {
-      op: 'upsert',
-      collection: 'completedTests',
-      id: recordId,
-      record: normalizedRecord,
-    }),
+    enqueueOrUpsert(ADMIN_INTERNAL_SCOPE, `${baseEventId}_master`, normalizedRecord),
   ]);
+  const queuedToInbox = Boolean(compRes && (compRes as any).status === 'queued_inbox');
 
   if (params.inviteToken) {
     await mutateScopeKv(userScope, {
@@ -1271,7 +1365,7 @@ export async function saveInviteResultToCompanyAndUser(params: {
     }).catch(() => {});
   }
 
-  return { ok: true, recordId, companyTenantKey: companyScope.tenantKey };
+  return { ok: true, recordId, companyTenantKey: companyScope.tenantKey, queuedToInbox };
 }
 
 export async function findInviteResultForUser(params: {
@@ -1735,6 +1829,225 @@ export async function getOrProvisionCompanyWorkspace(params: {
   }
 
   return descriptor;
+}
+
+// =========================================================================
+// MOTOR DRIVE DEDICADO POR EMPRESA/PROFISSIONAL + CONTROLE DA FILA INBOX
+// =========================================================================
+
+async function hydrateCompanyMotorFromMaster(companyId: string): Promise<TenantMotorConfig | null> {
+  const safeCid = sanitizeId(companyId);
+  if (tenantMotorCache.has(safeCid)) {
+    return tenantMotorCache.get(safeCid) || null;
+  }
+  const globalUrl = String(process.env.GAS_WEBAPP_URL || '').trim();
+  const globalSecret = String(process.env.DRIVE_API_SECRET || '').trim();
+  if (!globalUrl) {
+    const memVal = memoryRuntime.kv[ADMIN_INTERNAL_SCOPE.tenantKey]?.[`tenant_motors:${safeCid}`] as unknown as TenantMotorConfig | undefined;
+    if (memVal) {
+      tenantMotorCache.set(safeCid, memVal);
+      return memVal;
+    }
+    return null;
+  }
+  try {
+    const kvRes = await callRawGasEngine(globalUrl, globalSecret, 'get_kv', ADMIN_INTERNAL_SCOPE, {
+      namespace: 'tenant_motors',
+      key: safeCid,
+    });
+    const entry = kvRes?.value || kvRes?.entries?.[`tenant_motors:${safeCid}`];
+    if (entry && typeof entry === 'object' && (entry.mode === 'dedicated' || entry.mode === 'global')) {
+      tenantMotorCache.set(safeCid, entry as TenantMotorConfig);
+      return entry as TenantMotorConfig;
+    }
+  } catch {
+    // segue com motor global
+  }
+  return null;
+}
+
+export async function getCompanyMotorStatus(params: {
+  companyId: string;
+  companyName?: string;
+  organizationType?: 'empresa' | 'profissional' | 'recrutador' | 'instituicao';
+}): Promise<TenantMotorStatus> {
+  const safeCid = sanitizeId(params.companyId);
+  const stored = await hydrateCompanyMotorFromMaster(safeCid);
+  const mode: 'global' | 'dedicated' =
+    stored?.mode === 'dedicated' && stored.dedicatedGasUrl ? 'dedicated' : 'global';
+  const scope = buildCompanyTenantScope(params.companyId, params.companyName, params.organizationType);
+
+  let pendingInboxCount = 0;
+  let processedCount = 0;
+  let lastConsolidatedAt: string | null = null;
+  let driveFolderPath: string | undefined;
+  let folderUrl: string | undefined;
+  let message: string | undefined;
+
+  const gasActive = isGasConfiguredForScope(scope);
+  if (gasActive) {
+    try {
+      const st = await callGasEngine('inbox_status', scope, {
+        companyId: scope.companyId,
+        displayName: scope.displayName,
+        organizationType: scope.organizationType,
+      });
+      if (st && st.status === 'success') {
+        pendingInboxCount = Number(st.pendingCount || 0);
+        processedCount = Number(st.processedCount || 0);
+        lastConsolidatedAt = typeof st.lastConsolidatedAt === 'string' ? st.lastConsolidatedAt : null;
+        driveFolderPath = typeof st.driveFolderPath === 'string' ? st.driveFolderPath : undefined;
+        folderUrl = typeof st.folderUrl === 'string' ? st.folderUrl : undefined;
+      } else {
+        message = 'Atualize o Code.gs para a versão v7.0 para ativar a leitura da fila Inbox.';
+      }
+    } catch {
+      message = 'Motor Drive configurado, mas ainda não respondeu à leitura da fila Inbox.';
+    }
+  }
+
+  return {
+    companyId: safeCid,
+    mode,
+    dedicatedGasUrl: mode === 'dedicated' ? String(stored?.dedicatedGasUrl || '') : String(stored?.dedicatedGasUrl || ''),
+    dedicatedSecretConfigured: Boolean(stored?.dedicatedSecret && stored.dedicatedSecret.trim()),
+    gasConfigured: gasActive,
+    pendingInboxCount,
+    processedCount,
+    lastConsolidatedAt,
+    driveFolderPath,
+    folderUrl,
+    updatedAt: stored?.updatedAt || null,
+    message,
+  };
+}
+
+export async function saveCompanyMotorConfig(params: {
+  companyId: string;
+  companyName?: string;
+  organizationType?: 'empresa' | 'profissional' | 'recrutador' | 'instituicao';
+  mode: 'global' | 'dedicated';
+  dedicatedGasUrl?: string;
+  dedicatedSecret?: string;
+  clearSecret?: boolean;
+}): Promise<TenantMotorStatus> {
+  const safeCid = sanitizeId(params.companyId);
+  const existing = await hydrateCompanyMotorFromMaster(safeCid);
+  let validatedUrl = existing?.dedicatedGasUrl || '';
+
+  if (params.mode === 'dedicated') {
+    validatedUrl = normalizeAndValidateGasUrl(params.dedicatedGasUrl || existing?.dedicatedGasUrl || '');
+  } else if (typeof params.dedicatedGasUrl === 'string' && params.dedicatedGasUrl.trim()) {
+    validatedUrl = normalizeAndValidateGasUrl(params.dedicatedGasUrl);
+  }
+
+  let nextSecret = existing?.dedicatedSecret || '';
+  if (params.clearSecret) {
+    nextSecret = '';
+  } else if (typeof params.dedicatedSecret === 'string' && params.dedicatedSecret.trim()) {
+    nextSecret = params.dedicatedSecret.trim();
+  }
+
+  const nextCfg: TenantMotorConfig = {
+    mode: params.mode === 'dedicated' ? 'dedicated' : 'global',
+    dedicatedGasUrl: validatedUrl || undefined,
+    dedicatedSecret: nextSecret || undefined,
+    updatedAt: new Date().toISOString(),
+  };
+
+  tenantMotorCache.set(safeCid, nextCfg);
+  if (!memoryRuntime.kv[ADMIN_INTERNAL_SCOPE.tenantKey]) {
+    memoryRuntime.kv[ADMIN_INTERNAL_SCOPE.tenantKey] = {};
+  }
+  memoryRuntime.kv[ADMIN_INTERNAL_SCOPE.tenantKey][`tenant_motors:${safeCid}`] = nextCfg as unknown as Record<string, unknown>;
+
+  if (isGasConfigured()) {
+    await callRawGasEngine(
+      String(process.env.GAS_WEBAPP_URL || '').trim(),
+      String(process.env.DRIVE_API_SECRET || '').trim(),
+      'save_kv',
+      ADMIN_INTERNAL_SCOPE,
+      {
+        namespace: 'tenant_motors',
+        key: safeCid,
+        value: nextCfg,
+      }
+    ).catch(() => {});
+  }
+
+  return getCompanyMotorStatus({
+    companyId: safeCid,
+    companyName: params.companyName,
+    organizationType: params.organizationType,
+  });
+}
+
+export async function processCompanyInboxNow(params: {
+  companyId: string;
+  companyName?: string;
+  organizationType?: 'empresa' | 'profissional' | 'recrutador' | 'instituicao';
+}): Promise<{
+  ok: boolean;
+  processedEvents: number;
+  pendingRemaining: number;
+  lastConsolidatedAt: string | null;
+  spreadsheetUrl?: string;
+  folderUrl?: string;
+  message: string;
+}> {
+  const safeCid = sanitizeId(params.companyId);
+  await hydrateCompanyMotorFromMaster(safeCid);
+  const scope = buildCompanyTenantScope(params.companyId, params.companyName, params.organizationType);
+
+  if (!isGasConfiguredForScope(scope)) {
+    return {
+      ok: false,
+      processedEvents: 0,
+      pendingRemaining: 0,
+      lastConsolidatedAt: null,
+      message: 'Nenhum Google Apps Script conectado ainda para este cadastro.',
+    };
+  }
+
+  try {
+    const res = await callGasEngine('process_inbox_now', scope, {
+      companyId: scope.companyId,
+      displayName: scope.displayName,
+      organizationType: scope.organizationType,
+      folderSlug: scope.folderSlug,
+    });
+    if (res && res.status === 'success') {
+      const processedEvents = Number(res.processedEvents || 0);
+      const pendingRemaining = Number(res.pendingRemaining || 0);
+      return {
+        ok: true,
+        processedEvents,
+        pendingRemaining,
+        lastConsolidatedAt: typeof res.lastConsolidatedAt === 'string' ? res.lastConsolidatedAt : new Date().toISOString(),
+        spreadsheetUrl: typeof res.spreadsheetUrl === 'string' ? res.spreadsheetUrl : undefined,
+        folderUrl: typeof res.folderUrl === 'string' ? res.folderUrl : undefined,
+        message:
+          processedEvents > 0
+            ? `${processedEvents} envio(s) consolidado(s) na planilha e no banco principal.`
+            : 'Nenhum envio pendente na fila Inbox deste cadastro.',
+      };
+    }
+    return {
+      ok: false,
+      processedEvents: 0,
+      pendingRemaining: 0,
+      lastConsolidatedAt: null,
+      message: res?.message || 'Atualize o Code.gs para a versão v7.0 para consolidar a fila Inbox.',
+    };
+  } catch (err: any) {
+    return {
+      ok: false,
+      processedEvents: 0,
+      pendingRemaining: 0,
+      lastConsolidatedAt: null,
+      message: err?.message || 'Não foi possível processar a fila Inbox agora.',
+    };
+  }
 }
 
 // =========================================================================

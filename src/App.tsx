@@ -8,10 +8,25 @@ import {
   startRealtimePolling,
 } from './modules/database/memoryCloudStore';
 import React, { useEffect, useState } from 'react';
-import { DiscStyle, ForcedAnswer, ProfileBreakdown, QuestionSet, Scores } from './types/disc';
+import {
+  DiscCompletionStage,
+  DiscConsistencyResult,
+  DiscStyle,
+  ForcedAnswer,
+  ProfileBreakdown,
+  QuestionSet,
+  Scores,
+} from './types/disc';
 import { AuthUser, CompletedTestRecord, PendingInviteContext, UserRole } from './types/auth';
 import { FONT, NAVY, SANS, T } from './data/discData';
-import { computeFullBreakdown, computeScores, drawQuestions, getBlend, getPrimary } from './utils/scoring';
+import {
+  computeFullBreakdown,
+  computeNaturalOnlyResult,
+  computeScores,
+  drawQuestions,
+  getBlend,
+  getPrimary,
+} from './utils/scoring';
 import { Timer } from './components/Timer';
 import { scrollPageToTop } from './utils/scrollTop';
 import {
@@ -29,6 +44,8 @@ import {
   markVisitedRange,
 } from './components/assessment';
 import { Report } from './components/Report';
+import { DiscForcedChoicePanel } from './components/disc/DiscForcedChoicePanel';
+import { DiscNaturalFreeReport } from './components/disc/DiscNaturalFreeReport';
 import { CometBrandLogo } from './components/CometBrandLogo';
 import { REPORT_LAYOUT_STANDARD } from './config/reportLayoutConfig';
 import { LoginView } from './modules/auth/LoginView';
@@ -38,6 +55,8 @@ import { PWAInstallButton } from './components/pwa/PWAInstallButton';
 import { PWAInstallPopup } from './components/pwa/PWAInstallPopup';
 import { OfflineIndicator } from './components/pwa/OfflineIndicator';
 import { CloudAutoUpdateToast } from './components/CloudAutoUpdateToast';
+import { SubmissionStatusToast } from './components/ui/SubmissionStatusToast';
+import { initOfflineSubmissionQueue } from './modules/database/offlineSubmissionQueue';
 import { exportHtmlReport } from './utils/exportHtmlReport';
 import { LandingPage } from './modules/landing/LandingPage';
 import { OffersScreen } from './modules/commerce/OffersScreen';
@@ -90,6 +109,7 @@ import {
   DEMO_USERS,
   getStoredCompanies,
   getStoredCurrentUser,
+  getStoredTests,
   saveCompletedTest,
   setStoredCurrentUser,
 } from './modules/auth/authStore';
@@ -317,16 +337,20 @@ export default function App() {
   const [activeReportBreakdown, setActiveReportBreakdown] = useState<ProfileBreakdown | undefined>(undefined);
   const [activeReportName, setActiveReportName] = useState<string>('');
   const [activeReportStrengths, setActiveReportStrengths] = useState<StrengthsResult | undefined>(undefined);
+  const [activeReportConsistency, setActiveReportConsistency] = useState<DiscConsistencyResult | undefined>(undefined);
   const [activeReportInitialTab, setActiveReportInitialTab] = useState<'perfil' | 'pdi' | undefined>(undefined);
   const [activeReportOpenComplete, setActiveReportOpenComplete] = useState<boolean>(false);
+  const [activeReportStage, setActiveReportStage] = useState<DiscCompletionStage>('complete');
   const [justCompletedDisc, setJustCompletedDisc] = useState<boolean>(false);
 
   // Assessment State
   const [questions, setQuestions] = useState<QuestionSet | null>(null);
-  const [phase, setPhase] = useState<'forced' | 'strengths' | 'agree'>('forced');
+  const [discLaunchMode, setDiscLaunchMode] = useState<'free_natural' | 'complete'>('complete');
+  const [phase, setPhase] = useState<'forced' | 'adapted' | 'strengths' | 'agree'>('forced');
   const [timerOn, setTimerOn] = useState(false);
 
   const [forcedIdx, setForcedIdx] = useState(0);
+  const [adaptedIdx, setAdaptedIdx] = useState(0);
   const [strengthsBlocks] = useState(STRENGTHS_ASSESSMENT_BLOCKS);
   const strengthsItems = React.useMemo(
     () =>
@@ -347,6 +371,7 @@ export default function App() {
   const [discValidationNotice, setDiscValidationNotice] = useState<string | null>(null);
 
   const [forcedAns, setForcedAns] = useState<Record<string, ForcedAnswer>>({});
+  const [adaptedAns, setAdaptedAns] = useState<Record<string, ForcedAnswer>>({});
   const [strengthsAns, setStrengthsAns] = useState<Record<string, StrengthsBlockAnswer>>({});
   const [situAns, setSituAns] = useState<Record<string, DiscStyle | null>>({});
   const [agreeAns, setAgreeAns] = useState<Record<string, number | null>>({});
@@ -373,6 +398,9 @@ export default function App() {
   );
 
   const discConfig = getAssessmentConfig('disc');
+  const natCount = questions?.forced?.length || 24;
+  const adpCount = questions?.adaptedForced?.length || 24;
+  const bothForcedCount = natCount + adpCount;
 
   const handleDiscTimeout = () => {
     // Keep already-completed blocks saved; reset current uncompleted block
@@ -385,15 +413,19 @@ export default function App() {
       setForcedIdx(0);
       setForcedAns({});
       setVisitedGlobalIndices(new Set([0]));
+    } else if (phase === 'adapted') {
+      setAdaptedIdx(0);
+      setAdaptedAns({});
+      setVisitedGlobalIndices(new Set([natCount]));
     } else if (phase === 'strengths') {
       setStrengthsItemIdx(0);
       setStrengthsAns({});
       setSituAns({});
-      setVisitedGlobalIndices(new Set([28]));
+      setVisitedGlobalIndices(new Set([bothForcedCount]));
     } else {
       setAgreeIdx(0);
       setAgreeAns({});
-      setVisitedGlobalIndices(new Set([76]));
+      setVisitedGlobalIndices(new Set([bothForcedCount + strengthsItems.length]));
     }
     setTimerOn(false);
     setDiscStatusModal('expired');
@@ -747,6 +779,12 @@ export default function App() {
     };
   }, []);
 
+  // Fila temporária resiliente para reenvio automático de testes pendentes (v7.0)
+  useEffect(() => {
+    const cleanup = initOfflineSubmissionQueue();
+    return cleanup;
+  }, []);
+
   // Quando qualquer outro teste (fora do DISC) concluir dentro de um link corporativo,
   // abre o relatório imediatamente e solicita salvar cópia local.
   useEffect(() => {
@@ -1064,64 +1102,196 @@ export default function App() {
     transition: 'opacity 0.2s cubic-bezier(0.16, 1, 0.3, 1), transform 0.2s cubic-bezier(0.16, 1, 0.3, 1)',
   };
 
-  // Start Assessment Flow
-  const startAssessment = (overrideCompanyId?: string, overrideUser?: AuthUser) => {
+  const canUserAccessFullDisc = (user?: AuthUser | null): boolean => {
+    if (!user) return false;
+    if (user.role === 'admin' || isDemoSessionActive() || Boolean(activeInviteMeta)) {
+      return true;
+    }
+    return getUserPaymentAccessStatus(user).hasWebTestAccess;
+  };
+
+  const findSavedNaturalRecord = (user?: AuthUser | null): CompletedTestRecord | null => {
+    if (!user) return null;
+    const all = getStoredTests();
+    const matches = all.filter(
+      (r) =>
+        (r.testType === 'disc' || !r.testType) &&
+        r.discCompletionStage === 'natural_only' &&
+        r.discNaturalAnswers &&
+        Object.keys(r.discNaturalAnswers).length >= 24 &&
+        r.discNaturalQuestions &&
+        r.discNaturalQuestions.length >= 24 &&
+        ((r.participantId && r.participantId === user.id) ||
+          (r.participantEmail &&
+            user.email &&
+            r.participantEmail.toLowerCase() === user.email.toLowerCase()))
+    );
+    if (matches.length === 0) return null;
+    matches.sort((a, b) => new Date(b.completedAt).getTime() - new Date(a.completedAt).getTime());
+    return matches[0];
+  };
+
+  // Start Assessment Flow (Freemium Progressivo: Etapa 1A Natural Grátis -> Completo sem retrabalho)
+  const startAssessment = (
+    overrideCompanyId?: string,
+    overrideUser?: AuthUser,
+    options?: { mode?: 'free_natural' | 'complete'; restartNatural?: boolean }
+  ) => {
     const activeUser = overrideUser || currentUser;
-    if (
-      activeUser &&
-      activeUser.role !== 'admin' &&
-      !isDemoSessionActive() &&
-      !getUserPaymentAccessStatus(activeUser).hasWebTestAccess
-    ) {
-      setView('dashboard');
-      setShowOffersScreen(true);
+    const hasFullAccess = canUserAccessFullDisc(activeUser);
+    const launchMode: 'free_natural' | 'complete' =
+      options?.mode === 'free_natural'
+        ? 'free_natural'
+        : hasFullAccess
+        ? 'complete'
+        : 'free_natural';
+
+    setDiscLaunchMode(launchMode);
+
+    if (launchMode === 'free_natural') {
+      const freshQ = drawQuestions();
+      setQuestions(freshQ);
+      setForcedAns({});
+      setAdaptedAns({});
+      setStrengthsAns({});
+      setSituAns({});
+      setAgreeAns({});
+      setDiscSavedBlockLabels([]);
+      setPhase('forced');
+      setForcedIdx(0);
+      setAdaptedIdx(0);
+      setStrengthsItemIdx(0);
+      setAgreeIdx(0);
+      setVisitedGlobalIndices(new Set([0]));
+      setDiscValidationNotice(null);
+      setTempMost(null);
+      setTempLeast(null);
+      setTempMi(null);
+      setTempLi(null);
+      // 24 grupos Natural = 8 min base (+30% max = 624s · 40% min = 192s)
+      setDiscSessionMaxSeconds(624);
+      setDiscSessionMinSeconds(192);
+      setParticipantName(activeUser?.name || '');
+      setDiscStatusModal(null);
+      setDiscIntroDone(false);
+      setTimerOn(false);
+      setView('assessment');
       return;
     }
+
+    // Modo Completo (aproveita Natural já respondido sem repetir!)
     const saved = loadCompletedBlocks<{
       questions: QuestionSet;
       forcedAns: Record<string, ForcedAnswer>;
+      adaptedAns: Record<string, ForcedAnswer>;
       strengthsAns: Record<string, StrengthsBlockAnswer>;
       situAns: Record<string, DiscStyle | null>;
     }>(activeUser?.id, 'disc');
 
-    const hasForced = Boolean(
-      saved.questions && saved.forcedAns && Object.keys(saved.forcedAns).length >= 28
+    const savedHasValidV2Bank = Boolean(
+      saved.questions?.forced?.length === 24 &&
+        saved.questions?.adaptedForced?.length === 24
+    );
+    const savedNaturalRec = !options?.restartNatural ? findSavedNaturalRecord(activeUser) : null;
+
+    const hasForcedFromBlock = Boolean(
+      !options?.restartNatural &&
+        savedHasValidV2Bank &&
+        saved.forcedAns &&
+        Object.keys(saved.forcedAns).length >= 24
+    );
+    const hasForced = hasForcedFromBlock || Boolean(savedNaturalRec);
+
+    const hasAdapted = Boolean(
+      hasForcedFromBlock &&
+        saved.adaptedAns &&
+        Object.keys(saved.adaptedAns).length >= 24
     );
     const hasStrengths = Boolean(
-      hasForced && saved.strengthsAns && Object.keys(saved.strengthsAns).length >= strengthsBlocks.length
+      hasAdapted &&
+        saved.strengthsAns &&
+        Object.keys(saved.strengthsAns).length >= strengthsBlocks.length
     );
 
-    const q = hasForced && saved.questions ? saved.questions : drawQuestions();
+    const freshQ = drawQuestions();
+    const q: QuestionSet = hasForcedFromBlock && saved.questions
+      ? saved.questions
+      : savedNaturalRec?.discNaturalQuestions
+      ? {
+          ...freshQ,
+          forced: savedNaturalRec.discNaturalQuestions,
+        }
+      : freshQ;
+
+    const initialForcedAns = hasForcedFromBlock && saved.forcedAns
+      ? saved.forcedAns
+      : savedNaturalRec?.discNaturalAnswers
+      ? savedNaturalRec.discNaturalAnswers
+      : {};
+
     setQuestions(q);
-    setForcedAns(hasForced && saved.forcedAns ? saved.forcedAns : {});
+    setForcedAns(initialForcedAns);
+    setAdaptedAns(hasAdapted && saved.adaptedAns ? saved.adaptedAns : {});
     setStrengthsAns(hasStrengths && saved.strengthsAns ? saved.strengthsAns : {});
     setSituAns(hasStrengths && saved.situAns ? saved.situAns : {});
     setAgreeAns({});
 
     const labels: string[] = [];
-    if (hasForced) labels.push('Bloco 1: Escolha Forçada (28)');
-    if (hasStrengths) labels.push('Bloco 2: Força & Liderança (48)');
+    if (hasForced) {
+      labels.push('Etapa 1A: Perfil Natural (24 respostas já aproveitadas)');
+    }
+    if (hasAdapted) {
+      labels.push('Etapa 1B: Perfil Adaptado (24)');
+    }
+    if (hasStrengths) {
+      labels.push('Etapa 2: Força & Liderança (48)');
+    }
     setDiscSavedBlockLabels(labels);
 
-    const nextPhase: 'forced' | 'strengths' | 'agree' = hasStrengths
+    const nextPhase: 'forced' | 'adapted' | 'strengths' | 'agree' = hasStrengths
       ? 'agree'
-      : hasForced
+      : hasAdapted
       ? 'strengths'
+      : hasForced
+      ? 'adapted'
       : 'forced';
+
     setPhase(nextPhase);
     setForcedIdx(0);
+    setAdaptedIdx(0);
     setStrengthsItemIdx(0);
     setAgreeIdx(0);
-    setVisitedGlobalIndices(new Set([nextPhase === 'agree' ? 76 : nextPhase === 'strengths' ? 28 : 0]));
-    setDiscValidationNotice(null);
+    setVisitedGlobalIndices(
+      new Set([
+        nextPhase === 'agree'
+          ? 48 + strengthsItems.length
+          : nextPhase === 'strengths'
+          ? 48
+          : nextPhase === 'adapted'
+          ? 24
+          : 0,
+      ])
+    );
+    setDiscValidationNotice(
+      hasForced && !hasAdapted
+        ? 'Seu Perfil Natural (24 respostas) já foi aproveitado. Continue direto na Etapa 1B (Perfil Adaptado).'
+        : null
+    );
     setTempMost(null);
     setTempLeast(null);
     setTempMi(null);
     setTempLi(null);
 
-    const remainingRatio = hasStrengths ? 15 / 91 : hasForced ? 63 / 91 : 1;
-    setDiscSessionMaxSeconds(Math.max(120, Math.round(discConfig.maxSeconds * remainingRatio)));
-    setDiscSessionMinSeconds(Math.max(30, Math.round(discConfig.minElapsedSeconds * remainingRatio)));
+    // Tempo proporcional às etapas restantes (base 30 min = 1800s · max 2340s · min 720s)
+    const remainingRatio = hasStrengths
+      ? 16 / 112
+      : hasAdapted
+      ? 64 / 112
+      : hasForced
+      ? 88 / 112
+      : 1;
+    setDiscSessionMaxSeconds(Math.max(180, Math.round(discConfig.maxSeconds * remainingRatio)));
+    setDiscSessionMinSeconds(Math.max(60, Math.round(discConfig.minElapsedSeconds * remainingRatio)));
 
     setParticipantName(activeUser?.name || '');
     setDiscStatusModal(null);
@@ -1138,18 +1308,31 @@ export default function App() {
 
   const handleRestartCurrentDiscSession = () => {
     setDiscStatusModal(null);
-    startAssessment();
+    startAssessment(undefined, undefined, { mode: discLaunchMode, restartNatural: true });
   };
 
-  const totalQ = 28 + strengthsItems.length + 15; // 28 escolhas forçadas + 48 afirmações de forças + 15 likert = 91
+  const totalQ =
+    discLaunchMode === 'free_natural'
+      ? natCount
+      : bothForcedCount + strengthsItems.length + 16; // 24 Natural + 24 Adaptado + 48 Forças + 16 Likert = 112
+
   const doneQ =
     phase === 'forced'
       ? forcedIdx
+      : phase === 'adapted'
+      ? natCount + adaptedIdx
       : phase === 'strengths'
-      ? 28 + strengthsItemIdx
-      : 28 + strengthsItems.length + agreeIdx;
+      ? bothForcedCount + strengthsItemIdx
+      : bothForcedCount + strengthsItems.length + agreeIdx;
 
-  const lockedBeforeDisc = phase === 'agree' ? 28 + strengthsItems.length : phase === 'strengths' ? 28 : 0;
+  const lockedBeforeDisc =
+    phase === 'agree'
+      ? bothForcedCount + strengthsItems.length
+      : phase === 'strengths'
+      ? bothForcedCount
+      : phase === 'adapted'
+      ? natCount
+      : 0;
 
   const loadForcedTemp = (qId: string, source: Record<string, ForcedAnswer>) => {
     const savedA = source[qId];
@@ -1162,7 +1345,7 @@ export default function App() {
   const syncCurrentForcedToAnswers = (): Record<string, ForcedAnswer> => {
     if (!questions) return forcedAns;
     const g = questions.forced[forcedIdx];
-    if (tempMost && tempLeast && tempMost !== tempLeast) {
+    if (g && tempMost && tempLeast && tempMost !== tempLeast) {
       const upd = {
         ...forcedAns,
         [g.id]: { most: tempMost, least: tempLeast, mi: tempMi, li: tempLi },
@@ -1173,9 +1356,23 @@ export default function App() {
     return forcedAns;
   };
 
+  const syncCurrentAdaptedToAnswers = (): Record<string, ForcedAnswer> => {
+    const adaptedList = questions?.adaptedForced || [];
+    const g = adaptedList[adaptedIdx];
+    if (g && tempMost && tempLeast && tempMost !== tempLeast) {
+      const upd = {
+        ...adaptedAns,
+        [g.id]: { most: tempMost, least: tempLeast, mi: tempMi, li: tempLi },
+      };
+      setAdaptedAns(upd);
+      return upd;
+    }
+    return adaptedAns;
+  };
+
   const isDiscQuestionAnswered = (globalIdx0: number): boolean => {
     if (!questions) return false;
-    if (globalIdx0 < 28) {
+    if (globalIdx0 < natCount) {
       const g = questions.forced[globalIdx0];
       if (phase === 'forced' && globalIdx0 === forcedIdx && tempMost && tempLeast && tempMost !== tempLeast) {
         return true;
@@ -1183,11 +1380,20 @@ export default function App() {
       const a = forcedAns[g?.id];
       return Boolean(a?.most && a?.least && a.most !== a.least);
     }
-    if (globalIdx0 < 28 + strengthsItems.length) {
-      const item = strengthsItems[globalIdx0 - 28];
+    if (globalIdx0 < bothForcedCount) {
+      const adpLocal = globalIdx0 - natCount;
+      const g = questions.adaptedForced?.[adpLocal];
+      if (phase === 'adapted' && adpLocal === adaptedIdx && tempMost && tempLeast && tempMost !== tempLeast) {
+        return true;
+      }
+      const a = g ? adaptedAns[g.id] : undefined;
+      return Boolean(a?.most && a?.least && a.most !== a.least);
+    }
+    if (globalIdx0 < bothForcedCount + strengthsItems.length) {
+      const item = strengthsItems[globalIdx0 - bothForcedCount];
       return typeof strengthsAns[item.blockId]?.ratings?.[item.stmt.id] === 'number';
     }
-    const agreeQ = questions.agree[globalIdx0 - 28 - strengthsItems.length];
+    const agreeQ = questions.agree[globalIdx0 - bothForcedCount - strengthsItems.length];
     return typeof agreeAns[agreeQ?.id] === 'number';
   };
 
@@ -1204,28 +1410,40 @@ export default function App() {
     setDiscValidationNotice(null);
 
     let nextForcedAns = forcedAns;
+    let nextAdaptedAns = adaptedAns;
     if (phase === 'forced') {
       nextForcedAns = syncCurrentForcedToAnswers();
+    } else if (phase === 'adapted') {
+      nextAdaptedAns = syncCurrentAdaptedToAnswers();
     }
 
     setVisitedGlobalIndices((prev) => markVisitedRange(prev, doneQ, targetGlobalIdx0));
 
-    if (targetGlobalIdx0 < 28) {
+    if (targetGlobalIdx0 < natCount) {
       if (phase !== 'forced') return;
       const targetQ = questions.forced[targetGlobalIdx0];
       slide(() => {
         setForcedIdx(targetGlobalIdx0);
         loadForcedTemp(targetQ.id, nextForcedAns);
       });
-    } else if (targetGlobalIdx0 < 28 + strengthsItems.length) {
+    } else if (targetGlobalIdx0 < bothForcedCount) {
+      if (phase !== 'adapted') return;
+      const adpIdx = targetGlobalIdx0 - natCount;
+      const targetQ = questions.adaptedForced?.[adpIdx];
+      if (!targetQ) return;
+      slide(() => {
+        setAdaptedIdx(adpIdx);
+        loadForcedTemp(targetQ.id, nextAdaptedAns);
+      });
+    } else if (targetGlobalIdx0 < bothForcedCount + strengthsItems.length) {
       if (phase !== 'strengths') return;
       slide(() => {
-        setStrengthsItemIdx(targetGlobalIdx0 - 28);
+        setStrengthsItemIdx(targetGlobalIdx0 - bothForcedCount);
       });
     } else {
       if (phase !== 'agree') return;
       slide(() => {
-        setAgreeIdx(targetGlobalIdx0 - 28 - strengthsItems.length);
+        setAgreeIdx(targetGlobalIdx0 - bothForcedCount - strengthsItems.length);
       });
     }
   };
@@ -1242,36 +1460,110 @@ export default function App() {
         setForcedIdx(forcedIdx + 1);
         loadForcedTemp(nextQ.id, upd);
       });
-    } else {
-      const missingIdx = questions.forced.findIndex((fq) => {
-        const a = upd[fq.id];
-        return !(a?.most && a?.least && a.most !== a.least);
+      return;
+    }
+
+    const missingIdx = questions.forced.findIndex((fq) => {
+      const a = upd[fq.id];
+      return !(a?.most && a?.least && a.most !== a.least);
+    });
+    if (missingIdx >= 0) {
+      setDiscValidationNotice(
+        `Há grupos pulados na Etapa 1A. Direcionando para o grupo ${missingIdx + 1}.`
+      );
+      setVisitedGlobalIndices((prev) => markVisitedRange(prev, forcedIdx, missingIdx));
+      slide(() => {
+        setForcedIdx(missingIdx);
+        loadForcedTemp(questions.forced[missingIdx].id, upd);
       });
-      if (missingIdx >= 0) {
-        setDiscValidationNotice(
-          `Há questões puladas neste bloco. Direcionando para a questão ${missingIdx + 1}.`
-        );
-        setVisitedGlobalIndices((prev) => markVisitedRange(prev, forcedIdx, missingIdx));
-        slide(() => {
-          setForcedIdx(missingIdx);
-          loadForcedTemp(questions.forced[missingIdx].id, upd);
+      return;
+    }
+
+    // Salva Etapa 1A (Perfil Natural) para aproveitamento sem retrabalho no Completo
+    saveCompletedBlock(currentUser?.id, 'disc', 'questions', questions);
+    saveCompletedBlock(currentUser?.id, 'disc', 'forcedAns', upd);
+
+    if (discLaunchMode === 'free_natural') {
+      const timeCheck = validateDiscTime(discSessionMinSeconds);
+      if (!timeCheck.valid) {
+        setTimerOn(false);
+        setDiscTooFastInfo({
+          elapsed: timeCheck.elapsedSeconds,
+          minReq: timeCheck.minRequiredSeconds,
         });
+        setDiscStatusModal('too_fast');
         return;
       }
-      // Finalizou Bloco 1 -> salva bloco completo
-      saveCompletedBlock(currentUser?.id, 'disc', 'questions', questions);
-      saveCompletedBlock(currentUser?.id, 'disc', 'forcedAns', upd);
-      setDiscSavedBlockLabels(['Bloco 1: Escolha Forçada (28)']);
-      setTempMost(null);
-      setTempLeast(null);
-      setTempMi(null);
-      setTempLi(null);
-      setVisitedGlobalIndices((prev) => new Set([...prev, 28]));
-      slide(() => {
-        setPhase('strengths');
-        setStrengthsItemIdx(0);
-      });
+
+      const natRes = computeNaturalOnlyResult(upd, questions.forced);
+      const effectiveCompany =
+        (activeInviteMeta?.companyId
+          ? {
+              id: activeInviteMeta.companyId,
+              name: activeInviteMeta.companyName || invitedCompany?.name || activeInviteMeta.companyId,
+            }
+          : null) ||
+        invitedCompany ||
+        (currentUser?.role === 'empresa' && currentUser.companyId
+          ? companies.find((c) => c.id === currentUser.companyId)
+          : null);
+
+      const finalName = participantName.trim() || currentUser?.name || 'Participante';
+      const natRecord: CompletedTestRecord = {
+        id: `rec_nat_${Date.now()}`,
+        testType: 'disc',
+        testTitle: 'DISC — Perfil Natural (Etapa 1A)',
+        participantId: currentUser?.id,
+        participantName: finalName,
+        participantEmail: participantEmail.trim() || currentUser?.email,
+        participantBirthDate: currentUser?.birthDate,
+        participantWhatsapp: currentUser?.whatsapp,
+        participantRole: activeInviteMeta?.jobTitle || currentUser?.profissao || 'Geral',
+        inviteToken: activeInviteMeta?.token,
+        companyId: effectiveCompany?.id,
+        companyName: effectiveCompany?.name,
+        department: currentUser?.profissao || 'Geral',
+        avatarUrl: currentUser?.avatarUrl,
+        audience: activeInviteMeta?.audience || 'colaborador',
+        jobTitle: activeInviteMeta?.jobTitle,
+        completedAt: new Date().toISOString(),
+        scores: natRes.scores,
+        breakdown: natRes.breakdown,
+        primaryStyle: natRes.primaryStyle,
+        blendKey: natRes.blendKey,
+        discCompletionStage: 'natural_only',
+        discNaturalAnswers: upd,
+        discNaturalQuestions: questions.forced,
+      };
+
+      saveCompletedTest(natRecord);
+      setActiveDiscRecordId(natRecord.id);
+      setActiveReportScores(natRes.scores);
+      setActiveReportBreakdown(natRes.breakdown);
+      setActiveReportName(finalName);
+      setActiveReportConsistency(undefined);
+      setActiveReportStrengths(undefined);
+      setActiveReportStage('natural_only');
+      setJustCompletedDisc(true);
+      setTimerOn(false);
+      slide(() => setView('report'));
+      return;
     }
+
+    // Modo Completo: avança diretamente para Etapa 1B (Perfil Adaptado)
+    setDiscSavedBlockLabels(['Etapa 1A: Perfil Natural (24)']);
+    setTempMost(null);
+    setTempLeast(null);
+    setTempMi(null);
+    setTempLi(null);
+    setDiscValidationNotice(
+      'Etapa 1A salva! Agora responda pensando no que o seu trabalho ou ambiente exige de você (Perfil Adaptado).'
+    );
+    setVisitedGlobalIndices((prev) => new Set([...prev, natCount]));
+    slide(() => {
+      setPhase('adapted');
+      setAdaptedIdx(0);
+    });
   };
 
   const prevForced = () => {
@@ -1283,6 +1575,73 @@ export default function App() {
     slide(() => {
       setForcedIdx(prevIdx);
       loadForcedTemp(questions.forced[prevIdx].id, upd);
+    });
+  };
+
+  const submitAdapted = () => {
+    const adaptedList = questions?.adaptedForced || [];
+    if (!questions || adaptedList.length === 0) return;
+    setDiscValidationNotice(null);
+    const upd = syncCurrentAdaptedToAnswers();
+
+    if (adaptedIdx + 1 < adaptedList.length) {
+      setVisitedGlobalIndices((prev) =>
+        markVisitedRange(prev, natCount + adaptedIdx, natCount + adaptedIdx + 1)
+      );
+      const nextQ = adaptedList[adaptedIdx + 1];
+      slide(() => {
+        setAdaptedIdx(adaptedIdx + 1);
+        loadForcedTemp(nextQ.id, upd);
+      });
+      return;
+    }
+
+    const missingIdx = adaptedList.findIndex((fq) => {
+      const a = upd[fq.id];
+      return !(a?.most && a?.least && a.most !== a.least);
+    });
+    if (missingIdx >= 0) {
+      setDiscValidationNotice(
+        `Há grupos pulados na Etapa 1B. Direcionando para o grupo ${missingIdx + 1}.`
+      );
+      setVisitedGlobalIndices((prev) =>
+        markVisitedRange(prev, natCount + adaptedIdx, natCount + missingIdx)
+      );
+      slide(() => {
+        setAdaptedIdx(missingIdx);
+        loadForcedTemp(adaptedList[missingIdx].id, upd);
+      });
+      return;
+    }
+
+    saveCompletedBlock(currentUser?.id, 'disc', 'adaptedAns', upd);
+    setDiscSavedBlockLabels([
+      'Etapa 1A: Perfil Natural (24)',
+      'Etapa 1B: Perfil Adaptado (24)',
+    ]);
+    setTempMost(null);
+    setTempLeast(null);
+    setTempMi(null);
+    setTempLi(null);
+    setVisitedGlobalIndices((prev) => new Set([...prev, bothForcedCount]));
+    slide(() => {
+      setPhase('strengths');
+      setStrengthsItemIdx(0);
+    });
+  };
+
+  const prevAdapted = () => {
+    const adaptedList = questions?.adaptedForced || [];
+    if (!questions || adaptedIdx <= 0) return;
+    setDiscValidationNotice(null);
+    const upd = syncCurrentAdaptedToAnswers();
+    const prevIdx = adaptedIdx - 1;
+    setVisitedGlobalIndices((prev) =>
+      markVisitedRange(prev, natCount + adaptedIdx, natCount + prevIdx)
+    );
+    slide(() => {
+      setAdaptedIdx(prevIdx);
+      loadForcedTemp(adaptedList[prevIdx].id, upd);
     });
   };
 
@@ -1301,7 +1660,7 @@ export default function App() {
     }));
 
     if (strengthsItemIdx + 1 < strengthsItems.length) {
-      const curGlobal = 28 + strengthsItemIdx;
+      const curGlobal = bothForcedCount + strengthsItemIdx;
       setVisitedGlobalIndices((prev) => markVisitedRange(prev, curGlobal, curGlobal + 1));
       setTimeout(() => {
         slide(() => setStrengthsItemIdx((i) => Math.min(i + 1, strengthsItems.length - 1)));
@@ -1312,7 +1671,7 @@ export default function App() {
   const submitStrengths = () => {
     setDiscValidationNotice(null);
     if (strengthsItemIdx + 1 < strengthsItems.length) {
-      const curGlobal = 28 + strengthsItemIdx;
+      const curGlobal = bothForcedCount + strengthsItemIdx;
       setVisitedGlobalIndices((prev) => markVisitedRange(prev, curGlobal, curGlobal + 1));
       slide(() => setStrengthsItemIdx((i) => i + 1));
       return;
@@ -1323,9 +1682,11 @@ export default function App() {
     );
     if (missingIdx >= 0) {
       setDiscValidationNotice(
-        `Há afirmações sem resposta no Bloco 2. Direcionando para a questão ${28 + missingIdx + 1}.`
+        `Há afirmações sem resposta na Etapa 2. Direcionando para a questão ${bothForcedCount + missingIdx + 1}.`
       );
-      setVisitedGlobalIndices((prev) => markVisitedRange(prev, 28 + strengthsItemIdx, 28 + missingIdx));
+      setVisitedGlobalIndices((prev) =>
+        markVisitedRange(prev, bothForcedCount + strengthsItemIdx, bothForcedCount + missingIdx)
+      );
       slide(() => setStrengthsItemIdx(missingIdx));
       return;
     }
@@ -1351,10 +1712,11 @@ export default function App() {
     saveCompletedBlock(currentUser?.id, 'disc', 'strengthsAns', strengthsAns);
     saveCompletedBlock(currentUser?.id, 'disc', 'situAns', nextSitu);
     setDiscSavedBlockLabels([
-      'Bloco 1: Escolha Forçada (28)',
-      'Bloco 2: Força & Liderança (48)',
+      'Etapa 1A: Perfil Natural (24)',
+      'Etapa 1B: Perfil Adaptado (24)',
+      'Etapa 2: Força & Liderança (48)',
     ]);
-    setVisitedGlobalIndices((prev) => new Set([...prev, 28 + strengthsItems.length]));
+    setVisitedGlobalIndices((prev) => new Set([...prev, bothForcedCount + strengthsItems.length]));
     slide(() => {
       setPhase('agree');
       setAgreeIdx(0);
@@ -1364,7 +1726,7 @@ export default function App() {
   const prevStrengths = () => {
     if (strengthsItemIdx <= 0) return;
     setDiscValidationNotice(null);
-    const curGlobal = 28 + strengthsItemIdx;
+    const curGlobal = bothForcedCount + strengthsItemIdx;
     setVisitedGlobalIndices((prev) => markVisitedRange(prev, curGlobal, curGlobal - 1));
     slide(() => {
       setStrengthsItemIdx((i) => i - 1);
@@ -1379,7 +1741,7 @@ export default function App() {
     setAgreeAns(upd);
 
     if (agreeIdx + 1 < questions.agree.length) {
-      const curGlobal = 28 + strengthsItems.length + agreeIdx;
+      const curGlobal = bothForcedCount + strengthsItems.length + agreeIdx;
       setVisitedGlobalIndices((prev) => markVisitedRange(prev, curGlobal, curGlobal + 1));
       setTimeout(() => {
         slide(() => setAgreeIdx((i) => Math.min(i + 1, questions.agree.length - 1)));
@@ -1392,7 +1754,7 @@ export default function App() {
     setDiscValidationNotice(null);
 
     if (agreeIdx + 1 < questions.agree.length) {
-      const curGlobal = 28 + strengthsItems.length + agreeIdx;
+      const curGlobal = bothForcedCount + strengthsItems.length + agreeIdx;
       setVisitedGlobalIndices((prev) => markVisitedRange(prev, curGlobal, curGlobal + 1));
       slide(() => setAgreeIdx((i) => i + 1));
       return;
@@ -1403,15 +1765,15 @@ export default function App() {
     );
     if (missingAgreeIdx >= 0) {
       setDiscValidationNotice(
-        `Há afirmações sem resposta no Bloco 3. Direcionando para a questão ${
-          28 + strengthsItems.length + missingAgreeIdx + 1
+        `Há afirmações sem resposta na Etapa 3. Direcionando para a questão ${
+          bothForcedCount + strengthsItems.length + missingAgreeIdx + 1
         }.`
       );
       setVisitedGlobalIndices((prev) =>
         markVisitedRange(
           prev,
-          28 + strengthsItems.length + agreeIdx,
-          28 + strengthsItems.length + missingAgreeIdx
+          bothForcedCount + strengthsItems.length + agreeIdx,
+          bothForcedCount + strengthsItems.length + missingAgreeIdx
         )
       );
       slide(() => setAgreeIdx(missingAgreeIdx));
@@ -1430,20 +1792,32 @@ export default function App() {
       return;
     }
 
-    const fullRes = computeFullBreakdown(forcedAns, situAns, agreeAns, questions.forced);
+    const fullRes = computeFullBreakdown(
+      forcedAns,
+      situAns,
+      agreeAns,
+      questions.forced,
+      adaptedAns,
+      questions.adaptedForced
+    );
     const s = fullRes.scores;
     const breakdown = fullRes.breakdown;
-    const primary = getPrimary(s);
-    const blends = getBlend(s);
+    const consistency = fullRes.consistency;
+    const rankOpts = { rawMost: breakdown.rawMost, natural: breakdown.natural };
+    const primary = getPrimary(s, rankOpts);
+    const blends = getBlend(s, rankOpts);
     const blendKey = blends ? [blends[0], blends[1]].sort().join('') : null;
 
-    // Calcula o resultado integrado de Força & Liderança
+    // Calcula o resultado independente de Força & Liderança (não altera os escores D, I, S ou C)
     const strengthsRes = computeStrengthsResult(strengthsAns, s);
 
     // Determine company binding (prioriza empresa do link de convite)
     const effectiveCompany =
       (activeInviteMeta?.companyId
-        ? { id: activeInviteMeta.companyId, name: activeInviteMeta.companyName || invitedCompany?.name || activeInviteMeta.companyId }
+        ? {
+            id: activeInviteMeta.companyId,
+            name: activeInviteMeta.companyName || invitedCompany?.name || activeInviteMeta.companyId,
+          }
         : null) ||
       invitedCompany ||
       (currentUser?.role === 'empresa' && currentUser.companyId
@@ -1475,16 +1849,24 @@ export default function App() {
       breakdown,
       primaryStyle: primary,
       blendKey,
+      discConsistency: consistency,
       strengthsResult: strengthsRes,
+      discCompletionStage: 'complete',
+      discNaturalAnswers: forcedAns,
+      discNaturalQuestions: questions.forced,
+      discAdaptedAnswers: adaptedAns,
     };
 
     saveCompletedTest(record);
     clearCompletedBlocks(currentUser?.id, 'disc');
 
+    setActiveDiscRecordId(record.id);
     setActiveReportScores(s);
     setActiveReportBreakdown(breakdown);
     setActiveReportName(finalName);
+    setActiveReportConsistency(consistency);
     setActiveReportStrengths(strengthsRes);
+    setActiveReportStage('complete');
     setJustCompletedDisc(true);
     setTimerOn(false);
     if (activeInviteMeta) {
@@ -1496,7 +1878,7 @@ export default function App() {
   const prevAgree = () => {
     if (!questions || agreeIdx <= 0) return;
     setDiscValidationNotice(null);
-    const curGlobal = 28 + strengthsItems.length + agreeIdx;
+    const curGlobal = bothForcedCount + strengthsItems.length + agreeIdx;
     setVisitedGlobalIndices((prev) => markVisitedRange(prev, curGlobal, curGlobal - 1));
     slide(() => {
       setAgreeIdx((i) => i - 1);
@@ -1508,11 +1890,13 @@ export default function App() {
     const tag = (e.target as HTMLElement)?.tagName;
     if (tag && ['INPUT', 'TEXTAREA', 'SELECT'].includes(tag)) return;
 
-    if (phase === 'forced') {
+    if (phase === 'forced' || phase === 'adapted') {
+      const roundList = phase === 'forced' ? questions.forced : questions.adaptedForced || [];
+      const roundIdx = phase === 'forced' ? forcedIdx : adaptedIdx;
       const upper = e.key.toUpperCase();
       const letterIdx = ['A', 'B', 'C', 'D'].indexOf(upper);
       if (letterIdx !== -1) {
-        const w = questions.forced[forcedIdx]?.words[letterIdx];
+        const w = roundList[roundIdx]?.words[letterIdx];
         if (!w) return;
         e.preventDefault();
         const isMost = tempMost === w.s || tempMi === letterIdx;
@@ -1547,10 +1931,12 @@ export default function App() {
       }
       if (e.key === 'ArrowRight' || (e.key === 'Enter' && tempMost && tempLeast && tempMost !== tempLeast)) {
         e.preventDefault();
-        submitForced();
-      } else if (e.key === 'ArrowLeft' && forcedIdx > 0) {
+        if (phase === 'forced') submitForced();
+        else submitAdapted();
+      } else if (e.key === 'ArrowLeft' && roundIdx > 0) {
         e.preventDefault();
-        prevForced();
+        if (phase === 'forced') prevForced();
+        else prevAdapted();
       }
       return;
     }
@@ -1772,7 +2158,9 @@ export default function App() {
     setActiveReportScores(record.scores);
     setActiveReportBreakdown(record.breakdown);
     setActiveReportName(record.participantName);
+    setActiveReportConsistency(record.discConsistency);
     setActiveReportStrengths(record.strengthsResult || getDefaultStrengthsResult(record.scores));
+    setActiveReportStage(record.discCompletionStage || 'complete');
     setActiveReportInitialTab(options?.initialTab === 'pdi' ? 'pdi' : undefined);
     setActiveReportOpenComplete(Boolean(options?.openComplete));
     setJustCompletedDisc(false);
@@ -2558,26 +2946,51 @@ export default function App() {
           />
         )}
 
-        {/* VIEW 1: REPORT VIEW (DISC ORIGINAL) */}
+        {/* VIEW 1: REPORT VIEW (Etapa 1A Gratuita = Natural 1 página | Completo = Relatório Integral) */}
         {!isShowingOffersOverlay && !activeHistoricalRecord && view === 'report' && activeReportScores && (
           <div className="w-full print:bg-white">
-            <Report
-              scores={activeReportScores}
-              breakdown={activeReportBreakdown}
-              name={activeReportName}
-              onRetake={() => {
-                setActiveReportInitialTab(undefined);
-                setActiveReportOpenComplete(false);
-                setActiveDiscRecordId(undefined);
-                setReportCenterPlaylist([]);
-                setActiveReportPlaylistIndex(-1);
-                startAssessment();
-              }}
-              strengthsResult={activeReportStrengths}
-              initialTab={activeReportInitialTab}
-              initialCompleteMode={activeReportOpenComplete}
-              onClose={handleCloseHistoricalReport}
-            />
+            {activeReportStage === 'natural_only' ? (
+              <DiscNaturalFreeReport
+                name={activeReportName}
+                naturalScores={activeReportBreakdown?.natural || activeReportScores}
+                breakdown={activeReportBreakdown}
+                canContinueComplete={canUserAccessFullDisc(currentUser)}
+                onContinueComplete={() => {
+                  if (canUserAccessFullDisc(currentUser)) {
+                    startAssessment(undefined, undefined, { mode: 'complete' });
+                  } else {
+                    setView('dashboard');
+                    setShowOffersScreen(true);
+                  }
+                }}
+                onRetakeNatural={() =>
+                  startAssessment(undefined, undefined, {
+                    mode: 'free_natural',
+                    restartNatural: true,
+                  })
+                }
+                onClose={handleCloseHistoricalReport}
+              />
+            ) : (
+              <Report
+                scores={activeReportScores}
+                breakdown={activeReportBreakdown}
+                name={activeReportName}
+                onRetake={() => {
+                  setActiveReportInitialTab(undefined);
+                  setActiveReportOpenComplete(false);
+                  setActiveDiscRecordId(undefined);
+                  setReportCenterPlaylist([]);
+                  setActiveReportPlaylistIndex(-1);
+                  startAssessment(undefined, undefined, { mode: 'complete', restartNatural: true });
+                }}
+                strengthsResult={activeReportStrengths}
+                consistency={activeReportConsistency}
+                initialTab={activeReportInitialTab}
+                initialCompleteMode={activeReportOpenComplete}
+                onClose={handleCloseHistoricalReport}
+              />
+            )}
           </div>
         )}
 
@@ -2625,8 +3038,15 @@ export default function App() {
         )}
 
         {/* VIEW 3: ASSESSMENT FLOW */}
-        {view === 'assessment' && questions && (
-          <div className="min-h-dvh flex flex-col bg-slate-50 dark:bg-slate-950 transition-colors">
+        {view === 'assessment' && questions && (() => {
+          const isCompactForcedView =
+            discIntroDone && (phase === 'forced' || phase === 'adapted');
+          return (
+          <div
+            className={`${
+              isCompactForcedView ? 'h-dvh overflow-hidden' : 'min-h-dvh'
+            } flex flex-col bg-slate-50 dark:bg-slate-950 transition-colors`}
+          >
             <AssessmentHeader
               testTitle={discConfig.shortTitle}
               subtitle={discConfig.subtitle}
@@ -2636,7 +3056,7 @@ export default function App() {
               secondsLeft={discSecondsLeft}
               timerActive={discIntroDone && timerOn && !discStatusModal}
               accentColor={discConfig.accentColor}
-              showSubBanner={discIntroDone}
+              showSubBanner={discIntroDone && !isCompactForcedView}
               onExit={() => {
                 if (!discIntroDone) {
                   setView('dashboard');
@@ -2649,7 +3069,28 @@ export default function App() {
 
             {!discIntroDone ? (
               <AssessmentIntroCard
-                config={discConfig}
+                config={
+                  discLaunchMode === 'free_natural'
+                    ? {
+                        ...discConfig,
+                        title: 'DISC — Perfil Natural (Etapa 1A Gratuita)',
+                        shortTitle: 'DISC Natural',
+                        subtitle: '24 grupos rápidos com explicação em cada palavra — sem retrabalho se fizer o completo',
+                        estimatedMinutes: 8,
+                        totalQuestions: 24,
+                        blockCount: 1,
+                        baseSeconds: 480,
+                        maxSeconds: 624,
+                        minElapsedSeconds: 192,
+                        instructionBullets: [
+                          'Responda pensando em como você realmente é no seu jeito espontâneo, sem pressão externa.',
+                          'Cada palavra traz uma explicação curta para evitar dúvidas: marque 1 Mais (+) e 1 Menos (−).',
+                          'Ao finalizar, você vê na hora o relatório gratuito de 1 página do seu Perfil Natural.',
+                          'Se depois quiser o DISC Completo, suas 24 respostas já ficam salvas e você pula esta etapa.',
+                        ],
+                      }
+                    : discConfig
+                }
                 participantName={currentUser?.name}
                 completedBlockLabels={discSavedBlockLabels}
                 onStart={() => {
@@ -2664,74 +3105,94 @@ export default function App() {
             ) : (
               <div style={anim} className="flex-1 min-h-0 flex flex-col">
                 <QuestionnaireShell
-                  title="DISC & Forças de Liderança"
+                  title={
+                    discLaunchMode === 'free_natural'
+                      ? 'DISC · Perfil Natural (Etapa 1A)'
+                      : 'DISC & Forças de Liderança'
+                  }
                   subtitle="Sua resposta é muito importante"
                   currentIndex={doneQ + 1}
                   totalItems={totalQ}
                   categoryTag={
                     phase === 'forced'
-                      ? 'Bloco 1 de 3 · Escolha Forçada'
+                      ? discLaunchMode === 'free_natural'
+                        ? 'Etapa 1A · Perfil Natural (Gratuita)'
+                        : 'Etapa 1A de 4 · Perfil Natural'
+                      : phase === 'adapted'
+                      ? 'Etapa 1B de 4 · Perfil Adaptado'
                       : phase === 'strengths'
-                      ? `Bloco 2 de 3 · ${strengthsItems[strengthsItemIdx]?.blockTitle || 'Força & Liderança'}`
-                      : 'Bloco 3 de 3 · Autoavaliação'
+                      ? `Etapa 2 de 4 · ${strengthsItems[strengthsItemIdx]?.blockTitle || 'Força & Liderança'}`
+                      : 'Etapa 3 de 4 · Coerência'
                   }
                   participantName={currentUser?.name || participantName || 'Participante'}
                   accentColor={discConfig.accentColor}
                   questionStatuses={discQuestionStatuses}
                   onJumpToQuestion={handleJumpDiscQuestion}
+                  compact={isCompactForcedView}
                   footerNav={
-                    phase === 'forced' ? (
-                      <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-                        <div className="flex items-center gap-3">
+                    phase === 'forced' || phase === 'adapted' ? (() => {
+                      const isNat = phase === 'forced';
+                      const activeList = isNat ? questions.forced : questions.adaptedForced || [];
+                      const activeIdx = isNat ? forcedIdx : adaptedIdx;
+                      const activeWordList = activeList[activeIdx]?.words || [];
+                      const isReady = Boolean(tempMost && tempLeast && tempMost !== tempLeast);
+                      return (
+                        <div className="flex flex-row items-center justify-between gap-2 sm:gap-4">
+                          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+                            <button
+                              type="button"
+                              onClick={isNat ? prevForced : prevAdapted}
+                              disabled={activeIdx === 0}
+                              className="min-h-[42px] px-3.5 sm:px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer transition-colors whitespace-nowrap shrink-0"
+                            >
+                              ‹ Anterior
+                            </button>
+                            <div className="hidden md:flex items-center gap-2 text-xs min-w-0">
+                              <span
+                                className={`px-2.5 py-1 rounded-lg font-bold inline-flex items-center gap-1.5 whitespace-nowrap ${
+                                  tempMost
+                                    ? 'bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-200'
+                                    : 'bg-slate-100 dark:bg-slate-800 text-slate-400'
+                                }`}
+                              >
+                                <PlusCircle className="w-3.5 h-3.5 shrink-0" />
+                                <span>Mais: {tempMi !== null ? activeWordList[tempMi]?.w : '—'}</span>
+                              </span>
+                              <span
+                                className={`px-2.5 py-1 rounded-lg font-bold inline-flex items-center gap-1.5 whitespace-nowrap ${
+                                  tempLeast
+                                    ? 'bg-rose-100 dark:bg-rose-950 text-rose-800 dark:text-rose-200'
+                                    : 'bg-slate-100 dark:bg-slate-800 text-slate-400'
+                                }`}
+                              >
+                                <MinusCircle className="w-3.5 h-3.5 shrink-0" />
+                                <span>Menos: {tempLi !== null ? activeWordList[tempLi]?.w : '—'}</span>
+                              </span>
+                            </div>
+                          </div>
+
                           <button
                             type="button"
-                            onClick={prevForced}
-                            disabled={forcedIdx === 0}
-                            className="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer transition-colors"
+                            onClick={isNat ? submitForced : submitAdapted}
+                            className={`min-h-[42px] px-4 sm:px-6 py-2 rounded-xl font-extrabold text-[11px] sm:text-xs uppercase tracking-wider transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+                              isReady
+                                ? 'bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm'
+                                : 'bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-300 dark:hover:bg-slate-700'
+                            }`}
                           >
-                            ‹ Anterior
+                            {activeIdx + 1 < activeList.length
+                              ? isReady
+                                ? 'Próximo ›'
+                                : 'Pular / Próx. ›'
+                              : isNat
+                              ? discLaunchMode === 'free_natural'
+                                ? 'Ver Resultado ›'
+                                : 'Ir ao Adaptado ›'
+                              : 'Salvar e Avançar ›'}
                           </button>
-                          <div className="hidden md:flex items-center gap-2 text-xs">
-                            <span
-                              className={`px-2.5 py-1 rounded-lg font-bold inline-flex items-center gap-1.5 ${
-                                tempMost
-                                  ? 'bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-200'
-                                  : 'bg-slate-100 dark:bg-slate-800 text-slate-400'
-                              }`}
-                            >
-                              <PlusCircle className="w-3.5 h-3.5 shrink-0" />
-                              <span>Mais: {tempMi !== null ? questions.forced[forcedIdx].words[tempMi]?.w : 'Pendente'}</span>
-                            </span>
-                            <span
-                              className={`px-2.5 py-1 rounded-lg font-bold inline-flex items-center gap-1.5 ${
-                                tempLeast
-                                  ? 'bg-rose-100 dark:bg-rose-950 text-rose-800 dark:text-rose-200'
-                                  : 'bg-slate-100 dark:bg-slate-800 text-slate-400'
-                              }`}
-                            >
-                              <MinusCircle className="w-3.5 h-3.5 shrink-0" />
-                              <span>Menos: {tempLi !== null ? questions.forced[forcedIdx].words[tempLi]?.w : 'Pendente'}</span>
-                            </span>
-                          </div>
                         </div>
-
-                        <button
-                          type="button"
-                          onClick={submitForced}
-                          className={`w-full sm:w-auto px-7 py-3 rounded-xl font-extrabold text-xs uppercase tracking-wider transition-all cursor-pointer ${
-                            tempMost && tempLeast && tempMost !== tempLeast
-                              ? 'bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg'
-                              : 'bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-300 dark:hover:bg-slate-700'
-                          }`}
-                        >
-                          {forcedIdx + 1 < questions.forced.length
-                            ? tempMost && tempLeast && tempMost !== tempLeast
-                              ? 'Próxima Pergunta ›'
-                              : 'Pular / Próxima ›'
-                            : 'Salvar Bloco 1 e Avançar ›'}
-                        </button>
-                      </div>
-                    ) : phase === 'strengths' ? (
+                      );
+                    })() : phase === 'strengths' ? (
                       <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
                         <div className="flex items-center gap-3">
                           <button
@@ -2743,7 +3204,7 @@ export default function App() {
                             ‹ Anterior
                           </button>
                           <span className="text-xs text-slate-500 dark:text-slate-400 font-semibold">
-                            Item {strengthsItemIdx + 1} de {strengthsItems.length} do Bloco 2
+                            Item {strengthsItemIdx + 1} de {strengthsItems.length} da Etapa 2
                           </span>
                         </div>
 
@@ -2760,7 +3221,7 @@ export default function App() {
                             ? isDiscQuestionAnswered(doneQ)
                               ? 'Próxima Pergunta ›'
                               : 'Pular / Próxima ›'
-                            : 'Salvar Bloco 2 e Avançar ›'}
+                            : 'Salvar Etapa 2 e Avançar ›'}
                         </button>
                       </div>
                     ) : (
@@ -2806,113 +3267,90 @@ export default function App() {
                     </div>
                   )}
 
-                  {/* FASE 1: ESCOLHA FORÇADA */}
-                  {phase === 'forced' && (
-                    <div className="space-y-3 sm:space-y-4">
-                      <div>
-                        <h2 className="text-lg sm:text-2xl lg:text-3xl font-black text-slate-900 dark:text-white leading-tight mb-1">
-                          Qual palavra é <span className="text-emerald-600 dark:text-emerald-400">MAIS</span> parecida com você — e qual é a <span className="text-rose-600 dark:text-rose-400">MENOS</span>?
-                        </h2>
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
-                            Selecione exatamente 1 <strong>Mais</strong> e 1 <strong>Menos</strong>. Cada palavra só pode ser selecionada uma vez.
-                          </p>
-                          <span className="hidden sm:inline font-mono text-[11px] text-slate-400">
-                            Atalhos: [A–D] (1º=Mais · 2º=Menos) · [← / →]
-                          </span>
-                        </div>
-                      </div>
+                  {/* ETAPA 1A: PERFIL NATURAL (24 quadras em linhas horizontais com explicação) */}
+                  {phase === 'forced' && questions.forced[forcedIdx] && (
+                    <DiscForcedChoicePanel
+                      mode="natural"
+                      question={questions.forced[forcedIdx]}
+                      currentIndex={forcedIdx}
+                      totalInRound={questions.forced.length}
+                      participantName={currentUser?.name || participantName}
+                      selectedMost={tempMost}
+                      selectedLeast={tempLeast}
+                      selectedMi={tempMi}
+                      selectedLi={tempLi}
+                      onSelectMost={(w, p) => {
+                        const isMost = tempMost === w.s || tempMi === p;
+                        if (isMost) {
+                          setTempMost(null);
+                          setTempMi(null);
+                        } else {
+                          if (tempLeast === w.s || tempLi === p) {
+                            setTempLeast(null);
+                            setTempLi(null);
+                          }
+                          setTempMost(w.s);
+                          setTempMi(p);
+                        }
+                      }}
+                      onSelectLeast={(w, p) => {
+                        const isLeast = tempLeast === w.s || tempLi === p;
+                        if (isLeast) {
+                          setTempLeast(null);
+                          setTempLi(null);
+                        } else {
+                          if (tempMost === w.s || tempMi === p) {
+                            setTempMost(null);
+                            setTempMi(null);
+                          }
+                          setTempLeast(w.s);
+                          setTempLi(p);
+                        }
+                      }}
+                    />
+                  )}
 
-                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3.5">
-                        {questions.forced[forcedIdx].words.map((w, p) => {
-                          const isMost = tempMost === w.s || tempMi === p;
-                          const isLeast = tempLeast === w.s || tempLi === p;
-                          const letter = String.fromCharCode(65 + p);
-
-                          return (
-                            <div
-                              key={`${w.s}-${p}`}
-                              className={`rounded-2xl p-3.5 sm:p-4 border-2 transition-all duration-150 flex flex-col justify-between gap-2.5 sm:gap-3 ${
-                                isMost
-                                  ? 'border-emerald-500 bg-emerald-50/50 dark:bg-emerald-950/25 shadow-xs'
-                                  : isLeast
-                                  ? 'border-rose-500 bg-rose-50/50 dark:bg-rose-950/25 shadow-xs'
-                                  : 'border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/40 hover:border-slate-300 dark:hover:border-slate-700'
-                              }`}
-                            >
-                              <div className="flex items-center gap-2.5">
-                                <span
-                                  className={`w-6 h-6 sm:w-7 sm:h-7 rounded-lg flex items-center justify-center font-black text-xs shrink-0 ${
-                                    isMost
-                                      ? 'bg-emerald-600 text-white'
-                                      : isLeast
-                                      ? 'bg-rose-600 text-white'
-                                      : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300'
-                                  }`}
-                                >
-                                  {letter}
-                                </span>
-                                <span className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
-                                  {w.w}
-                                </span>
-                              </div>
-
-                              <div className="flex gap-2 pt-0.5">
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    if (isMost) {
-                                      setTempMost(null);
-                                      setTempMi(null);
-                                    } else {
-                                      if (tempLeast === w.s || tempLi === p) {
-                                        setTempLeast(null);
-                                        setTempLi(null);
-                                      }
-                                      setTempMost(w.s);
-                                      setTempMi(p);
-                                    }
-                                  }}
-                                  className={`flex-1 py-2 px-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
-                                    isMost
-                                      ? 'bg-emerald-600 text-white shadow-xs'
-                                      : 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 border border-emerald-200/60 dark:border-emerald-800/60'
-                                  }`}
-                                >
-                                  <PlusCircle className="w-4 h-4 shrink-0" />
-                                  <span>{isMost ? '✓ Mais' : 'Mais'}</span>
-                                </button>
-
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    if (isLeast) {
-                                      setTempLeast(null);
-                                      setTempLi(null);
-                                    } else {
-                                      if (tempMost === w.s || tempMi === p) {
-                                        setTempMost(null);
-                                        setTempMi(null);
-                                      }
-                                      setTempLeast(w.s);
-                                      setTempLi(p);
-                                    }
-                                  }}
-                                  className={`flex-1 py-2 px-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
-                                    isLeast
-                                      ? 'bg-rose-600 text-white shadow-xs'
-                                      : 'bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-900/60 border border-rose-200/60 dark:border-rose-800/60'
-                                  }`}
-                                >
-                                  <MinusCircle className="w-4 h-4 shrink-0" />
-                                  <span>{isLeast ? '✓ Menos' : 'Menos'}</span>
-                                </button>
-                              </div>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    </div>
+                  {/* ETAPA 1B: PERFIL ADAPTADO (24 quadras separadas em linhas horizontais com explicação) */}
+                  {phase === 'adapted' && questions.adaptedForced?.[adaptedIdx] && (
+                    <DiscForcedChoicePanel
+                      mode="adapted"
+                      question={questions.adaptedForced[adaptedIdx]}
+                      currentIndex={adaptedIdx}
+                      totalInRound={questions.adaptedForced.length}
+                      participantName={currentUser?.name || participantName}
+                      selectedMost={tempMost}
+                      selectedLeast={tempLeast}
+                      selectedMi={tempMi}
+                      selectedLi={tempLi}
+                      onSelectMost={(w, p) => {
+                        const isMost = tempMost === w.s || tempMi === p;
+                        if (isMost) {
+                          setTempMost(null);
+                          setTempMi(null);
+                        } else {
+                          if (tempLeast === w.s || tempLi === p) {
+                            setTempLeast(null);
+                            setTempLi(null);
+                          }
+                          setTempMost(w.s);
+                          setTempMi(p);
+                        }
+                      }}
+                      onSelectLeast={(w, p) => {
+                        const isLeast = tempLeast === w.s || tempLi === p;
+                        if (isLeast) {
+                          setTempLeast(null);
+                          setTempLi(null);
+                        } else {
+                          if (tempMost === w.s || tempMi === p) {
+                            setTempMost(null);
+                            setTempMi(null);
+                          }
+                          setTempLeast(w.s);
+                          setTempLi(p);
+                        }
+                      }}
+                    />
                   )}
 
                   {/* FASE 2: FORÇA & LIDERANÇA (1 AFIRMAÇÃO INDIVIDUAL POR VEZ) */}
@@ -3040,7 +3478,8 @@ export default function App() {
               }}
             />
           </div>
-        )}
+          );
+        })()}
       </main>
 
       {/* BARRA INTEGRADA PERMANENTE DA CENTRAL DE RELATÓRIOS (CROSS-AREA PREV/NEXT + SUMÁRIO) */}
@@ -3166,6 +3605,7 @@ export default function App() {
       <OfflineIndicator />
       <PWAInstallPopup />
       <CloudAutoUpdateToast />
+      <SubmissionStatusToast />
     </div>
   );
 }

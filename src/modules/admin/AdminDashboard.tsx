@@ -1140,6 +1140,29 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             getOrgInviteUrl={getCleanDiscInviteUrl}
             onTestInviteUrl={onTestInviteUrl}
             onProvisionOrgWorkspace={provisionOrgWorkspace}
+            onCompanyMotorUpdated={(companyId, info) => {
+              const latest = getStoredCompanies().find((c) => c.id === companyId);
+              if (!latest) return;
+              const nextComp: Company = {
+                ...latest,
+                motorMode: info.mode,
+                inboxPendingCount: info.inboxPendingCount,
+                ...(info.driveFolderPath ? { driveFolderPath: info.driveFolderPath } : {}),
+                ...(info.driveFolderUrl ? { driveFolderUrl: info.driveFolderUrl } : {}),
+                ...(info.spreadsheetUrl ? { spreadsheetUrl: info.spreadsheetUrl } : {}),
+              };
+              if (
+                latest.motorMode === nextComp.motorMode &&
+                latest.inboxPendingCount === nextComp.inboxPendingCount &&
+                latest.driveFolderPath === nextComp.driveFolderPath &&
+                latest.driveFolderUrl === nextComp.driveFolderUrl &&
+                latest.spreadsheetUrl === nextComp.spreadsheetUrl
+              ) {
+                return;
+              }
+              const updatedList = saveCompany(nextComp);
+              setCompanies(updatedList);
+            }}
           />
         )}
 

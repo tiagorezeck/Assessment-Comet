@@ -1,5 +1,6 @@
 import { CompletedTestRecord } from '../../types/auth';
 import { DiscStyle, Scores } from '../../types/disc';
+import { DISC_BAND_LIMITS } from '../../utils/discScale';
 import {
   InterrelationCategory,
   InterrelationCategoryMeta,
@@ -154,7 +155,12 @@ export function classificarInterrelacao(
 
   // 3. Regras de "Confrontativo" (Atenção a Atritos / Vermelho) — Situações de alta fricção comportamental sob pressão
   // Caso 3.1: Dois perfis D com alta intensidade (disputa direta por comando e controle)
-  if (styleA === 'D' && styleB === 'D' && sA.D >= 65 && sB.D >= 65) {
+  if (
+    styleA === 'D' &&
+    styleB === 'D' &&
+    sA.D >= DISC_BAND_LIMITS.MUITO_ALTO_MIN &&
+    sB.D >= DISC_BAND_LIMITS.MUITO_ALTO_MIN
+  ) {
     return {
       category: 'confrontativo',
       reason: 'Ambos possuem estilo primário de Dominância com alta intensidade, o que pode suscitar disputa velada por controle, sobreposição de autoridade e decisões unilaterais.',

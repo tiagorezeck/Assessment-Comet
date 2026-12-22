@@ -567,10 +567,10 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
       accentBg: 'bg-[#F26522]/10 text-[#F26522] border-[#F26522]/30',
       accentGlow: 'rgba(242, 101, 34, 0.35)',
       testName: 'DISC — Perfil Comportamental',
-      estimatedMinutes: 12,
-      testDesc: 'Mapeia os 4 fatores universais (D, I, S, C) e a dispersão dos 12 traços essenciais.',
+      estimatedMinutes: 30,
+      testDesc: 'Etapa 1A gratuita (Natural · 24 grupos) + Completo (Adaptado, Liderança e Coerência).',
       methodologyInfo:
-        'Fundamentado na teoria de William Moulton Marston com metodologia proprietária COMET de 12 traços integrados e matriz cromática de alta dispersão.',
+        'Fundamentado na teoria de William Moulton Marston com metodologia ipsativa simétrica de Natural e Adaptado separados, explicação em cada palavra e matriz de 12 traços.',
     },
     {
       id: 'bigfive',
@@ -688,6 +688,7 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
   };
 
   const isPhaseUnlocked = (track: TrackPhase): boolean => {
+    if (track.id === 'disc') return true;
     if (isReadOnlyLocalMode) return Boolean(testsByType[track.id]);
     if (testsByType[track.id]) return true;
     if (track.trackId === 'bonus') return showBonusArea;
@@ -1270,9 +1271,11 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
             } gap-3 sm:gap-4 relative z-10`}
           >
             {tracks.map((track, idx) => {
-              const isCompleted = !!testsByType[track.id];
-              const phaseUnlocked = isPhaseUnlocked(track);
               const record = testsByType[track.id];
+              const isDiscNaturalOnly =
+                track.id === 'disc' && record?.discCompletionStage === 'natural_only';
+              const isCompleted = Boolean(record) && !isDiscNaturalOnly;
+              const phaseUnlocked = isPhaseUnlocked(track);
               const isFocused = focusedTrackId === track.id;
 
               const emblemState: EmblemState = isCompleted
@@ -1286,6 +1289,8 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
                 ? track.id === 'disc'
                   ? `DISC: ${record?.primaryStyle || 'D'}`
                   : `${track.badgeLabel}`
+                : isDiscNaturalOnly
+                ? `Nat: ${record?.primaryStyle || 'D'}`
                 : undefined;
 
               return (
@@ -1424,9 +1429,11 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
           } gap-3.5 items-stretch`}
         >
           {tracks.map((track) => {
-            const isCompleted = !!testsByType[track.id];
-            const phaseUnlocked = isPhaseUnlocked(track);
             const record = testsByType[track.id];
+            const isDiscNaturalOnly =
+              track.id === 'disc' && record?.discCompletionStage === 'natural_only';
+            const isCompleted = Boolean(record) && !isDiscNaturalOnly;
+            const phaseUnlocked = isPhaseUnlocked(track);
 
             const emblemState: EmblemState = isCompleted
               ? 'completed'
@@ -1517,6 +1524,10 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
                           <Check className="w-3 h-3 stroke-[3]" />
                           <span>Concluído</span>
                         </span>
+                      ) : isDiscNaturalOnly ? (
+                        <span className="inline-flex items-center gap-1 text-[10px] font-bold text-amber-800 dark:text-amber-300 bg-amber-100/80 dark:bg-amber-950/60 px-2 py-0.5 rounded-md">
+                          <span>Natural ok · Faltam 88</span>
+                        </span>
                       ) : !phaseUnlocked ? (
                         <span className="inline-flex items-center gap-1 text-[10px] font-bold text-slate-500 dark:text-slate-400 bg-slate-200/70 dark:bg-slate-800 px-2 py-0.5 rounded-md">
                           <Lock className="w-2.5 h-2.5" />
@@ -1525,11 +1536,11 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
                       ) : (
                         <span className="inline-flex items-center gap-1 text-[10px] font-bold text-amber-700 dark:text-amber-300 bg-amber-100/70 dark:bg-amber-950/50 px-2 py-0.5 rounded-md">
                           <Sparkles className="w-2.5 h-2.5 text-amber-500" />
-                          <span>Liberado</span>
+                          <span>{track.id === 'disc' ? 'Etapa 1 Grátis' : 'Liberado'}</span>
                         </span>
                       )}
 
-                      {isCompleted && record?.completedAt && (
+                      {(isCompleted || isDiscNaturalOnly) && record?.completedAt && (
                         <span className="text-[9px] text-slate-400 font-medium">
                           {new Date(record.completedAt).toLocaleDateString('pt-BR', {
                             day: '2-digit',
@@ -1558,6 +1569,23 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
                       >
                         <FileText className="w-3 h-3 text-[#F26522]" />
                         <span>Abrir Detalhes da Fase</span>
+                      </button>
+                    </>
+                  ) : isDiscNaturalOnly ? (
+                    <>
+                      <button
+                        onClick={() => handleOpenPhaseResult(track)}
+                        className="w-full py-2 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-slate-800 dark:hover:bg-slate-700 text-white font-bold text-xs transition-colors cursor-pointer flex items-center justify-center gap-1.5 shadow-2xs"
+                      >
+                        <ExternalLink className="w-3.5 h-3.5" />
+                        <span>Ver Natural (1 pág.)</span>
+                      </button>
+                      <button
+                        onClick={() => onStartDiscTest()}
+                        className="w-full py-1 text-[10px] font-bold text-[#F26522] hover:opacity-80 transition-colors cursor-pointer flex items-center justify-center gap-1"
+                      >
+                        <span>Continuar Completo (+88)</span>
+                        <ArrowRight className="w-3 h-3" />
                       </button>
                     </>
                   ) : (

@@ -239,7 +239,7 @@ export const PhaseDetailModal: React.FC<PhaseDetailModalProps> = ({
 
   // Manipulador para início de teste disparado pelo mapa
   const handleStartTestFromMap = (testId: string) => {
-    if (!isTestUnlockedForUser(currentUser, testId) && onRequestUnlockTest) {
+    if (testId !== 'disc' && !isTestUnlockedForUser(currentUser, testId) && onRequestUnlockTest) {
       onClose();
       onRequestUnlockTest(testId);
       return;

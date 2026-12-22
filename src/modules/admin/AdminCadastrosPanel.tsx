@@ -59,6 +59,7 @@ import { InterrelationsTab } from '../interrelations/InterrelationsTab';
 import { LeadershipDiagnosis } from '../../components/team/LeadershipDiagnosis';
 import { ChallengeMap } from '../personal/challenge-map/ChallengeMap';
 import { WhatsAppWebLink } from '../../components/ui/WhatsAppWebLink';
+import { AdminCompanyMotorCard } from './AdminCompanyMotorCard';
 
 export type CadastrosMode = 'companies' | 'professionals' | 'people';
 type OrgWorkspaceTab = 'collaborators' | 'matrix' | 'interrelations' | 'leaders' | 'tests' | 'candidates';
@@ -85,6 +86,16 @@ interface AdminCadastrosPanelProps {
   onProvisionOrgWorkspace?: (
     comp: Company
   ) => Promise<{ ok: boolean; message: string; workspace?: any }>;
+  onCompanyMotorUpdated?: (
+    companyId: string,
+    info: {
+      mode: 'global' | 'dedicated';
+      inboxPendingCount: number;
+      driveFolderPath?: string;
+      driveFolderUrl?: string;
+      spreadsheetUrl?: string;
+    }
+  ) => void;
 }
 
 const DIMENSION_TAGLINES: Record<string, string> = {
@@ -161,6 +172,7 @@ export const AdminCadastrosPanel: React.FC<AdminCadastrosPanelProps> = ({
   getOrgInviteUrl,
   onTestInviteUrl,
   onProvisionOrgWorkspace,
+  onCompanyMotorUpdated,
 }) => {
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [search, setSearch] = useState('');
@@ -600,6 +612,11 @@ export const AdminCadastrosPanel: React.FC<AdminCadastrosPanelProps> = ({
               <span>{orgSyncFeedback.message}</span>
             </div>
           )}
+
+          <AdminCompanyMotorCard
+            company={selectedOrg}
+            onMotorUpdated={(info) => onCompanyMotorUpdated?.(selectedOrg.id, info)}
+          />
 
           {/* Botões exatamente iguais à visão da Empresa */}
           <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
@@ -1075,8 +1092,16 @@ export const AdminCadastrosPanel: React.FC<AdminCadastrosPanelProps> = ({
                           {ledger?.activePlanName || 'Sem plano ativo'}
                         </strong>
                       </div>
-                      {(comp.spreadsheetUrl || comp.driveFolderUrl) && (
-                        <div className="flex items-center gap-2 pt-1.5" onClick={(e) => e.stopPropagation()}>
+                      {(comp.spreadsheetUrl || comp.driveFolderUrl || comp.motorMode === 'dedicated') && (
+                        <div className="flex flex-wrap items-center gap-2 pt-1.5" onClick={(e) => e.stopPropagation()}>
+                          {comp.motorMode === 'dedicated' && (
+                            <span
+                              className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 text-[11px] font-bold text-indigo-700 dark:text-indigo-300"
+                              title="Utiliza Motor Drive / Apps Script próprio"
+                            >
+                              <span>Drive Próprio</span>
+                            </span>
+                          )}
                           {comp.spreadsheetUrl && (
                             <a
                               href={comp.spreadsheetUrl}
@@ -1228,6 +1253,14 @@ export const AdminCadastrosPanel: React.FC<AdminCadastrosPanelProps> = ({
                         </td>
                         <td className="py-3.5 px-5 text-right" onClick={(e) => e.stopPropagation()}>
                           <div className="inline-flex items-center gap-1.5">
+                            {comp.motorMode === 'dedicated' && (
+                              <span
+                                className="inline-flex items-center px-2 py-1 rounded-lg border border-indigo-200 dark:border-indigo-800 bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 text-[10px] font-bold"
+                                title="Utiliza Motor Drive / Apps Script próprio"
+                              >
+                                Drive Próprio
+                              </span>
+                            )}
                             {comp.spreadsheetUrl && (
                               <a
                                 href={comp.spreadsheetUrl}

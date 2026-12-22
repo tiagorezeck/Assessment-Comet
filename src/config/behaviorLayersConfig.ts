@@ -19,13 +19,16 @@ export const DISTANCE_THRESHOLDS = {
 } as const;
 
 /**
- * Limites para classificação qualitativa de níveis de fatores (0 a 100)
+ * Limites oficiais simétricos em torno da Linha de Energia 50 (0 a 100)
+ * Sincronizados com src/utils/discScale.ts
  */
 export const LEVEL_THRESHOLDS = {
-  BAIXO_MAX: 39,      // abaixo de 40: baixo
-  MEDIO_MIN: 40,      // 40 a 59: médio
-  MEDIO_MAX: 59,
-  ALTO_MIN: 60,       // 60 ou mais: alto
+  MUITO_BAIXO_MAX: 30, // <= 30: muito baixo (pólo oposto intenso)
+  BAIXO_MAX: 44,       // 31 a 44: baixo (abaixo da linha de energia)
+  MEDIO_MIN: 45,       // 45 a 55: zona neutra / linha de energia 50
+  MEDIO_MAX: 55,
+  ALTO_MIN: 56,        // 56 a 69: alto (acima da linha de energia)
+  MUITO_ALTO_MIN: 70,  // >= 70: muito alto (forte / intenso)
 } as const;
 
 /**
@@ -141,8 +144,8 @@ export const ORIENTACAO_ATUAL_TEXTOS = {
  */
 export const PERFIS_EQUILIBRADOS_DESAFIOS = {
   versatil: {
-    titulo: 'Perfil Versátil: Ampla Transição entre Estilos',
-    identificacao: 'Seu perfil apresenta pontuações equilibradas em faixa moderada nos quatro estilos DISC, indicando facilidade em acessar diferentes modos de agir conforme o cenário.',
+    titulo: 'Perfil Achatado / Zona Neutra: Próximo da Linha de Energia 50',
+    identificacao: 'Os quatro fatores DISC aparecem concentrados na zona neutra (45 a 55), perto da linha central de energia. Isso pode indicar alta adaptabilidade situacional, fase de transição profissional ou respostas cautelosas sem priorizar um estilo dominante.',
     desafiosPossiveis: [
       'Oscilar com frequência entre estilos, o que pode dificultar que as outras pessoas prevejam como você costuma reagir no dia a dia.',
       'Sentir dúvida sobre qual caminho seguir primeiro, correndo o risco de tentar atender a tudo ao mesmo tempo e se sobrecarregar.',

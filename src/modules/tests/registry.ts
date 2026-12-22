@@ -32,10 +32,10 @@ export const AVAILABLE_TESTS: TestDefinition[] = [
     dimensionId: 'comportamento',
     dimensionName: 'Comportamento',
     description:
-      'Mapeia os 4 fatores universais (D, I, S, C), forças de liderança e a matriz de 12 traços essenciais.',
+      'Etapa 1A gratuita (Natural · 24 grupos) + Completo (Adaptado · Liderança · Coerência).',
     status: 'active',
-    questionCount: 91,
-    estimatedMinutes: 12,
+    questionCount: 112,
+    estimatedMinutes: 30,
     badgeColor: '#F26522',
     defaultPrice: 97,
   },

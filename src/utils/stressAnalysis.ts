@@ -3,6 +3,7 @@
 // ============================================================================
 
 import { Scores } from '../types/disc';
+import { crossesEnergyLine, DISC_BAND_LIMITS, DISC_ENERGY_LINE } from './discScale';
 
 export interface TraitInfo {
   key: string;
@@ -127,6 +128,7 @@ export interface DetalheTraçoEstresse {
   esforcoScore: number;
   naturezaEsforco: 'estiramento' | 'inibicao' | 'conforto';
   rotuloEsforco: string;
+  cruzouLinha50?: boolean;
 }
 
 export interface DiagnosticoEstresseResult {
@@ -200,32 +202,35 @@ export function calcularDiagnosticoEstresse(
     if (delta > 4) tipo = 'positivo';
     else if (delta < -4) tipo = 'negativo';
 
-    // ── CÁLCULO PSICOMÉTRICO DO ESFORÇO ADAPTATIVO REAL ──
-    // 1. ESTIRAMENTO: O cargo exige competência não-espontânea (u < 50 e m > u).
-    //    Quanto mais baixo o Natural (u) e maior o Adaptado (m), maior o custo de esforço (ex: Exatidão para quem é alto I).
-    // 2. INIBIÇÃO: O cargo exige contenção de um traço natural forte (u > 60 e m < u).
-    // 3. CONFORTO: A pessoa já tem pontuação alta (u >= 50) e apenas expressa seu perfil (ex: Entusiasmo para alto I).
+    // ── CÁLCULO PSICOMÉTRICO REAL: CRUZAMENTO DA LINHA DE ENERGIA 50 ──
+    // Na metodologia clássica (TTI / Thomas PPA), o maior gasto energético ocorre quando
+    // um fator/traço cruza a linha central 50 (Natural de um lado e Adaptado do outro).
+    const cruzouLinha50 = crossesEnergyLine(u, m);
     let esforcoScore = 0;
     let naturezaEsforco: 'estiramento' | 'inibicao' | 'conforto' = 'conforto';
     let rotuloEsforco = 'Zona de Conforto';
 
     if (delta > 0) {
-      if (u < 50) {
-        const gapNatural = 50 - u;
-        esforcoScore = delta * 1.6 + gapNatural * 0.9;
+      if (u <= DISC_BAND_LIMITS.BAIXO_MAX || cruzouLinha50) {
+        const gapNatural = Math.max(0, DISC_ENERGY_LINE - u);
+        esforcoScore = delta * 1.6 + gapNatural * 0.9 + (cruzouLinha50 ? 12 : 0);
         naturezaEsforco = 'estiramento';
-        rotuloEsforco = 'Estiramento Ativo (demanda não-espontânea)';
+        rotuloEsforco = cruzouLinha50
+          ? 'Estiramento Ativo (cruza a linha 50)'
+          : 'Estiramento Ativo (demanda não-espontânea)';
       } else {
         esforcoScore = delta * 0.25;
         naturezaEsforco = 'conforto';
         rotuloEsforco = 'Fluidez & Expressão Natural';
       }
     } else if (delta < -3) {
-      if (u >= 60) {
-        const excesso = u - 55;
-        esforcoScore = Math.abs(delta) * 1.3 + excesso * 0.7;
+      if (u >= DISC_BAND_LIMITS.ALTO_MIN || cruzouLinha50) {
+        const excesso = Math.max(0, u - DISC_ENERGY_LINE);
+        esforcoScore = Math.abs(delta) * 1.3 + excesso * 0.7 + (cruzouLinha50 ? 10 : 0);
         naturezaEsforco = 'inibicao';
-        rotuloEsforco = 'Inibição & Autocontenção';
+        rotuloEsforco = cruzouLinha50
+          ? 'Inibição & Autocontenção (cruza a linha 50)'
+          : 'Inibição & Autocontenção';
       } else {
         esforcoScore = Math.abs(delta) * 0.2;
         naturezaEsforco = 'conforto';
@@ -245,6 +250,7 @@ export function calcularDiagnosticoEstresse(
       esforcoScore: Math.round(esforcoScore),
       naturezaEsforco,
       rotuloEsforco,
+      cruzouLinha50,
     };
 
     sumAbs += Math.abs(delta);

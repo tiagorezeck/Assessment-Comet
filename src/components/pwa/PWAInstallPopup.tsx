@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Download, MonitorSmartphone, Share, Smartphone, X } from 'lucide-react';
+import { Download, Smartphone, X } from 'lucide-react';
 import { usePWAInstall } from '../../hooks/usePWAInstall';
 import { FONT, SANS } from '../../data/discData';
 
@@ -31,13 +31,14 @@ function broadcastDismiss(): void {
 }
 
 export const PWAInstallPopup: React.FC = () => {
-  const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
+  const { isInstallable, isInstalled, install } = usePWAInstall();
   const [open, setOpen] = useState(false);
   const [dontShowAgain, setDontShowAgain] = useState(false);
   const [installing, setInstalling] = useState(false);
 
   useEffect(() => {
-    if (isInstalled || dismissedForSession || isPermanentlyDismissed()) {
+    // Só exibe o popup quando o navegador realmente liberar a instalação direta em 1 clique
+    if (!isInstallable || isInstalled || dismissedForSession || isPermanentlyDismissed()) {
       setOpen(false);
       return;
     }
@@ -46,7 +47,7 @@ export const PWAInstallPopup: React.FC = () => {
       if (!dismissedForSession && !isPermanentlyDismissed()) {
         setOpen(true);
       }
-    }, 1800);
+    }, 1200);
 
     const handleGlobalDismiss = () => setOpen(false);
     window.addEventListener(DISMISS_EVENT, handleGlobalDismiss);
@@ -55,9 +56,9 @@ export const PWAInstallPopup: React.FC = () => {
       window.clearTimeout(timer);
       window.removeEventListener(DISMISS_EVENT, handleGlobalDismiss);
     };
-  }, [isInstalled]);
+  }, [isInstallable, isInstalled]);
 
-  if (!open || isInstalled) return null;
+  if (!open || !isInstallable || isInstalled) return null;
 
   const handleClose = () => {
     dismissedForSession = true;
@@ -69,20 +70,17 @@ export const PWAInstallPopup: React.FC = () => {
   };
 
   const handleInstallNow = async () => {
-    if (isInstallable) {
-      setInstalling(true);
-      try {
-        const accepted = await install();
-        if (accepted) {
-          setPermanentlyDismissed();
-          dismissedForSession = true;
-          setOpen(false);
-          broadcastDismiss();
-          return;
-        }
-      } finally {
-        setInstalling(false);
+    setInstalling(true);
+    try {
+      const accepted = await install();
+      if (accepted) {
+        setPermanentlyDismissed();
       }
+      dismissedForSession = true;
+      setOpen(false);
+      broadcastDismiss();
+    } finally {
+      setInstalling(false);
     }
   };
 
@@ -130,37 +128,10 @@ export const PWAInstallPopup: React.FC = () => {
                 </button>
               </div>
               <p className="text-xs text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">
-                Adicione à tela inicial do celular ou ao computador para abrir mais rápido, em tela cheia, como um app nativo.
+                Clique abaixo para instalar o app no seu dispositivo e abrir mais rápido, em tela cheia.
               </p>
             </div>
           </div>
-
-          {/* Instrução específica para iOS / Navegadores sem prompt automático */}
-          {!isInstallable && isIOS && (
-            <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/80 text-xs text-slate-700 dark:text-slate-200 space-y-1">
-              <div className="font-bold flex items-center gap-1.5 text-slate-900 dark:text-white">
-                <Share className="w-3.5 h-3.5 text-sky-600" />
-                <span>Como instalar no iPhone / iPad:</span>
-              </div>
-              <p className="leading-relaxed text-[11px] text-slate-600 dark:text-slate-300">
-                1. Toque em <strong>Compartilhar</strong> na barra do Safari.<br />
-                2. Escolha <strong>Adicionar à Tela de Início</strong>.<br />
-                3. Confirme tocando em <strong>Adicionar</strong>.
-              </p>
-            </div>
-          )}
-
-          {!isInstallable && !isIOS && (
-            <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/80 text-xs text-slate-700 dark:text-slate-200 space-y-1">
-              <div className="font-bold flex items-center gap-1.5 text-slate-900 dark:text-white">
-                <MonitorSmartphone className="w-3.5 h-3.5 text-indigo-600" />
-                <span>Como instalar neste dispositivo:</span>
-              </div>
-              <p className="leading-relaxed text-[11px] text-slate-600 dark:text-slate-300">
-                No <strong>Chrome</strong> ou <strong>Edge</strong>, clique no ícone de instalação na barra de endereço ou abra o menu <strong>⋮</strong> e escolha <strong>Instalar Assessment COMET</strong> / <strong>Adicionar à tela inicial</strong>.
-              </p>
-            </div>
-          )}
 
           {/* Checkbox: Não mostrar mais */}
           <label className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300 cursor-pointer select-none">
@@ -173,27 +144,17 @@ export const PWAInstallPopup: React.FC = () => {
             <span>Não mostrar este aviso novamente</span>
           </label>
 
-          {/* Ações */}
+          {/* Ações diretas */}
           <div className="flex items-center gap-2">
-            {isInstallable ? (
-              <button
-                type="button"
-                disabled={installing}
-                onClick={() => void handleInstallNow()}
-                className="flex-1 py-2.5 px-4 rounded-xl bg-[#F26522] hover:bg-[#d95517] disabled:opacity-60 text-white text-xs font-extrabold inline-flex items-center justify-center gap-2 shadow-sm cursor-pointer transition-colors"
-              >
-                <Download className="w-4 h-4 shrink-0" />
-                <span>{installing ? 'Abrindo...' : 'Instalar Agora'}</span>
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={handleClose}
-                className="flex-1 py-2.5 px-4 rounded-xl bg-[#F26522] hover:bg-[#d95517] text-white text-xs font-extrabold inline-flex items-center justify-center gap-2 shadow-sm cursor-pointer transition-colors"
-              >
-                <span>Entendi</span>
-              </button>
-            )}
+            <button
+              type="button"
+              disabled={installing}
+              onClick={() => void handleInstallNow()}
+              className="flex-1 py-2.5 px-4 rounded-xl bg-[#F26522] hover:bg-[#d95517] disabled:opacity-60 text-white text-xs font-extrabold inline-flex items-center justify-center gap-2 shadow-sm cursor-pointer transition-colors"
+            >
+              <Download className="w-4 h-4 shrink-0" />
+              <span>{installing ? 'Instalando...' : 'Instalar Agora'}</span>
+            </button>
             <button
               type="button"
               onClick={handleClose}

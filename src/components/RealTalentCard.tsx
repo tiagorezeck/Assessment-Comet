@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { DiscStyle, ProfileBreakdown, Scores } from '../types/disc';
 import { BLENDS, FONT, NAVY, PROFILES, SANS, T } from '../data/discData';
 import { deriveBreakdownFromScores, getBlend, getPrimary } from '../utils/scoring';
+import { classifyDiscBand, DISC_BAND_LIMITS, getDiscBandColor } from '../utils/discScale';
 import {
   Sparkles,
   Award,
@@ -242,9 +243,10 @@ export const RealTalentCard: React.FC<RealTalentCardProps> = ({
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           {(['D', 'I', 'S', 'C'] as DiscStyle[]).map((k) => {
             const val = scores[k];
-            const isHigh = val >= 65;
-            const isMid = val >= 40 && val < 65;
-            const levelTag = isHigh ? 'Alto' : isMid ? 'Moderado' : 'Discreto';
+            const band = classifyDiscBand(val);
+            const isHigh = val >= DISC_BAND_LIMITS.ALTO_MIN;
+            const isMid = band.isNeutral;
+            const levelTag = band.shortLabel;
             const tok = T[k];
 
             return (
@@ -360,7 +362,7 @@ export const RealTalentCard: React.FC<RealTalentCardProps> = ({
                     <div
                       style={{
                         width: `${t.score}%`,
-                        background: t.score >= 70 ? '#10b981' : t.score >= 50 ? '#3b82f6' : '#94a3b8',
+                        background: getDiscBandColor(t.score),
                       }}
                       className="h-full rounded-full transition-all duration-300"
                     />
@@ -650,7 +652,7 @@ export const TalentosCompetenciasCard: React.FC<TalentosCompetenciasCardProps> =
               <div
                 style={{
                   width: `${t.score}%`,
-                  background: t.score >= 70 ? '#10b981' : t.score >= 50 ? '#3b82f6' : '#94a3b8',
+                  background: getDiscBandColor(t.score),
                 }}
                 className="h-full rounded-full transition-all duration-300"
               />

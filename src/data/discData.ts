@@ -455,7 +455,7 @@ export const FORCED_BANK: ForcedQuestion[] = [
         "s": "S"
       },
       {
-        "w": "Sistemático",
+        "w": "Criterioso",
         "s": "C"
       }
     ]
@@ -569,15 +569,15 @@ export const FORCED_BANK: ForcedQuestion[] = [
     "id": "fb27",
     "words": [
       {
-        "w": "Competitivo",
+        "w": "Audaz",
         "s": "D"
       },
       {
-        "w": "Inspirador",
+        "w": "Envolvente",
         "s": "I"
       },
       {
-        "w": "Confiável",
+        "w": "Cooperativo",
         "s": "S"
       },
       {
@@ -623,7 +623,7 @@ export const FORCED_BANK: ForcedQuestion[] = [
         "s": "S"
       },
       {
-        "w": "Exigente",
+        "w": "Acurado",
         "s": "C"
       }
     ]
@@ -640,7 +640,7 @@ export const FORCED_BANK: ForcedQuestion[] = [
         "s": "I"
       },
       {
-        "w": "Firme",
+        "w": "Sólido",
         "s": "S"
       },
       {
@@ -1102,7 +1102,7 @@ export const FORCED_BANK: ForcedQuestion[] = [
         "s": "I"
       },
       {
-        "w": "Acolhedor",
+        "w": "Receptivo",
         "s": "S"
       },
       {

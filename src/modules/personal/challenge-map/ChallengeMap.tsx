@@ -103,21 +103,28 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
             dimensionId: 'comportamento',
             dimensionName: 'Comportamento',
             accentColor: '#F26522',
-            estimatedMinutes: 12,
-            description: 'Mapeia os 4 fatores universais (D, I, S, C) e a dispersão dos 12 traços essenciais.',
+            estimatedMinutes: 30,
+            description: 'Mapeia os 4 fatores universais (D, I, S, C) com Natural e Adaptado separados.',
             objective: 'Identificar seu padrão natural e adaptado de comunicação, liderança, reação a pressões e tomada de decisão.',
-            investigates: 'Como você age em situações de alta exigência, ritmos de resposta interpessoal e alinhamento funcional.',
-            reveals: 'Seu perfil primário, dispersão de forças nos 4 quadrantes e matriz cromática de alta precisão executiva.',
+            investigates: 'Como você age espontaneamente (Natural) vs. exigências do trabalho (Adaptado), pressões e alinhamento funcional.',
+            reveals: 'Seu perfil primário, esforço adaptativo, pontos cegos sob pressão e matriz de 12 traços.',
             structure: [
-              { title: 'Seção 1: Escolha Forçada', desc: '28 blocos de palavras para traçar seu perfil puro.' },
-              { title: 'Seção 2: Cenários Situacionais', desc: '20 situações profissionais reais de estresse e decisão.' },
-              { title: 'Seção 3: Autoavaliação de Traços', desc: '20 itens na matriz fina de 12 traços comportamentais.' },
+              { title: 'Etapa 1A: Perfil Natural (Grátis)', desc: '24 grupos explicados sobre como você realmente é.' },
+              { title: 'Etapa 1B: Perfil Adaptado', desc: '24 grupos explicados sobre exigências do trabalho.' },
+              { title: 'Etapa 2: Forças & Liderança', desc: '48 afirmações em escala de 1 a 5 (módulo complementar).' },
+              { title: 'Etapa 3: Coerência de Autoimagem', desc: '16 itens em escala de 1 a 5 para validar consistência.' },
             ],
             record: testsByType['disc'],
-            isCompleted: !!testsByType['disc'],
-            isInProgress: false,
+            isCompleted: Boolean(
+              testsByType['disc'] && testsByType['disc'].discCompletionStage !== 'natural_only'
+            ),
+            isInProgress: Boolean(
+              testsByType['disc'] && testsByType['disc'].discCompletionStage === 'natural_only'
+            ),
             resultBadge: testsByType['disc']
-              ? `Perfil ${testsByType['disc'].blendKey || testsByType['disc'].primaryStyle || 'DISC'}`
+              ? testsByType['disc'].discCompletionStage === 'natural_only'
+                ? `Natural ${testsByType['disc'].primaryStyle || 'DISC'}`
+                : `Perfil ${testsByType['disc'].blendKey || testsByType['disc'].primaryStyle || 'DISC'}`
               : undefined,
           },
           {

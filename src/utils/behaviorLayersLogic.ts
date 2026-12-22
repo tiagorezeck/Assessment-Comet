@@ -101,7 +101,7 @@ export function classifyDistance(nat: number, adp: number): 'pequena' | 'moderad
 export function computeFlutuacao(naturalScores: DiscScores): FlutuacaoResult {
   const factors: DiscFactor[] = ['D', 'I', 'S', 'C'];
   
-  // Encontra fatores com pontuação em nível baixo (< 40)
+  // Encontra fatores abaixo da Linha de Energia 50 (<= 44)
   const lowCandidateList = factors
     .map((f) => ({ factor: f, score: naturalScores[f] }))
     .filter((item) => item.score <= LEVEL_THRESHOLDS.BAIXO_MAX)
@@ -210,30 +210,20 @@ export function computeOrientacaoAtual(
 }
 
 /**
- * Avalia se o perfil é equilibrado (Versátil ou Intenso nos quatro) para a aba Desafios
+ * Avalia se o perfil é achatado (todos os fatores na zona neutra 45–55 em torno da Linha de Energia 50).
+ * Nota: na metodologia ipsativa real, é matematicamente impossível todos os 4 fatores ficarem >= 60 ao mesmo tempo.
  */
 export function checkBalancedProfile(scores: DiscScores): BalancedProfileResult {
   const vals = [scores.D, scores.I, scores.S, scores.C];
   
-  // 1. Versátil: todos os fatores em nível médio (40 a 59)
-  const allMedium = vals.every(
+  const allNeutral = vals.every(
     (v) => v >= LEVEL_THRESHOLDS.MEDIO_MIN && v <= LEVEL_THRESHOLDS.MEDIO_MAX
   );
-  if (allMedium) {
+  if (allNeutral) {
     return {
       isBalanced: true,
       type: 'versatil',
       content: PERFIS_EQUILIBRADOS_DESAFIOS.versatil,
-    };
-  }
-
-  // 2. Intenso nos quatro: todos os fatores em nível alto (>= 60)
-  const allHigh = vals.every((v) => v >= LEVEL_THRESHOLDS.ALTO_MIN);
-  if (allHigh) {
-    return {
-      isBalanced: true,
-      type: 'intenso',
-      content: PERFIS_EQUILIBRADOS_DESAFIOS.intenso,
     };
   }
 

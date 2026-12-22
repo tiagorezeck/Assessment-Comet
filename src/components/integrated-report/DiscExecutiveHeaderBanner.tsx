@@ -4,6 +4,7 @@ import { PROFILES_CATALOG } from '../../data/discProfilesData';
 import { PROFILES } from '../../data/discData';
 import { FONT, SANS } from '../../data/discData';
 import { buildDiscPlainSummary } from '../../utils/discPlainSummary';
+import { isAboveEnergyLine, isBelowEnergyLine, isNeutralEnergyLine } from '../../utils/discScale';
 import { CometBrandLogo } from '../CometBrandLogo';
 
 interface DiscExecutiveHeaderBannerProps {
@@ -26,7 +27,7 @@ export const DiscExecutiveHeaderBanner: React.FC<DiscExecutiveHeaderBannerProps>
   const s = scores.S ?? 50;
   const c = scores.C ?? 50;
 
-  // Fatores com pontuação >= 50% (ordenados do maior para o menor)
+  // Fatores classificados de forma simétrica em torno da Linha de Energia 50
   const factors = [
     { key: 'I', label: 'Influência', score: i, color: '#eab308' },
     { key: 'D', label: 'Dominância', score: d, color: '#ef4444' },
@@ -34,8 +35,9 @@ export const DiscExecutiveHeaderBanner: React.FC<DiscExecutiveHeaderBannerProps>
     { key: 'C', label: 'Conformidade', score: c, color: '#3b82f6' },
   ].sort((a, b) => b.score - a.score);
 
-  const highFactors = factors.filter((f) => f.score >= 50);
-  const lowFactors = factors.filter((f) => f.score < 50);
+  const highFactors = factors.filter((f) => isAboveEnergyLine(f.score));
+  const neutralFactors = factors.filter((f) => isNeutralEnergyLine(f.score));
+  const lowFactors = factors.filter((f) => isBelowEnergyLine(f.score));
 
   // Normalização de altura para o mini-gráfico (escala 0-100 para altura px 0-55)
   const maxH = 55;
@@ -168,9 +170,38 @@ export const DiscExecutiveHeaderBanner: React.FC<DiscExecutiveHeaderBannerProps>
                 </ul>
               </div>
 
+              {neutralFactors.length > 0 && (
+                <div className="border-t border-rose-200 dark:border-rose-500/20 pt-1">
+                  <span className="text-[9px] uppercase font-bold text-slate-600 dark:text-slate-300 block">
+                    Linha 50 (Neutro):
+                  </span>
+                  <ul className="text-[11px] font-semibold text-slate-700 dark:text-slate-300 space-y-0.5 mt-0.5">
+                    {neutralFactors.map((f) => (
+                      <li key={f.key} className="flex items-center justify-between gap-2">
+                        <span className="flex items-center gap-1">
+                          <span className="text-slate-400">—</span>
+                          <span>{f.label}</span>
+                        </span>
+                        <span className="flex items-center gap-1 shrink-0">
+                          <span className="font-mono tabular-nums text-[10px] text-slate-500 dark:text-slate-400">
+                            {f.score}
+                          </span>
+                          <span
+                            className="w-3.5 h-3.5 rounded-full text-[8px] font-bold text-white flex items-center justify-center shrink-0 opacity-85"
+                            style={{ backgroundColor: f.color }}
+                          >
+                            {f.key}
+                          </span>
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
               <div className="border-t border-rose-200 dark:border-rose-500/20 pt-1">
                 <span className="text-[9px] uppercase font-bold text-slate-700 dark:text-slate-300 block">
-                  Baixo nível de:
+                  Abaixo de 50 (Baixo):
                 </span>
                 <ul className="text-[11px] font-semibold text-slate-700 dark:text-slate-300 space-y-0.5 mt-0.5">
                   {lowFactors.length > 0 ? (
@@ -182,7 +213,7 @@ export const DiscExecutiveHeaderBanner: React.FC<DiscExecutiveHeaderBannerProps>
                         </span>
                         <span className="flex items-center gap-1 shrink-0">
                           <span className="font-mono tabular-nums text-[10px] text-slate-500 dark:text-slate-400">
-                            {f.score}%
+                            {f.score}
                           </span>
                           <span
                             className="w-3.5 h-3.5 rounded-full text-[8px] font-bold text-white flex items-center justify-center shrink-0"

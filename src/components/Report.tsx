@@ -7,11 +7,12 @@ import {
   RadarChart,
   ResponsiveContainer,
 } from 'recharts';
-import { DiscStyle, ProfileBreakdown, Scores } from '../types/disc';
+import { DiscConsistencyResult, DiscStyle, ProfileBreakdown, Scores } from '../types/disc';
 import { PROFILES, BLENDS, T } from '../data/discData';
 import { PROFILES_CATALOG } from '../data/discProfilesData';
 import { deriveBreakdownFromScores, getBlend, getPrimary } from '../utils/scoring';
 import { buildDiscPlainSummary } from '../utils/discPlainSummary';
+import { DISC_BAND_LIMITS, isAboveEnergyLine } from '../utils/discScale';
 import { DiscVerticalBarCard } from './DiscVerticalBarCard';
 import { CometBrandLogo } from './CometBrandLogo';
 import { DiscTransitionProfileCard } from './DiscTransitionProfileCard';
@@ -34,6 +35,7 @@ import { NOTA_FIXA_PERFIL } from '../config/behaviorLayersConfig';
 import { checkBalancedProfile } from '../utils/behaviorLayersLogic';
 import { calcularRadarPontosFortes, calcularRadarPontosFracos } from '../utils/discRadarScores';
 import { PontosFracosDesafiosSection } from './PontosFracosDesafiosSection';
+import { DiscPressureBlindSpotsSection } from './disc/DiscPressureBlindSpotsSection';
 import {
   Check,
   Printer,
@@ -85,6 +87,7 @@ export interface ReportProps {
   name: string;
   onRetake: () => void;
   strengthsResult?: StrengthsResult;
+  consistency?: DiscConsistencyResult;
   onClose?: () => void;
   initialTab?: TabKey;
   initialCompleteMode?: boolean;
@@ -98,6 +101,7 @@ export const Report: React.FC<ReportProps> = ({
   name,
   onRetake,
   strengthsResult,
+  consistency,
   onClose,
   initialTab,
   initialCompleteMode,
@@ -228,7 +232,7 @@ export const Report: React.FC<ReportProps> = ({
   // Resolve o código do arquétipo nos 16 perfis combinados
   const targetScores = current || scores;
   const highTraits = (['D', 'I', 'S', 'C'] as DiscStyle[])
-    .filter((k) => (targetScores[k] ?? 0) > 50)
+    .filter((k) => isAboveEnergyLine(targetScores[k] ?? 50))
     .sort((a, b) => (targetScores[b] ?? 0) - (targetScores[a] ?? 0));
 
   let participantProfileCode = 'CD';
@@ -360,13 +364,13 @@ export const Report: React.FC<ReportProps> = ({
     return [...pontosFracosIntegrados].sort((a, b) => b.current - a.current);
   }, [pontosFracosIntegrados]);
 
-  // Comportamentos com baixa intensidade nos Pontos Fortes (< 50%) que precisam ser trabalhados
+  // Comportamentos abaixo da Linha de Energia 50 (pólo oposto) nos Pontos Fortes
   const comportamentosBaixosParaTrabalhar = useMemo(() => {
     const baixos = pontosFortesIntegrados
-      .filter((p) => p.current < 50)
+      .filter((p) => p.current <= DISC_BAND_LIMITS.BAIXO_MAX)
       .sort((a, b) => a.current - b.current);
 
-    // Se houver poucos < 50%, complementa com os menores para garantir plano de desenvolvimento consistente
+    // Se houver poucos abaixo de 45, complementa com os menores para referência de equilíbrio
     if (baixos.length < 4) {
       return [...pontosFortesIntegrados]
         .sort((a, b) => a.current - b.current)
@@ -867,6 +871,29 @@ Perfil Atual: D: ${current.D}% | I: ${current.I}% | S: ${current.S}% | C: ${curr
               <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-100 leading-relaxed font-normal">
                 {buildDiscPlainSummary(current, participantProfileCode)}
               </p>
+              {consistency && consistency.itemCount > 0 && (
+                <div className="pt-2.5 mt-2 border-t border-slate-200 dark:border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="font-black uppercase tracking-wider text-[10px] text-slate-500 dark:text-slate-300">
+                      Consistência (Autopercepção × DISC):
+                    </span>
+                    <span
+                      className={`font-bold px-2 py-0.5 rounded-md text-[10px] ${
+                        consistency.level === 'alta'
+                          ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300'
+                          : consistency.level === 'moderada'
+                          ? 'bg-amber-100 text-amber-800 dark:bg-amber-950/70 dark:text-amber-300'
+                          : 'bg-rose-100 text-rose-800 dark:bg-rose-950/70 dark:text-rose-300'
+                      }`}
+                    >
+                      {consistency.label} · {consistency.score}/100
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-slate-600 dark:text-slate-300 sm:text-right max-w-xl">
+                    {consistency.summary}
+                  </p>
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -1741,6 +1768,13 @@ Perfil Atual: D: ${current.D}% | I: ${current.I}% | S: ${current.S}% | C: ${curr
                   {prof.underPressure}
                 </p>
               </div>
+
+              {/* Blocos Dinâmicos: Sob Pressão & Pontos Cegos (baseados em Natural × Adaptado) */}
+              <DiscPressureBlindSpotsSection
+                naturalScores={natural}
+                adaptedScores={adapted}
+                rawMost={breakdown?.rawMost}
+              />
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 shadow-xs border border-slate-200 dark:border-slate-800 space-y-3">

@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useId } from 'react';
 import { DiscStyle } from '../types/disc';
 import { T } from '../data/discData';
+import { isAboveEnergyLine, isBelowEnergyLine, isNeutralEnergyLine } from '../utils/discScale';
 
 interface DiscTransitionProfileCardProps {
   scores: Record<DiscStyle, number>;
@@ -47,13 +48,18 @@ export const DiscTransitionProfileCard: React.FC<DiscTransitionProfileCardProps>
     C: '#2563EB',
   };
 
-  // High traits (> 50) and Low traits (<= 50) ordenados sempre do maior para o menor escore
+  // Separação metodológica real em torno da Linha de Energia 50:
+  // Acima (>= 56) | Zona Neutra (45–55) | Abaixo (<= 44)
   const highTraits = keys
-    .filter((k) => (scores[k] ?? 0) > 50)
+    .filter((k) => isAboveEnergyLine(scores[k] ?? 50))
+    .sort((a, b) => (scores[b] ?? 0) - (scores[a] ?? 0));
+
+  const neutralTraits = keys
+    .filter((k) => isNeutralEnergyLine(scores[k] ?? 50))
     .sort((a, b) => (scores[b] ?? 0) - (scores[a] ?? 0));
 
   const lowTraits = keys
-    .filter((k) => (scores[k] ?? 0) <= 50)
+    .filter((k) => isBelowEnergyLine(scores[k] ?? 50))
     .sort((a, b) => (scores[b] ?? 0) - (scores[a] ?? 0));
 
   // Compute (x, y) for each key
@@ -125,10 +131,40 @@ export const DiscTransitionProfileCard: React.FC<DiscTransitionProfileCardProps>
             )}
           </div>
 
-          {/* Baixo nível */}
+          {/* Zona Neutra / Linha 50 */}
+          {neutralTraits.length > 0 && (
+            <div className={`pt-1.5 border-t ${isDark ? 'border-rose-400/30' : 'border-slate-200'}`}>
+              <div className={`text-xs font-bold mb-1 ${isDark ? 'text-white/90' : 'text-slate-700'}`}>
+                Linha de Energia 50 (Neutro):
+              </div>
+              <ul className="space-y-1">
+                {neutralTraits.map((k) => (
+                  <li key={k} className={`flex items-center justify-between gap-2 text-xs font-medium pl-1 ${isDark ? 'text-white/90' : 'text-slate-700'}`}>
+                    <span className="flex items-center gap-1.5">
+                      <span className={isDark ? 'text-white/60' : 'text-slate-400'}>–</span>
+                      <span>{T[k].label}</span>
+                    </span>
+                    <span className="flex items-center gap-1.5 shrink-0">
+                      <span className={`font-mono tabular-nums text-[11px] font-bold ${isDark ? 'text-slate-200' : 'text-slate-500'}`}>
+                        {scores[k]}
+                      </span>
+                      <span
+                        style={{ backgroundColor: colors[k] }}
+                        className="w-4 h-4 rounded-full text-[10px] font-black flex items-center justify-center shrink-0 shadow-2xs opacity-85"
+                      >
+                        <span className={k === 'I' ? 'text-black font-extrabold' : 'text-white'}>{k}</span>
+                      </span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {/* Abaixo da Linha 50 (Pólo oposto) */}
           <div className={`pt-1.5 border-t ${isDark ? 'border-rose-400/30' : 'border-slate-200'}`}>
             <div className={`text-xs font-bold mb-1 ${isDark ? 'text-white' : 'text-slate-900'}`}>
-              Baixo nível de:
+              Abaixo de 50 (Baixo):
             </div>
             {lowTraits.length > 0 ? (
               <ul className="space-y-1">
@@ -140,7 +176,7 @@ export const DiscTransitionProfileCard: React.FC<DiscTransitionProfileCardProps>
                     </span>
                     <span className="flex items-center gap-1.5 shrink-0">
                       <span className={`font-mono tabular-nums text-[11px] font-bold ${isDark ? 'text-slate-200' : 'text-slate-600'}`}>
-                        {scores[k]}%
+                        {scores[k]}
                       </span>
                       <span
                         style={{ backgroundColor: colors[k] }}

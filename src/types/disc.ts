@@ -9,12 +9,16 @@ export interface StyleToken {
   tag: string;
 }
 
+export interface ForcedWordOption {
+  w: string;
+  s: DiscStyle;
+  /** Explicação curta e prática em português para eliminar dúvidas de vocabulário */
+  desc?: string;
+}
+
 export interface ForcedQuestion {
   id: string;
-  words: Array<{
-    w: string;
-    s: DiscStyle;
-  }>;
+  words: ForcedWordOption[];
 }
 
 export interface SituQuestion {
@@ -33,17 +37,66 @@ export interface AgreeQuestion {
 }
 
 export interface QuestionSet {
+  /** Rodada 1A — Perfil Natural (24 quadras) */
   forced: ForcedQuestion[];
+  /** Rodada 1B — Perfil Adaptado (24 quadras) */
+  adaptedForced?: ForcedQuestion[];
   situ: SituQuestion[];
   agree: AgreeQuestion[];
 }
 
 export type Scores = Record<DiscStyle, number>;
 
+export type DiscCompletionStage = 'natural_only' | 'complete';
+
 export interface ProfileBreakdown {
   natural: Scores;
   adapted: Scores;
   current: Scores;
+  /** Contagens ipsativas totais (compatibilidade) */
+  rawMost?: Scores;
+  rawLeast?: Scores;
+  /** Contagens separadas da Rodada 1A — Natural (24 quadras) */
+  rawMostNatural?: Scores;
+  rawLeastNatural?: Scores;
+  /** Contagens separadas da Rodada 1B — Adaptado (24 quadras) */
+  rawMostAdapted?: Scores;
+  rawLeastAdapted?: Scores;
+  /** Indica se os blocos reais Adaptado e Atual já foram concluídos */
+  completionStage?: DiscCompletionStage;
+  /** Verdadeiro quando houve empate exato entre os 2 maiores fatores */
+  isExactTie?: boolean;
+  tiedTopFactors?: [DiscStyle, DiscStyle] | null;
+}
+
+export interface DiscBlindSpotItem {
+  title: string;
+  risk: string;
+  antidote: string;
+}
+
+export interface DiscPressureAndBlindSpots {
+  primaryStyle: DiscStyle;
+  underPressureTitle: string;
+  underPressureSummary: string;
+  underPressureBehaviors: string[];
+  shiftInsight?: string;
+  blindSpots: DiscBlindSpotItem[];
+}
+
+export interface DiscConsistencyResult {
+  /** 0 a 100 — grau de coerência entre autoimagem Likert (16 itens) e DISC ipsativo */
+  score: number;
+  level: 'alta' | 'moderada' | 'divergente';
+  label: string;
+  summary: string;
+  /** Notas médias Likert (1–5) escaladas em 0–100 por fator (4 itens por fator) */
+  likertScores: Scores;
+  /** Fator com maior diferença entre o autodeclarado e o DISC Atual */
+  largestGapFactor: DiscStyle;
+  largestGapDelta: number;
+  /** Número de itens Likert válidos avaliados */
+  itemCount: number;
 }
 
 export interface DiscProfile {

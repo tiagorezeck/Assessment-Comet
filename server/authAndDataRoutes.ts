@@ -8,6 +8,7 @@ import {
   createRateLimiter,
   findInviteResultForUser,
   getAuthBootstrapStatus,
+  getCompanyMotorStatus,
   getCredentialByEmail,
   getDirectLoginLinks,
   getScopeDelta,
@@ -19,12 +20,14 @@ import {
   mutateScopeKv,
   mutateScopeRecord,
   normalizeEmail,
+  processCompanyInboxNow,
   readSessionFromRequest,
   requireAdmin,
   requireAuth,
   resetRealDatabaseAdmin,
   getOrProvisionCompanyWorkspace,
   listMasterLeads,
+  saveCompanyMotorConfig,
   saveDirectLoginLinksConfig,
   saveInviteResultToCompanyAndUser,
   setSessionCookie,
@@ -862,6 +865,83 @@ export function registerAuthAndDataRoutes(app: Express): void {
       return res.json({ status: 'success', workspace });
     } catch {
       return res.status(500).json({ error: 'Erro ao provisionar Drive e Planilha individuais.' });
+    }
+  });
+
+  // =========================================================================
+  // MOTOR DRIVE DEDICADO POR EMPRESA/PROFISSIONAL + FILA INBOX (v7.0)
+  // =========================================================================
+
+  app.get('/api/admin/company/:companyId/motor', requireAdmin, async (req: Request, res: Response) => {
+    try {
+      const companyId = String(req.params.companyId || '').trim();
+      if (!companyId) return res.status(400).json({ error: 'ID da empresa obrigatório.' });
+      const rawOrgType = typeof req.query.organizationType === 'string' ? req.query.organizationType.trim() : '';
+      const organizationType =
+        rawOrgType === 'profissional' || rawOrgType === 'recrutador' || rawOrgType === 'instituicao' || rawOrgType === 'empresa'
+          ? rawOrgType
+          : undefined;
+      const motor = await getCompanyMotorStatus({
+        companyId,
+        companyName: typeof req.query.companyName === 'string' ? req.query.companyName.trim() : undefined,
+        organizationType,
+      });
+      return res.json({ status: 'success', motor });
+    } catch (err: any) {
+      return res.status(500).json({ error: err?.message || 'Erro ao consultar Motor Drive da organização.' });
+    }
+  });
+
+  app.post('/api/admin/company/:companyId/motor', requireAdmin, async (req: Request, res: Response) => {
+    if (!verifyRequestOrigin(req)) {
+      return res.status(403).json({ error: 'Origem da requisição não autorizada.' });
+    }
+    try {
+      const companyId = String(req.params.companyId || '').trim();
+      if (!companyId) return res.status(400).json({ error: 'ID da empresa obrigatório.' });
+      const body = req.body && typeof req.body === 'object' ? req.body : {};
+      const mode: 'global' | 'dedicated' = body.mode === 'dedicated' ? 'dedicated' : 'global';
+      const rawOrgType = typeof body.organizationType === 'string' ? body.organizationType.trim() : '';
+      const organizationType =
+        rawOrgType === 'profissional' || rawOrgType === 'recrutador' || rawOrgType === 'instituicao' || rawOrgType === 'empresa'
+          ? rawOrgType
+          : undefined;
+      const motor = await saveCompanyMotorConfig({
+        companyId,
+        companyName: typeof body.companyName === 'string' ? body.companyName.trim() : undefined,
+        organizationType,
+        mode,
+        dedicatedGasUrl: typeof body.dedicatedGasUrl === 'string' ? body.dedicatedGasUrl.trim() : undefined,
+        dedicatedSecret: typeof body.dedicatedSecret === 'string' ? body.dedicatedSecret.trim() : undefined,
+        clearSecret: Boolean(body.clearSecret),
+      });
+      return res.json({ status: 'success', motor });
+    } catch (err: any) {
+      return res.status(400).json({ error: err?.message || 'Erro ao salvar configuração do Motor Drive.' });
+    }
+  });
+
+  app.post('/api/admin/company/:companyId/inbox/process', requireAdmin, async (req: Request, res: Response) => {
+    if (!verifyRequestOrigin(req)) {
+      return res.status(403).json({ error: 'Origem da requisição não autorizada.' });
+    }
+    try {
+      const companyId = String(req.params.companyId || '').trim();
+      if (!companyId) return res.status(400).json({ error: 'ID da empresa obrigatório.' });
+      const body = req.body && typeof req.body === 'object' ? req.body : {};
+      const rawOrgType = typeof body.organizationType === 'string' ? body.organizationType.trim() : '';
+      const organizationType =
+        rawOrgType === 'profissional' || rawOrgType === 'recrutador' || rawOrgType === 'instituicao' || rawOrgType === 'empresa'
+          ? rawOrgType
+          : undefined;
+      const result = await processCompanyInboxNow({
+        companyId,
+        companyName: typeof body.companyName === 'string' ? body.companyName.trim() : undefined,
+        organizationType,
+      });
+      return res.json({ status: result.ok ? 'success' : 'error', result });
+    } catch (err: any) {
+      return res.status(500).json({ error: err?.message || 'Erro ao processar fila Inbox.' });
     }
   });
 

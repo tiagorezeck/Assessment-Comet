@@ -1,5 +1,6 @@
 import { Scores, DiscStyle } from '../types/disc';
 import { PROFILES_CATALOG } from '../data/discProfilesData';
+import { classifyDiscBand, DISC_BAND_LIMITS, DISC_LOW_POLE_LABEL } from './discScale';
 
 const FACTOR_NAME: Record<DiscStyle, string> = {
   D: 'Dominância',
@@ -11,7 +12,7 @@ const FACTOR_NAME: Record<DiscStyle, string> = {
 const FACTOR_BEHAVIOR: Record<DiscStyle, { high: string; low: string }> = {
   D: {
     high: 'age com iniciativa rápida, firmeza para decidir e foco direto em resultados e superação de metas',
-    low: 'prefere decisões ponderadas sem impor ritmo brusco nem buscar confronto direto',
+    low: 'prioriza decisões ponderadas e cooperação sem impor ritmo brusco nem buscar confronto direto',
   },
   I: {
     high: 'busca conexões, dialoga com entusiasmo, persuade pelo carisma e movimenta pessoas ao redor',
@@ -19,28 +20,27 @@ const FACTOR_BEHAVIOR: Record<DiscStyle, { high: string; low: string }> = {
   },
   S: {
     high: 'valoriza harmonia, escuta com paciência, mantém constância na rotina e dá suporte estável ao grupo',
-    low: 'lida bem com mudanças rápidas e ambientes dinâmicos sem se prender a rotinas lentas',
+    low: 'atua com agilidade em cenários dinâmicos e mudanças rápidas, sem se prender a rotinas lentas',
   },
   C: {
     high: 'analisa fatos com cuidado, preza por regras claras, qualidade técnica e precisão antes de agir',
-    low: 'decide com mais agilidade e flexibilidade prática, sem travar em excesso de regras ou minúcias',
+    low: 'decide com flexibilidade prática e autonomia frente a regras, sem travar em minúcias',
   },
 };
 
-function classifyDiscIntensity(score: number): string {
-  if (score >= 70) return 'alto';
-  if (score >= 50) return 'médio';
-  return 'baixo';
-}
-
 export function buildDiscPlainSummary(scores: Scores, profileCode: string): string {
   const ordered = (['D', 'I', 'S', 'C'] as DiscStyle[])
-    .map((key) => ({
-      key,
-      score: Math.round(scores[key] ?? 50),
-      label: FACTOR_NAME[key],
-      level: classifyDiscIntensity(scores[key] ?? 50),
-    }))
+    .map((key) => {
+      const val = Math.round(scores[key] ?? 50);
+      const band = classifyDiscBand(val);
+      return {
+        key,
+        score: val,
+        label: FACTOR_NAME[key],
+        level: band.label.toLowerCase(),
+        band,
+      };
+    })
     .sort((a, b) => b.score - a.score);
 
   const primary = ordered[0];
@@ -51,19 +51,21 @@ export function buildDiscPlainSummary(scores: Scores, profileCode: string): stri
 
   const gap12 = primary.score - secondary.score;
   const secondaryPhrase =
-    secondary.score >= 50
-      ? `e ${secondary.level} em ${secondary.label} (${secondary.score}%)`
-      : `com apoio moderado de ${secondary.label} (${secondary.score}%)`;
+    secondary.score >= DISC_BAND_LIMITS.ALTO_MIN
+      ? `e ${secondary.level} em ${secondary.label} (${secondary.score})`
+      : secondary.score >= DISC_BAND_LIMITS.NEUTRO_MIN
+      ? `com ${secondary.label} na zona neutra (${secondary.score})`
+      : `com ${secondary.label} abaixo da linha de energia (${secondary.score})`;
 
   const combineBehavior =
-    secondary.score >= 50 && gap12 <= 25
+    secondary.score >= DISC_BAND_LIMITS.ALTO_MIN && gap12 <= 20
       ? `Na prática, você ${FACTOR_BEHAVIOR[primary.key].high}; ao mesmo tempo, ${FACTOR_BEHAVIOR[secondary.key].high}.`
       : `Na prática, seu comportamento principal mostra alguém que ${FACTOR_BEHAVIOR[primary.key].high}.`;
 
   const lowestNote =
-    lowest.score < 50
-      ? `Como ${lowest.label} aparece em nível mais baixo (${lowest.score}%), você ${FACTOR_BEHAVIOR[lowest.key].low}, valendo acionar esse lado de propósito quando a situação pedir mais equilíbrio.`
-      : `Seus quatro fatores estão relativamente ativos (menor nota em ${lowest.label}: ${lowest.score}%), dando boa versatilidade para alternar firmeza, diálogo, constância e cuidado técnico conforme o contexto.`;
+    lowest.score <= DISC_BAND_LIMITS.BAIXO_MAX
+      ? `Abaixo da linha 50, ${lowest.label} (${lowest.score} — ${lowest.level}) expressa o pólo oposto: ${DISC_LOW_POLE_LABEL[lowest.key].toLowerCase()}. Ou seja, você ${FACTOR_BEHAVIOR[lowest.key].low}.`
+      : `Todos os quatro fatores ficaram próximos da linha central de energia (menor escore em ${lowest.label}: ${lowest.score}), indicando um perfil em zona neutra ou de transição contextual.`;
 
-  return `Seu resultado no DISC é ${profileCode}${title}, com nível ${primary.level} em ${primary.label} (${primary.score}%) ${secondaryPhrase}. ${combineBehavior} ${lowestNote}`;
+  return `Seu resultado no DISC é ${profileCode}${title}, com nível ${primary.level} em ${primary.label} (${primary.score}) ${secondaryPhrase}. ${combineBehavior} ${lowestNote}`;
 }

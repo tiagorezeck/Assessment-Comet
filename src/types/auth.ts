@@ -97,6 +97,8 @@ export interface Company {
   spreadsheetUrl?: string;
   spreadsheetName?: string;
   spreadsheetId?: string;
+  motorMode?: 'global' | 'dedicated';
+  inboxPendingCount?: number;
 }
 
 export interface CompletedTestRecord {
@@ -118,6 +120,11 @@ export interface CompletedTestRecord {
   breakdown?: import('./disc').ProfileBreakdown;
   primaryStyle: DiscStyle;
   blendKey: string | null;
+  discConsistency?: import('./disc').DiscConsistencyResult;
+  discCompletionStage?: import('./disc').DiscCompletionStage;
+  discNaturalAnswers?: Record<string, import('./disc').ForcedAnswer>;
+  discNaturalQuestions?: import('./disc').ForcedQuestion[];
+  discAdaptedAnswers?: Record<string, import('./disc').ForcedAnswer>;
   strengthsResult?: import('../modules/strengths').StrengthsResult;
   scarfResult?: import('../modules/scarf/types').ScarfResponseData;
   tkiResult?: import('../modules/tki/types/tki').TKIAssessmentResult;

@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { RadarCharacteristicItem } from '../utils/discRadarScores';
 import { T } from '../data/discData';
+import { DISC_BAND_LIMITS } from '../utils/discScale';
 
 export interface PontosFracosReportChunk {
   type: 'pontos_fracos' | 'comportamentos_baixos';
@@ -293,10 +294,10 @@ export const PontosFracosDesafiosSection: React.FC<PontosFracosDesafiosSectionPr
     return pontosFracosOrdenados.filter((p) => p.impacto === filterImpacto);
   }, [pontosFracosOrdenados, filterImpacto]);
 
-  // Comportamentos baixos dos pontos fortes (< 50% ou os menores ordenados do menor para o maior)
+  // Comportamentos abaixo da Linha de Energia 50 (ou menores ordenados)
   const comportamentosBaixos = useMemo(() => {
     const menores = [...pontosFortes].sort((a, b) => a.current - b.current);
-    const abaixo50 = menores.filter((p) => p.current < 50);
+    const abaixo50 = menores.filter((p) => p.current <= DISC_BAND_LIMITS.BAIXO_MAX);
     // Garante no mínimo 4 e no máximo 6 comportamentos para o plano de desenvolvimento
     if (abaixo50.length < 4) {
       return menores.slice(0, 6);
@@ -344,8 +345,10 @@ export const PontosFracosDesafiosSection: React.FC<PontosFracosDesafiosSectionPr
               riscos: 'Pode gerar sobrecarga, desalinhamento de expectativas ou conflito interpessoal se mantido sob alta pressão.',
               mitigacao: 'Adote pausas de reflexão antes de agir, solicite alinhamento frequente com pares e calibre o impacto das suas decisões.',
             };
-            const isAlto = item.current >= 60;
-            const isMedio = item.current >= 40 && item.current < 60;
+            const isAlto = item.current >= DISC_BAND_LIMITS.MUITO_ALTO_MIN;
+            const isMedio =
+              item.current >= DISC_BAND_LIMITS.ALTO_MIN &&
+              item.current < DISC_BAND_LIMITS.MUITO_ALTO_MIN;
 
             return (
               <div

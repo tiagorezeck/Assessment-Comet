@@ -1,6 +1,7 @@
 import React from 'react';
 import { Zap } from 'lucide-react';
 import { Scores } from '../types/disc';
+import { getDiscBandColor } from '../utils/discScale';
 
 interface AtributoItem {
   id: string;
@@ -116,12 +117,7 @@ export const AtributosMarcantesCard: React.FC<AtributosMarcantesCardProps> = ({
               <div
                 style={{
                   width: `${item.valor}%`,
-                  background:
-                    item.valor >= 70
-                      ? '#10b981'
-                      : item.valor >= 50
-                      ? '#3b82f6'
-                      : '#94a3b8',
+                  background: getDiscBandColor(item.valor),
                 }}
                 className="h-full rounded-full transition-all duration-500 ease-out"
               />

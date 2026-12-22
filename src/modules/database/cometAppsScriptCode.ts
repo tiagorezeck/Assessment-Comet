@@ -1,20 +1,21 @@
-// Código completo do Google Apps Script (Code.gs) para o Assessment COMET (v6.1 Multi-Tenant)
-// Arquitetura isolada e categorizada por tipo de conta:
-//   Assessment COMET/
-//     ├── _Admin_Master/ (visão total consolidada + tenant_registry.json + ASSESSMENT_COMET_ADMIN_MASTER)
-//     └── Clientes/
-//           ├── Empresas/
-//           │     └── PJ_<Empresa>__<companyId>/     (tenant_data.json + COMET_Dados_<Empresa> + Backups/)
-//           ├── Profissionais/
-//           │     └── PROF_<Nome>__<companyId>/      (tenant_data.json + COMET_Dados_<Nome> + Backups/)
-//           └── Pessoas/
-//                 └── PF_<Nome>__<emailOuId>/        (tenant_data.json + COMET_Dados_<Nome> + Backups/)
-// (Compatibilidade automática: pastas legadas em Assessment COMET/Contas/ continuam sendo reutilizadas.)
+// Código completo do Google Apps Script (Code.gs) para o Assessment COMET (v7.0 Multi-Tenant Resiliente)
+// Arquitetura de alta concorrência (custo zero):
+//   1) Gravação rápida sem trava global: cria arquivo único em Inbox/ (~150ms)
+//   2) Consolidador automático em lote (Trigger 1 min ou botão manual): mescla por ID,
+//      faz APPEND incremental no Google Sheets (sem reescrever tudo) e move para Inbox_Processados/
+//   3) Pastas categorizadas:
+//      Assessment COMET/
+//        ├── _Admin_Master/ (visão total consolidada + tenant_registry.json + ASSESSMENT_COMET_ADMIN_MASTER)
+//        └── Clientes/
+//              ├── Empresas/PJ_<Empresa>__<companyId>/         (Inbox/ + tenant_data.json + Planilha + Backups/)
+//              ├── Profissionais/PROF_<Nome>__<companyId>/     (Inbox/ + tenant_data.json + Planilha + Backups/)
+//              └── Pessoas/PF_<Nome>__<emailOuId>/             (Inbox/ + tenant_data.json + Planilha + Backups/)
+//   (Compatibilidade automática: pastas legadas em Assessment COMET/Contas/ continuam sendo reutilizadas.)
 
 export const COMET_APPS_SCRIPT_CODE = `// =========================================================================
-// ASSESSMENT COMET — MOTOR MULTI-TENANT DRIVE + SHEETS (v6.1 COMET)
-// Pastas separadas: Clientes/Empresas | Clientes/Profissionais | Clientes/Pessoas
-// Abas separadas por público: COLABORADORES (ou PACIENTES_CLIENTES) + CANDIDATOS
+// ASSESSMENT COMET — MOTOR MULTI-TENANT DRIVE + SHEETS (v7.0 COMET)
+// Padrão Inbox/ (sem lock global na gravação) + Consolidador em Lote (1 min)
+// + Append incremental no Sheets + Pastas Clientes/Empresas|Profissionais|Pessoas
 // =========================================================================
 
 var ROOT_FOLDER_NAME = "Assessment COMET";
@@ -27,6 +28,8 @@ var PROFISSIONAIS_SUBFOLDER_NAME = "Profissionais";
 var PESSOAS_SUBFOLDER_NAME = "Pessoas";
 var BACKUP_FOLDER_NAME = "Backups";
 var SPREADSHEET_BACKUP_FOLDER_NAME = "Planilhas";
+var INBOX_FOLDER_NAME = "Inbox";
+var INBOX_PROCESSED_FOLDER_NAME = "Inbox_Processados";
 
 var ROOT_FILE_NAME = "database_root.json";
 var TENANT_DATA_FILE_NAME = "tenant_data.json";
@@ -34,10 +37,13 @@ var TENANT_REGISTRY_FILE_NAME = "tenant_registry.json";
 var AUTH_CREDENTIALS_FILE_NAME = "auth_credentials.json";
 var DELTA_LOG_FILE_NAME = "delta_log.json";
 var KV_STORE_FILE_NAME = "kv_store.json";
+var INBOX_STATE_FILE_NAME = "inbox_state.json";
 var ADMIN_SPREADSHEET_NAME = "ASSESSMENT_COMET_ADMIN_MASTER";
 var LEGACY_SPREADSHEET_NAME = "ASSESSMENT_COMET_DATABASE";
 
 var MAX_DELTA_ENTRIES = 500;
+var MAX_PROCESSED_EVENT_IDS = 1000;
+var INBOX_TRIGGER_INTERVAL_MINUTES = 1;
 var CACHE_CHUNK_SIZE = 80000;
 var CACHE_TTL_SECONDS = 1800; // 30 minutos
 var MAX_CACHE_CHUNKS = 30;    // Até ~2.4 MB por escopo em CacheService
@@ -117,7 +123,9 @@ function onOpen() {
   try {
     SpreadsheetApp.getUi()
       .createMenu("Assessment COMET")
-      .addItem("Inicializar Estrutura Multi-Tenant", "setupCometDatabase")
+      .addItem("Inicializar Estrutura Multi-Tenant (v7.0)", "setupCometDatabase")
+      .addItem("Processar Fila Inbox Agora", "processAllInboxesBatch")
+      .addItem("Ativar Consolidador Automático (1 min)", "setupInboxConsolidatorTrigger_")
       .addItem("Migrar / Sincronizar Todas as Contas", "syncAllTenantsManual")
       .addItem("Criar Backup Completo (JSON + Planilhas)", "runDailyAutoBackup")
       .addToUi();
@@ -129,8 +137,10 @@ function setupCometDatabase() {
   migrateLegacyV5IfNeeded_(tree);
   var ss = getOrCreateSpreadsheet_(tree.adminData, ADMIN_SPREADSHEET_NAME);
   setupDailyBackupTrigger_();
+  setupInboxConsolidatorTrigger_();
   return {
     status: "success",
+    version: "v7.0",
     folder: ROOT_FOLDER_NAME + "/" + ADMIN_FOLDER_NAME,
     spreadsheetName: ss.getName(),
     spreadsheetUrl: ss.getUrl(),
@@ -308,6 +318,12 @@ function doGet(e) {
 
     var tree = getCometTree_();
     migrateLegacyV5IfNeeded_(tree);
+
+    if (action === "inbox_status") {
+      var statusBundle = getScopedFolderBundle_(tree, scope);
+      var statusInfo = readInboxStatus_(statusBundle, scope);
+      return jsonResponse_(assignObj_({ status: "success", version: "v7.0" }, statusInfo));
+    }
 
     if (action === "list_tenants") {
       var reg = loadTenantRegistry_(tree);
@@ -533,6 +549,55 @@ function doPost(e) {
       });
     }
 
+    if (action === "inbox_status") {
+      var stTree = getCometTree_();
+      var stBundle = getScopedFolderBundle_(stTree, scope);
+      return jsonResponse_(assignObj_({ status: "success", version: "v7.0" }, readInboxStatus_(stBundle, scope)));
+    }
+
+    // FAST PATH v7.0: Gravação SEM lock global! Cria arquivo único imutável em Inbox/ (~150ms)
+    if (action === "enqueue_inbox") {
+      var inTree = getCometTree_();
+      var inOrgType = String(payload.organizationType || scope.organizationType || "").trim().toLowerCase();
+      var inCompId = String(payload.companyId || scope.companyId || "").trim();
+      var inDisplay = String(payload.displayName || scope.displayName || inCompId || "Conta").trim();
+      var targetInboxScope = scope;
+      if (scope.role === "empresa" || (inCompId && scope.role !== "admin" && scope.role !== "pessoal")) {
+        targetInboxScope = buildPjScope_(inCompId || scope.tenantKey, inDisplay, scope.userEmail || "", scope.userId || "", inOrgType || "empresa");
+        if (scope.folderSlug) targetInboxScope.folderSlug = sanitizeFolderSlug_(scope.folderSlug);
+      }
+      var inBundle = getScopedFolderBundle_(inTree, targetInboxScope);
+      var evId = String(payload.eventId || ("evt_" + new Date().getTime() + "_" + Math.floor(Math.random() * 1000000)));
+      var safeEvId = sanitizeId_(evId).substring(0, 64);
+      var fileName = "evt_" + new Date().getTime() + "_" + safeEvId + ".json";
+      var envelope = {
+        eventId: evId,
+        version: "v7.0",
+        tenantKey: targetInboxScope.tenantKey,
+        role: targetInboxScope.role,
+        organizationType: targetInboxScope.organizationType || "",
+        companyId: targetInboxScope.companyId || "",
+        displayName: targetInboxScope.displayName || "",
+        operation: String(payload.operation || "upsert_record"),
+        collection: String(payload.collection || "completedTests"),
+        id: String(payload.id || ""),
+        record: payload.record || null,
+        createdAt: new Date().toISOString()
+      };
+      inBundle.inbox.createFile(fileName, JSON.stringify(envelope), MimeType.PLAIN_TEXT);
+      ensureInboxTriggerOnce_();
+      return jsonResponse_({
+        status: "queued_inbox",
+        version: "v7.0",
+        eventId: evId,
+        fileName: fileName,
+        tenantKey: targetInboxScope.tenantKey,
+        driveFolderPath: inBundle.driveFolderPath,
+        folderUrl: inBundle.data.getUrl(),
+        message: "Salvo na fila rápida (Inbox) sem espera — será consolidado automaticamente na planilha."
+      });
+    }
+
     hasLock = lock.tryLock(15000);
     if (!hasLock) {
       return jsonResponse_({
@@ -614,6 +679,24 @@ function doPost(e) {
         status: "success",
         message: "Pasta (" + (singleEntry.driveFolderPath || targetScope.folderSlug) + ") e planilha sincronizadas."
       }, singleEntry));
+    }
+
+    if (action === "process_inbox_now") {
+      if (payload.allTenants && scope.role === "admin") {
+        var batchRes = processAllInboxesBatchInternal_(tree);
+        return jsonResponse_(assignObj_({ status: "success", version: "v7.0" }, batchRes));
+      }
+      var pOrgType = String(payload.organizationType || scope.organizationType || "empresa").trim().toLowerCase();
+      var pCompId = String(payload.companyId || scope.companyId || "").trim();
+      var pDisplay = String(payload.displayName || scope.displayName || pCompId || "Conta").trim();
+      var pScope = (scope.role === "empresa" || pCompId)
+        ? buildPjScope_(pCompId || scope.tenantKey, pDisplay, scope.userEmail || "", scope.userId || "", pOrgType)
+        : scope;
+      if (payload.folderSlug && String(payload.folderSlug).trim()) {
+        pScope.folderSlug = sanitizeFolderSlug_(String(payload.folderSlug).trim());
+      }
+      var pResult = processInboxForScope_(tree, pScope, true);
+      return jsonResponse_(assignObj_({ status: "success", version: "v7.0" }, pResult));
     }
 
     var scopedFolders = getScopedFolderBundle_(tree, scope);
@@ -737,9 +820,9 @@ function doPost(e) {
       var compact = JSON.stringify(parsed);
       upsertJsonFile_(dataFolder, dataFileName, compact);
       putToChunkedCache_(cachePrefix, compact);
-      syncCometDataToSheets_(ss, parsed, null, null);
+      syncCometDataToSheets_(ss, parsed, null, null, scope);
       if (scope.role !== "admin") {
-        mergeTenantIntoMasterAndLinkedCompany_(tree, scope, parsed, ss, dataFolder);
+        mergeTenantIntoMasterAndLinkedCompany_(tree, scope, parsed, ss, dataFolder, scopedFolders.driveFolderPath);
       }
       return jsonResponse_({
         status: "success",
@@ -868,10 +951,10 @@ function doPost(e) {
       });
 
       if (payload.syncSheets !== false) {
-        syncCometDataToSheets_(ss, recDb, null, null);
+        syncCometDataToSheets_(ss, recDb, null, null, scope);
       }
       if (scope.role !== "admin") {
-        mergeTenantIntoMasterAndLinkedCompany_(tree, scope, recDb, ss, dataFolder);
+        mergeTenantIntoMasterAndLinkedCompany_(tree, scope, recDb, ss, dataFolder, scopedFolders.driveFolderPath);
       }
 
       return jsonResponse_({
@@ -1136,10 +1219,14 @@ function getCometTree_() {
 
 function getScopedFolderBundle_(tree, scope) {
   if (!scope || scope.role === "admin") {
+    var adminInbox = getOrCreateSubfolder_(tree.adminData, INBOX_FOLDER_NAME);
+    var adminProcessed = getOrCreateSubfolder_(tree.adminData, INBOX_PROCESSED_FOLDER_NAME);
     return {
       data: tree.adminData,
       backups: tree.adminBackups,
       spreadsheetBackups: tree.adminSheetBackups,
+      inbox: adminInbox,
+      inboxProcessed: adminProcessed,
       categoryName: ADMIN_FOLDER_NAME,
       driveFolderPath: ROOT_FOLDER_NAME + "/" + ADMIN_FOLDER_NAME
     };
@@ -1165,10 +1252,14 @@ function getScopedFolderBundle_(tree, scope) {
     : (ROOT_FOLDER_NAME + "/" + CLIENTES_FOLDER_NAME + "/" + categoryName + "/" + tenantFolder.getName());
   var tenantBackups = getOrCreateSubfolder_(tenantFolder, BACKUP_FOLDER_NAME);
   var tenantSheetBackups = getOrCreateSubfolder_(tenantBackups, SPREADSHEET_BACKUP_FOLDER_NAME);
+  var tenantInbox = getOrCreateSubfolder_(tenantFolder, INBOX_FOLDER_NAME);
+  var tenantProcessed = getOrCreateSubfolder_(tenantFolder, INBOX_PROCESSED_FOLDER_NAME);
   return {
     data: tenantFolder,
     backups: tenantBackups,
     spreadsheetBackups: tenantSheetBackups,
+    inbox: tenantInbox,
+    inboxProcessed: tenantProcessed,
     categoryName: categoryName,
     driveFolderPath: driveFolderPath
   };
@@ -2123,6 +2214,373 @@ function syncCometDataToSheets_(ss, db, prevDb, tenantRegistry, scopeOpt) {
   } catch (err) {
     return { ok: false, error: err.toString() };
   }
+}
+
+// =========================================================================
+// FILA INBOX v7.0 + CONSOLIDADOR EM LOTE + APPEND INCREMENTAL NO SHEETS
+// =========================================================================
+
+function readInboxState_(folder) {
+  var st = loadJsonFile_(folder, INBOX_STATE_FILE_NAME, null, true);
+  if (!st || typeof st !== "object") {
+    return {
+      processedEventIds: [],
+      processedCount: 0,
+      lastConsolidatedAt: null,
+      lastError: null
+    };
+  }
+  if (!Array.isArray(st.processedEventIds)) st.processedEventIds = [];
+  return st;
+}
+
+function saveInboxState_(folder, stateObj) {
+  if (stateObj.processedEventIds.length > MAX_PROCESSED_EVENT_IDS) {
+    stateObj.processedEventIds = stateObj.processedEventIds.slice(
+      stateObj.processedEventIds.length - MAX_PROCESSED_EVENT_IDS
+    );
+  }
+  upsertJsonFile_(folder, INBOX_STATE_FILE_NAME, JSON.stringify(stateObj));
+}
+
+function readInboxStatus_(scopedBundle, scope) {
+  var pending = 0;
+  try {
+    var it = scopedBundle.inbox.getFiles();
+    while (it.hasNext()) {
+      var f = it.next();
+      if (f.getName().indexOf(".json") !== -1) pending++;
+    }
+  } catch (e) {}
+  var st = readInboxState_(scopedBundle.data);
+  return {
+    tenantKey: scope.tenantKey,
+    driveFolderPath: scopedBundle.driveFolderPath,
+    folderUrl: scopedBundle.data.getUrl(),
+    pendingCount: pending,
+    processedCount: Number(st.processedCount || 0),
+    lastConsolidatedAt: st.lastConsolidatedAt || null,
+    lastError: st.lastError || null
+  };
+}
+
+function ensureSheetHeaders_(ss, tabName, headers) {
+  var sheet = ss.getSheetByName(tabName);
+  if (!sheet) {
+    sheet = ss.insertSheet(tabName);
+    sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
+    sheet.getRange(1, 1, 1, headers.length).setFontWeight("bold").setBackground("#1E293B").setFontColor("#FFFFFF");
+    sheet.setFrozenRows(1);
+    return sheet;
+  }
+  if (sheet.getLastRow() === 0) {
+    sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
+    sheet.getRange(1, 1, 1, headers.length).setFontWeight("bold").setBackground("#1E293B").setFontColor("#FFFFFF");
+    sheet.setFrozenRows(1);
+  }
+  return sheet;
+}
+
+function appendUniqueRows_(ss, tabName, headers, rows) {
+  if (!rows || rows.length === 0) return 0;
+  var sheet = ensureSheetHeaders_(ss, tabName, headers);
+  var lastRow = sheet.getLastRow();
+  var existingIds = {};
+  if (lastRow > 1) {
+    var idVals = sheet.getRange(2, 1, lastRow - 1, 1).getValues();
+    for (var i = 0; i < idVals.length; i++) {
+      var key = String(idVals[i][0] || "").trim();
+      if (key) existingIds[key] = true;
+    }
+  }
+  var toAppend = [];
+  for (var r = 0; r < rows.length; r++) {
+    var rowId = String(rows[r][0] || "").trim();
+    if (!rowId || existingIds[rowId]) continue;
+    existingIds[rowId] = true;
+    toAppend.push(rows[r]);
+  }
+  if (toAppend.length === 0) return 0;
+  var textCols = SHEET_TEXT_COLS[tabName];
+  if (textCols) {
+    for (var c = 0; c < textCols.length; c++) {
+      var colIdx = textCols[c];
+      if (colIdx >= 1 && colIdx <= headers.length) {
+        sheet.getRange(lastRow + 1, colIdx, toAppend.length, 1).setNumberFormat("@");
+      }
+    }
+  }
+  sheet.getRange(lastRow + 1, 1, toAppend.length, headers.length).setValues(toAppend);
+  return toAppend.length;
+}
+
+function appendIncrementalTestRows_(ss, newTests, isProfessionalTenant) {
+  if (!newTests || newTests.length === 0) return 0;
+  var peopleTabName = isProfessionalTenant ? "PACIENTES_CLIENTES" : "COLABORADORES";
+  var avalRows = [];
+  var peopleRows = [];
+  var candidateRows = [];
+  var detailRows = [];
+
+  for (var i = 0; i < newTests.length; i++) {
+    var t = newTests[i];
+    if (!t || !t.id) continue;
+    var s = t.scores || {};
+    var ext = extractTestSheetSummary_(t);
+    var isCand = String(t.audience || "").toLowerCase() === "candidato";
+
+    avalRows.push([
+      t.id || "", t.testType || "", ext.dimension, t.testTitle || "",
+      t.participantName || "", t.participantEmail || "", t.companyName || "",
+      t.department || "", ext.synthesis, ext.metrics, t.primaryStyle || "",
+      s.D || 0, s.I || 0, s.S || 0, s.C || 0, t.completedAt || ""
+    ]);
+    if (isCand) {
+      candidateRows.push([
+        t.id || "", t.testType || "", ext.dimension, t.testTitle || "",
+        t.participantName || "", t.participantEmail || "", t.participantWhatsapp || "",
+        t.jobTitle || t.department || "", ext.synthesis, ext.metrics,
+        t.primaryStyle || "", t.completedAt || ""
+      ]);
+    } else {
+      peopleRows.push([
+        t.id || "", t.testType || "", ext.dimension, t.testTitle || "",
+        t.participantName || "", t.participantEmail || "",
+        t.department || t.participantRole || "", ext.synthesis, ext.metrics,
+        t.primaryStyle || "", t.completedAt || ""
+      ]);
+    }
+    detailRows.push([
+      t.id || "", t.testType || "", ext.dimension, t.participantName || "",
+      t.participantEmail || "", t.completedAt || "", ext.metrics, ext.fullPayload
+    ]);
+  }
+
+  var appended = appendUniqueRows_(ss, "AVALIACOES", ["ID", "TesteID", "Dimensao", "Titulo", "Participante", "Email", "Empresa", "Departamento", "Sintese", "Metricas", "PerfilDISC", "D", "I", "S", "C", "ConcluidoEm"], avalRows);
+  appendUniqueRows_(ss, peopleTabName, ["ID", "TesteID", "Dimensao", "Titulo", isProfessionalTenant ? "Paciente_Cliente" : "Colaborador", "Email", isProfessionalTenant ? "Area_Contexto" : "Departamento_Cargo", "Sintese", "Metricas", "PerfilDISC", "ConcluidoEm"], peopleRows);
+  appendUniqueRows_(ss, "CANDIDATOS", ["ID", "TesteID", "Dimensao", "Titulo", "Candidato", "Email", "WhatsApp", "Vaga", "Sintese", "Metricas", "PerfilDISC", "ConcluidoEm"], candidateRows);
+  appendUniqueRows_(ss, "RESULTADOS_DETALHES", ["ID", "TesteID", "Dimensao", "Participante", "Email", "ConcluidoEm", "Metricas", "DadosJSON"], detailRows);
+  return appended;
+}
+
+function processInboxForScope_(tree, scope, mergeMaster) {
+  var bundle = getScopedFolderBundle_(tree, scope);
+  var files = [];
+  var it = bundle.inbox.getFiles();
+  while (it.hasNext()) {
+    var f = it.next();
+    if (f.getName().indexOf(".json") !== -1) files.push(f);
+  }
+  var state = readInboxState_(bundle.data);
+  if (files.length === 0) {
+    return {
+      tenantKey: scope.tenantKey,
+      driveFolderPath: bundle.driveFolderPath,
+      folderUrl: bundle.data.getUrl(),
+      processedEvents: 0,
+      pendingRemaining: 0,
+      lastConsolidatedAt: state.lastConsolidatedAt || null
+    };
+  }
+
+  files.sort(function(a, b) {
+    return a.getName() < b.getName() ? -1 : (a.getName() > b.getName() ? 1 : 0);
+  });
+
+  var dataFileName = scope.role === "admin" ? ROOT_FILE_NAME : TENANT_DATA_FILE_NAME;
+  var cachePrefix = getCachePrefix_(scope.tenantKey);
+  var db = loadJsonFile_(bundle.data, dataFileName, cachePrefix, true) || emptyDatabaseSnapshot_(scope.tenantKey);
+  if (!db.collections) db.collections = emptyDatabaseSnapshot_(scope.tenantKey).collections;
+
+  var processedMap = {};
+  for (var pi = 0; pi < state.processedEventIds.length; pi++) {
+    processedMap[state.processedEventIds[pi]] = true;
+  }
+
+  var newTestsToAppend = [];
+  var processedFiles = [];
+  var processedNow = 0;
+  var maxPerRun = 100;
+
+  for (var fi = 0; fi < files.length && fi < maxPerRun; fi++) {
+    var fileObj = files[fi];
+    try {
+      var raw = fileObj.getBlob().getDataAsString("UTF-8");
+      var env = JSON.parse(raw);
+      var evId = String(env.eventId || fileObj.getName());
+      if (!processedMap[evId]) {
+        var colName = String(env.collection || "completedTests");
+        var op = String(env.operation || "upsert_record");
+        var recId = String(env.id || (env.record && env.record.id) || "");
+        if (recId && db.collections[colName] !== undefined) {
+          if (Array.isArray(db.collections[colName])) {
+            var arr = db.collections[colName];
+            var foundIdx = -1;
+            for (var ai = 0; ai < arr.length; ai++) {
+              if (String((arr[ai] && (arr[ai].id || arr[ai].testId)) || "") === recId) {
+                foundIdx = ai;
+                break;
+              }
+            }
+            if (op === "delete_record") {
+              if (foundIdx >= 0) arr.splice(foundIdx, 1);
+            } else if (env.record) {
+              if (foundIdx >= 0) arr[foundIdx] = env.record;
+              else arr.push(env.record);
+              if (colName === "completedTests") newTestsToAppend.push(env.record);
+            }
+            db.collections[colName] = arr;
+          } else if (typeof db.collections[colName] === "object" && env.record) {
+            if (colName === "platformSettings") {
+              db.collections[colName] = env.record;
+            } else if (op === "delete_record") {
+              delete db.collections[colName][recId];
+            } else {
+              db.collections[colName][recId] = env.record;
+            }
+          }
+        }
+        processedMap[evId] = true;
+        state.processedEventIds.push(evId);
+        processedNow++;
+      }
+      processedFiles.push(fileObj);
+    } catch (errEv) {
+      state.lastError = String(errEv);
+    }
+  }
+
+  var nowIso = new Date().toISOString();
+  var sheetTitle = scope.role === "admin"
+    ? ADMIN_SPREADSHEET_NAME
+    : ("COMET_Dados_" + sanitizeFolderSlug_(scope.displayName || scope.folderSlug).substring(0, 42));
+  var ss = getOrCreateSpreadsheet_(bundle.data, sheetTitle);
+
+  if (processedNow > 0) {
+    db.revision = (Number(db.revision) || 0) + 1;
+    db.updatedAt = nowIso;
+    db.serverSavedAt = nowIso;
+    db.tenantKey = scope.tenantKey;
+    var serialized = JSON.stringify(db);
+    upsertJsonFile_(bundle.data, dataFileName, serialized);
+    putToChunkedCache_(cachePrefix, serialized);
+    writeFastVersion_(scope.tenantKey, db.revision, nowIso);
+
+    if (newTestsToAppend.length > 0) {
+      appendIncrementalTestRows_(ss, newTestsToAppend, scope.organizationType === "profissional");
+    }
+    if (mergeMaster && scope.role !== "admin") {
+      mergeTenantIntoMasterAndLinkedCompany_(tree, scope, db, ss, bundle.data, bundle.driveFolderPath);
+    }
+  }
+
+  for (var mv = 0; mv < processedFiles.length; mv++) {
+    try {
+      bundle.inboxProcessed.addFile(processedFiles[mv]);
+      bundle.inbox.removeFile(processedFiles[mv]);
+    } catch (eMove) {}
+  }
+
+  state.processedCount = Number(state.processedCount || 0) + processedNow;
+  state.lastConsolidatedAt = nowIso;
+  saveInboxState_(bundle.data, state);
+
+  return {
+    tenantKey: scope.tenantKey,
+    driveFolderPath: bundle.driveFolderPath,
+    folderUrl: bundle.data.getUrl(),
+    spreadsheetUrl: ss.getUrl(),
+    spreadsheetName: ss.getName(),
+    processedEvents: processedNow,
+    pendingRemaining: Math.max(0, files.length - processedFiles.length),
+    lastConsolidatedAt: nowIso
+  };
+}
+
+function processAllInboxesBatchInternal_(tree) {
+  var totalProcessed = 0;
+  var foldersVisited = 0;
+  var totalRemaining = 0;
+
+  var adminRes = processInboxForScope_(tree, {
+    role: "admin",
+    accountType: "admin",
+    tenantKey: "_admin_master",
+    folderSlug: ADMIN_FOLDER_NAME,
+    displayName: "Administrador Master"
+  }, false);
+  totalProcessed += adminRes.processedEvents;
+  totalRemaining += adminRes.pendingRemaining;
+  foldersVisited++;
+
+  function scanCategory_(parentFolder, role, orgType) {
+    if (!parentFolder) return;
+    var subIt = parentFolder.getFolders();
+    while (subIt.hasNext()) {
+      var tenantFolder = subIt.next();
+      var inIt = tenantFolder.getFoldersByName(INBOX_FOLDER_NAME);
+      if (!inIt.hasNext()) continue;
+      var inFolder = inIt.next();
+      if (!inFolder.getFiles().hasNext()) continue;
+      var slug = tenantFolder.getName();
+      var sc = parseTenantScope_({
+        tenantRole: role,
+        accountType: role === "empresa" ? "pj" : "pf",
+        organizationType: orgType,
+        folderSlug: slug,
+        displayName: slug
+      }, null);
+      var r = processInboxForScope_(tree, sc, true);
+      totalProcessed += r.processedEvents;
+      totalRemaining += r.pendingRemaining;
+      foldersVisited++;
+    }
+  }
+
+  scanCategory_(tree.clientesEmpresas, "empresa", "empresa");
+  scanCategory_(tree.clientesProfissionais, "empresa", "profissional");
+  scanCategory_(tree.clientesPessoas, "pessoal", "");
+  if (tree.contas) scanCategory_(tree.contas, "empresa", "empresa");
+
+  return {
+    foldersVisited: foldersVisited,
+    processedEvents: totalProcessed,
+    pendingRemaining: totalRemaining,
+    lastConsolidatedAt: new Date().toISOString()
+  };
+}
+
+function processAllInboxesBatch() {
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(5000)) return { status: "busy" };
+  try {
+    var tree = getCometTree_();
+    return processAllInboxesBatchInternal_(tree);
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function ensureInboxTriggerOnce_() {
+  try {
+    var props = PropertiesService.getScriptProperties();
+    if (props.getProperty("COMET_INBOX_TRIGGER_OK") === "1") return;
+    setupInboxConsolidatorTrigger_();
+    props.setProperty("COMET_INBOX_TRIGGER_OK", "1");
+  } catch (e) {}
+}
+
+function setupInboxConsolidatorTrigger_() {
+  try {
+    var triggers = ScriptApp.getProjectTriggers();
+    for (var i = 0; i < triggers.length; i++) {
+      if (triggers[i].getHandlerFunction() === "processAllInboxesBatch") return;
+    }
+    ScriptApp.newTrigger("processAllInboxesBatch")
+      .timeBased()
+      .everyMinutes(INBOX_TRIGGER_INTERVAL_MINUTES)
+      .create();
+  } catch (e) {}
 }
 
 // =========================================================================

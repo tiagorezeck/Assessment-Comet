@@ -5,6 +5,7 @@
 // ============================================================================
 
 import { DiscScores } from '../components/ReguaTracosDISC';
+import { DISC_BAND_LIMITS } from './discScale';
 
 export interface RadarCharacteristicItem {
   order: number;
@@ -577,7 +578,12 @@ export function calcularRadarPontosFortes(
       adapted: adp,
       current: cur,
       delta,
-      impacto: cur >= 65 ? 'alto' : cur >= 45 ? 'medio' : 'baixo',
+      impacto:
+        cur >= DISC_BAND_LIMITS.MUITO_ALTO_MIN
+          ? 'alto'
+          : cur >= DISC_BAND_LIMITS.ALTO_MIN
+          ? 'medio'
+          : 'baixo',
     };
   });
 }
@@ -607,7 +613,12 @@ export function calcularRadarPontosFracos(
       adapted: adp,
       current: cur,
       delta,
-      impacto: cur >= 65 ? 'alto' : cur >= 45 ? 'medio' : 'baixo',
+      impacto:
+        cur >= DISC_BAND_LIMITS.MUITO_ALTO_MIN
+          ? 'alto'
+          : cur >= DISC_BAND_LIMITS.ALTO_MIN
+          ? 'medio'
+          : 'baixo',
     };
   });
 }

@@ -151,8 +151,8 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
     areaName: 'Comportamento',
     order: 1,
     badgeColor: '#F26522',
-    estimatedMinutes: 12,
-    description: 'Mapeia Dominância, Influência, Estabilidade e Conformidade com matriz de 12 traços essenciais.',
+    estimatedMinutes: 30,
+    description: 'Mapeia Dominância, Influência, Estabilidade e Conformidade com Natural e Adaptado separados.',
     status: 'active',
     checkStatus: (allTests, user) => {
       const userTests = allTests.filter(
@@ -167,8 +167,17 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
         return { status: 'not_started' };
       }
 
-      // Ordena pela execução mais recente
-      const sorted = [...userTests].sort(
+      // Prioriza sempre o registro completo mais recente (não confunde Natural gratuito com Completo)
+      const completeTests = userTests.filter((t) => t.discCompletionStage !== 'natural_only');
+      if (completeTests.length === 0) {
+        const sortedPartial = [...userTests].sort(
+          (a, b) => new Date(b.completedAt).getTime() - new Date(a.completedAt).getTime()
+        );
+        return { status: 'not_started', record: sortedPartial[0] };
+      }
+
+      // Ordena pela execução completa mais recente
+      const sorted = [...completeTests].sort(
         (a, b) => new Date(b.completedAt).getTime() - new Date(a.completedAt).getTime()
       );
       const latest = sorted[0];

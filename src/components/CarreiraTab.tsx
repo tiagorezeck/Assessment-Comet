@@ -18,6 +18,7 @@ import {
 import { DISC_CAREERS_DATABASE } from '../utils/discCareersData';
 import { Scores } from '../types/disc';
 import { getStoredCurrentUser } from '../modules/auth/authStore';
+import { DISC_BAND_LIMITS } from '../utils/discScale';
 
 interface CarreiraTabProps {
   participantName: string;
@@ -385,9 +386,9 @@ export const CarreiraTab: React.FC<CarreiraTabProps> = ({
   const S = current?.S ?? 50;
   const C = current?.C ?? 50;
 
-  const isD = D >= 65;
-  const isI = I >= 65;
-  const isC = C >= 65;
+  const isD = D >= DISC_BAND_LIMITS.ALTO_MIN;
+  const isI = I >= DISC_BAND_LIMITS.ALTO_MIN;
+  const isC = C >= DISC_BAND_LIMITS.ALTO_MIN;
 
   // Busca do cadastro do usuário logado (ex: 'Programador' ou o que foi cadastrado)
   const storedUser = typeof window !== 'undefined' ? getStoredCurrentUser() : null;

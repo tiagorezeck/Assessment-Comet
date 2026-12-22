@@ -147,7 +147,7 @@ export const CompanyTestsLinksPanel: React.FC<CompanyTestsLinksPanelProps> = ({
       accentBg: 'bg-[#F26522]/10 text-[#F26522] border-[#F26522]/30',
       accentGlow: 'rgba(242, 101, 34, 0.35)',
       testName: 'DISC — Perfil Comportamental',
-      estimatedMinutes: 12,
+      estimatedMinutes: 30,
       testDesc: 'Mapeia os 4 fatores universais (D, I, S, C) e a dispersão dos 12 traços essenciais.',
       methodologyInfo:
         'Fundamentado na teoria de William Moulton Marston com metodologia proprietária COMET de 12 traços integrados e matriz cromática de alta dispersão.',

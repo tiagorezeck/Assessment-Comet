@@ -16,6 +16,10 @@ import {
   pushRecordToCloud,
 } from '../database/memoryCloudStore';
 import { saveTestToLocalDocuments } from '../../utils/localDocumentsSync';
+import {
+  enqueueOfflineTestSubmission,
+  notifySubmissionState,
+} from '../database/offlineSubmissionQueue';
 
 const STORAGE_KEY_USER = 'disc_current_user';
 const STORAGE_KEY_COMPANIES = 'disc_companies_data';
@@ -393,6 +397,16 @@ export function getStoredTests(): CompletedTestRecord[] {
       (p) => p.id === ci.id || (p.participantId === 'user_pessoal_carlos' && p.testType === ci.testType)
     );
     if (idx >= 0) {
+      const isOutdatedCarlosDiscDemo =
+        ci.id === 'rec_9' &&
+        parsed[idx].id === 'rec_9' &&
+        !parsed[idx].discAdaptedAnswers;
+
+      if (isOutdatedCarlosDiscDemo) {
+        parsed[idx] = { ...ci };
+        continue;
+      }
+
       parsed[idx] = {
         ...ci,
         ...parsed[idx],
@@ -440,6 +454,10 @@ export function saveCompletedTest(test: CompletedTestRecord) {
   if (!isDemoSessionActive()) {
     void mirrorTestToIndexedDbVault(test);
     void saveTestToLocalDocuments(test);
+    notifySubmissionState('saving', {
+      record: test,
+      message: 'Enviando para o servidor com proteção contra perda de dados...',
+    });
     if (test.companyId) {
       void (async () => {
         try {
@@ -453,11 +471,25 @@ export function saveCompletedTest(test: CompletedTestRecord) {
             }),
           });
           if (!res.ok) {
+            if (res.status >= 500 || res.status === 429) {
+              await enqueueOfflineTestSubmission(test, {
+                companyId: test.companyId,
+                companyName: test.companyName,
+                inviteToken: test.inviteToken,
+                lastError: `Servidor temporariamente ocupado (${res.status})`,
+              });
+              return;
+            }
             await pushRecordToCloud({
               op: 'upsert',
               collection: 'completedTests',
               id: test.id,
               record: test,
+            });
+            notifySubmissionState('saved', {
+              record: test,
+              pendingCount: 0,
+              message: 'Salvo com segurança! Você pode baixar uma cópia offline se desejar.',
             });
             return;
           }
@@ -472,22 +504,40 @@ export function saveCompletedTest(test: CompletedTestRecord) {
           } catch {
             // ignore
           }
-        } catch {
+          notifySubmissionState('saved', {
+            record: test,
+            pendingCount: 0,
+            message: 'Recebido com segurança e protegido contra sobrescrita.',
+          });
+        } catch (err: any) {
+          await enqueueOfflineTestSubmission(test, {
+            companyId: test.companyId,
+            companyName: test.companyName,
+            inviteToken: test.inviteToken,
+            lastError: err?.message || 'Falha de conexão',
+          });
+        }
+      })();
+    } else {
+      void (async () => {
+        try {
           await pushRecordToCloud({
             op: 'upsert',
             collection: 'completedTests',
             id: test.id,
             record: test,
           });
+          notifySubmissionState('saved', {
+            record: test,
+            pendingCount: 0,
+            message: 'Salvo com segurança! Você pode baixar uma cópia offline se desejar.',
+          });
+        } catch (err: any) {
+          await enqueueOfflineTestSubmission(test, {
+            lastError: err?.message || 'Falha de conexão',
+          });
         }
       })();
-    } else {
-      void pushRecordToCloud({
-        op: 'upsert',
-        collection: 'completedTests',
-        id: test.id,
-        record: test,
-      });
     }
   }
   emitAuthStoreChange();

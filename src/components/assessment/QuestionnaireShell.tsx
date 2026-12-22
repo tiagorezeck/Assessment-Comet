@@ -12,6 +12,7 @@ interface QuestionnaireShellProps {
   accentColor?: string;
   questionStatuses?: QuestionStatus[];
   onJumpToQuestion?: (index0: number) => void;
+  compact?: boolean;
   children: React.ReactNode;
   footerNav?: React.ReactNode;
 }
@@ -30,6 +31,7 @@ export const QuestionnaireShell: React.FC<QuestionnaireShellProps> = ({
   accentColor = '#F97316',
   questionStatuses,
   onJumpToQuestion,
+  compact = false,
   children,
   footerNav,
 }) => {
@@ -78,29 +80,45 @@ export const QuestionnaireShell: React.FC<QuestionnaireShellProps> = ({
   };
 
   return (
-    <div className="w-full max-w-[1440px] mx-auto px-2.5 sm:px-5 lg:px-8 py-1.5 sm:py-2.5 flex-1 min-h-0 flex flex-col">
-      <div className="flex-1 min-h-0 flex flex-col rounded-2xl sm:rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-xl overflow-hidden transition-colors">
+    <div
+      className={`w-full max-w-[1440px] mx-auto px-2 sm:px-5 lg:px-8 flex-1 min-h-0 flex flex-col ${
+        compact ? 'py-1 sm:py-1.5' : 'py-1.5 sm:py-2.5'
+      }`}
+    >
+      <div
+        className={`flex-1 min-h-0 flex flex-col bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 overflow-hidden transition-colors ${
+          compact ? 'rounded-xl sm:rounded-2xl shadow-md' : 'rounded-2xl sm:rounded-3xl shadow-xl'
+        }`}
+      >
         {/* Card Top Strip */}
-        <div className="px-3.5 sm:px-6 py-2 sm:py-2.5 border-b border-slate-100 dark:border-slate-800/90 flex items-center justify-between gap-3 bg-slate-50/70 dark:bg-slate-950/40">
-          <div className="flex items-center gap-2.5 min-w-0">
+        <div
+          className={`px-3 sm:px-6 border-b border-slate-100 dark:border-slate-800/90 flex items-center justify-between gap-2 bg-slate-50/70 dark:bg-slate-950/40 shrink-0 ${
+            compact ? 'py-1.5' : 'py-2 sm:py-2.5'
+          }`}
+        >
+          <div className="flex items-center gap-2 min-w-0">
             <div
-              className="w-8 h-8 rounded-full flex items-center justify-center text-white shadow-xs shrink-0"
+              className={`rounded-full flex items-center justify-center text-white shadow-xs shrink-0 ${
+                compact ? 'w-6 h-6 sm:w-7 sm:h-7' : 'w-8 h-8'
+              }`}
               style={{ backgroundColor: accentColor }}
             >
-              <ClipboardList className="w-4 h-4" />
+              <ClipboardList className={compact ? 'w-3.5 h-3.5' : 'w-4 h-4'} />
             </div>
             <div className="min-w-0">
               <div className="text-xs sm:text-sm font-black uppercase tracking-wide text-slate-900 dark:text-white truncate">
                 {title}
               </div>
-              <div className="text-[10px] font-semibold uppercase tracking-widest text-slate-500 dark:text-slate-400 truncate">
-                {subtitle}
-              </div>
+              {!compact && (
+                <div className="text-[10px] font-semibold uppercase tracking-widest text-slate-500 dark:text-slate-400 truncate">
+                  {subtitle}
+                </div>
+              )}
             </div>
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
-            <span className="px-2.5 py-0.5 sm:py-1 rounded-full text-[11px] sm:text-xs font-extrabold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 tabular-nums whitespace-nowrap">
+            <span className="px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full text-[11px] sm:text-xs font-extrabold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 tabular-nums whitespace-nowrap">
               <span style={{ color: accentColor }}>{currentIndex}</span> de {safeTotal}
             </span>
           </div>
@@ -108,8 +126,12 @@ export const QuestionnaireShell: React.FC<QuestionnaireShellProps> = ({
 
         {/* Interactive MAPA Progress Bar */}
         {safeTotal > 1 && (
-          <div className="border-b border-slate-100 dark:border-slate-800/90 bg-slate-50/40 dark:bg-slate-950/20">
-            <div className="px-3.5 sm:px-6 py-1.5 sm:py-2 flex items-center gap-2 sm:gap-3">
+          <div className="border-b border-slate-100 dark:border-slate-800/90 bg-slate-50/40 dark:bg-slate-950/20 shrink-0">
+            <div
+              className={`px-3 sm:px-6 flex items-center gap-2 sm:gap-3 ${
+                compact ? 'py-1 sm:py-1.5' : 'py-1.5 sm:py-2'
+              }`}
+            >
               <button
                 type="button"
                 onClick={() => setIsMapOpen((prev) => !prev)}
@@ -291,9 +313,15 @@ export const QuestionnaireShell: React.FC<QuestionnaireShellProps> = ({
         )}
 
         {/* Body Content */}
-        <div className="flex-1 min-h-0 flex flex-col justify-between p-3 sm:p-5 lg:p-6 gap-2 sm:gap-3.5">
-          {(categoryTag || participantName) && (
-            <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] sm:text-xs">
+        <div
+          className={`flex-1 min-h-0 flex flex-col justify-between ${
+            compact
+              ? 'px-2.5 py-2 sm:px-5 sm:py-3 gap-2'
+              : 'p-3 sm:p-5 lg:p-6 gap-2 sm:gap-3.5'
+          }`}
+        >
+          {(categoryTag || participantName) && !compact && (
+            <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] sm:text-xs shrink-0">
               {categoryTag ? (
                 <span
                   className="font-extrabold uppercase tracking-wider"
@@ -316,22 +344,50 @@ export const QuestionnaireShell: React.FC<QuestionnaireShellProps> = ({
             </div>
           )}
 
-          <div className="flex-1 min-h-0 flex flex-col justify-center space-y-3 sm:space-y-4">
+          {compact && (categoryTag || participantName) && (
+            <div className="flex items-center justify-between gap-2 text-[10px] sm:text-[11px] shrink-0 leading-none">
+              <span
+                className="font-extrabold uppercase tracking-wider truncate"
+                style={{ color: accentColor }}
+              >
+                {categoryTag}
+              </span>
+              {participantName && (
+                <span className="text-slate-500 dark:text-slate-400 truncate max-w-[150px] sm:max-w-none">
+                  <strong className="text-slate-700 dark:text-slate-200 font-semibold">
+                    {participantName}
+                  </strong>
+                </span>
+              )}
+            </div>
+          )}
+
+          <div
+            className={`flex-1 min-h-0 flex flex-col ${
+              compact ? 'justify-center overflow-y-auto' : 'justify-center space-y-3 sm:space-y-4'
+            }`}
+          >
             {children}
           </div>
 
           {footerNav && (
-            <div className="pt-2.5 sm:pt-3 border-t border-slate-100 dark:border-slate-800">
+            <div
+              className={`border-t border-slate-100 dark:border-slate-800 shrink-0 ${
+                compact ? 'pt-2' : 'pt-2.5 sm:pt-3'
+              }`}
+            >
               {footerNav}
             </div>
           )}
 
           {/* Discreet Interactive Footer */}
-          <div className="hidden sm:flex pt-1 items-center gap-4 text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400 dark:text-slate-500">
-            <div className="flex-1 h-px bg-slate-100 dark:bg-slate-800" />
-            <span className="shrink-0">Questionário Interativo · Respostas Seguras</span>
-            <div className="flex-1 h-px bg-slate-100 dark:bg-slate-800" />
-          </div>
+          {!compact && (
+            <div className="hidden sm:flex pt-1 items-center gap-4 text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400 dark:text-slate-500 shrink-0">
+              <div className="flex-1 h-px bg-slate-100 dark:bg-slate-800" />
+              <span className="shrink-0">Questionário Interativo · Respostas Seguras</span>
+              <div className="flex-1 h-px bg-slate-100 dark:bg-slate-800" />
+            </div>
+          )}
         </div>
       </div>
     </div>

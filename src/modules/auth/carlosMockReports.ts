@@ -1,5 +1,7 @@
 import { CompletedTestRecord } from '../../types/auth';
-import { deriveBreakdownFromScores } from '../../utils/scoring';
+import { DiscStyle, ForcedAnswer } from '../../types/disc';
+import { FORCED_ADAPTED_BANK, FORCED_NATURAL_BANK } from '../../data/discBanks';
+import { computeFullBreakdown, getBlend, getPrimary } from '../../utils/scoring';
 import { getDefaultStrengthsResult } from '../strengths/strengthsScoring';
 import {
   SCARF_QUESTIONS,
@@ -105,10 +107,101 @@ const CARLOS_META = {
   participantId: 'user_pessoal_carlos',
   participantName: 'Carlos Eduardo Silva',
   participantEmail: 'carlos.silva@email.com',
-  role: 'Programador',
+  role: 'Programador / Tech Lead',
 };
 
-const CARLOS_DISC_SCORES = { D: 75, I: 85, S: 50, C: 45 };
+function buildCarlosDiscAnswers() {
+  /**
+   * Respostas realistas simulando Carlos Eduardo Silva (Desenvolvedor em transição para Tech Lead):
+   * - Etapa 1A (Natural · 24 quadras): Conforme / Influente (CI) — analítico, criterioso e comunicativo
+   *   com quem confia, evitando confronto agressivo (D baixo).
+   * - Etapa 1B (Adaptado · 24 quadras): Cobrança de liderança técnica eleva D acima da Linha 50 (+39 pts),
+   *   mantém rigor técnico (C) e comprime sociabilidade espontânea (I) e ritmo calmo (S).
+   * - Etapa 3 (Likert · 16 itens): Autopercepção coerente com o padrão real respondido.
+   */
+  const naturalPairs: ReadonlyArray<readonly [DiscStyle, DiscStyle]> = [
+    ['C', 'D'], // nat1  - Analítico/preciso vs impositivo
+    ['C', 'D'], // nat2
+    ['I', 'D'], // nat3  - Comunicativo/espontâneo
+    ['C', 'D'], // nat4
+    ['S', 'D'], // nat5  - Calmo/estável com colegas
+    ['C', 'D'], // nat6
+    ['I', 'S'], // nat7  - Gosta de trocar ideias em equipe
+    ['C', 'D'], // nat8
+    ['I', 'D'], // nat9
+    ['C', 'S'], // nat10
+    ['S', 'D'], // nat11
+    ['C', 'D'], // nat12
+    ['I', 'D'], // nat13
+    ['C', 'S'], // nat14
+    ['I', 'D'], // nat15
+    ['C', 'I'], // nat16 - Prioriza precisão técnica acima de conversa
+    ['S', 'D'], // nat17
+    ['C', 'D'], // nat18
+    ['I', 'S'], // nat19
+    ['D', 'S'], // nat20 - Pontualmente assertivo em prazos críticos
+    ['I', 'C'], // nat21 - Boa didática/influência quando precisa alinhar
+    ['C', 'S'], // nat22
+    ['I', 'D'], // nat23
+    ['S', 'I'], // nat24
+  ];
+
+  const adaptedPairs: ReadonlyArray<readonly [DiscStyle, DiscStyle]> = [
+    ['D', 'S'], // adp1  - Ambiente cobra firmeza e decisão rápida
+    ['C', 'S'], // adp2  - Mantém rigor técnico
+    ['D', 'S'], // adp3
+    ['D', 'I'], // adp4  - Menos espaço para improviso/conversa
+    ['C', 'S'], // adp5
+    ['D', 'S'], // adp6
+    ['C', 'I'], // adp7
+    ['D', 'S'], // adp8
+    ['I', 'S'], // adp9  - Alinhamento com stakeholders
+    ['C', 'D'], // adp10 - Garante qualidade antes da entrega
+    ['D', 'S'], // adp11
+    ['C', 'I'], // adp12
+    ['D', 'S'], // adp13
+    ['I', 'C'], // adp14 - Negociação rápida com produto
+    ['C', 'S'], // adp15
+    ['D', 'I'], // adp16
+    ['C', 'S'], // adp17
+    ['D', 'I'], // adp18
+    ['I', 'D'], // adp19
+    ['C', 'S'], // adp20
+    ['D', 'I'], // adp21
+    ['C', 'I'], // adp22
+    ['I', 'S'], // adp23
+    ['S', 'C'], // adp24 - Em algum momento precisa ceder ao consenso
+  ];
+
+  const agreeAns: Record<string, number> = {
+    // D (ab1, ab5, ab9, ab13) — moderado (percebe esforço de liderança)
+    ab1: 3, ab5: 3, ab9: 2, ab13: 3,
+    // I (ab2, ab6, ab10, ab14) — moderado-alto
+    ab2: 4, ab6: 3, ab10: 3, ab14: 3,
+    // S (ab3, ab7, ab11, ab15) — baixo-moderado
+    ab3: 3, ab7: 3, ab11: 2, ab15: 2,
+    // C (ab4, ab8, ab12, ab16) — alto
+    ab4: 4, ab8: 5, ab12: 4, ab16: 4,
+  };
+
+  const naturalAns: Record<string, ForcedAnswer> = {};
+  FORCED_NATURAL_BANK.forEach((q, idx) => {
+    const [most, least] = naturalPairs[idx] || ['C', 'D'];
+    const mi = q.words.findIndex((w) => w.s === most);
+    const li = q.words.findIndex((w) => w.s === least);
+    naturalAns[q.id] = { most, least, mi: mi >= 0 ? mi : null, li: li >= 0 ? li : null };
+  });
+
+  const adaptedAns: Record<string, ForcedAnswer> = {};
+  FORCED_ADAPTED_BANK.forEach((q, idx) => {
+    const [most, least] = adaptedPairs[idx] || ['D', 'S'];
+    const mi = q.words.findIndex((w) => w.s === most);
+    const li = q.words.findIndex((w) => w.s === least);
+    adaptedAns[q.id] = { most, least, mi: mi >= 0 ? mi : null, li: li >= 0 ? li : null };
+  });
+
+  return { naturalAns, adaptedAns, agreeAns };
+}
 
 function computeAncorasAveragesLocal(
   ratings: Record<number, number>,
@@ -137,8 +230,23 @@ function computeAncorasAveragesLocal(
 }
 
 export function buildCarlosCompletedTests(): CompletedTestRecord[] {
-  // 1. DISC
-  const discBreakdown = deriveBreakdownFromScores(CARLOS_DISC_SCORES);
+  // 1. DISC Completo (simulação assertiva de 24 Natural + 24 Adaptado + 16 Coerência Likert)
+  const { naturalAns: carlosNatAns, adaptedAns: carlosAdpAns, agreeAns: carlosAgreeAns } = buildCarlosDiscAnswers();
+  const discFull = computeFullBreakdown(
+    carlosNatAns,
+    {},
+    carlosAgreeAns,
+    FORCED_NATURAL_BANK,
+    carlosAdpAns,
+    FORCED_ADAPTED_BANK
+  );
+  const CARLOS_DISC_SCORES = discFull.scores;
+  const discBreakdown = discFull.breakdown;
+  const discConsistency = discFull.consistency;
+  const discRankOpts = { rawMost: discBreakdown.rawMost, natural: discBreakdown.natural };
+  const discPrimary = getPrimary(CARLOS_DISC_SCORES, discRankOpts);
+  const discBlends = getBlend(CARLOS_DISC_SCORES, discRankOpts);
+  const discBlendKey = discBlends ? [discBlends[0], discBlends[1]].sort().join('') : null;
   const discStrengths = getDefaultStrengthsResult(CARLOS_DISC_SCORES);
 
   // 2. SCARF
@@ -615,15 +723,20 @@ export function buildCarlosCompletedTests(): CompletedTestRecord[] {
   const carlosDiscSeedRecord: CompletedTestRecord = {
     id: 'rec_9',
     testType: 'disc',
-    testTitle: 'DISC — Perfil Comportamental',
+    testTitle: 'DISC — Perfil Comportamental (Demo Realista)',
     participantId: CARLOS_META.participantId,
     participantName: CARLOS_META.participantName,
     participantEmail: CARLOS_META.participantEmail,
-    completedAt: '2026-10-08T20:30:00Z',
+    completedAt: '2026-12-22T14:40:00Z',
     scores: CARLOS_DISC_SCORES,
     breakdown: discBreakdown,
-    primaryStyle: 'I',
-    blendKey: 'ID',
+    primaryStyle: discPrimary,
+    blendKey: discBlendKey,
+    discConsistency,
+    discCompletionStage: 'complete',
+    discNaturalAnswers: carlosNatAns,
+    discNaturalQuestions: FORCED_NATURAL_BANK,
+    discAdaptedAnswers: carlosAdpAns,
     strengthsResult: discStrengths,
   };
   const origemDiscSnapshot = extractDiscSnapshot(carlosDiscSeedRecord);
@@ -756,15 +869,20 @@ export function buildCarlosCompletedTests(): CompletedTestRecord[] {
     {
       id: 'rec_9',
       testType: 'disc',
-      testTitle: 'Avaliação de Perfil DISC',
+      testTitle: 'DISC — Perfil Comportamental (Demo Realista)',
       participantId: CARLOS_META.participantId,
       participantName: CARLOS_META.participantName,
       participantEmail: CARLOS_META.participantEmail,
-      completedAt: '2026-10-08T20:30:00Z',
+      completedAt: '2026-12-22T14:40:00Z',
       scores: CARLOS_DISC_SCORES,
       breakdown: discBreakdown,
-      primaryStyle: 'I',
-      blendKey: 'ID',
+      primaryStyle: discPrimary,
+      blendKey: discBlendKey,
+      discConsistency,
+      discCompletionStage: 'complete',
+      discNaturalAnswers: carlosNatAns,
+      discNaturalQuestions: FORCED_NATURAL_BANK,
+      discAdaptedAnswers: carlosAdpAns,
       strengthsResult: discStrengths,
     },
     {
