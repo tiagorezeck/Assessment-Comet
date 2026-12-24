@@ -1806,7 +1806,7 @@ export default function App() {
     const rankOpts = { rawMost: breakdown.rawMost, natural: breakdown.natural };
     const primary = getPrimary(s, rankOpts);
     const blends = getBlend(s, rankOpts);
-    const blendKey = blends ? [blends[0], blends[1]].sort().join('') : null;
+    const blendKey = blends ? `${blends[0]}${blends[1]}` : null;
 
     // Calcula o resultado independente de Força & Liderança (não altera os escores D, I, S ou C)
     const strengthsRes = computeStrengthsResult(strengthsAns, s);

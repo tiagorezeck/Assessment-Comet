@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { DiscStyle, ProfileBreakdown, Scores } from '../types/disc';
 import { BLENDS, FONT, NAVY, PROFILES, SANS, T } from '../data/discData';
 import { PROFILES_CATALOG } from '../data/discProfilesData';
-import { deriveBreakdownFromScores, getBlend, getPrimary } from '../utils/scoring';
+import { deriveBreakdownFromScores, getPrimary, resolveDiscProfileCode } from '../utils/scoring';
 import { classifyDiscBand, DISC_BAND_LIMITS, getDiscBandColor, isAboveEnergyLine, isBelowEnergyLine } from '../utils/discScale';
 import {
   Sparkles,
@@ -50,12 +50,11 @@ export const RealTalentCard: React.FC<RealTalentCardProps> = ({
   const adapted = breakdown.adapted;
   const current = breakdown.current;
 
-  const primary = getPrimary(scores);
-  const blendKeys = getBlend(scores);
+  const resolvedProfile = resolveDiscProfileCode(current);
+  const primary = resolvedProfile.primary;
+  const secondary = resolvedProfile.secondary;
   const prof = PROFILES[primary];
   const { hex, light, label, tag } = T[primary];
-
-  const secondary = blendKeys && blendKeys[1] ? blendKeys[1] : null;
 
   // Título executivo do perfil comportamental unificado com o catálogo oficial DISC
   const getExecutiveTitle = (p: DiscStyle, s: DiscStyle | null) => {
@@ -63,7 +62,9 @@ export const RealTalentCard: React.FC<RealTalentCardProps> = ({
     return PROFILES_CATALOG[combo]?.title || PROFILES_CATALOG[p]?.title || `${T[p].tag}`;
   };
 
-  const executiveTitle = getExecutiveTitle(primary, secondary);
+  const executiveTitle = resolvedProfile.isBalancedDisc
+    ? PROFILES_CATALOG['DISC']?.title || 'O Perfil DISC Completo / Equilibrado'
+    : getExecutiveTitle(primary, secondary);
 
   // Mapeamento de Competências e Talentos Chave RealTalent (0-100%)
   const talents = [
@@ -152,7 +153,7 @@ export const RealTalentCard: React.FC<RealTalentCardProps> = ({
                 }}
                 className="w-16 h-16 rounded-2xl flex items-center justify-center font-black text-2xl text-white shadow-lg border-2"
               >
-                {primary}
+                {resolvedProfile.isBalancedDisc ? 'DISC' : primary}
               </div>
               {secondary && (
                 <div

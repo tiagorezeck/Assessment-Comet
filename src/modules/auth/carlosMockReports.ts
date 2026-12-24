@@ -246,7 +246,7 @@ export function buildCarlosCompletedTests(): CompletedTestRecord[] {
   const discRankOpts = { rawMost: discBreakdown.rawMost, natural: discBreakdown.natural };
   const discPrimary = getPrimary(CARLOS_DISC_SCORES, discRankOpts);
   const discBlends = getBlend(CARLOS_DISC_SCORES, discRankOpts);
-  const discBlendKey = discBlends ? [discBlends[0], discBlends[1]].sort().join('') : null;
+  const discBlendKey = discBlends ? `${discBlends[0]}${discBlends[1]}` : null;
   const discStrengths = getDefaultStrengthsResult(CARLOS_DISC_SCORES);
 
   // 2. SCARF

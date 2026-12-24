@@ -2,7 +2,7 @@ import React from 'react';
 import { DiscStyle, ProfileBreakdown, Scores } from '../../types/disc';
 import { FONT, PROFILES, SANS, T } from '../../data/discData';
 import { PROFILES_CATALOG } from '../../data/discProfilesData';
-import { computePressureAndBlindSpots, getBlend, getPrimary } from '../../utils/scoring';
+import { computePressureAndBlindSpots, resolveDiscProfileCode } from '../../utils/scoring';
 import { classifyDiscBand } from '../../utils/discScale';
 import { DiscVerticalBarCard } from '../DiscVerticalBarCard';
 import { ArrowRight, Lock, Printer, RefreshCw, ShieldCheck, AlertTriangle, EyeOff } from 'lucide-react';
@@ -29,9 +29,9 @@ export const DiscNaturalFreeReport: React.FC<DiscNaturalFreeReportProps> = ({
   onClose,
 }) => {
   const rawMost = breakdown?.rawMostNatural || breakdown?.rawMost;
-  const primary = getPrimary(naturalScores, { rawMost, natural: naturalScores });
-  const blend = getBlend(naturalScores, { rawMost, natural: naturalScores });
-  const code = blend ? `${blend[0]}${blend[1]}` : primary;
+  const resolved = resolveDiscProfileCode(naturalScores, { rawMost, natural: naturalScores });
+  const primary = resolved.primary;
+  const code = resolved.code;
   const catalogDetails = PROFILES_CATALOG[code] || PROFILES_CATALOG[primary];
   const prof = PROFILES[primary];
   const insight = computePressureAndBlindSpots(naturalScores, undefined, { rawMost });

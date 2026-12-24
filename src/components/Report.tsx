@@ -232,14 +232,10 @@ export const Report: React.FC<ReportProps> = ({
   const currentCoords = calculateCoordinatesFromScores(current);
 
   const primary = rankFactorsFair(scores, { rawMost: breakdown.rawMost, natural }).ranked[0];
-  const blendKeys = getBlend(scores, { rawMost: breakdown.rawMost, natural });
   const prof = PROFILES[primary];
   const dynamicCopy = DISC_DYNAMIC_COPY[primary] || DISC_DYNAMIC_COPY.D;
   const { hex, light, label, tag } = T[primary];
 
-  const comboKey = blendKeys ? ([blendKeys[0], blendKeys[1]].sort().join('') as string) : primary;
-
-  // Resolve o código do arquétipo nos 16 perfis usando a mesma regra oficial da roda DISC
   const targetScores = current || scores;
   const participantResolved = resolveDiscProfileCode(targetScores);
   const participantProfileCode = participantResolved.code;
@@ -1051,7 +1047,7 @@ Perfil Atual: D: ${current.D}% | I: ${current.I}% | S: ${current.S}% | C: ${curr
                         {synthesisProfileDetails.title}
                       </h3>
                       <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
-                        {synthesisProf.summary}
+                        {synthesisProfileDetails.summary || synthesisProf.summary}
                       </p>
                     </div>
 

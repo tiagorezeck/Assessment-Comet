@@ -51,38 +51,56 @@ export const DiscVerticalBarCard: React.FC<DiscVerticalBarCardProps> = ({ title,
       </div>
 
       {/* Chart Area */}
-      <div className="relative h-48 w-full px-2 pt-2 pb-4 my-2">
-        {/* Horizontal grid lines */}
-        {[0, 20, 40, 50, 60, 80, 100].map((lvl) => (
-          <div
-            key={lvl}
-            className={`absolute left-0 right-0 flex items-center justify-between text-[10px] pointer-events-none ${
-              lvl === 50 ? 'z-20' : 'text-slate-400 dark:text-slate-500'
-            }`}
-            style={{ bottom: `${lvl}%` }}
-          >
-            {lvl !== 50 && <span className="pr-1 text-right w-6">{lvl}</span>}
-            <div className={`flex-1 border-b ${lvl === 50 ? 'border-dashed border-slate-400 dark:border-slate-500 border-t-2' : 'border-slate-200 dark:border-slate-800/80'}`} />
-          </div>
-        ))}
+      <div className="h-48 w-full px-2 py-2 my-2 flex items-stretch gap-1.5">
+        {/* Y-Axis labels aligned strictly to plot area height */}
+        <div className="relative w-6 shrink-0 select-none pointer-events-none">
+          {[0, 20, 40, 50, 60, 80, 100].map((lvl) => (
+            <span
+              key={`lbl-${lvl}`}
+              className={`absolute right-0 translate-y-1/2 text-[10px] leading-none tabular-nums ${
+                lvl === 50
+                  ? 'font-bold text-slate-600 dark:text-slate-300'
+                  : 'text-slate-400 dark:text-slate-500'
+              }`}
+              style={{ bottom: `${lvl}%` }}
+            >
+              {lvl}
+            </span>
+          ))}
+        </div>
 
-        {/* Bars and Line Chart */}
-        <div className="absolute inset-0 left-8 right-2 bottom-4 top-2 flex items-end justify-around gap-3 z-10">
+        {/* Plot Area: gridlines, dashed 50 line, bars, and SVG dots share exact 0–100% coordinates */}
+        <div className="relative flex-1">
+          {/* Horizontal grid lines */}
+          {[0, 20, 40, 50, 60, 80, 100].map((lvl) => (
+            <div
+              key={`grid-${lvl}`}
+              className={`absolute left-0 right-0 h-0 pointer-events-none ${
+                lvl === 50
+                  ? 'z-20 border-t border-dashed border-slate-500 dark:border-slate-400'
+                  : 'z-0 border-t border-slate-200 dark:border-slate-800/80'
+              }`}
+              style={{ bottom: `${lvl}%` }}
+            />
+          ))}
+
           {/* Bars */}
-          {DISC_AXES.map((k) => {
-            const val = Math.max(0, Math.min(100, scores[k] || 0));
-            return (
-              <div key={k} className="flex-1 flex flex-col items-center h-full justify-end group">
-                <div
-                  className="w-full max-w-[34px] rounded-t-md transition-all duration-500 shadow-xs relative group-hover:brightness-110 opacity-85"
-                  style={{
-                    height: `${val}%`,
-                    backgroundColor: profileColors[k],
-                  }}
-                />
-              </div>
-            );
-          })}
+          <div className="relative z-10 h-full flex items-end justify-around gap-3">
+            {DISC_AXES.map((k) => {
+              const val = Math.max(0, Math.min(100, scores[k] || 0));
+              return (
+                <div key={k} className="flex-1 flex flex-col items-center h-full justify-end group">
+                  <div
+                    className="w-full max-w-[34px] rounded-t-md transition-all duration-500 shadow-xs relative group-hover:brightness-110 opacity-85"
+                    style={{
+                      height: `${val}%`,
+                      backgroundColor: profileColors[k],
+                    }}
+                  />
+                </div>
+              );
+            })}
+          </div>
 
           {/* SVG para linha ligando os 4 pontos e marcadores circulares */}
           <svg className="absolute inset-0 w-full h-full pointer-events-none z-20 overflow-visible">

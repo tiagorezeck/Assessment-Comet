@@ -258,6 +258,22 @@ export const PROFILES_CATALOG: Record<string, ProfileDetails> = {
     ],
     compatibleRoles: ['Engenheiro de Segurança do Trabalho', 'Analista de Risco de Crédito', 'Perito Contábil', 'Farmacêutico / Químico', 'Especialista em Normas Regulamentadoras'],
   },
+
+  DISC: {
+    code: 'DISC',
+    title: 'O Perfil DISC Completo / Equilibrado',
+    subtitle: 'Versátil, adaptável e capaz de transitar entre os quatro estilos',
+    quote: 'Flexibilidade é força quando vem acompanhada de consciência e propósito.',
+    summary: 'Todos os quatro fatores ficaram muito próximos da linha de energia (diferença máxima de 3 pontos de 50%, entre 47% e 53%). Isso caracteriza um perfil DISC completo e equilibrado: você consegue acessar os pontos fortes de todos os estilos — iniciativa (D), conexão (I), constância (S) e análise (C) — mas também precisa estar atento aos excessos e desgastes de cada um deles.',
+    primaryTrait: 'D + I + S + C (EQUILÍBRIO & VERSATILIDADE)',
+    superpowers: [
+      'Facilidade para transitar entre ritmo rápido, diálogo, escuta e análise conforme a situação',
+      'Boa mediação entre pessoas com perfis muito diferentes na equipe',
+      'Capacidade de assumir tanto decisões práticas quanto revisões detalhadas',
+      'Atenção redobrada para não oscilar entre os pontos fracos dos quatro estilos sob pressão',
+    ],
+    compatibleRoles: ['Gestor Generalista', 'Consultor Organizacional', 'Coordenador de Projetos', 'Líder de Operações', 'Empreendedor'],
+  },
 };
 
 export const PROFILE_SHORT_LABELS: Record<string, string> = {
@@ -265,6 +281,7 @@ export const PROFILE_SHORT_LABELS: Record<string, string> = {
   I: 'COMUNICADOR',
   S: 'PACIFICADOR',
   C: 'ANALISTA',
+  DISC: 'EQUILIBRADO',
   DI: 'MOTIVADOR',
   DS: 'CONCRETIZADOR',
   DC: 'ESTRATEGISTA',

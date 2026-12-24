@@ -140,8 +140,8 @@ export const DiscIntegratedReportPages: React.FC<DiscIntegratedReportPagesProps>
           {/* Header Executivo Oficial COMET (Full-Bleed Borda a Borda) */}
           <DiscExecutiveHeaderBanner
             personName={personName}
-            scores={scores}
-            profileCode={profileCode}
+            scores={current}
+            profileCode={currentResolved.code}
           />
 
           {/* Compreendendo o seu Padrão de Comportamento */}
@@ -213,7 +213,7 @@ export const DiscIntegratedReportPages: React.FC<DiscIntegratedReportPagesProps>
                     {currentWheelProfileDetails.title}
                   </h3>
                   <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed mt-1">
-                    {currentWheelProf.summary}
+                    {currentWheelProfileDetails.summary || currentWheelProf.summary}
                   </p>
                 </div>
 

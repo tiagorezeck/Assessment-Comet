@@ -1,4 +1,5 @@
 import React, { useMemo } from 'react';
+import { rankFactorsFair } from '../utils/scoring';
 
 export type DISCType = 'D' | 'I' | 'S' | 'C';
 
@@ -73,14 +74,7 @@ export const DISCQuadrantChart: React.FC<DISCQuadrantChartProps> = ({
   const primaryType = useMemo<DISCType>(() => {
     if (customPrimaryType) return customPrimaryType;
     if (scores) {
-      const entries: [DISCType, number][] = [
-        ['D', scores.D || 0],
-        ['I', scores.I || 0],
-        ['S', scores.S || 0],
-        ['C', scores.C || 0],
-      ];
-      entries.sort((a, b) => b[1] - a[1]);
-      return entries[0][0];
+      return rankFactorsFair(scores).ranked[0];
     }
     return 'D';
   }, [customPrimaryType, scores]);

@@ -14,7 +14,7 @@ import {
   FORCED_ADAPTED_BANK,
   FORCED_NATURAL_BANK,
 } from '../data/discBanks';
-import { DISC_BAND_LIMITS, DISC_ENERGY_LINE, crossesEnergyLine, isAboveEnergyLine } from './discScale';
+import { DISC_BAND_LIMITS, DISC_ENERGY_LINE, crossesEnergyLine } from './discScale';
 
 export const DISC_FACTORS: DiscStyle[] = ['D', 'I', 'S', 'C'];
 
@@ -243,7 +243,7 @@ export function computeNaturalOnlyResult(
   const ranking = rankFactorsFair(natural, { rawMost, natural });
   const primaryStyle = ranking.ranked[0];
   const blends = getBlend(natural, { rawMost, natural });
-  const blendKey = blends ? [blends[0], blends[1]].sort().join('') : null;
+  const blendKey = blends ? `${blends[0]}${blends[1]}` : null;
 
   return {
     scores: natural,
@@ -549,22 +549,38 @@ export function getPrimary(
 }
 
 export interface ResolvedDiscProfileCode {
-  /** Código compacto para lookup no catálogo oficial (ex.: 'C', 'DC', 'CI'). */
+  /** Código compacto para lookup no catálogo oficial (ex.: 'C', 'DC', 'CI', 'DISC'). */
   code: string;
-  /** Código de exibição para a roda circular (ex.: 'C', 'D/C', 'C/I'). */
+  /** Código de exibição para a roda circular (ex.: 'C', 'D/C', 'C/I', 'DISC'). */
   displayCode: string;
   primary: DiscStyle;
   secondary: DiscStyle | null;
   isPure: boolean;
+  isBalancedDisc: boolean;
   highTraits: DiscStyle[];
   ranked: DiscStyle[];
 }
 
 /**
- * Regra única oficial de definição do código de perfil DISC (Puro vs Combinado):
- * - Quando 2 ou mais fatores superam a Linha de Energia (>= 56), o perfil é combinado
- *   pelos 2 maiores fatores na ordem de intensidade (ex.: 'CD' / 'C/D').
- * - Caso contrário (0 ou 1 fator >= 56), o perfil é puro do fator predominante (ex.: 'C').
+ * Perfil DISC Completo / Equilibrado:
+ * Todos os 4 fatores estão muito próximos da Linha de Energia 50 (diferença máxima de 3 pts → 47 a 53).
+ * Ex.: 48D, 50I, 47S, 53C.
+ */
+export function isBalancedDiscProfile(s: Scores): boolean {
+  return DISC_FACTORS.every((k) => {
+    const val = Math.round(s[k] ?? DISC_ENERGY_LINE);
+    return Math.abs(val - DISC_ENERGY_LINE) <= 3;
+  });
+}
+
+/**
+ * Regra única oficial de definição do código de perfil DISC:
+ * - Se os 4 fatores estiverem em ±3 pts de 50 (47–53), o perfil é 'DISC' (Completo / Equilibrado).
+ * - Qualquer fator estritamente acima da Linha de Energia 50 (> 50) entra como fator ativo.
+ * - Se 2 ou mais fatores forem > 50, o perfil é combinado pelos 2 maiores fatores na ordem
+ *   de intensidade (ex.: C 66, I 53 → 'CI' / 'C/I').
+ * - Apenas quando todos os demais fatores forem <= 50 (0 ou 1 fator > 50), o perfil é puro
+ *   de 1 letra do fator predominante (ex.: 'C').
  */
 export function resolveDiscProfileCode(
   s: Scores,
@@ -572,9 +588,22 @@ export function resolveDiscProfileCode(
 ): ResolvedDiscProfileCode {
   const { ranked } = rankFactorsFair(s, options);
   const primary = ranked[0];
-  const highTraits = ranked.filter((k) =>
-    isAboveEnergyLine(s[k] ?? DISC_ENERGY_LINE)
+  const highTraits = ranked.filter(
+    (k) => (s[k] ?? DISC_ENERGY_LINE) > DISC_ENERGY_LINE
   );
+
+  if (isBalancedDiscProfile(s)) {
+    return {
+      code: 'DISC',
+      displayCode: 'DISC',
+      primary,
+      secondary: null,
+      isPure: false,
+      isBalancedDisc: true,
+      highTraits,
+      ranked,
+    };
+  }
 
   if (highTraits.length >= 2) {
     const first = highTraits[0];
@@ -585,6 +614,7 @@ export function resolveDiscProfileCode(
       primary: first,
       secondary: second,
       isPure: false,
+      isBalancedDisc: false,
       highTraits,
       ranked,
     };
@@ -596,6 +626,7 @@ export function resolveDiscProfileCode(
     primary,
     secondary: null,
     isPure: true,
+    isBalancedDisc: false,
     highTraits,
     ranked,
   };
@@ -605,15 +636,9 @@ export function getBlend(
   s: Scores,
   options?: { rawMost?: Scores; natural?: Scores }
 ): [DiscStyle, DiscStyle] | null {
-  const { ranked } = rankFactorsFair(s, options);
-  const first = ranked[0];
-  const second = ranked[1];
-  if (
-    s[first] >= DISC_BAND_LIMITS.ALTO_MIN &&
-    s[second] >= DISC_BAND_LIMITS.ALTO_MIN &&
-    s[first] - s[second] <= 12
-  ) {
-    return [first, second];
+  const resolved = resolveDiscProfileCode(s, options);
+  if (resolved.secondary) {
+    return [resolved.primary, resolved.secondary];
   }
   return null;
 }

@@ -3,7 +3,7 @@ import { AuthUser, CompletedTestRecord } from '../../types/auth';
 import { DiscStyle, Scores } from '../../types/disc';
 import { PROFILES, T } from '../../data/discData';
 import { PROFILES_CATALOG } from '../../data/discProfilesData';
-import { deriveBreakdownFromScores, getBlend, getPrimary } from '../../utils/scoring';
+import { deriveBreakdownFromScores, getBlend, getPrimary, resolveDiscProfileCode } from '../../utils/scoring';
 import { DISCQuadrantChart } from '../../components/DISCQuadrantChart';
 import { RadarDiscComet } from '../../components/RadarDiscComet';
 import { ReguaTracosDISC, calcular12Tracos } from '../../components/ReguaTracosDISC';
@@ -287,13 +287,10 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
     renderDetails: (record, user) => {
       const scores = record.scores || { D: 50, I: 50, S: 50, C: 50 };
       const breakdown = record.breakdown || deriveBreakdownFromScores(scores);
-      const primary: DiscStyle = record.primaryStyle || getPrimary(scores);
-      const blend =
-        typeof record.blendKey === 'string'
-          ? record.blendKey
-          : getBlend(scores)
-          ? getBlend(scores)!.join('')
-          : primary;
+      const currentScores = breakdown.current || scores;
+      const resolvedProfile = resolveDiscProfileCode(currentScores);
+      const primary: DiscStyle = resolvedProfile.primary;
+      const blend = resolvedProfile.code;
       const strengthsRes = record.strengthsResult || getDefaultStrengthsResult(scores);
       const pontosFortes = calcularRadarPontosFortes(breakdown.natural, breakdown.adapted, breakdown.current);
       const pontosFracos = calcularRadarPontosFracos(breakdown.natural, breakdown.adapted, breakdown.current);
@@ -398,13 +395,9 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
     renderPages: (record, user, startPage) => {
       const scores = record.scores || { D: 50, I: 50, S: 50, C: 50 };
       const breakdown = record.breakdown || deriveBreakdownFromScores(scores);
-      const primary: DiscStyle = record.primaryStyle || getPrimary(scores);
-      const blend =
-        typeof record.blendKey === 'string'
-          ? record.blendKey
-          : getBlend(scores)
-          ? getBlend(scores)!.join('')
-          : primary;
+      const currentScores = breakdown.current || scores;
+      const resolvedProfile = resolveDiscProfileCode(currentScores);
+      const blend = resolvedProfile.code;
       const strengthsRes = record.strengthsResult || getDefaultStrengthsResult(scores);
 
       return (
