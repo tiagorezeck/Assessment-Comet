@@ -4,6 +4,7 @@ import { DiscExecutiveHeaderBanner } from './DiscExecutiveHeaderBanner';
 import { DiscStyle, ProfileBreakdown, Scores } from '../../types/disc';
 import { PROFILES, T, FONT } from '../../data/discData';
 import { PROFILES_CATALOG } from '../../data/discProfilesData';
+import { DISC_DYNAMIC_COPY } from '../../data/discDynamicCopy';
 import { DiscVerticalBarCard } from '../DiscVerticalBarCard';
 import { DISCQuadrantChart, calculateCoordinatesFromScores } from '../DISCQuadrantChart';
 import { AutoimagemVsPercebidaCard } from '../AutoimagemVsPercebidaCard';
@@ -23,6 +24,8 @@ import { DesenvolvimentoTab } from '../DesenvolvimentoTab';
 import { NOTA_FIXA_PERFIL } from '../../config/behaviorLayersConfig';
 import { calcularRadarPontosFortes, calcularRadarPontosFracos } from '../../utils/discRadarScores';
 import { calcular12Tracos } from '../ReguaTracosDISC';
+import { resolveDiscProfileCode } from '../../utils/scoring';
+import { DISC_ENERGY_LINE } from '../../utils/discScale';
 import {
   User,
   Sparkles,
@@ -61,8 +64,17 @@ export const DiscIntegratedReportPages: React.FC<DiscIntegratedReportPagesProps>
 
   const primaryKey = (profileCode[0] as DiscStyle) || 'D';
   const prof = PROFILES[primaryKey] || PROFILES.D;
+  const dynamicCopy = DISC_DYNAMIC_COPY[primaryKey] || DISC_DYNAMIC_COPY.D;
   const participantProfileDetails =
     PROFILES_CATALOG[profileCode] || PROFILES_CATALOG[primaryKey] || PROFILES_CATALOG['D'];
+
+  const currentResolved = useMemo(() => resolveDiscProfileCode(current), [current]);
+  const currentWheelProfileDetails =
+    PROFILES_CATALOG[currentResolved.code] ||
+    PROFILES_CATALOG[currentResolved.primary] ||
+    participantProfileDetails;
+  const currentWheelProf = PROFILES[currentResolved.primary] || prof;
+  const currentWheelCopy = DISC_DYNAMIC_COPY[currentResolved.primary] || dynamicCopy;
 
   const naturalCoords = useMemo(() => calculateCoordinatesFromScores(natural), [natural]);
   const adaptedCoords = useMemo(() => calculateCoordinatesFromScores(adapted), [adapted]);
@@ -96,10 +108,10 @@ export const DiscIntegratedReportPages: React.FC<DiscIntegratedReportPagesProps>
       { titulo: 'Precisão & Rigor Técnico', score: clamp(0.75 * c + 0.15 * s + 0.10 * (100 - i)), desc: 'Altos padrões de qualidade, dados bem fundamentados e exatidão.', cat: 'Fator Motivacional' },
       { titulo: 'Propósito & Impacto Compartilhado', score: clamp(0.55 * s + 0.35 * i + 0.10 * (100 - d)), desc: 'Sentimento de fazer a diferença e desenvolvimento de pessoas.', cat: 'Fator Motivacional' },
       { titulo: 'Inovação & Pioneirismo', score: clamp(0.55 * d + 0.35 * i + 0.10 * (100 - s)), desc: 'Ambientes ágeis, quebra do status quo e experimentação de soluções criativas.', cat: 'Fator Motivacional' },
-    ];
+    ].filter((f) => f.score > DISC_ENERGY_LINE);
 
     const pfItems = pontosFortes
-      .filter((p) => p.current >= 50)
+      .filter((p) => p.current > DISC_ENERGY_LINE)
       .map((p) => ({
         titulo: p.caracteristica,
         score: p.current,
@@ -198,10 +210,10 @@ export const DiscIntegratedReportPages: React.FC<DiscIntegratedReportPagesProps>
               <div className="lg:col-span-7 space-y-3">
                 <div>
                   <h3 className="text-base font-bold text-slate-900 dark:text-white">
-                    {participantProfileDetails.title}
+                    {currentWheelProfileDetails.title}
                   </h3>
                   <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed mt-1">
-                    {prof.summary}
+                    {currentWheelProf.summary}
                   </p>
                 </div>
 
@@ -211,7 +223,7 @@ export const DiscIntegratedReportPages: React.FC<DiscIntegratedReportPagesProps>
                       Contextos de Melhor Desempenho:
                     </span>
                     <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-snug">
-                      Ambientes dinâmicos com autonomia para tomada de decisão e clareza de metas orientadas a entregas.
+                      {currentWheelCopy.bestContexts}
                     </p>
                   </div>
                   <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-700/80">
@@ -219,7 +231,7 @@ export const DiscIntegratedReportPages: React.FC<DiscIntegratedReportPagesProps>
                       Fatores de Influência:
                     </span>
                     <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-snug">
-                      Foco em eficiência, pragmatismo analítico e rigor na execução sem perder a velocidade de resposta.
+                      {currentWheelCopy.influenceFactors}
                     </p>
                   </div>
                 </div>
@@ -355,7 +367,9 @@ export const DiscIntegratedReportPages: React.FC<DiscIntegratedReportPagesProps>
               {topTracos.slice(0, 3).map((t, idx) => (
                 <div key={idx} className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-1">
                   <div className="flex items-center justify-between text-[10px]">
-                    <span className="font-bold text-indigo-600 dark:text-indigo-400 uppercase">Traço #{idx + 1}</span>
+                    <span className="font-bold text-indigo-600 dark:text-indigo-400 uppercase">
+                      Traço #{idx + 1}{t.areaNome ? ` · ${t.areaNome}` : ''}
+                    </span>
                     <span className="font-mono font-black text-slate-900 dark:text-white">{t.atual} pts</span>
                   </div>
                   <strong className="text-xs font-bold text-slate-900 dark:text-white block truncate">
@@ -538,7 +552,7 @@ export const DiscIntegratedReportPages: React.FC<DiscIntegratedReportPagesProps>
                 Potencial de Desenvolvimento
               </span>
               <p className="text-xs text-slate-700 dark:text-slate-200 leading-relaxed">
-                Ampliar a flexibilidade empática em interações complexas, calibrando assertividade com escuta atenta e delegação estruturada para entregas estratégicas de longo prazo.
+                {dynamicCopy.developmentPotential}
               </p>
             </div>
           </div>
@@ -547,6 +561,9 @@ export const DiscIntegratedReportPages: React.FC<DiscIntegratedReportPagesProps>
           <div className="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-xs border border-slate-200 dark:border-slate-800">
             <TalentosCompetenciasCard scores={scores} breakdown={breakdown} />
           </div>
+          <p className="text-[10px] text-slate-400 dark:text-slate-500 italic text-center">
+            Nota de transparência: os 6 talentos, 8 atributos marcantes, 20 réguas e os radares de 28 pontos fortes/fracos são índices derivados matematicamente dos seus escores D, I, S e C (não são questionários independentes).
+          </p>
         </div>
       </A4PageWrapper>
 
@@ -795,7 +812,7 @@ export const DiscIntegratedReportPages: React.FC<DiscIntegratedReportPagesProps>
                   Como Interagir com seu Perfil ({profileCode})
                 </strong>
                 <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-snug">
-                  Apresente ideias com dinamismo e foco em impacto positivo. Seja objetivo nas deliberações e valorize sua capacidade criativa de mobilizar pessoas.
+                  {dynamicCopy.howToCommunicate}
                 </p>
               </div>
 
@@ -804,7 +821,7 @@ export const DiscIntegratedReportPages: React.FC<DiscIntegratedReportPagesProps>
                   O que Evitar na Relação de Trabalho
                 </strong>
                 <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-snug">
-                  Evite lentidão excessiva de processos burocráticos sem propósito e cobranças frias que desconsiderem o aspecto humano e o engajamento da equipe.
+                  {dynamicCopy.avoidInRelationship}
                 </p>
               </div>
             </div>

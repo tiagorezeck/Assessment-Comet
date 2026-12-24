@@ -25,6 +25,9 @@ export const DISC_BAND_LIMITS = {
   MUITO_ALTO_MIN: 70,  // >= 70: Muito Alto (forte / intenso)
 } as const;
 
+/** Limiar unificado de variação (Adaptado - Natural) nos 12 traços: |delta| > 4 (≥ 5 pts). */
+export const DISC_TRAIT_DELTA_THRESHOLD = 4 as const;
+
 export type DiscBandId = 'muito_baixo' | 'baixo' | 'neutro' | 'alto' | 'muito_alto';
 
 export interface DiscBandInfo {

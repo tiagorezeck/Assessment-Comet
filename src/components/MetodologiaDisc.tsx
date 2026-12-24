@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { DiscStyle } from '../types/disc';
 import { FONT, NAVY, SANS, T } from '../data/discData';
+import { PROFILES_CATALOG } from '../data/discProfilesData';
 import {
   BookOpen,
   Compass,
@@ -45,7 +46,7 @@ export const MetodologiaDisc: React.FC = () => {
   > = {
     D: {
       title: 'Dominância',
-      archetype: 'O Executor / Direcionador',
+      archetype: PROFILES_CATALOG.D.title,
       emotion: 'Coragem, Firmeza e Impaciência',
       fear: 'Falhar, ser manipulado ou perder o controle',
       orientation: 'Resultados e Tarefas imediatas',
@@ -64,7 +65,7 @@ export const MetodologiaDisc: React.FC = () => {
     },
     I: {
       title: 'Influência',
-      archetype: 'O Comunicador / Conector',
+      archetype: PROFILES_CATALOG.I.title,
       emotion: 'Otimismo, Entusiasmo e Empatia',
       fear: 'Rejeição social, isolamento ou perda de prestígio',
       orientation: 'Pessoas, Relacionamentos e Ideias',
@@ -83,7 +84,7 @@ export const MetodologiaDisc: React.FC = () => {
     },
     S: {
       title: 'Estabilidade',
-      archetype: 'O Planejador / Pacificador',
+      archetype: PROFILES_CATALOG.S.title,
       emotion: 'Serenidade, Lealdade e Paciência',
       fear: 'Mudanças bruscas, instabilidade e conflitos interpessoais',
       orientation: 'Processos estáveis, Pessoas e Cooperação',
@@ -102,7 +103,7 @@ export const MetodologiaDisc: React.FC = () => {
     },
     C: {
       title: 'Conformidade',
-      archetype: 'O Analista / Especialista',
+      archetype: PROFILES_CATALOG.C.title,
       emotion: 'Cautela, Rigor e Perfeccionismo',
       fear: 'Cometer erros, ser criticado por falha técnica ou falta de critérios',
       orientation: 'Qualidade, Dados, Regras e Precisão',
@@ -492,7 +493,7 @@ export const MetodologiaDisc: React.FC = () => {
                   </p>
                 </div>
                 <div className="mt-4 pt-3 border-t border-slate-100 text-[11px] text-slate-400">
-                  Capturado pelas respostas "Mais" na escolha forçada e na autoavaliação primária.
+                  Capturado na rodada dedicada de 24 quadras de escolha forçada do Perfil Natural (equilíbrio entre "Mais" e "Menos", escala simétrica 5–95).
                 </div>
               </div>
 
@@ -516,7 +517,7 @@ export const MetodologiaDisc: React.FC = () => {
                   </p>
                 </div>
                 <div className="mt-4 pt-3 border-t border-slate-100 text-[11px] text-slate-400">
-                  Capturado pelas opções situacionais de trabalho e respostas "Menos" da escolha forçada.
+                  Capturado em rodada independente de 24 quadras de escolha forçada do Perfil Adaptado (sem repetição de palavras com o Natural, escala simétrica 5–95).
                 </div>
               </div>
 
@@ -533,14 +534,14 @@ export const MetodologiaDisc: React.FC = () => {
                     Perfil Atual (Seu Desenvolvimento Hoje)
                   </h4>
                   <div className="text-[11px] text-indigo-600 font-bold mb-3">
-                    Marco Zero em 50% / Síntese Operacional
+                    Linha de Energia 50 / Síntese Operacional
                   </div>
                   <p className="text-xs text-slate-600 leading-relaxed">
-                    A síntese prática de como você está operando hoje. Revela onde você está colocando seu foco comportamental ativo (&gt; 50%) e o que está contido ou dosado (&lt; 50%).
+                    A síntese prática de como você está operando hoje. Revela onde você está colocando seu foco comportamental ativo (≥ 56) e onde prefere o pólo oposto (≤ 44), com zona neutra entre 45 e 55.
                   </p>
                 </div>
                 <div className="mt-4 pt-3 border-t border-slate-100 text-[11px] text-slate-400">
-                  Calculado pela diferença calibrada entre Natural e Adaptado em torno da linha média neutra.
+                  Calculado pela média aritmética consolidada entre os escores Natural e Adaptado na escala simétrica de 5 a 95.
                 </div>
               </div>
             </div>
@@ -573,42 +574,42 @@ export const MetodologiaDisc: React.FC = () => {
                 </h3>
               </div>
               <p className="text-xs sm:text-sm text-slate-600 leading-relaxed mb-4">
-                Inspirado na metodologia prática de ferramentas avançadas de diagnóstico comportamental (como no repositório <em>jj-hoegh/disc-assessment-tool</em>),
-                o <strong>Perfil Atual</strong> utiliza um algoritmo com a linha de centro em <strong>50% como Marco Zero de neutralidade</strong>.
+                Baseado no motor ipsativo duplo simétrico de <strong>48 quadras separadas</strong> (24 Natural + 24 Adaptado),
+                o <strong>Perfil Atual</strong> consolida os dois estados em uma escala simétrica de <strong>5 a 95</strong> com a <strong>Linha de Energia em 50</strong> como eixo central.
               </p>
 
-              {/* Guia das 3 Faixas do Marco Zero */}
+              {/* Guia das 3 Faixas da Linha de Energia */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                 <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200">
                   <div className="text-xs font-bold text-emerald-800 flex items-center gap-1.5 mb-1">
                     <span className="w-2 h-2 rounded-full bg-emerald-600" />
-                    <span>Acima de 50% (&gt; 50%)</span>
+                    <span>Acima da Linha (≥ 56)</span>
                   </div>
                   <div className="text-xs font-bold text-slate-900 mb-1">Traço Ativo no Momento</div>
                   <p className="text-[11px] text-slate-600 leading-snug">
-                    Indica que você possui e expressa esse traço de forma vigorosa no seu cotidiano atual. Sua energia está direcionada ativamente para essa competência.
+                    Indica expressão ativa e marcante do fator no seu cotidiano atual (56–69 Alto · ≥ 70 Muito Alto).
                   </p>
                 </div>
 
                 <div className="p-4 rounded-xl bg-amber-50 border border-amber-200">
                   <div className="text-xs font-bold text-amber-800 flex items-center gap-1.5 mb-1">
                     <span className="w-2 h-2 rounded-full bg-amber-600" />
-                    <span>Em torno de 50% (~ 50%)</span>
+                    <span>Zona Neutra (45 a 55)</span>
                   </div>
                   <div className="text-xs font-bold text-slate-900 mb-1">Equilíbrio Situacional</div>
                   <p className="text-[11px] text-slate-600 leading-snug">
-                    O traço está calibrado e equilibrado. Você tem a competência e a aplica com fluidez, sem excessos de pressão ou esforço desmedido.
+                    O traço opera próximo da Linha de Energia 50, com uso flexível e calibrado conforme o contexto.
                   </p>
                 </div>
 
                 <div className="p-4 rounded-xl bg-slate-100 border border-slate-200">
                   <div className="text-xs font-bold text-slate-700 flex items-center gap-1.5 mb-1">
                     <span className="w-2 h-2 rounded-full bg-slate-500" />
-                    <span>Abaixo de 50% (&lt; 50%)</span>
+                    <span>Abaixo da Linha (≤ 44)</span>
                   </div>
-                  <div className="text-xs font-bold text-slate-900 mb-1">Em Reserva / Contenção</div>
+                  <div className="text-xs font-bold text-slate-900 mb-1">Pólo Oposto / Contenção</div>
                   <p className="text-[11px] text-slate-600 leading-snug">
-                    Indica que esse estilo comportamental não está sendo exigido no seu momento atual, ou você está optando por contê-lo para focar em outras demandas.
+                    Reflete preferência natural pelo pólo comportamental oposto (31–44 Baixo · ≤ 30 Muito Baixo) — não representa defeito ou fraqueza.
                   </p>
                 </div>
               </div>
@@ -617,15 +618,15 @@ export const MetodologiaDisc: React.FC = () => {
             {/* Como o Algoritmo Funciona */}
             <div className="bg-slate-50 p-6 rounded-2xl border border-slate-200">
               <h4 className="text-xs font-bold uppercase tracking-wider text-slate-900 mb-2">
-                O Algoritmo de Cálculo do Perfil Atual:
+                O Algoritmo Real de Cálculo (Natural, Adaptado e Atual):
               </h4>
-              <div className="p-4 rounded-xl bg-white border border-slate-200 font-mono text-xs text-indigo-900 mb-3">
-                Score Atual[X] = 50 + (Natural[X] - Adaptado[X])
+              <div className="p-4 rounded-xl bg-white border border-slate-200 font-mono text-xs text-indigo-900 mb-3 space-y-1">
+                <div>Natural[X]  = 50 + ((MaisNat[X] − MenosNat[X]) / 24) × 45</div>
+                <div>Adaptado[X] = 50 + ((MaisAdp[X] − MenosAdp[X]) / 24) × 45</div>
+                <div>Atual[X]    = round((Natural[X] + Adaptado[X]) / 2)</div>
               </div>
               <p className="text-xs text-slate-600 leading-relaxed">
-                Este modelo matemático equilibra o peso da escolha espontânea e da rejeição adaptada.
-                Ele garante que quem responde pelo formato de <strong>Escolha Forçada</strong>, <strong>Cenários Situacionais</strong> ou <strong>Escala de Autoavaliação</strong>
-                tenha um gráfico consolidado com leitura uniforme, permitindo comparação justa entre diferentes membros da equipe e empresas.
+                Cada rodada utiliza <strong>24 quadras independentes de escolha forçada</strong> (48 quadras no total, sem repetição de palavras entre Natural e Adaptado), garantindo simetria total entre 5 e 95 em torno da Linha de Energia 50. As questões situacionais (<em>Força &amp; Liderança</em>) e as 16 afirmações Likert de autopercepção <strong>não alteram os escores D, I, S ou C</strong> — o bloco Likert alimenta exclusivamente o Índice de Consistência.
               </p>
             </div>
           </div>
@@ -648,23 +649,31 @@ export const MetodologiaDisc: React.FC = () => {
             {/* Tabela dos Principais Blends de Referência Rápida */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
               {[
-                { combo: 'DI / ID', name: 'Executor Comunicador', desc: 'Empreendedor ousado, motivador, persuasivo e orientado a rápida expansão.' },
-                { combo: 'DS / SD', name: 'Executor Moderado', desc: 'Firme mas paciente, persistente, orientador estável de equipes.' },
-                { combo: 'DC / CD', name: 'Executor Analítico', desc: 'Focado em resultados de alta qualidade, exigente, meticuloso e direto.' },
-                { combo: 'IS / SI', name: 'Comunicador Integrador', desc: 'Harmonizador nato, caloroso, leal, excelente clima e espírito de equipe.' },
-                { combo: 'IC / CI', name: 'Comunicador Crítico', desc: 'Persuasivo com embasamento técnico, bom negociador e avaliador.' },
-                { combo: 'SC / CS', name: 'Planejador Sistemático', desc: 'Perfeccionista discreto, metódico, confiável, paciente e organizado.' },
-              ].map((b, idx) => (
-                <div key={idx} className="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xs">
-                  <div className="flex items-center justify-between mb-1">
-                    <span className="text-xs font-black text-indigo-700 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/60 px-2 py-0.5 rounded">
-                      {b.combo}
-                    </span>
-                    <span className="text-xs font-bold text-slate-900 dark:text-white">{b.name}</span>
+                { combo: 'DI / ID', primary: 'DI', secondary: 'ID' },
+                { combo: 'DS / SD', primary: 'DS', secondary: 'SD' },
+                { combo: 'DC / CD', primary: 'DC', secondary: 'CD' },
+                { combo: 'IS / SI', primary: 'IS', secondary: 'SI' },
+                { combo: 'IC / CI', primary: 'IC', secondary: 'CI' },
+                { combo: 'SC / CS', primary: 'SC', secondary: 'CS' },
+              ].map((b, idx) => {
+                const primaryItem = PROFILES_CATALOG[b.primary];
+                const secondaryItem = PROFILES_CATALOG[b.secondary];
+                return (
+                  <div key={idx} className="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xs">
+                    <div className="flex items-center justify-between gap-2 mb-1">
+                      <span className="text-xs font-black text-indigo-700 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/60 px-2 py-0.5 rounded shrink-0">
+                        {b.combo}
+                      </span>
+                      <span className="text-xs font-bold text-slate-900 dark:text-white text-right truncate">
+                        {primaryItem.title}
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 leading-snug">
+                      {primaryItem.subtitle}. Variação ({b.secondary}): {secondaryItem.title}.
+                    </p>
                   </div>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 leading-snug">{b.desc}</p>
-                </div>
-              ))}
+                );
+              })}
             </div>
 
             {/* Catálogo Completo dos 16 Arquétipos e Perfis Combinados */}

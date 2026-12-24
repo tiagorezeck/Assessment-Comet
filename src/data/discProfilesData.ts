@@ -259,3 +259,39 @@ export const PROFILES_CATALOG: Record<string, ProfileDetails> = {
     compatibleRoles: ['Engenheiro de Segurança do Trabalho', 'Analista de Risco de Crédito', 'Perito Contábil', 'Farmacêutico / Químico', 'Especialista em Normas Regulamentadoras'],
   },
 };
+
+export const PROFILE_SHORT_LABELS: Record<string, string> = {
+  D: 'COMANDANTE',
+  I: 'COMUNICADOR',
+  S: 'PACIFICADOR',
+  C: 'ANALISTA',
+  DI: 'MOTIVADOR',
+  DS: 'CONCRETIZADOR',
+  DC: 'ESTRATEGISTA',
+  ID: 'PROMOTOR',
+  IS: 'CONSELHEIRO',
+  IC: 'AVALIADOR',
+  SD: 'CONCRETIZADOR',
+  SI: 'MEDIADOR',
+  SC: 'ESPECIALISTA',
+  CD: 'ESTRATEGISTA',
+  CI: 'COMUNICADOR',
+  CS: 'ESPECIALISTA',
+};
+
+export function getProfileShortLabel(code: string): string {
+  const normalized = code.replace('/', '').toUpperCase();
+  if (PROFILE_SHORT_LABELS[normalized]) {
+    return PROFILE_SHORT_LABELS[normalized];
+  }
+  const entry = PROFILES_CATALOG[normalized];
+  if (entry) {
+    return entry.title
+      .split('/')[0]
+      .replace(/^O\s+/i, '')
+      .trim()
+      .toUpperCase();
+  }
+  return 'PERFIL DISC';
+}
+

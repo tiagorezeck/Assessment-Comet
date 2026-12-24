@@ -1,4 +1,5 @@
 import { Scores } from '../types/disc';
+import { rankFactorsFair } from '../utils/scoring';
 
 export interface PriorityValue {
   id: string;
@@ -235,9 +236,7 @@ export function calculateUserValuesAndRisks(scores: Scores): {
 
   // Se não houver riscos suficientes ativados pelas condições estritas, adicionar os mais altos do fator dominante
   if (activeRisks.length < 3) {
-    const dominantFactor = (Object.keys(scores) as (keyof Scores)[]).reduce((prev, curr) =>
-      scores[curr] > scores[prev] ? curr : prev
-    );
+    const dominantFactor = rankFactorsFair(scores).ranked[0];
     const fallbackRisks = RISKS_CATALOG.filter(
       (r) => r.factor === dominantFactor && !activeRisks.some((ar) => ar.id === r.id)
     );

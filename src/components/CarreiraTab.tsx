@@ -577,10 +577,10 @@ export const CarreiraTab: React.FC<CarreiraTabProps> = ({
               <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
                 {fitPercentual >= 85 ? (
                   <>
-                    Seu perfil natural <strong>{participantProfileCode} ({careerRecord.titulo})</strong> possui{' '}
+                    Seu perfil atual <strong>{participantProfileCode} ({careerRecord.titulo})</strong> possui{' '}
                     <strong>altíssima sinergia comportamental</strong> com a função de{' '}
                     <strong>{cargoDigitado}</strong>. Você despende o mínimo de energia adaptativa para entregar
-                    excelência, pois suas forças espontâneas (iniciativa, influência, ritmo e postura) coincidem
+                    excelência, pois suas forças atuais (iniciativa, influência, ritmo e postura) coincidem
                     diretamente com o que a carreira demanda. Recomendamos <strong>focar nessa carreira e em todas as suas variações de mercado</strong>{' '}
                     (como especializações de ponta, consultorias, posições executivas e liderança do setor).
                   </>
@@ -613,8 +613,8 @@ export const CarreiraTab: React.FC<CarreiraTabProps> = ({
                 e disciplina, a rotina diária exige uma <strong>adaptação comportamental constante</strong> que costuma
                 gerar cansaço mental, sensação de estagnação e drenagem gradual de energia a médio prazo.{' '}
                 <strong>Incentivamos você a repensar sua carreira</strong> e planejar uma transição gradual em direção às{' '}
-                <strong>áreas profissionais propostas abaixo</strong>, onde seu perfil natural{' '}
-                <strong>{participantProfileCode}</strong> encontrará fluidez, motivação espontânea e muito maior potencial
+                <strong>áreas profissionais propostas abaixo</strong>, onde seu perfil atual{' '}
+                <strong>{participantProfileCode}</strong> encontrará fluidez, motivação e muito maior potencial
                 de realização.
               </p>
             </div>
@@ -674,7 +674,7 @@ export const CarreiraTab: React.FC<CarreiraTabProps> = ({
                 O índice de fit com a profissão de <strong>{cargoDigitado}</strong> é de apenas{' '}
                 <strong className="underline font-mono">{fitPercentual}%</strong>. Existe uma discrepância comportamental
                 crítica entre o que a atividade exige no dia a dia (ex: isolamento extremo, rotinas minuciosas e
-                ausência de persuasão) e o seu perfil natural{' '}
+                ausência de persuasão) e o seu perfil atual{' '}
                 <strong>{participantProfileCode} ({careerRecord.titulo})</strong>.
               </p>
               <div className="p-3.5 rounded-xl bg-white/80 dark:bg-slate-900/80 border border-rose-200 dark:border-rose-900/60 text-xs text-slate-700 dark:text-slate-300 leading-relaxed space-y-1.5">

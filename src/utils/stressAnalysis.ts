@@ -3,7 +3,7 @@
 // ============================================================================
 
 import { Scores } from '../types/disc';
-import { crossesEnergyLine, DISC_BAND_LIMITS, DISC_ENERGY_LINE } from './discScale';
+import { crossesEnergyLine, DISC_BAND_LIMITS, DISC_ENERGY_LINE, DISC_TRAIT_DELTA_THRESHOLD } from './discScale';
 
 export interface TraitInfo {
   key: string;
@@ -12,6 +12,9 @@ export interface TraitInfo {
   formula?: string;
   fatorA?: keyof Scores;
   fatorB?: keyof Scores;
+  areaId?: 'relacional' | 'emocional' | 'motivacional' | 'racional';
+  areaNome?: string;
+  areaDescricao?: string;
 }
 
 // Metadados dos 12 traços psicométricos
@@ -23,6 +26,9 @@ export const METADADOS_TRACOS: Record<string, TraitInfo> = {
     formula: 'D / C',
     fatorA: 'D',
     fatorB: 'C',
+    areaId: 'motivacional',
+    areaNome: 'MOTIVACIONAL',
+    areaDescricao: 'O que me impulsiona e sustenta minha iniciativa.',
   },
   Entusiasmo: {
     key: 'Entusiasmo',
@@ -31,6 +37,9 @@ export const METADADOS_TRACOS: Record<string, TraitInfo> = {
     formula: 'I / S',
     fatorA: 'I',
     fatorB: 'S',
+    areaId: 'emocional',
+    areaNome: 'EMOCIONAL',
+    areaDescricao: 'Como administro minhas emoções e minha disposição.',
   },
   Amistoso: {
     key: 'Amistoso',
@@ -39,6 +48,9 @@ export const METADADOS_TRACOS: Record<string, TraitInfo> = {
     formula: 'I / D',
     fatorA: 'I',
     fatorB: 'D',
+    areaId: 'relacional',
+    areaNome: 'RELACIONAL',
+    areaDescricao: 'Como me relaciono e me conecto com as pessoas.',
   },
   Cooperativismo: {
     key: 'Cooperativismo',
@@ -47,6 +59,9 @@ export const METADADOS_TRACOS: Record<string, TraitInfo> = {
     formula: 'C / D',
     fatorA: 'C',
     fatorB: 'D',
+    areaId: 'relacional',
+    areaNome: 'RELACIONAL',
+    areaDescricao: 'Como me relaciono e me conecto com as pessoas.',
   },
   Exactitud: {
     key: 'Exactitud',
@@ -55,6 +70,9 @@ export const METADADOS_TRACOS: Record<string, TraitInfo> = {
     formula: 'C / I',
     fatorA: 'C',
     fatorB: 'I',
+    areaId: 'racional',
+    areaNome: 'RACIONAL',
+    areaDescricao: 'Como analiso, organizo e transformo decisões em ações.',
   },
   Automotivacion: {
     key: 'Automotivacion',
@@ -63,6 +81,9 @@ export const METADADOS_TRACOS: Record<string, TraitInfo> = {
     formula: 'D / S',
     fatorA: 'D',
     fatorB: 'S',
+    areaId: 'motivacional',
+    areaNome: 'MOTIVACIONAL',
+    areaDescricao: 'O que me impulsiona e sustenta minha iniciativa.',
   },
   Auto_Confianza: {
     key: 'Auto_Confianza',
@@ -71,6 +92,9 @@ export const METADADOS_TRACOS: Record<string, TraitInfo> = {
     formula: 'I / C',
     fatorA: 'I',
     fatorB: 'C',
+    areaId: 'emocional',
+    areaNome: 'EMOCIONAL',
+    areaDescricao: 'Como administro minhas emoções e minha disposição.',
   },
   Sensitividad: {
     key: 'Sensitividad',
@@ -79,6 +103,9 @@ export const METADADOS_TRACOS: Record<string, TraitInfo> = {
     formula: 'C / S',
     fatorA: 'C',
     fatorB: 'S',
+    areaId: 'relacional',
+    areaNome: 'RELACIONAL',
+    areaDescricao: 'Como me relaciono e me conecto com as pessoas.',
   },
   Pensador_Objetivo: {
     key: 'Pensador_Objetivo',
@@ -87,6 +114,9 @@ export const METADADOS_TRACOS: Record<string, TraitInfo> = {
     formula: 'S / I',
     fatorA: 'S',
     fatorB: 'I',
+    areaId: 'racional',
+    areaNome: 'RACIONAL',
+    areaDescricao: 'Como analiso, organizo e transformo decisões em ações.',
   },
   Persistencia: {
     key: 'Persistencia',
@@ -95,6 +125,9 @@ export const METADADOS_TRACOS: Record<string, TraitInfo> = {
     formula: 'S / C',
     fatorA: 'S',
     fatorB: 'C',
+    areaId: 'motivacional',
+    areaNome: 'MOTIVACIONAL',
+    areaDescricao: 'O que me impulsiona e sustenta minha iniciativa.',
   },
   Paciencia: {
     key: 'Paciencia',
@@ -103,6 +136,9 @@ export const METADADOS_TRACOS: Record<string, TraitInfo> = {
     formula: 'S / D',
     fatorA: 'S',
     fatorB: 'D',
+    areaId: 'emocional',
+    areaNome: 'EMOCIONAL',
+    areaDescricao: 'Como administro minhas emoções e minha disposição.',
   },
   Eficiencia: {
     key: 'Eficiencia',
@@ -111,6 +147,9 @@ export const METADADOS_TRACOS: Record<string, TraitInfo> = {
     formula: 'D / I',
     fatorA: 'D',
     fatorB: 'I',
+    areaId: 'racional',
+    areaNome: 'RACIONAL',
+    areaDescricao: 'Como analiso, organizo e transformo decisões em ações.',
   },
 };
 
@@ -199,8 +238,8 @@ export function calcularDiagnosticoEstresse(
     const delta = m - u;
 
     let tipo: 'positivo' | 'negativo' | 'estavel' = 'estavel';
-    if (delta > 4) tipo = 'positivo';
-    else if (delta < -4) tipo = 'negativo';
+    if (delta > DISC_TRAIT_DELTA_THRESHOLD) tipo = 'positivo';
+    else if (delta < -DISC_TRAIT_DELTA_THRESHOLD) tipo = 'negativo';
 
     // ── CÁLCULO PSICOMÉTRICO REAL: CRUZAMENTO DA LINHA DE ENERGIA 50 ──
     // Na metodologia clássica (TTI / Thomas PPA), o maior gasto energético ocorre quando
@@ -223,7 +262,7 @@ export function calcularDiagnosticoEstresse(
         naturezaEsforco = 'conforto';
         rotuloEsforco = 'Fluidez & Expressão Natural';
       }
-    } else if (delta < -3) {
+    } else if (delta < -DISC_TRAIT_DELTA_THRESHOLD) {
       if (u >= DISC_BAND_LIMITS.ALTO_MIN || cruzouLinha50) {
         const excesso = Math.max(0, u - DISC_ENERGY_LINE);
         esforcoScore = Math.abs(delta) * 1.3 + excesso * 0.7 + (cruzouLinha50 ? 10 : 0);

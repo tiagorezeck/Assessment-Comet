@@ -39,6 +39,7 @@ interface GenericAxisItem {
   current: number;
   delta: number; // adapted - natural
   description?: string;
+  areaNome?: string;
 }
 
 export const RadarDiscComet: React.FC<RadarDiscCometProps> = ({
@@ -139,6 +140,7 @@ export const RadarDiscComet: React.FC<RadarDiscCometProps> = ({
       current: t.atual,
       delta: t.delta,
       description: t.descricao,
+      areaNome: t.areaNome,
     }));
   }, [cometMode, tracos12, natural, adapted, current]);
 
@@ -649,6 +651,8 @@ function splitLabel(label: string): string[] {
                 ? 'Ponto Forte em Análise'
                 : theme === 'rose'
                 ? 'Ponto Fraco / Risco'
+                : item.areaNome
+                ? `Traço em Foco · ${item.areaNome}`
                 : 'Traço em Foco'}
             </span>
             <h4 className="text-sm font-black text-slate-900 dark:text-white flex items-center gap-1.5">

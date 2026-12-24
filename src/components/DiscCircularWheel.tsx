@@ -1,5 +1,7 @@
 import React, { useMemo } from 'react';
 import { DiscStyle, Scores } from '../types/disc';
+import { PROFILE_SHORT_LABELS, getProfileShortLabel } from '../data/discProfilesData';
+import { resolveDiscProfileCode } from '../utils/scoring';
 
 export const DISC_WHEEL_STYLES: readonly DiscStyle[] = ['D', 'I', 'S', 'C'] as const;
 
@@ -15,18 +17,18 @@ export const DISC_WHEEL_SEGMENTS = [
 ] as const;
 
 export const DISC_COMBINATION_TITLES_PT: Record<string, string> = {
-  'D/I': 'INICIADOR',
-  'D/S': 'CONDUTOR',
-  'D/C': 'LÍDER',
-  'I/D': 'MOTIVADOR',
-  'I/S': 'ENCORAJADOR',
-  'I/C': 'PROMOTOR',
-  'S/D': 'ÂNCORA',
-  'S/I': 'CONECTOR',
-  'S/C': 'APOIADOR',
-  'C/D': 'ANALISTA',
-  'C/I': 'COORDENADOR',
-  'C/S': 'AVALIADOR',
+  'D/I': PROFILE_SHORT_LABELS.DI,
+  'D/S': PROFILE_SHORT_LABELS.DS,
+  'D/C': PROFILE_SHORT_LABELS.DC,
+  'I/D': PROFILE_SHORT_LABELS.ID,
+  'I/S': PROFILE_SHORT_LABELS.IS,
+  'I/C': PROFILE_SHORT_LABELS.IC,
+  'S/D': PROFILE_SHORT_LABELS.SD,
+  'S/I': PROFILE_SHORT_LABELS.SI,
+  'S/C': PROFILE_SHORT_LABELS.SC,
+  'C/D': PROFILE_SHORT_LABELS.CD,
+  'C/I': PROFILE_SHORT_LABELS.CI,
+  'C/S': PROFILE_SHORT_LABELS.CS,
 };
 
 const QUADRANT_CENTRE: Record<DiscStyle, number> = {
@@ -41,11 +43,46 @@ const QUADRANT_META: Array<{
   name: string;
   startAngle: number;
   fill: string;
+  softFill: string;
+  weakFill: string;
+  accent: string;
 }> = [
-  { style: 'D', name: 'Dominância', startAngle: -Math.PI / 2, fill: '#FF6B6B' },
-  { style: 'I', name: 'Influência', startAngle: 0, fill: '#FFD93D' },
-  { style: 'S', name: 'Estabilidade', startAngle: Math.PI / 2, fill: '#6BCF7F' },
-  { style: 'C', name: 'Conformidade', startAngle: Math.PI, fill: '#4D96FF' },
+  {
+    style: 'D',
+    name: 'Dominância',
+    startAngle: -Math.PI / 2,
+    fill: '#FF6B6B',
+    softFill: 'rgba(255, 107, 107, 0.16)',
+    weakFill: 'rgba(255, 107, 107, 0.08)',
+    accent: '#DC2626',
+  },
+  {
+    style: 'I',
+    name: 'Influência',
+    startAngle: 0,
+    fill: '#FFD93D',
+    softFill: 'rgba(255, 217, 61, 0.24)',
+    weakFill: 'rgba(255, 217, 61, 0.10)',
+    accent: '#D97706',
+  },
+  {
+    style: 'S',
+    name: 'Estabilidade',
+    startAngle: Math.PI / 2,
+    fill: '#6BCF7F',
+    softFill: 'rgba(107, 207, 127, 0.17)',
+    weakFill: 'rgba(107, 207, 127, 0.08)',
+    accent: '#16A34A',
+  },
+  {
+    style: 'C',
+    name: 'Conformidade',
+    startAngle: Math.PI,
+    fill: '#4D96FF',
+    softFill: 'rgba(77, 150, 255, 0.16)',
+    weakFill: 'rgba(77, 150, 255, 0.08)',
+    accent: '#2563EB',
+  },
 ];
 
 function polarToCartesian(cx: number, cy: number, r: number, angleRad: number) {
@@ -97,10 +134,15 @@ export function computeDiscWheelMetrics(scores: Scores) {
         }
       : { D: 25, I: 25, S: 25, C: 25 };
 
-  const ranking = [...DISC_WHEEL_STYLES].sort((a, b) => raw[b] - raw[a]);
-  const primary = ranking[0];
-  const secondary = ranking[1];
-  const combination = `${primary}/${secondary}`;
+  const resolved = resolveDiscProfileCode(raw);
+  const { ranking, primary, secondary, isPure, code, displayCode } = {
+    ranking: resolved.ranked,
+    primary: resolved.primary,
+    secondary: resolved.secondary,
+    isPure: resolved.isPure,
+    code: resolved.code,
+    displayCode: resolved.displayCode,
+  };
 
   let x = 0;
   let y = 0;
@@ -119,8 +161,10 @@ export function computeDiscWheelMetrics(scores: Scores) {
     ranking,
     primary,
     secondary,
-    combination,
-    archetypeLabel: DISC_COMBINATION_TITLES_PT[combination] || 'PERFIL DISC',
+    isPure,
+    code,
+    combination: displayCode,
+    archetypeLabel: getProfileShortLabel(code),
     angle,
     radius,
   };
@@ -152,9 +196,23 @@ export const DiscCircularWheel: React.FC<DiscCircularWheelProps> = ({
   const innerRadius = 66;
   const segmentLabelRadius = (ringInner + innerRadius) / 2; // 106
 
-  const highlightIndex = DISC_WHEEL_SEGMENTS.indexOf(
-    metrics.combination as (typeof DISC_WHEEL_SEGMENTS)[number]
-  );
+  const highlightIndex = metrics.secondary
+    ? DISC_WHEEL_SEGMENTS.indexOf(
+        metrics.combination as (typeof DISC_WHEEL_SEGMENTS)[number]
+      )
+    : -1;
+  const normalizedAngle =
+    (metrics.angle + Math.PI / 2 + 2 * Math.PI) % (2 * Math.PI);
+  const markerSegmentIndex = Math.floor(normalizedAngle / (Math.PI / 4)) % 8;
+  const activeSegmentIndex =
+    highlightIndex !== -1 ? highlightIndex : markerSegmentIndex;
+  const activeSegmentCombo = DISC_WHEEL_SEGMENTS[activeSegmentIndex];
+  const activeSegmentPrimary = activeSegmentCombo[0] as DiscStyle;
+  const activeSegmentMeta =
+    QUADRANT_META.find((q) => q.style === activeSegmentPrimary) || QUADRANT_META[0];
+  const secondaryMeta = metrics.secondary
+    ? QUADRANT_META.find((q) => q.style === metrics.secondary) || null
+    : null;
 
   const markerDist =
     innerRadius + 10 + metrics.radius * (ringInner - innerRadius - 20);
@@ -225,21 +283,21 @@ export const DiscCircularWheel: React.FC<DiscCircularWheelProps> = ({
                 y1={pInner.y}
                 x2={pOuter.x}
                 y2={pOuter.y}
-                className="stroke-slate-100 dark:stroke-slate-800/80"
+                className="stroke-slate-200/80 dark:stroke-slate-800/80"
                 strokeWidth="1"
               />
             );
           })}
 
-          {/* Destaque da fatia do subestilo ativo */}
-          {highlightIndex !== -1 && (() => {
-            const start = (highlightIndex * Math.PI) / 4 - Math.PI / 2;
+          {/* Destaque apenas da fatia ativa (ex.: C/D) */}
+          {(() => {
+            const start = (activeSegmentIndex * Math.PI) / 4 - Math.PI / 2;
             const end = start + Math.PI / 4;
             return (
               <path
                 d={describeAnnularSector(cx, cy, innerRadius + 2, ringInner - 2, start, end)}
-                fill="rgba(249, 166, 7, 0.24)"
-                stroke="#F59E0B"
+                fill={activeSegmentMeta.softFill}
+                stroke={activeSegmentMeta.accent}
                 strokeWidth="2.2"
               />
             );
@@ -249,7 +307,7 @@ export const DiscCircularWheel: React.FC<DiscCircularWheelProps> = ({
           {DISC_WHEEL_SEGMENTS.map((combo, idx) => {
             const angle = (idx * Math.PI) / 4 - Math.PI / 2 + Math.PI / 8;
             const pos = polarToCartesian(cx, cy, segmentLabelRadius, angle);
-            const isHighlighted = combo === metrics.combination;
+            const isHighlighted = idx === activeSegmentIndex;
             return (
               <text
                 key={combo}
@@ -259,9 +317,10 @@ export const DiscCircularWheel: React.FC<DiscCircularWheelProps> = ({
                 dominantBaseline="central"
                 fontSize={isHighlighted ? '13.5' : '11.5'}
                 fontWeight={isHighlighted ? '800' : '600'}
+                fill={isHighlighted ? activeSegmentMeta.accent : undefined}
                 className={
                   isHighlighted
-                    ? 'fill-emerald-900 dark:fill-amber-300'
+                    ? undefined
                     : 'fill-slate-500 dark:fill-slate-400'
                 }
               >
@@ -294,9 +353,9 @@ export const DiscCircularWheel: React.FC<DiscCircularWheelProps> = ({
             y={cy + 13}
             textAnchor="middle"
             dominantBaseline="central"
-            fontSize="10.5"
+            fontSize={metrics.archetypeLabel.length > 11 ? '9.2' : '10.5'}
             fontWeight="700"
-            letterSpacing="0.06em"
+            letterSpacing={metrics.archetypeLabel.length > 11 ? '0.03em' : '0.06em'}
             className="fill-slate-500 dark:fill-slate-400"
           >
             {metrics.archetypeLabel}
@@ -316,20 +375,40 @@ export const DiscCircularWheel: React.FC<DiscCircularWheelProps> = ({
         </svg>
       </div>
 
-      {/* Legenda discreta inferior */}
+      {/* Legenda discreta inferior com evidência na área ativa */}
       <div className="mt-2 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[11px] font-semibold text-slate-600 dark:text-slate-400">
         {modeLabel && (
           <span className="font-bold text-slate-800 dark:text-slate-200">
             {modeLabel} ·
           </span>
         )}
-        <span className="tabular-nums">D {Math.round(metrics.raw.D)}%</span>
-        <span aria-hidden="true">·</span>
-        <span className="tabular-nums">I {Math.round(metrics.raw.I)}%</span>
-        <span aria-hidden="true">·</span>
-        <span className="tabular-nums">S {Math.round(metrics.raw.S)}%</span>
-        <span aria-hidden="true">·</span>
-        <span className="tabular-nums">C {Math.round(metrics.raw.C)}%</span>
+        {DISC_WHEEL_STYLES.map((style, idx) => {
+          const isPrimary = style === metrics.primary;
+          const isSecondary = !metrics.isPure && style === metrics.secondary;
+          const meta = QUADRANT_META.find((q) => q.style === style);
+          const borderColor = isPrimary
+            ? meta?.accent
+            : isSecondary
+            ? secondaryMeta?.accent
+            : undefined;
+          return (
+            <React.Fragment key={style}>
+              {idx > 0 && <span aria-hidden="true">·</span>}
+              <span
+                className={`tabular-nums pb-0.5 ${
+                  isPrimary
+                    ? 'font-extrabold text-slate-900 dark:text-white border-b-2'
+                    : isSecondary
+                    ? 'font-bold text-slate-700 dark:text-slate-200 border-b border-dashed'
+                    : ''
+                }`}
+                style={borderColor ? { borderColor } : undefined}
+              >
+                {style} {Math.round(metrics.raw[style])}%
+              </span>
+            </React.Fragment>
+          );
+        })}
       </div>
     </div>
   );

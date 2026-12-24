@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { DiscStyle, ProfileBreakdown, Scores } from '../types/disc';
 import { BLENDS, FONT, NAVY, PROFILES, SANS, T } from '../data/discData';
+import { PROFILES_CATALOG } from '../data/discProfilesData';
 import { deriveBreakdownFromScores, getBlend, getPrimary } from '../utils/scoring';
-import { classifyDiscBand, DISC_BAND_LIMITS, getDiscBandColor } from '../utils/discScale';
+import { classifyDiscBand, DISC_BAND_LIMITS, getDiscBandColor, isAboveEnergyLine, isBelowEnergyLine } from '../utils/discScale';
 import {
   Sparkles,
   Award,
@@ -56,30 +57,10 @@ export const RealTalentCard: React.FC<RealTalentCardProps> = ({
 
   const secondary = blendKeys && blendKeys[1] ? blendKeys[1] : null;
 
-  // Título executivo do perfil comportamental RealTalent
+  // Título executivo do perfil comportamental unificado com o catálogo oficial DISC
   const getExecutiveTitle = (p: DiscStyle, s: DiscStyle | null) => {
-    if (!s || p === s) {
-      if (p === 'D') return 'Executor Determinado';
-      if (p === 'I') return 'Comunicador Influenciador';
-      if (p === 'S') return 'Planejador Pacificador';
-      return 'Analista Estrategista';
-    }
-    const combo = `${p}${s}`;
-    const titles: Record<string, string> = {
-      DI: 'Executor Comunicador (Empreendedor)',
-      DS: 'Executor Moderado (Direcionador)',
-      DC: 'Executor Analítico (Produtor)',
-      ID: 'Comunicador Assertivo (Promotor)',
-      IS: 'Comunicador Integrador (Harmonizador)',
-      IC: 'Comunicador Crítico (Negociador)',
-      SD: 'Planejador Firme (Orientador)',
-      SI: 'Planejador Empático (Conselheiro)',
-      SC: 'Planejador Metódico (Especialista)',
-      CD: 'Analista Focado (Perfeccionista Direto)',
-      CI: 'Analista Expressivo (Avaliador)',
-      CS: 'Analista Sistemático (Auditor)',
-    };
-    return titles[combo] || `${T[p].tag} · ${T[s].tag}`;
+    const combo = !s || p === s ? p : `${p}${s}`;
+    return PROFILES_CATALOG[combo]?.title || PROFILES_CATALOG[p]?.title || `${T[p].tag}`;
   };
 
   const executiveTitle = getExecutiveTitle(primary, secondary);
@@ -403,15 +384,15 @@ export const RealTalentCard: React.FC<RealTalentCardProps> = ({
             {/* Comparativo de energias com marco zero em 50% */}
             <div className="bg-white p-4 rounded-2xl border border-slate-200">
               <div className="text-xs font-bold text-slate-800 mb-2">
-                Foco de Energia Comportamental Hoje (Marco Zero em 50%):
+                Foco de Energia Comportamental Hoje (Linha de Energia 50 · Zona Neutra 45–55):
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {(['D', 'I', 'S', 'C'] as DiscStyle[]).map((k) => {
                   const val = current[k];
                   const diff = val - 50;
-                  const isActive = val > 52;
-                  const isLow = val < 48;
+                  const isActive = isAboveEnergyLine(val);
+                  const isLow = isBelowEnergyLine(val);
                   const status = isActive ? 'Expressão Ativa' : isLow ? 'Contenção / Baixa Exigência' : 'Equilíbrio';
 
                   return (
@@ -812,15 +793,15 @@ export const DesenvolvimentoHojeCard: React.FC<{
 
       <div className="bg-white dark:bg-slate-800/60 p-4 rounded-2xl border border-slate-200 dark:border-slate-700">
         <div className="text-xs font-bold text-slate-800 dark:text-slate-200 mb-2">
-          Foco de Energia Comportamental Hoje (Marco Zero em 50%):
+          Foco de Energia Comportamental Hoje (Linha de Energia 50 · Zona Neutra 45–55):
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {(['D', 'I', 'S', 'C'] as DiscStyle[]).map((k) => {
             const val = current[k];
             const diff = val - 50;
-            const isActive = val > 52;
-            const isLow = val < 48;
+            const isActive = isAboveEnergyLine(val);
+            const isLow = isBelowEnergyLine(val);
             const status = isActive ? 'Expressão Ativa' : isLow ? 'Contenção / Baixa Exigência' : 'Equilíbrio';
 
             return (

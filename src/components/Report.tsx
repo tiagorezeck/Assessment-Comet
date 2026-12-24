@@ -10,9 +10,10 @@ import {
 import { DiscConsistencyResult, DiscStyle, ProfileBreakdown, Scores } from '../types/disc';
 import { PROFILES, BLENDS, T } from '../data/discData';
 import { PROFILES_CATALOG } from '../data/discProfilesData';
-import { deriveBreakdownFromScores, getBlend, getPrimary } from '../utils/scoring';
+import { DISC_DYNAMIC_COPY } from '../data/discDynamicCopy';
+import { deriveBreakdownFromScores, getBlend, getPrimary, rankFactorsFair, resolveDiscProfileCode } from '../utils/scoring';
 import { buildDiscPlainSummary } from '../utils/discPlainSummary';
-import { DISC_BAND_LIMITS, isAboveEnergyLine } from '../utils/discScale';
+import { DISC_BAND_LIMITS, DISC_ENERGY_LINE, isAboveEnergyLine } from '../utils/discScale';
 import { DiscVerticalBarCard } from './DiscVerticalBarCard';
 import { CometBrandLogo } from './CometBrandLogo';
 import { DiscTransitionProfileCard } from './DiscTransitionProfileCard';
@@ -182,7 +183,7 @@ export const Report: React.FC<ReportProps> = ({
   const adapted = breakdown.adapted;
   const current = breakdown.current;
 
-  const tracos12 = calcular12Tracos(natural, adapted).sort((a, b) => a.nome.localeCompare(b.nome));
+  const tracos12 = calcular12Tracos(natural, adapted);
 
   // Alternância de perfil na Roda Circular da Síntese do Perfil (Atual por padrão)
   const [synthesisWheelMode, setSynthesisWheelMode] = useState<'current' | 'natural' | 'adapted'>('current');
@@ -200,6 +201,14 @@ export const Report: React.FC<ReportProps> = ({
       : synthesisWheelMode === 'adapted'
       ? 'Perfil Adaptado'
       : 'Perfil Atual';
+
+  const synthesisResolved = resolveDiscProfileCode(synthesisWheelScores);
+  const synthesisPrimary = synthesisResolved.primary;
+  const synthesisProfileCode = synthesisResolved.code;
+  const synthesisProfileDetails =
+    PROFILES_CATALOG[synthesisProfileCode] || PROFILES_CATALOG[synthesisPrimary] || PROFILES_CATALOG['D'];
+  const synthesisProf = PROFILES[synthesisPrimary];
+  const synthesisDynamicCopy = DISC_DYNAMIC_COPY[synthesisPrimary] || DISC_DYNAMIC_COPY.D;
 
   // Alternância de perfil no gráfico de quadrantes DISC
   const [selectedQuadrantProfile, setSelectedQuadrantProfile] = useState<'natural' | 'adapted' | null>(null);
@@ -222,27 +231,18 @@ export const Report: React.FC<ReportProps> = ({
   const adaptedCoords = calculateCoordinatesFromScores(adapted);
   const currentCoords = calculateCoordinatesFromScores(current);
 
-  const primary = getPrimary(scores);
-  const blendKeys = getBlend(scores);
+  const primary = rankFactorsFair(scores, { rawMost: breakdown.rawMost, natural }).ranked[0];
+  const blendKeys = getBlend(scores, { rawMost: breakdown.rawMost, natural });
   const prof = PROFILES[primary];
+  const dynamicCopy = DISC_DYNAMIC_COPY[primary] || DISC_DYNAMIC_COPY.D;
   const { hex, light, label, tag } = T[primary];
 
   const comboKey = blendKeys ? ([blendKeys[0], blendKeys[1]].sort().join('') as string) : primary;
 
-  // Resolve o código do arquétipo nos 16 perfis combinados
+  // Resolve o código do arquétipo nos 16 perfis usando a mesma regra oficial da roda DISC
   const targetScores = current || scores;
-  const highTraits = (['D', 'I', 'S', 'C'] as DiscStyle[])
-    .filter((k) => isAboveEnergyLine(targetScores[k] ?? 50))
-    .sort((a, b) => (targetScores[b] ?? 0) - (targetScores[a] ?? 0));
-
-  let participantProfileCode = 'CD';
-  if (highTraits.length >= 2) {
-    participantProfileCode = `${highTraits[0]}${highTraits[1]}`;
-  } else if (blendKeys) {
-    participantProfileCode = comboKey;
-  } else {
-    participantProfileCode = primary;
-  }
+  const participantResolved = resolveDiscProfileCode(targetScores);
+  const participantProfileCode = participantResolved.code;
 
   const participantProfileDetails = PROFILES_CATALOG[participantProfileCode] || PROFILES_CATALOG[primary] || PROFILES_CATALOG['D'];
   const codeLetters = (participantProfileCode.split('') as DiscStyle[]).filter((k) => T[k]);
@@ -323,9 +323,9 @@ export const Report: React.FC<ReportProps> = ({
 
   // Superpoderes Individuais: Unifica Fatores Motivacionais e Pontos Fortes do Gráfico Integrado ACIMA DE 50%
   const superpoderesAcima50 = useMemo(() => {
-    // 1. Fatores Motivacionais >= 50%
+    // 1. Fatores Motivacionais > 50%
     const mot = fatoresMotivacionais
-      .filter((f) => f.score >= 50)
+      .filter((f) => f.score > DISC_ENERGY_LINE)
       .map((f) => ({
         id: `mot-${f.id}`,
         titulo: f.titulo,
@@ -337,9 +337,9 @@ export const Report: React.FC<ReportProps> = ({
         tipo: 'motivador' as const,
       }));
 
-    // 2. Pontos Fortes do Gráfico Comportamental Integrado >= 50%
+    // 2. Pontos Fortes do Gráfico Comportamental Integrado > 50%
     const pf = pontosFortesIntegrados
-      .filter((p) => p.current >= 50)
+      .filter((p) => p.current > DISC_ENERGY_LINE)
       .map((p) => {
         const cor = T[p.perfil]?.hex || '#10b981';
         return {
@@ -872,26 +872,49 @@ Perfil Atual: D: ${current.D}% | I: ${current.I}% | S: ${current.S}% | C: ${curr
                 {buildDiscPlainSummary(current, participantProfileCode)}
               </p>
               {consistency && consistency.itemCount > 0 && (
-                <div className="pt-2.5 mt-2 border-t border-slate-200 dark:border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span className="font-black uppercase tracking-wider text-[10px] text-slate-500 dark:text-slate-300">
-                      Consistência (Autopercepção × DISC):
-                    </span>
-                    <span
-                      className={`font-bold px-2 py-0.5 rounded-md text-[10px] ${
-                        consistency.level === 'alta'
-                          ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300'
-                          : consistency.level === 'moderada'
-                          ? 'bg-amber-100 text-amber-800 dark:bg-amber-950/70 dark:text-amber-300'
-                          : 'bg-rose-100 text-rose-800 dark:bg-rose-950/70 dark:text-rose-300'
-                      }`}
-                    >
-                      {consistency.label} · {consistency.score}/100
-                    </span>
+                <div className="pt-2.5 mt-2 border-t border-slate-200 dark:border-white/10 space-y-1.5 text-xs">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="font-black uppercase tracking-wider text-[10px] text-slate-500 dark:text-slate-300">
+                        Consistência (Autopercepção × DISC):
+                      </span>
+                      <span
+                        className={`font-bold px-2 py-0.5 rounded-md text-[10px] ${
+                          consistency.level === 'alta'
+                            ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300'
+                            : consistency.level === 'moderada'
+                            ? 'bg-amber-100 text-amber-800 dark:bg-amber-950/70 dark:text-amber-300'
+                            : 'bg-rose-100 text-rose-800 dark:bg-rose-950/70 dark:text-rose-300'
+                        }`}
+                      >
+                        {consistency.label} · {consistency.score}/100
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-slate-600 dark:text-slate-300 sm:text-right max-w-xl">
+                      {consistency.summary}
+                    </p>
                   </div>
-                  <p className="text-[11px] text-slate-600 dark:text-slate-300 sm:text-right max-w-xl">
-                    {consistency.summary}
-                  </p>
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] text-slate-500 dark:text-slate-400 font-mono">
+                    <span className="font-sans font-semibold text-slate-600 dark:text-slate-300">
+                      Autopercepção Likert ({consistency.itemCount} itens):
+                    </span>
+                    {(['D', 'I', 'S', 'C'] as DiscStyle[]).map((k) => {
+                      const isLargestGap =
+                        consistency.level !== 'alta' && consistency.largestGapFactor === k;
+                      return (
+                        <span
+                          key={k}
+                          className={
+                            isLargestGap
+                              ? 'font-bold text-amber-700 dark:text-amber-300'
+                              : ''
+                          }
+                        >
+                          {k}: {consistency.likertScores[k]}
+                        </span>
+                      );
+                    })}
+                  </div>
                 </div>
               )}
             </div>
@@ -969,7 +992,7 @@ Perfil Atual: D: ${current.D}% | I: ${current.I}% | S: ${current.S}% | C: ${curr
                       Síntese do Perfil
                     </div>
                     <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                      Roda comportamental DISC e leitura integrada do seu estilo predominante
+                      Roda comportamental DISC e leitura integrada do seu {synthesisWheelLabel.toLowerCase()}
                     </p>
                   </div>
 
@@ -1025,10 +1048,10 @@ Perfil Atual: D: ${current.D}% | I: ${current.I}% | S: ${current.S}% | C: ${curr
                   <div className="lg:col-span-7 space-y-4">
                     <div className="space-y-2">
                       <h3 className="text-lg font-bold text-slate-900 dark:text-white">
-                        {participantProfileDetails.title}
+                        {synthesisProfileDetails.title}
                       </h3>
                       <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
-                        {prof.summary}
+                        {synthesisProf.summary}
                       </p>
                     </div>
 
@@ -1038,7 +1061,7 @@ Perfil Atual: D: ${current.D}% | I: ${current.I}% | S: ${current.S}% | C: ${curr
                           Contextos de Melhor Desempenho:
                         </span>
                         <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                          Ambientes dinâmicos com autonomia para tomada de decisão e clareza de metas orientadas a entregas.
+                          {synthesisDynamicCopy.bestContexts}
                         </p>
                       </div>
                       <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-700/80">
@@ -1046,7 +1069,7 @@ Perfil Atual: D: ${current.D}% | I: ${current.I}% | S: ${current.S}% | C: ${curr
                           Fatores de Influência:
                         </span>
                         <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                          Foco em eficiência, pragmatismo analítico e rigor na execução sem perder a velocidade de resposta.
+                          {synthesisDynamicCopy.influenceFactors}
                         </p>
                       </div>
                     </div>
@@ -1216,6 +1239,9 @@ Perfil Atual: D: ${current.D}% | I: ${current.I}% | S: ${current.S}% | C: ${curr
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
                   Seus talentos principais, atributos marcantes, 20 réguas comportamentais e potenciais para desenvolver.
                 </p>
+                <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-1 italic">
+                  Nota de transparência: os 6 talentos, 8 atributos marcantes, 20 réguas e os radares de 28 pontos fortes/fracos são índices derivados matematicamente dos seus escores D, I, S e C (não são questionários independentes).
+                </p>
               </div>
 
               {/* Principais Pontos Fortes & Potencial de Desenvolvimento (Reestruturados & Ricos em Informação) */}
@@ -1254,10 +1280,10 @@ Perfil Atual: D: ${current.D}% | I: ${current.I}% | S: ${current.S}% | C: ${curr
                   </div>
                   <div className="space-y-2 text-xs text-slate-600 dark:text-slate-300 leading-relaxed bg-white/60 dark:bg-slate-900/60 p-4 rounded-xl border border-indigo-100 dark:border-indigo-900/30">
                     <p>
-                      Ampliar a flexibilidade empática em interações que exigem maior acolhimento emocional e desenvolver a delegação progressiva de tarefas táticas para focar em estratégia de longo prazo.
+                      {dynamicCopy.developmentPotential}
                     </p>
                     <div className="pt-2 border-t border-indigo-100 dark:border-indigo-900/30 text-[11px] text-indigo-700 dark:text-indigo-300 font-medium">
-                      💡 <strong>Foco sugerido:</strong> Equilibrar rigor executivo com escuta ativa nas entregas transversais.
+                      💡 <strong>Foco sugerido:</strong> {dynamicCopy.developmentFocus}
                     </div>
                   </div>
                 </div>
@@ -1389,7 +1415,7 @@ Perfil Atual: D: ${current.D}% | I: ${current.I}% | S: ${current.S}% | C: ${curr
                 <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 shadow-xs border border-slate-200 dark:border-slate-800 space-y-3">
                   <div className="text-xs font-black uppercase tracking-wider text-amber-600">Pontos Cegos Potenciais</div>
                   <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                    Tendência a focar excessivamente na exatidão de processos e regras, podendo ser percebido como exigente ou rígido por colegas de equipes com ritmos mais espontâneos.
+                    {dynamicCopy.blindSpotsSummary}
                   </p>
                 </div>
               </div>
@@ -1490,13 +1516,13 @@ Perfil Atual: D: ${current.D}% | I: ${current.I}% | S: ${current.S}% | C: ${curr
                 <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 shadow-xs border border-slate-200 dark:border-slate-800 space-y-3">
                   <div className="text-xs font-black uppercase tracking-wider text-indigo-600">Estilo de Comunicação</div>
                   <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                    Direto, objetivo, baseado em dados e fatos concretos. Prefere interações estruturadas, focadas na resolução de problemas e sem rodeios.
+                    {dynamicCopy.communicationStyle}
                   </p>
                 </div>
                 <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 shadow-xs border border-slate-200 dark:border-slate-800 space-y-3">
                   <div className="text-xs font-black uppercase tracking-wider text-indigo-600">Como se Comunicar com Este Perfil</div>
                   <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                    Apresente argumentos lógicos acompanhados de evidências e métricas. Seja conciso, respeite prazos e evite divagações excessivas.
+                    {dynamicCopy.howToCommunicate}
                   </p>
                 </div>
               </div>
@@ -1507,11 +1533,11 @@ Perfil Atual: D: ${current.D}% | I: ${current.I}% | S: ${current.S}% | C: ${curr
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 space-y-1">
                     <span className="text-xs font-bold text-slate-900 dark:text-white uppercase">Interação com Outros</span>
-                    <p className="text-xs text-slate-600 dark:text-slate-300">Ajuste o ritmo ao interagir com perfis de alta influência (I) ou estabilidade (S), exercitando a paciência e o acolhimento.</p>
+                    <p className="text-xs text-slate-600 dark:text-slate-300">{dynamicCopy.interactionWithOthers}</p>
                   </div>
                   <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 space-y-1">
                     <span className="text-xs font-bold text-slate-900 dark:text-white uppercase">Feedback e Conflitos</span>
-                    <p className="text-xs text-slate-600 dark:text-slate-300">Recebe muito bem feedbacks construtivos baseados em desempenho e fatos, sem personalismos.</p>
+                    <p className="text-xs text-slate-600 dark:text-slate-300">{dynamicCopy.feedbackAndConflicts}</p>
                   </div>
                   <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 space-y-1">
                     <span className="text-xs font-bold text-slate-900 dark:text-white uppercase">Colaboração em Time</span>
@@ -1588,11 +1614,11 @@ Perfil Atual: D: ${current.D}% | I: ${current.I}% | S: ${current.S}% | C: ${curr
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 space-y-1">
                       <span className="text-xs font-bold text-slate-900 dark:text-white uppercase">Delegação e Autonomia</span>
-                      <p className="text-xs text-slate-600 dark:text-slate-300">Estabelece marcos e padrões claros, exigindo autonomia com responsabilidade dos liderados.</p>
+                      <p className="text-xs text-slate-600 dark:text-slate-300">{dynamicCopy.delegationAndAutonomy}</p>
                     </div>
                     <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 space-y-1">
                       <span className="text-xs font-bold text-slate-900 dark:text-white uppercase">Influência e Gestão</span>
-                      <p className="text-xs text-slate-600 dark:text-slate-300">Engaja pelo exemplo de competência técnica e clareza de diretrizes.</p>
+                      <p className="text-xs text-slate-600 dark:text-slate-300">{dynamicCopy.influenceAndManagement}</p>
                     </div>
                     <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 space-y-1">
                       <span className="text-xs font-bold text-slate-900 dark:text-white uppercase">Papel Principal</span>
@@ -1604,7 +1630,7 @@ Perfil Atual: D: ${current.D}% | I: ${current.I}% | S: ${current.S}% | C: ${curr
 
               {/* TÓPICO 2: COMO LIDERO ELE (GUIA DO GESTOR) */}
               {(() => {
-                const dominant = Object.entries(current).sort((a, b) => b[1] - a[1])[0][0] as DiscStyle;
+                const dominant = rankFactorsFair(current, { rawMost: breakdown.rawMost, natural }).ranked[0];
                 const mgmt = (() => {
                   switch (dominant) {
                     case 'D':
@@ -1762,13 +1788,6 @@ Perfil Atual: D: ${current.D}% | I: ${current.I}% | S: ${current.S}% | C: ${curr
                 </div>
               </div>
 
-              <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 shadow-xs border border-slate-200 dark:border-slate-800 space-y-4">
-                <div className="text-xs font-black uppercase tracking-wider text-rose-600">Perfil sob Pressão Extrema</div>
-                <p className="text-xs md:text-sm text-slate-800 dark:text-slate-200 leading-relaxed font-medium">
-                  {prof.underPressure}
-                </p>
-              </div>
-
               {/* Blocos Dinâmicos: Sob Pressão & Pontos Cegos (baseados em Natural × Adaptado) */}
               <DiscPressureBlindSpotsSection
                 naturalScores={natural}
@@ -1780,12 +1799,12 @@ Perfil Atual: D: ${current.D}% | I: ${current.I}% | S: ${current.S}% | C: ${curr
                 <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 shadow-xs border border-slate-200 dark:border-slate-800 space-y-3">
                   <div className="text-xs font-black uppercase tracking-wider text-indigo-600">Gatilhos e Respostas ao Estresse</div>
                   <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                    Sob sobrecarga prolongada, pode tender ao isolamento analítico ou ao excesso de controle sobre detalhes operacionais. O reconhecimento antecipado de gatilhos evita o desgaste exaustivo.
+                    {dynamicCopy.stressTriggersSummary}
                   </p>
                   <ul className="text-xs text-slate-600 dark:text-slate-300 list-disc list-inside space-y-1 mt-2">
-                    <li>Foco excessivo em detalhes</li>
-                    <li>Tendência ao isolamento</li>
-                    <li>Necessidade de controle</li>
+                    {dynamicCopy.stressTriggersList.map((item, idx) => (
+                      <li key={idx}>{item}</li>
+                    ))}
                   </ul>
                 </div>
                 <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 shadow-xs border border-slate-200 dark:border-slate-800 space-y-3">

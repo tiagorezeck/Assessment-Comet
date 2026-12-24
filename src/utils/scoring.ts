@@ -8,13 +8,13 @@ import {
   QuestionSet,
   Scores,
 } from '../types/disc';
-import { AGREE_BANK, SITU_BANK } from '../data/discData';
+import { AGREE_BANK } from '../data/discData';
 import {
   DISC_PRESSURE_TEMPLATES,
   FORCED_ADAPTED_BANK,
   FORCED_NATURAL_BANK,
 } from '../data/discBanks';
-import { DISC_BAND_LIMITS, DISC_ENERGY_LINE, crossesEnergyLine } from './discScale';
+import { DISC_BAND_LIMITS, DISC_ENERGY_LINE, crossesEnergyLine, isAboveEnergyLine } from './discScale';
 
 export const DISC_FACTORS: DiscStyle[] = ['D', 'I', 'S', 'C'];
 
@@ -46,8 +46,6 @@ export function drawQuestions(): QuestionSet {
     words: shuffle(q.words),
   }));
 
-  const situ = shuffle(SITU_BANK).slice(0, 15);
-
   const agree: QuestionSet['agree'] = shuffle(
     DISC_FACTORS.flatMap((style) =>
       shuffle(AGREE_BANK.filter((item) => item.s === style)).slice(0, 4)
@@ -57,7 +55,7 @@ export function drawQuestions(): QuestionSet {
   return {
     forced,
     adaptedForced,
-    situ,
+    situ: [],
     agree,
   };
 }
@@ -548,6 +546,59 @@ export function getPrimary(
   options?: { rawMost?: Scores; natural?: Scores }
 ): DiscStyle {
   return rankFactorsFair(s, options).ranked[0];
+}
+
+export interface ResolvedDiscProfileCode {
+  /** Código compacto para lookup no catálogo oficial (ex.: 'C', 'DC', 'CI'). */
+  code: string;
+  /** Código de exibição para a roda circular (ex.: 'C', 'D/C', 'C/I'). */
+  displayCode: string;
+  primary: DiscStyle;
+  secondary: DiscStyle | null;
+  isPure: boolean;
+  highTraits: DiscStyle[];
+  ranked: DiscStyle[];
+}
+
+/**
+ * Regra única oficial de definição do código de perfil DISC (Puro vs Combinado):
+ * - Quando 2 ou mais fatores superam a Linha de Energia (>= 56), o perfil é combinado
+ *   pelos 2 maiores fatores na ordem de intensidade (ex.: 'CD' / 'C/D').
+ * - Caso contrário (0 ou 1 fator >= 56), o perfil é puro do fator predominante (ex.: 'C').
+ */
+export function resolveDiscProfileCode(
+  s: Scores,
+  options?: { rawMost?: Scores; natural?: Scores }
+): ResolvedDiscProfileCode {
+  const { ranked } = rankFactorsFair(s, options);
+  const primary = ranked[0];
+  const highTraits = ranked.filter((k) =>
+    isAboveEnergyLine(s[k] ?? DISC_ENERGY_LINE)
+  );
+
+  if (highTraits.length >= 2) {
+    const first = highTraits[0];
+    const second = highTraits[1];
+    return {
+      code: `${first}${second}`,
+      displayCode: `${first}/${second}`,
+      primary: first,
+      secondary: second,
+      isPure: false,
+      highTraits,
+      ranked,
+    };
+  }
+
+  return {
+    code: primary,
+    displayCode: primary,
+    primary,
+    secondary: null,
+    isPure: true,
+    highTraits,
+    ranked,
+  };
 }
 
 export function getBlend(
