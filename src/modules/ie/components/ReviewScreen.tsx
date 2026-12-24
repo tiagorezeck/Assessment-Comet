@@ -71,7 +71,7 @@ export const ReviewScreen: React.FC<ReviewScreenProps> = ({
                 Atenção: existem {pendingCount} {pendingCount === 1 ? 'questão pendente' : 'questões pendentes'}.
               </p>
               <p className="text-amber-700 dark:text-amber-300/80 mt-0.5 text-xs">
-                Por exigência metodológica do instrumento COMET, todas as 40 questões devem ser preenchidas para calcular as 5 dimensões e gerar o relatório individual.
+                Por exigência metodológica do instrumento, todas as 40 questões devem ser preenchidas para calcular as 5 dimensões e gerar o relatório individual.
               </p>
             </div>
           </div>
@@ -231,7 +231,7 @@ export const ReviewScreen: React.FC<ReviewScreenProps> = ({
               Confirmar Conclusão da Avaliação
             </h3>
             <p className="mt-2 text-xs sm:text-sm text-neutral-700 dark:text-neutral-300 leading-relaxed">
-              Você respondeu a todas as 40 questões do Teste de Inteligência Emocional COMET. Deseja consolidar suas respostas e gerar o relatório individual com radar, interpretações e PDI agora?
+              Você respondeu a todas as 40 questões do Teste de Inteligência Emocional. Deseja consolidar suas respostas e gerar o relatório individual com radar, interpretações e PDI agora?
             </p>
 
             <div className="mt-6 flex items-center justify-end gap-3">

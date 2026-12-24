@@ -301,7 +301,7 @@ export const BonusReportView: React.FC<BonusReportViewProps> = ({
                       Relatório Exemplo de Demonstração (Layout & Métricas Oficiais)
                     </div>
                     <p className="text-xs text-amber-900 dark:text-amber-200 leading-relaxed">
-                      Os dados abaixo simulam uma aplicação concluída com os escores, subescalas e faixas interpretativas oficiais deste instrumento para visualização completa do formato de relatório COMET, enquanto o questionário aguarda licença comercial ou validação psicométrica em PT-BR.
+                      Os dados abaixo simulam uma aplicação concluída com os escores, subescalas e faixas interpretativas oficiais deste instrumento para visualização completa do formato de relatório, enquanto o questionário aguarda licença comercial ou validação psicométrica em PT-BR.
                     </p>
                   </div>
                 </div>
@@ -1360,7 +1360,7 @@ export const BonusReportView: React.FC<BonusReportViewProps> = ({
       testId={activeResult.cometTestId}
       testName={activeResult.instrumentCode}
       instrumentLabel={officialInstrumentTitle}
-      reportSubtitle={`${activeResult.categoryLabel} · Biblioteca Bônus COMET`}
+      reportSubtitle={`${activeResult.categoryLabel} · Biblioteca Bônus`}
       participantName={activeResult.participantName}
       generationDate={generationDate}
       accentHex={accentHex}
@@ -1368,7 +1368,7 @@ export const BonusReportView: React.FC<BonusReportViewProps> = ({
       pdfFileNamePrefix={`Relatorio_${activeResult.instrumentCode.replace(/[^a-zA-Z0-9]/g, '_')}`}
       onRetake={onRetake}
       onClose={onClose}
-      footerLabel={`Relatório ${activeResult.instrumentCode} · Assessment COMET`}
+      footerLabel={`Relatório ${activeResult.instrumentCode}`}
       renderExecutiveSummary={(ctx) => (
         <StandardReportExecutiveHero
           accentHex={accentHex}

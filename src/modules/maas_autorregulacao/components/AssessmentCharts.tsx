@@ -24,7 +24,7 @@ export const MaasFacetsChart: React.FC<{
             Focos de Consciência Atencional (Base Conceitual MAAS)
           </h3>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            15 itens autorais COMET distribuídos em 7 focos de atenção cotidiana · Escala integral 1,00 a 5,00
+            15 itens distribuídos em 7 focos de atenção cotidiana · Escala integral 1,00 a 5,00
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-4 text-xs text-slate-600 dark:text-slate-400">

@@ -143,7 +143,7 @@ export const OrigemDiscReport: React.FC<OrigemDiscReportProps> = ({
           <div className="p-6 sm:p-8 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs space-y-5">
             <div>
               <div className="text-[10px] font-black uppercase tracking-widest text-indigo-600 dark:text-indigo-400">
-                Instrumento Exploratório · Assessment COMET
+                Instrumento Exploratório
               </div>
               <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white mt-1 leading-tight">
                 ORIGEM DISC: Suas referências, suas experiências e sua formação comportamental.
@@ -670,7 +670,7 @@ export const OrigemDiscReport: React.FC<OrigemDiscReportProps> = ({
           {/* Mensagem Central de Fechamento */}
           <div className="p-6 sm:p-8 rounded-2xl bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white border border-slate-800 shadow-md space-y-3">
             <div className="text-[10px] font-black uppercase tracking-widest text-[#F26522]">
-              Síntese Final · ORIGEM DISC COMET
+              Síntese Final · ORIGEM DISC
             </div>
             <p className="text-sm sm:text-base font-bold leading-relaxed">
               &ldquo;Você não é apenas o resultado dos exemplos que recebeu. Também é resultado das experiências que viveu, das estratégias que desenvolveu e das escolhas que fez ao longo da sua história.&rdquo;

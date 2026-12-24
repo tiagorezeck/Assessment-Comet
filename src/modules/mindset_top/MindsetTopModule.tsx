@@ -724,7 +724,7 @@ export const MindsetTopModule: React.FC<MindsetTopModuleProps> = ({
               label: 'Radar & 10 Dimensões',
               title: 'Radar Decagonal & Leitura das 10 Dimensões',
               subtitle:
-                'Mapeamento psicométrico completo das 10 dimensões de mentalidade de crescimento (Carol Dweck & COMET)',
+                'Mapeamento psicométrico completo das 10 dimensões de mentalidade de crescimento (Carol Dweck)',
               icon: <Compass className="w-4 h-4" />,
               accentColor: '#10B981',
               render: (ctx) => (
@@ -875,7 +875,7 @@ export const MindsetTopModule: React.FC<MindsetTopModuleProps> = ({
                       <div className="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs space-y-3">
                         <div className="flex items-center justify-between gap-2 flex-wrap">
                           <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">
-                            Posicionamento nas Faixas Oficiais COMET
+                            Posicionamento nas Faixas Interpretativas
                           </h4>
                           <span className="text-xs font-mono font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">
                             Média Global: {result.overallAverage.toFixed(2)} / 5,00
@@ -1226,7 +1226,7 @@ export const MindsetTopModule: React.FC<MindsetTopModuleProps> = ({
               label: 'Metodologia & Cortes',
               title: 'Base Metodológica, Réguas & Cortes Normativos',
               subtitle:
-                'Fundamentação nas Teorias Implícitas da Inteligência (Carol Dweck) e arquitetura COMET de 10 dimensões',
+                'Fundamentação nas Teorias Implícitas da Inteligência (Carol Dweck) e arquitetura de 10 dimensões',
               icon: <BookOpen className="w-4 h-4" />,
               accentColor: '#047857',
               render: () => (
@@ -1236,7 +1236,7 @@ export const MindsetTopModule: React.FC<MindsetTopModuleProps> = ({
                       Fundamentação Teórica e Estrutura do Instrumento
                     </h4>
                     <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
-                      O inventário <strong>Mindset de Crescimento COMET</strong> apoia-se no modelo das{' '}
+                      O inventário <strong>Mindset de Crescimento</strong> apoia-se no modelo das{' '}
                       <em>Teorias Implícitas da Inteligência</em> formulado por Carol S. Dweck, que distingue a orientação de{' '}
                       <strong>Mentalidade Fixa</strong> (crença de que inteligência e talento são traços estáveis e limitados) da{' '}
                       <strong>Mentalidade de Crescimento</strong> (crença de que capacidades podem ser desenvolvidas por prática deliberada, estratégia, feedback e mentoria).
@@ -1381,7 +1381,7 @@ export const MindsetTopModule: React.FC<MindsetTopModuleProps> = ({
                 <StandardReportExecutiveHero
                   accentHex="#10B981"
                   participantName={participantName}
-                  badgeText="Índice de Crescimento COMET"
+                  badgeText="Índice de Crescimento"
                   profileCode={`${result.growthIndex}%`}
                   profileTitle={result.classification}
                   scoreBadges={[

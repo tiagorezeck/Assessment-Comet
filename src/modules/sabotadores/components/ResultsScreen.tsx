@@ -642,7 +642,7 @@ export const ResultsScreen: React.FC<ResultsScreenProps> = ({
       label: 'Presença (MAAS)',
       title: 'Consciência Atencional (Base MAAS) & Integração Sabotadores',
       subtitle:
-        'Subescala Consciência Atencional COMET (15 itens) e cruzamento de piloto automático com seus sabotadores ativos.',
+        'Subescala Consciência Atencional (15 itens) e cruzamento de piloto automático com seus sabotadores ativos.',
       icon: <Eye className="w-4 h-4" />,
       accentColor: '#0D9488',
       render: () => (

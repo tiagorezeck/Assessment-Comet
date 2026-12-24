@@ -999,7 +999,7 @@ export const RodaVidaCompetenciasReport: React.FC<RodaVidaCompetenciasReportProp
       testId="roda_vida_competencias"
       testName="Roda da Vida & Competências"
       instrumentLabel="Roda da Vida & Roda das Competências"
-      reportSubtitle="05. Autoestima & Satisfação com a Vida · Biblioteca Bônus COMET"
+      reportSubtitle="05. Autoestima & Satisfação com a Vida · Biblioteca Bônus"
       participantName={participantName}
       generationDate={generationDate}
       accentHex={accentHex}
@@ -1007,7 +1007,7 @@ export const RodaVidaCompetenciasReport: React.FC<RodaVidaCompetenciasReportProp
       pdfFileNamePrefix="Relatorio_Roda_Vida_Competencias"
       onRetake={onRetake}
       onClose={onBack}
-      footerLabel="Relatório Roda da Vida & Roda das Competências · Assessment COMET"
+      footerLabel="Relatório Roda da Vida & Roda das Competências"
       sections={sections}
       renderExecutiveSummary={(ctx) => (
         <StandardReportExecutiveHero

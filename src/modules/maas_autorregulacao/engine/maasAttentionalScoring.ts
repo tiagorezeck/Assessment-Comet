@@ -206,6 +206,6 @@ export function calculateMaasAttentionalResult(responses: ResponseMap): MaasAtte
     },
     developmentPlan,
     provisionalNotice:
-      'Subescala autoral Consciência Atencional COMET (15 itens na escala 1–5), fundamentada no construto da Mindful Attention Awareness Scale (MAAS — Brown & Ryan, 2003). As faixas e a escala visual 0–100 são critérios operacionais provisórios, sem equivalência psicométrica ou mistura com normas da MAAS original de 6 pontos.',
+      'Subescala autoral Consciência Atencional (15 itens na escala 1–5), fundamentada no construto da Mindful Attention Awareness Scale (MAAS — Brown & Ryan, 2003). As faixas e a escala visual 0–100 são critérios operacionais provisórios, sem equivalência psicométrica ou mistura com normas da MAAS original de 6 pontos.',
   };
 }

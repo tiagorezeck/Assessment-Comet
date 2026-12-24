@@ -8,9 +8,9 @@ export const MAAS_ATTENTIONAL_META: CatalogTestMeta = {
   presentationPhrase:
     'Perceba o quanto você mantém presença atenta no momento atual ou opera no piloto automático no dia a dia.',
   description:
-    'Subescala autoral Consciência Atencional COMET, fundamentada no construto da Mindful Attention Awareness Scale (MAAS — Brown & Ryan, 2003). Avalia atenção plena cotidiana, identificação de automatismos, foco em conversas e percepção precoce de distrações e erros.',
+    'Subescala autoral Consciência Atencional, fundamentada no construto da Mindful Attention Awareness Scale (MAAS — Brown & Ryan, 2003). Avalia atenção plena cotidiana, identificação de automatismos, foco em conversas e percepção precoce de distrações e erros.',
   scopeDisclaimer:
-    'Utiliza 15 itens autorais da COMET sem reproduzir itens protegidos da MAAS original e sem aplicar normas da escala original de 6 pontos. Não constitui diagnóstico clínico.',
+    'Utiliza 15 itens autorais sem reproduzir itens protegidos da MAAS original e sem aplicar normas da escala original de 6 pontos. Não constitui diagnóstico clínico.',
   targetAudience: [
     'Profissionais em programas de autoconhecimento e clareza mental (área Mentalidade)',
     'Pessoas que desejam identificar padrões de piloto automático e dispersão cotidiana',
@@ -19,7 +19,7 @@ export const MAAS_ATTENTIONAL_META: CatalogTestMeta = {
   questionCount: 15,
   estimatedMinutes: 5,
   dimensionsSummary: [
-    'Consciência Atencional COMET — Base Conceitual MAAS (15 itens em 7 focos)',
+    'Consciência Atencional — Base Conceitual MAAS (15 itens em 7 focos)',
   ],
   licenseCategory: 'C',
 };

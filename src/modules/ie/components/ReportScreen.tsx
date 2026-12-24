@@ -462,7 +462,7 @@ export const ReportScreen: React.FC<ReportScreenProps> = ({
       orderLabel: '04',
       label: 'PDI & Metodologia',
       title: 'Plano de Desenvolvimento Individual (PDI) & Metodologia',
-      subtitle: 'Plano prático de ação e fundamentação psicométrica do instrumento COMET IE',
+      subtitle: 'Plano prático de ação e fundamentação psicométrica do instrumento de Inteligência Emocional',
       icon: <Target className="w-4 h-4" />,
       accentColor: '#6366F1',
       render: (ctx) => (
@@ -472,7 +472,7 @@ export const ReportScreen: React.FC<ReportScreenProps> = ({
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed space-y-5 shadow-xs transition-colors">
             <div className="flex items-center gap-2 text-slate-900 dark:text-white font-bold text-base">
               <BookOpen className="w-4 h-4 text-rose-500" />
-              <h4>Metodologia e Limitações do Instrumento (Daniel Goleman · COMET IE)</h4>
+              <h4>Metodologia e Limitações do Instrumento (Daniel Goleman)</h4>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -493,7 +493,7 @@ export const ReportScreen: React.FC<ReportScreenProps> = ({
 
             <div className="space-y-3.5 pt-2 border-t border-slate-200 dark:border-slate-800">
               <p>
-                <strong>Natureza de Autoavaliação:</strong> O Teste de Inteligência Emocional COMET é um instrumento estruturado de autorrelato. Ele reflete a autopercepção habitual do respondente sobre suas condutas em momentos típicos e de pressão. Não constitui, em hipótese alguma, diagnóstico clínico, avaliação psiquiátrica ou instrumento psicométrico fechado com validação estatística populacional definitiva.
+                <strong>Natureza de Autoavaliação:</strong> O Teste de Inteligência Emocional é um instrumento estruturado de autorrelato. Ele reflete a autopercepção habitual do respondente sobre suas condutas em momentos típicos e de pressão. Não constitui, em hipótese alguma, diagnóstico clínico, avaliação psiquiátrica ou instrumento psicométrico fechado com validação estatística populacional definitiva.
               </p>
               <p>
                 <strong>Estrutura e Escala:</strong> O questionário é composto por 40 questões formuladas com base nos cinco domínios originais de Inteligência Emocional descritos por Daniel Goleman (<em>Emotional Intelligence</em>, 1995; <em>Working with Emotional Intelligence</em>, 1998), distribuídas em 5 dimensões com 8 questões cada (Autoconsciência, Autogestão / Gestão das Emoções, Automotivação, Empatia e Habilidades Sociais). Cada questão utiliza uma escala Likert de 1 (Nunca) a 5 (Sempre).
@@ -508,7 +508,7 @@ export const ReportScreen: React.FC<ReportScreenProps> = ({
             {!ctx.isCompleteMode && canViewAudit && (onReviewAnswers || onOpenValidationModal) && (
               <div className="pt-3 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3 text-xs">
                 <span className="text-slate-500 dark:text-slate-400">
-                  Instituto COMET · Inteligência Emocional (Daniel Goleman)
+                  Inteligência Emocional (Daniel Goleman)
                 </span>
                 <div className="flex items-center gap-4">
                   {onReviewAnswers && (
@@ -556,7 +556,7 @@ export const ReportScreen: React.FC<ReportScreenProps> = ({
           accentHex="#F43F5E"
           participantName={participantName || 'Participante'}
           badgeText="Relatório Executivo de Inteligência Emocional"
-          profileCode="COMET IE · 40 Questões"
+          profileCode="IE · 40 Questões"
           profileTitle={participantRole ? `${participantRole} · Mapeamento 5D` : 'Mapeamento em Cinco Dimensões'}
           scoreBadges={DIMENSIONS_LIST.map((dim, idx) => {
             const s = scores[dim.id];

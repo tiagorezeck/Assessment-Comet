@@ -435,7 +435,7 @@ export const Report: React.FC<ReportProps> = ({
   };
 
   const handleCopySummary = async () => {
-    const summaryText = `Relatório Individual DISC · COMET${name ? ` de ${name}` : ''}:
+    const summaryText = `Relatório Individual DISC${name ? ` de ${name}` : ''}:
 Arquétipo Oficial: ${participantProfileCode} (${participantProfileDetails.title})
 Fator Principal: ${primary} (${T[primary]?.label})
 Perfil Natural: D: ${natural.D}% | I: ${natural.I}% | S: ${natural.S}% | C: ${natural.C}%
@@ -1898,7 +1898,7 @@ Perfil Atual: D: ${current.D}% | I: ${current.I}% | S: ${current.S}% | C: ${curr
             /* Footer watermark & restart button (modo abas) */
             <div className="text-center pt-5 border-t border-slate-200 dark:border-slate-800">
               <div className="text-[11px] text-slate-400 mb-3">
-                Sistema Integrado COMET · Avaliação Individual · Confidencial
+                Avaliação Individual · Confidencial
               </div>
               <button
                 onClick={onRetake}
@@ -1916,7 +1916,7 @@ Perfil Atual: D: ${current.D}% | I: ${current.I}% | S: ${current.S}% | C: ${curr
           <IntegratedReportBackCover
             blockClassName="complete-report-block"
             summaryTargetId="complete-report-summary"
-            footerLabel="Relatório Completo DISC · COMET"
+            footerLabel="Relatório Completo DISC"
             hidePageNumber={true}
             orientation="landscape"
           />

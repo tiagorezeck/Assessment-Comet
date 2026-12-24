@@ -1562,7 +1562,7 @@ export default function RiasecApp({
           <StandardReportShell
             testId="riasec"
             testName="Inventário Vocacional RIASEC"
-            instrumentLabel="RIASEC (John Holland) • Assessment COMET"
+            instrumentLabel="RIASEC (John Holland)"
             reportSubtitle="Relatório Psicométrico Individual"
             participantName={participantName || 'Participante COMET'}
             generationDate={new Date(computedResult.completedAt).toLocaleDateString('pt-BR')}

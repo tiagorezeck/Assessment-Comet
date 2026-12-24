@@ -466,7 +466,7 @@ export function computeUnifiedReport(
     const pendingStages = ASSESSMENT_STAGES.filter((s) => !completedStages.includes(s.id));
     if (pendingStages.length > 0) {
       parts.push(
-        `Para consolidar 100% do diagnóstico COMET, você ainda pode responder quando desejar: ${pendingStages
+        `Para consolidar 100% do diagnóstico, você ainda pode responder quando desejar: ${pendingStages
           .map((s) => `Etapa ${s.number} (${s.title.replace(/^Etapa \d+ — /, '')})`)
           .join(' e ')}.`
       );

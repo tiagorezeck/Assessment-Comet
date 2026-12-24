@@ -146,7 +146,7 @@ export const IntegratedReportApp: React.FC<IntegratedReportAppProps> = ({
       id: 'overview',
       orderLabel: '1',
       label: 'Visão Geral',
-      title: 'A Tríade Psicométrica do Assessment COMET',
+      title: 'A Tríade Psicométrica Integrada',
       subtitle: 'Fundamentos integrados de RIASEC, CABIN e Âncoras de Carreira',
       icon: <BookOpen className="w-4 h-4" />,
       accentColor: '#4F46E5',
@@ -160,7 +160,7 @@ export const IntegratedReportApp: React.FC<IntegratedReportAppProps> = ({
             </div>
 
             <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
-              A Tríade Psicométrica do Assessment COMET
+              A Tríade Psicométrica Integrada
             </h2>
 
             <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
@@ -977,7 +977,7 @@ export const IntegratedReportApp: React.FC<IntegratedReportAppProps> = ({
           <div className="p-6 sm:p-8 rounded-3xl border bg-gradient-to-br from-indigo-50/70 via-teal-50/50 to-slate-50 dark:from-indigo-950/30 dark:via-teal-950/20 dark:to-slate-900 border-indigo-500/30 space-y-4">
             <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
               <CheckCircle2 className="w-4 h-4" />
-              <span>Conclusão Executiva COMET</span>
+              <span>Conclusão Executiva</span>
             </div>
 
             <h3 className="text-xl font-black text-slate-900 dark:text-white">

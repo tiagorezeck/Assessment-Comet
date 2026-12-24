@@ -79,7 +79,7 @@ export const MaasSabotadoresSection: React.FC<MaasSabotadoresSectionProps> = ({
         <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
           <div className="text-xs text-slate-500 dark:text-slate-400">Bloco Aplicado</div>
           <div className="mt-1 text-sm font-bold text-slate-900 dark:text-white">
-            Consciência Atencional COMET
+            Consciência Atencional
           </div>
           <div className="mt-1 text-xs text-slate-600 dark:text-slate-400">
             15 itens · 7 focos · Escala Likert 1–5

@@ -283,7 +283,7 @@ export const ASSESSMENT_CONFIGS: Record<string, AssessmentConfig> = {
     title: 'Mindset de Crescimento — Mentalidade de Desenvolvimento',
     shortTitle: 'Mindset de Crescimento',
     areaLabel: 'Mentalidade',
-    subtitle: 'Avaliação nas 10 dimensões canônicas de Carol Dweck & COMET',
+    subtitle: 'Avaliação nas 10 dimensões canônicas de Carol Dweck',
     accentColor: '#10B981',
     estimatedMinutes: 12,
     totalQuestions: 40,

@@ -6,7 +6,6 @@ import {
   BookOpen,
   Compass,
   GitMerge,
-  Info,
   Layers,
   ListChecks,
   Network,
@@ -191,7 +190,7 @@ export const DonsEspirituaisReportView: React.FC<DonsEspirituaisReportViewProps>
     }));
   }, [evalData]);
 
-  // Distribuição pelas 5 faixas operacionais COMET
+  // Distribuição pelas 5 faixas operacionais
   const bandDistributionData = useMemo(() => {
     if (!evalData) return [];
     return DONS_INTERPRETATION_BANDS.map((b) => {
@@ -287,167 +286,11 @@ export const DonsEspirituaisReportView: React.FC<DonsEspirituaisReportViewProps>
 
   const sections: StandardReportSection[] = [
     {
-      id: 'cap01_identificacao',
+      id: 'cap01_panorama',
       orderLabel: '01',
-      label: 'Identificação',
-      title: 'Capítulo 1 — Identificação',
-      subtitle: 'Dados do participante, escopo do instrumento e orientações de leitura',
-      icon: <Info className="w-4 h-4" />,
-      accentColor: accentHex,
-      render: () => (
-        <div className="space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-2">
-              <div className="text-[11px] font-extrabold uppercase tracking-wider text-amber-600 dark:text-amber-400">
-                Ficha da Avaliação
-              </div>
-              <dl className="space-y-1.5 text-sm">
-                <div className="flex justify-between gap-3">
-                  <dt className="text-slate-500 dark:text-slate-400">Participante</dt>
-                  <dd className="font-bold text-slate-900 dark:text-white text-right">{result.participantName}</dd>
-                </div>
-                <div className="flex justify-between gap-3">
-                  <dt className="text-slate-500 dark:text-slate-400">Data da avaliação</dt>
-                  <dd className="font-bold text-slate-900 dark:text-white text-right">{generationDate || '—'}</dd>
-                </div>
-                <div className="flex justify-between gap-3">
-                  <dt className="text-slate-500 dark:text-slate-400">Instrumento</dt>
-                  <dd className="font-bold text-slate-900 dark:text-white text-right">DONS ESPIRITUAIS</dd>
-                </div>
-                <div className="flex justify-between gap-3">
-                  <dt className="text-slate-500 dark:text-slate-400">Estrutura</dt>
-                  <dd className="font-mono font-bold text-slate-900 dark:text-white text-right">100 itens · 20 dons</dd>
-                </div>
-              </dl>
-            </div>
-
-            <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-2">
-              <div className="text-[11px] font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
-                Objetivo do Teste
-              </div>
-              <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
-                Auxiliar no autoconhecimento espiritual e na identificação das manifestações dos 20 dons distribuídos entre espirituais (1 Coríntios 12), ministeriais (Efésios 4) e operacionais (Romanos 12), oferecendo clareza para reflexão e desenvolvimento no serviço cristão.
-              </p>
-            </div>
-          </div>
-
-          <div className="rounded-2xl border border-amber-200 dark:border-amber-800/60 bg-amber-50/70 dark:bg-amber-950/25 p-5 space-y-2">
-            <div className="text-xs font-black text-amber-900 dark:text-amber-200 uppercase tracking-wider">
-              Orientações de Interpretação e Regra de Destaque
-            </div>
-            <ul className="text-xs sm:text-sm text-amber-950/90 dark:text-amber-100/90 space-y-1.5 list-disc pl-5">
-              <li>Cada dom é avaliado individualmente de <strong>0 a 15 pontos</strong> (5 perguntas × escala 0–3: NADA=0, POUCO=1, ÀS VEZES=2, MUITO=3).</li>
-              <li><strong>Critério de destaque dos dons:</strong> dons com pontuação <strong>acima de 80% (13 a 15 pontos)</strong> são destacados como forte identificação; <strong>caso nenhum ultrapasse 80%</strong>, destacam-se os <strong>5 maiores em pontuação</strong> (preservando empates na 5ª posição).</li>
-              <li><strong>Não existe pontuação geral de espiritualidade</strong> — os 20 dons nunca são somados para classificar maturidade ou fé.</li>
-              <li><strong>Empates são preservados</strong> na mesma posição, sem desempate artificial.</li>
-              <li>Pontuação baixa <strong>não significa ausência do dom</strong>; pontuação alta <strong>não equivale a maturidade espiritual</strong>.</li>
-              <li>As faixas interpretativas são <strong>parâmetros operacionais do Assessment COMET</strong> — não são classificações bíblicas nem normas cientificamente validadas.</li>
-              <li>Este instrumento é <strong>independente</strong> e não deve ser cruzado automaticamente com testes de personalidade (DISC, Big Five, SCARF ou outros).</li>
-            </ul>
-          </div>
-
-          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 p-4 text-xs text-slate-600 dark:text-slate-300 flex items-start gap-2.5">
-            <Info className="w-4 h-4 text-slate-400 shrink-0 mt-0.5" />
-            <p>
-              <strong>Transparência sobre a fonte:</strong> As 100 perguntas, a escala Likert, a matriz A–T e os 3 grupos teológicos seguem fielmente as especificações da <em>Apostila Atualizada Escola de Dons</em>. Como o arquivo PDF completo (págs. 1–78) não foi anexado ao ambiente, as descrições e orientações abaixo distinguem claramente as <strong>referências bíblicas</strong> das <strong>sínteses operacionais do Assessment COMET</strong>, sem atribuir citações literais inexistentes à autora.
-            </p>
-          </div>
-        </div>
-      ),
-    },
-    {
-      id: 'cap02_compreendendo',
-      orderLabel: '02',
-      label: '3 Grupos',
-      title: 'Capítulo 2 — Compreendendo os Dons',
-      subtitle: 'Dons Espirituais (1 Co 12), Dons Ministeriais (Ef 4) e Dons Operacionais (Rm 12)',
-      icon: <Layers className="w-4 h-4" />,
-      accentColor: accentHex,
-      render: () => (
-        <div className="space-y-5">
-          <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
-            Os dons são concedidos por Deus para a <strong>edificação do Corpo de Cristo</strong>, o aperfeiçoamento mútuo e o serviço cristão em amor (1 Coríntios 12:7; Efésios 4:12; 1 Pedro 4:10). A organização utilizada neste instrumento preserva separadamente os <strong>20 dons</strong> em três grupos bíblicos distintos — sem fundir dons semelhantes como <em>Profecia</em> e <em>Profeta</em>, nem <em>Ensino</em> e <em>Mestre</em>.
-          </p>
-
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-            {DONS_GROUPS.map((grp) => (
-              <div
-                key={grp.id}
-                className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-3"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span
-                    className="px-2.5 py-1 rounded-lg text-[11px] font-black text-white"
-                    style={{ backgroundColor: grp.accentHex }}
-                  >
-                    {grp.foundation}
-                  </span>
-                  <span className="text-[11px] font-mono font-bold text-slate-500 dark:text-slate-400">
-                    {grp.giftCodes.length} dons
-                  </span>
-                </div>
-                <div>
-                  <h4 className="text-base font-black text-slate-900 dark:text-white">{grp.title}</h4>
-                  <p className="text-xs text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">
-                    {grp.summary}
-                  </p>
-                </div>
-
-                {grp.subgroups ? (
-                  <div className="space-y-2.5 pt-2 border-t border-slate-100 dark:border-slate-800">
-                    {grp.subgroups.map((sg) => (
-                      <div key={sg.id} className="space-y-1">
-                        <div className="text-xs font-extrabold text-slate-800 dark:text-slate-200">
-                          {sg.title}
-                        </div>
-                        <p className="text-[11px] text-slate-500 dark:text-slate-400">{sg.description}</p>
-                        <ul className="text-xs text-slate-700 dark:text-slate-300 space-y-0.5 pl-4 list-disc">
-                          {sg.giftCodes.map((code) => (
-                            <li key={code}>
-                              <strong>{code}</strong> — {DONS_METADATA[code].name}{' '}
-                              <span className="text-[11px] text-amber-700 dark:text-amber-300 font-semibold">
-                                ({DONS_METADATA[code].biblicalReferences[0]?.reference})
-                              </span>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <ul className="text-xs text-slate-700 dark:text-slate-300 space-y-1 pt-2 border-t border-slate-100 dark:border-slate-800 pl-4 list-disc">
-                    {grp.giftCodes.map((code) => (
-                      <li key={code}>
-                        <strong>{code}</strong> — {DONS_METADATA[code].name}{' '}
-                        <span className="text-[11px] text-amber-700 dark:text-amber-300 font-semibold">
-                          ({DONS_METADATA[code].biblicalReferences[0]?.reference})
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-            ))}
-          </div>
-
-          <div className="rounded-2xl border border-indigo-200 dark:border-indigo-800/60 bg-indigo-50/70 dark:bg-indigo-950/25 p-4 text-xs sm:text-sm text-indigo-950 dark:text-indigo-100 space-y-1">
-            <div className="font-black">Distinções Essenciais Preservadas</div>
-            <p>
-              <strong>Profecia (H) ≠ Profeta (T):</strong> Profecia é um dom vocal espiritual (1 Co 12 e 14:3) voltado à edificação, exortação e consolação; Profeta é um dom ministerial (Ef 4) caracterizado por chamado persistente de exortação firme e alinhamento ético do Corpo.
-            </p>
-            <p>
-              <strong>Ensino (E) ≠ Mestre (S):</strong> Ensino é um dom operacional (Rm 12) ligado à didática, preparo e clareza na comunicação prática; Mestre é um dom ministerial (Ef 4) voltado à profundidade doutrinária e formação madura de discípulos e ensinadores.
-            </p>
-          </div>
-        </div>
-      ),
-    },
-    {
-      id: 'cap03_panorama',
-      orderLabel: '03',
       label: 'Gráficos & Panorama',
-      title: 'Capítulo 3 — Gráficos e Panorama dos 20 Dons',
-      subtitle: 'Barras com linha de corte de 80%, radares, rede interativa, faixas e ranking completo com referências bíblicas',
+      title: 'Capítulo 1 — Gráficos e Panorama dos 20 Dons',
+      subtitle: 'Pontuação individual com linha de 80%, rede interativa, radares, faixas e ranking completo com referências bíblicas',
       icon: <BarChart3 className="w-4 h-4" />,
       accentColor: accentHex,
       render: () => (
@@ -545,11 +388,26 @@ export const DonsEspirituaisReportView: React.FC<DonsEspirituaisReportViewProps>
             </div>
           </div>
 
-          {/* 2 & 3. Two Radar Charts side-by-side */}
+          {/* 2. Interactive SVG Network / Constellation Graph */}
+          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 space-y-3">
+            <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+              <Network className="w-4 h-4 text-amber-600 dark:text-amber-400" />
+              2. Rede / Constelação dos 20 Dons e Sinergias Reais
+            </div>
+            <DonsNetworkGraph
+              gifts={gifts}
+              highlightedCodes={highlightedCodes}
+              highlightMode={highlightMode}
+              complementarities={complementarities}
+              groupColors={GROUP_COLOR}
+            />
+          </div>
+
+          {/* 3 & 4. Two Radar Charts side-by-side */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 space-y-2 min-w-0">
               <div className="text-xs font-extrabold uppercase tracking-wider text-slate-600 dark:text-slate-300">
-                2. Radar dos Grupos e Subgrupos Teológicos (%)
+                3. Radar dos Grupos e Subgrupos Teológicos (%)
               </div>
               <p className="text-[11px] text-slate-500 dark:text-slate-400">
                 Média descritiva em % por categoria bíblica apenas para leitura visual — não representa soma geral de espiritualidade.
@@ -590,7 +448,7 @@ export const DonsEspirituaisReportView: React.FC<DonsEspirituaisReportViewProps>
 
             <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 space-y-2 min-w-0">
               <div className="text-xs font-extrabold uppercase tracking-wider text-slate-600 dark:text-slate-300">
-                3. Radar dos 8 Maiores Dons (0 a 15 pts)
+                4. Radar dos 8 Maiores Dons (0 a 15 pts)
               </div>
               <p className="text-[11px] text-slate-500 dark:text-slate-400">
                 Comparação visual do equilíbrio entre as 8 pontuações individuais mais altas nesta aplicação.
@@ -630,25 +488,10 @@ export const DonsEspirituaisReportView: React.FC<DonsEspirituaisReportViewProps>
             </div>
           </div>
 
-          {/* 4. Interactive SVG Network / Constellation Graph */}
-          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 space-y-3">
-            <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-slate-600 dark:text-slate-300">
-              <Network className="w-4 h-4 text-amber-600 dark:text-amber-400" />
-              4. Rede / Constelação dos 20 Dons e Sinergias Reais
-            </div>
-            <DonsNetworkGraph
-              gifts={gifts}
-              highlightedCodes={highlightedCodes}
-              highlightMode={highlightMode}
-              complementarities={complementarities}
-              groupColors={GROUP_COLOR}
-            />
-          </div>
-
           {/* 5. Band Distribution Chart */}
           <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 space-y-2">
             <div className="text-xs font-extrabold uppercase tracking-wider text-slate-600 dark:text-slate-300">
-              5. Distribuição dos 20 Dons por Faixa Operacional COMET
+              5. Distribuição dos 20 Dons por Faixa Operacional
             </div>
             <div className="w-full h-[240px] min-w-0">
               <ResponsiveContainer width="100%" height="100%">
@@ -757,10 +600,97 @@ export const DonsEspirituaisReportView: React.FC<DonsEspirituaisReportViewProps>
       ),
     },
     {
-      id: 'cap04_destaques',
-      orderLabel: '04',
+      id: 'cap02_compreendendo',
+      orderLabel: '02',
+      label: '3 Grupos',
+      title: 'Capítulo 2 — Compreendendo os Dons',
+      subtitle: 'Dons Espirituais (1 Co 12), Dons Ministeriais (Ef 4) e Dons Operacionais (Rm 12)',
+      icon: <Layers className="w-4 h-4" />,
+      accentColor: accentHex,
+      render: () => (
+        <div className="space-y-5">
+          <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+            Os dons são concedidos por Deus para a <strong>edificação do Corpo de Cristo</strong>, o aperfeiçoamento mútuo e o serviço cristão em amor (1 Coríntios 12:7; Efésios 4:12; 1 Pedro 4:10). A organização utilizada neste instrumento preserva separadamente os <strong>20 dons</strong> em três grupos bíblicos distintos — sem fundir dons semelhantes como <em>Profecia</em> e <em>Profeta</em>, nem <em>Ensino</em> e <em>Mestre</em>.
+          </p>
+
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            {DONS_GROUPS.map((grp) => (
+              <div
+                key={grp.id}
+                className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-3"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span
+                    className="px-2.5 py-1 rounded-lg text-[11px] font-black text-white"
+                    style={{ backgroundColor: grp.accentHex }}
+                  >
+                    {grp.foundation}
+                  </span>
+                  <span className="text-[11px] font-mono font-bold text-slate-500 dark:text-slate-400">
+                    {grp.giftCodes.length} dons
+                  </span>
+                </div>
+                <div>
+                  <h4 className="text-base font-black text-slate-900 dark:text-white">{grp.title}</h4>
+                  <p className="text-xs text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">
+                    {grp.summary}
+                  </p>
+                </div>
+
+                {grp.subgroups ? (
+                  <div className="space-y-2.5 pt-2 border-t border-slate-100 dark:border-slate-800">
+                    {grp.subgroups.map((sg) => (
+                      <div key={sg.id} className="space-y-1">
+                        <div className="text-xs font-extrabold text-slate-800 dark:text-slate-200">
+                          {sg.title}
+                        </div>
+                        <p className="text-[11px] text-slate-500 dark:text-slate-400">{sg.description}</p>
+                        <ul className="text-xs text-slate-700 dark:text-slate-300 space-y-0.5 pl-4 list-disc">
+                          {sg.giftCodes.map((code) => (
+                            <li key={code}>
+                              <strong>{code}</strong> — {DONS_METADATA[code].name}{' '}
+                              <span className="text-[11px] text-amber-700 dark:text-amber-300 font-semibold">
+                                ({DONS_METADATA[code].biblicalReferences[0]?.reference})
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <ul className="text-xs text-slate-700 dark:text-slate-300 space-y-1 pt-2 border-t border-slate-100 dark:border-slate-800 pl-4 list-disc">
+                    {grp.giftCodes.map((code) => (
+                      <li key={code}>
+                        <strong>{code}</strong> — {DONS_METADATA[code].name}{' '}
+                        <span className="text-[11px] text-amber-700 dark:text-amber-300 font-semibold">
+                          ({DONS_METADATA[code].biblicalReferences[0]?.reference})
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            ))}
+          </div>
+
+          <div className="rounded-2xl border border-indigo-200 dark:border-indigo-800/60 bg-indigo-50/70 dark:bg-indigo-950/25 p-4 text-xs sm:text-sm text-indigo-950 dark:text-indigo-100 space-y-1">
+            <div className="font-black">Distinções Essenciais Preservadas</div>
+            <p>
+              <strong>Profecia (H) ≠ Profeta (T):</strong> Profecia é um dom vocal espiritual (1 Co 12 e 14:3) voltado à edificação, exortação e consolação; Profeta é um dom ministerial (Ef 4) caracterizado por chamado persistente de exortação firme e alinhamento ético do Corpo.
+            </p>
+            <p>
+              <strong>Ensino (E) ≠ Mestre (S):</strong> Ensino é um dom operacional (Rm 12) ligado à didática, preparo e clareza na comunicação prática; Mestre é um dom ministerial (Ef 4) voltado à profundidade doutrinária e formação madura de discípulos e ensinadores.
+            </p>
+          </div>
+        </div>
+      ),
+    },
+    {
+      id: 'cap03_destaques',
+      orderLabel: '03',
       label: 'Destaques',
-      title: 'Capítulo 4 — Análise dos Dons em Destaque',
+      title: 'Capítulo 3 — Análise dos Dons em Destaque',
       subtitle:
         highlightMode === 'above_80'
           ? 'Análise aprofundada em 10 pontos dos dons com pontuação acima de 80% (13–15 pts)'
@@ -838,7 +768,7 @@ export const DonsEspirituaisReportView: React.FC<DonsEspirituaisReportViewProps>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
                   <div className="space-y-1">
                     <div className="font-black text-slate-900 dark:text-white">
-                      1–3. Definição Operacional (COMET)
+                      1–3. Definição Operacional
                     </div>
                     <p className="text-slate-700 dark:text-slate-300 leading-relaxed">
                       {meta.definition}
@@ -924,10 +854,10 @@ export const DonsEspirituaisReportView: React.FC<DonsEspirituaisReportViewProps>
       ),
     },
     {
-      id: 'cap05_individuais',
-      orderLabel: '05',
+      id: 'cap04_individuais',
+      orderLabel: '04',
       label: 'Todos os 20',
-      title: 'Capítulo 5 — Análise Individual dos 20 Dons',
+      title: 'Capítulo 4 — Análise Individual dos 20 Dons',
       subtitle: 'Leitura específica de cada um dos 20 dons com referências bíblicas, inclusive aqueles com menor pontuação',
       icon: <ListChecks className="w-4 h-4" />,
       accentColor: accentHex,
@@ -1071,10 +1001,10 @@ export const DonsEspirituaisReportView: React.FC<DonsEspirituaisReportViewProps>
       ),
     },
     {
-      id: 'cap06_combinacoes',
-      orderLabel: '06',
+      id: 'cap05_combinacoes',
+      orderLabel: '05',
       label: 'Combinações',
-      title: 'Capítulo 6 — Combinações e Complementaridades',
+      title: 'Capítulo 5 — Combinações e Complementaridades',
       subtitle: 'Leitura das sinergias a partir das suas pontuações reais (não são fórmulas obrigatórias)',
       icon: <GitMerge className="w-4 h-4" />,
       accentColor: accentHex,
@@ -1144,10 +1074,10 @@ export const DonsEspirituaisReportView: React.FC<DonsEspirituaisReportViewProps>
       ),
     },
     {
-      id: 'cap07_maturidade',
-      orderLabel: '07',
+      id: 'cap06_maturidade',
+      orderLabel: '06',
       label: 'Cuidados',
-      title: 'Capítulo 7 — Maturidade e Cuidados no Exercício dos Dons',
+      title: 'Capítulo 6 — Maturidade e Cuidados no Exercício dos Dons',
       subtitle: 'Os 10 alertas essenciais para exercer os dons com amor, humildade e responsabilidade',
       icon: <ShieldAlert className="w-4 h-4" />,
       accentColor: accentHex,
@@ -1183,10 +1113,10 @@ export const DonsEspirituaisReportView: React.FC<DonsEspirituaisReportViewProps>
       ),
     },
     {
-      id: 'cap08_possibilidades',
-      orderLabel: '08',
+      id: 'cap07_possibilidades',
+      orderLabel: '07',
       label: 'Ministérios',
-      title: 'Capítulo 8 — Possibilidades Ministeriais',
+      title: 'Capítulo 7 — Possibilidades Ministeriais',
       subtitle: 'Caminhos a investigar com sua liderança local (não são designações automáticas)',
       icon: <Compass className="w-4 h-4" />,
       accentColor: accentHex,
@@ -1224,10 +1154,10 @@ export const DonsEspirituaisReportView: React.FC<DonsEspirituaisReportViewProps>
       ),
     },
     {
-      id: 'cap09_biblica',
-      orderLabel: '09',
+      id: 'cap08_biblica',
+      orderLabel: '08',
       label: 'Base Bíblica',
-      title: 'Capítulo 9 — Fundamentação Bíblica Completa',
+      title: 'Capítulo 8 — Fundamentação Bíblica Completa',
       subtitle: 'Referências por livro, capítulo, versículo, contextualização e relação com cada um dos 20 dons',
       icon: <BookOpen className="w-4 h-4" />,
       accentColor: accentHex,
@@ -1301,15 +1231,15 @@ export const DonsEspirituaisReportView: React.FC<DonsEspirituaisReportViewProps>
       testId={result.cometTestId}
       testName="DONS ESPIRITUAIS — Identificação e Desenvolvimento dos Dons"
       instrumentLabel="Bônus · Fase 1 · Propósito, Resiliência e Dons"
-      reportSubtitle="9 Capítulos · 20 Dons (1 Co 12 · Ef 4 · Rm 12) · Instrumento Independente"
+      reportSubtitle="8 Capítulos · 20 Dons (1 Co 12 · Ef 4 · Rm 12) · Instrumento Independente"
       participantName={result.participantName}
       generationDate={generationDate}
       accentHex={accentHex}
-      completeSubtitle="Identificação e Desenvolvimento dos Dons — 100 itens · 20 dons · 9 capítulos"
+      completeSubtitle="Identificação e Desenvolvimento dos Dons — 100 itens · 20 dons · 8 capítulos"
       pdfFileNamePrefix="Dons_Espirituais"
       onRetake={onRetake}
       onClose={onClose}
-      footerLabel="Assessment COMET · Dons Espirituais (Escola de Dons · 100 itens)"
+      footerLabel="Dons Espirituais (Escola de Dons · 100 itens)"
       renderExecutiveSummary={(ctx) => (
         <StandardReportExecutiveHero
           accentHex={accentHex}

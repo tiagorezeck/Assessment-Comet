@@ -892,7 +892,7 @@ export function getEnrichedFinalSummary(result: BonusAssessmentResult): string {
       const pl = dims.find((d) => d.dimensionId === 'impulso-planejamento');
       const top = [...dims].sort((a, b) => b.percentage - a.percentage)[0];
       if (at && mo && pl && top) {
-        return `No módulo COMET Impulso, seu eixo mais ativo foi ${top.shortName} (${top.score}/32 · ${top.percentage}%), com Atenção em ${at.percentage}%, Impulso Motor em ${mo.percentage}% e Espontaneidade em ${pl.percentage}%. Na prática, você tende a ${mo.percentage >= 55 || pl.percentage >= 55 ? 'decidir rápido e ajustar o plano enquanto já está agindo' : 'pausar, estruturar etapas e pensar nas consequências antes de assumir compromissos'}.`;
+        return `No módulo Impulso & Planejamento, seu eixo mais ativo foi ${top.shortName} (${top.score}/32 · ${top.percentage}%), com Atenção em ${at.percentage}%, Impulso Motor em ${mo.percentage}% e Espontaneidade em ${pl.percentage}%. Na prática, você tende a ${mo.percentage >= 55 || pl.percentage >= 55 ? 'decidir rápido e ajustar o plano enquanto já está agindo' : 'pausar, estruturar etapas e pensar nas consequências antes de assumir compromissos'}.`;
       }
       break;
     }
@@ -903,7 +903,7 @@ export function getEnrichedFinalSummary(result: BonusAssessmentResult): string {
       const lim = dims.find((d) => d.dimensionId === 'sens-limiar');
       const top = [...dims].sort((a, b) => b.percentage - a.percentage)[0];
       if (sob && sut && lim && top) {
-        return `No módulo COMET Sensibilidade, sua maior pontuação ficou em ${top.shortName} (${top.score}/40 · ${top.percentage}%), somando ${sut.percentage}% em Sutilezas, ${sob.percentage}% em Sobrecarga e ${lim.percentage}% em Limiar Físico. Na prática, seu sistema nervoso ${sut.percentage >= 55 ? 'capta detalhes finos, clima emocional e nuances com facilidade' : 'mantém filtro objetivo sem absorver tanto o ambiente'}, ${sob.percentage >= 60 ? 'cansando-se rápido em agendas cheias, barulho ou pressa' : 'atravessando ambientes agitados com boa estabilidade'}.`;
+        return `No módulo Sensibilidade Neurosensorial, sua maior pontuação ficou em ${top.shortName} (${top.score}/40 · ${top.percentage}%), somando ${sut.percentage}% em Sutilezas, ${sob.percentage}% em Sobrecarga e ${lim.percentage}% em Limiar Físico. Na prática, seu sistema nervoso ${sut.percentage >= 55 ? 'capta detalhes finos, clima emocional e nuances com facilidade' : 'mantém filtro objetivo sem absorver tanto o ambiente'}, ${sob.percentage >= 60 ? 'cansando-se rápido em agendas cheias, barulho ou pressa' : 'atravessando ambientes agitados com boa estabilidade'}.`;
       }
       break;
     }
@@ -931,7 +931,7 @@ export function getEnrichedFinalSummary(result: BonusAssessmentResult): string {
       const top = sorted[0];
       const low = sorted[sorted.length - 1];
       if (rec && pre && ada && top && low) {
-        return `Na Resiliência COMET, seu ponto mais forte é ${top.shortName} (${top.score}/25 · ${top.bandLabel}) e o mais sensível é ${low.shortName} (${low.score}/25), com ${rec.score}/25 em Recuperação, ${pre.score}/25 em Estabilidade sob Pressão e ${ada.score}/25 em Adaptação. Na prática, diante de contratempos você apoia-se em ${top.shortName.toLowerCase()} para seguir em frente, sentindo maior desgaste justamente quando a exigência recai sobre ${low.shortName.toLowerCase()}.`;
+        return `Na escala de Resiliência, seu ponto mais forte é ${top.shortName} (${top.score}/25 · ${top.bandLabel}) e o mais sensível é ${low.shortName} (${low.score}/25), com ${rec.score}/25 em Recuperação, ${pre.score}/25 em Estabilidade sob Pressão e ${ada.score}/25 em Adaptação. Na prática, diante de contratempos você apoia-se em ${top.shortName.toLowerCase()} para seguir em frente, sentindo maior desgaste justamente quando a exigência recai sobre ${low.shortName.toLowerCase()}.`;
       }
       break;
     }

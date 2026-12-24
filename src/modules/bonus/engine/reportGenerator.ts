@@ -722,7 +722,7 @@ export function generatePersonalizedReport(
       howToDevelop: isGood
         ? [
             'Identifique quais 2 hábitos das últimas duas semanas (sono, movimento, lazer, pausas) mais sustentaram seu bem-estar e proteja-os na agenda.',
-            'Integre este resultado ao mapa PERMA do Assessment COMET para observar se sentido, relações e realizações estão igualmente equilibrados.',
+            'Integre este resultado ao mapa PERMA para observar se sentido, relações e realizações estão igualmente equilibrados.',
           ]
         : [
             'Revise imediatamente três pilares básicos nesta semana: regularidade de sono, exposição à luz natural e redução de sobrecargas adiáveis.',
@@ -764,7 +764,7 @@ export function generatePersonalizedReport(
             headlineResult: `Ritmo Dominante: ${top.shortName} (${top.percentage}%)`,
             primaryMetricLabel: 'Eixo Mais Ativado',
             primaryMetricValue: `${top.shortName} · ${top.score}/32`,
-            whatItMeans: `O módulo COMET Impulso & Planejamento avalia três engrenagens do ritmo temperamental: agilidade/dispersão atencional (${at.score}/32), prontidão motora para agir no momento (${mo.score}/32) e orientação ao presente versus planejamento prévio (${pl.score}/32).`,
+            whatItMeans: `O módulo Impulso & Planejamento avalia três engrenagens do ritmo temperamental: agilidade/dispersão atencional (${at.score}/32), prontidão motora para agir no momento (${mo.score}/32) e orientação ao presente versus planejamento prévio (${pl.score}/32).`,
             respondentExplanation: `Suas respostas mostram ${at.percentage}% de inquietação atencional, ${mo.percentage}% de impulso motor imediato e ${pl.percentage}% de preferência pelo improviso presente. Em termos práticos, isso revela o quanto você tende a pausar e estruturar antes de agir ou decide e ajusta enquanto já está em movimento.`,
             mainCharacteristics: dims.map((d) => `${d.name}: ${d.score}/${d.maxScore} (${d.percentage}%) · ${d.bandLabel}`),
             strengths: [
@@ -783,7 +783,7 @@ export function generatePersonalizedReport(
               'Em decisões relevantes (contratos, respostas tensas, compras), adote uma pausa objetiva de 15 minutos ou 24 horas antes da confirmação.',
               'Use checklists curtos de 3 passos para equilibrar velocidade prática com acabamento de detalhes.',
             ],
-            finalSummary: `No módulo COMET Impulso, seu eixo mais ativo foi ${top.shortName} (${top.score}/32 · ${top.percentage}%), com Atenção em ${at.percentage}%, Impulso Motor em ${mo.percentage}% e Espontaneidade em ${pl.percentage}%. Na prática, você tende a ${mo.percentage >= 55 || pl.percentage >= 55 ? 'decidir rápido e ajustar o plano enquanto já está agindo' : 'pausar, estruturar etapas e pensar nas consequências antes de assumir compromissos'}.`,
+            finalSummary: `No módulo Impulso & Planejamento, seu eixo mais ativo foi ${top.shortName} (${top.score}/32 · ${top.percentage}%), com Atenção em ${at.percentage}%, Impulso Motor em ${mo.percentage}% e Espontaneidade em ${pl.percentage}%. Na prática, você tende a ${mo.percentage >= 55 || pl.percentage >= 55 ? 'decidir rápido e ajustar o plano enquanto já está agindo' : 'pausar, estruturar etapas e pensar nas consequências antes de assumir compromissos'}.`,
           };
         }
 
@@ -796,7 +796,7 @@ export function generatePersonalizedReport(
             headlineResult: `Sensibilidade Liderada por ${top.shortName} (${top.percentage}%)`,
             primaryMetricLabel: 'Eixo Sensorial Principal',
             primaryMetricValue: `${top.shortName} · ${top.score}/40`,
-            whatItMeans: `O módulo COMET Sensibilidade Neurosensorial mapeia como seu sistema nervoso capta e filtra o ambiente em três frentes: sobrecarga sob excesso de estímulos (${sob.score}/40), captação de sutilezas e empatia (${sut.score}/40) e limiar físico a luz, ruído e texturas (${lim.score}/40).`,
+            whatItMeans: `O módulo Sensibilidade Neurosensorial mapeia como seu sistema nervoso capta e filtra o ambiente em três frentes: sobrecarga sob excesso de estímulos (${sob.score}/40), captação de sutilezas e empatia (${sut.score}/40) e limiar físico a luz, ruído e texturas (${lim.score}/40).`,
             respondentExplanation: `Você marcou ${sut.percentage}% em captação de sutilezas, ${sob.percentage}% em saturação por sobrecarga e ${lim.percentage}% em sensibilidade de limiar físico. Alta sensibilidade não é fragilidade nem diagnóstico: é um perfil normal de processamento profundo que percebe detalhes finos e precisa respeitar janelas de descanso.`,
             mainCharacteristics: dims.map((d) => `${d.name}: ${d.score}/${d.maxScore} (${d.percentage}%) · ${d.bandLabel}`),
             strengths: [
@@ -813,9 +813,9 @@ export function generatePersonalizedReport(
             ],
             howToDevelop: [
               'Ajuste iluminação, som ambiente e intervalos de 10 minutos sem telas entre blocos exigentes do dia.',
-              'Cruze este resultado com o BIS/BAS e COMET Impulso para entender como energia, cautela e ambiente se equilibram em você.',
+              'Cruze este resultado com o BIS/BAS e Impulso & Planejamento para entender como energia, cautela e ambiente se equilibram em você.',
             ],
-            finalSummary: `No módulo COMET Sensibilidade, sua maior pontuação ficou em ${top.shortName} (${top.score}/40 · ${top.percentage}%), somando ${sut.percentage}% em Sutilezas, ${sob.percentage}% em Sobrecarga e ${lim.percentage}% em Limiar Físico. Na prática, seu sistema nervoso ${sut.percentage >= 55 ? 'capta detalhes finos, clima emocional e nuances com facilidade' : 'mantém filtro objetivo sem absorver tanto o ambiente'}, ${sob.percentage >= 60 ? 'cansando-se rápido em agendas cheias, barulho ou pressa' : 'atravessando ambientes agitados com boa estabilidade'}.`,
+            finalSummary: `No módulo Sensibilidade Neurosensorial, sua maior pontuação ficou em ${top.shortName} (${top.score}/40 · ${top.percentage}%), somando ${sut.percentage}% em Sutilezas, ${sob.percentage}% em Sobrecarga e ${lim.percentage}% em Limiar Físico. Na prática, seu sistema nervoso ${sut.percentage >= 55 ? 'capta detalhes finos, clima emocional e nuances com facilidade' : 'mantém filtro objetivo sem absorver tanto o ambiente'}, ${sob.percentage >= 60 ? 'cansando-se rápido em agendas cheias, barulho ou pressa' : 'atravessando ambientes agitados com boa estabilidade'}.`,
           };
         }
 
@@ -824,7 +824,7 @@ export function generatePersonalizedReport(
             headlineResult: `Autoestima ${singleScore}/30`,
             primaryMetricLabel: 'Índice de Autoestima',
             primaryMetricValue: singleBand || `${singleScore}/30`,
-            whatItMeans: `A escala COMET Autoestima Global (0–30) avalia o senso basal de valor próprio, respeito por si mesmo e aceitação realista frente a erros ou limitações.`,
+            whatItMeans: `A escala Autoestima Global (0–30) avalia o senso basal de valor próprio, respeito por si mesmo e aceitação realista frente a erros ou limitações.`,
             respondentExplanation: `Você somou ${singleScore} de 30 pontos (${singleBand}). ${singleScore >= 25 ? 'Esse resultado reflete autoestima firme e respeitosa: você reconhece suas capacidades sem precisar diminuir a si mesmo diante de falhas pontuais.' : singleScore >= 15 ? 'Esse escore está na faixa adequada e equilibrada, mostrando respeito próprio saudável com espaço natural para fortalecer segurança em momentos de pressão.' : 'Essa pontuação abaixo de 15 sugere autocrítica intensa ou dúvida frequente sobre o próprio valor no momento atual, valendo olhar com carinho para essa cobrança interna.'}`,
             mainCharacteristics: [`Autoestima Global: ${singleScore}/30 · ${singleBand}`],
             strengths: singleScore >= 15 ? ['Senso de valor próprio preservado como base para receber feedbacks sem paralisia.', 'Capacidade de reconhecer conquistas reais com equilíbrio.'] : ['Reconhecer padrões de autocrítica é o primeiro passo objetivo para construir diálogo interno mais justo.'],
@@ -845,7 +845,7 @@ export function generatePersonalizedReport(
             headlineResult: `Satisfação ${singleScore}/35`,
             primaryMetricLabel: 'Avaliação da Trajetória',
             primaryMetricValue: singleBand || `${singleScore}/35`,
-            whatItMeans: `A escala COMET Satisfação Global com a Vida (5–35) mede o julgamento cognitivo amplo sobre suas condições atuais de trabalho, rotina e realização pessoal.`,
+            whatItMeans: `A escala Satisfação Global com a Vida (5–35) mede o julgamento cognitivo amplo sobre suas condições atuais de trabalho, rotina e realização pessoal.`,
             respondentExplanation: `Você marcou ${singleScore} de 35 pontos (${singleBand}). ${singleScore >= 26 ? 'Sua avaliação atual da trajetória de vida está em faixa positiva: as peças centrais da sua rotina hoje conversam com o que considera importante.' : singleScore >= 20 ? 'Seu resultado aponta equilíbrio intermediário: há pilares funcionando bem ao lado de áreas específicas que você já percebe que precisam de ajuste.' : 'A pontuação abaixo de 20 revela insatisfação perceptível com a fase atual de vida ou trabalho, sinalizando necessidade prática de rever prioridades e sobrecargas.'}`,
             mainCharacteristics: [`Satisfação Global com a Vida: ${singleScore}/35 · ${singleBand}`],
             strengths: singleScore >= 20 ? ['Coerência percebida entre escolhas recentes e objetivos pessoais.', 'Base estável de bem-estar cognitivo para planejar próximos passos.'] : ['Clareza honesta sobre pontos da rotina que já não satisfazem mais e pedem mudança concreta.'],
@@ -865,7 +865,7 @@ export function generatePersonalizedReport(
             headlineResult: `Conexão Social ${singleScore}/56`,
             primaryMetricLabel: 'Rede de Pertencimento',
             primaryMetricValue: singleBand || `${singleScore}/56`,
-            whatItMeans: `A escala COMET Conexão Social (14–56) avalia o senso subjetivo de pertencimento, confiança e apoio mútuo em seu círculo de amizades, família e comunidade.`,
+            whatItMeans: `A escala Conexão Social (14–56) avalia o senso subjetivo de pertencimento, confiança e apoio mútuo em seu círculo de amizades, família e comunidade.`,
             respondentExplanation: `Você obteve ${singleScore} de 56 pontos (${singleBand}). ${singleScore >= 41 ? 'Isso mostra uma rede de pertencimento sólida: você sente sintonia, acolhimento e pessoas reais com quem contar quando precisa.' : singleScore >= 28 ? 'Você conta com contatos funcionais, mas sente algumas lacunas de profundidade ou troca genuína em certos momentos.' : 'Seu resultado aponta sensação elevada de desconexão ou solidão subjetiva, indicando que mesmo cercado(a) de contatos pode faltar vínculo emocional seguro.'}`,
             mainCharacteristics: [`Conexão Social e Pertencimento: ${singleScore}/56 · ${singleBand}`],
             strengths: singleScore >= 41 ? ['Forte fator protetivo emocional sustentado por amizades e pertencimento real.'] : ['Mapear o grau real de pertencimento ajuda a investir em vínculos de maior qualidade em vez de quantidade superficial.'],
@@ -885,7 +885,7 @@ export function generatePersonalizedReport(
             headlineResult: `Relação Afetiva ${singleScore}/50`,
             primaryMetricLabel: 'Sintonia no Vínculo',
             primaryMetricValue: singleBand || `${singleScore}/50`,
-            whatItMeans: `A escala COMET Qualidade e Sintonia Afetiva (0–50) reflete sua percepção atual sobre segurança emocional, reciprocidade e diálogo no relacionamento próximo.`,
+            whatItMeans: `A escala Qualidade e Sintonia Afetiva (0–50) reflete sua percepção atual sobre segurança emocional, reciprocidade e diálogo no relacionamento próximo.`,
             respondentExplanation: `Você marcou ${singleScore} de 50 pontos (${singleBand}). ${singleScore >= 36 ? 'O resultado indica vínculo percebido como nutritivo e seguro, com boa troca afetiva e espaço para resolver diferenças sem desgaste crônico.' : singleScore >= 25 ? 'A convivência apresenta base funcional, mas aponta temas pontuais de comunicação, divisão de esforços ou distância que merecem conversa clara.' : 'O escore indica percepção de desgaste ou tensão relacional importante hoje, sinalizando necessidade de diálogo protegido ou apoio especializado para casal.'}`,
             mainCharacteristics: [`Sintonia e Segurança Afetiva: ${singleScore}/50 · ${singleBand}`],
             strengths: singleScore >= 36 ? ['Reciprocidade, humor compartilhado e segurança para dialogar sobre temas sensíveis.'] : ['Identificar objetivamente o peso percebido na comunicação ajuda a transformar incômodo difuso em combinados claros.'],
@@ -905,7 +905,7 @@ export function generatePersonalizedReport(
             headlineResult: `Engajamento Analítico ${singleScore}/90`,
             primaryMetricLabel: 'Estilo Analítico',
             primaryMetricValue: singleBand || `${singleScore}/90`,
-            whatItMeans: `O COMET Engajamento Analítico (18–90) mede o prazer intrínseco e a persistência para investigar causas, organizar raciocínios complexos e pensar em profundidade (não mede QI ou capacidade intelectual).`,
+            whatItMeans: `O módulo Engajamento Analítico (18–90) mede o prazer intrínseco e a persistência para investigar causas, organizar raciocínios complexos e pensar em profundidade (não mede QI ou capacidade intelectual).`,
             respondentExplanation: `Você marcou ${singleScore} de 90 pontos (${singleBand}). ${singleScore >= 67 ? 'Você sente prazer natural em destrinchar problemas difíceis, entender como sistemas funcionam na raiz e sustentar raciocínio profundo.' : singleScore >= 45 ? 'Você apresenta estilo equilibrado: aprofunda quando o desafio pede análise e simplifica quando o ganho é prático.' : 'Você prefere objetividade direta e aplicação prática rápida, evitando perder energia em abstrações longas quando uma solução simples resolve.'}`,
             mainCharacteristics: [`Engajamento Cognitivo: ${singleScore}/90 · ${singleBand}`],
             strengths: singleScore >= 67 ? ['Autonomia para investigar temas densos sem depender de respostas prontas.', 'Boa defesa contra conclusões superficiais.'] : ['Agilidade prática para decidir e executar sem travar em excesso de teoria.'],
@@ -930,7 +930,7 @@ export function generatePersonalizedReport(
             headlineResult: `Resiliência · Destaque em ${top.shortName}`,
             primaryMetricLabel: 'Alavanca Principal',
             primaryMetricValue: `${top.shortName} · ${top.score}/25`,
-            whatItMeans: `O módulo COMET Resiliência avalia três engrenagens diante da adversidade: velocidade de recuperação após frustrações (${rec.score}/25), estabilidade para pensar sob pressão (${pre.score}/25) e adaptação construtiva (${ada.score}/25).`,
+            whatItMeans: `O módulo Resiliência avalia três engrenagens diante da adversidade: velocidade de recuperação após frustrações (${rec.score}/25), estabilidade para pensar sob pressão (${pre.score}/25) e adaptação construtiva (${ada.score}/25).`,
             respondentExplanation: `Seus eixos marcaram ${rec.percentage}% em Recuperação Emocional, ${pre.percentage}% em Estabilidade sob Pressão e ${ada.percentage}% em Adaptação Construtiva. Em vez de um número único genérico, essa divisão mostra exatamente onde você absorve bem impactos e onde o desgaste costuma segurar seu ritmo.`,
             mainCharacteristics: dims.map((d) => `${d.name}: ${d.score}/${d.maxScore} (${d.percentage}%) · ${d.bandLabel}`),
             strengths: [`Recurso mais sólido hoje: ${top.name} (${top.score}/25 · ${top.bandLabel}).`],
@@ -941,7 +941,7 @@ export function generatePersonalizedReport(
             howToDevelop: [
               `Construa um ritual prático para fortalecer ${low.shortName}: pausas programadas após crises, separação do que está sob seu controle e pedidos objetivos de apoio.`,
             ],
-            finalSummary: `Na Resiliência COMET, seu ponto mais forte é ${top.shortName} (${top.score}/25 · ${top.bandLabel}) e o mais sensível é ${low.shortName} (${low.score}/25), com ${rec.score}/25 em Recuperação, ${pre.score}/25 em Estabilidade sob Pressão e ${ada.score}/25 em Adaptação. Na prática, diante de contratempos você apoia-se em ${top.shortName.toLowerCase()} para seguir em frente, sentindo maior desgaste justamente quando a exigência recai sobre ${low.shortName.toLowerCase()}.`,
+            finalSummary: `Na escala de Resiliência, seu ponto mais forte é ${top.shortName} (${top.score}/25 · ${top.bandLabel}) e o mais sensível é ${low.shortName} (${low.score}/25), com ${rec.score}/25 em Recuperação, ${pre.score}/25 em Estabilidade sob Pressão e ${ada.score}/25 em Adaptação. Na prática, diante de contratempos você apoia-se em ${top.shortName.toLowerCase()} para seguir em frente, sentindo maior desgaste justamente quando a exigência recai sobre ${low.shortName.toLowerCase()}.`,
           };
         }
 
@@ -955,7 +955,7 @@ export function generatePersonalizedReport(
             headlineResult: `Propósito · Liderado por ${top.shortName}`,
             primaryMetricLabel: 'Eixo Mais Forte',
             primaryMetricValue: `${top.shortName} · ${top.score}/25`,
-            whatItMeans: `A escala COMET Propósito & Clareza de Valores investiga três alicerces: Clareza de Direção (${dir.score}/25), Coerência entre Valores e Agenda (${val.score}/25) e Senso de Significado e Contribuição (${sig.score}/25).`,
+            whatItMeans: `A escala Propósito & Clareza de Valores investiga três alicerces: Clareza de Direção (${dir.score}/25), Coerência entre Valores e Agenda (${val.score}/25) e Senso de Significado e Contribuição (${sig.score}/25).`,
             respondentExplanation: `Você marcou ${dir.percentage}% em Direção, ${val.percentage}% em Coerência de Valores e ${sig.percentage}% em Significado. Esse retrato revela se existe rumo definido e se suas escolhas da semana estão de fato alinhadas ao que você considera inegociável.`,
             mainCharacteristics: dims.map((d) => `${d.name}: ${d.score}/${d.maxScore} (${d.percentage}%) · ${d.bandLabel}`),
             strengths: [`Âncora atual mais clara: ${top.name} (${top.score}/25).`],
@@ -1677,7 +1677,7 @@ export function generatePersonalizedReport(
       case 'inst:comet_ansiedade_estado:v1':
         return {
           whatItMeans:
-            `A escala COMET Ansiedade Momentânea (12–48) mede o grau transitório de tensão física, apreensão e agitação mental presente neste exato momento, diferenciando estado imediato de ansiedade basal crônica.`,
+            `A escala Ansiedade Momentânea (12–48) mede o grau transitório de tensão física, apreensão e agitação mental presente neste exato momento, diferenciando estado imediato de ansiedade basal crônica.`,
           respondentExplanation:
             `Seu resultado no momento atual foi ${totalScore}/48 (${bandLabel}). ${
               totalScore >= 35
@@ -1701,7 +1701,7 @@ export function generatePersonalizedReport(
         const son = scoring.dimensions.find((d) => d.dimensionId === 'corpo-sono')!;
         return {
           whatItMeans:
-            `O protocolo COMET Corpo & Sono (16 itens) rastreia nas últimas 4 semanas sinais de rigidez, culpa alimentar ou desconforto com imagem corporal (${ali.score}/32) junto à qualidade e reparação do sono (${son.score}/32).`,
+            `O protocolo Corpo & Sono (16 itens) rastreia nas últimas 4 semanas sinais de rigidez, culpa alimentar ou desconforto com imagem corporal (${ali.score}/32) junto à qualidade e reparação do sono (${son.score}/32).`,
           respondentExplanation:
             `Nas últimas 4 semanas, você pontuou ${ali.score}/32 em Alimentação & Imagem Corporal (${ali.bandLabel}) e ${son.score}/32 em Qualidade do Sono (${son.bandLabel}). ${
               ali.score >= 11 || son.score >= 11
@@ -1731,7 +1731,7 @@ export function generatePersonalizedReport(
         const fle = scoring.dimensions.find((d) => d.dimensionId === 'com-flexibilidade')!;
         return {
           whatItMeans:
-            `O módulo COMET Comunicação & Flexibilidade Social (12 itens) avalia esforço consciente para decifrar pistas sociais e desgaste após interações (${lei.score}/30) além da necessidade de previsibilidade e hiperfoco (${fle.score}/30).`,
+            `O módulo Comunicação & Flexibilidade Social (12 itens) avalia esforço consciente para decifrar pistas sociais e desgaste após interações (${lei.score}/30) além da necessidade de previsibilidade e hiperfoco (${fle.score}/30).`,
           respondentExplanation:
             `Você marcou ${lei.score}/30 em Esforço de Leitura Social (${lei.bandLabel}) e ${fle.score}/30 em Rotina & Hiperfoco (${fle.bandLabel}). ${
               lei.score >= 23 || fle.score >= 23

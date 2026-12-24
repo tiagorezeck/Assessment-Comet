@@ -354,6 +354,6 @@ export function calculateSelfRegulationResult(responses: ResponseMap): SelfRegul
     },
     developmentPlan,
     provisionalNotice:
-      'Módulo independente de Autorregulação Comportamental (20 itens em escala 1–5). As faixas interpretativas e a transformação visual de 0 a 100 utilizam critérios operacionais provisórios da COMET, sem representar percentual de capacidade humana nem diagnóstico clínico.',
+      'Módulo independente de Autorregulação Comportamental (20 itens em escala 1–5). As faixas interpretativas e a transformação visual de 0 a 100 utilizam critérios operacionais provisórios, sem representar percentual de capacidade humana nem diagnóstico clínico.',
   };
 }

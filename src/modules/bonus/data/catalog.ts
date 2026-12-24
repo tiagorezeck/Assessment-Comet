@@ -254,7 +254,7 @@ export const INSTRUMENT_CATALOG: InstrumentCatalogEntry[] = [
   {
     id: 'inst:comet_impulso:v1',
     code: 'COMET Impulso',
-    title: 'Bloco 2 · Controle de Impulso & Planejamento COMET',
+    title: 'Bloco 2 · Controle de Impulso & Planejamento',
     shortDescription: 'Avalia agilidade atencional, prontidão motora e espontaneidade vs. planejamento prévio em 24 itens PT-BR.',
     purpose: 'Complementar o BIS/BAS identificando como o ritmo interno se traduz em foco, contenção ou improviso.',
     targetAudience: 'Trilha Principal COMET — Temperamento (Nível 5 · Bloco 2/3).',
@@ -291,7 +291,7 @@ export const INSTRUMENT_CATALOG: InstrumentCatalogEntry[] = [
   {
     id: 'inst:comet_sensibilidade:v1',
     code: 'COMET Sensibilidade',
-    title: 'Bloco 3 · Sensibilidade Neurosensorial COMET',
+    title: 'Bloco 3 · Sensibilidade Neurosensorial',
     shortDescription: 'Mapeia saturação a excesso de estímulos, captação de sutilezas e limiar físico a luz/som/ritmo em 24 itens PT-BR.',
     purpose: 'Completar o Perfil Neurotemperamental revelando quão fundo o sistema nervoso processa e sente o ambiente.',
     targetAudience: 'Trilha Principal COMET — Temperamento (Nível 5 · Bloco 3/3).',
@@ -333,7 +333,7 @@ export const INSTRUMENT_CATALOG: InstrumentCatalogEntry[] = [
   {
     id: 'inst:comet_autoestima:v1',
     code: 'COMET Autoestima',
-    title: 'Autoestima Global COMET (Bloco 1/2)',
+    title: 'Autoestima Global (Bloco 1/2)',
     shortDescription: 'Mede respeito próprio, autovalorização e aceitação realista em 10 itens PT-BR (0–30).',
     purpose: 'Avaliar o sentimento basal de valor pessoal de forma distinta da satisfação externa com a vida.',
     targetAudience: 'Público geral adulto.',
@@ -369,7 +369,7 @@ export const INSTRUMENT_CATALOG: InstrumentCatalogEntry[] = [
   {
     id: 'inst:comet_satisfacao_vida:v1',
     code: 'COMET Satisfação',
-    title: 'Satisfação Global com a Vida COMET (Bloco 2/2)',
+    title: 'Satisfação Global com a Vida (Bloco 2/2)',
     shortDescription: 'Avalia o julgamento cognitivo amplo sobre a própria trajetória de vida em 5 itens (5–35).',
     purpose: 'Complementar a autoestima diferenciando quanto você se valoriza de quão satisfeito está com sua fase atual.',
     targetAudience: 'Público geral adulto.',
@@ -405,7 +405,7 @@ export const INSTRUMENT_CATALOG: InstrumentCatalogEntry[] = [
   {
     id: 'inst:comet_conexao_social:v1',
     code: 'COMET Conexão Social',
-    title: 'Conexão Social & Pertencimento COMET (Bloco 1/2)',
+    title: 'Conexão Social & Pertencimento (Bloco 1/2)',
     shortDescription: 'Mede senso de pertencimento, apoio percebido e isolamento subjetivo na rede de amizades (14 itens).',
     purpose: 'Diferenciar estar cercado de pessoas de sentir conexão verdadeira e amparo.',
     targetAudience: 'Adultos em autoconhecimento relacional.',
@@ -441,7 +441,7 @@ export const INSTRUMENT_CATALOG: InstrumentCatalogEntry[] = [
   {
     id: 'inst:comet_relacao_afetiva:v1',
     code: 'COMET Relação Afetiva',
-    title: 'Qualidade e Sintonia Afetiva COMET (Bloco 2/2)',
+    title: 'Qualidade e Sintonia Afetiva (Bloco 2/2)',
     shortDescription: 'Avalia reciprocidade, diálogo seguro e satisfação no relacionamento próximo atual (10 itens).',
     purpose: 'Explorar pontos fortes e desgastes percebidos na convivência afetiva sem julgar o parceiro.',
     targetAudience: 'Adultos em vínculo afetivo próximo.',
@@ -626,7 +626,7 @@ export const INSTRUMENT_CATALOG: InstrumentCatalogEntry[] = [
         'Soma individual das 5 perguntas associadas a cada dom segundo a matriz oficial A–T (0 a 15 pontos). Percentual = (pontuação ÷ 15) × 100. Sem pontuação geral de espiritualidade.',
       reverseItemsHandling: 'Não há itens invertidos.',
       interpretationCriteria:
-        'Faixas operacionais COMET (não bíblicas e não validadas cientificamente): 0–3 Baixa identificação; 4–6 Discreta; 7–9 Moderada; 10–12 Elevada; 13–15 Muito elevada. Empates são mantidos na mesma posição.',
+        'Faixas operacionais (não bíblicas e não validadas cientificamente): 0–3 Baixa identificação; 4–6 Discreta; 7–9 Moderada; 10–12 Elevada; 13–15 Muito elevada. Empates são mantidos na mesma posição.',
       reliabilityAndValidity:
         'Instrumento formativo de autoconhecimento espiritual e reflexão ministerial. Não substitui acompanhamento pastoral local nem mede maturidade espiritual.',
       brazilianAdaptationStatus: 'Aplicado em português conforme a apostila Escola de Dons.',

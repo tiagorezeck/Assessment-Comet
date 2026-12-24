@@ -606,7 +606,7 @@ function buildProfessionalPractitionersBlock(
         'Avaliar o grau de flexibilidade e repertório adaptativo diante de ambientes que demandam altruísmo recíproco e vulnerabilidade.'
       ],
       ethicalDisclaimer:
-        'Aviso de Ética e Responsabilidade Técnica: Este instrumento do Assessment COMET (Área ORIGEM) destina-se a fins de desenvolvimento pessoal, autoconhecimento, orientação executiva e consultoria organizacional. É vedada sua utilização como único critério para demissão, exclusão de processos seletivos ou diagnósticos clínicos.'
+        'Aviso de Ética e Responsabilidade Técnica: Este instrumento (Área ORIGEM) destina-se a fins de desenvolvimento pessoal, autoconhecimento, orientação executiva e consultoria organizacional. É vedada sua utilização como único critério para demissão, exclusão de processos seletivos ou diagnósticos clínicos.'
     }
   };
 }
@@ -710,7 +710,7 @@ export function generateFullReport(
     organization: organization?.trim(),
     instrumentName: 'SD3 — Short Dark Triad',
     instrumentSource: 'Jones, D. N., & Paulhus, D. L. (2014)',
-    translationVersion: 'COMET-PTBR-v1.0 (Fidelidade Semântica Integral)',
+    translationVersion: 'PTBR-v1.0 (Fidelidade Semântica Integral)',
     answersRaw: rawAnswers,
     answersCorrected: correctedAnswers,
     scores,

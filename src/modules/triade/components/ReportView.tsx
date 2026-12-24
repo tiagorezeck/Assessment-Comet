@@ -755,7 +755,7 @@ export const ReportView: React.FC<ReportViewProps> = ({
         <StandardReportExecutiveHero
           accentHex="#EA580C"
           participantName={report.participantName}
-          badgeText="Assessment COMET · Área ORIGEM"
+          badgeText="Área ORIGEM"
           profileCode={report.executiveSummary.predominantDimension}
           profileTitle={pattern.patternLabel}
           scoreBadges={[

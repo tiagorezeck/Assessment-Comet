@@ -1322,7 +1322,7 @@ export const CabinApp: React.FC<CabinAppProps> = ({
               <div className="p-4 rounded-2xl bg-indigo-500/5 border border-indigo-500/20">
                 <h4 className="font-bold text-indigo-700 dark:text-indigo-300 mb-1 flex items-center gap-2">
                   <Lightbulb className="w-4 h-4" />
-                  3. Cruzamento com Âncoras de Carreira (Assessment COMET)
+                  3. Cruzamento com Âncoras de Carreira
                 </h4>
                 <p className="text-xs sm:text-sm leading-relaxed">
                   Enquanto o CABIN revela <strong>o que você tem paixão por fazer</strong> no dia a dia, o instrumento Âncoras de Carreira revela <strong>o que você valoriza no contrato de trabalho</strong>.

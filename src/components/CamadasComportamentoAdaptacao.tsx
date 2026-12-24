@@ -64,11 +64,11 @@ export const CamadasComportamentoAdaptacao: React.FC<CamadasComportamentoAdaptac
               </h3>
             </div>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-              Como o COMET compreende os diferentes níveis de manifestação das suas atitudes e energia
+              Compreenda os diferentes níveis de manifestação das suas atitudes e energia
             </p>
           </div>
           <span className="text-[10px] font-mono px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 font-semibold">
-            Visão COMET v{BEHAVIOR_LAYERS_CONFIG_VERSION}
+            Modelo v{BEHAVIOR_LAYERS_CONFIG_VERSION}
           </span>
         </div>
 

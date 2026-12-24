@@ -165,7 +165,7 @@ export const RadarChart: React.FC<RadarChartProps> = ({ scores, size = 380, them
       <div className="mt-3 text-xs text-neutral-500 dark:text-neutral-400 font-mono flex items-center gap-3">
         <span>Escala: 8 a 40 pts</span>
         <span>·</span>
-        <span className="text-orange-600 dark:text-orange-400 font-medium">Polígono Real COMET</span>
+        <span className="text-orange-600 dark:text-orange-400 font-medium">Polígono Real</span>
       </div>
     </div>
   );

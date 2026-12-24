@@ -527,8 +527,8 @@ export const ReportView: React.FC<ReportViewProps> = ({
 
           <ul className="list-disc list-inside space-y-1.5 leading-relaxed">
             <li>
-              <strong>Instrumento Original COMET:</strong> Este teste é uma criação original
-              integrada à plataforma Assessment COMET. Embora fundamentado na literatura científica
+              <strong>Instrumento Original:</strong> Este teste é uma criação original
+              integrada à plataforma. Embora fundamentado na literatura científica
               sobre frustração (Faiad, Pasquali &amp; Primi, 2016),{' '}
               <em>não reproduz o TRFO oficial</em>, suas pranchas, gabarito ou normas.
             </li>
