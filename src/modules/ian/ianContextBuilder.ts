@@ -457,6 +457,29 @@ function summarizeRecordInsight(rec: CompletedTestRecord, normId: string): {
     };
   }
 
+  if (rec.bonusResult && rec.bonusResult.instrumentId === 'inst:dons_espirituais:v1') {
+    const b = rec.bonusResult;
+    const dims = Array.isArray(b.dimensions)
+      ? b.dimensions
+          .map(
+            (d) =>
+              `${d.name}: ${d.rawScore}/15 (${String(d.percentage ?? 0).replace('.', ',')}%${
+                d.bandLabel ? `, ${d.bandLabel}` : ''
+              })`
+          )
+          .join(' | ')
+      : '';
+    const tieInfo = b.oejtsConsistencyNote ? ` | Empates: ${b.oejtsConsistencyNote}` : '';
+    const insight = `Dons Espirituais (INDEPENDENTE — não cruzar com testes de personalidade): ${
+      b.overallLabel || '20 dons avaliados individualmente (sem soma geral de espiritualidade)'
+    }`;
+    return {
+      insight,
+      detailedResults: `${insight}${tieInfo}${dims ? ` | Ranking completo(${dims})` : ''}`,
+      hasPdi: false,
+    };
+  }
+
   if (rec.bonusResult) {
     const b = rec.bonusResult;
     const dims = Array.isArray(b.dimensions)

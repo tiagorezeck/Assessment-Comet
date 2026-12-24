@@ -69,7 +69,10 @@ export function calculateAssessmentResults(answers: Record<string, number>): Ass
   let answeredCount = 0;
 
   INTEGRATED_QUESTIONS.forEach((q) => {
-    const score = answers[q.id] !== undefined ? answers[q.id] : 3;
+    const score = answers[q.id];
+    if (typeof score !== 'number' || !Number.isFinite(score) || score < 1 || score > 5) {
+      return;
+    }
     if (dimensionMap[q.dimensionKey]) {
       dimensionMap[q.dimensionKey].totalScore += score;
       dimensionMap[q.dimensionKey].count += 1;
@@ -81,13 +84,13 @@ export function calculateAssessmentResults(answers: Record<string, number>): Ass
     answeredCount += 1;
   });
 
-  const overallAverage = Number((totalScoreSum / answeredCount).toFixed(2));
+  const overallAverage = answeredCount > 0 ? Number((totalScoreSum / answeredCount).toFixed(2)) : 3.0;
   const growthIndex = Math.round(((overallAverage - 1) / 4) * 100);
   const plantStage = Math.min(5, Math.max(1, Math.ceil(overallAverage)));
 
   const dimensions: DimensionScore[] = CANONICAL_10_DIMENSIONS.map((dim) => {
     const d = dimensionMap[dim.key];
-    const avg = d.count > 0 ? d.totalScore / d.count : 3.5;
+    const avg = d.count > 0 ? d.totalScore / d.count : 3.0;
     return {
       dimensionKey: dim.key,
       dimensionName: dim.name,

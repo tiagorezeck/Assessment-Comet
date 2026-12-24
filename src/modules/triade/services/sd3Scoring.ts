@@ -23,8 +23,10 @@ export function correctSingleAnswer(questionId: number, rawAnswer: number): numb
 export function calculateCorrectedAnswers(rawAnswers: Record<number, number>): Record<number, number> {
   const corrected: Record<number, number> = {};
   for (const q of SD3_QUESTIONS) {
-    const raw = rawAnswers[q.id] ?? 3; // fallback neutro caso ausente
-    corrected[q.id] = correctSingleAnswer(q.id, raw);
+    const raw = rawAnswers[q.id];
+    if (typeof raw === 'number' && Number.isFinite(raw) && raw >= 1 && raw <= 5) {
+      corrected[q.id] = correctSingleAnswer(q.id, raw);
+    }
   }
   return corrected;
 }
@@ -37,37 +39,44 @@ export function calculateDimensionScores(
   correctedAnswers: Record<number, number>
 ): Record<DimensionKey, DimensionScore> {
   const keys: DimensionKey[] = ['machiavellianism', 'narcissism', 'psychopathy'];
-  const partialScores: Record<DimensionKey, { rawSum: number; correctedSum: number; mean: number; normPct: number }> = {
-    machiavellianism: { rawSum: 0, correctedSum: 0, mean: 0, normPct: 0 },
-    narcissism: { rawSum: 0, correctedSum: 0, mean: 0, normPct: 0 },
-    psychopathy: { rawSum: 0, correctedSum: 0, mean: 0, normPct: 0 }
+  const partialScores: Record<DimensionKey, { rawSum: number; correctedSum: number; mean: number; normPct: number; answeredCount: number }> = {
+    machiavellianism: { rawSum: 0, correctedSum: 0, mean: 0, normPct: 0, answeredCount: 0 },
+    narcissism: { rawSum: 0, correctedSum: 0, mean: 0, normPct: 0, answeredCount: 0 },
+    psychopathy: { rawSum: 0, correctedSum: 0, mean: 0, normPct: 0, answeredCount: 0 }
   };
 
   for (const key of keys) {
     const meta = DIMENSION_META[key];
     let rSum = 0;
     let cSum = 0;
+    let answeredCount = 0;
     for (const qId of meta.itemIndices) {
-      rSum += rawAnswers[qId] ?? 3;
-      cSum += correctedAnswers[qId] ?? 3;
+      const rVal = rawAnswers[qId];
+      const cVal = correctedAnswers[qId];
+      if (typeof rVal === 'number' && Number.isFinite(rVal) && rVal >= 1 && rVal <= 5) {
+        rSum += rVal;
+        cSum += typeof cVal === 'number' && Number.isFinite(cVal) && cVal >= 1 && cVal <= 5
+          ? cVal
+          : correctSingleAnswer(qId, rVal);
+        answeredCount++;
+      }
     }
-    const mean = Number((cSum / 9).toFixed(2));
+    const mean = answeredCount > 0 ? Number((cSum / answeredCount).toFixed(2)) : 3.0;
     const normPct = Number((((mean - 1) / 4) * 100).toFixed(1));
     partialScores[key] = {
       rawSum: rSum,
       correctedSum: cSum,
       mean,
-      normPct: Math.max(0, Math.min(100, normPct))
+      normPct: Math.max(0, Math.min(100, normPct)),
+      answeredCount
     };
   }
 
-  // Ordenar para determinar o ranking interno relativo (1º, 2º, 3º lugar do próprio participante)
-  const sorted = keys.slice().sort((a, b) => partialScores[b].mean - partialScores[a].mean);
-
+  // Ranking competitivo (dimensões empatadas compartilham a mesma posição, ex.: ambas em 1º)
   const finalScores = {} as Record<DimensionKey, DimensionScore>;
   for (const key of keys) {
     const p = partialScores[key];
-    const rank = sorted.indexOf(key) + 1;
+    const rank = 1 + keys.filter((other) => partialScores[other].mean > p.mean).length;
     let intensity: 'baixo' | 'moderado' | 'elevado' = 'moderado';
     if (p.mean < 2.5) {
       intensity = 'baixo';
@@ -87,7 +96,7 @@ export function calculateDimensionScores(
       normalizedPercent: p.normPct,
       rawSum: p.rawSum,
       correctedSum: p.correctedSum,
-      itemCount: 9,
+      itemCount: p.answeredCount,
       reversedItemsCount: reversedInDim,
       intensityLevel: intensity,
       relativeRank: rank
@@ -145,7 +154,7 @@ export function analyzeTriadPattern(scores: Record<DimensionKey, DimensionScore>
     riskHypotheses.push('Tendência a adiar conversas difíceis ou evitar assumir o comando para não parecer impositivo.');
     constructiveAvenues.push('Desenvolver firmeza para negociar sem abrir mão da própria ética.');
     constructiveAvenues.push('Dar visibilidade justa ao próprio trabalho e assumir a frente quando o grupo precisar.');
-  } else if (m > 3.4 && n > 3.4 && p <= 3.0) {
+  } else if (m > 3.5 && n > 3.5 && p <= 3.5) {
     patternLabel = 'Convergência Estratégico-Projetiva (Maquiavelismo + Narcisismo)';
     patternSummary = 'Combinação de raciocínio estratégico e político com forte desejo de reconhecimento e prestígio.';
     detailedInteractionText =
@@ -154,7 +163,7 @@ export function analyzeTriadPattern(scores: Record<DimensionKey, DimensionScore>
     riskHypotheses.push('Aproximar-se das pessoas principalmente pelo que elas podem agregar no futuro.');
     constructiveAvenues.push('Usar a visão estratégica para abrir caminhos e fortalecer parcerias da organização.');
     constructiveAvenues.push('Praticar o reconhecimento público e sincero do trabalho da equipe.');
-  } else if (n > 3.4 && p > 3.4 && m <= 3.0) {
+  } else if (n > 3.5 && p > 3.5 && m <= 3.5) {
     patternLabel = 'Padrão Audaz-Inibido de Fricção (Narcisismo + Psicopatia)';
     patternSummary = 'Forte impulso por destaque aliado a coragem elevada e menor preocupação com regras ou julgamentos.';
     detailedInteractionText =
@@ -163,7 +172,7 @@ export function analyzeTriadPattern(scores: Record<DimensionKey, DimensionScore>
     riskHypotheses.push('Assumir riscos financeiros ou operacionais altos demais apenas para provar capacidade.');
     constructiveAvenues.push('Criar o hábito de conferir duas vezes os riscos antes de assumir compromissos grandes.');
     constructiveAvenues.push('Contar com pessoas experientes que tenham liberdade total para apontar falhas e frear excessos.');
-  } else if (m > 3.4 && p > 3.4 && n <= 3.0) {
+  } else if (m > 3.5 && p > 3.5 && n <= 3.5) {
     patternLabel = 'Pragmatismo Incisivo e Frio (Maquiavelismo + Psicopatia)';
     patternSummary = 'Visão estratégica voltada diretamente para metas e resultados, sem necessidade de aplausos.';
     detailedInteractionText =
@@ -180,11 +189,21 @@ export function analyzeTriadPattern(scores: Record<DimensionKey, DimensionScore>
     riskHypotheses.push('Oscilar de postura quando submetido a pressões muito intensas sem regras claras.');
     constructiveAvenues.push('Usar esse equilíbrio para mediar conflitos e dar estabilidade ao ambiente de trabalho.');
   } else {
-    patternLabel = `Diferenciação com Predomínio de ${DIMENSION_META[dominantKey].titlePt}`;
-    patternSummary = `Mostra ${DIMENSION_META[dominantKey].titlePt} como o traço mais marcante, contrastando com menor presença de ${DIMENSION_META[lowestKey].titlePt}.`;
-    detailedInteractionText = `O resultado indica que ${DIMENSION_META[dominantKey].titlePt} é a principal lente pela qual você avalia prioridades e relações, enquanto o nível mais baixo em ${DIMENSION_META[lowestKey].titlePt} ajuda a moderar eventuais excessos desse padrão.`;
-    riskHypotheses.push(`Tendência a exagerar comportamentos ligados a ${DIMENSION_META[dominantKey].titlePt} mesmo quando a situação pediria mais jogo de cintura.`);
-    constructiveAvenues.push(`Usar o melhor de ${DIMENSION_META[dominantKey].titlePt} a favor de objetivos compartilhados e sustentáveis.`);
+    const tiedTop = entries.filter((e) => e.mean === entries[0].mean);
+    if (tiedTop.length > 1) {
+      const names = tiedTop.map((e) => DIMENSION_META[e.key].titlePt).join(' e ');
+      patternLabel = `Empate no Topo: ${names}`;
+      patternSummary = `As dimensões ${names} empataram com a mesma média (${entries[0].mean.toFixed(2)}/5,00), contrastando com menor presença de ${DIMENSION_META[lowestKey].titlePt}.`;
+      detailedInteractionText = `O resultado não aponta uma única dimensão dominante: ${names} dividem igualmente a maior pontuação (${entries[0].mean.toFixed(2)}/5,00), enquanto ${DIMENSION_META[lowestKey].titlePt} aparece mais baixa e ajuda a equilibrar o perfil.`;
+      riskHypotheses.push(`Alternância ou combinação entre tendências ligadas a ${names} sob pressão.`);
+      constructiveAvenues.push(`Equilibrar o uso consciente de ${names} com transparência e cuidado nas relações.`);
+    } else {
+      patternLabel = `Diferenciação com Predomínio de ${DIMENSION_META[dominantKey].titlePt}`;
+      patternSummary = `Mostra ${DIMENSION_META[dominantKey].titlePt} como o traço mais marcante, contrastando com menor presença de ${DIMENSION_META[lowestKey].titlePt}.`;
+      detailedInteractionText = `O resultado indica que ${DIMENSION_META[dominantKey].titlePt} é a principal lente pela qual você avalia prioridades e relações, enquanto o nível mais baixo em ${DIMENSION_META[lowestKey].titlePt} ajuda a moderar eventuais excessos desse padrão.`;
+      riskHypotheses.push(`Tendência a exagerar comportamentos ligados a ${DIMENSION_META[dominantKey].titlePt} mesmo quando a situação pediria mais jogo de cintura.`);
+      constructiveAvenues.push(`Usar o melhor de ${DIMENSION_META[dominantKey].titlePt} a favor de objetivos compartilhados e sustentáveis.`);
+    }
   }
 
   return {

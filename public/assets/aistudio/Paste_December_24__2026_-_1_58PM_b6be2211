@@ -1,0 +1,947 @@
+# IMPLEMENTAÇÃO DO TESTE DONS ESPIRITUAIS — ASSESSMENT COMET
+
+## 1. OBJETIVO DA IMPLEMENTAÇÃO
+
+Implementar o novo teste **DONS ESPIRITUAIS** no Assessment COMET, utilizando integralmente como referência a apostila anexada:
+
+**Apostila Atualizada Escola de Dons.pdf**
+
+O teste deverá preservar as 100 perguntas originais, a organização dos 20 dons, a escala de respostas e a matriz de pontuação das páginas 69 a 78.
+
+Toda a apostila, da página 1 à 78, deverá ser utilizada como base de conhecimento para a construção do relatório e para a capacitação contextual do IAN.
+
+Não criar um teste genérico de dons espirituais. O instrumento deve respeitar a metodologia, as definições, a organização e a perspectiva teológica da apostila.
+
+## 2. LOCALIZAÇÃO NO SISTEMA
+
+Implementar o teste dentro da estrutura já existente:
+
+**BÔNUS → FASE 1 → PROPÓSITO, RESILIÊNCIA E DONS**
+
+A fase atualmente denominada:
+
+PROPÓSITO E RESILIÊNCIA
+
+Deverá passar a se chamar:
+
+**PROPÓSITO, RESILIÊNCIA E DONS**
+
+Requisitos:
+
+- Preservar a estrutura atual da área BÔNUS.
+- Não criar uma nova fase.
+- Não criar uma nova área.
+- Não alterar a localização dos testes existentes.
+- Não modificar os testes de Propósito e Resiliência.
+- Apenas atualizar o nome da fase e acrescentar o novo teste.
+- Manter a navegação, os indicadores de progresso e os padrões de apresentação já existentes.
+
+Nome de exibição do novo teste:
+
+**DONS ESPIRITUAIS — Identificação e Desenvolvimento dos Dons**
+
+Descrição:
+
+Instrumento de autoconhecimento espiritual que auxilia na identificação das manifestações de dons espirituais, ministeriais e operacionais, oferecendo uma compreensão individualizada de seus resultados e possibilidades de desenvolvimento no serviço cristão.
+
+## 3. PADRÃO VISUAL OBRIGATÓRIO
+
+Esta implementação deverá respeitar integralmente a identidade visual, os componentes, os padrões de navegação e a experiência de utilização já estabelecidos no Assessment COMET.
+
+**NÃO CRIAR UMA IDENTIDADE VISUAL PARALELA.**
+
+O novo teste e seu relatório deverão utilizar:
+
+- O mesmo padrão visual dos demais testes.
+- A mesma estrutura de apresentação das perguntas.
+- Os mesmos componentes de seleção de respostas.
+- O mesmo padrão de progresso e conclusão.
+- A mesma tipografia.
+- A mesma hierarquia de títulos.
+- Os mesmos espaçamentos e proporções.
+- Os mesmos padrões de gráficos e indicadores.
+- O mesmo comportamento responsivo.
+- A mesma experiência em desktop, tablet e celular.
+- Os mesmos padrões de navegação e retorno.
+- Os mesmos padrões de geração e visualização de PDF.
+
+Preservar integralmente as versões de tema claro e escuro.
+
+O relatório deverá seguir exatamente o padrão visual dos relatórios existentes no Assessment COMET, mantendo a apresentação profissional, a hierarquia das informações, os gráficos e a qualidade editorial.
+
+Utilizar as cores, os componentes e os elementos visuais já configurados no sistema.
+
+Não criar cores, fontes, botões, menus ou layouts exclusivos para esse teste.
+
+**REGRA FUNDAMENTAL:** antes de implementar, analisar os componentes e modelos de teste e relatório já existentes. Reutilizar os componentes disponíveis, adaptando apenas os dados e as informações específicas dos Dons Espirituais.
+
+Não reconstruir funcionalidades que já existem.
+
+## 4. ESTRUTURA DO INSTRUMENTO
+
+Nome: DONS ESPIRITUAIS
+
+Quantidade de questões: 100.
+
+Quantidade de categorias: 20 dons.
+
+Quantidade de questões por dom: 5.
+
+Tipo de resposta: escala Likert de quatro alternativas.
+
+As perguntas devem ser apresentadas uma por vez ou conforme o padrão de navegação já utilizado pelos demais testes.
+
+Não alterar, resumir, substituir, reescrever ou modernizar as perguntas.
+
+Preservar a redação original da apostila, incluindo o sentido e a sequência das afirmações.
+
+Correções ortográficas ou de OCR somente poderão ser realizadas quando não alterarem o significado original.
+
+## 5. ESCALA LIKERT
+
+Utilizar exatamente a escala original:
+
+| Resposta | Valor |
+|---|---:|
+| MUITO | 3 |
+| ÀS VEZES | 2 |
+| POUCO | 1 |
+| NADA | 0 |
+
+Cada pergunta deverá permitir somente uma resposta.
+
+Não utilizar respostas múltiplas.
+
+Não adicionar alternativas neutras ou intermediárias.
+
+Não alterar a pontuação.
+
+Apresentar a escala de maneira clara, mantendo a identidade visual dos demais testes.
+
+## 6. AS 100 PERGUNTAS ORIGINAIS
+
+Cadastrar as seguintes perguntas, respeitando rigorosamente a numeração.
+
+### PERGUNTAS 1 A 20
+
+1. Tenho prazer em colocar meu dinheiro a disposição do Reino?
+2. Sou sensível a necessidade dos outros.
+3. Tenho facilidade em liderar pessoas e as levo ao objetivo dos cumprimentos proposto?
+4. Sinto grande realização em encorajar pessoas?
+5. As pessoas me dizem que quando ensino compreende com o que falo?
+6. Ouço das pessoas que pareço gostar de atividades de vida diária e que as faço bem?
+7. Gosto de acompanhar pessoas e ajudá-las em seu crescimento espiritual?
+8. Recebo mensagens da parte de Deus e entrego às pessoas conforme Ele me mostra?
+9. Acho fácil falar de Jesus para não crentes?
+10. Gosto de ajudar na solução de problemas de outras igrejas?
+11. Quando alguém fala em línguas, oro para que Deus me dê interpretação.
+12. Quando falo em línguas creio que isso edifica a igreja?
+13. Sinto-me realizado com a melhora da saúde de alguém para quem orei?
+14. Deus tem usado minha vida para realização de sinais e maravilhas sobrenaturais?
+15. Confiando plenamente em Deus tenho coragem de iniciar e ousar em projetos andando numa direção desconhecida?
+16. Consigo afirmar com segurança quando uma pessoa é afligida por algum espírito maligno?
+17. Tenho tido experiências de transmitir uma mensagem de Deus para uma situação concreta?
+18. Quando enfrento uma situação difícil tenho facilidade de encontrar soluções?
+19. Percebo que quando estou ensinando as pessoas ficam surpresas com as descobertas bíblicas que Deus me revela.
+20. Percebo que tenho uma maneira incisiva, franca e persuasiva de me expressar; encaro de frente pessoas e problemas.
+
+### PERGUNTAS 21 A 40
+
+21. Gosto de ajudar às pessoas financeiramente?
+22. Quando vejo alguém passando necessidade quero ajudar imediatamente?
+23. Numa reunião sem líder eu tomo a iniciativa?
+24. Tenho facilidade em ouvir histórias de vidas e me disponho em aconselhamento?
+25. Gosto de ensinar, e as pessoas me pedem ajuda para aprenderem melhor sobre a bíblia?
+26. Ao invés de sentar-me e ficar ouvindo, gosto de tarefas práticas?
+27. Gosto de visitar as ovelhas da igreja regularmente em suas casas participando de suas vidas e fases?
+28. Sinto-me realizado quando Deus me usa como ferramenta para encorajar ou exortar alguém?
+29. Já tive experiências de levar o plano da salvação para muitas pessoas?
+30. Envolvo-me com facilidade na fundação de novas igrejas?
+31. Consigo entender quando alguém está falando em línguas?
+32. Sinto-me realizado em falar em línguas?
+33. Sinto-me atraído quando vejo alguém orando pelos enfermos?
+34. No nome do Senhor tenho sido usado para fazer surdos voltarem a ouvir?
+35. Convencido que um projeto é da vontade de Deus não desisto mesmo diante de grandes riscos?
+36. Tenho facilidade em reconhecer se o ensino de uma pessoa vem de Deus ou tem origem humana?
+37. Busco conhecer mais sobre as verdades bíblicas e desvendar seus significados para o dia a dia?
+38. Sinto da parte de Deus revelação em coisas que irão acontecer com as pessoas no futuro?
+39. Tenho facilidade em transmitir conhecimento bíblico de forma que as pessoas que ensino compreendem com clareza o que falo e tendem a mudanças significativas em sua vida.
+40. Libero profecia sem medo e receio, sinto que Deus me instituiu como profeta.
+
+### PERGUNTAS 41 A 60
+
+41. Sou sensível às necessidades financeiras das pessoas e me coloco à disposição para ajudar?
+42. Gosto de visitar pessoas hospitalizadas ou que estejam passando dificuldades?
+43. Tenho facilidade de delegar tarefas?
+44. As pessoas demonstram confiança em mim para relatar seus problemas?
+45. Quando ensino percebo que as pessoas além de escutar demonstram mudança de vida?
+46. Sinto-me alegre em ser solicitado para realizar tarefas manuais?
+47. Tenho facilidade em aconselhar pessoas e ajudá-las a tomarem decisões?
+48. Tenho experiências confirmadas pelas pessoas de ser verdadeiro o que falei sem saber sobre sua vida?
+49. Sinto-me atraído a participar de campanhas evangelísticas?
+50. Quando levo sugestões para o crescimento de outras igrejas as pessoas dão crédito e obtêm resultados?
+51. Tenho interpretado línguas e edificado o Corpo de Cristo?
+52. Consigo sair do racional e adorar a Deus por meio de novas línguas?
+53. Em nome de Jesus tenho sido usado para curar doenças instantaneamente?
+54. Para mim é muito fácil orar por sinais sobrenaturais e milagres?
+55. Mesmo com evidências dizendo ao contrário não duvido que Deus cumpra suas promessas?
+56. Reconheço falsos motivos por trás de palavras aparentemente muito espirituais de outras pessoas?
+57. Tenho facilidade de ser usado por Deus como um canal para dar orientações claras em uma situação?
+58. Deus fala em meu espírito de algo que irá acontecer e sou capaz de aconselhar a respeito do fato auxiliando na solução.
+59. Percebo que tenho um entendimento natural e intuitivo sobre as verdades bíblicas e consigo transmiti-las com facilidade às pessoas.
+60. Preocupo-me com o plano e a vontade de Deus, não me intimido em confrontar pessoas quando estão fora da vontade de Deus.
+
+### PERGUNTAS 61 A 80
+
+61. Tenho contribuído financeiramente aos projetos que visam expandir o Reino de Deus?
+62. Sinto-me feliz quando posso ajudar pessoas que são excluídas da sociedade?
+63. Sinto-me realizado quando finalizo um projeto que liderei?
+64. Tenho facilidade em acompanhar pessoas em seu desenvolvimento espiritual por um período?
+65. Sou atraído por livros e preparo meus ensinamentos usando didática e psicologia do ensino?
+66. Aceito tarefas que não são muito atraentes para os outros?
+67. Acho fácil assumir responsabilidade por um grupo de pessoas?
+68. Às vezes sinto fortemente uma voz dizendo tudo o que o outro está pensando?
+69. Percebo o momento certo para falar de Jesus para não crentes e conseguir bons resultados?
+70. Tenho facilidade de intermediar conflitos?
+71. Além de falar em línguas consigo também interpretar?
+72. Estou sempre buscando orar em novas línguas?
+73. Tenho orado por pessoas que estavam emocionalmente doentes e foram curadas?
+74. Já tive experiências de orar e ver Deus trazer mudanças sobrenaturais na vida de pessoas?
+75. Tenho facilidade de orar e trabalhar em projetos que outros consideram impossíveis?
+76. Consigo analisar as palavras de outros cristãos e verificar se estão de acordo com a Bíblia?
+77. Para mim é fácil transmitir mensagens de Deus para outros mesmo que seja desagradável?
+78. Percebo que tenho um entendimento profundo das verdades bíblicas?
+79. Estudo a Bíblia diariamente de forma a descobrir os mistérios nela contidos?
+80. Quando entrego uma profecia me sinto realizado, pois sei que fui sensível à voz de Deus.
+
+### PERGUNTAS 81 A 100
+
+81. Sinto alegria em contribuir financeiramente em projetos sociais?
+82. Para ajudar aos aflitos e necessitados me envolvo com compaixão de forma prática?
+83. Planejo, monto estratégias e ações que capacitam as pessoas a trabalharem com eficiência?
+84. Preocupo-me com o bem-estar pessoal e espiritual das pessoas mesmo não as conhecendo?
+85. Gasto tempo na preparação do material incluindo recursos audiovisuais e exemplos?
+86. Não me importo em realizar tarefas que não se destaquem aos olhos dos outros?
+87. Tenho relacionamento longo com pessoas acompanhando e aconselhando no seu sucesso ou fracasso?
+88. Sou capaz de falar exortando pessoas que estão desagradando a Deus sem receio de feri-las?
+89. Não tenho dificuldades de evangelizar incrédulos, falo de Jesus em qualquer lugar?
+90. Posso discernir sem julgamento as necessidades das pessoas para ajudá-las?
+91. Sinto que posso interpretar publicamente quando outra pessoa começa a falar em línguas?
+92. Gosto de estar no meio de pessoas que oram em línguas?
+93. Gosto de estudar sobre o corpo humano para que minha oração de cura seja específica no órgão que estiver doente?
+94. Sinto-me realizado ao orar por causas que necessitam de milagres?
+95. Ouço de pessoas que tenho fé para realizar tudo que parecia impossível?
+96. Tenho facilidade de distinguir quando uma pessoa está sorrindo quando na verdade está sofrendo?
+97. Tenho sonhos e visões da parte de Deus e consigo compreender seus significados?
+98. Tenho recebido da parte de Deus sabedoria para ajudar nas soluções de problemas complicados de pessoas que têm me procurado?
+99. Sinto que tenho a tarefa de ensinar aos crentes os conhecimentos que Deus tem revelado a mim?
+100. Tenho um senso profundo do certo e do errado, sou intolerante com a mentira.
+
+## 7. MATRIZ OFICIAL DE CORREÇÃO
+
+A associação das perguntas aos dons deverá seguir exatamente a matriz da apostila, páginas 76 e 77.
+
+Não utilizar a sequência das perguntas como se os dons estivessem organizados em blocos consecutivos.
+
+A associação correta é:
+
+| Código | Dom | Questões |
+|---|---|---|
+| A | Generosidade | 1, 21, 41, 61, 81 |
+| B | Misericórdia | 2, 22, 42, 62, 82 |
+| C | Liderança | 3, 23, 43, 63, 83 |
+| D | Aconselhamento | 4, 24, 44, 64, 84 |
+| E | Ensino | 5, 25, 45, 65, 85 |
+| F | Serviço | 6, 26, 46, 66, 86 |
+| G | Pastor | 7, 27, 47, 67, 87 |
+| H | Profecia | 8, 28, 48, 68, 88 |
+| I | Evangelista | 9, 29, 49, 69, 89 |
+| J | Apóstolo | 10, 30, 50, 70, 90 |
+| K | Interpretação de línguas | 11, 31, 51, 71, 91 |
+| L | Variedade de línguas | 12, 32, 52, 72, 92 |
+| M | Cura | 13, 33, 53, 73, 93 |
+| N | Operação de milagres | 14, 34, 54, 74, 94 |
+| O | Fé | 15, 35, 55, 75, 95 |
+| P | Discernimento de espírito | 16, 36, 56, 76, 96 |
+| Q | Palavra de conhecimento | 17, 37, 57, 77, 97 |
+| R | Palavra de sabedoria | 18, 38, 58, 78, 98 |
+| S | Mestre | 19, 39, 59, 79, 99 |
+| T | Profeta | 20, 40, 60, 80, 100 |
+
+Esta matriz é a fonte oficial de associação e pontuação.
+
+Cada pergunta deverá estar vinculada a um único dom.
+
+## 8. ORGANIZAÇÃO TEOLÓGICA DOS 20 DONS
+
+Além da matriz de pontuação, apresentar os dons organizados em três grupos, conforme a apostila.
+
+### GRUPO 1 — DONS ESPIRITUAIS
+
+Fundamentação: 1 Coríntios 12.
+
+Nove dons:
+
+**Dons de Revelação**
+- Palavra de sabedoria.
+- Palavra de conhecimento.
+- Discernimento de espírito.
+
+**Dons de Poder**
+- Fé.
+- Operação de milagres.
+- Cura.
+
+**Dons Vocais**
+- Profecia.
+- Variedade de línguas.
+- Interpretação de línguas.
+
+### GRUPO 2 — DONS MINISTERIAIS
+
+Fundamentação: Efésios 4.
+
+Cinco dons:
+- Apóstolo.
+- Profeta.
+- Evangelista.
+- Pastor.
+- Mestre.
+
+### GRUPO 3 — DONS OPERACIONAIS
+
+Fundamentação: Romanos 12.
+
+Seis dons:
+- Serviço.
+- Ensino.
+- Aconselhamento.
+- Liderança.
+- Misericórdia.
+- Generosidade.
+
+ATENÇÃO:
+
+Não confundir Profecia com Profeta.
+
+Não confundir Ensino com Mestre.
+
+Não fundir dons que aparecem separadamente na apostila.
+
+A organização dos grupos não deverá modificar a matriz de pontuação.
+
+## 9. ALGORITMO DE PONTUAÇÃO
+
+Implementar a seguinte lógica:
+
+Cada pergunta possui uma pontuação entre 0 e 3.
+
+Cada dom recebe cinco respostas.
+
+Pontuação mínima individual: 0.
+
+Pontuação máxima individual: 15.
+
+Pontuação máxima geral: 300.
+
+### Cálculo individual
+
+Para cada dom:
+
+PONTUAÇÃO = SOMA DAS CINCO RESPOSTAS ASSOCIADAS AO DOM.
+
+Exemplo:
+
+Generosidade:
+Questões 1, 21, 41, 61 e 81.
+
+Se as respostas forem:
+
+3 + 2 + 3 + 2 + 1 = 11 pontos.
+
+Percentual de identificação:
+
+(11 / 15) × 100 = 73,33%.
+
+### Fórmula
+
+Percentual = (Pontuação obtida / 15) × 100.
+
+### Faixas interpretativas propostas pelo Assessment COMET
+
+| Pontuação | Percentual | Interpretação |
+|---|---|---|
+| 0 a 3 | 0% a 20% | Baixa identificação |
+| 4 a 6 | 26,67% a 40% | Identificação discreta |
+| 7 a 9 | 46,67% a 60% | Identificação moderada |
+| 10 a 12 | 66,67% a 80% | Identificação elevada |
+| 13 a 15 | 86,67% a 100% | Identificação muito elevada |
+
+Para pontuações intermediárias, calcular o percentual real, sem arredondamentos que alterem a classificação.
+
+Essas faixas são parâmetros interpretativos operacionais do sistema, não classificações bíblicas nem normas cientificamente validadas.
+
+### Ranking
+
+O sistema deverá:
+
+1. Calcular os 20 resultados individualmente.
+2. Ordenar os dons pela pontuação obtida.
+3. Apresentar o ranking completo.
+4. Destacar os resultados de maior pontuação.
+5. Identificar empates.
+6. Não desempatar artificialmente.
+7. Não determinar uma quantidade fixa de dons predominantes.
+8. Não considerar automaticamente que pontuação baixa significa ausência do dom.
+
+Não criar um percentual geral de espiritualidade.
+
+Não somar os 20 dons para classificar a espiritualidade do participante.
+
+A avaliação é individual por dom.
+
+### Validação das respostas
+
+- Não permitir conclusão com perguntas sem resposta.
+- Salvar respostas progressivamente.
+- Permitir retomar o teste conforme o padrão existente.
+- Validar se existem exatamente 100 respostas.
+- Validar se cada resposta pertence ao intervalo 0 a 3.
+- Verificar se todos os 20 dons receberam cinco respostas.
+- Impedir geração de relatório incompleto.
+
+## 10. RELATÓRIO COMPLETO — DONS ESPIRITUAIS
+
+Criar um relatório próprio, independente dos outros testes.
+
+O relatório deverá seguir integralmente o padrão visual dos relatórios existentes no Assessment COMET.
+
+Não produzir um relatório resumido ou superficial.
+
+O documento deverá apresentar profundidade teológica, clareza de linguagem e aplicação prática.
+
+### CAPÍTULO 1 — IDENTIFICAÇÃO
+
+- Identificação do participante.
+- Data da avaliação.
+- Nome do instrumento.
+- Objetivo do teste.
+- Orientações de interpretação.
+
+### CAPÍTULO 2 — COMPREENDENDO OS DONS
+
+Explicar os três grupos apresentados na apostila:
+
+- Dons espirituais.
+- Dons ministeriais.
+- Dons operacionais.
+
+Apresentar a fundamentação bíblica correspondente.
+
+Explicar que os dons têm como finalidade a edificação do Corpo de Cristo e o serviço cristão.
+
+### CAPÍTULO 3 — PANORAMA DOS RESULTADOS
+
+Apresentar:
+
+- Gráfico geral dos 20 dons.
+- Pontuação individual.
+- Percentual de identificação.
+- Classificação interpretativa.
+- Ranking dos resultados.
+- Destaque dos resultados mais elevados.
+- Resultados intermediários.
+- Resultados de menor identificação.
+
+Utilizar os mesmos padrões gráficos e visuais dos demais relatórios.
+
+Preferencialmente utilizar gráfico de barras horizontal e representação comparativa dos 20 dons.
+
+Não esconder resultados de baixa pontuação.
+
+### CAPÍTULO 4 — ANÁLISE DOS DONS PREDOMINANTES
+
+Para cada dom de maior pontuação, apresentar uma análise aprofundada contendo:
+
+1. Nome do dom.
+2. Grupo ao qual pertence.
+3. Definição segundo a apostila.
+4. Fundamentação bíblica.
+5. Características associadas.
+6. Como esse dom pode se manifestar na vida cotidiana.
+7. Possíveis aplicações ministeriais.
+8. Como desenvolver esse dom.
+9. Cuidados e perigos apontados pela apostila.
+10. Perguntas de reflexão individual.
+
+Não criar características que não tenham fundamentação na apostila ou nas referências bíblicas.
+
+### CAPÍTULO 5 — ANÁLISE INDIVIDUAL DOS 20 DONS
+
+Apresentar os 20 dons, mesmo aqueles com pontuação baixa.
+
+Para cada um, apresentar:
+
+- Definição.
+- Pontuação obtida.
+- Percentual.
+- Interpretação individual.
+- Texto motivador original.
+- Desenvolvimento conforme a apostila.
+- Referências bíblicas.
+- Exercício do dom.
+- Perigos.
+- Reflexão.
+- Orientações práticas de desenvolvimento.
+
+A análise deverá respeitar o conteúdo específico de cada dom.
+
+Não utilizar uma explicação genérica repetida para todos.
+
+### CAPÍTULO 6 — COMBINAÇÕES E COMPLEMENTARIDADES
+
+Analisar como os resultados podem se complementar.
+
+Exemplos:
+
+- Liderança e serviço.
+- Pastor e misericórdia.
+- Ensino e palavra de conhecimento.
+- Palavra de sabedoria e aconselhamento.
+- Evangelista e fé.
+- Profecia e discernimento de espírito.
+- Generosidade e misericórdia.
+
+Esses exemplos não devem ser tratados como combinações obrigatórias ou como fórmulas bíblicas.
+
+O relatório deverá analisar as combinações a partir das pontuações reais do participante.
+
+Explicar possibilidades de atuação conjunta, complementaridades e pontos de atenção.
+
+### CAPÍTULO 7 — MATURIDADE E CUIDADOS NO EXERCÍCIO DOS DONS
+
+Utilizar os perigos e alertas apresentados pela apostila.
+
+Trabalhar especialmente:
+
+- Orgulho espiritual.
+- Autopromoção.
+- Falta de amor.
+- Abuso de autoridade.
+- Falta de discernimento.
+- Dependência excessiva da própria percepção.
+- Falta de equilíbrio emocional.
+- Excesso de envolvimento com os problemas dos outros.
+- Busca por reconhecimento.
+- Falta de responsabilidade no exercício ministerial.
+
+Utilizar as referências bíblicas pertinentes.
+
+Não confundir pontuação elevada com maturidade espiritual.
+
+### CAPÍTULO 8 — POSSIBILIDADES MINISTERIAIS
+
+Apresentar possibilidades de atuação conforme os resultados.
+
+Exemplos:
+
+- Ensino bíblico.
+- Discipulado.
+- Evangelismo.
+- Intercessão.
+- Aconselhamento.
+- Acompanhamento pastoral.
+- Liderança de ministérios.
+- Projetos sociais.
+- Missões.
+- Visitação.
+- Serviço e apoio à igreja.
+- Formação de novos líderes.
+
+As possibilidades devem ser apresentadas como caminhos a investigar, não como designações ministeriais automáticas.
+
+### CAPÍTULO 9 — PLANO DE DESENVOLVIMENTO MINISTERIAL
+
+Criar um plano individualizado.
+
+Organizar em:
+
+**Objetivos**
+- Quais dons merecem maior desenvolvimento?
+- Quais experiências podem ajudar?
+- Quais conhecimentos precisam ser aprofundados?
+
+**Ações práticas**
+- Estudos bíblicos.
+- Participação ministerial.
+- Acompanhamento pastoral.
+- Experiências práticas.
+- Exercícios de serviço.
+- Desenvolvimento de maturidade.
+
+**Acompanhamento**
+- Objetivos de 30 dias.
+- Objetivos de 60 dias.
+- Objetivos de 90 dias.
+
+Criar indicadores de acompanhamento e reflexão, sem transformar desenvolvimento espiritual em uma competição ou pontuação de desempenho.
+
+### CAPÍTULO 10 — AVALIAÇÃO PESSOAL
+
+Resgatar as perguntas de reflexão da página 78 da apostila:
+
+1. O que aprendi na Escola de Dons que despertou o dom que há em mim?
+2. O que pretendo fazer agora que descobri e/ou reafirmei meus dons?
+3. Que dons aparecem no resultado do teste de dons?
+4. Em que áreas ministeriais eu gostaria de usar esses dons?
+5. Quais são minhas possibilidades de ministério?
+
+Permitir que o participante registre suas respostas.
+
+### CAPÍTULO 11 — FUNDAMENTAÇÃO BÍBLICA
+
+Apresentar as referências bíblicas relacionadas aos 20 dons.
+
+Cada referência deverá conter:
+
+- Livro.
+- Capítulo.
+- Versículo.
+- Contextualização.
+- Relação com o dom correspondente.
+
+Quando reproduzir o texto bíblico integral, identificar a tradução utilizada e respeitar seus direitos de reprodução.
+
+Não inventar referências ou atribuir textos a passagens incorretas.
+
+### CAPÍTULO 12 — CONCLUSÃO
+
+Apresentar uma síntese individualizada.
+
+Explicar os principais resultados, as possibilidades de desenvolvimento e a importância de exercer os dons com amor, responsabilidade, humildade e maturidade.
+
+Encerrar com uma reflexão bíblica pertinente.
+
+## 11. UTILIZAÇÃO INTEGRAL DA APOSTILA
+
+A apostila original deverá ser cadastrada como fonte de conhecimento do instrumento.
+
+Utilizar as 78 páginas, não somente o questionário.
+
+O conteúdo deverá ser organizado internamente por assuntos:
+
+- Propósito.
+- Igreja e Corpo de Cristo.
+- Transformando paixão em missão.
+- Dons e trabalho em equipe.
+- Dons e criatividade.
+- Dons e saúde emocional.
+- Compreendendo os dons espirituais.
+- Compreendendo os dons ministeriais.
+- Compreendendo os dons operacionais.
+- Projeto ministerial.
+- Definições dos 20 dons.
+- Exercício dos dons.
+- Perigos e cuidados.
+- Referências bíblicas.
+- Questionário.
+- Matriz de pontuação.
+- Avaliação dos resultados.
+
+O relatório deverá utilizar essa base para aprofundar as interpretações.
+
+### Preservação do texto original
+
+Preservar os textos originais da apostila, distinguindo claramente:
+
+1. Conteúdo original da autora.
+2. Referências bíblicas.
+3. Interpretações produzidas pelo Assessment COMET.
+4. Recomendações individualizadas do IAN.
+
+Quando houver autorização de reprodução, disponibilizar o conteúdo original integral pertinente, inclusive como anexo documental quando solicitado.
+
+Não apresentar textos autorais como se fossem conteúdo original da apostila.
+
+Não modificar silenciosamente o significado do material.
+
+Se houver necessidade de correção ou contextualização teológica, apresentar a explicação separadamente.
+
+## 12. INTEGRAÇÃO DO IAN — INTELIGÊNCIA ARTIFICIAL DE NEURODESENVOLVIMENTO
+
+O IAN deverá receber uma base de conhecimento específica sobre Dons Espirituais.
+
+Ele deverá conhecer:
+
+- A apostila completa.
+- Os 20 dons.
+- Os três grupos de dons.
+- As 100 perguntas.
+- A matriz de pontuação.
+- A escala Likert.
+- O algoritmo.
+- As definições.
+- As referências bíblicas.
+- Os exercícios de desenvolvimento.
+- Os perigos de cada dom.
+- As possibilidades ministeriais.
+
+O IAN deverá atuar como orientador de compreensão e desenvolvimento ministerial, respeitando a perspectiva pastoral da apostila.
+
+### O que o IAN deverá conseguir fazer
+
+1. Explicar individualmente cada um dos 20 dons.
+2. Explicar as diferenças entre dons semelhantes.
+3. Interpretar os resultados individuais.
+4. Explicar por que determinado dom apresentou pontuação elevada ou baixa.
+5. Relacionar os dons predominantes.
+6. Identificar complementaridades.
+7. Explicar possíveis pontos de atenção.
+8. Sugerir possibilidades ministeriais.
+9. Orientar o desenvolvimento dos dons.
+10. Elaborar planos de desenvolvimento ministerial.
+11. Apresentar referências bíblicas.
+12. Responder perguntas sobre o conteúdo da apostila.
+13. Ajudar o participante a refletir sobre suas experiências.
+14. Orientar a preparação de um projeto ministerial.
+
+### Exemplos de perguntas que o IAN deverá responder
+
+- O que significa ter o dom de misericórdia?
+- Qual a diferença entre profecia e profeta?
+- Qual a diferença entre ensino e mestre?
+- Por que minha pontuação em liderança foi elevada?
+- Como posso desenvolver o dom de aconselhamento?
+- Quais são os perigos do dom de liderança?
+- Como meus dons podem trabalhar juntos?
+- Em quais ministérios posso servir?
+- Quais passagens bíblicas fundamentam meus resultados?
+- Como posso construir um projeto ministerial?
+
+### Regras de comportamento do IAN
+
+O IAN deverá:
+
+- Utilizar prioritariamente a apostila como fonte de referência.
+- Identificar quando estiver apresentando uma interpretação própria.
+- Fundamentar as explicações bíblicas.
+- Não inventar versículos.
+- Não inventar definições.
+- Não afirmar que o participante possui um chamado ministerial definitivo.
+- Não declarar que uma pessoa não possui determinado dom apenas por sua pontuação.
+- Não confundir manifestações de dons com maturidade espiritual.
+- Não substituir pastores, líderes ou acompanhamento pastoral.
+- Não misturar resultados deste teste com os outros instrumentos do Assessment COMET.
+
+**INDEPENDÊNCIA DO INSTRUMENTO:**
+
+O teste Dons Espirituais será independente.
+
+O IAN poderá atuar dentro do contexto desse teste e utilizar seus próprios resultados, mas não deverá cruzar automaticamente os dados com DISC, Big Five, SCARF ou outros instrumentos.
+
+Não criar correlações entre personalidade e dons espirituais sem fundamentação específica e autorização metodológica.
+
+## 13. REFERÊNCIAS BÍBLICAS E PERSPECTIVA PASTORAL
+
+Adotar a perspectiva teológica apresentada na apostila da Escola de Dons.
+
+Não substituir suas definições por interpretações genéricas encontradas na internet.
+
+Utilizar as referências bíblicas como fundamentação.
+
+Quando existirem divergências interpretativas dentro do cristianismo, priorizar a linha teológica da apostila e identificar eventuais contextualizações sem apresentar interpretações externas como se fossem parte do material original.
+
+O objetivo é orientar o desenvolvimento dos dons para a edificação do Corpo de Cristo.
+
+## 14. ARMAZENAMENTO E HISTÓRICO
+
+Utilizar a estrutura de armazenamento e histórico já existente no Assessment COMET.
+
+Registrar:
+
+- Identificação do participante.
+- Data da avaliação.
+- Respostas às 100 questões.
+- Pontuação dos 20 dons.
+- Percentuais.
+- Ranking.
+- Relatório gerado.
+- Respostas da avaliação pessoal.
+- Plano de desenvolvimento ministerial.
+
+Permitir consultar avaliações anteriores conforme as funcionalidades já existentes.
+
+Não criar um sistema paralelo de usuários, relatórios ou armazenamento.
+
+Preservar a integridade dos dados.
+
+## 15. VALIDAÇÕES E TESTES DE FUNCIONAMENTO
+
+Antes de concluir a implementação, executar os seguintes testes:
+
+**Teste 1 — Quantidade**
+- Conferir se existem exatamente 100 perguntas.
+
+**Teste 2 — Associação**
+- Conferir se cada pergunta está associada ao dom correto.
+
+**Teste 3 — Escala**
+- Verificar se as respostas possíveis são exclusivamente 0, 1, 2 e 3.
+
+**Teste 4 — Pontuação**
+- Testar todos os 20 cálculos individuais.
+
+**Teste 5 — Pontuação máxima**
+- Simular 100 respostas com valor 3.
+- Resultado esperado: 20 dons com 15 pontos cada.
+
+**Teste 6 — Pontuação mínima**
+- Simular 100 respostas com valor 0.
+- Resultado esperado: 20 dons com zero ponto.
+
+**Teste 7 — Distribuição**
+- Simular pontuações diferentes e verificar se o ranking corresponde aos resultados reais.
+
+**Teste 8 — Empates**
+- Verificar se resultados iguais permanecem empatados.
+
+**Teste 9 — Relatório**
+- Conferir se os 20 dons aparecem no relatório.
+- Conferir as referências bíblicas.
+- Conferir as definições e os cuidados de cada dom.
+
+**Teste 10 — IAN**
+- Verificar se responde corretamente sobre os 20 dons.
+- Verificar se utiliza a apostila.
+- Verificar se interpreta os resultados reais do participante.
+
+**Teste 11 — Visual**
+- Testar tema claro e escuro.
+- Testar desktop, tablet e celular.
+- Conferir gráficos, textos, paginação e PDF.
+
+**Teste 12 — Integração**
+- Verificar se o novo teste aparece em BÔNUS → FASE 1 → PROPÓSITO, RESILIÊNCIA E DONS.
+- Verificar se os testes anteriores continuam funcionando.
+
+## 16. REGRAS DE IMPLEMENTAÇÃO
+
+ATENÇÃO: estas instruções são obrigatórias.
+
+1. Não alterar outros testes.
+2. Não modificar algoritmos existentes.
+3. Não modificar relatórios existentes.
+4. Não alterar perguntas de outros instrumentos.
+5. Não alterar a identidade visual do Assessment COMET.
+6. Não reconstruir funcionalidades existentes.
+7. Não criar menus desnecessários.
+8. Não criar configurações técnicas para o usuário final.
+9. Não criar uma integração matemática com outros testes.
+10. Não remover dados ou históricos.
+11. Não substituir componentes já funcionais.
+12. Não alterar a estrutura geral do sistema.
+
+Antes de implementar, analisar a arquitetura atual e identificar os componentes reutilizáveis.
+
+Executar a implementação de forma isolada, respeitando os módulos existentes.
+
+Se alguma funcionalidade necessária já existir, reutilizá-la.
+
+Se houver conflito com alguma funcionalidade atual, não realizar alterações destrutivas: identificar o conflito e preservar o funcionamento existente.
+
+## 17. CRITÉRIO DE CONCLUSÃO
+
+A implementação somente poderá ser considerada concluída quando:
+
+- O teste estiver disponível na área BÔNUS.
+- A fase estiver identificada como PROPÓSITO, RESILIÊNCIA E DONS.
+- As 100 perguntas estiverem cadastradas.
+- A matriz de associação estiver correta.
+- O algoritmo estiver validado.
+- O relatório completo estiver funcionando.
+- A apostila estiver disponível como base de conhecimento.
+- O IAN conseguir explicar os dons e interpretar os resultados.
+- A identidade visual estiver consistente com o restante do Assessment COMET.
+- Os testes de funcionamento tiverem sido executados.
+
+Ao finalizar, apresentar um resumo objetivo contendo:
+
+1. O que foi implementado.
+2. Onde o teste está localizado.
+3. Quantidade de perguntas cadastradas.
+4. Confirmação da matriz de pontuação.
+5. Funcionamento do relatório.
+6. Funcionamento do IAN.
+7. Testes de validação realizados.
+8. Eventuais pendências.
+
+**RESULTADO ESPERADO:**
+
+Um instrumento completo de identificação e desenvolvimento dos Dons Espirituais, integrado ao Assessment COMET como teste independente na área BÔNUS, preservando integralmente o conteúdo metodológico da Escola de Dons e oferecendo um relatório profundo, fundamentado biblicamente e acompanhado pelo IAN.
+
+Executar a implementação sem descaracterizar ou comprometer qualquer funcionalidade existente do Assessment COMET.
+Skip to main content
+COMET-Assessment
+Gemini
+Gemini Helium
+Ran for 3 min 29 s
+
+Worked for 3 min 29 s
+Mapear normas, percentis e regras de desempate
+Concluída
+Adicionar notas explícitas de desempate
+Concluída
+Ajustar transparência normativa nos relatórios
+Concluída
+Validar compilação e lint do projeto
+Concluída
+A Etapa 4 foi concluída e validada (compilação e verificação de tipos sem erros), finalizando todas as correções da auditoria.
+O que foi ajustado:
+Transparência normativa: removidas alegações de percentis populacionais ou normas brasileiras validadas onde não existem no TKI, DERS-36, SD3 (Tríade Obscura), PERMA, Área Bônus, Mapa de Desafios e Landing Page — agora exibidos claramente como faixas de referência (ou médias EUA no DERS-36 / manual internacional no PERMA).
+Notas explícitas de desempate: adicionados avisos claros quando há empate exato no TKI (ordem fixa exibida), KTS (convicção ou polo padrão E/S/T/J), OEJTS 1.2 (24 → I/S/F/J), MBTI-40 (0 → E/S/T/J), Kolb (eixos contínuos ou CA/OR), DERS-36 (prioridades empatadas) e SD3 (posições compartilhadas no ranking e empate no topo).
+finalizamos?
+Gemini Helium
+Ran for 3 s
+
+Worked for 3 s
+Sim, finalizamos todas as etapas planejadas da auditoria — ajustes do DISC e as Etapas 1, 2, 3 e 4 estão concluídas, compiladas e sem erros de tipo.
+Se quiser, ainda podemos revisar algum texto estático pontual (como as citações de percentual populacional do manual MBTI) ou validar visualmente algum relatório específico; caso contrário, está tudo pronto.
+pode revisar
+Gemini Helium
+Ran for 2 min 37 s
+
+Worked for 2 min 37 s
+Localizar citações de população, percentil e normas restantes
+Concluída
+Esclarecer textos estáticos de perfil e metodologia
+Concluída
+Validar compilação e lint do projeto
+Concluída
+Revisão concluída: ajustei os textos estáticos restantes nos 16 perfis do MBTI (deixando explícito que os percentuais são estimativas históricas norte-americanas do manual MBTI/CPP, sem norma brasileira validada), na descrição intermediária de Neuroticismo do Big Five (referenciando a faixa intermediária da escala) e nos comentários de intensidade relativa do gráfico de DNA de Forças.
+Com isso, todas as etapas da auditoria — incluindo as correções de cálculo, remoção de valores sintéticos, tratamento de empates e transparência metodológica nos textos — estão finalizadas e o projeto compilou sem erros.
+perfeito, vamos incluir um novo teste, nos parametros do sistema, mesmo tipo de relatório e teste
+Gemini Helium
+Ran for 7 s
+
+Worked for 7 s
+Perfeito, estou pronto para integrar o novo teste seguindo o mesmo padrão de interface, relatório e rigor metodológico do sistema (validação de respostas em branco, desempate explícito e transparência sobre normas/referências).
+Me envie os detalhes do teste para eu começar:
+Qual é o teste (nome, objetivo e metodologia/referência teórica);
+Base de perguntas e escala (link do repositório GitHub ou os itens, alternativas e regras de inversão/pontuação);
+Onde ele entra (na trilha principal, nos testes bônus ou em alguma seção específica do painel).
+There was an unexpected error. Finish what you were doing.
+Gemini Helium
+Ran for 2 s
+
+Worked for 2 s
+Tudo está salvo e funcionando normalmente — a revisão anterior foi concluída e o projeto está compilando sem erros.
+Para incluir o novo teste no mesmo padrão do sistema, é só me enviar:
+Qual é o teste (nome, objetivo e metodologia/referência teórica);
+Perguntas, escala e regras de pontuação (ou o link do repositório GitHub, se houver);
+Onde ele deve aparecer (trilha principal, testes bônus ou outra seção do painel).
+Use as setas para cima e para baixo, Home e End para navegar entre os turnos, Enter para acessar um deles diretamente e Esc para voltar ao chat.
+Paste December 24, 2026 - 1:54PM
+text
+
+Nenhum arquivo escolhidoNenhum arquivo escolhido
+

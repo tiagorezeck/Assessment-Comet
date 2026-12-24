@@ -32,6 +32,7 @@ export type ChartType =
   | 'pcl5_clusters'
   | 'phq4_dual'
   | 'count_threshold'
+  | 'dons_ranking'
   | 'catalog_preview';
 
 export interface MethodologicalDossier {
@@ -105,7 +106,8 @@ export interface ActiveQuestionnaireConfig {
     | 'mean100'
     | 'asrs6'
     | 'pc_ptsd_5'
-    | 'pcl5';
+    | 'pcl5'
+    | 'dons_espirituais';
   missingPolicy: {
     strategy: 'require-complete' | 'prorate' | 'ignore';
     minAnswered?: number;

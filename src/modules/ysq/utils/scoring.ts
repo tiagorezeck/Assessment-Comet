@@ -11,7 +11,7 @@ export function getSeverityLevel(averageScore: number, highItemsCount: number): 
   if (averageScore >= 4.8 || (averageScore >= 4.2 && highItemsCount >= 3)) {
     return 'very_high';
   }
-  if (averageScore >= 3.6 || highItemsCount >= 2) {
+  if (averageScore >= 3.6 || (averageScore >= 3.0 && highItemsCount >= 2)) {
     return 'high';
   }
   if (averageScore >= 2.3) {
@@ -99,8 +99,8 @@ export function calculateAssessmentReport(
     const moderateSchemasCount = domainSchemas.filter((s) => s.severity === 'moderate').length;
 
     let severity: SeverityLevel = 'low';
-    if (averageScore >= 4.0 || activeSchemasCount >= 2) severity = 'high';
-    else if (averageScore >= 4.8) severity = 'very_high';
+    if (averageScore >= 4.8) severity = 'very_high';
+    else if (averageScore >= 4.0 || activeSchemasCount >= 2) severity = 'high';
     else if (averageScore >= 2.4 || activeSchemasCount >= 1) severity = 'moderate';
 
     return {
@@ -113,12 +113,14 @@ export function calculateAssessmentReport(
     };
   });
 
-  // 3. Overall Burden Index (% based on max possible score across all schemas)
-  // Max possible total is 90 * 6 = 540, Min is 90 * 1 = 90
-  const totalAnswersScore = Object.values(answers).reduce((acc, val) => acc + val, 0);
-  const overallBurdenIndex = Math.min(
-    100,
-    Math.round(((totalAnswersScore - 90) / (540 - 90)) * 100)
+  // 3. Overall Burden Index (% based on all 90 schema items: min = 90, max = 540)
+  const totalItemsScore = schemaResults.reduce((acc, s) => acc + s.rawScore, 0);
+  const totalItemsCount = schemaResults.reduce((acc, s) => acc + s.itemScores.length, 0) || 90;
+  const minTotal = totalItemsCount * 1;
+  const maxTotal = totalItemsCount * 6;
+  const overallBurdenIndex = Math.max(
+    0,
+    Math.min(100, Math.round(((totalItemsScore - minTotal) / (maxTotal - minTotal)) * 100))
   );
 
   // 4. Generate dynamic psychological narrative
@@ -210,15 +212,36 @@ export function calculateAssessmentReport(
     relationalAndWorkImpact =
       'Nos relacionamentos e no trabalho: Você costuma se comunicar com clareza, coopera bem com colegas, sabe dizer "não" com gentileza e não leva pequenos atritos do dia a dia para o lado pessoal.';
   } else {
-    relationalAndWorkImpact = `Nos relacionamentos e no trabalho: O seu padrão aponta que você pode estar sofrendo com ${
-      topSchemaIds.includes('pi') || topSchemaIds.includes('as')
-        ? 'sobrecarga crônica, cansaço mental e muita dificuldade para delegar tarefas ou descansar no fim de semana sem sentir um peso na consciência'
-        : topSchemaIds.includes('ab') || topSchemaIds.includes('pe')
-        ? 'insegurança quando as pessoas parecem distantes, necessidade constante de saber se está tudo bem na relação e medo de ficar sozinho'
-        : topSchemaIds.includes('sb') || topSchemaIds.includes('ba')
-        ? 'dificuldade em colocar limites firmes e dizer "não", acabando por fazer favores contra a própria vontade para manter a paz com os outros'
-        : 'tensão ao receber feedbacks ou cobranças, medo de errar na frente dos colegas e uma autocrítica rigorosa que não te deixa comemorar vitórias'
-    }.`;
+    let impactDescription =
+      'desgaste recorrente nos momentos de pressão que aciona reações automáticas do seu padrão principal';
+    if (topSchemaIds.includes('pi') || topSchemaIds.includes('as')) {
+      impactDescription =
+        'sobrecarga crônica, cansaço mental e dificuldade para delegar tarefas ou descansar sem culpa';
+    } else if (topSchemaIds.includes('gr') || topSchemaIds.includes('ai')) {
+      impactDescription =
+        'impaciência com regras, limites e rotinas repetitivas, além de dificuldade em sustentar disciplina constante ou ouvir "não"';
+    } else if (topSchemaIds.includes('ab') || topSchemaIds.includes('pe')) {
+      impactDescription =
+        'insegurança quando as pessoas parecem distantes, necessidade frequente de confirmação afetiva e receio de ficar sozinho';
+    } else if (topSchemaIds.includes('sb') || topSchemaIds.includes('ba')) {
+      impactDescription =
+        'dificuldade em colocar limites firmes e dizer "não", acabando por ceder contra a própria vontade para evitar atritos';
+    } else if (topSchemaIds.includes('da') || topSchemaIds.includes('is')) {
+      impactDescription =
+        'tendência a manter guarda elevada, desconfiar das intenções alheias e sentir que não pertence de verdade ao grupo';
+    } else if (topSchemaIds.includes('ie')) {
+      impactDescription =
+        'dificuldade em expressar emoções espontaneamente, passando uma imagem de frieza ou rigidez mesmo quando há desconforto por dentro';
+    } else if (topSchemaIds.includes('fr') || topSchemaIds.includes('di') || topSchemaIds.includes('vd')) {
+      impactDescription =
+        'dúvida sobre a própria capacidade diante de decisões importantes, medo de falhar e estado frequente de alerta para imprevistos';
+    } else if (topSchemaIds.includes('dv') || topSchemaIds.includes('pp') || topSchemaIds.includes('np')) {
+      impactDescription =
+        'tensão ao receber feedbacks ou cobranças, autocrítica rígida e foco rápido no que pode dar errado';
+    } else if (primarySchema?.plainExplanation) {
+      impactDescription = `sensibilidade ligada a "${primarySchema.name}": ${primarySchema.plainExplanation}`;
+    }
+    relationalAndWorkImpact = `Nos relacionamentos e no trabalho: O seu padrão aponta que você pode estar lidando com ${impactDescription}.`;
   }
 
   // Therapeutic & Development Priorities

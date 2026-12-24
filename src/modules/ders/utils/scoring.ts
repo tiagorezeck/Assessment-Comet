@@ -10,15 +10,15 @@ export function calculateDERS36(
   const calculatedAnswers: Record<number, number> = {};
 
   // Step 1: Ensure all 36 items exist and process item inversion
+  // Blank/invalid responses default to neutral (3), never 1 before inversion (which would turn blank into 5).
   DERS36_ITEMS.forEach((item) => {
-    const rawVal =
-      rawAnswers[item.id] && rawAnswers[item.id] >= 1 && rawAnswers[item.id] <= 5
-        ? rawAnswers[item.id]
-        : 1;
+    const rawCandidate = rawAnswers[item.id];
+    const hasValidAnswer = typeof rawCandidate === 'number' && rawCandidate >= 1 && rawCandidate <= 5;
+    const rawVal = hasValidAnswer ? rawCandidate : 3;
 
     completeRawAnswers[item.id] = rawVal;
 
-    // Apply Reverse Scoring if flagged: (6 - rawVal)
+    // Apply Reverse Scoring if flagged: (6 - rawVal). Neutral 3 stays 3.
     if (item.isReversed) {
       calculatedAnswers[item.id] = 6 - rawVal;
     } else {
@@ -139,28 +139,28 @@ export function getNormativeBand36(totalScore: number): {
   description: string;
   percentileEstimate: string;
 } {
-  // Gratz & Roemer (2004) normative benchmarks for DERS-36:
+  // Gratz & Roemer (2004) US-sample reference benchmarks for DERS-36 (sem validação normativa brasileira):
   // Non-clinical community sample mean ~ 78.0 (SD ~ 18.5)
   // Clinical sample mean ~ 118.5 (SD ~ 24.2)
   if (totalScore <= 68) {
     return {
-      label: 'Faixa de Alto Equilíbrio (Média Comunitária Saudável)',
+      label: 'Faixa de Alto Equilíbrio (Referência Comunitária)',
       shortLabel: 'Alto Equilíbrio',
       badgeColor:
         'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 border-emerald-300 dark:border-emerald-800',
       description:
         'Pontuação que indica boa consciência do que sente, clareza emocional e capacidade prática de lidar com as dificuldades do dia a dia.',
-      percentileEstimate: 'Percentil estimado ~ 10º a 30º (amostra geral)',
+      percentileEstimate: 'Ref. Gratz & Roemer (2004, amostra EUA): abaixo da média comunitária (sem norma BR)',
     };
   } else if (totalScore <= 98) {
     return {
-      label: 'Faixa Intermediária (Média Comunitária Habitual)',
+      label: 'Faixa Intermediária (Referência Comunitária)',
       shortLabel: 'Intermediária',
       badgeColor:
         'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 border-amber-300 dark:border-amber-800',
       description:
         'Dificuldades pontuais para manter o equilíbrio em momentos de muita exigência ou cansaço acumulado.',
-      percentileEstimate: 'Percentil estimado ~ 35º a 65º (amostra geral)',
+      percentileEstimate: 'Ref. Gratz & Roemer (2004, amostra EUA): faixa média comunitária (sem norma BR)',
     };
   } else if (totalScore <= 130) {
     return {
@@ -170,7 +170,7 @@ export function getNormativeBand36(totalScore: number): {
         'bg-orange-100 text-orange-800 dark:bg-orange-950/60 dark:text-orange-300 border-orange-300 dark:border-orange-800',
       description:
         'Pontuação parecida com a de pessoas que sentem maior desgaste emocional ou ansiedade e costumam se beneficiar de apoio e estratégias práticas.',
-      percentileEstimate: 'Percentil estimado ~ 70º a 88º (amostra geral) / ~ 45º (amostra clínica)',
+      percentileEstimate: 'Ref. Gratz & Roemer (2004, amostra EUA): acima da média comunitária (sem norma BR)',
     };
   } else {
     return {
@@ -180,7 +180,7 @@ export function getNormativeBand36(totalScore: number): {
         'bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300 border-rose-300 dark:border-rose-800',
       description:
         'Sinaliza desgaste emocional forte, dificuldade para notar e acalmar o que sente e reações impulsivas sob pressão, pedindo cuidado mais atento.',
-      percentileEstimate: 'Percentil estimado > 90º (amostra geral) / ~ 75º (amostra clínica)',
+      percentileEstimate: 'Ref. Gratz & Roemer (2004, amostra EUA): faixa clínica elevada (sem norma BR)',
     };
   }
 }
@@ -192,9 +192,21 @@ function determineDominantPattern(subscales: Record<SubscaleKey, SubscaleScore>)
   keyRisk: string;
   strength: string;
 } {
-  const highestSubscale = Object.values(subscales).reduce((prev, current) =>
-    current.percentage > prev.percentage ? current : prev
-  );
+  const allSubs = Object.values(subscales);
+  const maxPct = Math.max(...allSubs.map((s) => s.percentage));
+  const tiedTop = allSubs.filter((s) => s.percentage === maxPct);
+  const highestSubscale = tiedTop[0];
+
+  if (tiedTop.length > 1 && maxPct >= 45) {
+    const names = tiedTop.map((s) => s.name).join(' e ');
+    return {
+      title: `Padrão Misto Empatado (${names})`,
+      subtitle: 'Foco prioritário: Atuar nas frentes empatadas de forma integrada',
+      description: `As dimensões ${names} empataram como principais pontos de atenção (${maxPct}%). Isso indica vulnerabilidades simultâneas com peso semelhante na sua regulação emocional atual.`,
+      keyRisk: 'Sobrecarga combinada quando mais de um gatilho emocional atua ao mesmo tempo.',
+      strength: 'Reconhecimento equilibrado de onde concentrar o cuidado prático.',
+    };
+  }
 
   if (highestSubscale.key === 'consciencia' && highestSubscale.percentage >= 45) {
     return {
@@ -458,8 +470,12 @@ export function buildStructuredPsychoeducationalReflection(
     `Como ponto de apoio, a área mais equilibrada foi ${strongestResource.name} (${strongestResource.score}/${strongestResource.max}, ${strongestResource.percentage}%), que pode ajudar a sustentar avanços nas outras frentes.`,
     notesBlock,
     `2. Pontos que Pedem Mais Atenção`,
-    `• Prioridade 1: ${top1.name} (${top1.score}/${top1.max} · ${top1.percentage}%). ${top1.description}`,
-    `• Prioridade 2: ${top2.name} (${top2.score}/${top2.max} · ${top2.percentage}%). ${top2.description}`,
+    top1.percentage === top2.percentage
+      ? `• Prioridades empatadas (${top1.percentage}%): ${top1.name} (${top1.score}/${top1.max}) e ${top2.name} (${top2.score}/${top2.max}). ${top1.description} ${top2.description}`
+      : `• Prioridade 1: ${top1.name} (${top1.score}/${top1.max} · ${top1.percentage}%). ${top1.description}`,
+    ...(top1.percentage === top2.percentage
+      ? []
+      : [`• Prioridade 2: ${top2.name} (${top2.score}/${top2.max} · ${top2.percentage}%). ${top2.description}`]),
     `• Atenção especial: ${results.dominantPattern.keyRisk}`,
     ``,
     `3. Práticas Recomendadas para o Dia a Dia`,

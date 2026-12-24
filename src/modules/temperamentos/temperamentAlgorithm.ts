@@ -55,6 +55,7 @@ export interface TraitAnalysisResult {
   debilidades: TraitScore[];
   topQualities: TraitScore[];
   topDebilidades: TraitScore[];
+  isEstimatedFromGlobal?: boolean;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -354,10 +355,7 @@ export function calculateTraitScores(
   itemResponses?: Record<string, number>
 ): TraitAnalysisResult {
   const global = calculateGlobalPercentages(raw);
-
-  // Pesos determinísticos individuais para dar variação natural entre as qualidades e debilidades
-  const qualityWeights = [1.08, 0.95, 1.04, 0.92, 1.10, 0.94, 1.02, 0.96, 1.05];
-  const debilidadeWeights = [1.06, 0.94, 1.08, 0.92, 1.04, 0.96, 1.02, 0.98];
+  const hasIndividualResponses = Boolean(itemResponses && Object.keys(itemResponses).length > 0);
 
   const qualities: TraitScore[] = [];
   const debilidades: TraitScore[] = [];
@@ -367,18 +365,17 @@ export function calculateTraitScores(
   tempKeys.forEach((temp) => {
     const tempGlobalPct = global[temp] || 0;
 
-    // Calcula a pontuação base de intensidade proporcional ao percentual global do temperamento
-    const baseScore = computeBaseScoreForTemperament(tempGlobalPct);
+    // Sem respostas individuais por traço, todos os traços do mesmo temperamento recebem
+    // o mesmo valor-base do percentual global — nunca multiplicadores artificiais que
+    // fabricam vencedores e perdedores fixos.
+    const uniformGroupScore = Math.min(100, Math.max(0, Math.round(computeBaseScoreForTemperament(tempGlobalPct))));
 
     // Qualidades
     OFFICIAL_QUALITIES[temp].forEach((label, idx) => {
-      let score = 0;
-      if (itemResponses && itemResponses[label] !== undefined) {
-        score = itemResponses[label];
-      } else {
-        const weight = qualityWeights[idx % qualityWeights.length];
-        score = Math.min(100, Math.max(5, Math.round(baseScore * weight)));
-      }
+      const score =
+        itemResponses && typeof itemResponses[label] === 'number'
+          ? itemResponses[label]
+          : uniformGroupScore;
 
       qualities.push({
         id: `q_${temp}_${idx}`,
@@ -390,13 +387,10 @@ export function calculateTraitScores(
 
     // Debilidades
     OFFICIAL_DEBILIDADES[temp].forEach((label, idx) => {
-      let score = 0;
-      if (itemResponses && itemResponses[label] !== undefined) {
-        score = itemResponses[label];
-      } else {
-        const weight = debilidadeWeights[idx % debilidadeWeights.length];
-        score = Math.min(100, Math.max(5, Math.round(baseScore * weight)));
-      }
+      const score =
+        itemResponses && typeof itemResponses[label] === 'number'
+          ? itemResponses[label]
+          : uniformGroupScore;
 
       debilidades.push({
         id: `d_${temp}_${idx}`,
@@ -415,6 +409,7 @@ export function calculateTraitScores(
     debilidades,
     topQualities,
     topDebilidades,
+    isEstimatedFromGlobal: !hasIndividualResponses,
   };
 }
 

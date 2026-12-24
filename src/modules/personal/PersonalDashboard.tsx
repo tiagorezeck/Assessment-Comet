@@ -79,7 +79,7 @@ import { PERMAModule } from '../perma';
 import { TCIModule } from '../tci';
 import { KTSModule } from '../kts';
 import { ReacaoModule } from '../reacao';
-import { EneagramaModule, deriveFallbackEnneagramFromScores } from '../eneagrama';
+import { EneagramaModule } from '../eneagrama';
 import { OrigemDiscModule } from '../origem_disc';
 import { RodaVidaCompetenciasModule } from '../roda_vida_competencias';
 import {
@@ -2790,18 +2790,34 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
       {/* ── MODAL VISUALIZAÇÃO DO RELATÓRIO ENEAGRAMA (ÁREA BÔNUS) ── */}
       {viewingEneagramaRecord && (
         <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-50 dark:bg-slate-950 transition-colors">
-          <EneagramaModule
-            currentUser={currentUser}
-            initialViewMode="result"
-            initialResult={
-              viewingEneagramaRecord.eneagramaResult ||
-              deriveFallbackEnneagramFromScores(viewingEneagramaRecord.scores)
-            }
-            onClose={() => {
-              setViewingEneagramaRecord(null);
-              setTests(getStoredTests());
-            }}
-          />
+          {viewingEneagramaRecord.eneagramaResult ? (
+            <EneagramaModule
+              currentUser={currentUser}
+              initialViewMode="result"
+              initialResult={viewingEneagramaRecord.eneagramaResult}
+              onClose={() => {
+                setViewingEneagramaRecord(null);
+                setTests(getStoredTests());
+              }}
+            />
+          ) : (
+            <div className="min-h-screen flex items-center justify-center p-6">
+              <div className="max-w-md w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 text-center space-y-4">
+                <h3 className="text-lg font-black text-slate-900 dark:text-white">
+                  Resultado do Eneagrama indisponível
+                </h3>
+                <p className="text-sm text-slate-600 dark:text-slate-400">
+                  Este registro antigo não possui as respostas originais do Eneagrama salvas. Para evitar resultados fictícios, refaça a avaliação.
+                </p>
+                <button
+                  onClick={() => setViewingEneagramaRecord(null)}
+                  className="px-4 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-sm font-bold"
+                >
+                  Fechar
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       )}
 

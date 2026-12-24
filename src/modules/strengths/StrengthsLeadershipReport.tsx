@@ -77,7 +77,7 @@ export const StrengthsLeadershipReport: React.FC<StrengthsLeadershipReportProps>
           </h3>
           <p className="text-xs md:text-sm text-slate-500 dark:text-slate-400 mt-1">
             Mapeamento tridimensional das intensidades dos 12 talentos distribuídos ao longo da hélice dupla comportamental.
-            O diâmetro dos nós reflete o percentil normativo (PR).
+            O diâmetro dos nós reflete a intensidade absoluta (0–100).
           </p>
         </div>
 
@@ -148,11 +148,11 @@ export const StrengthsLeadershipReport: React.FC<StrengthsLeadershipReportProps>
                       {t.name}
                     </span>
                   </div>
-                  <span className="font-mono font-bold text-xs text-emerald-600 shrink-0">PR {t.score}</span>
+                  <span className="font-mono font-bold text-xs text-emerald-600 shrink-0">{t.score}/100</span>
                 </button>
               ))}
-              {talents.filter(t => t.score > 70).length === 0 && (
-                <p className="text-xs text-slate-400 italic">Nenhum talento acima de 70.</p>
+              {talents.filter(t => t.score >= 75).length === 0 && (
+                <p className="text-xs text-slate-400 italic">Nenhum talento em 75 ou mais.</p>
               )}
             </div>
           </div>
@@ -187,11 +187,11 @@ export const StrengthsLeadershipReport: React.FC<StrengthsLeadershipReportProps>
                       {t.name}
                     </span>
                   </div>
-                  <span className="font-mono font-bold text-xs text-blue-600 shrink-0">PR {t.score}</span>
+                  <span className="font-mono font-bold text-xs text-blue-600 shrink-0">{t.score}/100</span>
                 </button>
               ))}
-              {talents.filter(t => t.score >= 50 && t.score <= 69).length === 0 && (
-                <p className="text-xs text-slate-400 italic">Nenhum talento entre 50 e 69.</p>
+              {talents.filter(t => t.score >= 50 && t.score <= 74).length === 0 && (
+                <p className="text-xs text-slate-400 italic">Nenhum talento entre 50 e 74.</p>
               )}
             </div>
           </div>
@@ -226,11 +226,11 @@ export const StrengthsLeadershipReport: React.FC<StrengthsLeadershipReportProps>
                       {t.name}
                     </span>
                   </div>
-                  <span className="font-mono font-bold text-xs text-amber-600 shrink-0">PR {t.score}</span>
+                  <span className="font-mono font-bold text-xs text-amber-600 shrink-0">{t.score}/100</span>
                 </button>
               ))}
-              {talents.filter(t => t.score >= 26 && t.score <= 49).length === 0 && (
-                <p className="text-xs text-slate-400 italic">Nenhum talento entre 26 e 49.</p>
+              {talents.filter(t => t.score >= 25 && t.score <= 49).length === 0 && (
+                <p className="text-xs text-slate-400 italic">Nenhum talento entre 25 e 49.</p>
               )}
             </div>
           </div>
@@ -265,7 +265,7 @@ export const StrengthsLeadershipReport: React.FC<StrengthsLeadershipReportProps>
                       {t.name}
                     </span>
                   </div>
-                  <span className="font-mono font-bold text-xs text-rose-600 shrink-0">PR {t.score}</span>
+                  <span className="font-mono font-bold text-xs text-rose-600 shrink-0">{t.score}/100</span>
                 </button>
               ))}
               {talents.filter(t => t.score < 25).length === 0 && (
@@ -299,7 +299,7 @@ export const StrengthsLeadershipReport: React.FC<StrengthsLeadershipReportProps>
               12 Talentos Detalhados
             </h3>
             <p className="text-xs md:text-sm text-slate-500 dark:text-slate-400 mt-1">
-              Classificação em camadas de dominância, intensidade percentil e diretrizes de aplicação prática na liderança.
+              Classificação em camadas de intensidade (0–100) e diretrizes de aplicação prática na liderança.
             </p>
           </div>
 
@@ -366,9 +366,9 @@ export const StrengthsLeadershipReport: React.FC<StrengthsLeadershipReportProps>
                     {/* Barra de Progresso Percentil (PR) */}
                     <div className="space-y-1.5 pt-1">
                       <div className="flex items-center justify-between text-xs font-mono">
-                        <span className="text-slate-400 text-[11px]">Percentil Geral</span>
+                        <span className="text-slate-400 text-[11px]">Intensidade</span>
                         <strong style={{ color: domainMeta.color }} className="font-black text-sm">
-                          PR {talent.score}
+                          {talent.score}/100
                         </strong>
                       </div>
                       <StandardPrecisionRuler
@@ -470,7 +470,7 @@ export const StrengthsLeadershipReport: React.FC<StrengthsLeadershipReportProps>
                           {dom.label}
                         </h5>
                         <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">
-                          Média Percentil · PR {dom.avgScore}
+                          Média de Intensidade · {dom.avgScore}/100
                         </span>
                       </div>
                     </div>
@@ -503,7 +503,7 @@ export const StrengthsLeadershipReport: React.FC<StrengthsLeadershipReportProps>
                       Principal Talento: <strong className="text-slate-900 dark:text-white">{dom.topTalent.name}</strong>
                     </span>
                     <span className="font-mono font-bold text-xs px-2 py-0.5 rounded-md text-white" style={{ backgroundColor: dom.color }}>
-                      PR {dom.topTalent.score}
+                      {dom.topTalent.score}/100
                     </span>
                   </div>
                 </div>
@@ -520,7 +520,7 @@ export const StrengthsLeadershipReport: React.FC<StrengthsLeadershipReportProps>
                     >
                       <span>{t.icon}</span>
                       <span>{t.name}</span>
-                      <strong className="font-mono" style={{ color: dom.color }}>PR {t.score}</strong>
+                      <strong className="font-mono" style={{ color: dom.color }}>{t.score}/100</strong>
                     </span>
                   ))}
                 </div>

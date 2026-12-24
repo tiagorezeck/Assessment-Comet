@@ -71,16 +71,21 @@ export function calculateCompetenceScores(
 ): CompetenceScore[] {
   return COMPETENCES.map((comp) => {
     const compQuestions = COMPETENCE_QUESTIONS.filter((q) => q.competenceId === comp.id);
-    const details = compQuestions.map((q) => {
-      const raw = typeof competenceAnswers[q.id] === 'number' ? competenceAnswers[q.id] : 3;
-      return {
-        questionId: q.id,
-        rawScore: raw,
-        correctedScore: correctCompetenceAnswer(q.id, raw),
-      };
-    });
+    const details = compQuestions
+      .map((q) => {
+        const raw = competenceAnswers[q.id];
+        if (typeof raw !== 'number' || !Number.isFinite(raw) || raw < 1 || raw > 5) {
+          return null;
+        }
+        return {
+          questionId: q.id,
+          rawScore: raw,
+          correctedScore: correctCompetenceAnswer(q.id, raw),
+        };
+      })
+      .filter((item): item is NonNullable<typeof item> => item !== null);
     const sum = details.reduce((acc, item) => acc + item.correctedScore, 0);
-    const rawAverage = details.length ? sum / details.length : 3;
+    const rawAverage = details.length > 0 ? sum / details.length : 3;
     const clampedScore = Math.max(0, Math.min(10, ((rawAverage - 1) / 4) * 10));
     return {
       competenceId: comp.id,

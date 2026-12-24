@@ -7,7 +7,7 @@ export interface TalentScoreResult {
   domain: 'EXECUTING' | 'INFLUENCING' | 'RELATIONSHIP_BUILDING' | 'STRATEGIC_THINKING';
   rawScore?: number;
   theta?: number;
-  percentile: number; // PR de 1 a 99
+  percentile: number; // Intensidade relativa de 0 a 100 (nome de prop mantido por compatibilidade)
   rank: number; // 1 a 12
   tier?: 'DOMINANT' | 'SUPPORTING' | 'LESSER' | string;
   standardError?: number;
@@ -84,7 +84,7 @@ export const DnaHelixVisualizer: React.FC<DnaHelixVisualizerProps> = ({ talents 
     const xB = centerX - Math.sin(angle) * amplitude;
     const zIndexRatio = (Math.cos(angle) + 1) / 2; // Profundidade 3D simulada (0 a 1)
 
-    // Raio do nó baseado no percentil (de 8px a 20px)
+    // Raio do nó baseado na intensidade relativa de 0 a 100 (de 8px a 20px)
     const baseRadius = 8 + (talent.percentile / 100) * 12;
     const nodeRadius = baseRadius * (0.8 + zIndexRatio * 0.4);
 
@@ -132,7 +132,7 @@ export const DnaHelixVisualizer: React.FC<DnaHelixVisualizerProps> = ({ talents 
             Hélice Dupla do DNA de Forças (McKinsey Style)
           </h4>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            Mapeamento tridimensional dos 12 talentos. O diâmetro do nó reflete a intensidade do seu percentil (PR).
+            Mapeamento tridimensional dos 12 talentos. O diâmetro do nó reflete a intensidade absoluta (0–100).
           </p>
         </div>
 
@@ -254,7 +254,7 @@ export const DnaHelixVisualizer: React.FC<DnaHelixVisualizerProps> = ({ talents 
                       : 'fill-slate-600 dark:fill-slate-400 font-medium'
                   }`}
                 >
-                  #{node.talent.rank} {node.talent.name} (PR {node.talent.percentile})
+                  #{node.talent.rank} {node.talent.name} ({node.talent.percentile}/100)
                 </text>
               </g>
             );
@@ -281,8 +281,8 @@ export const DnaHelixVisualizer: React.FC<DnaHelixVisualizerProps> = ({ talents 
             </p>
             <div className="flex items-center justify-center gap-3 mt-2 pt-2 border-t border-slate-200 dark:border-slate-700/60 text-xs">
               <span className="text-slate-500 dark:text-slate-400">
-                Percentil:{' '}
-                <strong className="text-slate-900 dark:text-white font-mono">PR {hoveredTalent.percentile}</strong>
+                Intensidade:{' '}
+                <strong className="text-slate-900 dark:text-white font-mono">{hoveredTalent.percentile}/100</strong>
               </span>
               <span className="text-slate-500 dark:text-slate-400">
                 Theta: <strong className="text-slate-900 dark:text-white font-mono">{hoveredTalent.theta}</strong>

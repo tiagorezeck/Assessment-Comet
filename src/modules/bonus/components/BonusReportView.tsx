@@ -56,6 +56,8 @@ import {
 } from '../engine/reportEnricher';
 import { BonusCharts, CrossMethodComparisonVisual } from './BonusCharts';
 import { BonusDossierModal } from './BonusDossierModal';
+import { DONS_INSTRUMENT_ID } from '../data/donsEspirituaisData';
+import { DonsEspirituaisReportView } from './DonsEspirituaisReportView';
 
 interface BonusReportViewProps {
   result: BonusAssessmentResult;
@@ -98,6 +100,8 @@ export const BonusReportView: React.FC<BonusReportViewProps> = ({
     });
     return map;
   }, [allTestsByType, activeResult.participantName]);
+
+  const isDonsEspirituais = activeResult.instrumentId === DONS_INSTRUMENT_ID;
 
   const crossInsights = useMemo(
     () =>
@@ -1339,6 +1343,17 @@ export const BonusReportView: React.FC<BonusReportViewProps> = ({
     activeResult.instrumentCode,
     activeResult.instrumentTitle
   );
+
+  if (isDonsEspirituais) {
+    return (
+      <DonsEspirituaisReportView
+        result={activeResult}
+        catalogEntry={catalogEntry}
+        onRetake={onRetake}
+        onClose={onClose}
+      />
+    );
+  }
 
   return (
     <StandardReportShell

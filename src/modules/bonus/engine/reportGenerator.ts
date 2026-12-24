@@ -971,6 +971,48 @@ export function generatePersonalizedReport(
           };
         }
 
+        case 'inst:dons_espirituais:v1': {
+          const above80 = dims.filter((d) => d.percentage > 80);
+          const fifthScore = dims[Math.min(4, dims.length - 1)]?.score ?? 0;
+          const highlighted =
+            above80.length > 0 ? above80 : dims.filter((d) => d.score >= fifthScore);
+          const maxScore = Math.max(...dims.map((d) => d.score), 0);
+          const pctStr = `${(Math.round((maxScore / 15) * 10000) / 100).toFixed(2).replace('.', ',')}%`.replace(',00%', '%');
+          const highlightedNames = highlighted.map((t) => `${t.shortName} (${t.score}/15)`).join(', ');
+          return {
+            headlineResult:
+              above80.length > 0
+                ? `Dons Espirituais · ${above80.length} dom(ns) acima de 80%`
+                : `Dons Espirituais · Top ${highlighted.length} maiores pontuações`,
+            primaryMetricLabel: above80.length > 0 ? 'Acima de 80%' : 'Maior Pontuação',
+            primaryMetricValue: `${maxScore}/15 (${pctStr})`,
+            whatItMeans:
+              'O teste Dons Espirituais avalia individualmente 20 dons distribuídos entre Dons Espirituais (1 Coríntios 12), Dons Ministeriais (Efésios 4) e Dons Operacionais (Romanos 12). Não há soma geral de espiritualidade nem desempate artificial.',
+            respondentExplanation:
+              above80.length > 0
+                ? `Os dons com identificação acima de 80% (13–15 pontos) nesta avaliação foram: ${highlightedNames}.`
+                : `Nenhum dom ultrapassou 80%; os ${highlighted.length} maiores em pontuação foram: ${highlightedNames}.`,
+            mainCharacteristics: dims.map(
+              (d) => `${d.name}: ${d.score}/15 (${d.percentage.toFixed(2).replace('.', ',').replace(',00', '')}%) · ${d.bandLabel}`
+            ),
+            strengths: highlighted.map((t) => `Destaque atual: ${t.name} (${t.score}/15).`),
+            attentionPoints: [
+              'Exercer qualquer dom exige amor (1 Coríntios 13), humildade, responsabilidade e acompanhamento pastoral local.',
+              'Instrumento independente: não deve ser cruzado automaticamente com testes de personalidade (DISC, Big Five, SCARF).',
+            ],
+            practicalAppearances: [
+              {
+                domain: 'Vida pessoal',
+                text: 'Utilize os gráficos (Barras, Radar e Rede) e as referências bíblicas nos resultados para refletir e dialogar com sua liderança local.',
+              },
+            ],
+            howToDevelop: [
+              'Converse com seu pastor ou líder local sobre os dons em destaque e experimente oportunidades práticas de serviço em amor.',
+            ],
+            finalSummary: `Nos Dons Espirituais, os principais destaques foram: ${highlightedNames}. Todos os 20 dons são analisados individualmente, sem pontuação geral de espiritualidade e preservando empates.`,
+          };
+        }
+
         case 'inst:ipip_locus:v1': {
           const intD = dims.find((d) => d.dimensionId === 'locus-interno')!;
           const outD = dims.find((d) => d.dimensionId === 'locus-outros')!;

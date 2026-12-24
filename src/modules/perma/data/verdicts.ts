@@ -18,8 +18,8 @@ export interface ScoreClassification {
 }
 
 /**
- * Faixas normativas de referência para dimensões positivas (P, E, R, M, A, Saúde, Bem-Estar Geral)
- * baseadas no manual do PERMA-Profiler (Butler & Kern, 2016).
+ * Faixas de referência para dimensões positivas (P, E, R, M, A, Saúde, Bem-Estar Geral)
+ * baseadas no manual internacional do PERMA-Profiler (Butler & Kern, 2016), sem norma brasileira validada.
  */
 export function getScoreClassification(score: number): ScoreClassification {
   if (score >= 9.0) {
@@ -37,7 +37,7 @@ export function getScoreClassification(score: number): ScoreClassification {
       badgeClass:
         'bg-teal-50 text-teal-700 border border-teal-200 dark:bg-teal-500/15 dark:text-teal-300 dark:border-teal-500/30',
       colorClass: 'text-teal-600 dark:text-teal-400',
-      description: 'Nível robusto de bem-estar, acima da média populacional.',
+      description: 'Nível robusto de bem-estar segundo a faixa de referência internacional (Butler & Kern, 2016).',
     };
   }
   if (score >= 6.5) {

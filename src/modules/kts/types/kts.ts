@@ -50,6 +50,7 @@ export interface DimensionScore {
   convictionB?: number;
   decisiveItemsCount?: number;
   neutralItemsCount?: number;
+  tieBreakNote?: string;
 }
 
 export type TemperamentId = 'SP' | 'SJ' | 'NF' | 'NT';

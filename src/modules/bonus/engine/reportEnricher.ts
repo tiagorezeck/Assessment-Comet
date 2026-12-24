@@ -464,7 +464,7 @@ export function getChartReadingGuide(
           ? 'No WHOQOL-BREF, todos os 4 domínios (Físico, Psicológico, Social e Ambiente) estão convertidos na régua oficial da OMS de 0 a 100 pontos.'
           : id === 'inst:who5:v1'
           ? 'No WHO-5, a régua vai de 0 a 100: pontuações acima de 50 indicam bem-estar preservado; ≤ 50 sinalizam queda de vitalidade que merece atenção.'
-          : 'A régua mostra exatamente em qual faixa normativa sua soma total se posiciona dentro da amplitude mínima e máxima da escala.',
+          : 'A régua mostra exatamente em qual faixa de referência sua soma total se posiciona dentro da amplitude mínima e máxima da escala.',
         'Compare sempre os pilares entre si para perceber qual área sustenta seu equilíbrio e qual pede reforço prático.',
       ],
       howToRead:
@@ -947,6 +947,13 @@ export function getEnrichedFinalSummary(result: BonusAssessmentResult): string {
         return `No módulo de Propósito, seu pilar mais firme foi ${top.shortName} (${top.score}/25 · ${top.bandLabel}), com ${dir.score}/25 em Direção, ${val.score}/25 em Coerência de Valores e ${sig.score}/25 em Significado. Na prática, ${val.score >= 19 && dir.score >= 19 ? 'você sabe o que prioriza e usa seus valores como filtro claro na agenda' : `há base em ${top.shortName.toLowerCase()}, mas vale realinhar rotinas em ${low.shortName.toLowerCase()} (${low.score}/25) para reduzir atividades sem sentido`}.`;
       }
       break;
+    }
+
+    case 'inst:dons_espirituais:v1': {
+      const maxScore = Math.max(...dims.map((d) => d.score), 0);
+      const tops = dims.filter((d) => d.score === maxScore);
+      const topNames = tops.map((t) => `${t.shortName} (${t.score}/15)`).join(', ');
+      return `Nos Dons Espirituais, a maior identificação atual apareceu em: ${topNames}. Todos os 20 dons são avaliados individualmente (0–15 pontos), sem soma geral de espiritualidade e preservando todos os empates.`;
     }
 
     case 'inst:ipip_locus:v1': {

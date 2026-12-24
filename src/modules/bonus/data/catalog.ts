@@ -35,6 +35,10 @@ import {
   ipipLocusConfig,
   whoqolBrefConfig,
 } from './cometBonusQuestions';
+import {
+  DONS_INSTRUMENT_ID,
+  donsEspirituaisConfig,
+} from './donsEspirituaisData';
 import { toCometBonusTestId } from '../types/bonus';
 
 export const CATEGORY_META: Record<
@@ -44,8 +48,8 @@ export const CATEGORY_META: Record<
   '01_identidade': {
     id: '01_identidade',
     number: '01',
-    title: 'Identidade, Propósito & Resiliência',
-    subtitle: 'Engajamento analítico, controle interno, enfrentamento, resiliência e clareza de valores.',
+    title: 'Propósito, Resiliência e Dons',
+    subtitle: 'Resiliência, clareza de propósito e identificação e desenvolvimento dos dons espirituais, ministeriais e operacionais.',
     library: 'self_knowledge',
   },
   '02_potencial': {
@@ -106,7 +110,7 @@ export const INSTRUMENT_CATALOG: InstrumentCatalogEntry[] = [
     targetAudience: 'Trilha Principal COMET — Comportamento (Nível 5).',
     library: 'self_knowledge',
     category: '01_identidade',
-    categoryLabel: '01. Identidade, Propósito & Resiliência',
+    categoryLabel: '01. Propósito, Resiliência e Dons',
     status: 'conditional_non_commercial',
     statusLabel: 'Core COMET · Comportamento Nível 5 (Bloco 1/2)',
     statusReason: 'Bloco 1 da bateria integrada MBTI COMET (CC BY-NC-SA 4.0 / openjung).',
@@ -144,7 +148,7 @@ export const INSTRUMENT_CATALOG: InstrumentCatalogEntry[] = [
     targetAudience: 'Trilha Principal COMET — Comportamento (Nível 5).',
     library: 'self_knowledge',
     category: '01_identidade',
-    categoryLabel: '01. Identidade, Propósito & Resiliência',
+    categoryLabel: '01. Propósito, Resiliência e Dons',
     status: 'approved',
     statusLabel: 'Core COMET · Comportamento Nível 5 (Bloco 2/2)',
     statusReason: 'Integrado diretamente ao Nível 5 de Comportamento em sequência com o OEJTS 1.2 (72 itens).',
@@ -519,7 +523,7 @@ export const INSTRUMENT_CATALOG: InstrumentCatalogEntry[] = [
     targetAudience: 'Adultos em desenvolvimento pessoal e liderança.',
     library: 'self_knowledge',
     category: '01_identidade',
-    categoryLabel: '01. Identidade, Propósito & Resiliência',
+    categoryLabel: '01. Propósito, Resiliência e Dons',
     status: 'approved',
     statusLabel: 'Ativo · COMET Psicométricos (15 itens)',
     statusReason: 'Instrumento original PT-BR com 3 subescalas equilibradas.',
@@ -555,7 +559,7 @@ export const INSTRUMENT_CATALOG: InstrumentCatalogEntry[] = [
     targetAudience: 'Adultos em transição, carreira e alinhamento de vida.',
     library: 'self_knowledge',
     category: '01_identidade',
-    categoryLabel: '01. Identidade, Propósito & Resiliência',
+    categoryLabel: '01. Propósito, Resiliência e Dons',
     status: 'approved',
     statusLabel: 'Ativo · COMET Psicométricos (15 itens)',
     statusReason: 'Instrumento original PT-BR focado em direção, coerência de valores e significado.',
@@ -580,6 +584,54 @@ export const INSTRUMENT_CATALOG: InstrumentCatalogEntry[] = [
       reliabilityAndValidity: 'Escala formativa COMET.',
       brazilianAdaptationStatus: 'Desenvolvida nativamente em português brasileiro.',
       usageRightsStatus: 'Instrumento proprietário COMET Psicométricos.',
+    },
+  },
+  {
+    id: DONS_INSTRUMENT_ID,
+    code: 'Dons Espirituais',
+    title: 'DONS ESPIRITUAIS — Identificação e Desenvolvimento dos Dons',
+    shortDescription:
+      'Instrumento de autoconhecimento espiritual que auxilia na identificação das manifestações de dons espirituais, ministeriais e operacionais, oferecendo uma compreensão individualizada de seus resultados e possibilidades de desenvolvimento no serviço cristão.',
+    purpose:
+      'Auxiliar na identificação e compreensão individualizada dos 20 dons distribuídos entre dons espirituais (1 Coríntios 12), ministeriais (Efésios 4) e operacionais (Romanos 12), apoiando reflexão e desenvolvimento no serviço cristão.',
+    targetAudience: 'Pessoas e comunidades cristãs em jornada de autoconhecimento espiritual e desenvolvimento ministerial.',
+    library: 'self_knowledge',
+    category: '01_identidade',
+    categoryLabel: '01. Propósito, Resiliência e Dons',
+    status: 'approved',
+    statusLabel: 'Ativo · Escola de Dons (100 itens)',
+    statusReason: 'Baseado na estrutura oficial de 100 perguntas, 20 dons e matriz de correção da Apostila Atualizada Escola de Dons.',
+    sourceRepository: 'Apostila Atualizada Escola de Dons',
+    estimatedMinutes: 20,
+    chartType: 'dons_ranking',
+    chartTitle: 'Panorama dos 20 Dons Espirituais, Ministeriais e Operacionais',
+    chartDescription:
+      'Barras horizontais individuais (0 a 15 pontos · 0% a 100%) com preservação integral de empates e sem soma geral de espiritualidade.',
+    visibleInBonus: true,
+    activeConfig: donsEspirituaisConfig,
+    dossier: {
+      fullName: 'DONS ESPIRITUAIS — Identificação e Desenvolvimento dos Dons (100 Itens)',
+      originalAuthor: 'Apostila Atualizada Escola de Dons (material de referência pastoral)',
+      bibliographicReference:
+        'Apostila Atualizada Escola de Dons (páginas 1–78; questionário e matriz oficial nas páginas 69–78) · Fundamentação em 1 Coríntios 12, Efésios 4 e Romanos 12.',
+      versionUsed: 'Escola de Dons v1.0 (100 itens · 20 dons · 5 itens por dom)',
+      questionCount: 100,
+      evaluatedDimensions: [
+        'Dons Espirituais (1 Co 12): Palavra de sabedoria, Palavra de conhecimento, Discernimento de espírito, Fé, Operação de milagres, Cura, Profecia, Variedade de línguas, Interpretação de línguas',
+        'Dons Ministeriais (Ef 4): Apóstolo, Profeta, Evangelista, Pastor, Mestre',
+        'Dons Operacionais (Rm 12): Serviço, Ensino, Aconselhamento, Liderança, Misericórdia, Generosidade',
+      ],
+      responseScale: 'Escala Likert de 4 pontos sem ponto neutro: MUITO (3), ÀS VEZES (2), POUCO (1), NADA (0).',
+      scoringMethod:
+        'Soma individual das 5 perguntas associadas a cada dom segundo a matriz oficial A–T (0 a 15 pontos). Percentual = (pontuação ÷ 15) × 100. Sem pontuação geral de espiritualidade.',
+      reverseItemsHandling: 'Não há itens invertidos.',
+      interpretationCriteria:
+        'Faixas operacionais COMET (não bíblicas e não validadas cientificamente): 0–3 Baixa identificação; 4–6 Discreta; 7–9 Moderada; 10–12 Elevada; 13–15 Muito elevada. Empates são mantidos na mesma posição.',
+      reliabilityAndValidity:
+        'Instrumento formativo de autoconhecimento espiritual e reflexão ministerial. Não substitui acompanhamento pastoral local nem mede maturidade espiritual.',
+      brazilianAdaptationStatus: 'Aplicado em português conforme a apostila Escola de Dons.',
+      usageRightsStatus:
+        'Uso condicionado à referência original da Apostila Atualizada Escola de Dons. Trechos literais das páginas 1–78 não foram reproduzidos como citações da autora por ausência do arquivo PDF no ambiente.',
     },
   },
   {

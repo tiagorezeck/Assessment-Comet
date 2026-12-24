@@ -129,6 +129,24 @@ export function determineKolbResult(scores: KolbScores): KolbStyleKey {
   return top1[0];
 }
 
+export function describeKolbTieBreak(scores: KolbScores): string | null {
+  const quadrants = calculateKolbQuadrants(scores);
+  const sorted = (Object.entries(quadrants) as [KolbStyleKey, number][]).sort(
+    (a, b) => b[1] - a[1]
+  );
+  const topScore = sorted[0][1];
+  const tiedKeys = sorted.filter(([, val]) => val === topScore).map(([k]) => k);
+  if (tiedKeys.length <= 1) return null;
+
+  const names = tiedKeys.map((k) => KOLB_DISPLAY_META[k].namePt).join(', ');
+  const resolved = determineKolbResult(scores);
+  const exactAxisTie = scores.AC === scores.CE || scores.RO === scores.AE;
+  if (exactAxisTie) {
+    return `Empate exato nos quadrantes (${names} · ${topScore} pts) e em eixo contínuo (${scores.AC === scores.CE ? 'CA = EC' : ''}${scores.AC === scores.CE && scores.RO === scores.AE ? ' e ' : ''}${scores.RO === scores.AE ? 'OR = EA' : ''}). Para exibição principal, o desempate padrão prioriza CA sobre EC e OR sobre EA (${KOLB_DISPLAY_META[resolved].namePt}), mas os estilos empatados têm o mesmo peso no seu perfil.`;
+  }
+  return `Empate exato nos quadrantes (${names} · ${topScore} pts). O desempate foi feito pelos dois eixos contínuos de Kolb (CA−EC e EA−OR), indicando ${KOLB_DISPLAY_META[resolved].namePt} para exibição principal.`;
+}
+
 export function resolveEffectiveKolbKey(
   resultKey?: string,
   scores?: KolbScores

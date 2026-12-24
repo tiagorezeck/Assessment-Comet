@@ -110,17 +110,17 @@ export function calculateTKIAssessment(
     const raw = rawCounts[mode];
     const norm = TKI_NORMS[mode];
     let level: PercentileLevel = 'medium';
-    let label = 'Médio (Percentil 25% - 75%)';
+    let label = 'Médio (faixa de referência TKI)';
     let normDesc = norm.medDesc;
 
     if (raw <= norm.lowMax) {
       level = 'low';
-      label = 'Baixo (Percentil 0% - 25%)';
+      label = 'Baixo (faixa de referência TKI)';
       normDesc = norm.lowDesc;
       underusedModes.push(mode);
     } else if (raw > norm.medMax) {
       level = 'high';
-      label = 'Alto (Percentil 75% - 100%)';
+      label = 'Alto (faixa de referência TKI)';
       normDesc = norm.highDesc;
       overusedModes.push(mode);
     }
@@ -158,6 +158,21 @@ export function calculateTKIAssessment(
 
   const dominantMode = sortedModes[0];
   const secondaryMode = sortedModes[1];
+  const maxRawScore = scores[dominantMode].rawScore;
+  const tiedTopModes = sortedModes.filter((m) => scores[m].rawScore === maxRawScore);
+  const modePtNames: Record<TKIMode, string> = {
+    competing: 'Competição',
+    collaborating: 'Colaboração',
+    compromising: 'Compromisso',
+    avoiding: 'Abstenção',
+    accommodating: 'Acomodação',
+  };
+  const tieBreakNote =
+    tiedTopModes.length > 1
+      ? `Empate exato no escore máximo (${maxRawScore}/12 pts) entre ${tiedTopModes
+          .map((m) => modePtNames[m])
+          .join(', ')}. Para exibição principal, foi aplicada a ordem fixa de desempate (Colaboração > Competição > Compromisso > Acomodação > Abstenção), mas os modos empatados têm peso idêntico no seu resultado.`
+      : undefined;
 
   // 2D Matrix Centroid Coordinates (Assertiveness Y, Cooperativeness X)
   // Max potential weighted sum is 12 + 12 + 6 = 30
@@ -190,5 +205,6 @@ export function calculateTKIAssessment(
       assertiveness,
       cooperativeness,
     },
+    ...(tieBreakNote ? { tiedTopModes, tieBreakNote } : {}),
   };
 }

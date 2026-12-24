@@ -7,6 +7,11 @@ import {
   type BonusAssessmentResult,
   type InstrumentCatalogEntry,
 } from '../types/bonus';
+import {
+  DONS_INSTRUMENT_ID,
+  DONS_OFFICIAL_MATRIX,
+  type DomCode,
+} from './donsEspirituaisData';
 
 interface CarlosMeta {
   participantId: string;
@@ -215,6 +220,51 @@ function buildSimulatedAnswersForActiveInstrument(
       const target = idx % 3 === 0 ? 5 : 4;
       const raw = q.reverseScored ? 6 - target : target;
       answers[q.id] = clampToAvailableOption(raw, q.options ?? cfg.defaultOptions);
+    });
+    return answers;
+  }
+
+  // Demonstrativo realista — Dons Espirituais (100 itens, escala 0–3)
+  // 3 dons claramente acima de 80% (sem empates no Top 10: 15, 14, 13, 12, 11, 10, 9, 8, 7, 6)
+  // e distribuição gradual até os menores escores (5, 4, 3, 2, 1, 0).
+  // Nota matemática: há 20 dons para 16 inteiros possíveis (0–15), então os 12 primeiros
+  // ficam totalmente sem empates no destaque/faixa superior e as notas menores distribuem-se naturalmente.
+  if (entry.id === DONS_INSTRUMENT_ID) {
+    const targetTotals: Record<DomCode, number> = {
+      E: 15, // Ensino (100%) — >80%
+      C: 14, // Liderança (93,33%) — >80%
+      R: 13, // Palavra de sabedoria (86,67%) — >80%
+      D: 12, // Aconselhamento (80%)
+      S: 11, // Mestre (73,33%)
+      Q: 10, // Palavra de conhecimento (66,67%)
+      A: 9,  // Generosidade (60%)
+      I: 8,  // Evangelista (53,33%)
+      O: 7,  // Fé (46,67%)
+      G: 6,  // Pastor (40%)
+      P: 5,  // Discernimento de espírito (33,33%)
+      F: 4,  // Serviço (26,67%)
+      B: 4,  // Misericórdia (26,67%)
+      J: 3,  // Apóstolo (20%)
+      H: 3,  // Profecia (20%)
+      T: 2,  // Profeta (13,33%)
+      M: 2,  // Cura (13,33%)
+      L: 1,  // Variedade de línguas (6,67%)
+      N: 1,  // Operação de milagres (6,67%)
+      K: 0,  // Interpretação de línguas (0%)
+    };
+
+    const distributeTo5 = (total: number): number[] => {
+      const clamped = Math.max(0, Math.min(15, total));
+      const base = Math.floor(clamped / 5);
+      const rem = clamped % 5;
+      return [0, 1, 2, 3, 4].map((i) => base + (i < rem ? 1 : 0));
+    };
+
+    (Object.keys(DONS_OFFICIAL_MATRIX) as DomCode[]).forEach((code) => {
+      const vals = distributeTo5(targetTotals[code]);
+      DONS_OFFICIAL_MATRIX[code].forEach((qNum, i) => {
+        answers[`dons-q${qNum}`] = vals[i];
+      });
     });
     return answers;
   }

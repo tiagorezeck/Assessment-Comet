@@ -563,26 +563,3 @@ export function scoreEnneagram(answers: Record<number, number>): EnneagramResult
   };
 }
 
-export function deriveFallbackEnneagramFromScores(scores?: {
-  D?: number;
-  I?: number;
-  S?: number;
-  C?: number;
-}): EnneagramResult {
-  // Fallback seguro apenas caso um registro antigo sem eneagramaResult seja inspecionado
-  const d = scores?.D ?? 55;
-  const i = scores?.I ?? 55;
-  const s = scores?.S ?? 50;
-  const c = scores?.C ?? 50;
-
-  const syntheticAnswers: Record<number, number> = {};
-  ENNEAGRAM_QUESTIONS.forEach((q) => {
-    let base = 3;
-    if (q.type === 8 || q.type === 3) base = d >= 60 ? 5 : 3;
-    else if (q.type === 7 || q.type === 2) base = i >= 60 ? 5 : 3;
-    else if (q.type === 9 || q.type === 6) base = s >= 60 ? 5 : 3;
-    else if (q.type === 1 || q.type === 5 || q.type === 4) base = c >= 60 ? 5 : 3;
-    syntheticAnswers[q.id] = base;
-  });
-  return scoreEnneagram(syntheticAnswers);
-}

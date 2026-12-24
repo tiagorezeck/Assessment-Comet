@@ -1578,7 +1578,7 @@ export const RAW_TEMPLATES = [
       },
       {
         "score": "neutral",
-        "text": "Sua pontuação em Neuroticismo é média, dentro do padrão mais comum da população. Situações difíceis geram incômodo ou preocupação, mas você geralmente consegue processar o estresse e seguir em frente."
+        "text": "Sua pontuação em Neuroticismo é média, dentro da faixa intermediária da escala. Situações difíceis geram incômodo ou preocupação, mas você geralmente consegue processar o estresse e seguir em frente."
       },
       {
         "score": "high",

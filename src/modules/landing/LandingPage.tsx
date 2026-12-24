@@ -753,7 +753,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 </h3>
                 <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
                   Substitua formulários dispersos por uma infraestrutura única que entrega escores
-                  calculados, faixas normativas e relatórios estruturados para suas sessões.
+                  calculados, faixas de referência e relatórios estruturados para suas sessões.
                 </p>
 
                 <ul className="space-y-3 text-sm text-slate-700 dark:text-slate-300 pt-1">

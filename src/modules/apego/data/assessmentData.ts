@@ -277,16 +277,21 @@ export function calcularDiagnostico(respostas: Record<number, number>): Diagnost
   };
 
   TESTE_AVANCADO_DATA.forEach((item) => {
-    const notaBruta = respostas[item.id] ?? 3;
-    // Lógica de Correção de Itens Invertidos
-    const notaFinal = item.inverter ? 6 - notaBruta : notaBruta;
-    pontosPorDimensao[item.dimensao].push(notaFinal);
+    const notaBruta = respostas[item.id];
+    if (typeof notaBruta === 'number' && notaBruta >= 1 && notaBruta <= 5) {
+      // Lógica de Correção de Itens Invertidos (escala 1–5)
+      const notaFinal = item.inverter ? 6 - notaBruta : notaBruta;
+      pontosPorDimensao[item.dimensao].push(notaFinal);
+    }
   });
 
+  const mediaOuNeutro = (arr: number[]) =>
+    arr.length > 0 ? Number((arr.reduce((a, b) => a + b, 0) / arr.length).toFixed(2)) : 3;
+
   const medias: Record<DimensionId, number> = {
-    DEPEND: Number((pontosPorDimensao.DEPEND.reduce((a, b) => a + b, 0) / pontosPorDimensao.DEPEND.length).toFixed(2)),
-    ANXIETY: Number((pontosPorDimensao.ANXIETY.reduce((a, b) => a + b, 0) / pontosPorDimensao.ANXIETY.length).toFixed(2)),
-    CLOSE: Number((pontosPorDimensao.CLOSE.reduce((a, b) => a + b, 0) / pontosPorDimensao.CLOSE.length).toFixed(2)),
+    DEPEND: mediaOuNeutro(pontosPorDimensao.DEPEND),
+    ANXIETY: mediaOuNeutro(pontosPorDimensao.ANXIETY),
+    CLOSE: mediaOuNeutro(pontosPorDimensao.CLOSE),
   };
 
   const scoresFormatados = {
@@ -295,23 +300,23 @@ export function calcularDiagnostico(respostas: Record<number, number>): Diagnost
     CLOSE: medias.CLOSE.toFixed(2),
   };
 
-  // ÁRVORE DE DECISÃO CLÍNICA DO CÓDIGO FORNECIDO
-  let estiloId: StyleDiagnosis['id'] = 'desorganizado';
-
-  if (medias.ANXIETY <= 2.6 && medias.CLOSE >= 3.4 && medias.DEPEND >= 3.4) {
-    estiloId = 'seguro';
-  } else if (medias.ANXIETY >= 3.4 && medias.CLOSE < 3.4) {
-    estiloId = 'ansioso';
-  } else if (medias.ANXIETY <= 3.0 && medias.CLOSE < 3.0 && medias.DEPEND < 3.0) {
-    estiloId = 'evitativo';
-  } else {
-    estiloId = 'desorganizado';
-  }
-
   // Cálculo da dimensão de evasão para o modelo cartesiano (1.0 a 5.0)
   const proximidadeMedia = (medias.CLOSE + medias.DEPEND) / 2;
   const evasaoX = Math.max(1.0, Math.min(5.0, Number((6 - proximidadeMedia).toFixed(2))));
   const ansiedadeY = medias.ANXIETY;
+
+  // Classificação pelos 4 quadrantes de Bartholomew & Horowitz (1991) alinhada à matriz cartesiana (ponto médio 3.0).
+  // Apenas perfis com Ansiedade E Evasão efetivamente elevadas (> 3.0) são classificados como Desorganizado.
+  let estiloId: StyleDiagnosis['id'];
+  if (ansiedadeY > 3.0 && evasaoX > 3.0) {
+    estiloId = 'desorganizado';
+  } else if (ansiedadeY > 3.0 && evasaoX <= 3.0) {
+    estiloId = 'ansioso';
+  } else if (ansiedadeY <= 3.0 && evasaoX > 3.0) {
+    estiloId = 'evitativo';
+  } else {
+    estiloId = 'seguro';
+  }
 
   const totalRespondidas = Object.keys(respostas).length;
   const percentualConclusao = Math.round((totalRespondidas / TESTE_AVANCADO_DATA.length) * 100);
@@ -343,11 +348,11 @@ export const PRESETS_TESTE: Record<string, { label: string; desc: string; answer
   },
   ansioso: {
     label: 'Exemplo: Apego Ansioso',
-    desc: 'Hipervigilância, medo persistente de perda e desejo frequente de validação.',
+    desc: 'Hipervigilância, medo persistente de perda e desejo frequente de validação e proximidade.',
     answers: {
-      1: 4, 2: 3, 3: 4, 4: 3, 5: 3, 6: 4, 7: 2, 8: 4, 9: 3, 10: 4, 11: 3, 12: 3,
+      1: 5, 2: 2, 3: 2, 4: 4, 5: 4, 6: 2, 7: 4, 8: 2, 9: 4, 10: 2, 11: 4, 12: 2,
       13: 5, 14: 5, 15: 5, 16: 5, 17: 5, 18: 4, 19: 4, 20: 5, 21: 5, 22: 4, 23: 5, 24: 5,
-      25: 3, 26: 3, 27: 4, 28: 3, 29: 3, 30: 4, 31: 2, 32: 3, 33: 3, 34: 4, 35: 4, 36: 2,
+      25: 5, 26: 2, 27: 2, 28: 4, 29: 2, 30: 2, 31: 4, 32: 2, 33: 4, 34: 2, 35: 2, 36: 4,
     },
   },
   evitativo: {

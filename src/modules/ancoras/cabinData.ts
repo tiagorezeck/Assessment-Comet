@@ -315,6 +315,7 @@ export interface CabinScores {
  */
 export function calculateCabinScores(answers: Record<number, number>): CabinScores {
   const scaleScores: Record<number, number> = {};
+  const answeredScaleIds = new Set<number>();
   
   CABIN_SCALES.forEach((scale) => {
     const scaleItems = scale.itemIds;
@@ -327,8 +328,12 @@ export function calculateCabinScores(answers: Record<number, number>): CabinScor
         count += 1;
       }
     });
-    // Se não respondido, fallback seguro para 3.0 (neutro)
-    scaleScores[scale.id] = count > 0 ? Number((sum / count).toFixed(2)) : 3.0;
+    if (count > 0) {
+      answeredScaleIds.add(scale.id);
+      scaleScores[scale.id] = Number((sum / count).toFixed(2));
+    } else {
+      scaleScores[scale.id] = 3.0;
+    }
   });
 
   const dimensionScores: Record<SetpointCode, number> = {
@@ -344,14 +349,20 @@ export function calculateCabinScores(answers: Record<number, number>): CabinScor
 
   SETPOINT_DIMENSIONS.forEach((dim) => {
     let dimSum = 0;
+    let dimCount = 0;
     dim.scaleIds.forEach((sId) => {
-      dimSum += scaleScores[sId] || 3.0;
+      if (answeredScaleIds.has(sId)) {
+        dimSum += scaleScores[sId];
+        dimCount += 1;
+      }
     });
-    dimensionScores[dim.code] = Number((dimSum / dim.scaleIds.length).toFixed(2));
+    dimensionScores[dim.code] = dimCount > 0 ? Number((dimSum / dimCount).toFixed(2)) : 3.0;
   });
 
-  const allScores = Object.values(scaleScores);
-  const overallMean = Number((allScores.reduce((a, b) => a + b, 0) / allScores.length).toFixed(2));
+  const answeredScores = Array.from(answeredScaleIds).map((id) => scaleScores[id]);
+  const overallMean = answeredScores.length > 0
+    ? Number((answeredScores.reduce((a, b) => a + b, 0) / answeredScores.length).toFixed(2))
+    : 3.0;
   
   // Classificação
   const sortedScaleEntries = Object.entries(scaleScores)

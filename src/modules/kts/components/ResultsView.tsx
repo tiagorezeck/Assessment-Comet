@@ -98,6 +98,11 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
             </span>
           )}
         </div>
+        {score.tieBreakNote && (
+          <p className="text-[11px] text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/50 rounded-lg px-2.5 py-1.5 leading-snug">
+            {score.tieBreakNote}
+          </p>
+        )}
       </div>
     );
   };

@@ -83,8 +83,8 @@ export default function ModelGuideView({ initialModel = 'vark', onStartQuiz, emb
         {
           heading: locale === 'pt' ? 'O Fenômeno Multimodal' : 'The Multimodal Phenomenon',
           content: locale === 'pt'
-            ? 'Cerca de 60% a 70% da população adulta apresenta perfis multimodais (como V+A, V+R ou Equilibrado). Isso significa que a maioria das pessoas não depende de um único canal, mas sim da combinação sinérgica entre eles para alcançar compreensão profunda.'
-            : 'Roughly 60-70% of people test as multimodal (e.g., V+A, V+R, or Balanced), benefiting from multi-sensory study approaches.'
+            ? 'Estimativas da literatura internacional apontam que grande parte dos adultos (frequentemente citada entre ~60% e 70%) apresenta perfis multimodais (como V+A, V+R ou Equilibrado), sem norma populacional brasileira específica. Isso indica que a maioria das pessoas combina mais de um canal para aprender melhor.'
+            : 'International literature commonly notes that roughly 60-70% of respondents test as multimodal (e.g., V+A, V+R, or Balanced), benefiting from multi-sensory study approaches.'
         }
       ]
     },

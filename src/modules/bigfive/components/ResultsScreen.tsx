@@ -606,20 +606,20 @@ export const ResultsScreen: React.FC<ResultsScreenProps> = ({
     {
       id: 'normas',
       orderLabel: '4',
-      label: 'Normas Populacionais',
-      title: 'Comparativo com a Distribuição Populacional',
+      label: 'Escala de Referência',
+      title: 'Posicionamento na Escala (0–100%)',
       subtitle: hasHonestyFactor
-        ? 'Posicionamento relativo em relação à curva normal de referência do Big Six (OCEAN-H)'
-        : 'Posicionamento relativo em relação à curva normal de referência do IPIP-NEO-120',
+        ? 'Posição relativa de cada fator na escala Likert (ponto médio 50% — sem norma brasileira validada)'
+        : 'Posição relativa de cada fator do IPIP-NEO-120 na escala Likert (ponto médio 50% — sem norma BR validada)',
       icon: <TrendingUp className="w-4 h-4" />,
       accentColor: '#8B5CF6',
       render: () => (
         <section className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-5 sm:p-8 shadow-xs transition-colors">
           <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-2">
-            Comparativo com a Distribuição Populacional
+            Posicionamento na Escala (0–100%)
           </h3>
           <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mb-6 leading-relaxed">
-            Na população geral, os traços de personalidade Big Six (OCEAN-H) seguem um padrão comum conhecido como curva normal (em formato de sino, ou curva de Gauss). A maior parte das pessoas fica na faixa intermediária (entre 40% e 60%), enquanto pontuações abaixo de 30% ou acima de 70% indicam características mais intensas e menos frequentes.
+            As barras abaixo mostram a intensidade absoluta de cada fator na escala de 0% a 100%, tendo o ponto central (50%) apenas como referência teórica da escala Likert — não se trata de percentil populacional brasileiro validado. Valores entre 40% e 60% indicam expressão intermediária; abaixo de 30% ou acima de 70%, tendência mais marcada.
           </p>
 
           <div className="space-y-4">
@@ -632,7 +632,7 @@ export const ResultsScreen: React.FC<ResultsScreenProps> = ({
                       {domain.title}
                     </span>
                     <div className="flex items-center gap-3">
-                      <span className="text-slate-400 dark:text-slate-500">Média geral: ~50%</span>
+                      <span className="text-slate-400 dark:text-slate-500">Centro da escala: 50%</span>
                       <span className="font-extrabold text-violet-700 dark:text-violet-400 tabular-nums">
                         Seu valor: {domain.percentage}%
                       </span>
@@ -644,7 +644,7 @@ export const ResultsScreen: React.FC<ResultsScreenProps> = ({
                     accentColor={meta.color}
                     ticks={[25, 50, 75]}
                     benchmarkPercent={50}
-                    benchmarkTitle="Média da População (50%)"
+                    benchmarkTitle="Ponto Médio da Escala (50%)"
                   />
                 </div>
               );
@@ -667,7 +667,7 @@ export const ResultsScreen: React.FC<ResultsScreenProps> = ({
         <section className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-5 sm:p-8 shadow-xs space-y-6 transition-colors">
           <div>
             <span className="text-xs font-bold text-violet-600 dark:text-violet-400 uppercase tracking-wide">
-              Base Psicométrica &amp; Normativa
+              Base Psicométrica &amp; Referências
             </span>
             <h3 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white mt-1">
               {hasHonestyFactor

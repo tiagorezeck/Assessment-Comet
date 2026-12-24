@@ -273,24 +273,25 @@ export const ScientificDoc: React.FC<ScientificDocProps> = ({
         {(showAllSections || activeSection === 5) && (
           <div className="space-y-4">
             <h3 className="text-xl font-bold text-slate-900 dark:text-white border-b pb-2 border-slate-100 dark:border-slate-800">
-              5. Interpretação dimensional e normativa
+              5. Interpretação dimensional e referências da literatura
             </h3>
             <p className="text-xs">
-              O DERS-36 é dimensional. A leitura compara sua pontuação com distribuições normativas
-              de amostras comunitárias não clínicas e clínicas para orientar desenvolvimento pessoal
-              e autoconhecimento.
+              O DERS-36 é dimensional. A leitura compara sua pontuação com médias de referência
+              reportadas no estudo original (Gratz &amp; Roemer, 2004 — amostra norte-americana,
+              <strong> sem tabela normativa brasileira validada</strong>), servindo apenas para
+              autoconhecimento e desenvolvimento pessoal.
             </p>
             <div className="p-4 bg-slate-50 dark:bg-slate-800/50 rounded-xl space-y-2 text-xs">
               <span className="font-bold text-slate-900 dark:text-white block">
-                Pontos de Referência da Literatura:
+                Pontos de Referência da Literatura (amostra EUA, Gratz &amp; Roemer, 2004):
               </span>
               <ul className="list-disc pl-5 space-y-1">
                 <li>
-                  <strong>Adultos não clínicos (amostra comunitária):</strong> Média aproximada de
+                  <strong>Adultos não clínicos (amostra comunitária EUA):</strong> Média aproximada de
                   ~78,0 pontos (DP ~18,5).
                 </li>
                 <li>
-                  <strong>Amostras clínicas:</strong> Média aproximada de ~118,5 pontos (DP ~24,2).
+                  <strong>Amostras clínicas EUA:</strong> Média aproximada de ~118,5 pontos (DP ~24,2).
                 </li>
               </ul>
             </div>

@@ -34,10 +34,10 @@ export const MBTI_COMPLETE_PROFILES_N: Record<string, MbtiCompleteProfile> = {
   INTJ: {
     code: 'INTJ',
     archetypeTitle: 'Personalidade Arquiteto (Estrategista / Mentor)',
-    populationPct: '~2,1% da população (3,3% dos homens e 0,8% das mulheres)',
+    populationPct: '~2,1% (estimativa histórica EUA — manual MBTI/CPP; sem norma BR validada; 3,3% homens e 0,8% mulheres)',
     visaoGeral: [
       'Introversão (I), Intuição (N), Pensamento (T) e Julgamento (J): os INTJs combinam uma mente analítica voltada a sistemas complexos com determinação firme para transformar visões estratégicas em resultados concretos. Raras vezes se contentam com respostas superficiais; enxergam padrões invisíveis de longo prazo e trabalham com foco disciplinado para aperfeiçoar métodos, estruturas e organizações.',
-      'Representando cerca de 2,1% da população segundo o manual oficial do MBTI (CPP), o Arquiteto/Estrategista figura entre os perfis mais independentes e orientados à competência técnica, buscando compreender o funcionamento profundo da realidade para redesenhá-la com maior eficiência e coerência.',
+      'Estimado em cerca de 2,1% na amostra histórica norte-americana do manual MBTI (CPP, sem norma brasileira validada), o Arquiteto/Estrategista figura entre os perfis mais independentes e orientados à competência técnica, buscando compreender o funcionamento profundo da realidade para redesenhá-la com maior eficiência e coerência.',
     ],
     caracteristicasPersonalidade: [
       'Reservados e altamente introspectivos, os INTJs recarregam energia em silêncio e preferem interações objetivas com poucas pessoas intelectualmente estimulantes. Sua atenção dirige-se naturalmente a conceitos abstratos, projeções futuras e causas estruturais, em vez de detalhes rotineiros imediatos.',
@@ -110,10 +110,10 @@ export const MBTI_COMPLETE_PROFILES_N: Record<string, MbtiCompleteProfile> = {
   INTP: {
     code: 'INTP',
     archetypeTitle: 'Personalidade Lógico (Pensador / Arquiteto Conceitual)',
-    populationPct: '~3,3% da população (4,8% dos homens e 1,8% das mulheres)',
+    populationPct: '~3,3% (estimativa histórica EUA — manual MBTI/CPP; sem norma BR validada; 4,8% homens e 1,8% mulheres)',
     visaoGeral: [
       'Introversão (I), Intuição (N), Pensamento (T) e Percepção (P): os INTPs são movidos por uma curiosidade intelectual incansável para desvendar os princípios ocultos por trás de ideias, fenômenos e sistemas. Para eles, compreender o "porquê" e a coerência lógica de algo é mais gratificante do que acumular títulos ou seguir protocolos rígidos.',
-      'Presentes em cerca de 3,3% da população segundo os dados normativos do MBTI, o Lógico/Pensador destaca-se pela originalidade conceitual, pela capacidade de encontrar falhas em argumentos estabelecidos e pela busca contínua de modelos mentais mais precisos e elegantes.',
+      'Estimado em cerca de 3,3% em dados históricos norte-americanos do manual MBTI (CPP, sem norma brasileira validada), o Lógico/Pensador destaca-se pela originalidade conceitual, pela capacidade de encontrar falhas em argumentos estabelecidos e pela busca contínua de modelos mentais mais precisos e elegantes.',
     ],
     caracteristicasPersonalidade: [
       'Quietos e observadores à primeira vista, os INTPs mantêm um laboratório mental permanentemente ativo. Preferem dedicar tempo à reflexão solitária e a conversas profundas sobre teorias e possibilidades do que participar de socializações convencionais ou conversas triviais.',
@@ -186,10 +186,10 @@ export const MBTI_COMPLETE_PROFILES_N: Record<string, MbtiCompleteProfile> = {
   ENTJ: {
     code: 'ENTJ',
     archetypeTitle: 'Personalidade Comandante (Executivo / Marechal)',
-    populationPct: '~1,8% da população (2,7% dos homens e 0,9% das mulheres)',
+    populationPct: '~1,8% (estimativa histórica EUA — manual MBTI/CPP; sem norma BR validada; 2,7% homens e 0,9% mulheres)',
     visaoGeral: [
       'Extroversão (E), Intuição (N), Pensamento (T) e Julgamento (J): os ENTJs são líderes estratégicos natos que enxergam o quadro amplo, identificam ineficiências com rapidez e mobilizam pessoas e recursos para transformar objetivos ambiciosos em resultados mensuráveis.',
-      'Correspondendo a cerca de 1,8% da população na amostra normativa do MBTI, o Comandante destaca-se pela assertividade, visão sistêmica e disposição natural para assumir o leme em cenários desafiadores onde outros hesitam.',
+      'Estimado em cerca de 1,8% na amostra histórica norte-americana do manual MBTI (CPP, sem norma brasileira validada), o Comandante destaca-se pela assertividade, visão sistêmica e disposição natural para assumir o leme em cenários desafiadores onde outros hesitam.',
     ],
     caracteristicasPersonalidade: [
       'Energizados pela ação e pelo debate objetivo, os ENTJs preferem interagir diretamente com pessoas, estruturar decisões em voz alta e manter o grupo em movimento rumo a metas claras.',
@@ -262,10 +262,10 @@ export const MBTI_COMPLETE_PROFILES_N: Record<string, MbtiCompleteProfile> = {
   ENTP: {
     code: 'ENTP',
     archetypeTitle: 'Personalidade Inovador (Visionário / Inventor)',
-    populationPct: '~3,2% da população (4,0% dos homens e 2,4% das mulheres)',
+    populationPct: '~3,2% (estimativa histórica EUA — manual MBTI/CPP; sem norma BR validada; 4,0% homens e 2,4% mulheres)',
     visaoGeral: [
       'Extroversão (E), Intuição (N), Pensamento (T) e Percepção (P): os ENTPs são exploradores intelectuais ágeis, criativos e estimulados pelo debate de ideias. Onde a maioria enxerga um caminho fixo ou uma regra imutável, eles veem dezenas de alternativas possíveis e oportunidades de reinvenção.',
-      'Representando cerca de 3,2% da população nas tabelas de referência do MBTI, o Inovador combina raciocínio rápido com pensamento lateral, destacando-se na geração de conceitos novos, negociação criativa e adaptação a cenários incertos.',
+      'Estimado em cerca de 3,2% nas tabelas históricas norte-americanas do manual MBTI (CPP, sem norma brasileira validada), o Inovador combina raciocínio rápido com pensamento lateral, destacando-se na geração de conceitos novos, negociação criativa e adaptação a cenários incertos.',
     ],
     caracteristicasPersonalidade: [
       'Sociáveis, articulados e espirituosos, os ENTPs ganham energia ao debater conceitos, testar hipóteses em voz alta e interagir com pessoas de repertórios diversos.',
@@ -338,10 +338,10 @@ export const MBTI_COMPLETE_PROFILES_N: Record<string, MbtiCompleteProfile> = {
   INFJ: {
     code: 'INFJ',
     archetypeTitle: 'Personalidade Conselheiro (Advogado / Protetor)',
-    populationPct: '~1,5% da população (1,6% das mulheres e 1,3% dos homens — o mais raro)',
+    populationPct: '~1,5% (estimativa histórica EUA — manual MBTI/CPP; sem norma BR validada; 1,6% mulheres e 1,3% homens — o mais raro)',
     visaoGeral: [
       'Introversão (I), Intuição (N), Sentimento (F) e Julgamento (J): os INFJs unem uma percepção intuitiva profunda sobre as motivações humanas com senso ético elevado e disciplina para transformar propósito em ações estruturadas que melhorem a vida das pessoas.',
-      'Considerado o tipo mais raro da população geral (~1,5% segundo o manual do MBTI/CPP), o Conselheiro/Advogado raramente busca os holofotes, mas exerce influência silenciosa poderosa por sua integridade, visão de futuro e capacidade genuína de compreender o outro.',
+      'Considerado o tipo mais raro na amostra histórica norte-americana do manual MBTI/CPP (~1,5%, sem norma brasileira validada), o Conselheiro/Advogado raramente busca os holofotes, mas exerce influência silenciosa poderosa por sua integridade, visão de futuro e capacidade genuína de compreender o outro.',
     ],
     caracteristicasPersonalidade: [
       'Discretos e acolhedores, os INFJs precisam de períodos regulares de recolhimento para organizar o próprio mundo interno após interações intensas, pois costumam captar com facilidade as emoções e tensões do ambiente ao redor.',
@@ -414,10 +414,10 @@ export const MBTI_COMPLETE_PROFILES_N: Record<string, MbtiCompleteProfile> = {
   INFP: {
     code: 'INFP',
     archetypeTitle: 'Personalidade Filósofo (Mediador / Curador)',
-    populationPct: '~2% a 4,4% da população (4,6% das mulheres e 4,1% dos homens)',
+    populationPct: '~2% a 4,4% (estimativa histórica EUA — manual MBTI/CPP; sem norma BR validada; 4,6% mulheres e 4,1% homens)',
     visaoGeral: [
       'Introversão (I), Intuição (N), Sentimento (F) e Percepção (P): sempre que atuam para servir às pessoas e realizar seus ideais, os INFPs tornam-se profissionais brilhantes e extremamente dedicados. Por outro lado, se o trabalho parecer sem propósito, seu rendimento cai drasticamente. Eles se realizam plenamente em atividades alinhadas aos seus valores pessoais — mesmo tarefas técnicas, como aprender informática, ganham enorme sentido quando servem para ajudar outras pessoas.',
-      'Representando cerca de 2% a 4,4% da população nos estudos normativos do MBTI, o Filósofo/Curador (INFP) sonha com um mundo guiado pelo amor, pela criatividade e pela doação sincera, dedicando sua vida a aproximar a realidade desse ideal de harmonia.',
+      'Estimado em cerca de 2% a 4,4% em estudos históricos norte-americanos do manual MBTI (CPP, sem norma brasileira validada), o Filósofo/Curador (INFP) sonha com um mundo guiado pelo amor, pela criatividade e pela doação sincera, dedicando sua vida a aproximar a realidade desse ideal de harmonia.',
     ],
     caracteristicasPersonalidade: [
       'Os INFPs tendem a ser tranquilos e reservados; interações sociais intensas consomem sua energia. Interessam-se mais por ideias abstratas, significados ocultos e possibilidades futuras do que por detalhes imediatos. Em suas decisões, colocam valores humanos e preferências pessoais acima de critérios puramente impessoais, preferindo manter as opções abertas e adaptar-se com flexibilidade.',
@@ -490,10 +490,10 @@ export const MBTI_COMPLETE_PROFILES_N: Record<string, MbtiCompleteProfile> = {
   ENFJ: {
     code: 'ENFJ',
     archetypeTitle: 'Personalidade Protagonista (Professor / Pedagogo)',
-    populationPct: '~2,5% da população (3,3% das mulheres e 1,6% dos homens)',
+    populationPct: '~2,5% (estimativa histórica EUA — manual MBTI/CPP; sem norma BR validada; 3,3% mulheres e 1,6% homens)',
     visaoGeral: [
       'Extroversão (E), Intuição (N), Sentimento (F) e Julgamento (J): os ENFJs são líderes carismáticos e orientados a pessoas, naturalmente atentos ao potencial de cada indivíduo e habilidosos em unir grupos diversos em torno de metas significativas e humanizadas.',
-      'Representando cerca de 2,5% da população nos dados normativos do MBTI, o Protagonista/Professor combina calor relacional genuíno com visão intuitiva de futuro e capacidade prática de organização coletiva.',
+      'Estimado em cerca de 2,5% em dados históricos norte-americanos do manual MBTI (CPP, sem norma brasileira validada), o Protagonista/Professor combina calor relacional genuíno com visão intuitiva de futuro e capacidade prática de organização coletiva.',
     ],
     caracteristicasPersonalidade: [
       'Expressivos, comunicativos e empáticos, os ENFJs recarregam energia em trocas significativas e conexões humanas autênticas, lendo rapidamente o clima emocional de uma sala antes mesmo de alguém falar.',
@@ -566,10 +566,10 @@ export const MBTI_COMPLETE_PROFILES_N: Record<string, MbtiCompleteProfile> = {
   ENFP: {
     code: 'ENFP',
     archetypeTitle: 'Personalidade Ativista (Campeão / Inspirador)',
-    populationPct: '~8,1% da população (9,7% das mulheres e 6,4% dos homens)',
+    populationPct: '~8,1% (estimativa histórica EUA — manual MBTI/CPP; sem norma BR validada; 9,7% mulheres e 6,4% homens)',
     visaoGeral: [
       'Extroversão (E), Intuição (N), Sentimento (F) e Percepção (P): os ENFPs são comunicadores entusiastas e criativos que enxergam a vida como um campo aberto de possibilidades, conexões humanas significativas e projetos inspiradores.',
-      'Presentes em cerca de 8,1% da população segundo as amostras normativas do MBTI, o Ativista/Inspirador contagia equipes e ambientes com otimismo criativo, autenticidade afetiva e capacidade rara de conectar pessoas e ideias aparentemente distantes.',
+      'Estimado em cerca de 8,1% na amostra histórica norte-americana do manual MBTI (CPP, sem norma brasileira validada), o Ativista/Inspirador contagia equipes e ambientes com otimismo criativo, autenticidade afetiva e capacidade rara de conectar pessoas e ideias aparentemente distantes.',
     ],
     caracteristicasPersonalidade: [
       'Expansivos e espontâneos, os ENFPs se energizam ao conhecer pessoas autênticas, trocar ideias sem censura e explorar experiências novas que ampliem seu horizonte.',

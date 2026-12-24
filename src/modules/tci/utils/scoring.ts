@@ -20,23 +20,27 @@ export function calculateTciScores(answers: Record<number, number>): TciScores {
   };
 
   TCI_QUESTIONS.forEach((q) => {
-    let val = answers[q.id] ?? 3;
-    if (q.reverse) {
-      val = 6 - val;
+    const raw = answers[q.id];
+    if (typeof raw !== 'number' || !Number.isFinite(raw) || raw < 1 || raw > 5) {
+      return;
     }
+    const val = q.reverse ? 6 - raw : raw;
     const normalized = ((val - 1) / 4) * 100;
     dimSums[q.dimension].total += normalized;
     dimSums[q.dimension].count += 1;
   });
 
+  const avgOf = (key: string) =>
+    dimSums[key].count > 0 ? Math.round(dimSums[key].total / dimSums[key].count) : 50;
+
   return {
-    NS: Math.round(dimSums.NS.total / dimSums.NS.count),
-    HA: Math.round(dimSums.HA.total / dimSums.HA.count),
-    RD: Math.round(dimSums.RD.total / dimSums.RD.count),
-    P: Math.round(dimSums.P.total / dimSums.P.count),
-    SD: Math.round(dimSums.SD.total / dimSums.SD.count),
-    C: Math.round(dimSums.C.total / dimSums.C.count),
-    ST: Math.round(dimSums.ST.total / dimSums.ST.count),
+    NS: avgOf('NS'),
+    HA: avgOf('HA'),
+    RD: avgOf('RD'),
+    P: avgOf('P'),
+    SD: avgOf('SD'),
+    C: avgOf('C'),
+    ST: avgOf('ST'),
   };
 }
 

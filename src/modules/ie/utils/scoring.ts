@@ -73,21 +73,29 @@ export function calculateDimensionScores(answers: Record<number, LikertValue>): 
   const result: Partial<Record<DimensionId, DimensionScore>> = {};
 
   for (const dim of DIMENSIONS_LIST) {
-    let sum = 0;
+    let validSum = 0;
+    let validCount = 0;
     for (let qId = dim.questionStart; qId <= dim.questionEnd; qId++) {
-      const val = answers[qId] ?? 1;
-      sum += val;
+      const val = answers[qId];
+      if (typeof val === 'number' && Number.isFinite(val) && val >= 1 && val <= 5) {
+        validSum += val;
+        validCount++;
+      }
     }
 
-    const classification = getClassificationBand(sum);
+    const totalItems = dim.questionEnd - dim.questionStart + 1;
+    const score = validCount > 0 ? Math.round((validSum / validCount) * totalItems) : totalItems * 3;
+    const minScore = totalItems;
+    const span = totalItems * 4;
+    const classification = getClassificationBand(score);
     result[dim.id] = {
       dimensionId: dim.id,
       name: dim.name,
       shortName: dim.shortName,
-      score: sum,
+      score,
       classification,
       metaphor: dim.metaphor,
-      percentage: Math.round((sum / 40) * 100)
+      percentage: Math.max(0, Math.min(100, Math.round(((score - minScore) / span) * 100)))
     };
   }
 

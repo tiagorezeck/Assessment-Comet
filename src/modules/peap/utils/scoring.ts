@@ -437,9 +437,9 @@ export function calculateCometCrossAnalysis(
     planning:
       'Consegue desenhar planos considerando tanto o cenário ideal de crescimento quanto os testes necessários para situações difíceis.',
     decisionMaking:
-      opt.meanScore >= 3.5 && pess.meanScore < 2.5
+      quadrantKey === 'OTIMISMO_PURO'
         ? 'Decide rápido pensando nos ganhos; vale cuidar para não deixar de lado planos alternativos e garantias de saída.'
-        : opt.meanScore >= 3.5 && pess.meanScore >= 2.8
+        : quadrantKey === 'OTIMISMO_ESTRATEGICO'
         ? 'Decide com precisão e bom senso, olhando para os ganhos potenciais sem perder de vista os riscos envolvidos.'
         : 'Decide passo a passo e com cuidado, buscando provas concretas e proteção contra perdas.',
     changeManagement:
@@ -472,9 +472,9 @@ export function calculateCometCrossAnalysis(
  */
 export function generateDevelopmentPlan(
   _pos: PositivityResult,
-  opt: OptimismResult,
-  pess: PessimismResult,
-  _analysis: CometCrossAnalysis
+  _opt: OptimismResult,
+  _pess: PessimismResult,
+  analysis: CometCrossAnalysis
 ): DevelopmentPlan {
   let mainStrength: string;
   let mainAttentionPoint: string;
@@ -484,7 +484,7 @@ export function generateDevelopmentPlan(
   let professionalAction: string;
   let behavioralIndicator: string;
 
-  if (opt.meanScore >= 3.5 && pess.meanScore < 2.5) {
+  if (analysis.quadrantKey === 'OTIMISMO_PURO') {
     mainStrength =
       'Grande capacidade de iniciativa e entusiasmo que anima a equipe em torno de metas ousadas, sem hesitação desnecessária.';
     mainAttentionPoint =
@@ -499,7 +499,7 @@ export function generateDevelopmentPlan(
       'Montar um quadro simples de riscos (chance de acontecer x tamanho do impacto) para todo projeto que exija investimento alto.';
     behavioralIndicator =
       'Menos surpresas e retrabalhos nos projetos principais nos próximos 60 dias, confirmados pelo retorno da equipe técnica.';
-  } else if (opt.meanScore >= 3.5 && pess.meanScore >= 2.8) {
+  } else if (analysis.quadrantKey === 'OTIMISMO_ESTRATEGICO') {
     mainStrength =
       'Ótima visão estratégica, unindo coragem para buscar oportunidades (Otimismo Alto) com cuidado detalhado para evitar falhas (Pessimismo Alto).';
     mainAttentionPoint =
@@ -514,7 +514,7 @@ export function generateDevelopmentPlan(
       'Fazer uma reunião mensal só para reconhecer e comemorar entregas concluídas antes de abrir a lista de novos problemas e cobranças.';
     behavioralIndicator =
       'Mais tempo livre para pensar na estratégia e menos reuniões de emergência nos próximos 90 dias.';
-  } else if (opt.meanScore < 3.0 && pess.meanScore >= 3.0) {
+  } else if (analysis.quadrantKey === 'PESSIMISMO_DEFENSIVO') {
     mainStrength =
       'Forte capacidade de revisar processos, diagnosticar falhas e proteger os recursos contra decisões arriscadas.';
     mainAttentionPoint =

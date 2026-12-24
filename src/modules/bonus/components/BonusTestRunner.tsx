@@ -28,6 +28,7 @@ import { evaluateInstrument } from '../engine/scoringEngine';
 import { generatePersonalizedReport } from '../engine/reportGenerator';
 import { formatBonusDisplayTitle } from '../data/catalog';
 import { scrollPageToTop } from '../../../utils/scrollTop';
+import { DONS_INSTRUMENT_ID } from '../data/donsEspirituaisData';
 
 interface BonusTestRunnerProps {
   instrument: InstrumentCatalogEntry;
@@ -53,11 +54,53 @@ export const BonusTestRunner: React.FC<BonusTestRunnerProps> = ({
   onCancel,
 }) => {
   const cfg = instrument.activeConfig;
+  const isDonsDraftEnabled = instrument.id === DONS_INSTRUMENT_ID;
+  const draftStorageKey = `comet_bonus_draft_${instrument.id}_${participantId || participantName || 'anon'}`;
+
   const [stage, setStage] = useState<'intro' | 'quiz'>('intro');
-  const [currentIdx, setCurrentIdx] = useState<number>(0);
-  const [answers, setAnswers] = useState<Record<string, number>>({});
+  const [currentIdx, setCurrentIdx] = useState<number>(() => {
+    if (!isDonsDraftEnabled) return 0;
+    try {
+      const raw = localStorage.getItem(draftStorageKey);
+      if (raw) {
+        const parsed = JSON.parse(raw) as { currentIdx?: number };
+        if (typeof parsed.currentIdx === 'number' && parsed.currentIdx >= 0) {
+          return parsed.currentIdx;
+        }
+      }
+    } catch {
+      // ignore storage errors
+    }
+    return 0;
+  });
+  const [answers, setAnswers] = useState<Record<string, number>>(() => {
+    if (!isDonsDraftEnabled) return {};
+    try {
+      const raw = localStorage.getItem(draftStorageKey);
+      if (raw) {
+        const parsed = JSON.parse(raw) as { answers?: Record<string, number> };
+        if (parsed.answers && typeof parsed.answers === 'object') {
+          return parsed.answers;
+        }
+      }
+    } catch {
+      // ignore storage errors
+    }
+    return {};
+  });
   const [visitedIndices, setVisitedIndices] = useState<Set<number>>(() => new Set([0]));
   const [statusModal, setStatusModal] = useState<AssessmentBlockStatus>(null);
+
+  useEffect(() => {
+    if (!isDonsDraftEnabled) return;
+    try {
+      if (Object.keys(answers).length > 0) {
+        localStorage.setItem(draftStorageKey, JSON.stringify({ answers, currentIdx }));
+      }
+    } catch {
+      // ignore storage quota errors
+    }
+  }, [answers, currentIdx, draftStorageKey, isDonsDraftEnabled]);
   const [timeCheckStats, setTimeCheckStats] = useState<{
     elapsedSeconds: number;
     minRequiredSeconds: number;
@@ -221,6 +264,13 @@ export const BonusTestRunner: React.FC<BonusTestRunnerProps> = ({
     setVisitedIndices(new Set([0]));
     setValidationError('');
     setStatusModal(null);
+    if (isDonsDraftEnabled) {
+      try {
+        localStorage.removeItem(draftStorageKey);
+      } catch {
+        // ignore storage errors
+      }
+    }
     resetTimer();
   };
 
@@ -303,6 +353,13 @@ export const BonusTestRunner: React.FC<BonusTestRunnerProps> = ({
       bonusResult,
     };
 
+    if (isDonsDraftEnabled) {
+      try {
+        localStorage.removeItem(draftStorageKey);
+      } catch {
+        // ignore storage errors
+      }
+    }
     saveCompletedTest(record);
     onComplete(record);
   };

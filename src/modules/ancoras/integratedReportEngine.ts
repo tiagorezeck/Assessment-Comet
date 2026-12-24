@@ -171,14 +171,21 @@ export function calculateAncorasAverages(
   const sums: Record<AnchorLetter, number> = {
     A: 0, B: 0, C: 0, D: 0, E: 0, F: 0, G: 0, H: 0,
   };
+  const counts: Record<AnchorLetter, number> = {
+    A: 0, B: 0, C: 0, D: 0, E: 0, F: 0, G: 0, H: 0,
+  };
   ANCORAS_QUESTIONS.forEach((q) => {
-    const base = ratings[q.number] || 0;
+    const raw = ratings[q.number];
+    if (typeof raw !== 'number' || !Number.isFinite(raw) || raw <= 0) {
+      return;
+    }
     const extra = bonus.includes(q.number) ? 4 : 0;
-    sums[q.anchor] += base + extra;
+    sums[q.anchor] += raw + extra;
+    counts[q.anchor] += 1;
   });
   const averages: Partial<Record<AnchorLetter, number>> = {};
   (['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'] as AnchorLetter[]).forEach((l) => {
-    averages[l] = sums[l] / 5;
+    averages[l] = counts[l] > 0 ? sums[l] / counts[l] : 0;
   });
   return averages as Record<AnchorLetter, number>;
 }

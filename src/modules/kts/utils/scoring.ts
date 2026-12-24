@@ -25,6 +25,7 @@ interface GradualContribution {
   convictionB: number;
   isDecisive: boolean;
   isNeutral: boolean;
+  isAnswered: boolean;
 }
 
 function getResponseWeights(response?: QuestionResponse): GradualContribution {
@@ -36,6 +37,7 @@ function getResponseWeights(response?: QuestionResponse): GradualContribution {
       convictionB: 0,
       isDecisive: false,
       isNeutral: false,
+      isAnswered: false,
     };
   }
 
@@ -49,6 +51,7 @@ function getResponseWeights(response?: QuestionResponse): GradualContribution {
           convictionB: 0.0,
           isDecisive: true,
           isNeutral: false,
+          isAnswered: true,
         };
       case 2:
         return {
@@ -58,6 +61,7 @@ function getResponseWeights(response?: QuestionResponse): GradualContribution {
           convictionB: 0.0,
           isDecisive: false,
           isNeutral: false,
+          isAnswered: true,
         };
       case 3:
         return {
@@ -67,6 +71,7 @@ function getResponseWeights(response?: QuestionResponse): GradualContribution {
           convictionB: 0.0,
           isDecisive: false,
           isNeutral: true,
+          isAnswered: true,
         };
       case 4:
         return {
@@ -76,6 +81,7 @@ function getResponseWeights(response?: QuestionResponse): GradualContribution {
           convictionB: 0.45,
           isDecisive: false,
           isNeutral: false,
+          isAnswered: true,
         };
       case 5:
         return {
@@ -85,6 +91,7 @@ function getResponseWeights(response?: QuestionResponse): GradualContribution {
           convictionB: 1.0,
           isDecisive: true,
           isNeutral: false,
+          isAnswered: true,
         };
     }
   }
@@ -97,6 +104,7 @@ function getResponseWeights(response?: QuestionResponse): GradualContribution {
       convictionB: 0.0,
       isDecisive: true,
       isNeutral: false,
+      isAnswered: true,
     };
   }
   if (response.choice === 'B') {
@@ -107,6 +115,7 @@ function getResponseWeights(response?: QuestionResponse): GradualContribution {
       convictionB: 1.0,
       isDecisive: true,
       isNeutral: false,
+      isAnswered: true,
     };
   }
 
@@ -117,6 +126,7 @@ function getResponseWeights(response?: QuestionResponse): GradualContribution {
     convictionB: 0,
     isDecisive: false,
     isNeutral: false,
+    isAnswered: false,
   };
 }
 
@@ -137,6 +147,7 @@ interface DimensionAggregate {
   convictionB: number;
   decisiveItemsCount: number;
   neutralItemsCount: number;
+  answeredItemsCount: number;
 }
 
 function aggregateColumns(
@@ -149,11 +160,14 @@ function aggregateColumns(
   let convictionB = 0;
   let decisiveItemsCount = 0;
   let neutralItemsCount = 0;
+  let answeredItemsCount = 0;
 
   for (const col of cols) {
     const qIds = COLUMN_QUESTIONS[col];
     for (const qId of qIds) {
       const c = getResponseWeights(responses[qId]);
+      if (!c.isAnswered) continue;
+      answeredItemsCount++;
       scoreA += c.weightA;
       scoreB += c.weightB;
       convictionA += c.convictionA;
@@ -170,6 +184,7 @@ function aggregateColumns(
     convictionB: Math.round(convictionB * 100) / 100,
     decisiveItemsCount,
     neutralItemsCount,
+    answeredItemsCount,
   };
 }
 
@@ -184,24 +199,36 @@ function buildDimensionScore<
   itemCount: number,
   agg: DimensionAggregate
 ): DimensionScore {
-  const total = agg.scoreA + agg.scoreB || itemCount;
-  const percentA = Math.round((agg.scoreA / total) * 100);
+  const total = agg.scoreA + agg.scoreB;
+  const percentA = total > 0 ? Math.round((agg.scoreA / total) * 100) : 50;
   const percentB = 100 - percentA;
 
   // Desempate profundo por convicção gradual (respostas extremas 1 vs 5) caso os pesos empatem
   const diff = agg.scoreA - agg.scoreB;
-  const isADominant =
-    Math.abs(diff) > 0.001
-      ? diff > 0
-      : agg.convictionA >= agg.convictionB;
+  const isWeightedTie = Math.abs(diff) <= 0.001;
+  const isADominant = !isWeightedTie
+    ? diff > 0
+    : agg.convictionA >= agg.convictionB;
   const dominant = isADominant ? letterA : letterB;
 
-  const netDirectionalRatio = Math.abs(agg.scoreA - agg.scoreB) / (total || 1);
+  let tieBreakNote: string | undefined;
+  if (isWeightedTie && agg.answeredItemsCount > 0) {
+    if (Math.abs(agg.convictionA - agg.convictionB) > 0.001) {
+      tieBreakNote = `Empate exato nos pesos (${letterA}/${letterB}): desempatado para ${dominant} pelo maior índice de convicção nas respostas extremas (1 vs 5).`;
+    } else {
+      tieBreakNote = `Empate exato nos pesos e na convicção (${letterA}/${letterB}): exibida a letra ${letterA} por regra padrão de desempate — na prática, há equilíbrio entre os dois polos.`;
+    }
+  }
+
+  const completeness = itemCount > 0 ? Math.min(1, agg.answeredItemsCount / itemCount) : 0;
+  const netDirectionalRatio = total > 0 ? Math.abs(agg.scoreA - agg.scoreB) / total : 0;
   const netConvictionRatio =
-    Math.abs(agg.convictionA - agg.convictionB) / (itemCount || 1);
+    agg.answeredItemsCount > 0
+      ? Math.abs(agg.convictionA - agg.convictionB) / agg.answeredItemsCount
+      : 0;
   const clarityIndex = Math.min(
     100,
-    Math.round((netDirectionalRatio * 0.7 + netConvictionRatio * 0.3) * 100)
+    Math.round((netDirectionalRatio * 0.7 + netConvictionRatio * 0.3) * completeness * 100)
   );
 
   return {
@@ -221,6 +248,7 @@ function buildDimensionScore<
     convictionB: agg.convictionB,
     decisiveItemsCount: agg.decisiveItemsCount,
     neutralItemsCount: agg.neutralItemsCount,
+    ...(tieBreakNote ? { tieBreakNote } : {}),
   };
 }
 

@@ -103,6 +103,8 @@ export interface TKIAssessmentResult {
     assertiveness: number; // 0 - 100
     cooperativeness: number; // 0 - 100
   };
+  tiedTopModes?: TKIMode[];
+  tieBreakNote?: string;
 }
 
 export interface UserAuth {

@@ -18,7 +18,7 @@ import { PontosFracosDesafiosSection } from '../PontosFracosDesafiosSection';
 import { CamadasComportamentoAdaptacao } from '../CamadasComportamentoAdaptacao';
 import { IndicadoresAdaptacaoCard } from '../IndicadoresAdaptacaoCard';
 import { CardsModulacaoCargo } from '../CardsModulacaoCargo';
-import { StrengthsLeadershipReport, StrengthsResult, getDefaultStrengthsResult } from '../../modules/strengths';
+import { StrengthsLeadershipReport, StrengthsResult } from '../../modules/strengths';
 import { CarreiraTab } from '../CarreiraTab';
 import { DesenvolvimentoTab } from '../DesenvolvimentoTab';
 import { NOTA_FIXA_PERFIL } from '../../config/behaviorLayersConfig';
@@ -88,10 +88,7 @@ export const DiscIntegratedReportPages: React.FC<DiscIntegratedReportPagesProps>
   const topPontosFortes = useMemo(() => [...pontosFortes].sort((a, b) => b.current - a.current), [pontosFortes]);
   const topPontosFracos = useMemo(() => [...pontosFracos].sort((a, b) => b.current - a.current), [pontosFracos]);
 
-  const effectiveStrengthsResult = useMemo(
-    () => strengthsResult || getDefaultStrengthsResult(scores),
-    [strengthsResult, scores]
-  );
+  const effectiveStrengthsResult = strengthsResult;
 
   // Superpoderes Individuais (> 50%)
   const superpoderesAcima50 = useMemo(() => {
@@ -905,11 +902,22 @@ export const DiscIntegratedReportPages: React.FC<DiscIntegratedReportPagesProps>
         participantName={personName}
       >
         <div className="space-y-4">
-          <StrengthsLeadershipReport
-            strengthsResult={effectiveStrengthsResult}
-            personName={personName}
-            reportPage={1}
-          />
+          {effectiveStrengthsResult ? (
+            <StrengthsLeadershipReport
+              strengthsResult={effectiveStrengthsResult}
+              personName={personName}
+              reportPage={1}
+            />
+          ) : (
+            <div className="p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50 text-center space-y-2">
+              <h4 className="text-sm font-black text-slate-800 dark:text-slate-100">
+                Avaliação de Forças & Liderança não aplicada
+              </h4>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                Este registro não contém respostas reais do módulo de 12 Talentos. Nenhum resultado foi simulado a partir do DISC.
+              </p>
+            </div>
+          )}
         </div>
       </A4PageWrapper>
 
@@ -923,11 +931,22 @@ export const DiscIntegratedReportPages: React.FC<DiscIntegratedReportPagesProps>
         participantName={personName}
       >
         <div className="space-y-4">
-          <StrengthsLeadershipReport
-            strengthsResult={effectiveStrengthsResult}
-            personName={personName}
-            reportPage={2}
-          />
+          {effectiveStrengthsResult ? (
+            <StrengthsLeadershipReport
+              strengthsResult={effectiveStrengthsResult}
+              personName={personName}
+              reportPage={2}
+            />
+          ) : (
+            <div className="p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50 text-center space-y-2">
+              <h4 className="text-sm font-black text-slate-800 dark:text-slate-100">
+                Detalhamento dos 12 Talentos indisponível
+              </h4>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                Conclua o módulo de Forças & Liderança para visualizar os 12 talentos reais.
+              </p>
+            </div>
+          )}
         </div>
       </A4PageWrapper>
 

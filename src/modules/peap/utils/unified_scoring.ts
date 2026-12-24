@@ -98,8 +98,9 @@ export function calculateUnifiedCometReport(
 
   const psyCapScore100 = ((module2Report.pcqReport.meanScoreTotal - 1) / 5) * 100;
 
+  // compositeTotal = coPos - coNeg, where both coPos and coNeg are means on a 1..7 scale -> range [-6, +6]
   const asqNet = module2Report.asqReport.scores.compositeTotal;
-  const asqScore100 = Math.max(0, Math.min(100, ((asqNet + 18) / 36) * 100));
+  const asqScore100 = Math.max(0, Math.min(100, ((asqNet + 6) / 12) * 100));
 
   // Escore Global Ponderado: 25% P-Scale, 25% ELOT, 25% PsyCap, 25% ASQ
   const globalMindsetIndex = Number(

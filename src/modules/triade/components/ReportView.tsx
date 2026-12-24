@@ -163,6 +163,9 @@ export const ReportView: React.FC<ReportViewProps> = ({
                   })}
                 </tbody>
               </table>
+              <p className="mt-3 text-[11px] text-slate-500 dark:text-slate-400">
+                Nota metodológica: as faixas baixo (&lt; 2,50), moderado (2,50–3,50) e elevado (&gt; 3,50) são cortes descritivos na escala Likert 1–5 (sem percentis populacionais brasileiros validados). Empates compartilham a mesma posição.
+              </p>
             </div>
           </section>
         </div>
@@ -767,6 +770,7 @@ export const ReportView: React.FC<ReportViewProps> = ({
               (a, b) => b.mean - a.mean
             );
             const top = dims[0];
+            const tiedTop = dims.filter((d) => d.mean === top.mean);
             const low = dims[dims.length - 1];
             const behaviorMap: Record<string, string> = {
               machiavellianism: 'planejamento estratégico calculado, leitura cautelosa das intenções alheias e negociação voltada ao longo prazo',
@@ -774,7 +778,11 @@ export const ReportView: React.FC<ReportViewProps> = ({
               psychopathy: 'impulsividade prática, baixa aversão ao risco e distanciamento emocional em situações tensas',
             };
             const topKey = top === scores.machiavellianism ? 'machiavellianism' : top === scores.narcissism ? 'narcissism' : 'psychopathy';
-            return `Na Tríade Obscura (SD3), seu padrão geral é "${pattern.patternLabel}", com maior pontuação em ${top.titlePt} (${top.mean.toFixed(2)}/5, nível ${top.intensityLevel}) e menor em ${low.titlePt} (${low.mean.toFixed(2)}/5). Na prática, isso se traduz em ${behaviorMap[topKey]}, dentro de traços normais da personalidade sem caráter clínico.`;
+            if (tiedTop.length > 1) {
+              const tiedNames = tiedTop.map((d) => d.titlePt).join(' e ');
+              return `Na Tríade Obscura (SD3), seu padrão geral é "${pattern.patternLabel}", com empate no topo entre ${tiedNames} (${top.mean.toFixed(2)}/5, nível ${top.intensityLevel}) e menor pontuação em ${low.titlePt} (${low.mean.toFixed(2)}/5), dentro de traços normais da personalidade sem caráter clínico ou percentil populacional brasileiro.`;
+            }
+            return `Na Tríade Obscura (SD3), seu padrão geral é "${pattern.patternLabel}", com maior pontuação em ${top.titlePt} (${top.mean.toFixed(2)}/5, nível ${top.intensityLevel}) e menor em ${low.titlePt} (${low.mean.toFixed(2)}/5). Na prática, isso se traduz em ${behaviorMap[topKey]}, dentro de traços normais da personalidade sem caráter clínico ou percentil populacional brasileiro.`;
           })()}
           isCompleteMode={ctx.isCompleteMode}
           rightVisual={

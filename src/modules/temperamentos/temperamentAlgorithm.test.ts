@@ -130,7 +130,7 @@ export function runTemperamentAlgorithmSuite(): {
     results.push({ testId: 9, title: 'Empate entre 2º e 3º colocados sinaliza aproximação', passed: false, details: e.message });
   }
 
-  // 10. Cenário 10: Características individuais com intensidades diferentes
+  // 10. Cenário 10: Sem respostas individuais, não fabrica variação artificial entre traços
   try {
     const raw = { colerico: 40, sanguineo: 30, melancolico: 20, fleumatico: 10 };
     const traitRes = calculateTraitScores(raw);
@@ -138,10 +138,11 @@ export function runTemperamentAlgorithmSuite(): {
     assert(colericoQualities.length === 9, 'Deveria ter 9 qualidades colericas');
     const values = colericoQualities.map((q) => q.value);
     const uniqueValues = new Set(values);
-    assert(uniqueValues.size > 1, 'Os traços individuais devem ter valores com variação interna');
-    results.push({ testId: 10, title: 'Características individuais mantêm intensidades próprias', passed: true });
+    assert(uniqueValues.size === 1, 'Sem itemResponses, os traços do mesmo temperamento devem ter valor uniforme');
+    assert(traitRes.isEstimatedFromGlobal === true, 'Deveria sinalizar isEstimatedFromGlobal=true');
+    results.push({ testId: 10, title: 'Traços sem resposta individual não fabricam variação artificial', passed: true });
   } catch (e: any) {
-    results.push({ testId: 10, title: 'Características individuais mantêm intensidades próprias', passed: false, details: e.message });
+    results.push({ testId: 10, title: 'Traços sem resposta individual não fabricam variação artificial', passed: false, details: e.message });
   }
 
   // 11. Cenário 11: Quantidades oficiais (36 qualidades e 32 debilidades)

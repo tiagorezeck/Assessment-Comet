@@ -10,31 +10,43 @@ export function roundOneDecimal(value: number): number {
  * Overall Well-being is the mean of the 15 core PERMA items + item 23 (Overall Happiness) = 16 items.
  */
 export function calculateOfficialPermaScores(answers: Record<string, number>): PermaScores {
-  const g = (id: string) => {
+  const getValid = (id: string): number | null => {
     const val = answers[id];
-    return typeof val === 'number' && !Number.isNaN(val) ? val : 0;
+    return typeof val === 'number' && Number.isFinite(val) && val >= 0 && val <= 10 ? val : null;
+  };
+  const meanOf = (ids: string[]): number => {
+    let sum = 0;
+    let count = 0;
+    for (const id of ids) {
+      const val = getValid(id);
+      if (val !== null) {
+        sum += val;
+        count++;
+      }
+    }
+    return count > 0 ? sum / count : 0;
   };
 
   // Core 5 PERMA pillars (3 items each)
-  const posRaw = (g('q3') + g('q13') + g('q22')) / 3;
-  const engRaw = (g('q2') + g('q10') + g('q17')) / 3;
-  const relRaw = (g('q8') + g('q19') + g('q21')) / 3;
-  const meaRaw = (g('q7') + g('q9') + g('q20')) / 3;
-  const accRaw = (g('q1') + g('q5') + g('q15')) / 3;
+  const posRaw = meanOf(['q3', 'q13', 'q22']);
+  const engRaw = meanOf(['q2', 'q10', 'q17']);
+  const relRaw = meanOf(['q8', 'q19', 'q21']);
+  const meaRaw = meanOf(['q7', 'q9', 'q20']);
+  const accRaw = meanOf(['q1', 'q5', 'q15']);
 
   // Supplementary indicators
-  const negRaw = (g('q4') + g('q14') + g('q16')) / 3;
-  const healthRaw = (g('q6') + g('q12') + g('q18')) / 3;
-  const lonelinessRaw = g('q11');
-  const happinessRaw = g('q23');
+  const negRaw = meanOf(['q4', 'q14', 'q16']);
+  const healthRaw = meanOf(['q6', 'q12', 'q18']);
+  const lonelinessRaw = getValid('q11') ?? 0;
+  const happinessRaw = getValid('q23') ?? 0;
 
   // Official Overall Well-Being = mean of the 15 core PERMA items + q23 (16 items total)
-  const coreSum16 =
-    g('q1') + g('q2') + g('q3') + g('q5') +
-    g('q7') + g('q8') + g('q9') + g('q10') +
-    g('q13') + g('q15') + g('q17') + g('q19') +
-    g('q20') + g('q21') + g('q22') + g('q23');
-  const overallRaw = coreSum16 / 16;
+  const overallRaw = meanOf([
+    'q1', 'q2', 'q3', 'q5',
+    'q7', 'q8', 'q9', 'q10',
+    'q13', 'q15', 'q17', 'q19',
+    'q20', 'q21', 'q22', 'q23',
+  ]);
 
   const pos = roundOneDecimal(posRaw);
   const eng = roundOneDecimal(engRaw);
@@ -142,9 +154,9 @@ export function normalizeScoresRecord(raw: Partial<PermaScores>): PermaScores {
     mea,
     acc,
     overall,
-    neg: typeof raw.neg === 'number' ? raw.neg : 3.0,
-    health: typeof raw.health === 'number' ? raw.health : 7.0,
-    loneliness: typeof raw.loneliness === 'number' ? raw.loneliness : 2.0,
+    neg: typeof raw.neg === 'number' ? raw.neg : 0,
+    health: typeof raw.health === 'number' ? raw.health : 0,
+    loneliness: typeof raw.loneliness === 'number' ? raw.loneliness : 0,
     happiness: typeof raw.happiness === 'number' ? raw.happiness : overall,
     lowestPillar: raw.lowestPillar || pillars[0].key,
     ...(raw.who5 ? { who5: raw.who5 } : {}),

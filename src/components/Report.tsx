@@ -73,7 +73,7 @@ import {
   Maximize2,
   LogOut,
 } from 'lucide-react';
-import { getDefaultStrengthsResult, StrengthsLeadershipReport, StrengthsResult } from '../modules/strengths';
+import { StrengthsLeadershipReport, StrengthsResult } from '../modules/strengths';
 import { IntegratedReportCover } from './integrated-report/IntegratedReportCover';
 import { IntegratedReportBackCover } from './integrated-report/IntegratedReportBackCover';
 import { CompleteReportSummary, CompleteReportSectionMeta } from './complete-report/CompleteReportSummary';
@@ -129,10 +129,7 @@ export const Report: React.FC<ReportProps> = ({
     []
   );
 
-  const effectiveStrengthsResult = useMemo(
-    () => strengthsResult || getDefaultStrengthsResult(scores),
-    [strengthsResult, scores]
-  );
+  const effectiveStrengthsResult = strengthsResult;
 
   // Rola confiavelmente para o topo do relatório ao trocar de aba
   const scrollToReportTop = () => {
@@ -1573,7 +1570,18 @@ Perfil Atual: D: ${current.D}% | I: ${current.I}% | S: ${current.S}% | C: ${curr
                 />
               )}
               {/* 1. Módulo Força e Liderança (Diagnóstico, DNA Hélice Dupla & 12 Talentos Detalhados) */}
-              <StrengthsLeadershipReport strengthsResult={effectiveStrengthsResult} personName={name} />
+              {effectiveStrengthsResult ? (
+                <StrengthsLeadershipReport strengthsResult={effectiveStrengthsResult} personName={name} />
+              ) : (
+                <div className="p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50 text-center space-y-2">
+                  <h4 className="text-sm font-black text-slate-800 dark:text-slate-100">
+                    Avaliação de Forças & Liderança não aplicada
+                  </h4>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    Este relatório contém apenas os dados do DISC; nenhum resultado de talentos foi fabricado.
+                  </p>
+                </div>
+              )}
 
               {/* 2. Diretrizes Práticas de Liderança e Gestão do Perfil DISC */}
               <div className="pt-8 border-t-2 border-slate-200 dark:border-slate-800 space-y-10">

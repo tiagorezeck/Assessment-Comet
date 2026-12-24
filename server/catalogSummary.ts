@@ -777,6 +777,38 @@ export const ALL_COMET_TESTS_SUMMARY: CometTestCatalogSummary[] = [
     "estimatedMinutes": 4
   },
   {
+    "id": "bonus_dons_espirituais",
+    "name": "DONS ESPIRITUAIS — Identificação e Desenvolvimento dos Dons",
+    "shortName": "Dons Espirituais",
+    "dimensionId": "bonus",
+    "dimensionName": "Bônus",
+    "summary": "Instrumento independente de autoconhecimento espiritual com 100 perguntas originais, 20 dons (Espirituais, Ministeriais e Operacionais) e matriz oficial A–T.",
+    "bestFor": [
+      "Identificação e desenvolvimento dos 20 dons espirituais, ministeriais e operacionais"
+    ],
+    "triggers": [
+      "dons espirituais",
+      "dons ministeriais",
+      "dons operacionais",
+      "escola de dons",
+      "ministerio",
+      "profecia",
+      "profeta",
+      "mestre",
+      "ensino",
+      "pastor",
+      "evangelista",
+      "apostolo",
+      "misericordia",
+      "generosidade",
+      "linguas",
+      "discernimento"
+    ],
+    "requiresCRP": false,
+    "questionCount": 100,
+    "estimatedMinutes": 20
+  },
+  {
     "id": "bonus_ipip_locus",
     "name": "Lócus de Controle — Autonomia e Responsabilidade Pessoal",
     "shortName": "Lócus de Controle",

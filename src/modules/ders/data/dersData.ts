@@ -57,13 +57,13 @@ export const SUBSCALE_METADATA: Record<
   },
   clareza: {
     name: 'Clareza Emocional',
-    items: [1, 4, 5, 7, 9, 25],
-    min: 6,
-    max: 30,
+    items: [1, 4, 5, 7, 9],
+    min: 5,
+    max: 25,
     description:
       'Capacidade de perceber e saber exatamente qual emoção está sentindo no momento.',
-    nonClinicalAvg: 12.2,
-    clinicalAvg: 21.3,
+    nonClinicalAvg: 10.6,
+    clinicalAvg: 17.8,
   },
   metas: {
     name: 'Engajamento em Metas',
@@ -97,13 +97,13 @@ export const SUBSCALE_METADATA: Record<
   },
   naoAceitacao: {
     name: 'Não Aceitação Emocional',
-    items: [11, 12, 21, 23, 29],
-    min: 5,
-    max: 25,
+    items: [11, 12, 21, 23, 25, 29],
+    min: 6,
+    max: 30,
     description:
       'Reações duras contra si mesmo, como vergonha, culpa ou raiva de si, quando passa por um momento difícil.',
-    nonClinicalAvg: 10.8,
-    clinicalAvg: 20.1,
+    nonClinicalAvg: 11.6,
+    clinicalAvg: 24.0,
   },
 };
 
@@ -133,11 +133,10 @@ export const DERS36_ITEMS: DERSItem[] = [
   },
   {
     id: 4,
-    text: 'Sei exatamente como estou me sentindo.',
+    text: 'Não faço ideia de como estou me sentindo.',
     subscale: 'clareza',
     subscaleName: 'Clareza Emocional',
-    isReversed: true,
-    description: 'Item Invertido: Capacidade de nomear a emoção sem ambiguidade.',
+    description: 'Dificuldade direta de identificar e nomear o estado emocional atual.',
   },
   {
     id: 5,
@@ -179,11 +178,11 @@ export const DERS36_ITEMS: DERSItem[] = [
   },
   {
     id: 10,
-    text: 'Quando estou chateado(a), levo um tempo para reconhecer o que sinto.',
+    text: 'Quando estou chateado(a), reconheço minhas emoções.',
     subscale: 'consciencia',
     subscaleName: 'Consciência Emocional',
     isReversed: true,
-    description: 'Item Invertido: Agilidade em identificar o surgimento da perturbação emocional.',
+    description: 'Item Invertido: Capacidade de reconhecer e acolher o surgimento da emoção.',
   },
   {
     id: 11,
@@ -289,10 +288,10 @@ export const DERS36_ITEMS: DERSItem[] = [
   },
   {
     id: 25,
-    text: 'Tenho dificuldade em compreender exatamente o que sinto.',
-    subscale: 'clareza',
-    subscaleName: 'Clareza Emocional',
-    description: 'Dificuldade de discriminação entre estados como ansiedade, tristeza e raiva.',
+    text: 'Quando estou chateado(a), sinto-me culpado(a) por me sentir assim.',
+    subscale: 'naoAceitacao',
+    subscaleName: 'Não Aceitação',
+    description: 'Culpa e rejeição secundária ao experimentar emoções difíceis.',
   },
   {
     id: 26,

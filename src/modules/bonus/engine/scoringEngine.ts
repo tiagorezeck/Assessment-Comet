@@ -10,6 +10,7 @@ import {
   computeViaVirtueSummaries,
 } from '../data/viaVirtues';
 import { MBTI40_QUESTIONS } from '../data/mbti40Data';
+import { evaluateDonsEspirituais } from './donsEspirituaisScoring';
 
 export interface ScoringOutput {
   dimensions: ComputedDimensionScore[];
@@ -72,6 +73,18 @@ export function evaluateInstrument(
     }
   }
 
+  // DONS ESPIRITUAIS (100 itens · 20 dons · 0..3 · matriz oficial A–T)
+  if (cfg.scoringMode === 'dons_espirituais') {
+    const res = evaluateDonsEspirituais(answers);
+    return {
+      dimensions: res.dimensions,
+      overallScore: res.topScore,
+      overallLabel: res.overallLabel,
+      oejtsConsistencyNote: res.tieNote,
+      sentinelAlerts,
+    };
+  }
+
   // OEJTS 1.2
   if (cfg.scoringMode === 'oejts12') {
     for (const q of cfg.questions) {
@@ -92,13 +105,20 @@ export function evaluateInstrument(
     const pLetter = jp > 24 ? 'P' : 'J';
     const oejtsType = `${eLetter}${nLetter}${tLetter}${pLetter}`;
 
+    const tiedAxesOejts: string[] = [];
+    if (ie === 24) tiedAxesOejts.push('I/E → I');
+    if (sn === 24) tiedAxesOejts.push('S/N → S');
+    if (ft === 24) tiedAxesOejts.push('F/T → F');
+    if (jp === 24) tiedAxesOejts.push('J/P → J');
+
     const buildAxis = (
       id: string,
       name: string,
       shortName: string,
       raw: number,
       leftPole: string,
-      rightPole: string
+      rightPole: string,
+      tieLetter: string
     ): ComputedDimensionScore => {
       const clamped = Math.max(8, Math.min(40, raw));
       const rightPct = Math.round(((clamped - 8) / 32) * 100);
@@ -110,7 +130,7 @@ export function evaluateInstrument(
           ? `${rightPole} (${rightPct}%) · Tendência ${clarity.toLowerCase()}`
           : rightPct < 50
           ? `${leftPole} (${leftPct}%) · Tendência ${clarity.toLowerCase()}`
-          : `Equilíbrio central (50% / 50%)`;
+          : `Empate exato (50% / 50% · desempate padrão: ${tieLetter})`;
       return {
         dimensionId: id,
         name,
@@ -133,10 +153,10 @@ export function evaluateInstrument(
     };
 
     const dimensions: ComputedDimensionScore[] = [
-      buildAxis('ei', 'Introversão (I) vs. Extroversão (E)', 'I / E', ie, 'Introversão (I)', 'Extroversão (E)'),
-      buildAxis('sn', 'Sensação (S) vs. Intuição (N)', 'S / N', sn, 'Sensação (S)', 'Intuição (N)'),
-      buildAxis('tf', 'Sentimento (F) vs. Pensamento (T)', 'F / T', ft, 'Sentimento (F)', 'Pensamento (T)'),
-      buildAxis('jp', 'Julgamento (J) vs. Percepção (P)', 'J / P', jp, 'Julgamento (J)', 'Percepção (P)'),
+      buildAxis('ei', 'Introversão (I) vs. Extroversão (E)', 'I / E', ie, 'Introversão (I)', 'Extroversão (E)', 'I'),
+      buildAxis('sn', 'Sensação (S) vs. Intuição (N)', 'S / N', sn, 'Sensação (S)', 'Intuição (N)', 'S'),
+      buildAxis('tf', 'Sentimento (F) vs. Pensamento (T)', 'F / T', ft, 'Sentimento (F)', 'Pensamento (T)', 'F'),
+      buildAxis('jp', 'Julgamento (J) vs. Percepção (P)', 'J / P', jp, 'Julgamento (J)', 'Percepção (P)', 'J'),
     ];
 
     const vals = Object.values(answers);
@@ -149,6 +169,9 @@ export function evaluateInstrument(
     } else if (neutralCount >= 22) {
       oejtsConsistencyNote =
         'Muitas respostas ficaram no ponto neutro (3); a clareza entre os polos pode estar reduzida nesta aplicação.';
+    }
+    if (tiedAxesOejts.length > 0) {
+      oejtsConsistencyNote += ` Empate exato no ponto central (escore 24) em: ${tiedAxesOejts.join(', ')}. Por convenção do algoritmo OEJTS, o empate adota o polo esquerdo (I, S, F ou J), sem indicar preferência marcada.`;
     }
 
     return {
@@ -239,15 +262,20 @@ export function evaluateInstrument(
     ];
 
     let typeCode = '';
+    const tiedAxesMbti: string[] = [];
     const dimensions: ComputedDimensionScore[] = eixoSpecs.map((spec) => {
       const soma = Math.max(-30, Math.min(30, sums[spec.eixo]));
       const pctPrimeira = Math.round(((soma + 30) / 60) * 100);
       const pctSegunda = 100 - pctPrimeira;
+      const isExactTie = soma === 0;
       const domIsPrimeira = soma >= 0;
       const domLetter = domIsPrimeira ? spec.primeiraLetra : spec.segundaLetra;
       const domName = domIsPrimeira ? spec.primeiraNome : spec.segundaNome;
       const domPct = domIsPrimeira ? pctPrimeira : pctSegunda;
       typeCode += domLetter;
+      if (isExactTie) {
+        tiedAxesMbti.push(`${spec.shortName} → ${spec.primeiraLetra}`);
+      }
 
       const leftPole = spec.leftIsPrimeira ? spec.primeiraNome : spec.segundaNome;
       const rightPole = spec.leftIsPrimeira ? spec.segundaNome : spec.primeiraNome;
@@ -266,10 +294,11 @@ export function evaluateInstrument(
         minScore: 0,
         maxScore: 100,
         percentage: rightPct,
-        bandLabel:
-          dist <= 5
-            ? `${domName} (${domPct}%) · Tendência equilibrada`
-            : `${domName} (${domPct}%) · Tendência ${clarity.toLowerCase()}`,
+        bandLabel: isExactTie
+          ? `Empate exato (50% / 50% · desempate padrão: ${spec.primeiraLetra})`
+          : dist <= 5
+          ? `${domName} (${domPct}%) · Tendência equilibrada`
+          : `${domName} (${domPct}%) · Tendência ${clarity.toLowerCase()}`,
         bandTone: 'neutral',
         extra: {
           leftPole,
@@ -291,6 +320,9 @@ export function evaluateInstrument(
     } else if (neutralCount >= 24) {
       oejtsConsistencyNote =
         'Muitas afirmações ficaram no ponto neutro (0); alguns eixos refletem preferência intermediária ou flexível.';
+    }
+    if (tiedAxesMbti.length > 0) {
+      oejtsConsistencyNote += ` Empate exato no ponto zero em: ${tiedAxesMbti.join(', ')}. Por convenção do MBTI-40, o empate exibe o primeiro polo (E, S, T ou J), sem indicar preferência marcada.`;
     }
 
     return {

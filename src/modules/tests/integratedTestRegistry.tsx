@@ -25,7 +25,6 @@ import {
   HORNEVIAN_GROUPS_META,
   HARMONIC_GROUPS_META,
   computeEnneagramTriads,
-  deriveFallbackEnneagramFromScores,
   EnneagramCentre,
 } from '../eneagrama';
 import { RadarChart as IeRadarChart } from '../ie/components/RadarChart';
@@ -55,7 +54,7 @@ import { CamadasComportamentoAdaptacao } from '../../components/CamadasComportam
 import { TalentosCompetenciasCard } from '../../components/RealTalentCard';
 import { calcularRadarPontosFortes, calcularRadarPontosFracos } from '../../utils/discRadarScores';
 import { PontosFracosDesafiosSection } from '../../components/PontosFracosDesafiosSection';
-import { getDefaultStrengthsResult, StrengthsLeadershipReport } from '../strengths';
+import { StrengthsLeadershipReport } from '../strengths';
 import { CardsModulacaoCargo } from '../../components/CardsModulacaoCargo';
 import { ReguasComportamentaisTalentos } from '../../components/ReguasComportamentaisTalentos';
 import { CarreiraTab } from '../../components/CarreiraTab';
@@ -291,7 +290,7 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
       const resolvedProfile = resolveDiscProfileCode(currentScores);
       const primary: DiscStyle = resolvedProfile.primary;
       const blend = resolvedProfile.code;
-      const strengthsRes = record.strengthsResult || getDefaultStrengthsResult(scores);
+      const strengthsRes = record.strengthsResult;
       const pontosFortes = calcularRadarPontosFortes(breakdown.natural, breakdown.adapted, breakdown.current);
       const pontosFracos = calcularRadarPontosFracos(breakdown.natural, breakdown.adapted, breakdown.current);
       const profileCatalogItem = PROFILES_CATALOG[blend] || PROFILES_CATALOG[primary];
@@ -343,10 +342,21 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
 
           {/* 6. Potenciais e Forças de Liderança (DNA de Talentos) */}
           <div className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs">
-            <StrengthsLeadershipReport
-              strengthsResult={strengthsRes}
-              personName={record.participantName}
-            />
+            {strengthsRes ? (
+              <StrengthsLeadershipReport
+                strengthsResult={strengthsRes}
+                personName={record.participantName}
+              />
+            ) : (
+              <div className="p-6 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50 text-center space-y-1.5">
+                <h4 className="text-sm font-black text-slate-800 dark:text-slate-100">
+                  Avaliação de Forças & Liderança não aplicada
+                </h4>
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  Este registro não contém respostas reais do módulo de 12 Talentos. Nenhum resultado foi simulado a partir do DISC.
+                </p>
+              </div>
+            )}
           </div>
 
           {/* 7. Sabotadores & Pontos Fracos */}
@@ -398,7 +408,7 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
       const currentScores = breakdown.current || scores;
       const resolvedProfile = resolveDiscProfileCode(currentScores);
       const blend = resolvedProfile.code;
-      const strengthsRes = record.strengthsResult || getDefaultStrengthsResult(scores);
+      const strengthsRes = record.strengthsResult;
 
       return (
         <DiscIntegratedReportPages
@@ -675,15 +685,19 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
     },
     renderSummary: (record) => {
       const tRes = record.tciResult;
-      const sc = tRes?.scores || {
-        NS: record.scores?.I ?? 50,
-        HA: 50,
-        RD: 50,
-        P: record.scores?.C ?? 50,
-        SD: record.scores?.D ?? 50,
-        C: record.scores?.S ?? 50,
-        ST: 50,
-      };
+      const sc = tRes?.scores;
+      if (!sc) {
+        return (
+          <div className="p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50 text-center space-y-1.5">
+            <h4 className="text-sm font-black text-slate-800 dark:text-slate-100">
+              Dados detalhados do TCI indisponíveis
+            </h4>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              Este registro não possui os escores originais do TCI-28 salvos. Nenhum valor foi estimado a partir do DISC.
+            </p>
+          </div>
+        );
+      }
       const dims = [
         { key: 'NS', label: 'Busca Novidade', val: sc.NS, group: 'Temperamento' },
         { key: 'HA', label: 'Evitação Danos', val: sc.HA, group: 'Temperamento' },
@@ -1260,21 +1274,25 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
     },
     renderSummary: (record, user) => {
       const bRes = record.bigfiveResult;
-      const resultsList = bRes?.results?.length
-        ? bRes.results.map((r) => ({
-            domain: r.domain,
-            name: r.title,
-            percentage: r.percentage,
-            levelLabel: r.scoreText === 'high' ? 'Alto' : r.scoreText === 'low' ? 'Baixo' : 'Médio',
-            description: r.shortDescription || r.description,
-          }))
-        : [
-            { domain: 'O', name: 'Abertura à Experiência', percentage: record.scores?.D || 68, levelLabel: 'Médio-Alto', description: 'Curiosidade intelectual, imaginação e abertura ao novo.' },
-            { domain: 'C', name: 'Conscienciosidade', percentage: record.scores?.C || 82, levelLabel: 'Alto', description: 'Disciplina, organização, método e foco em resultados.' },
-            { domain: 'E', name: 'Extroversão', percentage: record.scores?.I || 74, levelLabel: 'Médio-Alto', description: 'Sociabilidade, entusiasmo, assertividade e comunicação.' },
-            { domain: 'A', name: 'Amabilidade', percentage: record.scores?.S || 80, levelLabel: 'Alto', description: 'Empatia, confiança interpessoal, espírito cooperativo e altruísmo.' },
-            { domain: 'N', name: 'Neuroticismo', percentage: 38, levelLabel: 'Baixo (Estável)', description: 'Equilíbrio emocional, resiliência sob pressão e estabilidade psíquica.' },
-          ];
+      if (!bRes?.results?.length) {
+        return (
+          <div className="p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50 text-center space-y-1.5">
+            <h4 className="text-sm font-black text-slate-800 dark:text-slate-100">
+              Dados detalhados do Big Six indisponíveis
+            </h4>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              Este registro não contém os escores reais dos fatores de personalidade. Nenhum resultado foi derivado do DISC.
+            </p>
+          </div>
+        );
+      }
+      const resultsList = bRes.results.map((r) => ({
+        domain: r.domain,
+        name: r.title,
+        percentage: r.percentage,
+        levelLabel: r.scoreText === 'high' ? 'Alto' : r.scoreText === 'low' ? 'Baixo' : 'Médio',
+        description: r.shortDescription || r.description,
+      }));
       const hasSix = resultsList.some((r) => r.domain === 'H');
 
       return (
@@ -1282,7 +1300,7 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
           <div className="p-6 rounded-2xl bg-gradient-to-r from-slate-900 via-purple-950 to-slate-900 text-white border border-slate-800 shadow-sm flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
             <div>
               <div className="text-[10px] font-black uppercase tracking-widest text-purple-400">
-                {hasSix ? 'Padrão-Ouro Científico · OCEAN-H' : 'Padrão-Ouro Científico · IPIP-NEO-120'}
+                {hasSix ? 'Padrão-Ouro Científico · OCEAN-H' : 'Estrutura de Personalidade · 5 Fatores'}
               </div>
               <h3 className="text-xl sm:text-2xl font-black mt-1">
                 {hasSix ? 'Estrutura de Personalidade (Big Six · OCEAN-H)' : 'Estrutura de Personalidade (Big Six · Registro 5 Fatores)'}
@@ -1669,7 +1687,7 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
       const avgPct =
         ieScores.length > 0
           ? Math.round(ieScores.reduce((acc, s) => acc + s.percentage, 0) / ieScores.length)
-          : record.scores?.D ?? 75;
+          : null;
       const goleman = hasScores
         ? computeGolemanAnalytics(record.ieResult.scores, record.ieResult.answers || {})
         : null;
@@ -1691,7 +1709,7 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
               </p>
               <div className="flex flex-wrap gap-2 pt-1 text-[11px] font-bold">
                 <span className="px-2.5 py-1 rounded-lg bg-white/10 border border-white/15">
-                  Índice Médio IE: {avgPct}%
+                  Índice Médio IE: {avgPct !== null ? `${avgPct}%` : 'Indisponível'}
                 </span>
                 {goleman && (
                   <>
@@ -2720,7 +2738,19 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
       return { status: 'completed', record: sorted[0] };
     },
     renderSummary: (record) => {
-      const res = record.eneagramaResult || deriveFallbackEnneagramFromScores(record.scores);
+      const res = record.eneagramaResult;
+      if (!res) {
+        return (
+          <div className="p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50 text-center space-y-1.5">
+            <h4 className="text-sm font-black text-slate-800 dark:text-slate-100">
+              Resultado do Eneagrama indisponível
+            </h4>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              Este registro antigo não possui as respostas originais do Eneagrama. Nenhum tipo foi estimado a partir do DISC.
+            </p>
+          </div>
+        );
+      }
       const domMeta = ENNEAGRAM_TYPES_META[res.dominant];
       const wingMeta = ENNEAGRAM_TYPES_META[res.wing];
       const centreMeta = ENNEAGRAM_CENTRES_META[res.dominantCentre];
@@ -2764,7 +2794,19 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
       );
     },
     renderDetails: (record) => {
-      const res = record.eneagramaResult || deriveFallbackEnneagramFromScores(record.scores);
+      const res = record.eneagramaResult;
+      if (!res) {
+        return (
+          <div className="p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50 text-center space-y-1.5 mt-6">
+            <h4 className="text-sm font-black text-slate-800 dark:text-slate-100">
+              Detalhamento do Eneagrama indisponível
+            </h4>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              Refaça a avaliação de Eneagrama para gerar a análise completa com respostas reais.
+            </p>
+          </div>
+        );
+      }
       const domMeta = ENNEAGRAM_TYPES_META[res.dominant];
       const runnerMeta = ENNEAGRAM_TYPES_META[res.runnerUp];
       const growthMeta = ENNEAGRAM_TYPES_META[res.growthTarget];
@@ -2858,7 +2900,22 @@ export const ASSESSMENT_TESTS_REGISTRY: AssessmentTestDefinition[] = [
       );
     },
     renderPages: (record, user, startPage) => {
-      const res = record.eneagramaResult || deriveFallbackEnneagramFromScores(record.scores);
+      const res = record.eneagramaResult;
+      if (!res) {
+        const pName = user.name || record.participantName;
+        return (
+          <A4PageWrapper pageNumber={startPage} areaName="DIMENSÃO EMOCIONAL" testName="Eneagrama — Personalidade e Autoconhecimento" participantName={pName}>
+            <div className="p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50 text-center space-y-2 mt-8">
+              <h4 className="text-sm font-black text-slate-800 dark:text-slate-100">
+                Resultado do Eneagrama indisponível
+              </h4>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                Este registro antigo não possui respostas reais do Eneagrama. Nenhum resultado foi simulado a partir do DISC.
+              </p>
+            </div>
+          </A4PageWrapper>
+        );
+      }
       const domMeta = ENNEAGRAM_TYPES_META[res.dominant];
       const runnerMeta = ENNEAGRAM_TYPES_META[res.runnerUp];
       const wingMeta = ENNEAGRAM_TYPES_META[res.wing];

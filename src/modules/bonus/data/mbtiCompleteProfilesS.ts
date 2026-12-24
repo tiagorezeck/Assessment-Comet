@@ -4,10 +4,10 @@ export const MBTI_COMPLETE_PROFILES_S: Record<string, MbtiCompleteProfile> = {
   ISTJ: {
     code: 'ISTJ',
     archetypeTitle: 'Personalidade Logístico (Inspetor / Realista)',
-    populationPct: '~11,6% da população (16,4% dos homens e 6,9% das mulheres)',
+    populationPct: '~11,6% (estimativa histórica EUA — manual MBTI/CPP; sem norma BR validada; 16,4% homens e 6,9% mulheres)',
     visaoGeral: [
       'Introversão (I), Sensação (S), Pensamento (T) e Julgamento (J): os ISTJs são o pilar de confiabilidade, precisão factual e senso de dever das organizações e famílias. Quando assumem um compromisso, entregam exatamente o que foi combinado, no prazo e dentro do padrão de qualidade esperado.',
-      'Representando cerca de 11,6% da população nos levantamentos normativos do MBTI, o Logístico/Inspetor valoriza fatos verificáveis, experiência comprovada, regras claras e estabilidade institucional, construindo resultados sólidos passo a passo.',
+      'Estimado em cerca de 11,6% em levantamentos históricos norte-americanos do manual MBTI (CPP, sem norma brasileira validada), o Logístico/Inspetor valoriza fatos verificáveis, experiência comprovada, regras claras e estabilidade institucional, construindo resultados sólidos passo a passo.',
     ],
     caracteristicasPersonalidade: [
       'Calmos, discretos e observadores, os ISTJs preferem trabalhar de forma concentrada e independente, mantendo interações diretas e objetivas sem dispersão ou exibicionismo.',
@@ -80,10 +80,10 @@ export const MBTI_COMPLETE_PROFILES_S: Record<string, MbtiCompleteProfile> = {
   ISFJ: {
     code: 'ISFJ',
     archetypeTitle: 'Personalidade Defensor (Protetor / Cuidador)',
-    populationPct: '~13,8% da população (19,4% das mulheres e 8,1% dos homens — o mais frequente)',
+    populationPct: '~13,8% (estimativa histórica EUA — manual MBTI/CPP; sem norma BR validada; 19,4% mulheres e 8,1% homens — o mais frequente)',
     visaoGeral: [
       'Introversão (I), Sensação (S), Sentimento (F) e Julgamento (J): os ISFJs são cuidadores dedicados, atentos aos detalhes práticos da vida e profundamente leais às pessoas que amam. Trabalham nos bastidores para garantir que o ambiente esteja seguro, organizado e acolhedor para todos.',
-      'Representando cerca de 13,8% da população nas amostras do MBTI (sendo o tipo mais comum na amostra normativa CPP), o Defensor/Protetor une memória afetiva apurada, senso de responsabilidade e bondade concreta expressa em serviço diário.',
+      'Estimado em cerca de 13,8% na amostra histórica norte-americana do manual MBTI (CPP, sem norma brasileira validada, onde aparece como o tipo mais comum), o Defensor/Protetor une memória afetiva apurada, senso de responsabilidade e bondade concreta expressa em serviço diário.',
     ],
     caracteristicasPersonalidade: [
       'Gentis, discretos e observadores, os ISFJs preferem apoiar em silêncio a buscar protagonismo ruidoso, recarregando forças em rotinas tranquilas ao lado de poucas pessoas de confiança.',
@@ -156,10 +156,10 @@ export const MBTI_COMPLETE_PROFILES_S: Record<string, MbtiCompleteProfile> = {
   ESTJ: {
     code: 'ESTJ',
     archetypeTitle: 'Personalidade Executivo (Supervisor / Administrador)',
-    populationPct: '~8,7% da população (11,2% dos homens e 6,3% das mulheres)',
+    populationPct: '~8,7% (estimativa histórica EUA — manual MBTI/CPP; sem norma BR validada; 11,2% homens e 6,3% mulheres)',
     visaoGeral: [
       'Extroversão (E), Sensação (S), Pensamento (T) e Julgamento (J): os ESTJs são administradores decididos, práticos e comprometidos com ordem, responsabilidade e eficiência tangível. Assumem o comando com naturalidade para alinhar pessoas, regras e recursos até a entrega do resultado.',
-      'Presentes em cerca de 8,7% da população nos dados normativos do MBTI, o Executivo/Supervisor valoriza tradições sólidas, clareza hierárquica justa, fatos objetivos e trabalho honesto que produz efeito real no mundo.',
+      'Estimado em cerca de 8,7% em dados históricos norte-americanos do manual MBTI (CPP, sem norma brasileira validada), o Executivo/Supervisor valoriza tradições sólidas, clareza hierárquica justa, fatos objetivos e trabalho honesto que produz efeito real no mundo.',
     ],
     caracteristicasPersonalidade: [
       'Diretos, ativos e organizados, os ESTJs gostam de mobilizar pessoas em torno de tarefas definidas e encerram assuntos pendentes com rapidez em vez de deixá-los em aberto.',
@@ -232,10 +232,10 @@ export const MBTI_COMPLETE_PROFILES_S: Record<string, MbtiCompleteProfile> = {
   ESFJ: {
     code: 'ESFJ',
     archetypeTitle: 'Personalidade Cônsul (Provedor / Anfitrião)',
-    populationPct: '~12,3% da população (16,9% das mulheres e 7,5% dos homens)',
+    populationPct: '~12,3% (estimativa histórica EUA — manual MBTI/CPP; sem norma BR validada; 16,9% mulheres e 7,5% homens)',
     visaoGeral: [
       'Extroversão (E), Sensação (S), Sentimento (F) e Julgamento (J): os ESFJs são os grandes anfitriões e articuladores sociais dos grupos, movidos pelo desejo genuíno de cuidar das pessoas, manter a harmonia prática e celebrar vínculos com responsabilidade e calor humano.',
-      'Representando cerca de 12,3% da população segundo o manual oficial do MBTI, o Cônsul/Provedor alia habilidade interpessoal calorosa ao senso prático de organização cotidiana, garantindo que ninguém fique desamparado.',
+      'Estimado em cerca de 12,3% na amostra histórica norte-americana do manual MBTI (CPP, sem norma brasileira validada), o Cônsul/Provedor alia habilidade interpessoal calorosa ao senso prático de organização cotidiana, garantindo que ninguém fique desamparado.',
     ],
     caracteristicasPersonalidade: [
       'Sociáveis, cordiais e atentos às pessoas, os ESFJs ganham energia no convívio próximo, nas trocas afetuosas e na construção de ambientes onde todos se sintam bem-vindos.',
@@ -301,17 +301,17 @@ export const MBTI_COMPLETE_PROFILES_S: Record<string, MbtiCompleteProfile> = {
       afinidadesAmorosas:
         'Costuma desenvolver excelente sintonia com ISFP e INFP (cuja profundidade sensível valoriza seu cuidado), além de sólida afinidade prática e familiar com ISFJ e ESTJ.',
       tracosCaracteristicos:
-        'Perfil acolhedor, sociável, cooperativo e organizado no cotidiano; segundo tipo mais comum da amostra CPP, fortemente presente em saúde, educação, RH e hospitalidade.',
+        'Perfil acolhedor, sociável, cooperativo e organizado no cotidiano; segundo tipo mais comum na amostra norte-americana histórica do manual MBTI (CPP, sem norma BR validada), fortemente presente em saúde, educação, RH e hospitalidade.',
     },
   },
 
   ISTP: {
     code: 'ISTP',
     archetypeTitle: 'Personalidade Virtuoso (Artesão / Operador Técnico)',
-    populationPct: '~5,4% da população (8,5% dos homens e 2,4% das mulheres)',
+    populationPct: '~5,4% (estimativa histórica EUA — manual MBTI/CPP; sem norma BR validada; 8,5% homens e 2,4% mulheres)',
     visaoGeral: [
       'Introversão (I), Sensação (S), Pensamento (T) e Percepção (P): os ISTPs são solucionadores práticos brilhantes, observadores tranquilos e hábeis no manejo de ferramentas, sistemas técnicos e emergências reais. Aprendem desmontando, testando e fazendo funcionar na prática.',
-      'Representando cerca de 5,4% da população nas tabelas normativas do MBTI, o Virtuoso/Artesão combina precisão lógica fria sob pressão com liberdade de ação imediata, destacando-se onde teoria encontra execução tangível.',
+      'Estimado em cerca de 5,4% nas tabelas históricas norte-americanas do manual MBTI (CPP, sem norma brasileira validada), o Virtuoso/Artesão combina precisão lógica fria sob pressão com liberdade de ação imediata, destacando-se onde teoria encontra execução tangível.',
     ],
     caracteristicasPersonalidade: [
       'Reservados e econômicos nas palavras, os ISTPs preferem observar em silêncio e agir diretamente a participar de reuniões longas ou conversas puramente teóricas.',
@@ -384,10 +384,10 @@ export const MBTI_COMPLETE_PROFILES_S: Record<string, MbtiCompleteProfile> = {
   ISFP: {
     code: 'ISFP',
     archetypeTitle: 'Personalidade Aventureiro (Compositor / Artista Sensível)',
-    populationPct: '~8,8% da população (9,9% das mulheres e 7,6% dos homens)',
+    populationPct: '~8,8% (estimativa histórica EUA — manual MBTI/CPP; sem norma BR validada; 9,9% mulheres e 7,6% homens)',
     visaoGeral: [
       'Introversão (I), Sensação (S), Sentimento (F) e Percepção (P): os ISFPs vivem sintonizados com a beleza do momento presente, com seus valores pessoais profundos e com uma sensibilidade estética e humana que se expressa mais por obras, gestos e cuidado concreto do que por grandes discursos.',
-      'Presentes em cerca de 8,8% da população segundo as normas do MBTI, o Aventureiro/Compositor busca viver com autenticidade tranquila, liberdade criativa e respeito genuíno à individualidade de cada pessoa.',
+      'Estimado em cerca de 8,8% na amostra histórica norte-americana do manual MBTI (CPP, sem norma brasileira validada), o Aventureiro/Compositor busca viver com autenticidade tranquila, liberdade criativa e respeito genuíno à individualidade de cada pessoa.',
     ],
     caracteristicasPersonalidade: [
       'Gentis, serenos e despretensiosos no trato social, os ISFPs preferem convívios leves com poucas pessoas verdadeiras e recarregam energia em contato com a natureza, a arte ou atividades manuais e silenciosas.',
@@ -460,10 +460,10 @@ export const MBTI_COMPLETE_PROFILES_S: Record<string, MbtiCompleteProfile> = {
   ESTP: {
     code: 'ESTP',
     archetypeTitle: 'Personalidade Empreendedor (Promotor / Dinamizador)',
-    populationPct: '~4,3% da população (5,6% dos homens e 3,0% das mulheres)',
+    populationPct: '~4,3% (estimativa histórica EUA — manual MBTI/CPP; sem norma BR validada; 5,6% homens e 3,0% mulheres)',
     visaoGeral: [
       'Extroversão (E), Sensação (S), Pensamento (T) e Percepção (P): os ESTPs são pessoas de ação rápida, leitura perspicaz do momento e coragem pragmática para assumir riscos calculados, negociar sob pressão e destravar cenários onde outros ficam apenas planejando.',
-      'Representando cerca de 4,3% da população nos dados normativos do MBTI, o Empreendedor/Promotor prospera no contato direto com a realidade, transformando oportunidades imediatas em resultados concretos com energia contagiante e pragmatismo ágil.',
+      'Estimado em cerca de 4,3% em dados históricos norte-americanos do manual MBTI (CPP, sem norma brasileira validada), o Empreendedor/Promotor prospera no contato direto com a realidade, transformando oportunidades imediatas em resultados concretos com energia contagiante e pragmatismo ágil.',
     ],
     caracteristicasPersonalidade: [
       'Energéticos, diretos e carismáticos, os ESTPs ganham fôlego na interação dinâmica, em negociações ao vivo e em desafios concretos que exigem resposta rápida.',
@@ -536,10 +536,10 @@ export const MBTI_COMPLETE_PROFILES_S: Record<string, MbtiCompleteProfile> = {
   ESFP: {
     code: 'ESFP',
     archetypeTitle: 'Personalidade Animador (Performático / Entusiasta)',
-    populationPct: '~8,5% da população (10,1% das mulheres e 6,9% dos homens)',
+    populationPct: '~8,5% (estimativa histórica EUA — manual MBTI/CPP; sem norma BR validada; 10,1% mulheres e 6,9% homens)',
     visaoGeral: [
       'Extroversão (E), Sensação (S), Sentimento (F) e Percepção (P): os ESFPs trazem alegria genuína, presença calorosa e sensibilidade prática para os ambientes. Enxergam a vida como experiência viva a ser compartilhada com as pessoas e têm talento natural para criar momentos memoráveis e aliviar tensões.',
-      'Presentes em cerca de 8,5% da população segundo as amostras normativas do MBTI, o Animador/Performático combina espontaneidade generosa com leitura imediata das pessoas ao redor, destacando-se onde conexão humana e ação prática caminham juntas.',
+      'Estimado em cerca de 8,5% na amostra histórica norte-americana do manual MBTI (CPP, sem norma brasileira validada), o Animador/Performático combina espontaneidade generosa com leitura imediata das pessoas ao redor, destacando-se onde conexão humana e ação prática caminham juntas.',
     ],
     caracteristicasPersonalidade: [
       'Expressivos, comunicativos e acolhedores, os ESFPs recarregam energia rodeados de pessoas, histórias reais e movimento cotidiano, conquistando simpatia com naturalidade.',

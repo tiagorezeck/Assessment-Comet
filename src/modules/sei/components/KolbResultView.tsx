@@ -5,7 +5,7 @@
 
 import React, { useState } from 'react';
 import { useLocale } from '../context/LocaleContext';
-import { KolbScores, getKolbResultProfile, calculateKolbQuadrants, resolveEffectiveKolbKey, localize } from '../lib/scoring';
+import { KolbScores, getKolbResultProfile, calculateKolbQuadrants, resolveEffectiveKolbKey, describeKolbTieBreak, localize } from '../lib/scoring';
 import {
   Sparkles,
   Share2,
@@ -57,6 +57,7 @@ export default function KolbResultView({
   const resolvedKey = resolveEffectiveKolbKey(resultKey, scores);
   const profile = getKolbResultProfile(resolvedKey, scores);
   const quadrants = calculateKolbQuadrants(scores);
+  const tieBreakNote = describeKolbTieBreak(scores);
   const [copied, setCopied] = useState(false);
 
   // Coordinate in Kolb 2D plane:
@@ -257,6 +258,13 @@ export default function KolbResultView({
           <p className="text-base sm:text-lg text-emerald-100 max-w-3xl leading-relaxed font-medium">
             {localize(profile.summary, locale)}
           </p>
+
+          {tieBreakNote && (
+            <div className="mt-4 max-w-3xl rounded-xl bg-amber-500/20 border border-amber-300/40 px-4 py-2.5 text-xs text-amber-50 text-left leading-relaxed">
+              <strong className="font-bold">Nota de desempate: </strong>
+              {tieBreakNote}
+            </div>
+          )}
 
           {!embeddedStandard && (
             <div className="mt-8 flex flex-wrap items-center gap-3">

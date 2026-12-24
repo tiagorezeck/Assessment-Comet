@@ -166,7 +166,7 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
             description: 'Diagnostica a resposta diante de divergências, oposições e impasses interpessoais segundo Thomas-Kilmann (1974).',
             objective: 'Mapear sua postura ao enfrentar tensões e escolhas entre metas individuais e preservação de relações.',
             investigates: 'Competição (CP), Colaboração (CL), Compromisso (CO), Abstenção (AV) e Acomodação (AC).',
-            reveals: 'Seu estilo dominante, percentis normativos, matriz 2D (Assertividade x Cooperação) e mapa de CNV e Inteligência Emocional.',
+            reveals: 'Seu estilo dominante, faixas de referência, matriz 2D (Assertividade x Cooperação) e mapa de CNV e Inteligência Emocional.',
             structure: [
               { title: '30 Pares de Escolha Forçada', desc: 'Confronto direto de alternativas A e B para medir tendências comportamentais reais.' },
               { title: 'Matriz 2D Thomas-Kilmann', desc: 'Centróide nos eixos de Assertividade e Cooperação interpessoal.' },
@@ -900,6 +900,7 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
         const area1 = buildBonusAreaState([
           'inst:comet_resiliencia:v1',
           'inst:comet_proposito:v1',
+          'inst:dons_espirituais:v1',
         ]);
         const area2 = buildBonusAreaState([
           'inst:comet_engajamento_analitico:v1',
@@ -932,28 +933,32 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
           {
             id: 'bonus_area_identidade',
             levelNumber: 1,
-            testName: 'Propósito & Resiliência',
-            shortName: 'Propósito & Resiliência',
+            testName: 'Propósito, Resiliência e Dons',
+            shortName: 'Propósito, Resiliência e Dons',
             dimensionId: 'bonus',
             dimensionName: 'Bônus',
             accentColor: '#D97706',
-            estimatedMinutes: 10,
+            estimatedMinutes: 30,
             description:
-              'Reúne Resiliência (18 itens) e Propósito (12 itens) em trilha livre de autoconhecimento.',
+              'Reúne Resiliência (15 itens), Propósito (15 itens) e Dons Espirituais (100 itens) em trilha livre de autoconhecimento.',
             objective:
-              'Avaliar sua capacidade de recuperação diante de adversidades e a clareza de sentido e direção de vida.',
+              'Avaliar sua capacidade de recuperação diante de adversidades, a clareza de sentido e direção de vida e a identificação e desenvolvimento dos dons espirituais, ministeriais e operacionais.',
             investigates:
-              'Estratégias de adaptação emocional sob pressão e alinhamento prático com propósito e objetivos significativos.',
+              'Estratégias de adaptação emocional sob pressão, alinhamento prático com propósito e os 20 dons (1 Coríntios 12, Efésios 4 e Romanos 12).',
             reveals:
-              'Relatórios gráficos individuais de Resiliência e Propósito com pontos fortes, alertas e recomendações.',
+              'Relatórios gráficos individuais independentes de Resiliência, Propósito e Dons Espirituais com orientações práticas e desenvolvimento.',
             structure: [
-              { title: 'Resiliência (18 itens)', desc: 'Adaptação, firmeza sob pressão e recuperação após contratempos.' },
-              { title: 'Propósito (12 itens)', desc: 'Senso de significado, valores e clareza de rumo cotidiano.' },
-              { title: 'Acesso Livre Bônus', desc: 'Clique no ícone para iniciar qualquer teste, ler o dossiê ou abrir relatórios.' },
+              { title: 'Resiliência (15 itens)', desc: 'Adaptação, firmeza sob pressão e recuperação após contratempos.' },
+              { title: 'Propósito (15 itens)', desc: 'Senso de significado, valores e clareza de rumo cotidiano.' },
+              { title: 'Dons Espirituais (100 itens)', desc: 'Identificação e desenvolvimento dos 20 dons espirituais, ministeriais e operacionais.' },
             ],
             bonusCategory: '01_identidade',
-            bonusItemKeys: ['inst:comet_resiliencia:v1', 'inst:comet_proposito:v1'],
-            bonusOptionCount: 2,
+            bonusItemKeys: [
+              'inst:comet_resiliencia:v1',
+              'inst:comet_proposito:v1',
+              'inst:dons_espirituais:v1',
+            ],
+            bonusOptionCount: 3,
             ...area1,
           },
           {
@@ -1218,7 +1223,7 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
               },
               {
                 title: `Apuração ${entry.dossier.scoringMethod}`,
-                desc: 'Cálculo automático segundo critérios normativos e faixas oficiais.',
+                desc: 'Cálculo automático segundo os critérios e faixas de referência de cada instrumento.',
               },
               {
                 title: 'Relatório Estruturado em 4 Abas',

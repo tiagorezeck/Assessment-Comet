@@ -90,14 +90,13 @@ import { PERMAModule } from './modules/perma';
 import { TCIModule } from './modules/tci';
 import { KTSModule } from './modules/kts';
 import { ReacaoModule } from './modules/reacao';
-import { EneagramaModule, deriveFallbackEnneagramFromScores } from './modules/eneagrama';
+import { EneagramaModule } from './modules/eneagrama';
 import { OrigemDiscModule } from './modules/origem_disc';
 import { RodaVidaCompetenciasModule } from './modules/roda_vida_competencias';
 import { BonusReportView } from './modules/bonus';
 import {
   STRENGTHS_ASSESSMENT_BLOCKS,
   computeStrengthsResult,
-  getDefaultStrengthsResult,
   StrengthsBlockAnswer,
   StrengthsResult,
   TalentId,
@@ -2159,7 +2158,7 @@ export default function App() {
     setActiveReportBreakdown(record.breakdown);
     setActiveReportName(record.participantName);
     setActiveReportConsistency(record.discConsistency);
-    setActiveReportStrengths(record.strengthsResult || getDefaultStrengthsResult(record.scores));
+    setActiveReportStrengths(record.strengthsResult || undefined);
     setActiveReportStage(record.discCompletionStage || 'complete');
     setActiveReportInitialTab(options?.initialTab === 'pdi' ? 'pdi' : undefined);
     setActiveReportOpenComplete(Boolean(options?.openComplete));
@@ -2510,15 +2509,31 @@ export default function App() {
     if (activeEneagramaRecord) {
       return (
         <div className="min-h-screen bg-slate-50 dark:bg-slate-950 transition-colors">
-          <EneagramaModule
-            currentUser={currentUser || DEMO_USERS.pessoal}
-            initialViewMode="result"
-            initialResult={
-              activeEneagramaRecord.eneagramaResult ||
-              deriveFallbackEnneagramFromScores(activeEneagramaRecord.scores)
-            }
-            onClose={handleCloseHistoricalReport}
-          />
+          {activeEneagramaRecord.eneagramaResult ? (
+            <EneagramaModule
+              currentUser={currentUser || DEMO_USERS.pessoal}
+              initialViewMode="result"
+              initialResult={activeEneagramaRecord.eneagramaResult}
+              onClose={handleCloseHistoricalReport}
+            />
+          ) : (
+            <div className="min-h-screen flex items-center justify-center p-6">
+              <div className="max-w-md w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 text-center space-y-4">
+                <h3 className="text-lg font-black text-slate-900 dark:text-white">
+                  Resultado do Eneagrama indisponível
+                </h3>
+                <p className="text-sm text-slate-600 dark:text-slate-400">
+                  Este registro antigo não possui as respostas originais do Eneagrama salvas. Para evitar resultados fictícios, refaça a avaliação.
+                </p>
+                <button
+                  onClick={handleCloseHistoricalReport}
+                  className="px-4 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-sm font-bold"
+                >
+                  Voltar
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       );
     }

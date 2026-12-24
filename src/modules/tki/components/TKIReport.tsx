@@ -71,12 +71,18 @@ export const TKIReport: React.FC<TKIReportProps> = ({
       id: 'matriz',
       orderLabel: '01',
       label: 'Matriz & Radar',
-      title: 'Matriz Bidimensional, Pentágono e Percentis TKI',
-      subtitle: 'Assertividade × Cooperatividade e comparação normativa de Thomas-Kilmann',
+      title: 'Matriz Bidimensional, Pentágono e Faixas de Referência TKI',
+      subtitle: 'Assertividade × Cooperatividade e cortes de referência Thomas-Kilmann (sem norma BR validada)',
       icon: <Compass className="w-4 h-4" />,
       accentColor: '#8B5CF6',
       render: () => (
         <div className="space-y-6">
+          {result.tieBreakNote && (
+            <div className="rounded-2xl border border-amber-300/80 dark:border-amber-700/60 bg-amber-50/90 dark:bg-amber-950/40 px-4 py-3 text-xs text-amber-950 dark:text-amber-200 leading-relaxed">
+              <strong className="font-bold">Nota de desempate: </strong>
+              {result.tieBreakNote}
+            </div>
+          )}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
             <TKIMatrix2DChart result={result} />
             <TKIRadarChart result={result} />

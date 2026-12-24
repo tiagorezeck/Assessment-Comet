@@ -634,7 +634,7 @@ const METHODOLOGY_SPECS: Record<string, MethodologySpec> = {
       {
         range: 'Dep 10–13 · Ans 8–9 · Est 15–18',
         label: 'Leve',
-        meaning: 'Elevação discreta acima da média normativa no respectivo eixo.',
+        meaning: 'Elevação discreta acima da faixa de referência da escala no respectivo eixo.',
         action: 'Observar gatilhos recentes e proteger recuperação/descanso.',
         tone: 'neutral',
         matches: (s) =>
@@ -1030,6 +1030,21 @@ const METHODOLOGY_SPECS: Record<string, MethodologySpec> = {
       { range: '19 – 25 por eixo', label: 'Propósito e Coerência Sólidos', meaning: 'Agenda diária conectada a direção clara e senso de contribuição.', action: 'Sustentar ritmo e revisar metas anualmente.', tone: 'positive', matches: (s) => s.dimensions.every((d) => d.score >= 19) },
     ],
     getClinicalAction: (s) => `Eixo mais forte: ${[...s.dimensions].sort((a, b) => b.percentage - a.percentage)[0]?.shortName || 'Direção'}.`,
+  },
+  'inst:dons_espirituais:v1': {
+    primaryAuthor: 'Apostila Atualizada Escola de Dons (págs. 1–78; matriz págs. 76–77)',
+    construct: 'Identificação e Desenvolvimento de 20 Dons (Espirituais · Ministeriais · Operacionais)',
+    timeframe: 'Experiência e prática espiritual atual',
+    scoringRule: '100 itens (escala 0–3: NADA=0, POUCO=1, ÀS VEZES=2, MUITO=3), 5 itens por dom (0–15 pontos). Percentual = (pontos ÷ 15) × 100. Sem pontuação geral de espiritualidade.',
+    limitationsNote: 'As faixas interpretativas são parâmetros operacionais internos do Assessment COMET, não classificações bíblicas nem normas cientificamente validadas. Pontuação baixa não comprova ausência do dom, e pontuação alta não equivale a maturidade espiritual. Instrumento independente — não deve ser cruzado com testes de personalidade.',
+    cutoffBands: [
+      { range: '0 – 3 pontos', label: 'Baixa identificação', meaning: '0% a 20% — Pouca identificação relatada neste momento (não significa ausência do dom).', action: 'Observar experiências futuras e manter abertura para servir.', tone: 'neutral', matches: (s) => (s.overallScore ?? 0) <= 3 },
+      { range: '4 – 6 pontos', label: 'Identificação discreta', meaning: '26,67% a 40% — Sinais iniciais ou pouco exercitados na prática atual.', action: 'Experimentar áreas correlatas com acompanhamento pastoral.', tone: 'neutral', matches: (s) => (s.overallScore ?? 0) >= 4 && (s.overallScore ?? 0) <= 6 },
+      { range: '7 – 9 pontos', label: 'Identificação moderada', meaning: '46,67% a 60% — Presença perceptível que pode amadurecer com prática e estudo.', action: 'Aprofundar formação bíblica e oportunidades de serviço.', tone: 'caution', matches: (s) => (s.overallScore ?? 0) >= 7 && (s.overallScore ?? 0) <= 9 },
+      { range: '10 – 12 pontos', label: 'Identificação elevada', meaning: '66,67% a 80% — Forte afinidade e experiências relatadas no exercício do dom.', action: 'Investir em desenvolvimento, prestação de contas e humildade.', tone: 'positive', matches: (s) => (s.overallScore ?? 0) >= 10 && (s.overallScore ?? 0) <= 12 },
+      { range: '13 – 15 pontos', label: 'Identificação muito elevada', meaning: '86,67% a 100% — Expressão muito frequente e reconhecida na prática relatada.', action: 'Exercer com amor, discernimento, equilíbrio e cobertura pastoral.', tone: 'positive', matches: (s) => (s.overallScore ?? 0) >= 13 },
+    ],
+    getClinicalAction: (s) => `${s.overallLabel || 'Resultados individuais por dom (sem soma geral de espiritualidade).'}.`,
   },
   'inst:ipip_locus:v1': {
     primaryAuthor: 'Hanna Levenson (1973) · Itens públicos IPIP',

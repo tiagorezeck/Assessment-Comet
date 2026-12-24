@@ -45,10 +45,10 @@ export const TKIPercentileBars: React.FC<TKIPercentileBarsProps> = ({ result }) 
         <div>
           <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
             <BarChart3 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-            <span>Faixas de Percentil Padronizadas (Normas Populacionais TKI)</span>
+            <span>Faixas de Referência TKI (Escore Bruto 0–12)</span>
           </h3>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Comparação da sua pontuação bruta com as normas estatísticas de Thomas &amp; Kilmann
+            Cortes de referência do modelo Thomas &amp; Kilmann (1974), sem tabela normativa brasileira validada — a barra exibe seu escore bruto (0 a 12), não percentil populacional.
           </p>
         </div>
         <div className="flex items-center gap-3 text-xs text-slate-600 dark:text-slate-400">

@@ -65,15 +65,21 @@ export const ResultsScreen: React.FC<ResultsScreenProps> = ({
 
   const scores: SaboteurScore[] = useMemo(() => {
     return SABOTEURS.map((s, si) => {
-      let total = 0;
+      let validSum = 0;
+      let validCount = 0;
       for (let qi = 0; qi < 5; qi++) {
         const globalIdx = si * 5 + qi;
-        total += answers[globalIdx] || 1;
+        const val = answers[globalIdx];
+        if (typeof val === 'number' && Number.isFinite(val) && val >= 1 && val <= 5) {
+          validSum += val;
+          validCount++;
+        }
       }
+      const total = validCount > 0 ? Math.round((validSum / validCount) * 5) : 15;
       return {
         saboteur: s,
         score: total,
-        percentage: Math.round((total / 25) * 100),
+        percentage: Math.max(0, Math.min(100, Math.round(((total - 5) / 20) * 100))),
       };
     }).sort((a, b) => b.score - a.score);
   }, [answers]);

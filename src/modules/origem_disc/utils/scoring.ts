@@ -734,7 +734,7 @@ export function processOrigemDisc(params: {
       'buscar_reconhecimento',
       'Buscar reconhecimento',
       'Engajar-se, destacar contribuições ou cuidar da aprovação no grupo familiar e social.',
-      (bAns['B03'] === 'I' ? 35 : bAns['B03'] ? 15 : 0) +
+      (bAns['B03'] === 'I' ? 35 : 0) +
         (bAns['B04'] === 'I' ? 25 : 0) +
         (hasDTag('d03_entusiasmo') ? 20 : 0) +
         Math.round(histI * 0.25),
