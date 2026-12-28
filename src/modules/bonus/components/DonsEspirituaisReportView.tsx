@@ -22,7 +22,6 @@ import {
   PolarRadiusAxis,
   Radar,
   RadarChart,
-  ReferenceLine,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -53,6 +52,7 @@ import {
 } from '../engine/donsEspirituaisScoring';
 import { BonusDossierModal } from './BonusDossierModal';
 import { DonsNetworkGraph } from './DonsNetworkGraph';
+import { DonsRankingChart } from './DonsRankingChart';
 
 interface DonsEspirituaisReportViewProps {
   result: BonusAssessmentResult;
@@ -139,24 +139,6 @@ export const DonsEspirituaisReportView: React.FC<DonsEspirituaisReportViewProps>
     if (groupFilter === 'all') return evalData.gifts;
     return evalData.gifts.filter((g) => g.groupId === groupFilter);
   }, [evalData, groupFilter]);
-
-  const chartData = useMemo(() => {
-    if (!evalData) return [];
-    return evalData.gifts.map((g) => ({
-      code: g.code,
-      label: `${g.code} · ${g.name}`,
-      short: g.name,
-      score: g.rawScore,
-      pct: Math.round(g.percentage * 100) / 100,
-      pctLabel: g.percentageFormatted,
-      band: g.bandLabel,
-      rank: g.rank,
-      isTied: g.isTied,
-      isHighlighted: highlightedCodes.has(g.code),
-      refs: DONS_METADATA[g.code].biblicalReferences.map((r) => r.reference).join(' · '),
-      color: GROUP_COLOR[g.groupId],
-    }));
-  }, [evalData, highlightedCodes]);
 
   // Radar 1: 5 eixos teológicos (média descritiva % apenas para visualização de tendência por categoria)
   const theologicalRadarData = useMemo(() => {
@@ -293,106 +275,35 @@ export const DonsEspirituaisReportView: React.FC<DonsEspirituaisReportViewProps>
       subtitle: 'Pontuação individual com linha de 80%, rede interativa, radares, faixas e ranking completo com referências bíblicas',
       icon: <BarChart3 className="w-4 h-4" />,
       accentColor: accentHex,
-      render: () => (
+      render: (ctx) => (
         <div className="space-y-6">
-          {/* Highlight rule banner */}
-          <div className="rounded-2xl border border-amber-300 dark:border-amber-700 bg-amber-50/80 dark:bg-amber-950/35 p-4 text-xs sm:text-sm text-amber-950 dark:text-amber-100 flex items-start gap-2.5">
-            <Sparkles className="w-4 h-4 shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
-            <div className="space-y-1">
-              <div className="font-black">{highlightRuleLabel}</div>
-              <div>
-                Dons em destaque:{' '}
-                <strong>
-                  {highlightedGifts
-                    .map((g) => `${g.name} (${g.rawScore}/15 · ${g.percentageFormatted})`)
-                    .join(' · ')}
-                </strong>
-              </div>
-              {tieNote && <div className="text-xs opacity-90">{tieNote}</div>}
-            </div>
-          </div>
-
-          {/* Legend */}
-          <div className="flex flex-wrap items-center gap-3 text-xs font-semibold text-slate-600 dark:text-slate-300">
-            {DONS_GROUPS.map((g) => (
-              <span key={g.id} className="inline-flex items-center gap-1.5">
-                <span className="w-3 h-3 rounded-sm" style={{ backgroundColor: g.accentHex }} />
-                {g.title} ({g.foundation})
-              </span>
-            ))}
-          </div>
-
-          {/* 1. Horizontal Bar Chart with 80% ReferenceLine */}
-          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5">
-            <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-              <div className="text-xs font-extrabold uppercase tracking-wider text-slate-600 dark:text-slate-300">
-                1. Pontuação Individual dos 20 Dons (0 a 15 pontos)
-              </div>
-              <span className="text-[11px] font-bold text-amber-700 dark:text-amber-300">
-                Linha vertical em 12 pts = 80% (acima disso = destaque)
-              </span>
-            </div>
-            <div className="w-full h-[640px] min-w-0">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart
-                  data={chartData}
-                  layout="vertical"
-                  margin={{ top: 26, right: 32, left: 16, bottom: 8 }}
-                >
-                  <CartesianGrid strokeDasharray="3 3" stroke={gridColor} />
-                  <XAxis
-                    type="number"
-                    domain={[0, 15]}
-                    ticks={[0, 3, 6, 9, 12, 15]}
-                    tick={{ fontSize: 11, fill: axisTickColor }}
-                  />
-                  <YAxis
-                    type="category"
-                    dataKey="label"
-                    width={190}
-                    tick={{ fontSize: 11, fill: axisTickColor }}
-                  />
-                  <Tooltip
-                    contentStyle={tooltipStyle}
-                    formatter={(value: any, _name: any, props: any) => [
-                      `${value}/15 (${props.payload.pctLabel}) · ${props.payload.band} · Ref.: ${props.payload.refs}`,
-                      `${props.payload.rank}º lugar${props.payload.isTied ? ' (empate)' : ''}${props.payload.isHighlighted ? ' ★' : ''}`,
-                    ]}
-                  />
-                  <ReferenceLine
-                    x={12}
-                    stroke="#D97706"
-                    strokeWidth={2}
-                    strokeDasharray="6 4"
-                    label={{
-                      value: '80% (12 pts)',
-                      position: 'top',
-                      fill: isDark ? '#FCD34D' : '#B45309',
-                      fontSize: 11,
-                      fontWeight: 800,
-                    }}
-                  />
-                  <Bar dataKey="score" radius={[0, 6, 6, 0]} maxBarSize={22}>
-                    {chartData.map((entry, idx) => (
-                      <Cell
-                        key={idx}
-                        fill={entry.color}
-                        fillOpacity={entry.isHighlighted ? 1 : 0.58}
-                        stroke={entry.isHighlighted ? (isDark ? '#FCD34D' : '#92400E') : 'none'}
-                        strokeWidth={entry.isHighlighted ? 1.5 : 0}
-                      />
-                    ))}
-                  </Bar>
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
-          </div>
+          {/* 1. Redesigned Horizontal Ranking Chart + Summary + Destaques do Perfil */}
+          <DonsRankingChart
+            gifts={gifts}
+            topGifts={topGifts}
+            topScore={topScore}
+            highlightedGifts={highlightedGifts}
+            highlightMode={highlightMode}
+            highlightRuleLabel={highlightRuleLabel}
+            tieNote={tieNote}
+            isCompleteMode={ctx.isCompleteMode}
+          />
 
           {/* 2. Interactive SVG Network / Constellation Graph */}
           <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 space-y-3">
-            <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-slate-600 dark:text-slate-300">
-              <Network className="w-4 h-4 text-amber-600 dark:text-amber-400" />
-              2. Rede / Constelação dos 20 Dons e Sinergias Reais
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                <Network className="w-4 h-4 text-amber-600 dark:text-amber-400" />
+                2. Rede / Constelação dos 20 Dons e Sinergias Reais
+              </div>
+              <div className="flex flex-wrap items-center gap-3 text-[11px] font-semibold text-slate-600 dark:text-slate-300">
+                {DONS_GROUPS.map((g) => (
+                  <span key={g.id} className="inline-flex items-center gap-1.5">
+                    <span className="w-2.5 h-2.5 rounded-sm" style={{ backgroundColor: g.accentHex }} />
+                    {g.title} ({g.foundation})
+                  </span>
+                ))}
+              </div>
             </div>
             <DonsNetworkGraph
               gifts={gifts}

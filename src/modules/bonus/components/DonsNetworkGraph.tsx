@@ -1,5 +1,6 @@
-import React, { useMemo, useState } from 'react';
-import { BookOpen, Sparkles } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { BookOpen, Sparkles, X } from 'lucide-react';
 import { useReportTheme } from '../../../components/report-standard';
 import {
   DONS_GROUPS,
@@ -66,7 +67,21 @@ export const DonsNetworkGraph: React.FC<DonsNetworkGraphProps> = ({
   groupColors,
 }) => {
   const { isDark } = useReportTheme();
-  const [selectedCode, setSelectedCode] = useState<DomCode>(() => gifts[0]?.code ?? 'E');
+  const [openCode, setOpenCode] = useState<DomCode | null>(null);
+  const [hoveredCode, setHoveredCode] = useState<DomCode | null>(null);
+
+  const activeCode = openCode ?? hoveredCode;
+
+  useEffect(() => {
+    if (!openCode) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setOpenCode(null);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [openCode]);
 
   const giftByCode = useMemo(() => {
     const map = new Map<DomCode, DonsGiftScore>();
@@ -114,8 +129,8 @@ export const DonsNetworkGraph: React.FC<DonsNetworkGraphProps> = ({
     [complementarities]
   );
 
-  const selectedNode = nodeByCode.get(selectedCode) || nodePositions[0];
-  const selectedGift = selectedNode?.gift;
+  const openNode = openCode ? nodeByCode.get(openCode) : null;
+  const selectedGift = openNode?.gift ?? null;
   const selectedMeta = selectedGift ? DONS_METADATA[selectedGift.code] : null;
   const isSelectedHighlighted = selectedGift ? highlightedCodes.has(selectedGift.code) : false;
 
@@ -143,7 +158,7 @@ export const DonsNetworkGraph: React.FC<DonsNetworkGraphProps> = ({
           </span>
         </div>
         <span className="text-slate-500 dark:text-slate-400">
-          Clique ou passe o cursor em um nó para ver detalhes e referências bíblicas
+          Clique em um nó para abrir detalhes e referências bíblicas
         </span>
       </div>
 
@@ -222,7 +237,7 @@ export const DonsNetworkGraph: React.FC<DonsNetworkGraphProps> = ({
             const qx = mx + (CX - mx) * 0.38;
             const qy = my + (CY - my) * 0.38;
             const isConnectedToSelected =
-              selectedCode === syn.codes[0] || selectedCode === syn.codes[1];
+              activeCode !== null && (activeCode === syn.codes[0] || activeCode === syn.codes[1]);
             return (
               <path
                 key={`syn-${syn.codes[0]}-${syn.codes[1]}`}
@@ -314,7 +329,7 @@ export const DonsNetworkGraph: React.FC<DonsNetworkGraphProps> = ({
             const { gift, x, y, radius, angleDeg, groupId } = node;
             const color = groupColors[groupId];
             const isHi = highlightedCodes.has(gift.code);
-            const isSelected = selectedCode === gift.code;
+            const isSelected = activeCode === gift.code;
 
             const rad = degToRad(angleDeg);
             const cos = Math.cos(rad);
@@ -330,8 +345,18 @@ export const DonsNetworkGraph: React.FC<DonsNetworkGraphProps> = ({
               <g
                 key={gift.code}
                 className="cursor-pointer"
-                onClick={() => setSelectedCode(gift.code)}
-                onMouseEnter={() => setSelectedCode(gift.code)}
+                role="button"
+                tabIndex={0}
+                aria-label={`Ver detalhes de ${gift.name} (${gift.rawScore}/15)`}
+                onClick={() => setOpenCode(gift.code)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    setOpenCode(gift.code);
+                  }
+                }}
+                onMouseEnter={() => setHoveredCode(gift.code)}
+                onMouseLeave={() => setHoveredCode((prev) => (prev === gift.code ? null : prev))}
               >
                 {isHi && (
                   <circle
@@ -403,67 +428,143 @@ export const DonsNetworkGraph: React.FC<DonsNetworkGraphProps> = ({
         </svg>
       </div>
 
-      {/* Interactive Selected Gift Detail Card */}
-      {selectedGift && selectedMeta && (
-        <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-4 sm:p-5 space-y-2.5 shadow-xs">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex flex-wrap items-center gap-2">
-              <span
-                className="w-7 h-7 rounded-lg text-white font-mono font-black text-xs flex items-center justify-center"
-                style={{ backgroundColor: groupColors[selectedGift.groupId] }}
+      {/* Floating Modal Detail Card (opens on node click) */}
+      {selectedGift &&
+        selectedMeta &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-[2px]"
+            onClick={() => setOpenCode(null)}
+            role="presentation"
+          >
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby={`dons-modal-title-${selectedGift.code}`}
+              className={`relative w-full max-w-xl max-h-[88vh] overflow-y-auto rounded-2xl border p-5 sm:p-6 space-y-4 shadow-2xl ${
+                isDark
+                  ? 'bg-slate-900 border-slate-700 text-slate-100'
+                  : 'bg-white border-slate-200 text-slate-900'
+              }`}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <button
+                type="button"
+                onClick={() => setOpenCode(null)}
+                aria-label="Fechar detalhes"
+                className={`absolute top-4 right-4 w-8 h-8 rounded-lg flex items-center justify-center transition-colors cursor-pointer ${
+                  isDark
+                    ? 'text-slate-400 hover:text-white hover:bg-slate-800'
+                    : 'text-slate-500 hover:text-slate-900 hover:bg-slate-100'
+                }`}
               >
-                {selectedGift.code}
-              </span>
-              <div>
-                <div className="text-sm font-black text-slate-900 dark:text-white flex items-center gap-2 flex-wrap">
-                  <span>{selectedMeta.name}</span>
-                  {isSelectedHighlighted && (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-200 text-[10px] font-black border border-amber-300 dark:border-amber-700">
-                      <Sparkles className="w-3 h-3" />
-                      {highlightMode === 'above_80' ? 'Destaque > 80%' : 'Top 5'}
-                    </span>
-                  )}
-                </div>
-                <div className="text-[11px] text-slate-500 dark:text-slate-400">
-                  {selectedGift.groupName}
-                  {selectedGift.subgroupName ? ` · ${selectedGift.subgroupName}` : ''} ·{' '}
-                  {selectedGift.rank}º lugar{selectedGift.isTied ? ' (empate)' : ''}
-                </div>
-              </div>
-            </div>
-            <div className="text-right">
-              <div className="font-mono font-black text-base text-slate-900 dark:text-white">
-                {selectedGift.rawScore}/15 · {selectedGift.percentageFormatted}
-              </div>
-              <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-                {selectedGift.bandLabel}
-              </div>
-            </div>
-          </div>
+                <X className="w-4 h-4" />
+              </button>
 
-          <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
-            {selectedMeta.definition}
-          </p>
+              <div className="flex flex-wrap items-start justify-between gap-3 pr-10">
+                <div className="flex items-start gap-2.5 min-w-0">
+                  <span
+                    className="w-8 h-8 rounded-lg text-white font-mono font-black text-xs flex items-center justify-center shrink-0"
+                    style={{ backgroundColor: groupColors[selectedGift.groupId] }}
+                  >
+                    {selectedGift.code}
+                  </span>
+                  <div className="min-w-0">
+                    <div
+                      id={`dons-modal-title-${selectedGift.code}`}
+                      className={`text-base font-black flex items-center gap-2 flex-wrap ${
+                        isDark ? 'text-white' : 'text-slate-900'
+                      }`}
+                    >
+                      <span>{selectedMeta.name}</span>
+                      {isSelectedHighlighted && (
+                        <span
+                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-black border ${
+                            isDark
+                              ? 'bg-amber-900/40 text-amber-200 border-amber-700'
+                              : 'bg-amber-100 text-amber-800 border-amber-300'
+                          }`}
+                        >
+                          <Sparkles className="w-3 h-3" />
+                          {highlightMode === 'above_80' ? 'Destaque > 80%' : 'Top 5'}
+                        </span>
+                      )}
+                    </div>
+                    <div
+                      className={`text-xs mt-0.5 ${isDark ? 'text-slate-400' : 'text-slate-500'}`}
+                    >
+                      {selectedGift.groupName}
+                      {selectedGift.subgroupName ? ` · ${selectedGift.subgroupName}` : ''} ·{' '}
+                      {selectedGift.rank}º lugar{selectedGift.isTied ? ' (empate)' : ''}
+                    </div>
+                  </div>
+                </div>
 
-          <div className="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-1.5">
-            <div className="inline-flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider text-amber-700 dark:text-amber-300">
-              <BookOpen className="w-3.5 h-3.5" />
-              Referências Bíblicas
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {selectedMeta.biblicalReferences.map((ref) => (
+                <div className="sm:text-right shrink-0">
+                  <div
+                    className={`font-mono font-black text-lg leading-tight ${
+                      isDark ? 'text-white' : 'text-slate-900'
+                    }`}
+                  >
+                    {selectedGift.rawScore}/15 · {selectedGift.percentageFormatted}
+                  </div>
+                  <div
+                    className={`text-[11px] font-semibold ${
+                      isDark ? 'text-slate-400' : 'text-slate-500'
+                    }`}
+                  >
+                    {selectedGift.bandLabel}
+                  </div>
+                </div>
+              </div>
+
+              <p
+                className={`text-xs sm:text-sm leading-relaxed ${
+                  isDark ? 'text-slate-300' : 'text-slate-700'
+                }`}
+              >
+                {selectedMeta.definition}
+              </p>
+
+              <div
+                className={`pt-3 border-t space-y-2 ${
+                  isDark ? 'border-slate-800' : 'border-slate-100'
+                }`}
+              >
                 <div
-                  key={ref.reference}
-                  className="rounded-xl bg-amber-50/70 dark:bg-amber-950/25 border border-amber-200/80 dark:border-amber-800/60 px-3 py-1.5 text-xs"
+                  className={`inline-flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider ${
+                    isDark ? 'text-amber-300' : 'text-amber-700'
+                  }`}
                 >
-                  <strong className="text-amber-900 dark:text-amber-200">{ref.reference}</strong>
-                  <span className="text-slate-700 dark:text-slate-300"> — {ref.relationToGift}</span>
+                  <BookOpen className="w-3.5 h-3.5" />
+                  Referências Bíblicas
                 </div>
-              ))}
+                <div className="flex flex-col gap-2">
+                  {selectedMeta.biblicalReferences.map((ref) => (
+                    <div
+                      key={ref.reference}
+                      className={`rounded-xl border px-3 py-2 text-xs ${
+                        isDark
+                          ? 'bg-amber-950/25 border-amber-800/60'
+                          : 'bg-amber-50/70 border-amber-200/80'
+                      }`}
+                    >
+                      <strong className={isDark ? 'text-amber-200' : 'text-amber-900'}>
+                        {ref.reference}
+                      </strong>
+                      <span className={isDark ? 'text-slate-300' : 'text-slate-700'}>
+                        {' '}
+                        — {ref.relationToGift}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
             </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
     </div>
   );
 };
