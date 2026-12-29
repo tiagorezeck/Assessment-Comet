@@ -57,12 +57,11 @@ export const RadarChart: React.FC<RadarChartProps> = ({ scores, size = 340, isDa
   const labelTextColor = isDark ? '#f8fafc' : '#0f172a';
 
   return (
-    <div className="flex flex-col items-center">
+    <div className="flex flex-col items-center w-full min-w-0">
       <svg
-        width={size}
-        height={size}
-        viewBox={`0 0 ${size} ${size}`}
-        className="overflow-visible select-none"
+        viewBox={`-72 -12 ${size + 144} ${size + 24}`}
+        className="w-full h-auto select-none"
+        style={{ maxWidth: size + 96 }}
         aria-label="Gráfico Radar Triaxial do SD3"
       >
         <defs>

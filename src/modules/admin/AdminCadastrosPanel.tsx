@@ -72,6 +72,9 @@ interface AdminCadastrosPanelProps {
   inviteLinks: InviteLink[];
   companyLedgers: Record<string, any>;
   onViewReport: (record: CompletedTestRecord, options?: { initialTab?: string; openComplete?: boolean }) => void;
+  initialSelectedPersonKey?: string | null;
+  initialSelectedDimensionId?: string;
+  onPersonSelectionChange?: (personKey: string | null, dimensionId: string) => void;
   onStartTest: (companyId?: string) => void;
   onAddMemberToCompany: (companyId: string, newMember: CompletedTestRecord) => void;
   onDeleteTest: (testId: string) => void;
@@ -160,6 +163,9 @@ export const AdminCadastrosPanel: React.FC<AdminCadastrosPanelProps> = ({
   inviteLinks,
   companyLedgers,
   onViewReport,
+  initialSelectedPersonKey = null,
+  initialSelectedDimensionId = 'comportamento',
+  onPersonSelectionChange,
   onStartTest,
   onAddMemberToCompany,
   onDeleteTest,
@@ -189,13 +195,40 @@ export const AdminCadastrosPanel: React.FC<AdminCadastrosPanelProps> = ({
   } | null>(null);
 
   // Selected Person trail state
-  const [selectedPersonKey, setSelectedPersonKey] = useState<string | null>(null);
-  const [selectedDimensionId, setSelectedDimensionId] = useState<string>('comportamento');
+  const [selectedPersonKey, setSelectedPersonKey] = useState<string | null>(initialSelectedPersonKey);
+  const [selectedDimensionId, setSelectedDimensionId] = useState<string>(initialSelectedDimensionId);
+  const [personTestSearch, setPersonTestSearch] = useState('');
+  const [personDimFilter, setPersonDimFilter] = useState<string>('all');
 
-  // Reset detail selection when switching between Empresas / Profissionais / Pessoas
+  const selectPerson = (key: string | null, dimId = 'comportamento') => {
+    setSelectedPersonKey(key);
+    setSelectedDimensionId(dimId);
+    setPersonTestSearch('');
+    setPersonDimFilter('all');
+    onPersonSelectionChange?.(key, dimId);
+  };
+
+  const selectPersonDimension = (dimId: string) => {
+    setSelectedDimensionId(dimId);
+    onPersonSelectionChange?.(selectedPersonKey, dimId);
+  };
+
   React.useEffect(() => {
+    if (mode === 'people' && initialSelectedPersonKey && initialSelectedPersonKey !== selectedPersonKey) {
+      setSelectedPersonKey(initialSelectedPersonKey);
+      setSelectedDimensionId(initialSelectedDimensionId || 'comportamento');
+    }
+  }, [mode, initialSelectedPersonKey, initialSelectedDimensionId]);
+
+  // Reset detail selection when switching between Empresas / Profissionais / Pessoas (unless deep-linking to a person)
+  const prevModeRef = React.useRef<CadastrosMode>(mode);
+  React.useEffect(() => {
+    if (prevModeRef.current === mode) return;
+    prevModeRef.current = mode;
     setSelectedOrgId(null);
-    setSelectedPersonKey(null);
+    if (!(mode === 'people' && initialSelectedPersonKey)) {
+      selectPerson(null, 'comportamento');
+    }
     setSearch('');
     setKindFilter('all');
     setOrgSyncFeedback(null);
@@ -262,14 +295,17 @@ export const AdminCadastrosPanel: React.FC<AdminCadastrosPanelProps> = ({
     return computeCompanyAnalytics(selectedOrgTests, selectedOrg, inviteLinks);
   }, [selectedOrg, selectedOrgTests, inviteLinks]);
 
-  // Consolidated People list (accounts role === 'pessoal' + personal test participants)
+  // Consolidated People list (all personal accounts + all test participants matched reliably by email, id, or canonical key)
   const peopleList: PersonSummary[] = useMemo(() => {
     const map = new Map<string, PersonSummary>();
+    const keyById = new Map<string, string>();
+    const keyByEmail = new Map<string, string>();
 
     managedUsers
       .filter((u) => u.role === 'pessoal')
       .forEach((u) => {
-        const key = (u.email || u.id).toLowerCase();
+        const cleanEmail = (u.email || '').trim().toLowerCase();
+        const key = cleanEmail || u.id.toLowerCase();
         map.set(key, {
           key,
           id: u.id,
@@ -285,37 +321,57 @@ export const AdminCadastrosPanel: React.FC<AdminCadastrosPanelProps> = ({
           dimensionsCompleted: 0,
           lastActivityAt: u.lastLoginAt || u.createdAt,
         });
+        if (u.id) keyById.set(u.id, key);
+        if (cleanEmail) keyByEmail.set(cleanEmail, key);
       });
 
-    tests
-      .filter((t) => !t.companyId)
-      .forEach((t) => {
-        const key = (t.participantEmail || t.participantId || getCollaboratorCanonicalKey(t)).toLowerCase();
-        let entry = map.get(key);
-        if (!entry) {
-          entry = {
-            key,
-            id: t.participantId || `person_${key}`,
-            name: t.participantName,
-            email: t.participantEmail || 'Sem e-mail',
-            whatsapp: t.participantWhatsapp,
-            profissao: t.participantRole,
-            avatarUrl: t.avatarUrl,
-            status: 'active',
-            tests: [],
-            dimensionsCompleted: 0,
-            lastActivityAt: t.completedAt,
-          };
-          map.set(key, entry);
-        }
-        if (!entry.avatarUrl && t.avatarUrl) entry.avatarUrl = t.avatarUrl;
+    tests.forEach((t) => {
+      const cleanEmail = (t.participantEmail || '').trim().toLowerCase();
+      const matchedKey =
+        (cleanEmail && keyByEmail.get(cleanEmail)) ||
+        (t.participantId && keyById.get(t.participantId)) ||
+        undefined;
+
+      let entryKey = matchedKey;
+      if (!entryKey) {
+        // Cria entrada avulsa para participantes sem conta cadastrada (sem perder testes feitos via link/avulsos)
+        if (t.companyId && !cleanEmail && !t.participantId) return;
+        const fallbackKey = (cleanEmail || t.participantId || getCollaboratorCanonicalKey(t)).toLowerCase();
+        entryKey = fallbackKey;
+      }
+
+      let entry = map.get(entryKey);
+      if (!entry) {
+        // Se tem empresa vinculada e ainda não pertence a uma conta pessoal cadastrada, mantém visível apenas se não houver empresa ou se for pesquisado diretamente
+        entry = {
+          key: entryKey,
+          id: t.participantId || `person_${entryKey}`,
+          name: t.participantName,
+          email: t.participantEmail || 'Sem e-mail',
+          whatsapp: t.participantWhatsapp,
+          profissao: t.participantRole,
+          avatarUrl: t.avatarUrl,
+          status: 'active',
+          tests: [],
+          dimensionsCompleted: 0,
+          lastActivityAt: t.completedAt,
+        };
+        map.set(entryKey, entry);
+        if (t.participantId) keyById.set(t.participantId, entryKey);
+        if (cleanEmail) keyByEmail.set(cleanEmail, entryKey);
+      }
+
+      if (!entry.avatarUrl && t.avatarUrl) entry.avatarUrl = t.avatarUrl;
+      if (!entry.tests.some((existing) => existing.id === t.id)) {
         entry.tests.push(t);
-        if (!entry.lastActivityAt || t.completedAt > entry.lastActivityAt) {
-          entry.lastActivityAt = t.completedAt;
-        }
-      });
+      }
+      if (!entry.lastActivityAt || t.completedAt > entry.lastActivityAt) {
+        entry.lastActivityAt = t.completedAt;
+      }
+    });
 
     map.forEach((entry) => {
+      entry.tests.sort((a, b) => new Date(b.completedAt).getTime() - new Date(a.completedAt).getTime());
       const dims = new Set<string>();
       entry.tests.forEach((t) => {
         const def = getTestDefinition(t.testType || 'disc');
@@ -338,7 +394,12 @@ export const AdminCadastrosPanel: React.FC<AdminCadastrosPanelProps> = ({
   }, [managedUsers, tests, search]);
 
   const selectedPerson = useMemo(
-    () => (selectedPersonKey ? peopleList.find((p) => p.key === selectedPersonKey) : undefined),
+    () =>
+      selectedPersonKey
+        ? peopleList.find(
+            (p) => p.key === selectedPersonKey || p.id.toLowerCase() === selectedPersonKey
+          )
+        : undefined,
     [peopleList, selectedPersonKey]
   );
 
@@ -787,7 +848,7 @@ export const AdminCadastrosPanel: React.FC<AdminCadastrosPanelProps> = ({
     );
   }
 
-  // ── VISÃO DETALHADA: PESSOA (TRILHA IDÊNTICA AO PESSOAL) ──
+  // ── VISÃO DETALHADA: PESSOA (TODOS OS TESTES + RELATÓRIOS + TRILHA COMPLETA) ──
   if (mode === 'people' && selectedPerson) {
     const activeDim =
       ALL_DIMENSIONS_ORDER.find((d) => d.id === selectedDimensionId) || ALL_DIMENSIONS_ORDER[0];
@@ -800,6 +861,22 @@ export const AdminCadastrosPanel: React.FC<AdminCadastrosPanelProps> = ({
       whatsapp: selectedPerson.whatsapp,
     };
 
+    const pSearch = personTestSearch.trim().toLowerCase();
+    const filteredPersonTests = selectedPerson.tests.filter((t) => {
+      const def = getTestDefinition(t.testType || 'disc');
+      const dimId =
+        def?.dimensionId ||
+        (String(t.testType || '').startsWith('bonus_') ? 'bonus' : 'comportamento');
+      if (personDimFilter !== 'all' && dimId !== personDimFilter) return false;
+      if (!pSearch) return true;
+      const label = getOfficialTestDisplayName(t.testType, t.testTitle).toLowerCase();
+      return (
+        label.includes(pSearch) ||
+        String(t.blendKey || '').toLowerCase().includes(pSearch) ||
+        String(t.companyName || '').toLowerCase().includes(pSearch)
+      );
+    });
+
     return (
       <div style={{ fontFamily: SANS }} className="space-y-5">
         <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 space-y-4">
@@ -807,7 +884,7 @@ export const AdminCadastrosPanel: React.FC<AdminCadastrosPanelProps> = ({
             <div className="flex items-center gap-3 min-w-0">
               <button
                 type="button"
-                onClick={() => setSelectedPersonKey(null)}
+                onClick={() => selectPerson(null)}
                 className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 inline-flex items-center gap-1.5 cursor-pointer shrink-0"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
@@ -851,7 +928,7 @@ export const AdminCadastrosPanel: React.FC<AdminCadastrosPanelProps> = ({
                 <button
                   key={dim.id}
                   type="button"
-                  onClick={() => setSelectedDimensionId(dim.id)}
+                  onClick={() => selectPersonDimension(dim.id)}
                   className={`px-3.5 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap border ${
                     active
                       ? 'text-white shadow-xs border-transparent'
@@ -871,6 +948,137 @@ export const AdminCadastrosPanel: React.FC<AdminCadastrosPanelProps> = ({
           </div>
         </div>
 
+        {/* Lista direta de TODOS os testes concluídos pela pessoa com acesso imediato aos relatórios */}
+        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+          <div className="p-4 sm:p-5 border-b border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white">
+                Todos os Testes e Relatórios de {selectedPerson.name} ({filteredPersonTests.length})
+              </h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                Clique em <strong>Ver Relatório</strong> em qualquer avaliação para abrir o resultado completo (incluindo tentativas anteriores e testes bônus).
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="relative">
+                <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-2.5" />
+                <input
+                  type="text"
+                  value={personTestSearch}
+                  onChange={(e) => setPersonTestSearch(e.target.value)}
+                  placeholder="Filtrar teste..."
+                  className="pl-8 pr-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs text-slate-900 dark:text-white"
+                />
+              </div>
+              <select
+                value={personDimFilter}
+                onChange={(e) => setPersonDimFilter(e.target.value)}
+                className="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200"
+              >
+                <option value="all">Todas as dimensões</option>
+                {ALL_DIMENSIONS_ORDER.map((d) => (
+                  <option key={d.id} value={d.id}>
+                    {d.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          {filteredPersonTests.length === 0 ? (
+            <div className="p-8 text-center text-xs text-slate-500 dark:text-slate-400">
+              {selectedPerson.tests.length === 0
+                ? 'Esta pessoa ainda não possui avaliações concluídas.'
+                : 'Nenhum teste encontrado para o filtro atual.'}
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-slate-50 dark:bg-slate-800/80 border-b border-slate-100 dark:border-slate-800 text-slate-500 dark:text-slate-400 font-bold">
+                  <tr>
+                    <th className="py-3 px-5">Teste</th>
+                    <th className="py-3 px-5">Dimensão</th>
+                    <th className="py-3 px-5">Origem</th>
+                    <th className="py-3 px-5">Síntese / Perfil</th>
+                    <th className="py-3 px-5">Concluído em</th>
+                    <th className="py-3 px-5 text-right">Ações</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                  {filteredPersonTests.map((rec) => {
+                    const testType = (rec.testType || 'disc').toLowerCase();
+                    const def = getTestDefinition(testType);
+                    const dimId =
+                      def?.dimensionId ||
+                      (testType.startsWith('bonus_') ? 'bonus' : 'comportamento');
+                    const dim = ALL_DIMENSIONS_ORDER.find((d) => d.id === dimId);
+                    const isDisc = testType === 'disc';
+                    return (
+                      <tr key={rec.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
+                        <td className="py-3.5 px-5 font-bold text-slate-900 dark:text-white">
+                          {getOfficialTestDisplayName(rec.testType, rec.testTitle)}
+                        </td>
+                        <td className="py-3.5 px-5 whitespace-nowrap">
+                          <span
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold text-white"
+                            style={{ backgroundColor: dim?.color || '#475569' }}
+                          >
+                            {dim?.name || 'Geral'}
+                          </span>
+                        </td>
+                        <td className="py-3.5 px-5 text-slate-600 dark:text-slate-300 whitespace-nowrap">
+                          {rec.companyName ? rec.companyName : 'Pessoal'}
+                        </td>
+                        <td className="py-3.5 px-5 font-mono text-[11px] whitespace-nowrap">
+                          {isDisc ? (
+                            <>
+                              <span style={{ color: T.D.hex }}>D:{rec.scores.D}%</span>{' '}
+                              <span style={{ color: T.I.hex }}>I:{rec.scores.I}%</span>{' '}
+                              <span style={{ color: T.S.hex }}>S:{rec.scores.S}%</span>{' '}
+                              <span style={{ color: T.C.hex }}>C:{rec.scores.C}%</span>
+                            </>
+                          ) : (
+                            <span className="font-sans font-medium text-slate-600 dark:text-slate-300">
+                              {rec.blendKey || `${rec.primaryStyle}`}
+                            </span>
+                          )}
+                        </td>
+                        <td className="py-3.5 px-5 font-mono text-slate-500 dark:text-slate-400 whitespace-nowrap">
+                          {new Date(rec.completedAt).toLocaleDateString('pt-BR')} às{' '}
+                          {new Date(rec.completedAt).toLocaleTimeString('pt-BR', {
+                            hour: '2-digit',
+                            minute: '2-digit',
+                          })}
+                        </td>
+                        <td className="py-3.5 px-5 text-right whitespace-nowrap">
+                          <div className="inline-flex items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() => onViewReport(rec)}
+                              className="px-3 py-1.5 rounded-lg bg-[#F26522] hover:bg-[#d95517] text-white font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer"
+                            >
+                              <span>Ver Relatório</span>
+                              <ExternalLink className="w-3 h-3" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => onDeleteTest(rec.id)}
+                              title="Excluir registro de avaliação"
+                              className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+
         <ChallengeMap
           currentUser={personAuthUser}
           dimensionId={activeDim.id}
@@ -882,6 +1090,7 @@ export const AdminCadastrosPanel: React.FC<AdminCadastrosPanelProps> = ({
           onStartTest={() => {}}
           onViewReport={(rec) => onViewReport(rec)}
           onViewBonusReport={(rec) => onViewReport(rec)}
+          adminViewMode
         />
       </div>
     );
@@ -1324,10 +1533,7 @@ export const AdminCadastrosPanel: React.FC<AdminCadastrosPanelProps> = ({
             {peopleList.map((p) => (
               <div
                 key={p.key}
-                onClick={() => {
-                  setSelectedPersonKey(p.key);
-                  setSelectedDimensionId('comportamento');
-                }}
+                onClick={() => selectPerson(p.key, 'comportamento')}
                 className="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 hover:border-[#F26522]/70 transition-colors flex flex-col justify-between gap-3 cursor-pointer shadow-xs"
               >
                 <div className="space-y-2">
@@ -1401,10 +1607,7 @@ export const AdminCadastrosPanel: React.FC<AdminCadastrosPanelProps> = ({
                   {peopleList.map((p) => (
                     <tr
                       key={p.key}
-                      onClick={() => {
-                        setSelectedPersonKey(p.key);
-                        setSelectedDimensionId('comportamento');
-                      }}
+                      onClick={() => selectPerson(p.key, 'comportamento')}
                       className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 cursor-pointer"
                     >
                       <td className="py-3.5 px-5">
@@ -1453,8 +1656,7 @@ export const AdminCadastrosPanel: React.FC<AdminCadastrosPanelProps> = ({
                           type="button"
                           onClick={(e) => {
                             e.stopPropagation();
-                            setSelectedPersonKey(p.key);
-                            setSelectedDimensionId('comportamento');
+                            selectPerson(p.key, 'comportamento');
                           }}
                           className="px-3 py-1.5 rounded-lg bg-slate-900 dark:bg-white text-white dark:text-slate-950 font-bold text-xs cursor-pointer"
                         >

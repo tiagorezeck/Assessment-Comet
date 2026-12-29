@@ -97,6 +97,12 @@ import {
   type BonusBlockBatterySpec,
   type InstrumentCatalogEntry,
 } from '../bonus';
+import {
+  clearActiveRunner,
+  loadActiveRunner,
+  saveActiveRunner,
+  type ResumableRunner,
+} from '../../utils/resumeState';
 
 interface PersonalDashboardProps {
   currentUser: AuthUser;
@@ -220,6 +226,7 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
   const [licensingTick, setLicensingTick] = useState(0);
   const [justCompletedTestId, setJustCompletedTestId] = useState<string | undefined>(undefined);
   const prevTestsCountRef = React.useRef<number>(tests.length);
+  const runnerRestoredRef = React.useRef<boolean>(false);
 
   useEffect(() => {
     const handler = () => setLicensingTick((t) => t + 1);
@@ -261,6 +268,119 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
     [currentUser, licensingTick]
   );
   const isReadOnlyLocalMode = paymentAccess.isReadOnlyLocalMode;
+
+  // Restaura automaticamente o teste que estava aberto caso o app/PWA tenha recarregado (ex.: ligação no celular)
+  useEffect(() => {
+    if (runnerRestoredRef.current) return;
+    runnerRestoredRef.current = true;
+    if (autoLaunchTestId || isReadOnlyLocalMode) return;
+    const saved = loadActiveRunner(currentUser.id);
+    if (!saved) return;
+
+    if (saved.kind === 'instrument') {
+      setActiveInstrumentId(saved.id);
+    } else if (saved.kind === 'bonus_instrument') {
+      const entry = getBonusInstrumentById(saved.id);
+      if (entry && entry.activeConfig) {
+        setActiveBonusInstrument(entry);
+      } else {
+        clearActiveRunner(currentUser.id);
+      }
+    } else if (saved.kind === 'bonus_battery') {
+      const bat = getBatteryById(saved.id);
+      if (bat) {
+        setActiveBonusBattery(bat);
+      } else {
+        clearActiveRunner(currentUser.id);
+      }
+    } else if (saved.kind === 'runner') {
+      switch (saved.name) {
+        case 'scarf': setShowScarfRunner(true); break;
+        case 'tki': setShowTKIRunner(true); break;
+        case 'sei': setShowSEIRunner(true); break;
+        case 'lideranca': setShowLiderancaRunner(true); break;
+        case 'bigfive': setShowBigFiveRunner(true); break;
+        case 'ysq': setShowYSQRunner(true); break;
+        case 'apego': setShowApegoRunner(true); break;
+        case 'triade': setShowTriadeRunner(true); break;
+        case 'mentalidade': setShowMentalidadeRunner(true); break;
+        case 'mindset_top': setShowMindsetTopRunner(true); break;
+        case 'sabotadores': setShowSabotadoresRunner(true); break;
+        case 'ancoras': setShowAncorasRunner(true); break;
+        case 'ie': setShowIERunner(true); break;
+        case 'ders': setShowDERSRunner(true); break;
+        case 'peap': setShowPEAPRunner(true); break;
+        case 'perma': setShowPERMARunner(true); break;
+        case 'tci': setShowTCIRunner(true); break;
+        case 'kts': setShowKTSRunner(true); break;
+        case 'reacao': setShowReacaoRunner(true); break;
+        case 'eneagrama': setShowEneagramaRunner(true); break;
+        case 'origem_disc': setShowOrigemDiscRunner(true); break;
+        case 'roda_vida_competencias': setShowRodaVidaCompetenciasRunner(true); break;
+        default: clearActiveRunner(currentUser.id);
+      }
+    }
+  }, [currentUser.id, autoLaunchTestId, isReadOnlyLocalMode]);
+
+  // Salva qual teste está aberto no momento para permitir retorno imediato
+  useEffect(() => {
+    if (!runnerRestoredRef.current) return;
+    let current: ResumableRunner | null = null;
+    if (activeInstrumentId) current = { kind: 'instrument', id: activeInstrumentId };
+    else if (activeBonusInstrument) current = { kind: 'bonus_instrument', id: activeBonusInstrument.id };
+    else if (activeBonusBattery) current = { kind: 'bonus_battery', id: activeBonusBattery.id };
+    else if (showScarfRunner) current = { kind: 'runner', name: 'scarf' };
+    else if (showTKIRunner) current = { kind: 'runner', name: 'tki' };
+    else if (showSEIRunner) current = { kind: 'runner', name: 'sei' };
+    else if (showLiderancaRunner) current = { kind: 'runner', name: 'lideranca' };
+    else if (showBigFiveRunner) current = { kind: 'runner', name: 'bigfive' };
+    else if (showYSQRunner) current = { kind: 'runner', name: 'ysq' };
+    else if (showApegoRunner) current = { kind: 'runner', name: 'apego' };
+    else if (showTriadeRunner) current = { kind: 'runner', name: 'triade' };
+    else if (showMentalidadeRunner) current = { kind: 'runner', name: 'mentalidade' };
+    else if (showMindsetTopRunner) current = { kind: 'runner', name: 'mindset_top' };
+    else if (showSabotadoresRunner) current = { kind: 'runner', name: 'sabotadores' };
+    else if (showAncorasRunner) current = { kind: 'runner', name: 'ancoras' };
+    else if (showIERunner) current = { kind: 'runner', name: 'ie' };
+    else if (showDERSRunner) current = { kind: 'runner', name: 'ders' };
+    else if (showPEAPRunner) current = { kind: 'runner', name: 'peap' };
+    else if (showPERMARunner) current = { kind: 'runner', name: 'perma' };
+    else if (showTCIRunner) current = { kind: 'runner', name: 'tci' };
+    else if (showKTSRunner) current = { kind: 'runner', name: 'kts' };
+    else if (showReacaoRunner) current = { kind: 'runner', name: 'reacao' };
+    else if (showEneagramaRunner) current = { kind: 'runner', name: 'eneagrama' };
+    else if (showOrigemDiscRunner) current = { kind: 'runner', name: 'origem_disc' };
+    else if (showRodaVidaCompetenciasRunner) current = { kind: 'runner', name: 'roda_vida_competencias' };
+
+    saveActiveRunner(currentUser.id, current);
+  }, [
+    currentUser.id,
+    activeInstrumentId,
+    activeBonusInstrument,
+    activeBonusBattery,
+    showScarfRunner,
+    showTKIRunner,
+    showSEIRunner,
+    showLiderancaRunner,
+    showBigFiveRunner,
+    showYSQRunner,
+    showApegoRunner,
+    showTriadeRunner,
+    showMentalidadeRunner,
+    showMindsetTopRunner,
+    showSabotadoresRunner,
+    showAncorasRunner,
+    showIERunner,
+    showDERSRunner,
+    showPEAPRunner,
+    showPERMARunner,
+    showTCIRunner,
+    showKTSRunner,
+    showReacaoRunner,
+    showEneagramaRunner,
+    showOrigemDiscRunner,
+    showRodaVidaCompetenciasRunner,
+  ]);
 
   const isRunningAnyPersonalTest = Boolean(
     activeInstrumentId ||

@@ -19,7 +19,7 @@ export const REPORT_LAYOUT_STANDARD = {
     aspectRatio: '297 / 210',
     maxScreenWidthPx: 1600,
   },
-  printPageCss: '@page { size: A4 landscape; margin: 8mm 10mm; }',
+  printPageCss: '@page { size: A4 landscape; margin: 6mm 8mm; }',
   containers: {
     viewportOuterClass:
       'w-full max-w-[1600px] mx-auto px-2.5 sm:px-6 lg:px-8 pt-4 pb-12 print:max-w-[297mm] print:px-0 print:pt-0 print:pb-0',

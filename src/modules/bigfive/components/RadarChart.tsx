@@ -47,12 +47,11 @@ export const RadarChart: React.FC<RadarChartProps> = ({ results, size = 380 }) =
   }).join(' ');
 
   return (
-    <div className="flex flex-col items-center justify-center">
+    <div className="flex flex-col items-center justify-center w-full min-w-0">
       <svg
-        width={size}
-        height={size}
-        viewBox={`0 0 ${size} ${size}`}
-        className="overflow-visible select-none max-w-full drop-shadow-sm"
+        viewBox={`-48 -14 ${size + 96} ${size + 28}`}
+        className="w-full h-auto select-none drop-shadow-sm"
+        style={{ maxWidth: size + 56 }}
       >
         {/* Background circular/polygonal grids */}
         {levels.map((lvl) => {

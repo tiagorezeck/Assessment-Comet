@@ -29,7 +29,7 @@ export const IntegratedReportCover: React.FC<IntegratedReportCoverProps> = ({
     <div
       id="report-cover"
       data-page-number="1"
-      style={{ fontFamily: SANS }}
+      style={{ fontFamily: SANS, backgroundColor: '#020617', color: '#ffffff' }}
       className={`${blockClassName} ${
         isLandscape
           ? 'w-full max-w-full min-h-[480px] sm:min-h-[560px] lg:min-h-[660px] p-5 sm:p-8 md:p-10 rounded-2xl sm:rounded-3xl'

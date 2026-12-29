@@ -18,14 +18,19 @@ export const RadarChart: React.FC<RadarChartProps> = ({ scores, size = 340 }) =>
   ];
 
   const total = dimensions.length;
-  const center = size / 2;
+  const padX = 110;
+  const padY = 26;
+  const vbW = size + padX * 2;
+  const vbH = size + padY * 2;
+  const center = vbW / 2;
+  const centerY = vbH / 2;
   const radius = size * 0.34;
 
   const getCoordinates = (value: number, index: number) => {
     const angle = ((Math.PI * 2) / total) * index - Math.PI / 2;
     const r = (value / 100) * radius;
     const x = center + r * Math.cos(angle);
-    const y = center + r * Math.sin(angle);
+    const y = centerY + r * Math.sin(angle);
     return { x, y };
   };
 
@@ -40,9 +45,9 @@ export const RadarChart: React.FC<RadarChartProps> = ({ scores, size = 340 }) =>
   const levels = [25, 50, 75, 100];
 
   return (
-    <div className="flex flex-col items-center justify-center p-4 sm:p-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm w-full">
-      <div className="relative flex items-center justify-center overflow-visible" style={{ width: size, height: size }}>
-        <svg width={size} height={size} className="overflow-visible">
+    <div className="flex flex-col items-center justify-center p-4 sm:p-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm w-full min-w-0">
+      <div className="relative flex items-center justify-center w-full" style={{ maxWidth: vbW }}>
+        <svg viewBox={`0 0 ${vbW} ${vbH}`} className="w-full h-auto select-none">
           {levels.map((lvl) => {
             const lvlPoints = dimensions
               .map((_, i) => {
@@ -69,7 +74,7 @@ export const RadarChart: React.FC<RadarChartProps> = ({ scores, size = 340 }) =>
               <line
                 key={i}
                 x1={center}
-                y1={center}
+                y1={centerY}
                 x2={x}
                 y2={y}
                 className="stroke-slate-200 dark:stroke-slate-700"
@@ -90,9 +95,9 @@ export const RadarChart: React.FC<RadarChartProps> = ({ scores, size = 340 }) =>
             const { x, y } = getCoordinates(val, i);
 
             const labelAngle = ((Math.PI * 2) / total) * i - Math.PI / 2;
-            const labelR = radius + 32;
+            const labelR = radius + 24;
             const lx = center + labelR * Math.cos(labelAngle);
-            const ly = center + labelR * Math.sin(labelAngle);
+            const ly = centerY + labelR * Math.sin(labelAngle);
 
             let textAnchor: 'start' | 'middle' | 'end' = 'middle';
             if (Math.abs(Math.cos(labelAngle)) > 0.3) {
@@ -106,7 +111,7 @@ export const RadarChart: React.FC<RadarChartProps> = ({ scores, size = 340 }) =>
                   x={lx}
                   y={ly}
                   textAnchor={textAnchor}
-                  className="text-[10px] font-semibold fill-slate-700 dark:fill-slate-300"
+                  className="text-[11px] sm:text-[10.5px] font-semibold fill-slate-700 dark:fill-slate-300"
                   dominantBaseline="central"
                 >
                   {dim.label} ({val})

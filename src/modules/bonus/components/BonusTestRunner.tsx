@@ -28,7 +28,6 @@ import { evaluateInstrument } from '../engine/scoringEngine';
 import { generatePersonalizedReport } from '../engine/reportGenerator';
 import { formatBonusDisplayTitle } from '../data/catalog';
 import { scrollPageToTop } from '../../../utils/scrollTop';
-import { DONS_INSTRUMENT_ID } from '../data/donsEspirituaisData';
 
 interface BonusTestRunnerProps {
   instrument: InstrumentCatalogEntry;
@@ -54,12 +53,23 @@ export const BonusTestRunner: React.FC<BonusTestRunnerProps> = ({
   onCancel,
 }) => {
   const cfg = instrument.activeConfig;
-  const isDonsDraftEnabled = instrument.id === DONS_INSTRUMENT_ID;
   const draftStorageKey = `comet_bonus_draft_${instrument.id}_${participantId || participantName || 'anon'}`;
 
-  const [stage, setStage] = useState<'intro' | 'quiz'>('intro');
+  const [stage, setStage] = useState<'intro' | 'quiz'>(() => {
+    try {
+      const raw = localStorage.getItem(draftStorageKey);
+      if (raw) {
+        const parsed = JSON.parse(raw) as { answers?: Record<string, number>; stage?: 'intro' | 'quiz' };
+        if (parsed.stage === 'quiz' || (parsed.answers && Object.keys(parsed.answers).length > 0)) {
+          return 'quiz';
+        }
+      }
+    } catch {
+      // ignore storage errors
+    }
+    return 'intro';
+  });
   const [currentIdx, setCurrentIdx] = useState<number>(() => {
-    if (!isDonsDraftEnabled) return 0;
     try {
       const raw = localStorage.getItem(draftStorageKey);
       if (raw) {
@@ -74,7 +84,6 @@ export const BonusTestRunner: React.FC<BonusTestRunnerProps> = ({
     return 0;
   });
   const [answers, setAnswers] = useState<Record<string, number>>(() => {
-    if (!isDonsDraftEnabled) return {};
     try {
       const raw = localStorage.getItem(draftStorageKey);
       if (raw) {
@@ -92,15 +101,14 @@ export const BonusTestRunner: React.FC<BonusTestRunnerProps> = ({
   const [statusModal, setStatusModal] = useState<AssessmentBlockStatus>(null);
 
   useEffect(() => {
-    if (!isDonsDraftEnabled) return;
     try {
-      if (Object.keys(answers).length > 0) {
-        localStorage.setItem(draftStorageKey, JSON.stringify({ answers, currentIdx }));
+      if (stage === 'quiz' || Object.keys(answers).length > 0) {
+        localStorage.setItem(draftStorageKey, JSON.stringify({ answers, currentIdx, stage }));
       }
     } catch {
       // ignore storage quota errors
     }
-  }, [answers, currentIdx, draftStorageKey, isDonsDraftEnabled]);
+  }, [answers, currentIdx, stage, draftStorageKey]);
   const [timeCheckStats, setTimeCheckStats] = useState<{
     elapsedSeconds: number;
     minRequiredSeconds: number;
@@ -264,12 +272,10 @@ export const BonusTestRunner: React.FC<BonusTestRunnerProps> = ({
     setVisitedIndices(new Set([0]));
     setValidationError('');
     setStatusModal(null);
-    if (isDonsDraftEnabled) {
-      try {
-        localStorage.removeItem(draftStorageKey);
-      } catch {
-        // ignore storage errors
-      }
+    try {
+      localStorage.removeItem(draftStorageKey);
+    } catch {
+      // ignore storage errors
     }
     resetTimer();
   };
@@ -353,12 +359,10 @@ export const BonusTestRunner: React.FC<BonusTestRunnerProps> = ({
       bonusResult,
     };
 
-    if (isDonsDraftEnabled) {
-      try {
-        localStorage.removeItem(draftStorageKey);
-      } catch {
-        // ignore storage errors
-      }
+    try {
+      localStorage.removeItem(draftStorageKey);
+    } catch {
+      // ignore storage errors
     }
     saveCompletedTest(record);
     onComplete(record);
@@ -532,7 +536,7 @@ export const BonusTestRunner: React.FC<BonusTestRunnerProps> = ({
                   </div>
                 </div>
 
-                <div className="grid grid-cols-5 gap-2 sm:gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-5 gap-2 sm:gap-3">
                   {[1, 2, 3, 4, 5].map((val) => {
                     const active = selectedVal === val;
                     const labels: Record<number, string> = {
@@ -547,16 +551,16 @@ export const BonusTestRunner: React.FC<BonusTestRunnerProps> = ({
                         key={val}
                         type="button"
                         onClick={() => handleSelectOption(val)}
-                        className={`p-3 sm:p-4 rounded-2xl border-2 text-center transition-all cursor-pointer ${
+                        className={`px-3.5 py-2.5 sm:p-4 rounded-2xl border-2 flex sm:flex-col items-center justify-between sm:justify-center gap-2 sm:gap-0 text-left sm:text-center transition-all cursor-pointer ${
                           active
-                            ? 'border-amber-600 bg-amber-50 dark:bg-amber-950/50 text-amber-900 dark:text-amber-100 shadow-md scale-[1.02]'
+                            ? 'border-amber-600 bg-amber-50 dark:bg-amber-950/50 text-amber-900 dark:text-amber-100 shadow-md scale-[1.01]'
                             : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-amber-400 text-slate-800 dark:text-slate-200'
                         }`}
                       >
                         <div className="text-lg sm:text-xl font-black font-mono tabular-nums">
                           {val}
                         </div>
-                        <div className="text-[10px] font-bold text-slate-500 dark:text-slate-400 mt-0.5">
+                        <div className="text-xs sm:text-[10px] font-bold text-slate-500 dark:text-slate-400 sm:mt-0.5">
                           {labels[val]}
                         </div>
                       </button>

@@ -61,7 +61,7 @@ export interface TenantScopeInfo {
 }
 
 export const SESSION_COOKIE_NAME = 'comet_session';
-const SESSION_TTL_MS = 1000 * 60 * 60 * 24 * 7; // 7 dias
+const SESSION_TTL_MS = 1000 * 60 * 60 * 24 * 30; // 30 dias (sessão deslizante renovada em uso)
 const MAX_DELTA_ENTRIES = 500;
 
 // Chave de assinatura estável entre instâncias serverless e reinícios do servidor

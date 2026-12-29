@@ -31,8 +31,43 @@ const DEMO_SANDBOX_PREFIX = 'comet_demo_sandbox:';
 const DEMO_REGISTRY_KEY = 'comet_admin_demo_tokens_v1';
 export const DEMO_SESSION_EVENT = 'comet_demo_session_change';
 
-// Registro em memória apenas para visualização/apresentação durante a sessão ativa
-let demoSessionMemory: ActiveDemoSession | null = null;
+// Registro em memória + metadados não sensíveis em localStorage para sobreviver a recarregamentos/PWA até clique explícito em Sair
+const PERSIST_KEY_ACTIVE_DEMO = 'comet_active_demo_meta_v1';
+
+function readPersistedDemoSession(): ActiveDemoSession | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = window.localStorage.getItem(PERSIST_KEY_ACTIVE_DEMO);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as ActiveDemoSession;
+    if (!parsed || typeof parsed !== 'object' || !parsed.expiresAt || !parsed.token) return null;
+    if (Date.now() > new Date(parsed.expiresAt).getTime()) {
+      window.localStorage.removeItem(PERSIST_KEY_ACTIVE_DEMO);
+      return null;
+    }
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+function writePersistedDemoSession(session: ActiveDemoSession | null): void {
+  if (typeof window === 'undefined') return;
+  try {
+    if (session) {
+      window.localStorage.setItem(PERSIST_KEY_ACTIVE_DEMO, JSON.stringify(session));
+    } else {
+      window.localStorage.removeItem(PERSIST_KEY_ACTIVE_DEMO);
+    }
+  } catch {
+    // ignore
+  }
+}
+
+let demoSessionMemory: ActiveDemoSession | null = readPersistedDemoSession();
+if (demoSessionMemory) {
+  setDemoModeFlag(true);
+}
 const demoSandboxMap = new Map<string, string>();
 let demoLinksMemory: DemoTokenRecord[] = [];
 
@@ -45,6 +80,12 @@ function emitDemoSessionChange() {
 }
 
 export function isDemoSessionActive(): boolean {
+  if (!demoSessionMemory) {
+    demoSessionMemory = readPersistedDemoSession();
+    if (demoSessionMemory) {
+      setDemoModeFlag(true);
+    }
+  }
   if (!demoSessionMemory) return false;
   if (Date.now() > new Date(demoSessionMemory.expiresAt).getTime()) {
     exitDemoSession();
@@ -61,6 +102,7 @@ export function getActiveDemoSession(): ActiveDemoSession | null {
 export function exitDemoSession(): void {
   demoSessionMemory = null;
   demoSandboxMap.clear();
+  writePersistedDemoSession(null);
   memoryStore.removeItem(SESSION_KEY_ACTIVE_DEMO, { skipCloudSync: true });
   memoryStore.removeItem('comet_entered_app', { skipCloudSync: true });
   setDemoModeFlag(false);
@@ -76,11 +118,12 @@ export function activateLocalDemoSession(
     token: 'COMETDEMO_LOCAL',
     label,
     activatedAt: new Date(now).toISOString(),
-    expiresAt: new Date(now + 24 * 60 * 60 * 1000).toISOString(),
+    expiresAt: new Date(now + 30 * 24 * 60 * 60 * 1000).toISOString(),
   };
 
   demoSandboxMap.clear();
   demoSessionMemory = session;
+  writePersistedDemoSession(session);
   setDemoModeFlag(true);
   memoryStore.setItem(SESSION_KEY_ACTIVE_DEMO, JSON.stringify(session), { skipCloudSync: true });
   memoryStore.setItem('comet_entered_app', '1', { skipCloudSync: true });

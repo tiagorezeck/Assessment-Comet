@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
   Award,
@@ -97,6 +97,18 @@ export const DonsEspirituaisReportView: React.FC<DonsEspirituaisReportViewProps>
   const accentHex = '#D97706';
   const [dossierOpen, setDossierOpen] = useState(false);
   const [groupFilter, setGroupFilter] = useState<'all' | DomGroupId>('all');
+  const [isNarrowViewport, setIsNarrowViewport] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.innerWidth < 640 : false
+  );
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mq = window.matchMedia('(max-width: 639px)');
+    const sync = () => setIsNarrowViewport(mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, []);
 
   const evalData = useMemo(() => {
     try {
@@ -257,6 +269,7 @@ export const DonsEspirituaisReportView: React.FC<DonsEspirituaisReportViewProps>
   ];
 
   const axisTickColor = isDark ? '#CBD5E1' : '#334155';
+  const axisSubTickColor = isDark ? '#94A3B8' : '#64748B';
   const gridColor = isDark ? 'rgba(148,163,184,0.2)' : 'rgba(100,116,139,0.22)';
   const tooltipStyle = {
     backgroundColor: isDark ? '#0F172A' : '#FFFFFF',
@@ -264,6 +277,45 @@ export const DonsEspirituaisReportView: React.FC<DonsEspirituaisReportViewProps>
     borderRadius: '12px',
     color: isDark ? '#F8FAFC' : '#0F172A',
     fontSize: '12px',
+  };
+
+  // Renderiza rótulos do radar teológico em 2 linhas reais no SVG (<tspan>),
+  // evitando corte horizontal no mobile (ex.: "Revelação" / "(1 Co 12)").
+  const renderTheologicalRadarTick = (props: any) => {
+    const { x, y, cy, payload, textAnchor } = props;
+    const raw = String(payload?.value ?? '');
+    const lines = raw.split('\n');
+    const mainLine = lines[0] || '';
+    const refLine = lines[1] || '';
+
+    const isTop = typeof y === 'number' && typeof cy === 'number' && y < cy - 30;
+    const isBottom = typeof y === 'number' && typeof cy === 'number' && y > cy + 30;
+    const firstDy = isTop ? '-1.5em' : isBottom ? '0.45em' : '-0.15em';
+
+    const mainSize = isNarrowViewport ? 9 : 11;
+    const refSize = isNarrowViewport ? 8 : 9.5;
+
+    return (
+      <g>
+        <text
+          x={x}
+          y={y}
+          textAnchor={textAnchor || 'middle'}
+          fill={axisTickColor}
+          fontWeight={700}
+          fontSize={mainSize}
+        >
+          <tspan x={x} dy={firstDy}>
+            {mainLine}
+          </tspan>
+          {refLine && (
+            <tspan x={x} dy="1.2em" fill={axisSubTickColor} fontWeight={600} fontSize={refSize}>
+              {refLine}
+            </tspan>
+          )}
+        </text>
+      </g>
+    );
   };
 
   const sections: StandardReportSection[] = [
@@ -323,19 +375,28 @@ export const DonsEspirituaisReportView: React.FC<DonsEspirituaisReportViewProps>
               <p className="text-[11px] text-slate-500 dark:text-slate-400">
                 Média descritiva em % por categoria bíblica apenas para leitura visual — não representa soma geral de espiritualidade.
               </p>
-              <div className="w-full h-[320px] min-w-0">
+              <div className="w-full h-[280px] sm:h-[320px] min-w-0">
                 <ResponsiveContainer width="100%" height="100%">
-                  <RadarChart data={theologicalRadarData} outerRadius="72%">
+                  <RadarChart
+                    data={theologicalRadarData}
+                    outerRadius={isNarrowViewport ? '48%' : '66%'}
+                    margin={
+                      isNarrowViewport
+                        ? { top: 26, right: 8, bottom: 20, left: 8 }
+                        : { top: 28, right: 24, bottom: 24, left: 24 }
+                    }
+                  >
                     <PolarGrid stroke={gridColor} />
                     <PolarAngleAxis
                       dataKey="axis"
-                      tick={{ fontSize: 10.5, fill: axisTickColor, fontWeight: 700 }}
+                      tick={renderTheologicalRadarTick}
+                      tickLine={false}
                     />
                     <PolarRadiusAxis
                       angle={90}
                       domain={[0, 100]}
                       ticks={[25, 50, 80, 100]}
-                      tick={{ fontSize: 9.5, fill: axisTickColor }}
+                      tick={{ fontSize: isNarrowViewport ? 8.5 : 9.5, fill: axisTickColor }}
                     />
                     <Tooltip
                       contentStyle={tooltipStyle}
@@ -364,19 +425,28 @@ export const DonsEspirituaisReportView: React.FC<DonsEspirituaisReportViewProps>
               <p className="text-[11px] text-slate-500 dark:text-slate-400">
                 Comparação visual do equilíbrio entre as 8 pontuações individuais mais altas nesta aplicação.
               </p>
-              <div className="w-full h-[320px] min-w-0">
+              <div className="w-full h-[280px] sm:h-[320px] min-w-0">
                 <ResponsiveContainer width="100%" height="100%">
-                  <RadarChart data={top8RadarData} outerRadius="72%">
+                  <RadarChart
+                    data={top8RadarData}
+                    outerRadius={isNarrowViewport ? '48%' : '64%'}
+                    margin={
+                      isNarrowViewport
+                        ? { top: 20, right: 10, bottom: 20, left: 10 }
+                        : { top: 22, right: 20, bottom: 22, left: 20 }
+                    }
+                  >
                     <PolarGrid stroke={gridColor} />
                     <PolarAngleAxis
                       dataKey="axis"
-                      tick={{ fontSize: 10.5, fill: axisTickColor, fontWeight: 700 }}
+                      tick={{ fontSize: isNarrowViewport ? 8.5 : 10, fill: axisTickColor, fontWeight: 700 }}
+                      tickLine={false}
                     />
                     <PolarRadiusAxis
                       angle={90}
                       domain={[0, 15]}
                       ticks={[3, 6, 9, 12, 15]}
-                      tick={{ fontSize: 9.5, fill: axisTickColor }}
+                      tick={{ fontSize: isNarrowViewport ? 8.5 : 9.5, fill: axisTickColor }}
                     />
                     <Tooltip
                       contentStyle={tooltipStyle}
@@ -1140,7 +1210,7 @@ export const DonsEspirituaisReportView: React.FC<DonsEspirituaisReportViewProps>
   return (
     <StandardReportShell
       testId={result.cometTestId}
-      testName="DONS ESPIRITUAIS — Identificação e Desenvolvimento dos Dons"
+      testName="Dons Espirituais — Identificação e Desenvolvimento dos Dons"
       instrumentLabel="Bônus · Fase 1 · Propósito, Resiliência e Dons"
       reportSubtitle="8 Capítulos · 20 Dons (1 Co 12 · Ef 4 · Rm 12) · Instrumento Independente"
       participantName={result.participantName}

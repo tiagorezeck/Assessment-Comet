@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { AuthUser, CompletedTestRecord } from '../../../types/auth';
 import { ChallengeEmblem } from './ChallengeEmblem';
+import { resolveTestIconUrl } from '../../../config/testIcons';
 import {
   LevelDetailModal,
   ChallengeLevelItem,
@@ -56,6 +57,7 @@ interface ChallengeMapProps {
   onStartBonusInstrument?: (entry: InstrumentCatalogEntry) => void;
   onStartBonusBattery?: (battery: BonusBlockBatterySpec) => void;
   onViewBonusReport?: (record: CompletedTestRecord) => void;
+  adminViewMode?: boolean;
 }
 
 export const ChallengeMap: React.FC<ChallengeMapProps> = ({
@@ -73,6 +75,7 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
   onStartBonusInstrument,
   onStartBonusBattery,
   onViewBonusReport,
+  adminViewMode = false,
 }) => {
   const [selectedCompletedLevel, setSelectedCompletedLevel] = useState<ChallengeLevelItem | null>(null);
   const [activeBonusAreaId, setActiveBonusAreaId] = useState<string | null>(null);
@@ -1433,24 +1436,39 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
                   </p>
                 ) : (
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
-                    {completedBonusRecordsList.map((rec) => (
-                      <button
-                        key={rec.id}
-                        type="button"
-                        onClick={() => onViewBonusReport?.(rec)}
-                        className="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-amber-400 text-left flex items-center justify-between gap-2 cursor-pointer transition-colors"
-                      >
-                        <div className="min-w-0">
-                          <div className="text-xs font-bold text-slate-900 dark:text-white truncate">
-                            {getOfficialTestDisplayName(rec.testType, rec.bonusResult?.instrumentTitle || rec.testTitle)}
+                    {completedBonusRecordsList.map((rec) => {
+                      const recIcon = resolveTestIconUrl(
+                        rec.testType,
+                        rec.bonusResult?.instrumentTitle || rec.testTitle
+                      );
+                      return (
+                        <button
+                          key={rec.id}
+                          type="button"
+                          onClick={() => onViewBonusReport?.(rec)}
+                          className="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-amber-400 text-left flex items-center justify-between gap-2 cursor-pointer transition-colors"
+                        >
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            {recIcon && (
+                              <img
+                                src={recIcon}
+                                alt={rec.testTitle || rec.testType}
+                                className="w-8 h-8 rounded-full object-contain shrink-0 bg-slate-100 dark:bg-slate-950/60 ring-1 ring-slate-200 dark:ring-white/10 p-0.5"
+                              />
+                            )}
+                            <div className="min-w-0">
+                              <div className="text-xs font-bold text-slate-900 dark:text-white truncate">
+                                {getOfficialTestDisplayName(rec.testType, rec.bonusResult?.instrumentTitle || rec.testTitle)}
+                              </div>
+                              <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                                {rec.bonusResult?.overallLabel || rec.blendKey || 'Relatório pronto'}
+                              </div>
+                            </div>
                           </div>
-                          <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
-                            {rec.bonusResult?.overallLabel || rec.blendKey || 'Relatório pronto'}
-                          </div>
-                        </div>
-                        <ChevronRight className="w-4 h-4 text-slate-400 shrink-0" />
-                      </button>
-                    ))}
+                          <ChevronRight className="w-4 h-4 text-slate-400 shrink-0" />
+                        </button>
+                      );
+                    })}
                   </div>
                 )}
               </div>
@@ -1868,12 +1886,14 @@ export const ChallengeMap: React.FC<ChallengeMapProps> = ({
             selectedCompletedLevel.bonusCategory || selectedCompletedLevel.bonusItemKeys
               ? !isBonusAreaVisibleForUser(currentUser)
               : selectedCompletedLevel.id === 'roda_vida_competencias'
-              ? !(isBonusAreaVisibleForUser(currentUser) || isTestUnlockedForUser(currentUser, selectedCompletedLevel.id))
+              ? !(adminViewMode || isBonusAreaVisibleForUser(currentUser) || isTestUnlockedForUser(currentUser, selectedCompletedLevel.id))
+              : adminViewMode
+              ? false
               : !isTestUnlockedForUser(currentUser, selectedCompletedLevel.id)
           }
           userId={currentUser.id}
           userName={currentUser.name}
-          bonusUnlocked={isBonusAreaVisibleForUser(currentUser)}
+          bonusUnlocked={adminViewMode || isBonusAreaVisibleForUser(currentUser)}
           testsByType={testsByType}
           companyShareContext={companyShareContext}
           onClose={() => setSelectedCompletedLevel(null)}

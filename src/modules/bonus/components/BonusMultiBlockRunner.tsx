@@ -61,13 +61,53 @@ export const BonusMultiBlockRunner: React.FC<BonusMultiBlockRunnerProps> = ({
   onCancel,
 }) => {
   const instruments = useMemo(() => getBatteryInstruments(battery), [battery]);
+  const draftStorageKey = `comet_bonus_bat_draft_${battery.id}_${participantId || participantName || 'anon'}`;
 
-  const [stage, setStage] = useState<'intro' | 'quiz' | 'block_transition'>('intro');
-  const [blockIndex, setBlockIndex] = useState<number>(0);
-  const [currentIdx, setCurrentIdx] = useState<number>(0);
+  const initialDraft = useMemo(() => {
+    try {
+      const raw = localStorage.getItem(draftStorageKey);
+      if (!raw) return null;
+      return JSON.parse(raw) as {
+        stage?: 'intro' | 'quiz' | 'block_transition';
+        blockIndex?: number;
+        currentIdx?: number;
+        answersByInstrument?: Record<string, Record<string, number>>;
+      };
+    } catch {
+      return null;
+    }
+  }, [draftStorageKey]);
+
+  const [stage, setStage] = useState<'intro' | 'quiz' | 'block_transition'>(() => {
+    if (
+      initialDraft?.stage === 'quiz' ||
+      initialDraft?.stage === 'block_transition'
+    ) {
+      return initialDraft.stage;
+    }
+    if (
+      initialDraft?.answersByInstrument &&
+      Object.values(initialDraft.answersByInstrument).some((m) => Object.keys(m || {}).length > 0)
+    ) {
+      return 'quiz';
+    }
+    return 'intro';
+  });
+  const [blockIndex, setBlockIndex] = useState<number>(() => {
+    if (typeof initialDraft?.blockIndex === 'number' && initialDraft.blockIndex >= 0) {
+      return Math.min(initialDraft.blockIndex, Math.max(0, instruments.length - 1));
+    }
+    return 0;
+  });
+  const [currentIdx, setCurrentIdx] = useState<number>(() => {
+    if (typeof initialDraft?.currentIdx === 'number' && initialDraft.currentIdx >= 0) {
+      return initialDraft.currentIdx;
+    }
+    return 0;
+  });
   const [answersByInstrument, setAnswersByInstrument] = useState<
     Record<string, Record<string, number>>
-  >({});
+  >(() => (initialDraft?.answersByInstrument && typeof initialDraft.answersByInstrument === 'object' ? initialDraft.answersByInstrument : {}));
   const [visitedByBlock, setVisitedByBlock] = useState<Record<number, Set<number>>>({
     0: new Set([0]),
   });
@@ -77,6 +117,22 @@ export const BonusMultiBlockRunner: React.FC<BonusMultiBlockRunnerProps> = ({
     minRequiredSeconds: number;
   }>({ elapsedSeconds: 0, minRequiredSeconds: 0 });
   const [validationError, setValidationError] = useState<string>('');
+
+  useEffect(() => {
+    try {
+      const hasAny = Object.values(answersByInstrument).some(
+        (m) => m && Object.keys(m).length > 0
+      );
+      if (stage !== 'intro' || hasAny) {
+        localStorage.setItem(
+          draftStorageKey,
+          JSON.stringify({ stage, blockIndex, currentIdx, answersByInstrument })
+        );
+      }
+    } catch {
+      // ignore storage quota errors
+    }
+  }, [stage, blockIndex, currentIdx, answersByInstrument, draftStorageKey]);
 
   const currentInstrument: InstrumentCatalogEntry | undefined = instruments[blockIndex];
   const cfg = currentInstrument?.activeConfig;
@@ -378,6 +434,11 @@ export const BonusMultiBlockRunner: React.FC<BonusMultiBlockRunnerProps> = ({
       savedRecords.push(record);
     });
 
+    try {
+      localStorage.removeItem(draftStorageKey);
+    } catch {
+      // ignore storage errors
+    }
     onCompleteBattery(savedRecords, battery);
   };
 
@@ -704,7 +765,7 @@ export const BonusMultiBlockRunner: React.FC<BonusMultiBlockRunnerProps> = ({
                   </div>
                 </div>
 
-                <div className="grid grid-cols-5 gap-2 sm:gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-5 gap-2 sm:gap-3">
                   {[1, 2, 3, 4, 5].map((val) => {
                     const active = selectedVal === val;
                     const labels: Record<number, string> = {
@@ -719,16 +780,16 @@ export const BonusMultiBlockRunner: React.FC<BonusMultiBlockRunnerProps> = ({
                         key={val}
                         type="button"
                         onClick={() => handleSelectOption(val)}
-                        className={`p-3 sm:p-4 rounded-2xl border-2 text-center transition-all cursor-pointer ${
+                        className={`px-3.5 py-2.5 sm:p-4 rounded-2xl border-2 flex sm:flex-col items-center justify-between sm:justify-center gap-2 sm:gap-0 text-left sm:text-center transition-all cursor-pointer ${
                           active
-                            ? 'border-amber-600 bg-amber-50 dark:bg-amber-950/50 text-amber-900 dark:text-amber-100 shadow-md scale-[1.02]'
+                            ? 'border-amber-600 bg-amber-50 dark:bg-amber-950/50 text-amber-900 dark:text-amber-100 shadow-md scale-[1.01]'
                             : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-amber-400 text-slate-800 dark:text-slate-200'
                         }`}
                       >
                         <div className="text-lg sm:text-xl font-black font-mono tabular-nums">
                           {val}
                         </div>
-                        <div className="text-[10px] font-bold text-slate-500 dark:text-slate-400 mt-0.5">
+                        <div className="text-xs sm:text-[10px] font-bold text-slate-500 dark:text-slate-400 sm:mt-0.5">
                           {labels[val]}
                         </div>
                       </button>

@@ -528,7 +528,7 @@ export const InstrumentModal: React.FC<InstrumentModalProps> = ({
               Avalie o quanto a afirmação acima reflete seu comportamento e preferências:
             </div>
 
-            <div className="grid grid-cols-5 gap-2 pt-1">
+            <div className="grid grid-cols-1 sm:grid-cols-5 gap-2 pt-1">
               {[
                 { val: 1, label: 'Discordo Totalmente' },
                 { val: 2, label: 'Discordo' },
@@ -541,14 +541,14 @@ export const InstrumentModal: React.FC<InstrumentModalProps> = ({
                   <button
                     key={opt.val}
                     onClick={() => handleSelectScore(opt.val)}
-                    className={`py-3 px-1 rounded-2xl flex flex-col items-center justify-center gap-1.5 transition-all cursor-pointer border text-center ${
+                    className={`py-2.5 px-3.5 sm:py-3 sm:px-1 rounded-2xl flex flex-row sm:flex-col items-center justify-between sm:justify-center gap-2 sm:gap-1.5 transition-all cursor-pointer border text-left sm:text-center ${
                       selected
                         ? 'border-[#F26522] bg-[#F26522]/10 text-[#F26522] ring-2 ring-[#F26522]/30 font-bold shadow-xs'
                         : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-750'
                     }`}
                   >
                     <span className="text-lg font-black leading-none">{opt.val}</span>
-                    <span className="text-[9px] sm:text-[10px] leading-tight font-medium opacity-90">
+                    <span className="text-xs sm:text-[10px] leading-tight font-medium opacity-90">
                       {opt.label}
                     </span>
                   </button>

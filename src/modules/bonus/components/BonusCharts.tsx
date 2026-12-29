@@ -367,9 +367,9 @@ export const BonusCharts: React.FC<BonusChartsProps> = ({
               </div>
               <div className="h-56 w-full">
                 <ResponsiveContainer width="100%" height="100%">
-                  <RadarChart data={radarData} outerRadius="72%">
+                  <RadarChart data={radarData} outerRadius="56%" margin={{ top: 14, right: 16, bottom: 14, left: 16 }}>
                     <PolarGrid strokeOpacity={0.35} />
-                    <PolarAngleAxis dataKey="axis" tick={{ fontSize: 11, fontWeight: 700 }} />
+                    <PolarAngleAxis dataKey="axis" tick={{ fontSize: 10, fontWeight: 700 }} tickLine={false} />
                     <PolarRadiusAxis angle={30} domain={[40, 100]} tick={{ fontSize: 9 }} />
                     <Radar
                       name="Linha Neutra (50%)"
@@ -533,9 +533,9 @@ export const BonusCharts: React.FC<BonusChartsProps> = ({
               </div>
               <div className="h-56 w-full">
                 <ResponsiveContainer width="100%" height="100%">
-                  <RadarChart data={radarOrBarData} outerRadius="72%">
+                  <RadarChart data={radarOrBarData} outerRadius="56%" margin={{ top: 14, right: 16, bottom: 14, left: 16 }}>
                     <PolarGrid strokeOpacity={0.35} />
-                    <PolarAngleAxis dataKey="name" tick={{ fontSize: 10, fontWeight: 700 }} />
+                    <PolarAngleAxis dataKey="name" tick={{ fontSize: 9.5, fontWeight: 700 }} tickLine={false} />
                     <PolarRadiusAxis domain={[0, 100]} tick={{ fontSize: 9 }} />
                     <Radar
                       name="Intensidade (%)"

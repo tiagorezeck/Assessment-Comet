@@ -76,9 +76,12 @@ export function registerAuthAndDataRoutes(app: Express): void {
           databaseWarning: status.databaseWarning,
         });
       }
+      // Sessão deslizante: renova o cookie automaticamente para evitar desconexão inesperada
+      const { exp: _exp, ...sessionPayload } = session;
+      const refreshed = setSessionCookie(res, sessionPayload, req);
       return res.json({
         authenticated: true,
-        user: sessionToClientUser(session),
+        user: sessionToClientUser(refreshed),
         needsInitialAdminSetup: false,
         storageBackend: status.storageBackend,
         databaseWarning: status.databaseWarning,

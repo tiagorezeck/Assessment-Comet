@@ -30,6 +30,16 @@ import {
 import { Timer } from './components/Timer';
 import { scrollPageToTop } from './utils/scrollTop';
 import {
+  clearAllResumeState,
+  clearDiscDraft,
+  loadActiveView,
+  loadDiscDraft,
+  readPersistedEnteredApp,
+  saveActiveView,
+  saveDiscDraft,
+  savePersistedEnteredApp,
+} from './utils/resumeState';
+import {
   AssessmentHeader,
   AssessmentIntroCard,
   AssessmentStatusModal,
@@ -216,7 +226,8 @@ export default function App() {
           searchParams.get('convite') ||
           searchParams.get('empresa')
       );
-      enteredApp = memoryStore.getItem('comet_entered_app') === '1';
+      enteredApp =
+        memoryStore.getItem('comet_entered_app') === '1' || readPersistedEnteredApp();
     } catch {
       // ignore
     }
@@ -249,6 +260,9 @@ export default function App() {
   const [demoNotice, setDemoNotice] = useState<string | null>(initialBoot.demoNotice);
   const [showLandingPage, setShowLandingPage] = useState<boolean>(initialBoot.showLanding);
   const [showLoginModal, setShowLoginModal] = useState<boolean>(initialBoot.showLogin);
+  const [sessionChecking, setSessionChecking] = useState<boolean>(
+    () => !initialBoot.user && !initialBoot.demoActive && !initialBoot.showLanding && !initialBoot.showLogin
+  );
   const [showOffersScreen, setShowOffersScreen] = useState<boolean>(false);
   const [autoLaunchTestId, setAutoLaunchTestId] = useState<string | null>(null);
   const [loginInitialRole, setLoginInitialRole] = useState<UserRole>(
@@ -742,6 +756,41 @@ export default function App() {
             };
             setCurrentUser(restored);
             setStoredCurrentUser(restored);
+            savePersistedEnteredApp(true);
+
+            // Restaura teste DISC ou tela onde o usuário estava antes de sair do app/PWA
+            if (!resolvedInvite) {
+              const savedDraft = loadDiscDraft(restored.id);
+              const savedView = loadActiveView(restored.id);
+              if (savedDraft && savedView === 'assessment') {
+                setQuestions(savedDraft.questions || drawQuestions());
+                setDiscLaunchMode(savedDraft.discLaunchMode || 'complete');
+                setPhase(savedDraft.phase);
+                setForcedIdx(savedDraft.forcedIdx || 0);
+                setAdaptedIdx(savedDraft.adaptedIdx || 0);
+                setStrengthsItemIdx(savedDraft.strengthsItemIdx || 0);
+                setAgreeIdx(savedDraft.agreeIdx || 0);
+                setVisitedGlobalIndices(new Set(savedDraft.visitedGlobalIndices || [0]));
+                setForcedAns(savedDraft.forcedAns || {});
+                setAdaptedAns(savedDraft.adaptedAns || {});
+                setStrengthsAns(savedDraft.strengthsAns || {});
+                setSituAns(savedDraft.situAns || {});
+                setAgreeAns(savedDraft.agreeAns || {});
+                setParticipantName(savedDraft.participantName || restored.name || '');
+                setParticipantEmail(savedDraft.participantEmail || restored.email || '');
+                setDiscIntroDone(Boolean(savedDraft.discIntroDone));
+                setDiscSessionMaxSeconds(
+                  savedDraft.discSessionMaxSeconds || getAssessmentConfig('disc').maxSeconds
+                );
+                setDiscSessionMinSeconds(
+                  savedDraft.discSessionMinSeconds || getAssessmentConfig('disc').minElapsedSeconds
+                );
+                setTimerOn(Boolean(savedDraft.discIntroDone));
+                setView('assessment');
+              } else if (savedView === 'reports_center') {
+                setView('reports_center');
+              }
+            }
 
             // Se abriu o link de teste da empresa já autenticado e já respondeu:
             // reabre diretamente o relatório e pergunta se quer salvar cópia local!
@@ -757,7 +806,11 @@ export default function App() {
           }
         } catch {
           // ignore
+        } finally {
+          if (active) setSessionChecking(false);
         }
+      } else {
+        if (active) setSessionChecking(false);
       }
     };
 
@@ -783,6 +836,60 @@ export default function App() {
     const cleanup = initOfflineSubmissionQueue();
     return cleanup;
   }, []);
+
+  // Persiste a tela atual e o rascunho do DISC para retomar se o celular/PWA recarregar (ex.: atender ligação)
+  useEffect(() => {
+    if (!currentUser) return;
+    if (view === 'dashboard' || view === 'assessment' || view === 'reports_center') {
+      saveActiveView(currentUser.id, view);
+    }
+  }, [currentUser, view]);
+
+  useEffect(() => {
+    if (!currentUser || view !== 'assessment') return;
+    saveDiscDraft(currentUser.id, {
+      discLaunchMode,
+      phase,
+      questions,
+      forcedIdx,
+      adaptedIdx,
+      strengthsItemIdx,
+      agreeIdx,
+      visitedGlobalIndices: Array.from(visitedGlobalIndices),
+      forcedAns,
+      adaptedAns,
+      strengthsAns,
+      situAns,
+      agreeAns,
+      participantName,
+      participantEmail,
+      discIntroDone,
+      discSessionMaxSeconds,
+      discSessionMinSeconds,
+      savedAt: Date.now(),
+    });
+  }, [
+    currentUser,
+    view,
+    discLaunchMode,
+    phase,
+    questions,
+    forcedIdx,
+    adaptedIdx,
+    strengthsItemIdx,
+    agreeIdx,
+    visitedGlobalIndices,
+    forcedAns,
+    adaptedAns,
+    strengthsAns,
+    situAns,
+    agreeAns,
+    participantName,
+    participantEmail,
+    discIntroDone,
+    discSessionMaxSeconds,
+    discSessionMinSeconds,
+  ]);
 
   // Quando qualquer outro teste (fora do DISC) concluir dentro de um link corporativo,
   // abre o relatório imediatamente e solicita salvar cópia local.
@@ -906,6 +1013,7 @@ export default function App() {
     const adminActive = user.role === 'admin';
     try {
       memoryStore.setItem('comet_entered_app', '1');
+      savePersistedEnteredApp(true);
       if (adminActive) {
         memoryStore.setItem('comet_admin_switcher', '1');
       } else {
@@ -1045,7 +1153,9 @@ export default function App() {
   };
 
   const handleExitDemo = () => {
+    const exitingUserId = currentUser?.id;
     exitDemoSession();
+    clearAllResumeState(exitingUserId);
     try {
       memoryStore.removeItem('comet_admin_switcher');
     } catch {
@@ -1073,6 +1183,8 @@ export default function App() {
       handleExitDemo();
       return;
     }
+    const exitingUserId = currentUser?.id;
+    clearAllResumeState(exitingUserId);
     void apiFetch('/api/auth/logout', { method: 'POST' }).catch(() => {});
     resetAllCloudStateOnLogout();
     setAdminSwitcherUnlocked(false);
@@ -1536,6 +1648,7 @@ export default function App() {
       };
 
       saveCompletedTest(natRecord);
+      clearDiscDraft(currentUser?.id);
       setActiveDiscRecordId(natRecord.id);
       setActiveReportScores(natRes.scores);
       setActiveReportBreakdown(natRes.breakdown);
@@ -1858,6 +1971,7 @@ export default function App() {
 
     saveCompletedTest(record);
     clearCompletedBlocks(currentUser?.id, 'disc');
+    clearDiscDraft(currentUser?.id);
 
     setActiveDiscRecordId(record.id);
     setActiveReportScores(s);
@@ -2599,6 +2713,15 @@ export default function App() {
     );
   }
 
+  if (sessionChecking && !currentUser && !showLoginModal && !pendingInvite) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center bg-slate-50 dark:bg-slate-950 text-slate-700 dark:text-slate-200 gap-3 px-4">
+        <div className="w-8 h-8 rounded-full border-2 border-[#F26522] border-t-transparent animate-spin" />
+        <p className="text-sm font-medium">Retomando sua sessão...</p>
+      </div>
+    );
+  }
+
   // If user requested login screen, arrived via an invite link (after intro), or has no active authenticated user
   if (showLoginModal || pendingInvite || (!showLandingPage && !currentUser)) {
     return (
@@ -2636,6 +2759,7 @@ export default function App() {
             setShowLandingPage(true);
             try {
               memoryStore.removeItem('comet_entered_app');
+              savePersistedEnteredApp(false);
             } catch {
               // ignore
             }
@@ -3573,6 +3697,7 @@ export default function App() {
                   }),
                   reportContainerElement: activeReportCaptureRef.current,
                   reportTitle: title,
+                  testId: activeHistoricalRecord?.testType || (activeReportScores ? 'disc' : undefined),
                 });
               } finally {
                 finish();

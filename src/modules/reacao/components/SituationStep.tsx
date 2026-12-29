@@ -212,7 +212,7 @@ export const SituationStep: React.FC<SituationStepProps> = ({
                 </span>
               </div>
 
-              <div className="grid grid-cols-5 gap-1">
+              <div className="grid grid-cols-1 sm:grid-cols-5 gap-1.5 sm:gap-1">
                 {INTENSITY_OPTIONS.map((opt) => {
                   const selected = currentResponse?.emotionalIntensity === opt.val;
                   return (
@@ -220,14 +220,14 @@ export const SituationStep: React.FC<SituationStepProps> = ({
                       key={opt.val}
                       type="button"
                       onClick={() => onUpdateIntensity(opt.val)}
-                      className={`py-1.5 px-1 rounded-lg font-semibold border text-center transition cursor-pointer flex flex-col items-center justify-center leading-tight ${
+                      className={`py-2 px-3 sm:py-1.5 sm:px-1 rounded-lg font-semibold border text-left sm:text-center transition cursor-pointer flex flex-row sm:flex-col items-center justify-between sm:justify-center gap-2 sm:gap-0 leading-tight ${
                         selected
                           ? 'bg-teal-600 text-white border-teal-600 shadow-sm'
                           : 'bg-slate-50 dark:bg-slate-800/60 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-teal-400'
                       }`}
                     >
                       <span className="text-xs font-bold tabular-nums">{opt.val}</span>
-                      <span className="text-[9px] opacity-85 truncate max-w-full">
+                      <span className="text-[11px] sm:text-[9px] opacity-90 sm:truncate max-w-full">
                         {opt.short}
                       </span>
                     </button>
@@ -250,7 +250,7 @@ export const SituationStep: React.FC<SituationStepProps> = ({
                 </span>
               </div>
 
-              <div className="grid grid-cols-5 gap-1">
+              <div className="grid grid-cols-1 sm:grid-cols-5 gap-1.5 sm:gap-1">
                 {FREQUENCY_OPTIONS.map((opt) => {
                   const selected = currentResponse?.reactionFrequency === opt.val;
                   return (
@@ -258,14 +258,14 @@ export const SituationStep: React.FC<SituationStepProps> = ({
                       key={opt.keyNum}
                       type="button"
                       onClick={() => onUpdateFrequency(opt.val)}
-                      className={`py-1.5 px-1 rounded-lg font-semibold border text-center transition cursor-pointer flex flex-col items-center justify-center leading-tight ${
+                      className={`py-2 px-3 sm:py-1.5 sm:px-1 rounded-lg font-semibold border text-left sm:text-center transition cursor-pointer flex flex-row sm:flex-col items-center justify-between sm:justify-center gap-2 sm:gap-0 leading-tight ${
                         selected
                           ? 'bg-teal-600 text-white border-teal-600 shadow-sm'
                           : 'bg-slate-50 dark:bg-slate-800/60 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-teal-400'
                       }`}
                     >
                       <span className="text-xs font-bold font-mono tabular-nums">{opt.keyNum}</span>
-                      <span className="text-[9px] opacity-85 truncate max-w-full">
+                      <span className="text-[11px] sm:text-[9px] opacity-90 sm:truncate max-w-full">
                         {opt.label}
                       </span>
                     </button>

@@ -109,6 +109,7 @@ export const CompleteReportSummary: React.FC<CompleteReportSummaryProps> = ({
 
           <button
             type="button"
+            data-pdf-link-target={coverAnchorId}
             onClick={() => scrollToAnchor(coverAnchorId)}
             className="w-full group flex items-center justify-between py-2 px-2.5 rounded-xl hover:bg-orange-50/80 dark:hover:bg-slate-800/80 text-left transition-colors cursor-pointer"
           >
@@ -129,6 +130,7 @@ export const CompleteReportSummary: React.FC<CompleteReportSummaryProps> = ({
 
           <button
             type="button"
+            data-pdf-link-target="complete-report-summary"
             onClick={() => scrollToAnchor('complete-report-summary')}
             className="w-full group flex items-center justify-between py-2 px-2.5 rounded-xl hover:bg-orange-50/80 dark:hover:bg-slate-800/80 text-left transition-colors cursor-pointer"
           >
@@ -163,6 +165,7 @@ export const CompleteReportSummary: React.FC<CompleteReportSummaryProps> = ({
               <button
                 key={sec.id}
                 type="button"
+                data-pdf-link-target={sec.anchorId}
                 onClick={() => scrollToAnchor(sec.anchorId)}
                 className="w-full group flex items-center justify-between py-2.5 px-2.5 rounded-xl hover:bg-orange-50/80 dark:hover:bg-slate-800/80 text-left transition-colors cursor-pointer"
               >
@@ -206,6 +209,7 @@ export const CompleteReportSummary: React.FC<CompleteReportSummaryProps> = ({
 
           <button
             type="button"
+            data-pdf-link-target={backCoverAnchorId}
             onClick={() => scrollToAnchor(backCoverAnchorId)}
             className="w-full group flex items-center justify-between py-2 px-2.5 rounded-xl hover:bg-orange-50/80 dark:hover:bg-slate-800/80 text-left transition-colors cursor-pointer"
           >

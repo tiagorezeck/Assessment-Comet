@@ -589,7 +589,7 @@ export const INSTRUMENT_CATALOG: InstrumentCatalogEntry[] = [
   {
     id: DONS_INSTRUMENT_ID,
     code: 'Dons Espirituais',
-    title: 'DONS ESPIRITUAIS — Identificação e Desenvolvimento dos Dons',
+    title: 'Dons Espirituais — Identificação e Desenvolvimento dos Dons',
     shortDescription:
       'Instrumento de autoconhecimento espiritual que auxilia na identificação das manifestações de dons espirituais, ministeriais e operacionais, oferecendo uma compreensão individualizada de seus resultados e possibilidades de desenvolvimento no serviço cristão.',
     purpose:
@@ -610,7 +610,7 @@ export const INSTRUMENT_CATALOG: InstrumentCatalogEntry[] = [
     visibleInBonus: true,
     activeConfig: donsEspirituaisConfig,
     dossier: {
-      fullName: 'DONS ESPIRITUAIS — Identificação e Desenvolvimento dos Dons (100 Itens)',
+      fullName: 'Dons Espirituais — Identificação e Desenvolvimento dos Dons (100 Itens)',
       originalAuthor: 'Apostila Atualizada Escola de Dons (material de referência pastoral)',
       bibliographicReference:
         'Apostila Atualizada Escola de Dons (páginas 1–78; questionário e matriz oficial nas páginas 69–78) · Fundamentação em 1 Coríntios 12, Efésios 4 e Romanos 12.',

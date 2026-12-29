@@ -98,6 +98,7 @@ import {
   LayoutDashboard,
   Stethoscope,
   UserCircle2,
+  Compass,
 } from 'lucide-react';
 import { WorkspaceSyncPanel } from '../../components/pwa/WorkspaceSyncPanel';
 import {
@@ -145,6 +146,18 @@ interface SidebarNavGroup {
   }[];
 }
 
+// Persiste em memória da sessão qual aba/pessoa/dimensão o Admin estava inspecionando
+// para restaurar o mesmo ponto ao fechar qualquer relatório exibido em tela cheia.
+let lastAdminViewState: {
+  activeTab: AdminSectionId;
+  selectedPersonKey: string | null;
+  selectedDimensionId: string;
+} = {
+  activeTab: 'dashboard',
+  selectedPersonKey: null,
+  selectedDimensionId: 'comportamento',
+};
+
 export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   currentUser,
   onViewReport,
@@ -152,7 +165,30 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   onTestInviteUrl,
   hideIan = false,
 }) => {
-  const [activeTab, setActiveTab] = useState<AdminSectionId>('dashboard');
+  const [activeTab, setActiveTab] = useState<AdminSectionId>(() => lastAdminViewState.activeTab);
+  const [selectedPersonKey, setSelectedPersonKey] = useState<string | null>(
+    () => lastAdminViewState.selectedPersonKey
+  );
+  const [selectedDimensionId, setSelectedDimensionId] = useState<string>(
+    () => lastAdminViewState.selectedDimensionId
+  );
+
+  useEffect(() => {
+    lastAdminViewState = { activeTab, selectedPersonKey, selectedDimensionId };
+  }, [activeTab, selectedPersonKey, selectedDimensionId]);
+
+  const openPersonTrack = (personKey: string, dimensionId = 'comportamento') => {
+    setSelectedPersonKey(personKey);
+    setSelectedDimensionId(dimensionId);
+    lastAdminViewState = {
+      activeTab: 'people',
+      selectedPersonKey: personKey,
+      selectedDimensionId: dimensionId,
+    };
+    setActiveTab('people');
+    scrollPageToTop();
+  };
+
   const [settingsSubTab, setSettingsSubTab] = useState<AdminSettingsSubTab>('database');
   const bridgeHandlersRef = React.useRef<{
     onViewReport: AdminDashboardProps['onViewReport'];
@@ -755,7 +791,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       )}
 
       {/* Barra Mobile de Acesso ao Menu Lateral */}
-      <div className="lg:hidden px-4 py-3 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+      <div className="lg:hidden px-3 sm:px-4 py-2 sm:py-3 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3 mobile-landscape-compact">
         <button
           type="button"
           onClick={() => setMobileMenuOpen(true)}
@@ -1082,6 +1118,27 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         </td>
                         <td className="py-4 px-6 text-right">
                           <div className="flex items-center justify-end gap-2">
+                            {(() => {
+                              const cleanEmail = (rec.participantEmail || '').trim().toLowerCase();
+                              const canOpenTrack = Boolean(cleanEmail || rec.participantId || !rec.companyId);
+                              if (!canOpenTrack) return null;
+                              const personKey = (
+                                cleanEmail ||
+                                rec.participantId ||
+                                getCollaboratorCanonicalKey(rec)
+                              ).toLowerCase();
+                              return (
+                                <button
+                                  type="button"
+                                  onClick={() => openPersonTrack(personKey)}
+                                  title="Abrir trilha e todos os relatórios desta pessoa"
+                                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-orange-200 dark:border-orange-800/70 text-[#F26522] hover:bg-orange-50 dark:hover:bg-orange-950/40 font-bold text-xs transition-colors cursor-pointer whitespace-nowrap"
+                                >
+                                  <Compass className="w-3 h-3" />
+                                  <span>Ver Trilha</span>
+                                </button>
+                              );
+                            })()}
                             <button
                               type="button"
                               onClick={() => onViewReport(rec)}
@@ -1120,6 +1177,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             companyLedgers={companyLedgers}
             onViewReport={onViewReport}
             onStartTest={onStartTest}
+            initialSelectedPersonKey={selectedPersonKey}
+            initialSelectedDimensionId={selectedDimensionId}
+            onPersonSelectionChange={(personKey, dimensionId) => {
+              setSelectedPersonKey(personKey);
+              setSelectedDimensionId(dimensionId);
+            }}
             onAddMemberToCompany={(companyId, newMember) => {
               const comp = companies.find((c) => c.id === companyId);
               const withComp: CompletedTestRecord = {
@@ -1445,7 +1508,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         )}
 
         {/* 9. GESTÃO DE USUÁRIOS (EMPRESA & PESSOAL) */}
-        {activeTab === 'users' && <AdminUsersPanel companies={companies} />}
+        {activeTab === 'users' && (
+          <AdminUsersPanel
+            companies={companies}
+            onOpenPersonTrack={(u) =>
+              openPersonTrack((u.email || '').trim().toLowerCase() || u.id.toLowerCase())
+            }
+          />
+        )}
 
         {/* 10. FINANCEIRO */}
         {activeTab === 'financial' && <AdminFinancialPanel companies={companies} />}

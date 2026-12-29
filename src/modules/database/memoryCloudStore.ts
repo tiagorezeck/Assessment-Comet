@@ -161,16 +161,25 @@ let sessionVerifyPromise: Promise<boolean> | null = null;
 
 async function confirmSessionStillInvalid(): Promise<boolean> {
   if (!sessionVerifyPromise) {
-    sessionVerifyPromise = fetch(`/api/auth/session?t=${Date.now()}`, {
-      method: 'GET',
-      credentials: 'include',
-      cache: 'no-store',
-    })
-      .then(async (r) => {
+    sessionVerifyPromise = (async () => {
+      const checkOnce = async (): Promise<boolean> => {
+        const r = await fetch(`/api/auth/session?t=${Date.now()}`, {
+          method: 'GET',
+          credentials: 'include',
+          cache: 'no-store',
+        });
         if (!r.ok) return false;
         const data = await r.json().catch(() => null);
         return Boolean(data && data.authenticated === false);
-      })
+      };
+
+      const firstInvalid = await checkOnce();
+      if (!firstInvalid) return false;
+
+      // Confirmação dupla para evitar logout acidental em cold start / retorno do segundo plano no mobile
+      await new Promise((resolve) => setTimeout(resolve, 500));
+      return checkOnce();
+    })()
       .catch(() => false)
       .finally(() => {
         sessionVerifyPromise = null;
@@ -628,13 +637,19 @@ export function startRealtimePolling(): void {
   if (typeof window === 'undefined' || isDemoModeActive || !isAuthenticated) return;
   if (!visibilityBound) {
     visibilityBound = true;
-    const handleFocus = () => {
-      if (!document.hidden && isAuthenticated && !isDemoModeActive) {
+    let lastHiddenAt = 0;
+    const handleVisibility = () => {
+      if (document.hidden) {
+        lastHiddenAt = Date.now();
+        return;
+      }
+      if (!isAuthenticated || isDemoModeActive) return;
+      // Só consulta novamente ao retornar após ficar ao menos 10s em segundo plano
+      if (lastHiddenAt === 0 || Date.now() - lastHiddenAt >= 10_000) {
         void pollCloudOnce();
       }
     };
-    document.addEventListener('visibilitychange', handleFocus);
-    window.addEventListener('focus', handleFocus);
+    document.addEventListener('visibilitychange', handleVisibility);
   }
   if (pollingRunning) return;
   pollingRunning = true;

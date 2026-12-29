@@ -52,12 +52,11 @@ export const RadarChart: React.FC<RadarChartProps> = ({ scores, size = 380, them
   const vertexStroke = isLight ? '#FFFFFF' : '#121316';
 
   return (
-    <div className="flex flex-col items-center">
+    <div className="flex flex-col items-center w-full min-w-0">
       <svg
-        width={size}
-        height={size}
-        viewBox={`0 0 ${size} ${size}`}
-        className="overflow-visible select-none"
+        viewBox={`-56 -12 ${size + 112} ${size + 28}`}
+        className="w-full h-auto select-none"
+        style={{ maxWidth: size + 80 }}
       >
         {/* Concentric pentagonal grid lines */}
         {guidelineLevels.map((lvl, levelIdx) => {

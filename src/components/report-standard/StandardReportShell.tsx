@@ -8,7 +8,6 @@ import {
   CompleteReportSectionMeta,
 } from '../complete-report/CompleteReportSummary';
 import { CompleteReportSectionHeader } from '../complete-report/CompleteReportSectionHeader';
-import { exportSinglePagePdf } from '../../utils/exportSinglePagePdf';
 import { exportHtmlReport } from '../../utils/exportHtmlReport';
 import { StandardReportTopBar } from './StandardReportTopBar';
 import { useReportTheme } from './useReportTheme';
@@ -232,36 +231,8 @@ export const StandardReportShell: React.FC<StandardReportShellProps> = ({
   };
 
   const handleDownloadPdf = async () => {
-    if (isExportingPdf || isPreparingPrint || !completeContainerRef.current) return;
-    setIsExportingPdf(true);
-    let restore: (() => void) | null = null;
-    try {
-      restore = await expandCompleteTemporarily();
-      if (!completeContainerRef.current) return;
-      const cleanName = (participantName || 'Participante')
-        .replace(/[^a-zA-Z0-9à-úÀ-Ú_\s-]/g, '')
-        .trim()
-        .replace(/\s+/g, '_');
-      const prefix = pdfFileNamePrefix || `Relatorio_Completo_${testId.toUpperCase()}`;
-      await exportSinglePagePdf({
-        containerElement: completeContainerRef.current,
-        fileName: `${prefix}_${cleanName}.pdf`,
-        title: `Relatório Completo ${testName} - ${participantName || 'Participante'}`,
-        subject: `${testName} · Relatório Completo (A4 Paisagem Contínuo)`,
-        orientation: REPORT_LAYOUT_STANDARD.pdfExport.orientation,
-        blockSelector: REPORT_LAYOUT_STANDARD.pdfExport.blockSelector,
-        gapMm: REPORT_LAYOUT_STANDARD.pdfExport.gapMm,
-        mode: 'single',
-        onProgress: setPdfProgress,
-      });
-    } catch (err) {
-      console.error(`[${testId}] Erro ao exportar PDF contínuo:`, err);
-      window.print();
-    } finally {
-      restore?.();
-      setIsExportingPdf(false);
-      setPdfProgress('');
-    }
+    // Motor vetorial nativo (A4 paisagem, texto selecionável e gráficos SVG reais — sem salvar como imagem)
+    await handlePrint();
   };
 
   const handleExportHtml = async () => {
@@ -271,11 +242,12 @@ export const StandardReportShell: React.FC<StandardReportShellProps> = ({
     try {
       restore = await expandCompleteTemporarily();
       if (!completeContainerRef.current) return;
-      exportHtmlReport({
+      await exportHtmlReport({
         activeUser: { name: participantName || 'Participante' },
         generationDate: effectiveDate,
         reportContainerElement: completeContainerRef.current,
         reportTitle: `Relatório Completo ${testName}`,
+        testId,
       });
     } finally {
       restore?.();
@@ -353,6 +325,7 @@ export const StandardReportShell: React.FC<StandardReportShellProps> = ({
       {/* Top Menu Bar (DISC Official Standard) */}
       <StandardReportTopBar
         headerRef={topBarRef}
+        testId={testId}
         testName={testName}
         subtitle={reportSubtitle}
         isCompleteMode={isCompleteMode}

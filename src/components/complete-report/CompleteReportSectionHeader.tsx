@@ -54,6 +54,7 @@ export const CompleteReportSectionHeader: React.FC<CompleteReportSectionHeaderPr
 
       <button
         type="button"
+        data-pdf-link-target={summaryTargetId}
         onClick={scrollToSummary}
         className="print:hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-bold text-slate-200 hover:text-white border border-white/15 transition-colors cursor-pointer shrink-0 whitespace-nowrap"
         title="Voltar ao Sumário Dinâmico"

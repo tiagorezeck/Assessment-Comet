@@ -129,16 +129,17 @@ export const ScarfResultComponent: React.FC<ScarfResultComponentProps> = ({
               </div>
               <div className="w-full h-64">
                 <ResponsiveContainer width="100%" height="100%">
-                  <RadarChart data={radarData} outerRadius={80}>
+                  <RadarChart data={radarData} outerRadius="58%" margin={{ top: 14, right: 16, bottom: 14, left: 16 }}>
                     <PolarGrid
                       stroke={isDark ? '#334155' : '#cbd5e1'}
                       strokeDasharray="3 3"
                     />
                     <PolarAngleAxis
                       dataKey="subject"
+                      tickLine={false}
                       tick={{
                         fill: isDark ? '#cbd5e1' : '#334155',
-                        fontSize: 11,
+                        fontSize: 10,
                         fontWeight: 700,
                       }}
                     />

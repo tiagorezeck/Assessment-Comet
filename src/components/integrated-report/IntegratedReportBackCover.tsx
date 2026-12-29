@@ -40,7 +40,7 @@ export const IntegratedReportBackCover: React.FC<IntegratedReportBackCoverProps>
     <div
       id="report-back-cover"
       data-page-number={displayPage}
-      style={{ fontFamily: SANS }}
+      style={{ fontFamily: SANS, backgroundColor: '#020617', color: '#ffffff' }}
       className={`${blockClassName} ${
         isLandscape
           ? 'w-full max-w-full min-h-[480px] sm:min-h-[560px] lg:min-h-[660px] p-5 sm:p-8 md:p-10 rounded-2xl sm:rounded-3xl'
@@ -68,6 +68,7 @@ export const IntegratedReportBackCover: React.FC<IntegratedReportBackCoverProps>
           <button
             type="button"
             data-target-page="2"
+            data-pdf-link-target={summaryTargetId}
             onClick={handleReturnToSummary}
             className="btn-return-summary print:hidden group inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider text-slate-200 hover:text-[#F26522] bg-white/10 hover:bg-white/20 transition-all border border-white/15 cursor-pointer"
             title="Clique para retornar ao Sumário Digital"

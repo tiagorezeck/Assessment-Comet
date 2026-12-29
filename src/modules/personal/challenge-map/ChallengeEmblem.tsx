@@ -1,5 +1,6 @@
 import React from 'react';
 import { Check, Lock, Sparkles, Zap } from 'lucide-react';
+import { resolveTestIconUrl } from '../../../config/testIcons';
 
 export type ChallengeLevelState = 'locked' | 'available' | 'in_progress' | 'completed';
 
@@ -56,8 +57,12 @@ export const ChallengeEmblem: React.FC<ChallengeEmblemProps> = ({
     },
   }[size];
 
-  // Imagem central heráldica da Fase
+  // Imagem central do teste (ícone PNG oficial individual; fallback para emblema da Fase)
   const getEmblemImage = () => {
+    const individualIcon = resolveTestIconUrl(testId);
+    if (individualIcon) {
+      return individualIcon;
+    }
     if (
       testId.startsWith('bonus_') ||
       testId.startsWith('inst:') ||

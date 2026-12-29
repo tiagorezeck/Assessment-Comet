@@ -162,6 +162,10 @@ export const DonsNetworkGraph: React.FC<DonsNetworkGraphProps> = ({
         </span>
       </div>
 
+      <p className="sm:hidden text-[11px] font-semibold text-amber-700 dark:text-amber-400 text-center">
+        Deslize para os lados para explorar toda a constelação →
+      </p>
+
       <div className="w-full overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 p-2 sm:p-3">
         <svg
           viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}

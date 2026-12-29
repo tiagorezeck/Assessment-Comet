@@ -1,21 +1,21 @@
 import React, { useEffect, useState } from 'react';
 import {
   Download,
-  FileCode2,
   FileStack,
   Loader2,
   LogOut,
   Maximize2,
   Minimize2,
   Moon,
-  Printer,
   RotateCcw,
   Sun,
 } from 'lucide-react';
 import { toggleGlobalReportTheme } from './useReportTheme';
 import { CometBrandLogo } from '../CometBrandLogo';
+import { resolveTestIconUrl } from '../../config/testIcons';
 
 export interface StandardReportTopBarProps {
+  testId?: string;
   testName: string;
   subtitle?: string;
   isCompleteMode: boolean;
@@ -33,6 +33,7 @@ export interface StandardReportTopBarProps {
 }
 
 export const StandardReportTopBar: React.FC<StandardReportTopBarProps> = ({
+  testId,
   testName,
   subtitle,
   isCompleteMode,
@@ -81,6 +82,16 @@ export const StandardReportTopBar: React.FC<StandardReportTopBarProps> = ({
           className="h-7 sm:h-8 w-auto shrink-0"
         />
         <div className="hidden sm:block h-5 w-px bg-slate-700 shrink-0" />
+        {(() => {
+          const testIconUrl = resolveTestIconUrl(testId, testName);
+          return testIconUrl ? (
+            <img
+              src={testIconUrl}
+              alt={testName}
+              className="w-7 h-7 sm:w-8 sm:h-8 rounded-full object-contain shrink-0 bg-slate-950/60 ring-1 ring-white/15 p-0.5"
+            />
+          ) : null;
+        })()}
         <div className="min-w-0 flex-1 sm:flex-initial">
           <h3 className="text-xs sm:text-sm font-black text-white tracking-wide truncate max-w-[180px] sm:max-w-[260px] lg:max-w-[360px]">
             {testName}
@@ -108,58 +119,21 @@ export const StandardReportTopBar: React.FC<StandardReportTopBarProps> = ({
             <span className="sm:hidden">{isCompleteMode ? 'Abas' : 'Completo'}</span>
           </button>
 
-          <button
-            type="button"
-            onClick={onPrint}
-            disabled={isPreparingPrint || isExportingPdf}
-            title="Imprimir / Salvar PDF vetorial com todas as seções em sequência"
-            className="inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-1 text-[11px] sm:text-xs font-medium rounded-lg border border-slate-700 bg-slate-800 hover:bg-slate-700 disabled:opacity-60 text-slate-200 shadow-2xs transition-colors cursor-pointer whitespace-nowrap"
-          >
-            {isPreparingPrint ? (
-              <Loader2 className="w-3.5 h-3.5 animate-spin text-slate-300 shrink-0" />
-            ) : (
-              <Printer className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-            )}
-            <span className="hidden sm:inline">{isPreparingPrint ? 'Preparando...' : 'Imprimir / PDF'}</span>
-            <span className="sm:hidden">{isPreparingPrint ? '...' : 'Imprimir'}</span>
-          </button>
-
-          {onDownloadPdf && (
-            <button
-              type="button"
-              onClick={onDownloadPdf}
-              disabled={isExportingPdf || isPreparingPrint}
-              className="inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-1 text-[11px] sm:text-xs font-bold rounded-lg border border-emerald-500/40 bg-emerald-600/90 hover:bg-emerald-600 disabled:opacity-60 text-white shadow-2xs transition-colors cursor-pointer whitespace-nowrap"
-              title="Baixar Relatório Completo contínuo em PDF sem divisões ou cortes"
-            >
-              {isExportingPdf ? (
-                <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
-              ) : (
-                <Download className="w-3.5 h-3.5 shrink-0" />
-              )}
-              <span className="hidden sm:inline">
-                {isExportingPdf ? exportProgress || 'Gerando...' : 'Baixar PDF'}
-              </span>
-              <span className="sm:hidden">
-                {isExportingPdf ? '...' : 'PDF'}
-              </span>
-            </button>
-          )}
-
           {onExportHtml && (
             <button
               type="button"
               onClick={onExportHtml}
               disabled={isExportingHtml || isExportingPdf || isPreparingPrint}
-              className="inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-1 text-[11px] sm:text-xs font-bold rounded-lg border border-sky-500/40 bg-sky-600/90 hover:bg-sky-600 disabled:opacity-60 text-white shadow-2xs transition-colors cursor-pointer whitespace-nowrap"
-              title="Salvar cópia offline vetorial em HTML (ideal para abrir e imprimir/salvar em PDF sem perda)"
+              className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 text-[11px] sm:text-xs font-bold rounded-lg border border-sky-500/40 bg-sky-600/90 hover:bg-sky-600 disabled:opacity-60 text-white shadow-2xs transition-colors cursor-pointer whitespace-nowrap"
+              title="Baixar relatório interativo em slides 16:9 (offline, tela cheia, setas e gráficos clicáveis)"
             >
               {isExportingHtml ? (
                 <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
               ) : (
-                <FileCode2 className="w-3.5 h-3.5 shrink-0" />
+                <Download className="w-3.5 h-3.5 shrink-0" />
               )}
-              <span>{isExportingHtml ? 'Salvando...' : 'HTML'}</span>
+              <span className="hidden sm:inline">{isExportingHtml ? 'Gerando...' : 'Baixar Relatório'}</span>
+              <span className="sm:hidden">{isExportingHtml ? '...' : 'Baixar'}</span>
             </button>
           )}
         </div>

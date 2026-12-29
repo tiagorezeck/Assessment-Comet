@@ -350,8 +350,20 @@ export async function exportSinglePagePdf({
       return;
     }
 
-    // MODO PADRÃO: PÁGINA ÚNICA CONTÍNUA (ZERO DIVISÕES / ZERO CORTES / ALTA NITIDEZ)
-    const captures: CapturedBlock[] = [];
+    // MODO PADRÃO: PÁGINA ÚNICA CONTÍNUA (EXATAMENTE IGUAL AO RELATÓRIO COMPLETO + LINKS CLICÁVEIS NO SUMÁRIO)
+    interface PendingLink {
+      xMm: number;
+      yInBlockMm: number;
+      wMm: number;
+      hMm: number;
+      targetId: string;
+    }
+    interface BlockCaptureWithLinks extends CapturedBlock {
+      anchorsMm: Record<string, number>;
+      links: PendingLink[];
+    }
+
+    const captures: BlockCaptureWithLinks[] = [];
 
     for (let i = 0; i < total; i++) {
       const el = blocks[i];
@@ -364,12 +376,42 @@ export async function exportSinglePagePdf({
         Math.round(el.scrollHeight || rect.height || 800)
       );
 
+      // Mapeia âncoras (id) e botões clicáveis do Sumário dentro do bloco
+      const pxToMm = targetWidthMm / blockWidth;
+      const anchorsMm: Record<string, number> = {};
+      if (el.id) {
+        anchorsMm[el.id] = 0;
+      }
+      el.querySelectorAll<HTMLElement>('[id]').forEach((anchorNode) => {
+        const aRect = anchorNode.getBoundingClientRect();
+        if (anchorNode.id && aRect.top >= rect.top - 2) {
+          anchorsMm[anchorNode.id] = Math.max(0, (aRect.top - rect.top) * pxToMm);
+        }
+      });
+
+      const links: PendingLink[] = [];
+      el.querySelectorAll<HTMLElement>('[data-pdf-link-target]').forEach((linkNode) => {
+        const targetId = linkNode.getAttribute('data-pdf-link-target');
+        if (!targetId) return;
+        const lRect = linkNode.getBoundingClientRect();
+        if (lRect.width <= 0 || lRect.height <= 0) return;
+        links.push({
+          xMm: Math.max(0, (lRect.left - rect.left) * pxToMm),
+          yInBlockMm: Math.max(0, (lRect.top - rect.top) * pxToMm),
+          wMm: lRect.width * pxToMm,
+          hMm: lRect.height * pxToMm,
+          targetId,
+        });
+      });
+
       const captured = await captureBlock(el, i, blockWidth, blockHeight, targetWidthMm);
       const isLast = i === total - 1;
       captures.push({
         imgData: captured.imgData,
         heightMm: captured.heightMm,
         gapAfterMm: isLast ? 0 : gapMm,
+        anchorsMm,
+        links,
       });
 
       await yieldToMainThread();
@@ -402,15 +444,23 @@ export async function exportSinglePagePdf({
     pdf.setProperties({
       title,
       subject,
-      author: 'Instituto COMET Assessment',
-      creator: 'Sistema COMET Assessment (Página Única Contínua)',
+      author: 'Assessment',
+      creator: 'Relatório Completo Contínuo',
     });
 
     fillPageBackground(pdf, pageWidthMm, pageHeightMm);
 
+    // Calcula posição Y absoluta de todas as âncoras no documento final
+    const absoluteAnchorsMm = new Map<string, number>();
     let yCursor = 0;
     for (let i = 0; i < captures.length; i++) {
       const block = captures[i];
+      Object.entries(block.anchorsMm).forEach(([id, relY]) => {
+        if (!absoluteAnchorsMm.has(id)) {
+          absoluteAnchorsMm.set(id, yCursor + relY * fitScale);
+        }
+      });
+
       const scaledHeight = block.heightMm * fitScale;
       pdf.addImage(
         block.imgData,
@@ -425,6 +475,28 @@ export async function exportSinglePagePdf({
       yCursor += (block.heightMm + block.gapAfterMm) * fitScale;
       block.imgData = '';
     }
+
+    // Registra links internos clicáveis do Sumário Dinâmico e botões "Voltar ao Sumário"
+    let linkCursorY = 0;
+    for (let i = 0; i < captures.length; i++) {
+      const block = captures[i];
+      for (const link of block.links) {
+        const targetY = absoluteAnchorsMm.get(link.targetId);
+        if (targetY === undefined) continue;
+        const absX = link.xMm * fitScale;
+        const absY = linkCursorY + link.yInBlockMm * fitScale;
+        const absW = link.wMm * fitScale;
+        const absH = link.hMm * fitScale;
+        const clampedTargetY = Math.max(0, Math.min(pageHeightMm, targetY));
+        pdf.link(absX, absY, absW, absH, {
+          pageNumber: 1,
+          top: clampedTargetY,
+          magFactor: 'XYZ',
+        });
+      }
+      linkCursorY += (block.heightMm + block.gapAfterMm) * fitScale;
+    }
+
     captures.length = 0;
 
     restoreDom();

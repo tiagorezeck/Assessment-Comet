@@ -5,49 +5,35 @@ import './index.css';
 import { emitCloudDataUpdated } from './modules/database/memoryCloudStore';
 
 if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
-  const hadController = Boolean(navigator.serviceWorker.controller);
-  let reloadingForUpdate = false;
+  let updateNotified = false;
 
-  const notifyAndReload = (runUpdate?: () => Promise<void>) => {
-    if (reloadingForUpdate) return;
-    reloadingForUpdate = true;
+  const notifyUpdateAvailable = () => {
+    if (updateNotified) return;
+    updateNotified = true;
     emitCloudDataUpdated({
       source: 'app_update',
-      message: 'Nova atualização disponível — atualizando automaticamente...',
+      message: 'Nova versão disponível — será aplicada quando você sair e abrir o app novamente.',
     });
-    window.setTimeout(() => {
-      if (runUpdate) {
-        void runUpdate().finally(() => window.location.reload());
-      } else {
-        window.location.reload();
-      }
-    }, 1800);
   };
 
-  const updateSW = registerSW({
+  registerSW({
     immediate: true,
     onNeedRefresh() {
-      notifyAndReload(() => updateSW(true));
+      notifyUpdateAvailable();
     },
     onRegisteredSW(_swUrl, registration) {
       if (!registration) return;
-      // Verifica atualizações da aplicação periodicamente quando online
+      // Verifica atualizações da aplicação periodicamente sem recarregar a tela ativa
       window.setInterval(() => {
         if (navigator.onLine) {
           void registration.update().catch(() => {});
         }
-      }, 60_000);
+      }, 60_000 * 5);
     },
     onRegisterError(err) {
       console.warn('[PWA] Falha ao registrar Service Worker:', err);
     },
   });
-
-  if (hadController) {
-    navigator.serviceWorker.addEventListener('controllerchange', () => {
-      notifyAndReload();
-    });
-  }
 }
 
 createRoot(document.getElementById('root')!).render(<App />);

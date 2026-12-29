@@ -33,6 +33,7 @@ import {
   Building2,
   Check,
   CheckCircle2,
+  Compass,
   Copy,
   Edit3,
   Eye,
@@ -55,9 +56,10 @@ import {
 
 interface AdminUsersPanelProps {
   companies: Company[];
+  onOpenPersonTrack?: (user: ManagedUserRecord) => void;
 }
 
-export const AdminUsersPanel: React.FC<AdminUsersPanelProps> = ({ companies }) => {
+export const AdminUsersPanel: React.FC<AdminUsersPanelProps> = ({ companies, onOpenPersonTrack }) => {
   const [users, setUsers] = useState<ManagedUserRecord[]>(() => getManagedUsers());
   const [roleFilter, setRoleFilter] = useState<'all' | UserRole>('all');
   const [statusFilter, setStatusFilter] = useState<'all' | UserStatus>('all');
@@ -576,6 +578,18 @@ export const AdminUsersPanel: React.FC<AdminUsersPanelProps> = ({ companies }) =
                           <KeyRound className="w-3.5 h-3.5" />
                           <span>Senha</span>
                         </button>
+
+                        {u.role === 'pessoal' && onOpenPersonTrack && (
+                          <button
+                            type="button"
+                            onClick={() => onOpenPersonTrack(u)}
+                            className="px-2.5 py-1.5 rounded-lg border border-orange-200 dark:border-orange-800/70 text-[#F26522] hover:bg-orange-50 dark:hover:bg-orange-950/40 font-semibold inline-flex items-center gap-1 whitespace-nowrap cursor-pointer"
+                            title="Abrir trilha e todos os relatórios desta pessoa"
+                          >
+                            <Compass className="w-3.5 h-3.5" />
+                            <span>Trilha</span>
+                          </button>
+                        )}
 
                         {u.role === 'pessoal' && (
                           <button
