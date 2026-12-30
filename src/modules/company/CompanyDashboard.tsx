@@ -246,7 +246,7 @@ export const CompanyDashboard: React.FC<CompanyDashboardProps> = ({
           }`}
         >
           <Sparkles className="w-4 h-4 text-amber-500 shrink-0" />
-          <span>Avaliação DISC do Time</span>
+          <span>Avaliações DISC</span>
           <span className="text-xs font-mono tabular-nums text-slate-500 dark:text-slate-400">
             · {uniqueDiscMembers.length}
           </span>

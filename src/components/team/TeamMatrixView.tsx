@@ -3,6 +3,7 @@ import { CompletedTestRecord } from '../../types/auth';
 import { DiscStyle, Scores } from '../../types/disc';
 import { FONT, NAVY, SANS, T } from '../../data/discData';
 import { TeamDiscQuadrant } from './TeamDiscQuadrant';
+import { TeamMemberSummaryCard } from './TeamMemberSummaryCard';
 import { CompanyInsightsPanel } from './CompanyInsightsPanel';
 import { CompanyExecutiveReportModal } from './CompanyExecutiveReportModal';
 import {
@@ -47,6 +48,7 @@ export const TeamMatrixView: React.FC<TeamMatrixViewProps> = ({
 }) => {
   const [showAddModal, setShowAddModal] = useState(false);
   const [showExecutiveReport, setShowExecutiveReport] = useState(false);
+  const [focusedMemberId, setFocusedMemberId] = useState<string | null>(null);
   const [departmentFilter, setDepartmentFilter] = useState<string>('all');
   const [newName, setNewName] = useState('');
   const [newRole, setNewRole] = useState('');
@@ -77,6 +79,11 @@ export const TeamMatrixView: React.FC<TeamMatrixViewProps> = ({
       (m) => (m.department || 'Geral / Sem Setor').trim() === departmentFilter
     );
   }, [members, departmentFilter]);
+
+  const focusedMember = useMemo(
+    () => (focusedMemberId ? displayedMembers.find((m) => m.id === focusedMemberId) || null : null),
+    [displayedMembers, focusedMemberId]
+  );
 
   // Counts and percentages
   const counts: Record<DiscStyle, number> = { D: 0, I: 0, S: 0, C: 0 };
@@ -243,92 +250,111 @@ export const TeamMatrixView: React.FC<TeamMatrixViewProps> = ({
 
           <TeamDiscQuadrant
             members={displayedMembers}
+            selectedMemberId={focusedMember?.id || null}
+            onFocusMember={(m) => setFocusedMemberId(m ? m.id : null)}
             onSelectMember={(m) => onViewReport(m)}
           />
         </div>
 
-        {/* Coluna Direita: Equilíbrio das 4 Dimensões + Diagnóstico (5 cols) */}
-        <div className="lg:col-span-5 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200/80 dark:border-slate-800 flex flex-col justify-between space-y-6">
-          <div>
-            <div className="text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1 flex items-center gap-1.5">
-              <Layers className="w-3.5 h-3.5" />
-              Equilíbrio das 4 Dimensões
-            </div>
-            <div className="text-xs text-slate-500 dark:text-slate-400 mb-5">
-              Total de {displayedMembers.length} colaboradores/líderes {departmentFilter !== 'all' ? `em ${departmentFilter}` : 'cadastrados'}
-            </div>
-
-            {/* Barras de Dimensão */}
-            <div className="space-y-4">
-              {(['D', 'I', 'S', 'C'] as DiscStyle[]).map((k) => {
-                const count = counts[k];
-                const pct = total ? Math.round((count / total) * 100) : 0;
-                return (
-                  <div key={k} className="space-y-1.5">
-                    <div className="flex justify-between items-center text-xs">
-                      <span className="font-bold flex items-center gap-1.5" style={{ color: T[k].hex }}>
-                        <span
-                          style={{ background: T[k].hex }}
-                          className="w-2.5 h-2.5 rounded-full inline-block"
-                        />
-                        {T[k].label} ({k})
-                      </span>
-                      <span className="font-mono font-bold text-slate-700 dark:text-slate-300">
-                        {count} ({pct}%)
-                      </span>
-                    </div>
-                    <div className="h-2.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
-                      <div
-                        className="h-full rounded-full transition-all duration-1000 ease-out"
-                        style={{
-                          background: T[k].hex,
-                          width: `${pct}%`,
-                        }}
-                      />
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Diagnóstico de Saúde da Equipe */}
-          <div className="pt-6 border-t border-slate-200 dark:border-slate-800 space-y-4">
+        {/* Coluna Direita: Equilíbrio das 4 Dimensões + Diagnóstico OU Card do Colaborador (mesmo tamanho fixo) */}
+        <div className="relative lg:col-span-5 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 rounded-3xl shadow-sm border border-slate-200/80 dark:border-slate-800 overflow-hidden">
+          <div
+            className={`h-full p-6 sm:p-8 flex flex-col justify-between space-y-6 transition-opacity duration-200 ${
+              focusedMember ? 'hidden lg:flex lg:invisible lg:pointer-events-none' : 'flex opacity-100'
+            }`}
+          >
             <div>
-              <div className="text-xs font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5 mb-2 uppercase tracking-wider">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                <span>Diagnóstico de Saúde da Equipe</span>
+              <div className="text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1 flex items-center gap-1.5">
+                <Layers className="w-3.5 h-3.5" />
+                Equilíbrio das 4 Dimensões
               </div>
-              <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
-                Pontos Fortes da Composição Atual:
+              <div className="text-xs text-slate-500 dark:text-slate-400 mb-5">
+                Total de {displayedMembers.length} colaboradores/líderes {departmentFilter !== 'all' ? `em ${departmentFilter}` : 'cadastrados'}
               </div>
-              <ul className="space-y-2 text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
-                {strengthsList.map((st, i) => (
-                  <li key={i} className="flex items-start gap-2">
-                    <span className="text-emerald-600 dark:text-emerald-400 font-bold shrink-0">•</span>
-                    <span>{st}</span>
-                  </li>
-                ))}
-              </ul>
+
+              {/* Barras de Dimensão */}
+              <div className="space-y-4">
+                {(['D', 'I', 'S', 'C'] as DiscStyle[]).map((k) => {
+                  const count = counts[k];
+                  const pct = total ? Math.round((count / total) * 100) : 0;
+                  return (
+                    <div key={k} className="space-y-1.5">
+                      <div className="flex justify-between items-center text-xs">
+                        <span className="font-bold flex items-center gap-1.5" style={{ color: T[k].hex }}>
+                          <span
+                            style={{ background: T[k].hex }}
+                            className="w-2.5 h-2.5 rounded-full inline-block"
+                          />
+                          {T[k].label} ({k})
+                        </span>
+                        <span className="font-mono font-bold text-slate-700 dark:text-slate-300">
+                          {count} ({pct}%)
+                        </span>
+                      </div>
+                      <div className="h-2.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+                        <div
+                          className="h-full rounded-full transition-all duration-1000 ease-out"
+                          style={{
+                            background: T[k].hex,
+                            width: `${pct}%`,
+                          }}
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
             </div>
 
-            {warningsList.length > 0 && (
-              <div className="pt-3 border-t border-slate-200 dark:border-slate-800">
-                <div className="text-[10px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400 mb-2 flex items-center gap-1">
-                  <AlertTriangle className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
-                  <span>Atenção / Perfis em Falta na Equipe:</span>
+            {/* Diagnóstico de Saúde da Equipe */}
+            <div className="pt-6 border-t border-slate-200 dark:border-slate-800 space-y-4">
+              <div>
+                <div className="text-xs font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5 mb-2 uppercase tracking-wider">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                  <span>Diagnóstico de Saúde da Equipe</span>
                 </div>
-                <ul className="space-y-2 text-xs text-amber-800 dark:text-amber-200/95 leading-relaxed">
-                  {warningsList.map((wn, i) => (
+                <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
+                  Pontos Fortes da Composição Atual:
+                </div>
+                <ul className="space-y-2 text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+                  {strengthsList.map((st, i) => (
                     <li key={i} className="flex items-start gap-2">
-                      <span className="text-amber-600 dark:text-amber-400 font-bold shrink-0">•</span>
-                      <span>{wn}</span>
+                      <span className="text-emerald-600 dark:text-emerald-400 font-bold shrink-0">•</span>
+                      <span>{st}</span>
                     </li>
                   ))}
                 </ul>
               </div>
-            )}
+
+              {warningsList.length > 0 && (
+                <div className="pt-3 border-t border-slate-200 dark:border-slate-800">
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400 mb-2 flex items-center gap-1">
+                    <AlertTriangle className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
+                    <span>Atenção / Perfis em Falta na Equipe:</span>
+                  </div>
+                  <ul className="space-y-2 text-xs text-amber-800 dark:text-amber-200/95 leading-relaxed">
+                    {warningsList.map((wn, i) => (
+                      <li key={i} className="flex items-start gap-2">
+                        <span className="text-amber-600 dark:text-amber-400 font-bold shrink-0">•</span>
+                        <span>{wn}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
           </div>
+
+          {focusedMember && (
+            <div className="lg:absolute lg:inset-0 z-10 animate-in fade-in duration-200">
+              <TeamMemberSummaryCard
+                member={focusedMember}
+                companyName={companyName}
+                onClose={() => setFocusedMemberId(null)}
+                onOpenReport={(m) => onViewReport(m)}
+              />
+            </div>
+          )}
         </div>
       </div>
 

@@ -6,17 +6,34 @@ import { ExternalLink, Pin, X } from 'lucide-react';
 
 interface TeamDiscQuadrantProps {
   members: CompletedTestRecord[];
+  selectedMemberId?: string | null;
+  onFocusMember?: (member: CompletedTestRecord | null) => void;
   onSelectMember?: (member: CompletedTestRecord) => void;
 }
 
 export const TeamDiscQuadrant: React.FC<TeamDiscQuadrantProps> = ({
   members,
+  selectedMemberId,
+  onFocusMember,
   onSelectMember,
 }) => {
-  const [pinnedMember, setPinnedMember] = useState<CompletedTestRecord | null>(null);
+  const [internalPinned, setInternalPinned] = useState<CompletedTestRecord | null>(null);
   const [hoveredMember, setHoveredMember] = useState<CompletedTestRecord | null>(null);
   const clickTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const lastClickedIdRef = useRef<string | null>(null);
+
+  const pinnedMember =
+    selectedMemberId !== undefined
+      ? members.find((m) => m.id === selectedMemberId) || null
+      : internalPinned;
+
+  const setPinnedMember = (
+    next: CompletedTestRecord | null | ((prev: CompletedTestRecord | null) => CompletedTestRecord | null)
+  ) => {
+    const resolved = typeof next === 'function' ? next(pinnedMember) : next;
+    setInternalPinned(resolved);
+    if (onFocusMember) onFocusMember(resolved);
+  };
 
   // Active member for info box: hovered takes precedence if actively hovering, otherwise pinned member
   const activeMember = hoveredMember || pinnedMember;
@@ -352,7 +369,7 @@ export const TeamDiscQuadrant: React.FC<TeamDiscQuadrantProps> = ({
               <div className="flex items-center gap-2">
                 <span className="w-2 h-2 rounded-full bg-amber-400/80 animate-pulse shrink-0" />
                 <span className="text-[11px] leading-snug">
-                  Clique <strong>1x</strong> no colaborador para fixar os dados • Clique <strong>2x</strong> para abrir o relatório
+                  Clique <strong>1x</strong> no colaborador para abrir o card ao lado • Clique <strong>2x</strong> para abrir o relatório
                 </span>
               </div>
               <span className="text-[10px] text-slate-500 font-mono shrink-0 hidden sm:inline ml-2">

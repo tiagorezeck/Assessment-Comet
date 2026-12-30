@@ -601,7 +601,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     },
     matrix: {
       group: 'Cadastros',
-      title: 'Avaliação DISC do Time',
+      title: 'Avaliações DISC',
       subtitle: 'Matriz comportamental deduplicada, indicadores por setor, aderência e sinergia.',
     },
     interrelations: {

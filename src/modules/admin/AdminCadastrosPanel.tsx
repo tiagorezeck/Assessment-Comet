@@ -438,7 +438,7 @@ export const AdminCadastrosPanel: React.FC<AdminCadastrosPanelProps> = ({
       },
       {
         id: 'matrix',
-        label: 'Avaliação DISC do Time',
+        label: 'Avaliações DISC',
         icon: <Sparkles className="w-4 h-4" />,
         count: selectedOrgAnalytics.uniqueDiscMembers.length,
       },
