@@ -2,7 +2,6 @@ import React, { useState, useRef } from 'react';
 import { CompletedTestRecord } from '../../types/auth';
 import { DiscStyle } from '../../types/disc';
 import { SANS, T } from '../../data/discData';
-import { ExternalLink, Pin, X } from 'lucide-react';
 
 interface TeamDiscQuadrantProps {
   members: CompletedTestRecord[];
@@ -34,10 +33,6 @@ export const TeamDiscQuadrant: React.FC<TeamDiscQuadrantProps> = ({
     setInternalPinned(resolved);
     if (onFocusMember) onFocusMember(resolved);
   };
-
-  // Active member for info box: hovered takes precedence if actively hovering, otherwise pinned member
-  const activeMember = hoveredMember || pinnedMember;
-  const isPinned = Boolean(pinnedMember && activeMember?.id === pinnedMember.id);
 
   // Canvas dimensions
   const size = 460;
@@ -84,20 +79,20 @@ export const TeamDiscQuadrant: React.FC<TeamDiscQuadrantProps> = ({
   };
 
   return (
-    <div style={{ fontFamily: SANS }} className="flex flex-col items-center select-none w-full">
+    <div style={{ fontFamily: SANS }} className="flex flex-col items-center justify-center select-none w-full h-full min-h-0">
       <div
         onClick={() => setPinnedMember(null)}
-        className="relative w-full max-w-[480px] bg-[#0A0F1D] text-white rounded-3xl p-5 sm:p-6 shadow-md border border-slate-800 flex flex-col justify-between"
+        className="relative w-full h-full bg-[#0A0F1D] text-white rounded-2xl p-3 sm:p-4 shadow-md border border-slate-800 flex flex-col justify-between min-h-0"
       >
         {/* Top: Active / Extroverted */}
-        <div className="text-center mb-1">
+        <div className="text-center mb-1 shrink-0">
           <span className="text-[10px] sm:text-xs font-black uppercase tracking-wider text-amber-400">
             ▲ Ativo / Extrovertido
           </span>
         </div>
 
         {/* Center Canvas with Side Labels */}
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between flex-1 min-h-0 gap-1">
           {/* Left: Tasks */}
           <div className="w-5 -rotate-90 text-center shrink-0">
             <span className="text-[10px] font-black uppercase tracking-wider text-sky-400 whitespace-nowrap">
@@ -106,10 +101,10 @@ export const TeamDiscQuadrant: React.FC<TeamDiscQuadrantProps> = ({
           </div>
 
           {/* SVG Map */}
-          <div className="relative flex-1 aspect-square max-w-[400px] mx-auto">
+          <div className="relative flex-1 h-full min-h-0 flex items-center justify-center">
             <svg
               viewBox={`0 0 ${size} ${size}`}
-              className="w-full h-full overflow-visible"
+              className="w-full h-full max-w-[560px] max-h-[560px] aspect-square overflow-visible"
             >
               <defs>
                 <radialGradient id="gradD" cx="20%" cy="20%" r="80%">
@@ -290,93 +285,10 @@ export const TeamDiscQuadrant: React.FC<TeamDiscQuadrantProps> = ({
         </div>
 
         {/* Bottom: Reflective / Cautious */}
-        <div className="text-center mt-1">
+        <div className="text-center mt-1 shrink-0">
           <span className="text-[10px] sm:text-xs font-black uppercase tracking-wider text-sky-400">
             ▼ Reflexivo / Cauteloso
           </span>
-        </div>
-
-        {/* Dedicated Reserved Info Panel (Espaço já reservado para o texto de quem for selecionado) */}
-        <div className="mt-3 min-h-[72px] flex items-center">
-          {activeMember ? (
-            <div
-              onClick={(e) => e.stopPropagation()}
-              className={`w-full p-3 rounded-2xl text-white text-xs flex items-center justify-between transition-all duration-200 ${
-                isPinned
-                  ? 'bg-indigo-950/90 border border-indigo-500/70 shadow-lg'
-                  : 'bg-slate-900/95 border border-slate-700/80'
-              }`}
-            >
-              <div className="flex items-center gap-2.5 min-w-0">
-                <div
-                  style={{
-                    background: `${T[activeMember.primaryStyle].hex}25`,
-                    color: T[activeMember.primaryStyle].hex,
-                    borderColor: `${T[activeMember.primaryStyle].hex}60`,
-                  }}
-                  className="w-8 h-8 rounded-lg flex items-center justify-center font-bold text-xs border shrink-0"
-                >
-                  {activeMember.participantName.charAt(0).toUpperCase()}
-                </div>
-                <div className="min-w-0">
-                  <div className="flex items-center gap-1.5">
-                    <span className="font-bold text-white text-sm truncate">
-                      {activeMember.participantName}
-                    </span>
-                    {isPinned && (
-                      <span className="inline-flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-amber-500/20 text-amber-300 border border-amber-500/40 shrink-0">
-                        <Pin className="w-2.5 h-2.5" />
-                        Fixado
-                      </span>
-                    )}
-                  </div>
-                  <div className="text-slate-400 text-[11px] truncate">
-                    {activeMember.department || 'Geral'} · Perfil {activeMember.primaryStyle} (
-                    {T[activeMember.primaryStyle].label})
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-2.5 shrink-0 ml-2">
-                <div className="font-mono text-[11px] font-bold text-right space-x-1.5">
-                  <span style={{ color: T.D.hex }}>D:{activeMember.scores.D}%</span>
-                  <span style={{ color: T.I.hex }}>I:{activeMember.scores.I}%</span>
-                  <span style={{ color: T.S.hex }}>S:{activeMember.scores.S}%</span>
-                  <span style={{ color: T.C.hex }}>C:{activeMember.scores.C}%</span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => onSelectMember && onSelectMember(activeMember)}
-                  className="p-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white transition-colors cursor-pointer"
-                  title="Abrir relatório completo (ou dê duplo clique na bolinha)"
-                >
-                  <ExternalLink className="w-3.5 h-3.5" />
-                </button>
-                {isPinned && (
-                  <button
-                    type="button"
-                    onClick={() => setPinnedMember(null)}
-                    className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer"
-                    title="Desafixar"
-                  >
-                    <X className="w-3.5 h-3.5" />
-                  </button>
-                )}
-              </div>
-            </div>
-          ) : (
-            <div className="w-full p-3 bg-slate-900/60 border border-slate-800/80 rounded-2xl text-slate-400 text-xs flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-amber-400/80 animate-pulse shrink-0" />
-                <span className="text-[11px] leading-snug">
-                  Clique <strong>1x</strong> no colaborador para abrir o card ao lado • Clique <strong>2x</strong> para abrir o relatório
-                </span>
-              </div>
-              <span className="text-[10px] text-slate-500 font-mono shrink-0 hidden sm:inline ml-2">
-                {members.length} membros
-              </span>
-            </div>
-          )}
         </div>
       </div>
     </div>

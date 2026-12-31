@@ -5,7 +5,9 @@ import {
   deleteCompletedTest,
   getStoredCompanies,
   getStoredTests,
+  saveCompany,
   saveCompletedTest,
+  updateCompletedTestsDepartment,
 } from '../auth/authStore';
 import { getInviteLinks, LICENSING_EVENT } from '../auth/licensingStore';
 import { FINANCIAL_EVENT } from '../auth/financialStore';
@@ -16,6 +18,10 @@ import { FONT, SANS, T } from '../../data/discData';
 import { DiscStyle } from '../../types/disc';
 import { TeamMatrixView } from '../../components/team/TeamMatrixView';
 import { CollaboratorsListCard } from '../../components/team/CollaboratorsListCard';
+import {
+  CompanyAreasBar,
+  CompanyAreasManagerModal,
+} from '../../components/team/CompanyAreasManager';
 import { CandidatesPanel } from '../../components/team/CandidatesPanel';
 import { LeadershipDiagnosis } from '../../components/team/LeadershipDiagnosis';
 import {
@@ -61,6 +67,8 @@ export const CompanyDashboard: React.FC<CompanyDashboardProps> = ({
 }) => {
   const [activeTab, setActiveTab] = useState<'collaborators' | 'matrix' | 'table' | 'interrelations' | 'leaders' | 'link' | 'candidates' | 'sync'>('collaborators');
   const [tests, setTests] = useState<CompletedTestRecord[]>(getStoredTests());
+  const [selectedArea, setSelectedArea] = useState<string>('all');
+  const [showAreasManager, setShowAreasManager] = useState(false);
   const [, setSyncTick] = useState(0);
   const bridgeHandlersRef = React.useRef<{
     onViewReport: CompanyDashboardProps['onViewReport'];
@@ -180,6 +188,50 @@ export const CompanyDashboard: React.FC<CompanyDashboardProps> = ({
 
   const handleDeleteMember = (memberId: string) => {
     const updated = deleteCompletedTest(memberId);
+    setTests(updated);
+  };
+
+  const handleSaveDepartments = (nextDepartmentList: string[]) => {
+    saveCompany({ ...company, departmentList: nextDepartmentList });
+    setSyncTick((v) => v + 1);
+  };
+
+  const handleRenameDepartment = (oldName: string, newName: string) => {
+    const currentList = (company.departmentList || []).map((d) => d.trim()).filter(Boolean);
+    const replaced = currentList.map((d) => (d === oldName ? newName : d));
+    if (!replaced.includes(newName)) replaced.push(newName);
+    saveCompany({ ...company, departmentList: Array.from(new Set(replaced)) });
+
+    const matchingIds = companyTestsAll
+      .filter((t) => ((t.department || 'Geral').trim() || 'Geral') === oldName)
+      .map((t) => ({ id: t.id, department: newName }));
+    if (matchingIds.length > 0) {
+      setTests(updateCompletedTestsDepartment(matchingIds));
+    }
+    if (selectedArea === oldName) setSelectedArea(newName);
+    setSyncTick((v) => v + 1);
+  };
+
+  const handleDeleteDepartment = (areaName: string, moveToArea: string) => {
+    const target = moveToArea.trim() || 'Geral';
+    const currentList = (company.departmentList || []).map((d) => d.trim()).filter(Boolean);
+    const nextList = currentList.filter((d) => d !== areaName);
+    const matchingIds = companyTestsAll
+      .filter((t) => ((t.department || 'Geral').trim() || 'Geral') === areaName)
+      .map((t) => ({ id: t.id, department: target }));
+    if (matchingIds.length > 0) {
+      setTests(updateCompletedTestsDepartment(matchingIds));
+      if (!nextList.includes(target)) nextList.push(target);
+    }
+    saveCompany({ ...company, departmentList: Array.from(new Set(nextList)) });
+    if (selectedArea === areaName) setSelectedArea('all');
+    setSyncTick((v) => v + 1);
+  };
+
+  const handleChangeEmployeeDepartment = (recordIds: string[], nextArea: string) => {
+    const updated = updateCompletedTestsDepartment(
+      recordIds.map((id) => ({ id, department: nextArea }))
+    );
     setTests(updated);
   };
 
@@ -379,6 +431,7 @@ export const CompanyDashboard: React.FC<CompanyDashboardProps> = ({
           allTests={companyTests}
           companyName={company.name}
           companyCnpj={company.cnpj}
+          companyDepartments={company.departmentList}
           analytics={analytics}
           onViewReport={onViewReport}
           onAddMember={handleAddMember}
@@ -437,10 +490,26 @@ export const CompanyDashboard: React.FC<CompanyDashboardProps> = ({
             ))}
           </div>
 
+          {/* Barra de Áreas / Turmas (filtrar colaboradores e abrir gestão / inter-relações) */}
+          <CompanyAreasBar
+            company={company}
+            tests={companyTests}
+            selectedArea={selectedArea}
+            onSelectArea={setSelectedArea}
+            onOpenManager={() => setShowAreasManager(true)}
+            onOpenInterrelationsForArea={(area) => {
+              setSelectedArea(area);
+              handleSelectTab('interrelations');
+            }}
+          />
+
           {/* Card da Imagem 1: Quadro Detalhado dos Membros Cadastrados */}
           <CollaboratorsListCard
             members={companyTests}
             companyName={company.name}
+            companyAreas={company.departmentList}
+            selectedArea={selectedArea}
+            onChangeEmployeeDepartment={handleChangeEmployeeDepartment}
             onViewReport={onViewReport}
             onDeleteMember={handleDeleteMember}
             onAddMember={
@@ -457,6 +526,10 @@ export const CompanyDashboard: React.FC<CompanyDashboardProps> = ({
         <InterrelationsTab
           members={companyTests}
           companyName={company.name}
+          companyDepartments={company.departmentList}
+          selectedDepartment={selectedArea}
+          onSelectDepartment={setSelectedArea}
+          onManageAreas={() => setShowAreasManager(true)}
         />
       )}
 
@@ -539,6 +612,21 @@ export const CompanyDashboard: React.FC<CompanyDashboardProps> = ({
         />
       )}
 
+      {/* ── MODAL: GERENCIAR ÁREAS / TURMAS DA EMPRESA ── */}
+      {showAreasManager && (
+        <CompanyAreasManagerModal
+          company={company}
+          tests={companyTests}
+          onClose={() => setShowAreasManager(false)}
+          onSaveDepartments={handleSaveDepartments}
+          onRenameDepartment={handleRenameDepartment}
+          onDeleteDepartment={handleDeleteDepartment}
+          onOpenInterrelationsForArea={(area) => {
+            setSelectedArea(area);
+            handleSelectTab('interrelations');
+          }}
+        />
+      )}
     </div>
   );
 };

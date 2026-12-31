@@ -25,16 +25,27 @@ import {
   Eye,
   UserCheck,
   ChevronDown,
+  Building2,
+  FolderKanban,
+  Settings2,
 } from 'lucide-react';
 
 interface InterrelationsTabProps {
   members: CompletedTestRecord[];
   companyName: string;
+  companyDepartments?: string[];
+  selectedDepartment?: string;
+  onSelectDepartment?: (dept: string) => void;
+  onManageAreas?: () => void;
 }
 
 export const InterrelationsTab: React.FC<InterrelationsTabProps> = ({
   members,
   companyName,
+  companyDepartments,
+  selectedDepartment,
+  onSelectDepartment,
+  onManageAreas,
 }) => {
   // Consolida 1 registro DISC por colaborador único + pacote progressivo de testes extras
   const { discMembers: validMembers, bundleMap } = useMemo(
@@ -42,15 +53,26 @@ export const InterrelationsTab: React.FC<InterrelationsTabProps> = ({
     [members]
   );
 
-  // Setores disponíveis
-  const departmentOptions = useMemo(() => {
-    const set = new Set<string>();
-    validMembers.forEach((m) => {
-      const dept = (m.department || 'Geral').trim();
-      if (dept) set.add(dept);
+  // Áreas / Setores disponíveis (união das áreas cadastradas na empresa + áreas presentes nos testes)
+  const departmentStats = useMemo(() => {
+    const counts = new Map<string, number>();
+    (companyDepartments || []).forEach((raw) => {
+      const clean = (raw || '').trim();
+      if (clean && !counts.has(clean)) counts.set(clean, 0);
     });
-    return Array.from(set).sort((a, b) => a.localeCompare(b, 'pt-BR'));
-  }, [validMembers]);
+    validMembers.forEach((m) => {
+      const dept = (m.department || 'Geral').trim() || 'Geral';
+      counts.set(dept, (counts.get(dept) || 0) + 1);
+    });
+    return Array.from(counts.entries())
+      .map(([name, count]) => ({ name, count }))
+      .sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
+  }, [companyDepartments, validMembers]);
+
+  const departmentOptions = useMemo(
+    () => departmentStats.map((d) => d.name),
+    [departmentStats]
+  );
 
   // Colaboradores selecionados para entrar no gráfico (filtro de quem entra)
   const [selectedMemberIds, setSelectedMemberIds] = useState<string[]>(() =>
@@ -60,7 +82,12 @@ export const InterrelationsTab: React.FC<InterrelationsTabProps> = ({
   const memberDropdownRef = useRef<HTMLDivElement>(null);
 
   // Filtros de setor e líder de referência
-  const [departmentFilter, setDepartmentFilter] = useState<string>('all');
+  const [internalDepartmentFilter, setInternalDepartmentFilter] = useState<string>('all');
+  const departmentFilter = selectedDepartment ?? internalDepartmentFilter;
+  const setDepartmentFilter = (next: string) => {
+    setInternalDepartmentFilter(next);
+    onSelectDepartment?.(next);
+  };
   const [focusLeaderId, setFocusLeaderId] = useState<string | null>(null);
 
   // Fecha o dropdown ao clicar fora
@@ -86,13 +113,23 @@ export const InterrelationsTab: React.FC<InterrelationsTabProps> = ({
     });
   }, [validMembers]);
 
+  // Se a área selecionada foi removida/renomeada, volta para "all"
+  useEffect(() => {
+    if (
+      departmentFilter !== 'all' &&
+      !departmentOptions.includes(departmentFilter)
+    ) {
+      setDepartmentFilter('all');
+    }
+  }, [departmentFilter, departmentOptions]);
+
   // Lista efetiva de membros exibidos no gráfico e analisados
   const activeMembers = useMemo(() => {
     const set = new Set(selectedMemberIds);
     const byId = validMembers.filter((m) => set.has(m.id));
     const base = byId.length > 0 ? byId : validMembers;
     if (departmentFilter === 'all') return base;
-    return base.filter((m) => (m.department || 'Geral').trim() === departmentFilter);
+    return base.filter((m) => ((m.department || 'Geral').trim() || 'Geral') === departmentFilter);
   }, [validMembers, selectedMemberIds, departmentFilter]);
 
   // Resumo de camadas extras disponíveis no recorte ativo
@@ -237,6 +274,85 @@ export const InterrelationsTab: React.FC<InterrelationsTabProps> = ({
         </div>
       </div>
 
+      {/* ── SELETOR DE ESCOPO: TODA A EMPRESA OU POR ÁREA / TURMA ── */}
+      <div className="bg-white dark:bg-slate-900 rounded-2xl px-4 py-3.5 shadow-sm border border-slate-200 dark:border-slate-800 space-y-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2 text-xs font-bold text-slate-700 dark:text-slate-200">
+            <FolderKanban className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" />
+            <span>Visão das Inter-relações:</span>
+            <span className="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400">
+              {departmentFilter === 'all' ? 'Toda a Empresa' : `Área: ${departmentFilter}`}
+            </span>
+          </div>
+          {onManageAreas && (
+            <button
+              type="button"
+              onClick={onManageAreas}
+              className="px-3 py-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-[11px] font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+            >
+              <Settings2 className="w-3.5 h-3.5" />
+              <span>Gerenciar Áreas</span>
+            </button>
+          )}
+        </div>
+        <div className="flex items-center gap-2 overflow-x-auto pb-0.5 no-scrollbar">
+          <button
+            type="button"
+            onClick={() => {
+              setDepartmentFilter('all');
+              setSelectedMember(null);
+              setSelectedPair(null);
+              setFocusLeaderId(null);
+            }}
+            className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all whitespace-nowrap shrink-0 cursor-pointer flex items-center gap-1.5 ${
+              departmentFilter === 'all'
+                ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs'
+                : 'bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700/70'
+            }`}
+          >
+            <Building2 className="w-3.5 h-3.5 shrink-0" />
+            <span>Toda a Empresa</span>
+            <span
+              className={`font-mono tabular-nums text-[11px] ${
+                departmentFilter === 'all' ? 'text-indigo-100' : 'text-slate-400'
+              }`}
+            >
+              ({validMembers.length})
+            </span>
+          </button>
+
+          {departmentStats.map((dept) => {
+            const active = departmentFilter === dept.name;
+            return (
+              <button
+                key={dept.name}
+                type="button"
+                onClick={() => {
+                  setDepartmentFilter(dept.name);
+                  setSelectedMember(null);
+                  setSelectedPair(null);
+                  setFocusLeaderId(null);
+                }}
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all whitespace-nowrap shrink-0 cursor-pointer flex items-center gap-1.5 ${
+                  active
+                    ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs'
+                    : 'bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700/70'
+                }`}
+              >
+                <span>{dept.name}</span>
+                <span
+                  className={`font-mono tabular-nums text-[11px] ${
+                    active ? 'text-indigo-100' : 'text-slate-400'
+                  }`}
+                >
+                  ({dept.count})
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
       {/* ── 11. BARRA DE FILTROS & LEGENDA VISÍVEL ── */}
       <div className="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-200 dark:border-slate-800 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
         {/* Legenda de Cores */}
@@ -260,21 +376,22 @@ export const InterrelationsTab: React.FC<InterrelationsTabProps> = ({
 
         {/* Filtros Funcionais */}
         <div className="flex items-center gap-2 flex-wrap">
-          {/* Filtro por Setor / Departamento */}
-          {departmentOptions.length > 1 && (
+          {/* Filtro por Área / Setor / Turma */}
+          {departmentOptions.length > 0 && (
             <select
               value={departmentFilter}
               onChange={(e) => {
                 setDepartmentFilter(e.target.value);
                 setSelectedMember(null);
                 setSelectedPair(null);
+                setFocusLeaderId(null);
               }}
               className="py-1.5 px-3 rounded-xl border border-slate-200 dark:border-slate-700 text-xs bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 focus:outline-hidden cursor-pointer"
             >
-              <option value="all">Todos os Setores</option>
-              {departmentOptions.map((dept) => (
-                <option key={dept} value={dept}>
-                  {dept}
+              <option value="all">Toda a Empresa ({validMembers.length})</option>
+              {departmentStats.map((dept) => (
+                <option key={dept.name} value={dept.name}>
+                  {dept.name} ({dept.count})
                 </option>
               ))}
             </select>
@@ -515,37 +632,65 @@ export const InterrelationsTab: React.FC<InterrelationsTabProps> = ({
       </div>
 
       {/* ── ÁREA PRINCIPAL EM TELA TOTAL: GRÁFICO NO TOPO & CARD DE INTER-RELAÇÕES ABAIXO ── */}
-      <div className="w-full space-y-6">
-        {/* Gráfico Dinâmico Interativo em Tela Total */}
-        <div className="w-full">
-          <InterrelationsGraph
-            members={activeMembers}
-            selectedMemberId={selectedMember?.id || null}
-            selectedPair={selectedPair}
-            styleFilter={styleFilter}
-            categoryFilter={categoryFilter}
-            connectionViewMode={connectionViewMode}
-            bundleMap={bundleMap}
-            focusLeaderId={focusLeaderId}
-            onSelectMember={handleSelectMember}
-            onSelectPair={handleSelectPair}
-          />
+      {activeMembers.length < 2 ? (
+        <div className="bg-white dark:bg-slate-900 rounded-3xl p-8 sm:p-12 border border-slate-200 dark:border-slate-800 text-center space-y-4 shadow-sm">
+          <div className="w-14 h-14 rounded-2xl bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-100 dark:border-indigo-900 flex items-center justify-center mx-auto text-indigo-600 dark:text-indigo-400">
+            <Users className="w-7 h-7" />
+          </div>
+          <h3 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white">
+            {departmentFilter === 'all'
+              ? 'Selecione ao menos 2 colaboradores'
+              : `A área "${departmentFilter}" ainda tem apenas ${activeMembers.length} pessoa(s) com DISC`}
+          </h3>
+          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 max-w-lg mx-auto leading-relaxed">
+            Para mapear conexões, sinergias e pontos de atenção em uma área específica, são necessários no mínimo <strong>2 colaboradores</strong> com avaliação DISC concluída nessa área.
+          </p>
+          <div className="flex items-center justify-center gap-2.5 flex-wrap">
+            <button
+              type="button"
+              onClick={() => {
+                setDepartmentFilter('all');
+                setSelectedMemberIds(validMembers.map((m) => m.id));
+              }}
+              className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold cursor-pointer transition-colors"
+            >
+              Ver Toda a Empresa ({validMembers.length})
+            </button>
+          </div>
         </div>
+      ) : (
+        <div className="w-full space-y-6">
+          {/* Gráfico Dinâmico Interativo em Tela Total */}
+          <div className="w-full">
+            <InterrelationsGraph
+              members={activeMembers}
+              selectedMemberId={selectedMember?.id || null}
+              selectedPair={selectedPair}
+              styleFilter={styleFilter}
+              categoryFilter={categoryFilter}
+              connectionViewMode={connectionViewMode}
+              bundleMap={bundleMap}
+              focusLeaderId={focusLeaderId}
+              onSelectMember={handleSelectMember}
+              onSelectPair={handleSelectPair}
+            />
+          </div>
 
-        {/* Card das Inter-relações / Detalhamento em Tela Total Abaixo do Gráfico */}
-        <div ref={detailPanelRef} className="w-full scroll-mt-6">
-          <InterrelationsDetailPanel
-            members={activeMembers}
-            selectedMember={selectedMember}
-            selectedPair={selectedPair}
-            metrics={metrics}
-            bundleMap={bundleMap}
-            focusLeaderId={focusLeaderId}
-            onSelectMember={handleSelectMember}
-            onSelectPair={handleSelectPair}
-          />
+          {/* Card das Inter-relações / Detalhamento em Tela Total Abaixo do Gráfico */}
+          <div ref={detailPanelRef} className="w-full scroll-mt-6">
+            <InterrelationsDetailPanel
+              members={activeMembers}
+              selectedMember={selectedMember}
+              selectedPair={selectedPair}
+              metrics={metrics}
+              bundleMap={bundleMap}
+              focusLeaderId={focusLeaderId}
+              onSelectMember={handleSelectMember}
+              onSelectPair={handleSelectPair}
+            />
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 };

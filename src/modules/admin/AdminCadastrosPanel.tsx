@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
   Briefcase,
@@ -60,6 +60,10 @@ import { LeadershipDiagnosis } from '../../components/team/LeadershipDiagnosis';
 import { ChallengeMap } from '../personal/challenge-map/ChallengeMap';
 import { WhatsAppWebLink } from '../../components/ui/WhatsAppWebLink';
 import { AdminCompanyMotorCard } from './AdminCompanyMotorCard';
+import {
+  CompanyAreasBar,
+  CompanyAreasManagerModal,
+} from '../../components/team/CompanyAreasManager';
 
 export type CadastrosMode = 'companies' | 'professionals' | 'people';
 type OrgWorkspaceTab = 'collaborators' | 'matrix' | 'interrelations' | 'leaders' | 'tests' | 'candidates';
@@ -99,6 +103,8 @@ interface AdminCadastrosPanelProps {
       spreadsheetUrl?: string;
     }
   ) => void;
+  onUpdateCompanyDepartments?: (companyId: string, nextDepartments: string[]) => void;
+  onUpdateTestsDepartment?: (updates: Array<{ id: string; department: string }>) => void;
 }
 
 const DIMENSION_TAGLINES: Record<string, string> = {
@@ -179,6 +185,8 @@ export const AdminCadastrosPanel: React.FC<AdminCadastrosPanelProps> = ({
   onTestInviteUrl,
   onProvisionOrgWorkspace,
   onCompanyMotorUpdated,
+  onUpdateCompanyDepartments,
+  onUpdateTestsDepartment,
 }) => {
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [search, setSearch] = useState('');
@@ -187,6 +195,13 @@ export const AdminCadastrosPanel: React.FC<AdminCadastrosPanelProps> = ({
   // Selected Company / Professional workspace state
   const [selectedOrgId, setSelectedOrgId] = useState<string | null>(null);
   const [orgWorkspaceTab, setOrgWorkspaceTab] = useState<OrgWorkspaceTab>('collaborators');
+  const [orgSelectedArea, setOrgSelectedArea] = useState<string>('all');
+  const [showOrgAreasManager, setShowOrgAreasManager] = useState(false);
+
+  useEffect(() => {
+    setOrgSelectedArea('all');
+    setShowOrgAreasManager(false);
+  }, [selectedOrgId]);
   const [syncingOrgId, setSyncingOrgId] = useState<string | null>(null);
   const [orgSyncFeedback, setOrgSyncFeedback] = useState<{
     companyId: string;
@@ -709,13 +724,34 @@ export const AdminCadastrosPanel: React.FC<AdminCadastrosPanelProps> = ({
 
         {/* Conteúdo da aba selecionada dentro da Empresa / Profissional */}
         {orgWorkspaceTab === 'collaborators' && (
-          <CollaboratorsListCard
-            members={selectedOrgTests}
-            companyName={selectedOrg.name}
-            onViewReport={onViewReport}
-            onDeleteMember={onDeleteTest}
-            onAddMember={() => onStartTest(selectedOrg.id)}
-          />
+          <div className="space-y-4">
+            <CompanyAreasBar
+              company={selectedOrg}
+              tests={selectedOrgTests}
+              selectedArea={orgSelectedArea}
+              onSelectArea={setOrgSelectedArea}
+              onOpenManager={() => setShowOrgAreasManager(true)}
+              onOpenInterrelationsForArea={(area) => {
+                setOrgSelectedArea(area);
+                setOrgWorkspaceTab('interrelations');
+              }}
+            />
+            <CollaboratorsListCard
+              members={selectedOrgTests}
+              companyName={selectedOrg.name}
+              companyAreas={selectedOrg.departmentList}
+              selectedArea={orgSelectedArea}
+              onChangeEmployeeDepartment={
+                onUpdateTestsDepartment
+                  ? (ids, nextArea) =>
+                      onUpdateTestsDepartment(ids.map((id) => ({ id, department: nextArea })))
+                  : undefined
+              }
+              onViewReport={onViewReport}
+              onDeleteMember={onDeleteTest}
+              onAddMember={() => onStartTest(selectedOrg.id)}
+            />
+          </div>
         )}
 
         {orgWorkspaceTab === 'matrix' && (
@@ -724,6 +760,7 @@ export const AdminCadastrosPanel: React.FC<AdminCadastrosPanelProps> = ({
             allTests={selectedOrgTests}
             companyName={selectedOrg.name}
             companyCnpj={selectedOrg.cnpj}
+            companyDepartments={selectedOrg.departmentList}
             analytics={selectedOrgAnalytics}
             onViewReport={onViewReport}
             onAddMember={(m) => onAddMemberToCompany(selectedOrg.id, m)}
@@ -733,7 +770,58 @@ export const AdminCadastrosPanel: React.FC<AdminCadastrosPanelProps> = ({
         )}
 
         {orgWorkspaceTab === 'interrelations' && (
-          <InterrelationsTab members={selectedOrgTests} companyName={selectedOrg.name} />
+          <InterrelationsTab
+            members={selectedOrgTests}
+            companyName={selectedOrg.name}
+            companyDepartments={selectedOrg.departmentList}
+            selectedDepartment={orgSelectedArea}
+            onSelectDepartment={setOrgSelectedArea}
+            onManageAreas={() => setShowOrgAreasManager(true)}
+          />
+        )}
+
+        {showOrgAreasManager && (
+          <CompanyAreasManagerModal
+            company={selectedOrg}
+            tests={selectedOrgTests}
+            onClose={() => setShowOrgAreasManager(false)}
+            onSaveDepartments={(nextList) => {
+              onUpdateCompanyDepartments?.(selectedOrg.id, nextList);
+            }}
+            onRenameDepartment={(oldName, newName) => {
+              const currentList = (selectedOrg.departmentList || [])
+                .map((d) => d.trim())
+                .filter(Boolean);
+              const replaced = currentList.map((d) => (d === oldName ? newName : d));
+              if (!replaced.includes(newName)) replaced.push(newName);
+              onUpdateCompanyDepartments?.(selectedOrg.id, Array.from(new Set(replaced)));
+              const updates = selectedOrgTests
+                .filter((t) => ((t.department || 'Geral').trim() || 'Geral') === oldName)
+                .map((t) => ({ id: t.id, department: newName }));
+              if (updates.length > 0) onUpdateTestsDepartment?.(updates);
+              if (orgSelectedArea === oldName) setOrgSelectedArea(newName);
+            }}
+            onDeleteDepartment={(areaName, moveToArea) => {
+              const target = moveToArea.trim() || 'Geral';
+              const currentList = (selectedOrg.departmentList || [])
+                .map((d) => d.trim())
+                .filter(Boolean);
+              const nextList = currentList.filter((d) => d !== areaName);
+              const updates = selectedOrgTests
+                .filter((t) => ((t.department || 'Geral').trim() || 'Geral') === areaName)
+                .map((t) => ({ id: t.id, department: target }));
+              if (updates.length > 0) {
+                onUpdateTestsDepartment?.(updates);
+                if (!nextList.includes(target)) nextList.push(target);
+              }
+              onUpdateCompanyDepartments?.(selectedOrg.id, Array.from(new Set(nextList)));
+              if (orgSelectedArea === areaName) setOrgSelectedArea('all');
+            }}
+            onOpenInterrelationsForArea={(area) => {
+              setOrgSelectedArea(area);
+              setOrgWorkspaceTab('interrelations');
+            }}
+          />
         )}
 
         {orgWorkspaceTab === 'leaders' && (

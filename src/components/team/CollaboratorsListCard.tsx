@@ -18,11 +18,15 @@ import {
   Calendar,
   ChevronRight,
   ChevronDown,
+  FolderKanban,
 } from 'lucide-react';
 
 interface CollaboratorsListCardProps {
   members: CompletedTestRecord[];
   companyName?: string;
+  companyAreas?: string[];
+  selectedArea?: string;
+  onChangeEmployeeDepartment?: (recordIds: string[], nextArea: string) => void;
   onViewReport: (record: CompletedTestRecord) => void;
   onDeleteMember?: (memberId: string) => void;
   onAddMember?: () => void;
@@ -122,6 +126,9 @@ function resolveRecordAreaId(rec: CompletedTestRecord): CanonicalAreaId {
 export const CollaboratorsListCard: React.FC<CollaboratorsListCardProps> = ({
   members,
   companyName,
+  companyAreas,
+  selectedArea = 'all',
+  onChangeEmployeeDepartment,
   onViewReport,
   onDeleteMember,
   onAddMember,
@@ -182,9 +189,25 @@ export const CollaboratorsListCard: React.FC<CollaboratorsListCardProps> = ({
     if (st) counts[st] = (counts[st] || 0) + 1;
   });
 
+  const areaOptions = useMemo(() => {
+    const set = new Set<string>();
+    (companyAreas || []).forEach((a) => {
+      const clean = (a || '').trim();
+      if (clean) set.add(clean);
+    });
+    employeeGroups.forEach((g) => {
+      const clean = (g.department || 'Geral').trim();
+      if (clean) set.add(clean);
+    });
+    if (!set.size) set.add('Geral');
+    return Array.from(set).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+  }, [companyAreas, employeeGroups]);
+
   // Filtered employees
   const filteredEmployees = employeeGroups.filter((emp) => {
     const disc = emp.discRecord || emp.primaryRecord;
+    const empArea = (emp.department || 'Geral').trim() || 'Geral';
+    const matchesArea = !selectedArea || selectedArea === 'all' || empArea === selectedArea;
     const matchesSearch =
       emp.participantName.toLowerCase().includes(memberSearch.toLowerCase()) ||
       (emp.department && emp.department.toLowerCase().includes(memberSearch.toLowerCase())) ||
@@ -196,7 +219,7 @@ export const CollaboratorsListCard: React.FC<CollaboratorsListCardProps> = ({
 
     const matchesStyle =
       memberStyleFilter === 'all' || disc.primaryStyle === memberStyleFilter;
-    return matchesSearch && matchesStyle;
+    return matchesArea && matchesSearch && matchesStyle;
   });
 
   const selectedEmployee = selectedEmployeeKey
@@ -646,19 +669,45 @@ export const CollaboratorsListCard: React.FC<CollaboratorsListCardProps> = ({
               </button>
             </div>
 
-            {/* Barra de Busca por Nome do Teste & Resumo */}
+            {/* Barra de Busca por Nome do Teste, Área & Resumo */}
             <div className="px-6 pt-4 pb-3 border-b border-slate-100 dark:border-slate-800/80 bg-white dark:bg-slate-900 space-y-2.5">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-                <span className="text-xs text-slate-500 dark:text-slate-400">
-                  <strong className="text-slate-900 dark:text-white font-mono tabular-nums">
-                    {selectedEmployee.records.length}
-                  </strong>{' '}
-                  {selectedEmployee.records.length === 1
-                    ? 'avaliação executada por este colaborador'
-                    : 'avaliações executadas por este colaborador'}
-                </span>
+                <div className="flex items-center gap-3 flex-wrap">
+                  <span className="text-xs text-slate-500 dark:text-slate-400">
+                    <strong className="text-slate-900 dark:text-white font-mono tabular-nums">
+                      {selectedEmployee.records.length}
+                    </strong>{' '}
+                    {selectedEmployee.records.length === 1
+                      ? 'avaliação executada'
+                      : 'avaliações executadas'}
+                  </span>
 
-                <div className="relative w-full sm:w-72">
+                  {onChangeEmployeeDepartment && (
+                    <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300">
+                      <FolderKanban className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400 shrink-0" />
+                      <span>Área:</span>
+                      <select
+                        value={(selectedEmployee.department || 'Geral').trim() || 'Geral'}
+                        onChange={(e) => {
+                          const nextArea = e.target.value;
+                          onChangeEmployeeDepartment(
+                            selectedEmployee.records.map((r) => r.id),
+                            nextArea
+                          );
+                        }}
+                        className="px-2.5 py-1 rounded-lg border border-indigo-200 dark:border-indigo-800 bg-indigo-50/70 dark:bg-indigo-950/50 text-indigo-800 dark:text-indigo-200 font-bold text-xs focus:outline-hidden cursor-pointer"
+                      >
+                        {areaOptions.map((areaName) => (
+                          <option key={areaName} value={areaName}>
+                            {areaName}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  )}
+                </div>
+
+                <div className="relative w-full sm:w-64">
                   <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-2.5" />
                   <input
                     type="text"

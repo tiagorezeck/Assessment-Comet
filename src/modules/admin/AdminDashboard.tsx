@@ -14,6 +14,7 @@ import {
   getStoredTests,
   saveCompany,
   saveCompletedTest,
+  updateCompletedTestsDepartment,
 } from '../auth/authStore';
 import { getManagedUsers, USERS_ADMIN_EVENT } from '../auth/userAdminStore';
 import { FINANCIAL_EVENT, getContracts, getInvoices } from '../auth/financialStore';
@@ -969,6 +970,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             allTests={matrixMembers}
             companyName={selectedMatrixCompanyName}
             companyCnpj={selectedMatrixCompany?.cnpj}
+            companyDepartments={selectedMatrixCompany?.departmentList}
             analytics={matrixAnalytics}
             onViewReport={onViewReport}
             onAddMember={handleAddMember}
@@ -987,6 +989,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           <CollaboratorsListCard
             members={matrixMembers}
             companyName={selectedMatrixCompanyName}
+            companyAreas={selectedMatrixCompany?.departmentList}
+            onChangeEmployeeDepartment={(ids, nextArea) => {
+              const updated = updateCompletedTestsDepartment(
+                ids.map((id) => ({ id, department: nextArea }))
+              );
+              setTests(updated);
+            }}
             onViewReport={onViewReport}
             onDeleteMember={handleDeleteMember}
             onAddMember={() => onStartTest(matrixCompanyId !== 'all' ? matrixCompanyId : undefined)}
@@ -998,6 +1007,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           <InterrelationsTab
             members={matrixMembers}
             companyName={selectedMatrixCompanyName}
+            companyDepartments={selectedMatrixCompany?.departmentList}
           />
         )}
 
@@ -1225,6 +1235,16 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               }
               const updatedList = saveCompany(nextComp);
               setCompanies(updatedList);
+            }}
+            onUpdateCompanyDepartments={(companyId, nextDepartments) => {
+              const latest = getStoredCompanies().find((c) => c.id === companyId);
+              if (!latest) return;
+              const updatedList = saveCompany({ ...latest, departmentList: nextDepartments });
+              setCompanies(updatedList);
+            }}
+            onUpdateTestsDepartment={(updates) => {
+              const updated = updateCompletedTestsDepartment(updates);
+              setTests(updated);
             }}
           />
         )}

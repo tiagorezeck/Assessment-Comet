@@ -28,6 +28,7 @@ interface TeamMatrixViewProps {
   allTests?: CompletedTestRecord[];
   companyName: string;
   companyCnpj?: string;
+  companyDepartments?: string[];
   analytics?: CompanyAnalyticsSnapshot;
   onViewReport: (record: CompletedTestRecord) => void;
   onAddMember: (newMember: CompletedTestRecord) => void;
@@ -40,6 +41,7 @@ export const TeamMatrixView: React.FC<TeamMatrixViewProps> = ({
   allTests,
   companyName,
   companyCnpj,
+  companyDepartments,
   analytics: externalAnalytics,
   onViewReport,
   onAddMember,
@@ -73,10 +75,23 @@ export const TeamMatrixView: React.FC<TeamMatrixViewProps> = ({
     );
   }, [externalAnalytics, allTests, members, companyName, companyCnpj]);
 
+  const areaOptions = useMemo(() => {
+    const set = new Set<string>();
+    (companyDepartments || []).forEach((d) => {
+      const clean = (d || '').trim();
+      if (clean) set.add(clean);
+    });
+    members.forEach((m) => {
+      const clean = (m.department || 'Geral').trim();
+      if (clean) set.add(clean);
+    });
+    return Array.from(set).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+  }, [companyDepartments, members]);
+
   const displayedMembers = useMemo(() => {
     if (departmentFilter === 'all') return members;
     return members.filter(
-      (m) => (m.department || 'Geral / Sem Setor').trim() === departmentFilter
+      (m) => ((m.department || 'Geral').trim() || 'Geral') === departmentFilter
     );
   }, [members, departmentFilter]);
 
@@ -215,51 +230,71 @@ export const TeamMatrixView: React.FC<TeamMatrixViewProps> = ({
         </div>
       </div>
 
-      {/* Filtro ativo de setor (quando clicado no comparativo de setores) */}
-      {departmentFilter !== 'all' && (
-        <div className="px-4 py-2.5 rounded-2xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 flex items-center justify-between gap-3 text-xs">
-          <div className="flex items-center gap-2 text-indigo-900 dark:text-indigo-200 font-semibold">
-            <Filter className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
-            <span>
-              Filtrando matriz DISC pelo setor: <strong>{departmentFilter}</strong> ({displayedMembers.length} colaborador(es))
-            </span>
+      {/* Seletor rápido de Área / Turma na Matriz */}
+      {areaOptions.length > 0 && (
+        <div className="px-4 py-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2.5 text-xs">
+          <div className="flex items-center gap-2 flex-wrap">
+            <Filter className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400 shrink-0" />
+            <span className="font-bold text-slate-700 dark:text-slate-200">Área / Turma:</span>
+            <select
+              value={departmentFilter}
+              onChange={(e) => {
+                setDepartmentFilter(e.target.value);
+                setFocusedMemberId(null);
+              }}
+              className="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-100 font-bold text-xs cursor-pointer"
+            >
+              <option value="all">Toda a Empresa ({members.length})</option>
+              {areaOptions.map((dept) => (
+                <option key={dept} value={dept}>
+                  {dept} ({members.filter((m) => ((m.department || 'Geral').trim() || 'Geral') === dept).length})
+                </option>
+              ))}
+            </select>
           </div>
-          <button
-            type="button"
-            onClick={() => setDepartmentFilter('all')}
-            className="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-indigo-200 dark:border-indigo-700 text-indigo-700 dark:text-indigo-300 font-bold hover:bg-indigo-100 dark:hover:bg-indigo-900/50 cursor-pointer"
-          >
-            Mostrar Toda a Empresa
-          </button>
+          {departmentFilter !== 'all' && (
+            <button
+              type="button"
+              onClick={() => {
+                setDepartmentFilter('all');
+                setFocusedMemberId(null);
+              }}
+              className="px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200 dark:border-indigo-700 text-indigo-700 dark:text-indigo-300 font-bold hover:bg-indigo-100 dark:hover:bg-indigo-900/50 cursor-pointer"
+            >
+              Mostrar Toda a Empresa
+            </button>
+          )}
         </div>
       )}
 
-      {/* ── GRID SUPERIOR: MAPEAMENTO 2D + EQUILÍBRIO DAS 4 DIMENSÕES (IMAGEM 1) ── */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-        {/* Coluna Esquerda: Gráfico Cartesiano 2D (7 cols) */}
-        <div className="lg:col-span-7 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200/80 dark:border-slate-800 flex flex-col justify-between">
-          <div className="mb-4">
-            <div className="text-[11px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400 flex items-center gap-1.5 mb-1">
+      {/* ── GRID SUPERIOR: MAPEAMENTO 2D + EQUILÍBRIO DAS 4 DIMENSÕES (TELA INTEIRA SEM ROLAGEM) ── */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch lg:h-[calc(100dvh-132px)] lg:min-h-[620px] lg:max-h-[740px]">
+        {/* Coluna Esquerda: Gráfico Cartesiano 2D (6 cols / 50%) */}
+        <div className="lg:col-span-6 h-full min-h-0 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 rounded-3xl p-4 sm:p-5 shadow-sm border border-slate-200/80 dark:border-slate-800 flex flex-col justify-between">
+          <div className="mb-2.5 flex items-baseline justify-between gap-2 flex-wrap shrink-0">
+            <div className="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400 flex items-center gap-1.5">
               <Sparkles className="w-3.5 h-3.5" />
               Mapeamento Coletivo nos 4 Quadrantes DISC
             </div>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Distribuição espacial de cada colaborador e líder da equipe
+              1x clique: resumo · 2x: relatório
             </p>
           </div>
 
-          <TeamDiscQuadrant
-            members={displayedMembers}
-            selectedMemberId={focusedMember?.id || null}
-            onFocusMember={(m) => setFocusedMemberId(m ? m.id : null)}
-            onSelectMember={(m) => onViewReport(m)}
-          />
+          <div className="flex-1 min-h-0 w-full">
+            <TeamDiscQuadrant
+              members={displayedMembers}
+              selectedMemberId={focusedMember?.id || null}
+              onFocusMember={(m) => setFocusedMemberId(m ? m.id : null)}
+              onSelectMember={(m) => onViewReport(m)}
+            />
+          </div>
         </div>
 
-        {/* Coluna Direita: Equilíbrio das 4 Dimensões + Diagnóstico OU Card do Colaborador (mesmo tamanho fixo) */}
-        <div className="relative lg:col-span-5 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 rounded-3xl shadow-sm border border-slate-200/80 dark:border-slate-800 overflow-hidden">
+        {/* Coluna Direita: Equilíbrio das 4 Dimensões + Diagnóstico OU Card do Colaborador (6 cols / 50%) */}
+        <div className="relative lg:col-span-6 h-full min-h-0 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 rounded-3xl shadow-sm border border-slate-200/80 dark:border-slate-800 overflow-hidden">
           <div
-            className={`h-full p-6 sm:p-8 flex flex-col justify-between space-y-6 transition-opacity duration-200 ${
+            className={`h-full p-5 sm:p-6 flex flex-col justify-between space-y-4 overflow-y-auto transition-opacity duration-200 ${
               focusedMember ? 'hidden lg:flex lg:invisible lg:pointer-events-none' : 'flex opacity-100'
             }`}
           >
@@ -425,15 +460,23 @@ export const TeamMatrixView: React.FC<TeamMatrixViewProps> = ({
 
               <div>
                 <label className="block font-bold text-slate-700 uppercase tracking-wider mb-1">
-                  Departamento / Ministério:
+                  Área / Turma / Departamento:
                 </label>
                 <input
                   type="text"
+                  list="comet-company-areas-list"
                   value={newDept}
                   onChange={(e) => setNewDept(e.target.value)}
-                  placeholder="Ex.: Operações & Logística"
+                  placeholder="Ex.: Turma 9º A, Operações, Comercial..."
                   className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-slate-900"
                 />
+                {areaOptions.length > 0 && (
+                  <datalist id="comet-company-areas-list">
+                    {areaOptions.map((dept) => (
+                      <option key={dept} value={dept} />
+                    ))}
+                  </datalist>
+                )}
               </div>
 
               <div>

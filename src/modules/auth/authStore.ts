@@ -569,6 +569,39 @@ export function deleteCompletedTest(testId: string) {
   return updated;
 }
 
+export function updateCompletedTestsDepartment(
+  updates: Array<{ id: string; department: string }>
+): CompletedTestRecord[] {
+  if (!updates.length) return getStoredTests();
+  const map = new Map<string, string>();
+  updates.forEach((u) => map.set(u.id, u.department.trim() || 'Geral'));
+  const current = getStoredTests();
+  const changed: CompletedTestRecord[] = [];
+  const updated = current.map((t) => {
+    if (!map.has(t.id)) return t;
+    const nextDept = map.get(t.id)!;
+    if ((t.department || '').trim() === nextDept) return t;
+    const nextRec: CompletedTestRecord = { ...t, department: nextDept };
+    changed.push(nextRec);
+    return nextRec;
+  });
+  if (changed.length === 0) return current;
+  writeStoreItem(STORAGE_KEY_TESTS, JSON.stringify(updated));
+  if (!isDemoSessionActive()) {
+    changed.forEach((rec) => {
+      void mirrorTestToIndexedDbVault(rec);
+      void pushRecordToCloud({
+        op: 'upsert',
+        collection: 'completedTests',
+        id: rec.id,
+        record: rec,
+      });
+    });
+  }
+  emitAuthStoreChange();
+  return updated;
+}
+
 export function generateCompanyInviteLink(companyId: string, testType = 'disc', token?: string): string {
   const url = new URL(window.location.origin + window.location.pathname);
   url.searchParams.set('empresa', companyId);
