@@ -24,6 +24,7 @@ import {
 } from '../../components/team/CompanyAreasManager';
 import { CandidatesPanel } from '../../components/team/CandidatesPanel';
 import { LeadershipDiagnosis } from '../../components/team/LeadershipDiagnosis';
+import { CompanyAreasInsightsCard } from '../../components/team/CompanyAreasInsightsCard';
 import {
   Users,
   Sparkles,
@@ -239,6 +240,23 @@ export const CompanyDashboard: React.FC<CompanyDashboardProps> = ({
     setActiveTab(tab);
     scrollPageToTop();
   };
+
+  useEffect(() => {
+    const onBack = (ev: Event) => {
+      if (showAreasManager) {
+        ev.preventDefault();
+        setShowAreasManager(false);
+        return;
+      }
+      if (activeTab !== 'collaborators') {
+        ev.preventDefault();
+        setActiveTab('collaborators');
+        scrollPageToTop();
+      }
+    };
+    window.addEventListener('comet-navigate-back', onBack);
+    return () => window.removeEventListener('comet-navigate-back', onBack);
+  }, [activeTab, showAreasManager]);
 
   bridgeHandlersRef.current = {
     onViewReport,
@@ -503,6 +521,16 @@ export const CompanyDashboard: React.FC<CompanyDashboardProps> = ({
             }}
           />
 
+          {/* Comparativo entre Áreas & Quem ainda falta responder? */}
+          <CompanyAreasInsightsCard
+            companyName={company.name}
+            companyDepartments={company.departmentList}
+            tests={companyTests}
+            selectedArea={selectedArea}
+            onSelectArea={setSelectedArea}
+            onOpenTestsLinks={() => handleSelectTab('link')}
+          />
+
           {/* Card da Imagem 1: Quadro Detalhado dos Membros Cadastrados */}
           <CollaboratorsListCard
             members={companyTests}
@@ -525,6 +553,7 @@ export const CompanyDashboard: React.FC<CompanyDashboardProps> = ({
       {activeTab === 'interrelations' && (
         <InterrelationsTab
           members={companyTests}
+          companyId={company.id}
           companyName={company.name}
           companyDepartments={company.departmentList}
           selectedDepartment={selectedArea}
@@ -536,7 +565,12 @@ export const CompanyDashboard: React.FC<CompanyDashboardProps> = ({
       {/* ── ABA 4: LÍDERES (DIAGNÓSTICO ESTRATÉGICO DA LIDERANÇA / FIT DO LÍDER) ── */}
       {activeTab === 'leaders' && (
         <div className="space-y-6">
-          <LeadershipDiagnosis members={uniqueDiscMembers} />
+          <LeadershipDiagnosis
+            members={uniqueDiscMembers}
+            allCompanyTests={companyTests}
+            onViewReport={onViewReport}
+            onOpenTestsLinks={() => handleSelectTab('link')}
+          />
         </div>
       )}
 
@@ -553,6 +587,7 @@ export const CompanyDashboard: React.FC<CompanyDashboardProps> = ({
       {activeTab === 'candidates' && (
         <CandidatesPanel
           candidates={candidateTests}
+          teamMembers={uniqueDiscMembers}
           companyName={company.name}
           onViewReport={onViewReport}
           onDeleteRecord={handleDeleteMember}

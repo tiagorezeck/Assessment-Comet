@@ -1443,6 +1443,7 @@ export function createCompanyTestInviteLink(params: {
   label?: string;
   audience?: 'colaborador' | 'candidato';
   jobTitle?: string;
+  department?: string;
   requirePhoto?: boolean;
 }): InviteLink {
   const rawList =
@@ -1454,6 +1455,7 @@ export function createCompanyTestInviteLink(params: {
   const normalizedIds = Array.from(new Set(rawList.map(normalizeTestId)));
   const audience = params.audience === 'candidato' ? 'candidato' : 'colaborador';
   const jobTitle = audience === 'candidato' ? params.jobTitle?.trim() || undefined : undefined;
+  const department = params.department?.trim() || undefined;
   const requirePhoto = Boolean(params.requirePhoto);
 
   const existing = getInviteLinks().find(
@@ -1464,6 +1466,7 @@ export function createCompanyTestInviteLink(params: {
       (l.audience || 'colaborador') === audience &&
       Boolean(l.requirePhoto) === requirePhoto &&
       (l.jobTitle || '') === (jobTitle || '') &&
+      (l.department || '') === (department || '') &&
       l.testIds.length === normalizedIds.length &&
       normalizedIds.every((id) => l.testIds.map(normalizeTestId).includes(id))
   );
@@ -1477,7 +1480,7 @@ export function createCompanyTestInviteLink(params: {
     type: 'company',
     label:
       params.label ||
-      `${params.companyName} — ${firstSlug.toUpperCase()}${audience === 'candidato' ? ` (Candidato${jobTitle ? `: ${jobTitle}` : ''})` : ''}`,
+      `${params.companyName} — ${firstSlug.toUpperCase()}${department ? ` · ${department}` : ''}${audience === 'candidato' ? ` (Candidato${jobTitle ? `: ${jobTitle}` : ''})` : ''}`,
     testIds: normalizedIds,
     companyId: params.companyId,
     companyName: params.companyName,
@@ -1488,6 +1491,7 @@ export function createCompanyTestInviteLink(params: {
     redeemedUsers: [],
     audience,
     jobTitle,
+    department,
     requirePhoto,
   };
   saveInviteLinks([newLink, ...getInviteLinks()]);

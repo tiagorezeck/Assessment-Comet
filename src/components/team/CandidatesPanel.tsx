@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import {
   Briefcase,
+  Crown,
   ExternalLink,
   LayoutGrid,
   Link2,
@@ -8,18 +9,25 @@ import {
   Mail,
   Phone,
   Search,
+  Sparkles,
   Trash2,
   UserCheck,
   UserPlus,
   Users,
 } from 'lucide-react';
 import { CompletedTestRecord } from '../../types/auth';
+import { DiscStyle } from '../../types/disc';
 import { FONT, SANS, T } from '../../data/discData';
 import { getOfficialTestDisplayName } from '../../modules/tests/registry';
+import {
+  classificarInterrelacao,
+  INTERRELATION_CATEGORIES,
+} from '../../modules/interrelations/interrelationsLogic';
 import { WhatsAppWebLink } from '../ui/WhatsAppWebLink';
 
 interface CandidatesPanelProps {
   candidates: CompletedTestRecord[];
+  teamMembers?: CompletedTestRecord[];
   companyName: string;
   onViewReport: (record: CompletedTestRecord, options?: { initialTab?: string; openComplete?: boolean }) => void;
   onDeleteRecord: (recordId: string) => void;
@@ -29,6 +37,7 @@ interface CandidatesPanelProps {
 
 export const CandidatesPanel: React.FC<CandidatesPanelProps> = ({
   candidates,
+  teamMembers = [],
   companyName,
   onViewReport,
   onDeleteRecord,
@@ -38,6 +47,59 @@ export const CandidatesPanel: React.FC<CandidatesPanelProps> = ({
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [search, setSearch] = useState('');
   const [jobFilter, setJobFilter] = useState<string>('all');
+  const [matchLeaderId, setMatchLeaderId] = useState<string>('');
+  const [matchArea, setMatchArea] = useState<string>('all');
+  const [sortByMatch, setSortByMatch] = useState<boolean>(false);
+
+  const discTeamMembers = useMemo(
+    () =>
+      teamMembers.filter(
+        (m) => (m.testType || 'disc').toLowerCase() === 'disc' && m.primaryStyle && m.scores
+      ),
+    [teamMembers]
+  );
+
+  const teamAreas = useMemo(() => {
+    const s = new Set<string>();
+    discTeamMembers.forEach((m) => {
+      const dept = (m.department || 'Geral').trim() || 'Geral';
+      s.add(dept);
+    });
+    return Array.from(s).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+  }, [discTeamMembers]);
+
+  const referenceTeam = useMemo(() => {
+    if (matchArea === 'all') return discTeamMembers;
+    return discTeamMembers.filter(
+      (m) => ((m.department || 'Geral').trim() || 'Geral') === matchArea
+    );
+  }, [discTeamMembers, matchArea]);
+
+  const selectedLeader = useMemo(
+    () => discTeamMembers.find((m) => m.id === matchLeaderId) || null,
+    [discTeamMembers, matchLeaderId]
+  );
+
+  const computeMatch = (rec: CompletedTestRecord) => {
+    const isDisc = (rec.testType || 'disc').toLowerCase() === 'disc' && rec.primaryStyle && rec.scores;
+    if (!isDisc || discTeamMembers.length === 0) return null;
+
+    const leaderRel = selectedLeader ? classificarInterrelacao(selectedLeader, rec) : null;
+    const teamRels = referenceTeam.map((m) => classificarInterrelacao(m, rec));
+    const avgSynergy =
+      teamRels.length > 0
+        ? Math.round(teamRels.reduce((acc, r) => acc + r.synergyScore, 0) / teamRels.length)
+        : null;
+
+    const styleCounts: Record<DiscStyle, number> = { D: 0, I: 0, S: 0, C: 0 };
+    referenceTeam.forEach((m) => {
+      if (m.primaryStyle) styleCounts[m.primaryStyle] += 1;
+    });
+    const fillsGap = referenceTeam.length >= 2 && styleCounts[rec.primaryStyle] === 0;
+    const score = leaderRel ? leaderRel.synergyScore : avgSynergy ?? 0;
+
+    return { leaderRel, avgSynergy, fillsGap, score };
+  };
 
   const uniqueJobs = useMemo(() => {
     const set = new Set<string>();
@@ -65,8 +127,15 @@ export const CandidatesPanel: React.FC<CandidatesPanelProps> = ({
           getOfficialTestDisplayName(c.testType, c.testTitle).toLowerCase().includes(q)
         );
       })
-      .sort((a, b) => b.completedAt.localeCompare(a.completedAt));
-  }, [candidates, search, jobFilter]);
+      .sort((a, b) => {
+        if (sortByMatch && discTeamMembers.length > 0) {
+          const ma = computeMatch(a)?.score ?? -1;
+          const mb = computeMatch(b)?.score ?? -1;
+          if (mb !== ma) return mb - ma;
+        }
+        return b.completedAt.localeCompare(a.completedAt);
+      });
+  }, [candidates, search, jobFilter, sortByMatch, discTeamMembers, matchLeaderId, matchArea]);
 
   const uniqueCandidatesCount = useMemo(() => {
     const keys = new Set(
@@ -215,6 +284,58 @@ export const CandidatesPanel: React.FC<CandidatesPanelProps> = ({
         </div>
       </div>
 
+      {/* Barra de Match com Líder / Time */}
+      {discTeamMembers.length > 0 && (
+        <div className="bg-indigo-50/70 dark:bg-indigo-950/30 rounded-2xl border border-indigo-200/80 dark:border-indigo-800/70 px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div className="flex items-center gap-2 font-bold text-indigo-900 dark:text-indigo-200">
+            <Sparkles className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" />
+            <span>Match DISC com a Equipe:</span>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="flex items-center gap-1.5">
+              <Crown className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+              <select
+                value={matchLeaderId}
+                onChange={(e) => setMatchLeaderId(e.target.value)}
+                className="px-2.5 py-1.5 rounded-xl border border-indigo-200 dark:border-indigo-800 bg-white dark:bg-slate-900 text-xs font-semibold text-slate-800 dark:text-slate-100 cursor-pointer"
+              >
+                <option value="">Média com o Time</option>
+                {discTeamMembers.map((m) => (
+                  <option key={m.id} value={m.id}>
+                    Líder: {m.participantName} ({m.primaryStyle})
+                  </option>
+                ))}
+              </select>
+            </div>
+            {teamAreas.length > 0 && (
+              <select
+                value={matchArea}
+                onChange={(e) => setMatchArea(e.target.value)}
+                className="px-2.5 py-1.5 rounded-xl border border-indigo-200 dark:border-indigo-800 bg-white dark:bg-slate-900 text-xs font-semibold text-slate-800 dark:text-slate-100 cursor-pointer"
+              >
+                <option value="all">Toda a Empresa ({discTeamMembers.length})</option>
+                {teamAreas.map((a) => (
+                  <option key={a} value={a}>
+                    Área: {a}
+                  </option>
+                ))}
+              </select>
+            )}
+            <button
+              type="button"
+              onClick={() => setSortByMatch((p) => !p)}
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer transition-all ${
+                sortByMatch
+                  ? 'bg-indigo-600 text-white border-indigo-500'
+                  : 'bg-white dark:bg-slate-900 text-indigo-700 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800'
+              }`}
+            >
+              {sortByMatch ? 'Ordenado por Maior Fit ✓' : 'Ordenar por Fit'}
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Estado Vazio */}
       {filtered.length === 0 ? (
         <div className="bg-white dark:bg-slate-900 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-10 text-center space-y-3">
@@ -316,6 +437,34 @@ export const CandidatesPanel: React.FC<CandidatesPanelProps> = ({
                       </span>
                     </div>
                   </div>
+
+                  {(() => {
+                    const match = computeMatch(rec);
+                    if (!match) return null;
+                    const catMeta = match.leaderRel
+                      ? INTERRELATION_CATEGORIES[match.leaderRel.category]
+                      : null;
+                    return (
+                      <div className="p-2.5 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200/70 dark:border-indigo-800/60 flex items-center justify-between gap-2 text-[11px]">
+                        <div className="min-w-0">
+                          {match.leaderRel && catMeta ? (
+                            <span className="font-bold text-slate-800 dark:text-slate-100">
+                              Líder: <span style={{ color: catMeta.colorHex }}>{catMeta.label}</span> ({match.leaderRel.synergyScore}%)
+                            </span>
+                          ) : (
+                            <span className="font-bold text-slate-800 dark:text-slate-100">
+                              Sinergia média: <span className="text-indigo-600 dark:text-indigo-400">{match.avgSynergy}%</span>
+                            </span>
+                          )}
+                        </div>
+                        {match.fillsGap && (
+                          <span className="shrink-0 px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 text-[9px] font-bold">
+                            Preenche lacuna {rec.primaryStyle}
+                          </span>
+                        )}
+                      </div>
+                    );
+                  })()}
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
@@ -361,6 +510,7 @@ export const CandidatesPanel: React.FC<CandidatesPanelProps> = ({
                   <th className="py-3 px-5">Vaga / Cargo</th>
                   <th className="py-3 px-5">Teste</th>
                   <th className="py-3 px-5">Síntese</th>
+                  <th className="py-3 px-5">Match</th>
                   <th className="py-3 px-5">Data</th>
                   <th className="py-3 px-5 text-right">Ações</th>
                 </tr>
@@ -419,6 +569,36 @@ export const CandidatesPanel: React.FC<CandidatesPanelProps> = ({
                         ) : (
                           rec.blendKey || '—'
                         )}
+                      </td>
+                      <td className="py-3 px-5 whitespace-nowrap">
+                        {(() => {
+                          const match = computeMatch(rec);
+                          if (!match) return <span className="text-slate-400">—</span>;
+                          const catMeta = match.leaderRel
+                            ? INTERRELATION_CATEGORIES[match.leaderRel.category]
+                            : null;
+                          return (
+                            <div className="flex flex-col gap-0.5">
+                              {match.leaderRel && catMeta ? (
+                                <span className="text-[11px] font-bold">
+                                  <span style={{ color: catMeta.colorHex }}>{catMeta.label}</span>{' '}
+                                  <span className="font-mono text-slate-600 dark:text-slate-300">
+                                    ({match.leaderRel.synergyScore}%)
+                                  </span>
+                                </span>
+                              ) : (
+                                <span className="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 font-mono">
+                                  {match.avgSynergy}%
+                                </span>
+                              )}
+                              {match.fillsGap && (
+                                <span className="inline-block w-fit px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 text-[9px] font-bold">
+                                  Lacuna {rec.primaryStyle}
+                                </span>
+                              )}
+                            </div>
+                          );
+                        })()}
                       </td>
                       <td className="py-3 px-5 font-mono text-slate-500 whitespace-nowrap">
                         {new Date(rec.completedAt).toLocaleDateString('pt-BR')}

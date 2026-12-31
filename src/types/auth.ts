@@ -260,6 +260,7 @@ export interface InviteLink {
   isDirectAdminLink?: boolean;
   audience?: InviteAudience;
   jobTitle?: string;
+  department?: string;
   requirePhoto?: boolean;
 }
 
@@ -296,6 +297,7 @@ export interface PendingInviteContext {
   paymentNotes?: string;
   audience?: InviteAudience;
   jobTitle?: string;
+  department?: string;
   requirePhoto?: boolean;
 }
 

@@ -496,10 +496,15 @@ export const CompanyTestsLinksPanel: React.FC<CompanyTestsLinksPanelProps> = ({
                         >
                           <div className="min-w-0">
                             <div
-                              className="text-xs font-bold text-slate-900 dark:text-white truncate"
+                              className="text-xs font-bold text-slate-900 dark:text-white truncate flex items-center gap-1.5"
                               title={lnk.testIds.map((id) => getTestDefinition(id)?.name || id.toUpperCase()).join(' + ')}
                             >
-                              {testNames}
+                              <span className="truncate">{testNames}</span>
+                              {lnk.department && (
+                                <span className="shrink-0 px-1.5 py-0.5 rounded bg-indigo-100 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 text-[9px] font-bold">
+                                  {lnk.department}
+                                </span>
+                              )}
                             </div>
                             <div className="text-[10px] font-mono text-emerald-700 dark:text-emerald-400 truncate">
                               {url}
@@ -956,6 +961,7 @@ export const CompanyTestsLinksPanel: React.FC<CompanyTestsLinksPanelProps> = ({
           companyShareContext={{
             companyId: company.id,
             companyName: company.name,
+            departmentList: company.departmentList,
             onGoToPlans: () => {
               setSelectedPhaseForModal(null);
               setViewSection('plans');

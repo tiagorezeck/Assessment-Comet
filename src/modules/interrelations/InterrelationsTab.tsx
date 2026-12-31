@@ -30,6 +30,7 @@ import {
 
 interface InterrelationsTabProps {
   members: CompletedTestRecord[];
+  companyId?: string;
   companyName: string;
   companyDepartments?: string[];
   selectedDepartment?: string;
@@ -39,6 +40,7 @@ interface InterrelationsTabProps {
 
 export const InterrelationsTab: React.FC<InterrelationsTabProps> = ({
   members,
+  companyId,
   companyName,
   companyDepartments,
   selectedDepartment,
@@ -638,6 +640,7 @@ export const InterrelationsTab: React.FC<InterrelationsTabProps> = ({
               connectionViewMode={connectionViewMode}
               bundleMap={bundleMap}
               focusLeaderId={focusLeaderId}
+              squadStorageKey={companyId || companyName}
               onSelectMember={handleSelectMember}
               onSelectPair={handleSelectPair}
             />

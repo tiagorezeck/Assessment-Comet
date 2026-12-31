@@ -17,6 +17,7 @@ import {
   classifyDepartmentDomain,
 } from './interrelationsLogic';
 import { CollaboratorExtraTests } from './multiTestEnricher';
+import { memoryStore } from '../database/memoryCloudStore';
 import {
   ZoomIn,
   ZoomOut,
@@ -40,6 +41,8 @@ import {
   Trash2,
   Star,
   Compass,
+  Copy,
+  Check,
 } from 'lucide-react';
 
 export interface SquadData {
@@ -50,6 +53,54 @@ export interface SquadData {
   memberIds: string[];
   leaderId: string | null;
   targetArea?: FunctionalDomain | null;
+  objective?: string;
+  deadline?: string;
+}
+
+const DEFAULT_SQUADS: SquadData[] = [
+  { id: 'squad-1', name: 'Time 1', color: '#6366F1', badge: 'T1', memberIds: [], leaderId: null, targetArea: null },
+  { id: 'squad-2', name: 'Time 2', color: '#10B981', badge: 'T2', memberIds: [], leaderId: null, targetArea: null },
+];
+
+function buildSquadStorageKey(rawKey?: string): string {
+  const safe = String(rawKey || 'global')
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9_-]+/g, '_')
+    .slice(0, 64);
+  return `comet_squads_v1:${safe || 'global'}`;
+}
+
+function loadSavedSquads(storageKey: string): { squads: SquadData[]; activeSquadId: string } {
+  try {
+    const raw = memoryStore.getItem(storageKey);
+    if (!raw) return { squads: DEFAULT_SQUADS, activeSquadId: DEFAULT_SQUADS[0].id };
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed?.squads) && parsed.squads.length > 0) {
+      const sanitized: SquadData[] = parsed.squads
+        .filter((s: any) => s && typeof s.id === 'string' && typeof s.name === 'string')
+        .map((s: any, idx: number) => ({
+          id: s.id,
+          name: s.name,
+          color: typeof s.color === 'string' ? s.color : SQUAD_PALETTE[idx % SQUAD_PALETTE.length].color,
+          badge: typeof s.badge === 'string' ? s.badge : `T${idx + 1}`,
+          memberIds: Array.isArray(s.memberIds) ? s.memberIds.filter((id: any) => typeof id === 'string') : [],
+          leaderId: typeof s.leaderId === 'string' ? s.leaderId : null,
+          targetArea: s.targetArea || null,
+          objective: typeof s.objective === 'string' ? s.objective : '',
+          deadline: typeof s.deadline === 'string' ? s.deadline : '',
+        }));
+      if (sanitized.length > 0) {
+        const nextActive = sanitized.some((s) => s.id === parsed.activeSquadId)
+          ? parsed.activeSquadId
+          : sanitized[0].id;
+        return { squads: sanitized, activeSquadId: nextActive };
+      }
+    }
+  } catch {
+    // ignore malformed cache
+  }
+  return { squads: DEFAULT_SQUADS, activeSquadId: DEFAULT_SQUADS[0].id };
 }
 
 const SQUAD_PALETTE = [
@@ -82,6 +133,7 @@ interface InterrelationsGraphProps {
   connectionViewMode: 'all' | 'selected_only';
   bundleMap?: Map<string, CollaboratorExtraTests>;
   focusLeaderId?: string | null;
+  squadStorageKey?: string;
   onSelectMember: (member: CompletedTestRecord | null) => void;
   onSelectPair: (pair: InterrelationPair | null) => void;
 }
@@ -95,9 +147,13 @@ export const InterrelationsGraph: React.FC<InterrelationsGraphProps> = ({
   connectionViewMode,
   bundleMap,
   focusLeaderId = null,
+  squadStorageKey,
   onSelectMember,
   onSelectPair,
 }) => {
+  const resolvedSquadKey = useMemo(() => buildSquadStorageKey(squadStorageKey), [squadStorageKey]);
+  const initialSquadState = useMemo(() => loadSavedSquads(resolvedSquadKey), [resolvedSquadKey]);
+
   const containerRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
   const [dimensions, setDimensions] = useState({ width: 800, height: 600 });
@@ -112,15 +168,43 @@ export const InterrelationsGraph: React.FC<InterrelationsGraphProps> = ({
   // Modo Livre: "Deixar todos soltos, sem linhas para montar times"
   const [isFreeMode, setIsFreeMode] = useState<boolean>(false);
 
-  // Lista dinâmica de times (sem limite) e seleção do time ativo
-  const [squads, setSquads] = useState<SquadData[]>([
-    { id: 'squad-1', name: 'Time 1', color: '#6366F1', badge: 'T1', memberIds: [], leaderId: null, targetArea: null },
-    { id: 'squad-2', name: 'Time 2', color: '#10B981', badge: 'T2', memberIds: [], leaderId: null, targetArea: null },
-  ]);
-  const [activeSquadId, setActiveSquadId] = useState<string>('squad-1');
+  // Lista dinâmica de times (persistida automaticamente no memoryStore/nuvem por empresa)
+  const [squads, setSquads] = useState<SquadData[]>(() => initialSquadState.squads);
+  const [activeSquadId, setActiveSquadId] = useState<string>(() => initialSquadState.activeSquadId);
+  const [squadsSavedAt, setSquadsSavedAt] = useState<string | null>(null);
+  const didMountSquadKeyRef = useRef<string>(resolvedSquadKey);
+  const skipNextSaveRef = useRef<boolean>(true);
   const [isSquadCardMinimized, setIsSquadCardMinimized] = useState<boolean>(false);
   const [isAreaDropdownOpen, setIsAreaDropdownOpen] = useState(false);
   const areaDropdownRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (didMountSquadKeyRef.current !== resolvedSquadKey) {
+      didMountSquadKeyRef.current = resolvedSquadKey;
+      const loaded = loadSavedSquads(resolvedSquadKey);
+      skipNextSaveRef.current = true;
+      setSquads(loaded.squads);
+      setActiveSquadId(loaded.activeSquadId);
+    }
+  }, [resolvedSquadKey]);
+
+  useEffect(() => {
+    if (skipNextSaveRef.current) {
+      skipNextSaveRef.current = false;
+      return;
+    }
+    try {
+      memoryStore.setItem(
+        resolvedSquadKey,
+        JSON.stringify({ squads, activeSquadId, updatedAt: new Date().toISOString() })
+      );
+      setSquadsSavedAt(
+        new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
+      );
+    } catch {
+      // ignore storage failure
+    }
+  }, [squads, activeSquadId, resolvedSquadKey]);
 
   useEffect(() => {
     const handleOutside = (e: MouseEvent) => {
@@ -466,13 +550,14 @@ export const InterrelationsGraph: React.FC<InterrelationsGraphProps> = ({
 
     setSquads((prev) => {
       const filtered = prev.filter((s) => s.id !== squadId);
-      // Renumera SEMPRE de forma sequencial (ex: se apagar o Time 1, o Time 2 vira Time 1)
+      // Preserva nomes personalizados; só renumera os padrões "Time N"
       return filtered.map((sq, idx) => {
         const num = idx + 1;
         const palette = SQUAD_PALETTE[(num - 1) % SQUAD_PALETTE.length];
+        const isDefaultName = /^Time \d+$/.test(sq.name.trim());
         return {
           ...sq,
-          name: `Time ${num}`,
+          name: isDefaultName ? `Time ${num}` : sq.name,
           badge: `T${num}`,
           color: palette.color,
         };
@@ -487,9 +572,35 @@ export const InterrelationsGraph: React.FC<InterrelationsGraphProps> = ({
     }
   };
 
+  const handleDuplicateSquad = (squadId: string) => {
+    const src = squads.find((s) => s.id === squadId);
+    if (!src) return;
+    const nextIndex = squads.length + 1;
+    const palette = SQUAD_PALETTE[(nextIndex - 1) % SQUAD_PALETTE.length];
+    const copy: SquadData = {
+      ...src,
+      id: `squad-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      name: `${src.name} (Cópia)`,
+      badge: `T${nextIndex}`,
+      color: palette.color,
+      memberIds: [...src.memberIds],
+    };
+    setSquads((prev) => [...prev, copy]);
+    setActiveSquadId(copy.id);
+  };
+
+  const handleUpdateSquadMeta = (
+    squadId: string,
+    patch: Partial<Pick<SquadData, 'name' | 'objective' | 'deadline'>>
+  ) => {
+    setSquads((prev) => prev.map((s) => (s.id === squadId ? { ...s, ...patch } : s)));
+  };
+
   const handleClearActiveSquad = () => {
     setSquads((prev) =>
-      prev.map((s) => (s.id === activeSquadId ? { ...s, memberIds: [], leaderId: null } : s))
+      prev.map((s) =>
+        s.id === activeSquadId ? { ...s, memberIds: [], leaderId: null } : s
+      )
     );
   };
 
@@ -1475,29 +1586,53 @@ export const InterrelationsGraph: React.FC<InterrelationsGraphProps> = ({
         >
           {/* Cabeçalho do Card */}
           <div className="flex items-center justify-between gap-2 pb-3 border-b border-slate-800">
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 min-w-0 flex-1">
               <span
                 style={{ backgroundColor: activeSquad.color }}
-                className="w-7 h-7 rounded-xl flex items-center justify-center font-black text-xs text-white shadow-xs"
+                className="w-7 h-7 rounded-xl flex items-center justify-center font-black text-xs text-white shadow-xs shrink-0"
               >
                 {activeSquad.badge}
               </span>
-              <div>
-                <div className="text-xs font-bold text-slate-200">
-                  Status: {activeSquad.name} ({activeSquadStatus.count} colaboradores)
-                </div>
-                <div className="text-[10px] text-slate-400">
-                  Sinergia Média: <strong className="text-emerald-400">{activeSquadStatus.avgSynergy}%</strong>
+              <div className="min-w-0 flex-1">
+                <input
+                  type="text"
+                  value={activeSquad.name}
+                  onChange={(e) =>
+                    handleUpdateSquadMeta(activeSquad.id, { name: e.target.value })
+                  }
+                  placeholder="Nome do time"
+                  className="w-full bg-transparent text-xs font-bold text-slate-100 border border-transparent hover:border-slate-700 focus:border-indigo-500 focus:bg-slate-900 rounded px-1 -ml-1 outline-hidden truncate"
+                  title="Clique para renomear este time"
+                />
+                <div className="text-[10px] text-slate-400 flex items-center gap-1.5 flex-wrap">
+                  <span>
+                    {activeSquadStatus.count} pessoas · Sinergia{' '}
+                    <strong className="text-emerald-400">{activeSquadStatus.avgSynergy}%</strong>
+                  </span>
+                  {squadsSavedAt && (
+                    <span className="inline-flex items-center gap-0.5 text-emerald-400/90">
+                      <Check className="w-2.5 h-2.5" />
+                      Salvo {squadsSavedAt}
+                    </span>
+                  )}
                 </div>
               </div>
             </div>
 
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-1 shrink-0">
               <span
                 className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${activeSquadStatus.badgeBg} ${activeSquadStatus.badgeText} ${activeSquadStatus.badgeBorder}`}
               >
                 {activeSquadStatus.statusBadge}
               </span>
+              <button
+                type="button"
+                onClick={() => handleDuplicateSquad(activeSquad.id)}
+                className="p-1 text-slate-400 hover:text-indigo-300 rounded-lg hover:bg-slate-800 transition-colors cursor-pointer"
+                title="Duplicar este time"
+              >
+                <Copy className="w-3.5 h-3.5" />
+              </button>
               <button
                 type="button"
                 onClick={() => setIsSquadCardMinimized((prev) => !prev)}
@@ -1515,6 +1650,28 @@ export const InterrelationsGraph: React.FC<InterrelationsGraphProps> = ({
 
           {!isSquadCardMinimized && (
             <div className="space-y-3.5 pt-3">
+              {/* Objetivo e Prazo opcionais (salvos automaticamente) */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <input
+                  type="text"
+                  value={activeSquad.objective || ''}
+                  onChange={(e) =>
+                    handleUpdateSquadMeta(activeSquad.id, { objective: e.target.value })
+                  }
+                  placeholder="Objetivo do projeto (opcional)"
+                  className="sm:col-span-2 text-[11px] px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-800 focus:border-indigo-500 text-slate-200 placeholder-slate-500 outline-hidden"
+                />
+                <input
+                  type="text"
+                  value={activeSquad.deadline || ''}
+                  onChange={(e) =>
+                    handleUpdateSquadMeta(activeSquad.id, { deadline: e.target.value })
+                  }
+                  placeholder="Prazo (ex: 60 dias)"
+                  className="text-[11px] px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-800 focus:border-indigo-500 text-slate-200 placeholder-slate-500 outline-hidden"
+                />
+              </div>
+
               {/* 👑 SEÇÃO EXCLUSIVA: DEFINIR LÍDER DO TIME (SUPORTA LÍDER EM MÚLTIPLOS TIMES) */}
               <div className="bg-slate-900/95 p-3 rounded-xl border border-amber-500/40 space-y-2">
                 <div className="flex items-center justify-between gap-2">

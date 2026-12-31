@@ -178,6 +178,24 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     lastAdminViewState = { activeTab, selectedPersonKey, selectedDimensionId };
   }, [activeTab, selectedPersonKey, selectedDimensionId]);
 
+  useEffect(() => {
+    const onBack = (ev: Event) => {
+      if (activeTab === 'people' && selectedPersonKey) {
+        ev.preventDefault();
+        setSelectedPersonKey(null);
+        scrollPageToTop();
+        return;
+      }
+      if (activeTab !== 'dashboard') {
+        ev.preventDefault();
+        setActiveTab('dashboard');
+        scrollPageToTop();
+      }
+    };
+    window.addEventListener('comet-navigate-back', onBack);
+    return () => window.removeEventListener('comet-navigate-back', onBack);
+  }, [activeTab, selectedPersonKey]);
+
   const openPersonTrack = (personKey: string, dimensionId = 'comportamento') => {
     setSelectedPersonKey(personKey);
     setSelectedDimensionId(dimensionId);
@@ -1006,6 +1024,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         {activeTab === 'interrelations' && (
           <InterrelationsTab
             members={matrixMembers}
+            companyId={matrixCompanyId}
             companyName={selectedMatrixCompanyName}
             companyDepartments={selectedMatrixCompany?.departmentList}
           />
@@ -1013,7 +1032,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
         {/* 4. LIDERANÇA */}
         {activeTab === 'leaders' && (
-          <LeadershipDiagnosis members={matrixAnalytics.uniqueDiscMembers} />
+          <LeadershipDiagnosis
+            members={matrixAnalytics.uniqueDiscMembers}
+            allCompanyTests={matrixMembers}
+            onViewReport={onViewReport}
+            onOpenTestsLinks={() => setActiveTab('quickLinks')}
+          />
         )}
 
         {/* 5. TODOS OS TESTES */}

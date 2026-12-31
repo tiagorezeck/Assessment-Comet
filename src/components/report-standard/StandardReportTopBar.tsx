@@ -72,10 +72,10 @@ export const StandardReportTopBar: React.FC<StandardReportTopBarProps> = ({
   return (
     <div
       ref={headerRef}
-      className="print:hidden bg-slate-900 border-b border-slate-800 text-white px-3 sm:px-5 py-2.5 sm:py-3 sticky top-0 z-50 shadow-xl flex flex-wrap items-center justify-between gap-2 sm:gap-3 mb-4 transition-colors w-full"
+      className="print:hidden bg-slate-900 border-b border-slate-800 text-white px-3 sm:px-5 py-2.5 lg:py-0 lg:h-[60px] relative lg:sticky lg:top-0 z-50 shadow-xl flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2 lg:gap-3 mb-4 transition-colors w-full"
     >
-      {/* Left: Logo + Title + Complete Mode & Print/PDF */}
-      <div className="flex items-center gap-2 sm:gap-3 flex-wrap min-w-0 max-w-full">
+      {/* Row 1: Logo + Icon + Title */}
+      <div className="flex items-center gap-2 sm:gap-3 min-w-0">
         <CometBrandLogo
           variant="compact"
           tone="dark"
@@ -92,23 +92,26 @@ export const StandardReportTopBar: React.FC<StandardReportTopBarProps> = ({
             />
           ) : null;
         })()}
-        <div className="min-w-0 flex-1 sm:flex-initial">
-          <h3 className="text-xs sm:text-sm font-black text-white tracking-wide truncate max-w-[180px] sm:max-w-[260px] lg:max-w-[360px]">
+        <div className="min-w-0 flex-1">
+          <h3 className="text-xs sm:text-sm font-black text-white tracking-wide truncate max-w-full lg:max-w-[340px]">
             {testName}
           </h3>
-          <span className="text-[10px] text-slate-400 font-medium hidden sm:block truncate max-w-[260px] lg:max-w-[360px]">
+          <span className="text-[10px] text-slate-400 font-medium hidden sm:block truncate max-w-full lg:max-w-[340px]">
             {isCompleteMode
               ? 'Relatório Completo · A4 Paisagem Contínuo'
               : subtitle || 'Relatório Psicométrico Individual'}
           </span>
         </div>
+      </div>
 
-        <div className="flex items-center gap-1.5 sm:gap-2 ml-0 lg:ml-3 flex-wrap">
+      {/* Row 2: All action buttons in one clean horizontal row */}
+      <div className="flex items-center justify-between lg:justify-end gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           <button
             type="button"
             onClick={onToggleCompleteMode}
             title={isCompleteMode ? 'Voltar às Abas' : 'Relatório Completo'}
-            className={`inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-1 text-[11px] sm:text-xs font-bold rounded-xl border shadow-2xs transition-colors cursor-pointer whitespace-nowrap ${
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[11px] sm:text-xs font-bold rounded-xl border shadow-2xs transition-colors cursor-pointer whitespace-nowrap ${
               isCompleteMode
                 ? 'bg-indigo-600 text-white border-indigo-500'
                 : 'bg-slate-800 hover:bg-slate-700 text-indigo-300 border-indigo-500/40'
@@ -124,7 +127,7 @@ export const StandardReportTopBar: React.FC<StandardReportTopBarProps> = ({
               type="button"
               onClick={onExportHtml}
               disabled={isExportingHtml || isExportingPdf || isPreparingPrint}
-              className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 text-[11px] sm:text-xs font-bold rounded-lg border border-sky-500/40 bg-sky-600/90 hover:bg-sky-600 disabled:opacity-60 text-white shadow-2xs transition-colors cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs font-bold rounded-xl border border-sky-500/40 bg-sky-600/90 hover:bg-sky-600 disabled:opacity-60 text-white shadow-2xs transition-colors cursor-pointer whitespace-nowrap"
               title="Baixar relatório interativo em slides 16:9 (offline, tela cheia, setas e gráficos clicáveis)"
             >
               {isExportingHtml ? (
@@ -137,54 +140,53 @@ export const StandardReportTopBar: React.FC<StandardReportTopBarProps> = ({
             </button>
           )}
         </div>
-      </div>
 
-      {/* Right: Refazer + Theme + Fullscreen + Sair */}
-      <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 ml-auto">
-        {onRetake && (
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          {onRetake && (
+            <button
+              type="button"
+              onClick={onRetake}
+              className="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 text-xs font-bold rounded-xl bg-[#F26522] hover:bg-[#d95517] text-white shadow-md transition-colors cursor-pointer whitespace-nowrap"
+              title="Refazer Avaliação"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              <span className="hidden md:inline">Refazer</span>
+            </button>
+          )}
+
           <button
             type="button"
-            onClick={onRetake}
-            className="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 text-xs font-bold rounded-xl bg-[#F26522] hover:bg-[#d95517] text-white shadow-md transition-colors cursor-pointer"
-            title="Refazer Avaliação"
+            onClick={toggleGlobalReportTheme}
+            className="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition-colors cursor-pointer shrink-0"
+            title="Alternar Tema Claro / Escuro"
+            aria-label="Alternar Tema Claro / Escuro"
           >
-            <RotateCcw className="w-3.5 h-3.5" />
-            <span className="hidden md:inline">Refazer</span>
+            <Sun className="w-4 h-4 hidden dark:block text-amber-400" />
+            <Moon className="w-4 h-4 block dark:hidden text-indigo-300" />
           </button>
-        )}
 
-        <button
-          type="button"
-          onClick={toggleGlobalReportTheme}
-          className="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition-colors cursor-pointer"
-          title="Alternar Tema Claro / Escuro"
-          aria-label="Alternar Tema Claro / Escuro"
-        >
-          <Sun className="w-4 h-4 hidden dark:block text-amber-400" />
-          <Moon className="w-4 h-4 block dark:hidden text-indigo-300" />
-        </button>
-
-        <button
-          type="button"
-          onClick={handleFullscreen}
-          className="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition-colors cursor-pointer hidden sm:flex items-center justify-center"
-          title={isFullscreen ? 'Sair da Tela Cheia' : 'Tela Cheia'}
-          aria-label={isFullscreen ? 'Sair da Tela Cheia' : 'Tela Cheia'}
-        >
-          {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
-        </button>
-
-        {onClose && (
           <button
             type="button"
-            onClick={onClose}
-            className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-bold rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition-colors cursor-pointer"
-            title="Sair do Relatório"
+            onClick={handleFullscreen}
+            className="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition-colors cursor-pointer hidden sm:flex items-center justify-center shrink-0"
+            title={isFullscreen ? 'Sair da Tela Cheia' : 'Tela Cheia'}
+            aria-label={isFullscreen ? 'Sair da Tela Cheia' : 'Tela Cheia'}
           >
-            <LogOut className="w-3.5 h-3.5 text-rose-400" />
-            <span className="hidden sm:inline">Sair</span>
+            {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
           </button>
-        )}
+
+          {onClose && (
+            <button
+              type="button"
+              onClick={onClose}
+              className="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 text-xs font-bold rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition-colors cursor-pointer whitespace-nowrap"
+              title="Sair do Relatório"
+            >
+              <LogOut className="w-3.5 h-3.5 text-rose-400" />
+              <span className="hidden sm:inline">Sair</span>
+            </button>
+          )}
+        </div>
       </div>
     </div>
   );

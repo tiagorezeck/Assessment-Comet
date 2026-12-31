@@ -513,6 +513,7 @@ export default function App() {
           quotaExhausted,
           audience: cleanMatch.link?.audience === 'candidato' ? 'candidato' : 'colaborador',
           jobTitle: cleanMatch.link?.jobTitle,
+          department: cleanMatch.link?.department,
           requirePhoto: Boolean(cleanMatch.link?.requirePhoto),
         };
       }
@@ -562,6 +563,7 @@ export default function App() {
           paymentNotes: link.paymentNotes,
           audience: link.audience === 'candidato' ? 'candidato' : 'colaborador',
           jobTitle: link.jobTitle,
+          department: link.department,
           requirePhoto: Boolean(link.requirePhoto),
         };
       }
@@ -669,6 +671,7 @@ export default function App() {
         paymentNotes: info.paymentNotes || undefined,
         audience: info.audience === 'candidato' ? 'candidato' : 'colaborador',
         jobTitle: info.jobTitle || undefined,
+        department: info.department || undefined,
         requirePhoto: Boolean(info.requirePhoto),
       };
     } catch {
@@ -1635,7 +1638,7 @@ export default function App() {
         inviteToken: activeInviteMeta?.token,
         companyId: effectiveCompany?.id,
         companyName: effectiveCompany?.name,
-        department: currentUser?.profissao || 'Geral',
+        department: activeInviteMeta?.department || currentUser?.profissao || 'Geral',
         avatarUrl: currentUser?.avatarUrl,
         audience: activeInviteMeta?.audience || 'colaborador',
         jobTitle: activeInviteMeta?.jobTitle,
@@ -1954,7 +1957,7 @@ export default function App() {
       inviteToken: activeInviteMeta?.token,
       companyId: effectiveCompany?.id,
       companyName: effectiveCompany?.name,
-      department: currentUser?.profissao || 'Geral',
+      department: activeInviteMeta?.department || currentUser?.profissao || 'Geral',
       avatarUrl: currentUser?.avatarUrl,
       audience: activeInviteMeta?.audience || 'colaborador',
       jobTitle: activeInviteMeta?.jobTitle,

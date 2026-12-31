@@ -89,6 +89,7 @@ export interface ChallengeLevelItem {
 export interface CompanyShareContext {
   companyId: string;
   companyName: string;
+  departmentList?: string[];
   onGoToPlans: () => void;
   onTestInviteUrl?: (inviteUrl: string) => void;
 }
@@ -148,6 +149,7 @@ export const LevelDetailModal: React.FC<LevelDetailModalProps> = ({
   const [, setShareSyncTick] = React.useState(0);
   const [shareAudience, setShareAudience] = React.useState<'colaborador' | 'candidato'>('colaborador');
   const [shareJobTitle, setShareJobTitle] = React.useState('');
+  const [shareDepartment, setShareDepartment] = React.useState('');
   const [shareRequirePhoto, setShareRequirePhoto] = React.useState(false);
   const [profAccess, setProfAccess] = React.useState<ProfessionalAccessState>(() =>
     getProfessionalAccessState(userId)
@@ -218,6 +220,7 @@ export const LevelDetailModal: React.FC<LevelDetailModalProps> = ({
         (l.audience || 'colaborador') === shareAudience &&
         Boolean(l.requirePhoto) === shareRequirePhoto &&
         (l.jobTitle || '') === (shareAudience === 'candidato' ? shareJobTitle.trim() : '') &&
+        (l.department || '') === shareDepartment.trim() &&
         l.testIds.length === testIds.length &&
         testIds.every((id) => l.testIds.includes(id))
     );
@@ -255,12 +258,15 @@ export const LevelDetailModal: React.FC<LevelDetailModalProps> = ({
       companyName: companyShareContext.companyName,
       testIds,
       label: `${companyShareContext.companyName} — ${label}${
+        shareDepartment.trim() ? ` · ${shareDepartment.trim()}` : ''
+      }${
         shareAudience === 'candidato'
           ? ` (Candidato${shareJobTitle.trim() ? `: ${shareJobTitle.trim()}` : ''})`
           : ''
       }`,
       audience: shareAudience,
       jobTitle: shareAudience === 'candidato' ? shareJobTitle.trim() || undefined : undefined,
+      department: shareDepartment.trim() || undefined,
       requirePhoto: shareRequirePhoto,
     });
     const url = buildInviteUrl(link);
@@ -286,12 +292,15 @@ export const LevelDetailModal: React.FC<LevelDetailModalProps> = ({
       companyName: companyShareContext.companyName,
       testIds,
       label: `${companyShareContext.companyName} — ${label}${
+        shareDepartment.trim() ? ` · ${shareDepartment.trim()}` : ''
+      }${
         shareAudience === 'candidato'
           ? ` (Candidato${shareJobTitle.trim() ? `: ${shareJobTitle.trim()}` : ''})`
           : ''
       }`,
       audience: shareAudience,
       jobTitle: shareAudience === 'candidato' ? shareJobTitle.trim() || undefined : undefined,
+      department: shareDepartment.trim() || undefined,
       requirePhoto: shareRequirePhoto,
     });
     const url = buildInviteUrl(link);
@@ -949,7 +958,7 @@ export const LevelDetailModal: React.FC<LevelDetailModalProps> = ({
                           </div>
                         </div>
 
-                        {shareAudience === 'candidato' && (
+                        {shareAudience === 'candidato' ? (
                           <div className="space-y-1">
                             <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-200">
                               Vaga / Processo Seletivo (opcional)
@@ -961,6 +970,27 @@ export const LevelDetailModal: React.FC<LevelDetailModalProps> = ({
                               placeholder="Ex: Analista Comercial"
                               className="w-full px-3 py-1.5 rounded-xl border border-sky-200 dark:border-sky-800 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-white"
                             />
+                          </div>
+                        ) : (
+                          <div className="space-y-1">
+                            <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-200">
+                              Área / Turma do link (opcional)
+                            </label>
+                            <input
+                              list="comet-link-areas-list"
+                              type="text"
+                              value={shareDepartment}
+                              onChange={(e) => setShareDepartment(e.target.value)}
+                              placeholder="Ex: Turma 3º A, Comercial..."
+                              className="w-full px-3 py-1.5 rounded-xl border border-emerald-200 dark:border-emerald-800 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-white"
+                            />
+                            {companyShareContext?.departmentList && companyShareContext.departmentList.length > 0 && (
+                              <datalist id="comet-link-areas-list">
+                                {companyShareContext.departmentList.map((dept) => (
+                                  <option key={dept} value={dept} />
+                                ))}
+                              </datalist>
+                            )}
                           </div>
                         )}
                       </div>

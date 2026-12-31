@@ -42,6 +42,9 @@ import { MyResultsModal } from './MyResultsModal';
 import { TestEmblem, EmblemState } from './TestEmblem';
 import { PhaseDetailModal } from './PhaseDetailModal';
 import { PersonalStoreModal } from './PersonalStoreModal';
+import { UnifiedPdiCard } from '../../components/personal/UnifiedPdiCard';
+import { RetestComparisonCard } from '../../components/personal/RetestComparisonCard';
+import { Profile360Modal } from '../../components/personal/Profile360Modal';
 import {
   IanNavigationContext,
   IanWorkspace,
@@ -169,6 +172,7 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
   const [showAchievementsModal, setShowAchievementsModal] = useState(false);
   const [showStoreModal, setShowStoreModal] = useState(false);
   const [showSyncModal, setShowSyncModal] = useState(false);
+  const [showProfile360Modal, setShowProfile360Modal] = useState(false);
   const [storeHighlightTestId, setStoreHighlightTestId] = useState<string | null>(null);
   const [activeInfoModal, setActiveInfoModal] = useState<TrackPhase | null>(null);
   const [focusedTrackId, setFocusedTrackId] = useState<string>('disc');
@@ -577,6 +581,80 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
   useEffect(() => {
     scrollPageToTop();
   }, [hasOpenOverlay]);
+
+  useEffect(() => {
+    const onBack = (ev: Event) => {
+      if (activeInfoModal) { ev.preventDefault(); setActiveInfoModal(null); return; }
+      if (showProfile360Modal) { ev.preventDefault(); setShowProfile360Modal(false); return; }
+      if (showStoreModal) { ev.preventDefault(); setShowStoreModal(false); return; }
+      if (showSyncModal) { ev.preventDefault(); setShowSyncModal(false); return; }
+      if (showAchievementsModal) { ev.preventDefault(); setShowAchievementsModal(false); return; }
+      if (showProfileModal) { ev.preventDefault(); setShowProfileModal(false); return; }
+      if (showMyResultsModal) { ev.preventDefault(); setShowMyResultsModal(false); return; }
+      if (activeInstrumentId) { ev.preventDefault(); setActiveInstrumentId(null); return; }
+      if (selectedPhaseForModal) { ev.preventDefault(); setSelectedPhaseForModal(null); return; }
+      if (viewingTemperamentoRecord) { ev.preventDefault(); setViewingTemperamentoRecord(null); return; }
+      if (viewingScarfRecord) { ev.preventDefault(); setViewingScarfRecord(null); return; }
+      if (viewingTKIRecord) { ev.preventDefault(); setViewingTKIRecord(null); return; }
+      if (viewingSEIRecord) { ev.preventDefault(); setViewingSEIRecord(null); return; }
+      if (viewingLiderancaRecord) { ev.preventDefault(); setViewingLiderancaRecord(null); return; }
+      if (viewingBigFiveRecord) { ev.preventDefault(); setViewingBigFiveRecord(null); return; }
+      if (viewingYSQRecord) { ev.preventDefault(); setViewingYSQRecord(null); return; }
+      if (viewingApegoRecord) { ev.preventDefault(); setViewingApegoRecord(null); return; }
+      if (viewingTriadeRecord) { ev.preventDefault(); setViewingTriadeRecord(null); return; }
+      if (viewingMentalidadeRecord) { ev.preventDefault(); setViewingMentalidadeRecord(null); return; }
+      if (viewingMindsetTopRecord) { ev.preventDefault(); setViewingMindsetTopRecord(null); return; }
+      if (viewingSabotadoresRecord) { ev.preventDefault(); setViewingSabotadoresRecord(null); return; }
+      if (viewingAncorasRecord) { ev.preventDefault(); setViewingAncorasRecord(null); return; }
+      if (viewingIERecord) { ev.preventDefault(); setViewingIERecord(null); return; }
+      if (viewingDERSRecord) { ev.preventDefault(); setViewingDERSRecord(null); return; }
+      if (viewingPEAPRecord) { ev.preventDefault(); setViewingPEAPRecord(null); return; }
+      if (viewingPERMARecord) { ev.preventDefault(); setViewingPERMARecord(null); return; }
+      if (viewingTCIRecord) { ev.preventDefault(); setViewingTCIRecord(null); return; }
+      if (viewingKTSRecord) { ev.preventDefault(); setViewingKTSRecord(null); return; }
+      if (viewingReacaoRecord) { ev.preventDefault(); setViewingReacaoRecord(null); return; }
+      if (viewingEneagramaRecord) { ev.preventDefault(); setViewingEneagramaRecord(null); return; }
+      if (viewingOrigemDiscRecord) { ev.preventDefault(); setViewingOrigemDiscRecord(null); return; }
+      if (viewingRodaVidaCompetenciasRecord) { ev.preventDefault(); setViewingRodaVidaCompetenciasRecord(null); return; }
+      if (viewingBonusRecord) { ev.preventDefault(); setViewingBonusRecord(null); return; }
+    };
+    window.addEventListener('comet-navigate-back', onBack);
+    return () => window.removeEventListener('comet-navigate-back', onBack);
+  }, [
+    activeInfoModal,
+    showProfile360Modal,
+    showStoreModal,
+    showSyncModal,
+    showAchievementsModal,
+    showProfileModal,
+    showMyResultsModal,
+    activeInstrumentId,
+    selectedPhaseForModal,
+    viewingTemperamentoRecord,
+    viewingScarfRecord,
+    viewingTKIRecord,
+    viewingSEIRecord,
+    viewingLiderancaRecord,
+    viewingBigFiveRecord,
+    viewingYSQRecord,
+    viewingApegoRecord,
+    viewingTriadeRecord,
+    viewingMentalidadeRecord,
+    viewingMindsetTopRecord,
+    viewingSabotadoresRecord,
+    viewingAncorasRecord,
+    viewingIERecord,
+    viewingDERSRecord,
+    viewingPEAPRecord,
+    viewingPERMARecord,
+    viewingTCIRecord,
+    viewingKTSRecord,
+    viewingReacaoRecord,
+    viewingEneagramaRecord,
+    viewingOrigemDiscRecord,
+    viewingRodaVidaCompetenciasRecord,
+    viewingBonusRecord,
+  ]);
 
   if (!currentUser) return null;
 
@@ -1172,6 +1250,17 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
             <span className="hidden sm:inline">App &amp; Local</span>
           </button>
 
+          {/* Atalho Perfil 360° & Resumo para Currículo */}
+          <button
+            type="button"
+            onClick={() => setShowProfile360Modal(true)}
+            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 hover:bg-indigo-100 dark:hover:bg-indigo-950/80 border border-indigo-200 dark:border-indigo-800/70 text-xs font-bold text-indigo-700 dark:text-indigo-300 transition-all cursor-pointer shadow-2xs"
+            title="Abrir Meu Perfil 360° e resumo compartilhável para currículo"
+          >
+            <Sparkles className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">Perfil 360°</span>
+          </button>
+
           {/* Atalho Conquistas */}
           <button
             onClick={() => setShowAchievementsModal(true)}
@@ -1734,6 +1823,32 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
         </div>
 
       </section>
+
+      {/* ── PDI UNIFICADO COM CHECK-IN DE PROGRESSO ── */}
+      <UnifiedPdiCard
+        userId={currentUser.id}
+        tests={myTests}
+        onViewReport={onViewReport}
+      />
+
+      {/* ── EVOLUÇÃO ANTES × DEPOIS (RETESTES) ── */}
+      <RetestComparisonCard
+        tests={myTests}
+        onViewReport={onViewReport}
+      />
+
+      {/* ── MODAL MEU PERFIL 360° & RESUMO PARA CURRÍCULO ── */}
+      {showProfile360Modal && (
+        <Profile360Modal
+          user={currentUser}
+          tests={myTests}
+          onClose={() => setShowProfile360Modal(false)}
+          onViewReport={(rec) => {
+            setShowProfile360Modal(false);
+            onViewReport(rec);
+          }}
+        />
+      )}
 
       {/* ── MODAL CONQUISTAS DISCRETAS (GAMIFICAÇÃO DE DESENVOLVIMENTO) ── */}
       {showAchievementsModal && (

@@ -179,9 +179,9 @@ export const TemperamentTabsSection: React.FC<TemperamentTabsSectionProps> = ({
       {/* ── BARRA DE NAVEGAÇÃO DAS ABAS (PADRÃO DISC STICKY FULL-WIDTH) ── */}
       {!isCompleteMode && !hideTabBar && (
         <div
-          className="print:hidden border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md sticky top-[56px] z-50 shadow-sm overflow-x-auto"
+          className="print:hidden border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md sticky top-0 lg:top-[56px] z-40 keep-landscape-sticky shadow-sm overflow-x-auto no-scrollbar"
         >
-          <div className="flex lg:grid lg:grid-cols-8 gap-0.5 px-2 md:px-4 w-full mx-auto min-w-max lg:min-w-0">
+          <div className="flex xl:grid xl:grid-cols-8 gap-0.5 px-2 md:px-4 w-full mx-auto min-w-max xl:min-w-0">
             {[
               { id: 'painel' as const, label: 'Painel', icon: <Zap className="w-4 h-4 text-cyan-500" /> },
               { id: 'elementos' as const, label: 'Elementos', icon: <Sparkles className="w-4 h-4 text-orange-500" /> },

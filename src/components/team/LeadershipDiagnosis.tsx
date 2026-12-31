@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { CompletedTestRecord } from '../../types/auth';
 import { DiscStyle } from '../../types/disc';
 import { FONT, NAVY, SANS, T } from '../../data/discData';
+import { extractUniqueDiscMembersAndBundles } from '../../modules/interrelations/multiTestEnricher';
 import {
   TrendingUp,
   AlertTriangle,
@@ -11,10 +12,17 @@ import {
   CheckCircle2,
   XCircle,
   Crown,
+  Compass,
+  ExternalLink,
+  Clock,
+  Link2,
 } from 'lucide-react';
 
 interface LeadershipDiagnosisProps {
   members: CompletedTestRecord[];
+  allCompanyTests?: CompletedTestRecord[];
+  onViewReport?: (record: CompletedTestRecord) => void;
+  onOpenTestsLinks?: () => void;
 }
 
 const VALID_DISC_STYLES = new Set<DiscStyle>(['D', 'I', 'S', 'C']);
@@ -24,7 +32,29 @@ function normalizeDiscStyle(raw?: string | null): DiscStyle | null {
   return VALID_DISC_STYLES.has(upper as DiscStyle) ? (upper as DiscStyle) : null;
 }
 
-export const LeadershipDiagnosis: React.FC<LeadershipDiagnosisProps> = ({ members }) => {
+function isLeadershipRecord(rec: CompletedTestRecord): boolean {
+  return (
+    (rec.testType === 'competencia_lideranca' ||
+      rec.testType === 'competencia-lideranca' ||
+      rec.testType === 'lideranca') &&
+    Boolean(rec.liderancaResult)
+  );
+}
+
+function normalizePersonName(name?: string | null): string {
+  return String(name || '')
+    .trim()
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '');
+}
+
+export const LeadershipDiagnosis: React.FC<LeadershipDiagnosisProps> = ({
+  members,
+  allCompanyTests,
+  onViewReport,
+  onOpenTestsLinks,
+}) => {
   const safeMembers = Array.isArray(members)
     ? members
         .map((m) => {
@@ -34,6 +64,37 @@ export const LeadershipDiagnosis: React.FC<LeadershipDiagnosisProps> = ({ member
         })
         .filter((m): m is CompletedTestRecord & { primaryStyle: DiscStyle } => Boolean(m))
     : [];
+
+  const sourcePool = useMemo(
+    () => (Array.isArray(allCompanyTests) && allCompanyTests.length > 0 ? allCompanyTests : safeMembers),
+    [allCompanyTests, safeMembers]
+  );
+
+  const { bundleMap } = useMemo(
+    () => extractUniqueDiscMembersAndBundles(sourcePool),
+    [sourcePool]
+  );
+
+  const leadershipRecordByMemberId = useMemo(() => {
+    const map = new Map<string, CompletedTestRecord>();
+    const lidRecs = sourcePool
+      .filter(isLeadershipRecord)
+      .sort((a, b) => new Date(b.completedAt).getTime() - new Date(a.completedAt).getTime());
+
+    safeMembers.forEach((m) => {
+      const mEmail = (m.participantEmail || '').trim().toLowerCase();
+      const mName = normalizePersonName(m.participantName);
+      const found = lidRecs.find((r) => {
+        if (m.participantId && r.participantId && m.participantId === r.participantId) return true;
+        const rEmail = (r.participantEmail || '').trim().toLowerCase();
+        if (mEmail && rEmail && mEmail === rEmail) return true;
+        if (mName && normalizePersonName(r.participantName) === mName) return true;
+        return false;
+      });
+      if (found) map.set(m.id, found);
+    });
+    return map;
+  }, [sourcePool, safeMembers]);
 
   // Let user designate the leader or default to first member with D or first member
   const defaultLeader =
@@ -65,6 +126,10 @@ export const LeadershipDiagnosis: React.FC<LeadershipDiagnosisProps> = ({ member
   const leader = safeMembers.find((m) => m.id === selectedLeaderId) || defaultLeader;
   const leaderStyle: DiscStyle = leader.primaryStyle;
   const leaderName = leader.participantName || 'Líder';
+  const leaderBundle = bundleMap.get(leader.id);
+  const leaderNorthouse = leaderBundle?.lideranca;
+  const leaderNorthouseRecord = leadershipRecordByMemberId.get(leader.id);
+  const membersWithNorthouse = safeMembers.filter((m) => Boolean(bundleMap.get(m.id)?.lideranca));
 
   // Calculate percentage of each style in the team
   const counts: Record<DiscStyle, number> = { D: 0, I: 0, S: 0, C: 0 };
@@ -288,6 +353,186 @@ export const LeadershipDiagnosis: React.FC<LeadershipDiagnosisProps> = ({ member
               </span>
             )}
           </div>
+        </div>
+      )}
+
+      {/* ── LIDERANÇA — PERFIL DE COMPETÊNCIAS (6 MACRO-ÁREAS NORTHOUSE) ── */}
+      {leader && (
+        <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 p-4 sm:p-5 space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-start gap-2.5">
+              <div className="w-9 h-9 rounded-xl bg-amber-100 dark:bg-amber-950/60 border border-amber-300 dark:border-amber-800 flex items-center justify-center text-amber-700 dark:text-amber-400 shrink-0">
+                <Compass className="w-4.5 h-4.5" />
+              </div>
+              <div>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <h4 className="text-sm font-extrabold text-slate-900 dark:text-white">
+                    Liderança — Perfil de Competências (Northouse)
+                  </h4>
+                  {leaderNorthouse ? (
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800">
+                      <CheckCircle2 className="w-3 h-3" />
+                      Avaliação concluída
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-800">
+                      <Clock className="w-3 h-3" />
+                      Pendente: Liderança
+                    </span>
+                  )}
+                </div>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                  Complementa o DISC avaliando 6 macro-áreas práticas de gestão de {leaderName}. ({membersWithNorthouse.length} de {safeMembers.length} colaboradores avaliados)
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2 shrink-0 flex-wrap">
+              {leaderNorthouse && leaderNorthouseRecord && onViewReport && (
+                <button
+                  type="button"
+                  onClick={() => onViewReport(leaderNorthouseRecord)}
+                  className="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-colors shadow-xs"
+                >
+                  <ExternalLink className="w-3.5 h-3.5" />
+                  <span>Abrir Relatório de Liderança</span>
+                </button>
+              )}
+              {!leaderNorthouse && onOpenTestsLinks && (
+                <button
+                  type="button"
+                  onClick={onOpenTestsLinks}
+                  className="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-colors shadow-xs"
+                >
+                  <Link2 className="w-3.5 h-3.5" />
+                  <span>Enviar Link de Liderança</span>
+                </button>
+              )}
+            </div>
+          </div>
+
+          {leaderNorthouse ? (
+            <div className="space-y-3.5">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div className="bg-white dark:bg-slate-900 rounded-xl p-3 border border-slate-200 dark:border-slate-800">
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                    Perfil Predominante
+                  </div>
+                  <div className="text-sm font-extrabold text-slate-900 dark:text-white mt-0.5 truncate" title={leaderNorthouse.profileTitle}>
+                    {leaderNorthouse.profileTitle}
+                  </div>
+                </div>
+                <div className="bg-white dark:bg-slate-900 rounded-xl p-3 border border-slate-200 dark:border-slate-800">
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                    Média Geral das Competências
+                  </div>
+                  <div className="text-lg font-black text-indigo-600 dark:text-indigo-400 tabular-nums mt-0.5">
+                    {leaderNorthouse.avgPct}%
+                  </div>
+                </div>
+                <div className="bg-white dark:bg-slate-900 rounded-xl p-3 border border-slate-200 dark:border-slate-800">
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                    Destaque × Prioridade
+                  </div>
+                  <div className="text-[11px] font-semibold text-slate-700 dark:text-slate-200 mt-0.5 leading-snug">
+                    {leaderNorthouse.topMacro ? (
+                      <span className="text-emerald-700 dark:text-emerald-400">
+                        ↑ {leaderNorthouse.topMacro.label} ({leaderNorthouse.topMacro.percentage}%)
+                      </span>
+                    ) : '—'}
+                    {leaderNorthouse.lowestMacro && (
+                      <span className="block text-amber-700 dark:text-amber-400">
+                        ↓ {leaderNorthouse.lowestMacro.label} ({leaderNorthouse.lowestMacro.percentage}%)
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              {leaderNorthouse.macroAreas.length > 0 && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                  {leaderNorthouse.macroAreas.map((macro) => {
+                    const barColor =
+                      macro.percentage >= 75
+                        ? '#10B981'
+                        : macro.percentage >= 55
+                        ? '#6366F1'
+                        : '#F59E0B';
+                    return (
+                      <div
+                        key={macro.key}
+                        className="bg-white dark:bg-slate-900 rounded-xl p-3 border border-slate-200/80 dark:border-slate-800 space-y-1.5"
+                      >
+                        <div className="flex items-center justify-between gap-2 text-xs">
+                          <span className="font-bold text-slate-800 dark:text-slate-100 truncate" title={macro.label}>
+                            {macro.shortLabel || macro.label}
+                          </span>
+                          <span className="font-black font-mono tabular-nums" style={{ color: barColor }}>
+                            {macro.percentage}%
+                          </span>
+                        </div>
+                        <div className="h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                          <div
+                            className="h-full rounded-full transition-all duration-500"
+                            style={{ width: `${Math.max(4, Math.min(100, macro.percentage))}%`, backgroundColor: barColor }}
+                          />
+                        </div>
+                        {macro.levelLabel && (
+                          <div className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
+                            {macro.levelLabel}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          ) : (
+            <div className="bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/70 rounded-xl p-3.5 text-xs text-amber-900 dark:text-amber-200 leading-relaxed">
+              <strong>{leaderName}</strong> ainda não realizou o teste <strong>Liderança — Perfil de Competências</strong>. Enquanto o DISC mostra o estilo comportamental natural, este diagnóstico aprofunda 6 frentes práticas: <em>Conceito & Habilidades, Estilo Situacional, Relações (LMX), Visão & Autenticidade, Serviço & Adaptação</em> e <em>Inclusão & Vieses</em>.
+            </div>
+          )}
+
+          {/* Lista compacta da aderência em Liderança por colaborador */}
+          {safeMembers.length > 1 && (
+            <div className="pt-2 border-t border-slate-200/70 dark:border-slate-800">
+              <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">
+                Panorama de Liderança na Seleção ({membersWithNorthouse.length}/{safeMembers.length} concluídos)
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {safeMembers.map((m) => {
+                  const lid = bundleMap.get(m.id)?.lideranca;
+                  const isSel = m.id === leader.id;
+                  return (
+                    <button
+                      key={m.id}
+                      type="button"
+                      onClick={() => setSelectedLeaderId(m.id)}
+                      className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-all cursor-pointer flex items-center gap-1.5 ${
+                        isSel
+                          ? 'bg-indigo-600 text-white border-indigo-500'
+                          : lid
+                          ? 'bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 border-emerald-300 dark:border-emerald-800 hover:border-emerald-500'
+                          : 'bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-700 hover:border-amber-400'
+                      }`}
+                    >
+                      <span className="truncate max-w-[130px]">{m.participantName}</span>
+                      {lid ? (
+                        <span className={`font-mono text-[10px] font-bold ${isSel ? 'text-indigo-100' : 'text-emerald-600 dark:text-emerald-400'}`}>
+                          {lid.avgPct}%
+                        </span>
+                      ) : (
+                        <span className={`text-[10px] ${isSel ? 'text-amber-200' : 'text-amber-600 dark:text-amber-400'}`}>
+                          Pendente
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
         </div>
       )}
 
