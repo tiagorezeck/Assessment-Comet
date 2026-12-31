@@ -22,6 +22,7 @@ import {
   ZoomOut,
   RotateCcw,
   Maximize2,
+  Minimize2,
   Sparkles,
   Info,
   Users,
@@ -143,6 +144,26 @@ export const InterrelationsGraph: React.FC<InterrelationsGraphProps> = ({
     screenX: number;
     screenY: number;
   } | null>(null);
+
+  // Modo tela inteira para facilitar a montagem e organização dos times
+  const [isFullscreen, setIsFullscreen] = useState(false);
+
+  useEffect(() => {
+    if (!isFullscreen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setIsFullscreen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isFullscreen]);
 
   // Monitora dimensões do contêiner com ResizeObserver
   useEffect(() => {
@@ -750,7 +771,11 @@ export const InterrelationsGraph: React.FC<InterrelationsGraphProps> = ({
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
       onPointerDown={handleBackgroundPointerDown}
-      className="relative w-full h-[600px] sm:h-[660px] lg:h-[700px] bg-slate-900 rounded-3xl overflow-hidden border border-slate-800 shadow-xl select-none cursor-grab active:cursor-grabbing"
+      className={
+        isFullscreen
+          ? 'fixed inset-0 z-[100] w-screen h-[100dvh] bg-slate-900 rounded-none overflow-hidden border-0 shadow-none select-none cursor-grab active:cursor-grabbing'
+          : 'relative w-full h-[600px] sm:h-[660px] lg:h-[700px] bg-slate-900 rounded-3xl overflow-hidden border border-slate-800 shadow-xl select-none cursor-grab active:cursor-grabbing'
+      }
     >
       {/* Grade de fundo sutil */}
       <div
@@ -1400,20 +1425,54 @@ export const InterrelationsGraph: React.FC<InterrelationsGraphProps> = ({
           )}
         </div>
 
-        {/* Dica de Uso */}
-        <div className="pointer-events-none hidden lg:flex items-center gap-2 text-[11px] text-slate-300 bg-slate-950/70 backdrop-blur-xs px-3 py-1.5 rounded-xl border border-slate-800">
-          <Sparkles className="w-3.5 h-3.5 text-indigo-400" />
-          <span>
-            {isFreeMode
-              ? 'Arraste para cantos diferentes (ex: 2 num canto, 3 no outro) e clique para selecionar no time ativo'
-              : 'Arraste os nós para organizar · Clique em um nó ou linha para analisar'}
-          </span>
+        {/* Dica de Uso + Botão Expandir / Recolher Tela Inteira */}
+        <div className="flex items-center gap-2 shrink-0 ml-auto self-start pointer-events-none">
+          <div className="hidden xl:flex items-center gap-2 text-[11px] text-slate-300 bg-slate-950/70 backdrop-blur-xs px-3 py-1.5 rounded-xl border border-slate-800">
+            <Sparkles className="w-3.5 h-3.5 text-indigo-400" />
+            <span>
+              {isFreeMode
+                ? 'Arraste para cantos diferentes e clique para selecionar no time ativo'
+                : 'Arraste os nós · Clique em um nó ou linha para analisar'}
+            </span>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setIsFullscreen((prev) => !prev)}
+            className={`pointer-events-auto flex items-center gap-1.5 px-3 py-2 rounded-2xl text-xs font-bold transition-all border shadow-lg cursor-pointer backdrop-blur-md ${
+              isFullscreen
+                ? 'bg-indigo-600 hover:bg-indigo-500 text-white border-indigo-400 shadow-indigo-500/30'
+                : 'bg-slate-950/85 hover:bg-slate-900 text-slate-100 border-slate-700/80'
+            }`}
+            title={
+              isFullscreen
+                ? 'Recolher tela inteira (Esc)'
+                : 'Expandir gráfico em tela inteira'
+            }
+            aria-label={isFullscreen ? 'Recolher tela inteira' : 'Expandir tela inteira'}
+          >
+            {isFullscreen ? (
+              <>
+                <Minimize2 className="w-4 h-4 shrink-0" />
+                <span className="hidden sm:inline">Recolher</span>
+              </>
+            ) : (
+              <>
+                <Maximize2 className="w-4 h-4 shrink-0" />
+                <span className="hidden sm:inline">Expandir</span>
+              </>
+            )}
+          </button>
         </div>
       </div>
 
       {/* ── CARD FLUTUANTE: STATUS DO TIME MONTADO & DEFINIÇÃO DO LÍDER (2 OU MAIS COLABORADORES) ── */}
       {isFreeMode && activeSquadMembers.length >= 2 && activeSquadStatus && (
-        <div className="absolute top-28 right-4 z-30 max-w-[340px] sm:max-w-[440px] w-full bg-slate-950/95 backdrop-blur-md rounded-2xl border border-indigo-500/40 p-4 shadow-2xl text-white transition-all max-h-[480px] overflow-y-auto [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-slate-800/50 hover:[&::-webkit-scrollbar-thumb]:bg-slate-700/80">
+        <div
+          className={`absolute top-28 right-4 z-30 max-w-[340px] sm:max-w-[440px] w-full bg-slate-950/95 backdrop-blur-md rounded-2xl border border-indigo-500/40 p-4 shadow-2xl text-white transition-all overflow-y-auto [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-slate-800/50 hover:[&::-webkit-scrollbar-thumb]:bg-slate-700/80 ${
+            isFullscreen ? 'max-h-[calc(100dvh-190px)]' : 'max-h-[480px]'
+          }`}
+        >
           {/* Cabeçalho do Card */}
           <div className="flex items-center justify-between gap-2 pb-3 border-b border-slate-800">
             <div className="flex items-center gap-2">

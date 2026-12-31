@@ -112,11 +112,13 @@ export interface IanTeamMemberSummary {
   name: string;
   email?: string;
   department?: string;
+  role?: string;
   primaryStyle?: DiscStyle;
   blendKey?: string | null;
   discRecordId?: string;
   scores?: Scores;
   completedTestTypes: string[];
+  extraLayerSummaries?: string[];
 }
 
 export interface IanContextSnapshot {
@@ -145,6 +147,7 @@ export interface IanContextSnapshot {
   teamSummary?: {
     companyId: string;
     companyName: string;
+    departmentList?: string[];
     totalUniqueCollaborators: number;
     uniqueDiscCount: number;
     totalCompanyTests: number;

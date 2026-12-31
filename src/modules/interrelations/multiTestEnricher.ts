@@ -77,6 +77,23 @@ export interface CollaboratorExtraTests {
     loneliness: number;
     who5Pct?: number;
   };
+  lideranca?: {
+    profileTitle: string;
+    profileCode: string;
+    avgPct: number;
+    isComplete: boolean;
+    macroAreas: Array<{
+      key: string;
+      label: string;
+      shortLabel: string;
+      percentage: number;
+      levelLabel: string;
+    }>;
+    topMacro?: { label: string; percentage: number };
+    lowestMacro?: { label: string; percentage: number };
+    highDimensions: string[];
+    lowDimensions: string[];
+  };
 }
 
 const SABOTEUR_INDEX_ORDER = [
@@ -239,6 +256,13 @@ export function extractUniqueDiscMembersAndBundles(allRecords: CompletedTestReco
     const ancorasRec = sorted.find((r) => r.testType === 'ancoras' && r.ancorasResult);
     const apegoRec = sorted.find((r) => r.testType === 'apego' && r.apegoResult);
     const permaRec = sorted.find((r) => r.testType === 'perma' && r.permaResult);
+    const liderancaRec = sorted.find(
+      (r) =>
+        (r.testType === 'competencia_lideranca' ||
+          r.testType === 'competencia-lideranca' ||
+          r.testType === 'lideranca') &&
+        r.liderancaResult
+    );
 
     const bundle: CollaboratorExtraTests = {
       collaboratorKey: key,
@@ -308,6 +332,49 @@ export function extractUniqueDiscMembersAndBundles(allRecords: CompletedTestReco
 
     if (permaRec?.permaResult) {
       bundle.perma = extractPermaSummary(permaRec.permaResult);
+    }
+
+    if (liderancaRec?.liderancaResult) {
+      const lid = liderancaRec.liderancaResult;
+      const macros = Array.isArray(lid.macroAreas)
+        ? lid.macroAreas
+            .filter((m) => typeof m.percentage === 'number' && (m.status !== 'pending' || m.percentage > 0))
+            .map((m) => ({
+              key: m.key,
+              label: m.label || m.shortLabel || m.key,
+              shortLabel: m.shortLabel || m.label || m.key,
+              percentage: Math.round(m.percentage),
+              levelLabel: m.levelLabel || '',
+            }))
+        : [];
+      const sortedMacros = [...macros].sort((a, b) => b.percentage - a.percentage);
+      const avgPct =
+        macros.length > 0
+          ? Math.round(macros.reduce((acc, m) => acc + m.percentage, 0) / macros.length)
+          : 0;
+      bundle.lideranca = {
+        profileTitle: lid.profileBadge?.title || liderancaRec.blendKey || 'Perfil de Liderança',
+        profileCode: lid.profileBadge?.code || '',
+        avgPct,
+        isComplete: Boolean(lid.isComplete),
+        macroAreas: macros,
+        topMacro: sortedMacros[0]
+          ? { label: sortedMacros[0].shortLabel, percentage: sortedMacros[0].percentage }
+          : undefined,
+        lowestMacro:
+          sortedMacros.length > 1
+            ? {
+                label: sortedMacros[sortedMacros.length - 1].shortLabel,
+                percentage: sortedMacros[sortedMacros.length - 1].percentage,
+              }
+            : undefined,
+        highDimensions: Array.isArray(lid.highLevelDimensions)
+          ? lid.highLevelDimensions.slice(0, 4).map((d) => `${d.label} (${Math.round(d.percentage)}%)`)
+          : [],
+        lowDimensions: Array.isArray(lid.lowLevelDimensions)
+          ? lid.lowLevelDimensions.slice(0, 4).map((d) => `${d.label} (${Math.round(d.percentage)}%)`)
+          : [],
+      };
     }
 
     bundleMap.set(discRecord.id, bundle);
@@ -684,6 +751,64 @@ export function buildEnrichedPairAnalysis(
     });
   }
 
+  // 7) Liderança — Perfil de Competências (Northouse)
+  if (bA?.lideranca && bB?.lideranca) {
+    activeLayers.push('Liderança');
+    const compDiff = Math.abs(bA.lideranca.avgPct - bB.lideranca.avgPct);
+    const hasComplement =
+      bA.lideranca.topMacro &&
+      bB.lideranca.lowestMacro &&
+      bA.lideranca.topMacro.label === bB.lideranca.lowestMacro.label;
+    const hasReverseComplement =
+      bB.lideranca.topMacro &&
+      bA.lideranca.lowestMacro &&
+      bB.lideranca.topMacro.label === bA.lideranca.lowestMacro.label;
+
+    if (hasComplement || hasReverseComplement) {
+      synergyDelta += 6;
+    } else if (compDiff <= 15 && bA.lideranca.avgPct >= 65 && bB.lideranca.avgPct >= 65) {
+      synergyDelta += 4;
+    }
+
+    insights.push({
+      testId: 'competencia_lideranca',
+      testLabel: 'Liderança (Competências)',
+      title:
+        hasComplement || hasReverseComplement
+          ? `Complementaridade de Liderança: ${bA.lideranca.profileTitle} × ${bB.lideranca.profileTitle}`
+          : `Perfis de Liderança: ${bA.lideranca.profileTitle} × ${bB.lideranca.profileTitle}`,
+      detail: `${firstA} (${bA.lideranca.avgPct}% média${
+        bA.lideranca.topMacro ? ` · força em ${bA.lideranca.topMacro.label}` : ''
+      }) e ${firstB} (${bB.lideranca.avgPct}% média${
+        bB.lideranca.topMacro ? ` · força em ${bB.lideranca.topMacro.label}` : ''
+      }). ${
+        hasComplement || hasReverseComplement
+          ? 'Um cobre exatamente a frente de maior desenvolvimento do outro — excelente base para co-liderança e mentoria mútua.'
+          : 'Usem as macro-áreas mais fortes de cada um para dividir o acompanhamento da equipe e evitar sobreposição de papéis.'
+      }`,
+      impact: hasComplement || hasReverseComplement ? 'positive' : 'neutral',
+      mode: 'ambos',
+    });
+  } else if (bA?.lideranca || bB?.lideranca) {
+    activeLayers.push('Liderança');
+    const hasA = Boolean(bA?.lideranca);
+    const holder = hasA ? firstA : firstB;
+    const missing = hasA ? firstB : firstA;
+    const lid = (hasA ? bA!.lideranca! : bB!.lideranca!);
+    insights.push({
+      testId: 'competencia_lideranca',
+      testLabel: 'Liderança (Competências)',
+      title: `Mapeamento de Liderança disponível para ${holder}`,
+      detail: `${holder} apresenta o perfil "${lid.profileTitle}" (${lid.avgPct}% média${
+        lid.topMacro ? ` · destaque em ${lid.topMacro.label}` : ''
+      }${
+        lid.lowestMacro ? ` · ponto de atenção em ${lid.lowestMacro.label}` : ''
+      }). Aplicar Liderança — Perfil de Competências em ${missing} permitirá comparar governança, delegação e complementaridade de gestão.`,
+      impact: 'neutral',
+      mode: 'individual',
+    });
+  }
+
   const adjustedSynergyScore = Math.max(25, Math.min(99, baseSynergy + synergyDelta));
   const adjustedTensionScore = Math.max(10, Math.min(98, baseTension + tensionDelta));
 
@@ -691,7 +816,7 @@ export function buildEnrichedPairAnalysis(
   const extraLayerCount = activeLayers.length - 1;
   const precisionPercent = Math.min(98, 58 + extraLayerCount * 8);
 
-  const recommendedOrder = ['TKI', 'SCARF', 'IE', 'Perfil Mental', 'DERS-36', 'Sabotadores'];
+  const recommendedOrder = ['Liderança', 'TKI', 'SCARF', 'IE', 'Perfil Mental', 'DERS-36', 'Sabotadores'];
   const missingRecommendedTests = recommendedOrder.filter((lbl) => !activeLayers.includes(lbl));
 
   // 3 Acordos Práticos 1:1 (Checklist para o Líder / Dupla)

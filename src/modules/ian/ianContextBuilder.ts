@@ -128,9 +128,9 @@ function summarizeRecordInsight(rec: CompletedTestRecord, normId: string): {
     const res = rec.liderancaResult as any;
     const badge = res.profileBadge?.title || res.profileBadge?.code || rec.blendKey || '';
     const macros = Array.isArray(res.macroAreas)
-      ? res.macroAreas.map((m: any) => `${m.title || m.key}:${m.percentage}%`).join(', ')
+      ? res.macroAreas.map((m: any) => `${m.shortLabel || m.label || m.title || m.key}:${Math.round(m.percentage ?? 0)}%`).join(', ')
       : '';
-    const insight = `Liderança Northouse: ${badge}`;
+    const insight = `Liderança — Perfil de Competências (Northouse): ${badge}`;
     return {
       insight,
       detailedResults: `${insight}${macros ? ` | Macroáreas(${macros})` : ''}`,
@@ -684,21 +684,117 @@ export function buildIanContextSnapshot(
     const { bundleMap } = extractUniqueDiscMembersAndBundles(companyTests);
     const members: IanTeamMemberSummary[] = Array.from(bundleMap.values())
       .slice(0, 40)
-      .map((b) => ({
-        collaboratorKey: b.collaboratorKey,
-        name: b.discRecord.participantName,
-        email: b.discRecord.participantEmail,
-        department: b.discRecord.department,
-        primaryStyle: b.discRecord.primaryStyle,
-        blendKey: b.discRecord.blendKey,
-        discRecordId: b.discRecord.id,
-        scores: b.discRecord.scores,
-        completedTestTypes: b.completedTestTypes,
-      }));
+      .map((b) => {
+        const extraLayerSummaries: string[] = [];
+        if (b.lideranca) {
+          const macroSummary = b.lideranca.macroAreas
+            .map((m) => `${m.shortLabel}:${m.percentage}%`)
+            .join(', ');
+          extraLayerSummaries.push(
+            `Liderança (${b.lideranca.isComplete ? 'completo' : 'parcial'}): ${b.lideranca.profileTitle} · média ${b.lideranca.avgPct}%${
+              macroSummary ? ` [${macroSummary}]` : ''
+            }${
+              b.lideranca.lowDimensions.length
+                ? ` · atenção: ${b.lideranca.lowDimensions.slice(0, 2).join(', ')}`
+                : ''
+            }`
+          );
+        }
+        if (b.tki) {
+          extraLayerSummaries.push(
+            `TKI: ${b.tki.dominantMode}${b.tki.secondaryMode ? ` / ${b.tki.secondaryMode}` : ''}`
+          );
+        }
+        if (b.scarf) {
+          extraLayerSummaries.push(`SCARF: ${b.scarf.top1} e ${b.scarf.top2}`);
+        }
+        if (b.ie) {
+          extraLayerSummaries.push(`IE: ${b.ie.avgPct}% (${b.ie.band})`);
+        }
+        if (b.ders) {
+          extraLayerSummaries.push(`DERS: ${b.ders.band} (${b.ders.dysregulationPct}%)`);
+        }
+        if (b.mapamental) {
+          extraLayerSummaries.push(
+            `Perfil Mental: ${b.mapamental.dominant}/${b.mapamental.secondary}`
+          );
+        }
+        if (b.sabotadores) {
+          extraLayerSummaries.push(
+            `Sabotadores: ${b.sabotadores.top1Name} (${b.sabotadores.top1Score}%)`
+          );
+        }
+        if (b.ancoras) {
+          extraLayerSummaries.push(
+            `Âncoras: ${b.ancoras.dominantLetter}${
+              b.ancoras.hollandCode ? ` · Holland ${b.ancoras.hollandCode}` : ''
+            }`
+          );
+        }
+        if (b.apego) {
+          extraLayerSummaries.push(`Apego: ${b.apego.styleName}`);
+        }
+        if (b.perma) {
+          extraLayerSummaries.push(`PERMA: ${b.perma.overall.toFixed(1)}/10`);
+        }
+
+        // Resumos rápidos de outros testes profissionais concluídos pelo colaborador
+        const bigFiveRec = b.allRecords.find((r) => r.testType === 'bigfive' && r.bigfiveResult?.results?.length);
+        if (bigFiveRec?.bigfiveResult?.results?.length) {
+          const bf = bigFiveRec.bigfiveResult.results
+            .map((d) => `${d.domain}:${Math.round(d.percentage ?? 0)}%`)
+            .join(' ');
+          extraLayerSummaries.push(`BIG SIX: ${bf}`);
+        }
+        const peapRec = b.allRecords.find((r) => r.testType === 'peap' && r.peapResult);
+        if (peapRec) {
+          extraLayerSummaries.push(`PEAP: concluído`);
+        }
+        const reacaoRec = b.allRecords.find((r) => r.testType === 'reacao' && r.reacaoResult);
+        if (reacaoRec) {
+          extraLayerSummaries.push(`Frustração: concluído`);
+        }
+        const mindsetRec = b.allRecords.find((r) => (r.testType === 'mindset_top' || r.testType === 'mindset') && r.mindsetTopResult);
+        if (mindsetRec) {
+          extraLayerSummaries.push(`Mindset: concluído`);
+        }
+        const triadeRec = b.allRecords.find((r) => r.testType === 'triade' && r.triadeResult);
+        if (triadeRec) {
+          extraLayerSummaries.push(`SD3 Tríade: concluído`);
+        }
+        const rodasRec = b.allRecords.find((r) => r.testType === 'roda_vida_competencias' && r.rodaVidaCompetenciasResult);
+        if (rodasRec?.rodaVidaCompetenciasResult) {
+          extraLayerSummaries.push(
+            `Rodas (Competências): média ${rodasRec.rodaVidaCompetenciasResult.competenceAverage.toFixed(1)}/10`
+          );
+        }
+
+        return {
+          collaboratorKey: b.collaboratorKey,
+          name: b.discRecord.participantName,
+          email: b.discRecord.participantEmail,
+          department: b.discRecord.department,
+          role: b.discRecord.participantRole,
+          primaryStyle: b.discRecord.primaryStyle,
+          blendKey: b.discRecord.blendKey,
+          discRecordId: b.discRecord.id,
+          scores: b.discRecord.scores,
+          completedTestTypes: b.completedTestTypes,
+          extraLayerSummaries: extraLayerSummaries.length > 0 ? extraLayerSummaries : undefined,
+        };
+      });
 
     teamSummary = {
       companyId: syntheticComp.id,
       companyName: syntheticComp.name,
+      departmentList: Array.from(
+        new Set(
+          [
+            ...(syntheticComp.departmentList || []),
+            ...members.map((m) => (m.department || '').trim()),
+          ].filter(Boolean)
+        )
+      ),
       totalUniqueCollaborators: analytics.totalUniqueCollaborators,
       uniqueDiscCount: analytics.uniqueDiscMembers.length,
       totalCompanyTests: companyTests.length,
