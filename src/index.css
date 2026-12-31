@@ -37,8 +37,8 @@
 @media screen and (orientation: landscape) and (max-height: 500px) {
   nav.sticky.top-0,
   header.sticky.top-0,
-  .sticky.top-0.z-40,
-  .sticky.top-0.z-50 {
+  .sticky.top-0.z-40:not(.keep-landscape-sticky),
+  .sticky.top-0.z-50:not(.keep-landscape-sticky) {
     position: relative !important;
   }
 
@@ -48,8 +48,8 @@
   }
 
   .mobile-landscape-compact {
-    padding-top: 0.5rem !important;
-    padding-bottom: 0.5rem !important;
+    padding-top: 0.45rem !important;
+    padding-bottom: 0.45rem !important;
   }
 
   [class*="max-h-[88vh]"],
@@ -61,6 +61,14 @@
 /* Dica discreta para áreas com rolagem lateral em telas estreitas */
 .overflow-x-auto {
   -webkit-overflow-scrolling: touch;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 @media print {

@@ -582,112 +582,118 @@ Perfil Atual: D: ${current.D}% | I: ${current.I}% | S: ${current.S}% | C: ${curr
   return (
     <div ref={reportTopRef} className="w-full print:bg-white text-slate-900 dark:text-slate-100 scroll-mt-4">
       <style media="print">{REPORT_LAYOUT_STANDARD.printPageCss}</style>
-      {/* Top Test Menu Header Bar (como na imagem 1) */}
-      <div className="print:hidden bg-slate-900 border-b border-slate-800 text-white px-3 sm:px-6 py-2.5 sm:py-3.5 sticky top-0 z-50 shadow-xl flex flex-wrap items-center justify-between gap-2 sm:gap-3 mb-4 sm:mb-5 transition-colors w-full mobile-landscape-compact">
-        <div className="flex items-center gap-3 flex-wrap">
-          <CometBrandLogo variant="compact" tone="dark" className="h-8 sm:h-9 w-auto shrink-0" />
-          <div className="hidden sm:block h-5 w-px bg-slate-700" />
+      {/* Top Test Menu Header Bar — 2 linhas organizadas no mobile/tablet e 1 linha fixa (60px) no desktop */}
+      <div className="print:hidden bg-slate-900 border-b border-slate-800 text-white px-3 sm:px-5 lg:px-6 py-2.5 lg:py-0 lg:h-[60px] relative lg:sticky lg:top-0 z-50 shadow-xl flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2 lg:gap-3 mb-3 sm:mb-4 transition-colors w-full mobile-landscape-compact">
+        {/* Linha 1: Logo COMET + Ícone + Título & Subtítulo */}
+        <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
+          <CometBrandLogo variant="compact" tone="dark" className="h-7 sm:h-8 w-auto shrink-0" />
+          <div className="h-5 w-px bg-slate-700 shrink-0" />
           <img
             src={resolveTestIconUrl('disc')}
             alt="DISC"
             className="w-7 h-7 sm:w-8 sm:h-8 rounded-full object-contain shrink-0 bg-slate-950/60 ring-1 ring-white/15 p-0.5"
           />
-          <div>
-            <h3 className="text-xs sm:text-sm font-black text-white tracking-wide">
+          <div className="min-w-0 flex-1">
+            <h3 className="text-xs sm:text-sm font-black text-white tracking-wide leading-tight truncate">
               Avaliação Comportamental DISC
             </h3>
-            <span className="text-[10px] text-slate-400 font-medium">
+            <span className="block text-[10px] text-slate-400 font-medium leading-tight truncate">
               {isCompleteMode ? 'Relatório Completo · A4 Paisagem Contínuo' : 'Relatório Psicométrico Individual'}
             </span>
           </div>
+        </div>
 
-          <div className="flex items-center gap-1.5 sm:gap-2 ml-0 lg:ml-4 flex-wrap">
+        {/* Linha 2 (mobile/tablet) / Lado Direito (desktop): TODOS os botões alinhados em uma única linha */}
+        <div className="flex items-center justify-between lg:justify-end gap-1.5 sm:gap-2 w-full lg:w-auto shrink-0 overflow-x-auto no-scrollbar">
+          <div className="flex items-center gap-1.5 shrink-0">
             <button
               type="button"
               onClick={handleToggleCompleteMode}
-              className={`inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-1 text-[11px] sm:text-xs font-bold rounded-xl border shadow-2xs transition-colors cursor-pointer whitespace-nowrap ${
+              className={`inline-flex items-center gap-1.5 h-8 px-2.5 text-[11px] sm:text-xs font-bold rounded-xl border shadow-2xs transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                 isCompleteMode ? 'bg-indigo-600 text-white border-indigo-500' : 'bg-slate-800 text-indigo-300 border-indigo-500/40'
               }`}
             >
               <FileStack className="w-3.5 h-3.5 shrink-0" />
-              <span className="hidden sm:inline">{isCompleteMode ? 'Voltar às Abas' : 'Relatório Completo'}</span>
-              <span className="sm:hidden">{isCompleteMode ? 'Abas' : 'Completo'}</span>
+              <span className="hidden xl:inline">{isCompleteMode ? 'Voltar às Abas' : 'Relatório Completo'}</span>
+              <span className="xl:hidden">{isCompleteMode ? 'Abas' : 'Completo'}</span>
             </button>
             <button
               type="button"
               onClick={handleExportHtml}
               disabled={isExportingHtml || isExportingSinglePdf || isPreparingPrint}
               title="Baixar relatório interativo em slides 16:9 (offline, tela cheia, setas e gráficos clicáveis)"
-              className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 text-[11px] sm:text-xs font-bold rounded-lg border border-sky-500/40 bg-sky-600/90 hover:bg-sky-600 disabled:opacity-60 text-white shadow-2xs transition-colors cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 h-8 px-2.5 text-[11px] sm:text-xs font-bold rounded-xl border border-sky-500/40 bg-sky-600/90 hover:bg-sky-600 disabled:opacity-60 text-white shadow-2xs transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
               {isExportingHtml ? (
                 <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
               ) : (
                 <Download className="w-3.5 h-3.5 shrink-0" />
               )}
-              <span className="hidden sm:inline">{isExportingHtml ? 'Gerando...' : 'Baixar Relatório'}</span>
-              <span className="sm:hidden">{isExportingHtml ? '...' : 'Baixar'}</span>
+              <span className="hidden xl:inline">{isExportingHtml ? 'Gerando...' : 'Baixar Relatório'}</span>
+              <span className="xl:hidden">{isExportingHtml ? '...' : 'Baixar'}</span>
             </button>
           </div>
-        </div>
 
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={onRetake}
-            className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-bold rounded-xl bg-[#F26522] hover:bg-[#d95517] text-white shadow-md transition-colors cursor-pointer"
-            title="Refazer Avaliação"
-          >
-            <RotateCcw className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Refazer</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              const isDark = document.documentElement.classList.contains('dark');
-              if (isDark) {
-                document.documentElement.classList.remove('dark');
-                memoryStore.setItem('disc_theme', 'light');
-              } else {
-                document.documentElement.classList.add('dark');
-                memoryStore.setItem('disc_theme', 'dark');
-              }
-              window.dispatchEvent(new Event('themechange'));
-            }}
-            className="p-2 rounded-xl bg-slate-800 hover:bg-slate-750 text-slate-300 border border-slate-700 transition-colors cursor-pointer"
-            title="Alternar Tema Claro / Escuro"
-          >
-            <Sun className="w-4 h-4 hidden dark:block text-amber-400" />
-            <Moon className="w-4 h-4 block dark:hidden text-indigo-300" />
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              if (!document.fullscreenElement) {
-                document.documentElement.requestFullscreen?.();
-              } else {
-                document.exitFullscreen?.();
-              }
-            }}
-            className="p-2 rounded-xl bg-slate-800 hover:bg-slate-750 text-slate-300 border border-slate-700 transition-colors cursor-pointer hidden sm:block"
-            title="Tela Cheia"
-          >
-            <Maximize2 className="w-4 h-4" />
-          </button>
-
-          {onClose && (
+          <div className="flex items-center gap-1.5 shrink-0">
             <button
               type="button"
-              onClick={onClose}
-              className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-bold rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition-colors cursor-pointer"
-              title="Sair do Relatório"
+              onClick={onRetake}
+              className="inline-flex items-center gap-1 h-8 px-2.5 text-[11px] sm:text-xs font-bold rounded-xl bg-[#F26522] hover:bg-[#d95517] text-white shadow-md transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              title="Refazer Avaliação"
             >
-              <LogOut className="w-3.5 h-3.5 text-rose-400" />
-              <span className="hidden sm:inline">Sair</span>
+              <RotateCcw className="w-3.5 h-3.5 shrink-0" />
+              <span className="hidden sm:inline">Refazer</span>
             </button>
-          )}
+
+            <button
+              type="button"
+              onClick={() => {
+                const isDark = document.documentElement.classList.contains('dark');
+                if (isDark) {
+                  document.documentElement.classList.remove('dark');
+                  memoryStore.setItem('disc_theme', 'light');
+                } else {
+                  document.documentElement.classList.add('dark');
+                  memoryStore.setItem('disc_theme', 'dark');
+                }
+                window.dispatchEvent(new Event('themechange'));
+              }}
+              className="h-8 w-8 inline-flex items-center justify-center rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition-colors cursor-pointer shrink-0"
+              title="Alternar Tema Claro / Escuro"
+              aria-label="Alternar Tema Claro / Escuro"
+            >
+              <Sun className="w-4 h-4 hidden dark:block text-amber-400" />
+              <Moon className="w-4 h-4 block dark:hidden text-indigo-300" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                if (!document.fullscreenElement) {
+                  document.documentElement.requestFullscreen?.();
+                } else {
+                  document.exitFullscreen?.();
+                }
+              }}
+              className="h-8 w-8 hidden sm:inline-flex items-center justify-center rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition-colors cursor-pointer shrink-0"
+              title="Tela Cheia"
+              aria-label="Tela Cheia"
+            >
+              <Maximize2 className="w-4 h-4" />
+            </button>
+
+            {onClose && (
+              <button
+                type="button"
+                onClick={onClose}
+                className="inline-flex items-center gap-1 h-8 px-2.5 text-[11px] sm:text-xs font-bold rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                title="Sair do Relatório"
+              >
+                <LogOut className="w-3.5 h-3.5 text-rose-400 shrink-0" />
+                <span className="hidden sm:inline">Sair</span>
+              </button>
+            )}
+          </div>
         </div>
       </div>
 
@@ -861,24 +867,24 @@ Perfil Atual: D: ${current.D}% | I: ${current.I}% | S: ${current.S}% | C: ${curr
           </div>
         </div>
 
-        {/* ── 8 ABAS PRINCIPAIS (STICKY - 56px, ocultas no modo Relatório Completo e impressão) ── */}
+        {/* ── 8 ABAS PRINCIPAIS (STICKY: topo no mobile/tablet, logo abaixo do menu de 60px no desktop) ── */}
         {!isCompleteMode && (
-          <div className="print:hidden border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md sticky top-[56px] z-50 shadow-sm overflow-x-auto">
-            <div className="flex sm:grid sm:grid-cols-8 gap-0.5 px-2 md:px-4 w-full mx-auto min-w-max sm:min-w-0">
+          <div className="print:hidden border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md sticky top-0 lg:top-[60px] z-40 keep-landscape-sticky shadow-sm overflow-x-auto no-scrollbar">
+            <div className="flex xl:grid xl:grid-cols-8 items-stretch gap-1 px-2 md:px-4 w-full mx-auto min-w-max xl:min-w-0">
               {tabs.map((tab) => {
                 const active = activeTab === tab.id;
                 return (
                   <button
                     key={tab.id}
                     onClick={() => handleTabChange(tab.id)}
-                    className={`flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 py-3 px-2 sm:px-2 text-[11px] sm:text-xs font-bold border-b-2 transition-all cursor-pointer whitespace-nowrap ${
+                    className={`flex items-center justify-center gap-1.5 py-2.5 lg:py-3 px-3 xl:px-2 text-[11px] sm:text-xs font-bold border-b-2 transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                       active
                         ? 'border-indigo-600 text-indigo-700 dark:text-indigo-400 bg-indigo-50/40 dark:bg-indigo-950/40'
                         : 'border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800'
                     }`}
                     title={tab.label}
                   >
-                    <span className={active ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-400'}>
+                    <span className={`shrink-0 ${active ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-400'}`}>
                       {tab.icon}
                     </span>
                     <span>{tab.label}</span>

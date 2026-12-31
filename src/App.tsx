@@ -66,6 +66,7 @@ import { PWAInstallPopup } from './components/pwa/PWAInstallPopup';
 import { OfflineIndicator } from './components/pwa/OfflineIndicator';
 import { CloudAutoUpdateToast } from './components/CloudAutoUpdateToast';
 import { SubmissionStatusToast } from './components/ui/SubmissionStatusToast';
+import { ExitConfirmModal } from './components/ui/ExitConfirmModal';
 import { initOfflineSubmissionQueue } from './modules/database/offlineSubmissionQueue';
 import { exportHtmlReport } from './utils/exportHtmlReport';
 import { LandingPage } from './modules/landing/LandingPage';
@@ -339,6 +340,7 @@ export default function App() {
 
   // App Views: 'dashboard' | 'assessment' | 'report' | 'reports_center'
   const [view, setView] = useState<'dashboard' | 'assessment' | 'report' | 'reports_center'>('dashboard');
+  const [exitConfirmMode, setExitConfirmMode] = useState<'app' | 'assessment' | null>(null);
 
   // Integrated Reports Center navigation state (cross-area Previous/Next + Summary restore)
   const [reportCenterPlaylist, setReportCenterPlaylist] = useState<ReportCenterEntry[]>([]);
@@ -2692,6 +2694,211 @@ export default function App() {
     return null;
   };
 
+  // Guarda de navegação Back (celular/tablet) + standby ao alternar app ou atender ligação
+  const navSnapshotRef = React.useRef({
+    exitConfirmMode: null as 'app' | 'assessment' | null,
+    showOffersScreen: false,
+    hasHistoricalRecord: false,
+    view: 'dashboard' as 'dashboard' | 'assessment' | 'report' | 'reports_center',
+    showLoginModal: false,
+    showLandingPage: false,
+    hasPendingInvite: false,
+    hasUser: false,
+    userId: undefined as string | undefined,
+    isDemoActive: false,
+    activeReportPlaylistIndex: -1,
+    closeToOrigin: (_preserveCenterContext: boolean) => {},
+    backToDashboard: () => {},
+    backToLandingFromLogin: () => {},
+  });
+
+  const hasAnyHistoricalRecord = Boolean(
+    activeTemperamentRecord ||
+      activeScarfRecord ||
+      activeTKIRecord ||
+      activeLiderancaRecord ||
+      activeSEIRecord ||
+      activeBigFiveRecord ||
+      activeYSQRecord ||
+      activeApegoRecord ||
+      activeTriadeRecord ||
+      activeMentalidadeRecord ||
+      activeMindsetTopRecord ||
+      activeSabotadoresRecord ||
+      activeAncorasRecord ||
+      activeIERecord ||
+      activeDERSRecord ||
+      activePEAPRecord ||
+      activePERMARecord ||
+      activeTCIRecord ||
+      activeKTSRecord ||
+      activeReacaoRecord ||
+      activeEneagramaRecord ||
+      activeOrigemDiscRecord ||
+      activeRodaVidaCompetenciasRecord ||
+      activeBonusRecord
+  );
+
+  navSnapshotRef.current = {
+    exitConfirmMode,
+    showOffersScreen,
+    hasHistoricalRecord: hasAnyHistoricalRecord,
+    view,
+    showLoginModal,
+    showLandingPage,
+    hasPendingInvite: Boolean(pendingInvite),
+    hasUser: Boolean(currentUser),
+    userId: currentUser?.id,
+    isDemoActive,
+    activeReportPlaylistIndex,
+    closeToOrigin: closeActiveReportToOrigin,
+    backToDashboard: () => {
+      setView('dashboard');
+      scrollPageToTop();
+    },
+    backToLandingFromLogin: () => {
+      setShowLoginModal(false);
+      setDemoNotice(null);
+      setShowLandingPage(true);
+      scrollPageToTop();
+    },
+  };
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+
+    const pushGuard = () => {
+      try {
+        window.history.pushState({ cometGuard: true, ts: Date.now() }, '', window.location.href);
+      } catch {
+        // ignore history errors inside restricted iframes
+      }
+    };
+
+    // Mantém uma entrada sentinela no histórico para interceptar a seta/gesto Voltar do celular/tablet
+    if (!window.history.state?.cometGuard) {
+      pushGuard();
+    }
+
+    const handlePopState = () => {
+      const snap = navSnapshotRef.current;
+
+      // 1. Se o popup de confirmação já estiver aberto, fecha e mantém o usuário no app
+      if (snap.exitConfirmMode) {
+        setExitConfirmMode(null);
+        pushGuard();
+        return;
+      }
+
+      // 2. Fecha overlays e telas filhas dentro do COMET em vez de sair do app
+      if (snap.showOffersScreen) {
+        setShowOffersScreen(false);
+        pushGuard();
+        return;
+      }
+
+      if (snap.hasHistoricalRecord) {
+        snap.closeToOrigin(true);
+        pushGuard();
+        return;
+      }
+
+      if (snap.view === 'report') {
+        snap.closeToOrigin(true);
+        pushGuard();
+        return;
+      }
+
+      if (snap.view === 'reports_center') {
+        snap.backToDashboard();
+        pushGuard();
+        return;
+      }
+
+      if (snap.view === 'assessment') {
+        // Pede confirmação para pausar o teste (mantendo progresso salvo em stand-by)
+        setExitConfirmMode('assessment');
+        pushGuard();
+        return;
+      }
+
+      // 3. Permite que dashboards internos (Pessoal / Empresa / Admin) interceptem o Voltar primeiro
+      const backEvent = new CustomEvent('comet-navigate-back', { cancelable: true });
+      const notCancelled = window.dispatchEvent(backEvent);
+      if (!notCancelled) {
+        pushGuard();
+        return;
+      }
+
+      // 4. Se estiver na tela de login vinda da landing, volta para a landing
+      if (!snap.hasUser && snap.showLoginModal && !snap.hasPendingInvite) {
+        snap.backToLandingFromLogin();
+        pushGuard();
+        return;
+      }
+
+      // 5. Já na tela raiz: segura o histórico e pergunta se realmente deseja sair do sistema
+      pushGuard();
+      setExitConfirmMode('app');
+    };
+
+    const persistStandby = () => {
+      const snap = navSnapshotRef.current;
+      if (!snap.hasUser || snap.isDemoActive) return;
+      savePersistedEnteredApp(true);
+      if (snap.view === 'dashboard' || snap.view === 'assessment' || snap.view === 'reports_center') {
+        saveActiveView(snap.userId, snap.view);
+      }
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'hidden') {
+        persistStandby();
+      }
+    };
+
+    window.addEventListener('popstate', handlePopState);
+    window.addEventListener('pagehide', persistStandby);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
+    return () => {
+      window.removeEventListener('popstate', handlePopState);
+      window.removeEventListener('pagehide', persistStandby);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
+  }, []);
+
+  const handleConfirmExitModal = () => {
+    const mode = exitConfirmMode;
+    setExitConfirmMode(null);
+    if (mode === 'assessment') {
+      if (currentUser?.id && !isDemoActive) {
+        saveActiveView(currentUser.id, 'dashboard');
+      }
+      setView('dashboard');
+      scrollPageToTop();
+      return;
+    }
+    if (currentUser || isDemoActive) {
+      handleLogout();
+      return;
+    }
+    try {
+      window.history.go(-2);
+    } catch {
+      // ignore
+    }
+  };
+
+  const exitConfirmModalEl = (
+    <ExitConfirmModal
+      mode={exitConfirmMode}
+      isAuthenticated={Boolean(currentUser || isDemoActive)}
+      onStay={() => setExitConfirmMode(null)}
+      onConfirmExit={handleConfirmExitModal}
+    />
+  );
+
   // Quando o colaborador abre um link de teste da empresa, exibe APENAS a página explicativa + "Iniciar Teste"
   if (pendingInvite && !inviteIntroAccepted && !showLoginModal) {
     return (
@@ -2772,6 +2979,7 @@ export default function App() {
           demoNotice={demoNotice}
         />
         <PWAInstallPopup />
+        {exitConfirmModalEl}
       </>
     );
   }
@@ -2792,6 +3000,7 @@ export default function App() {
           onToggleFullscreen={toggleFullscreen}
         />
         <PWAInstallPopup />
+        {exitConfirmModalEl}
       </>
     );
   }
@@ -3746,6 +3955,7 @@ export default function App() {
       <PWAInstallPopup />
       <CloudAutoUpdateToast />
       <SubmissionStatusToast />
+      {exitConfirmModalEl}
     </div>
   );
 }
