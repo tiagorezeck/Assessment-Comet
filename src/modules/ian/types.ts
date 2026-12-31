@@ -23,7 +23,43 @@ export type IanActionType =
   | 'open_my_results'
   | 'open_report_center'
   | 'open_offers'
-  | 'navigate_section';
+  | 'navigate_section'
+  | 'create_squad'
+  | 'create_invite_link'
+  | 'update_pdi_status'
+  | 'save_memory_note'
+  | 'open_profile_360';
+
+export interface IanSquadProposal {
+  name: string;
+  objective?: string;
+  deadline?: string;
+  leaderName?: string;
+  leaderId?: string;
+  memberNames?: string[];
+  memberIds?: string[];
+  targetArea?: string;
+}
+
+export interface IanInviteProposal {
+  testId: string;
+  department?: string;
+  audience?: 'colaborador' | 'candidato';
+  jobTitle?: string;
+  label?: string;
+}
+
+export interface IanPdiProposal {
+  actionId: string;
+  status: 'pendente' | 'em_andamento' | 'concluido';
+  targetDate?: string;
+  title?: string;
+}
+
+export interface IanMemoryProposal {
+  content: string;
+  category?: 'objetivo' | 'preferencia' | 'contexto';
+}
 
 export interface IanAction {
   id: string;
@@ -36,6 +72,12 @@ export interface IanAction {
   sectionId?: string;
   reportMode?: 'tabs' | 'complete';
   autoExecute?: boolean;
+  squadProposal?: IanSquadProposal;
+  inviteProposal?: IanInviteProposal;
+  pdiProposal?: IanPdiProposal;
+  memoryProposal?: IanMemoryProposal;
+  memberName?: string;
+  collaboratorKey?: string;
 }
 
 export interface IanRecommendedTest {
@@ -144,6 +186,47 @@ export interface IanContextSnapshot {
   unlockedTestIds: string[];
   hasAnyPdi: boolean;
   pdiSourceSummary?: string;
+  unifiedPdiSummary?: {
+    totalActions: number;
+    doneCount: number;
+    inProgressCount: number;
+    pendingCount: number;
+    items: Array<{
+      id: string;
+      source: string;
+      title: string;
+      action: string;
+      status: 'pendente' | 'em_andamento' | 'concluido';
+      targetDate?: string;
+    }>;
+  };
+  integratedPdiSummary?: {
+    cycleTitle: string;
+    cycleGoal: string;
+    durationDays: number;
+    weeklyHours: string;
+    doneCount: number;
+    totalCount: number;
+    executiveDiagnosis: string;
+    feedingTestLabels: string[];
+    actions: Array<{
+      id: string;
+      title: string;
+      action: string;
+      weeklyHabit: string;
+      sourceLabels: string[];
+      status: 'pendente' | 'em_andamento' | 'concluido';
+      privacy: 'privado' | 'compartilhavel';
+      targetDate?: string;
+    }>;
+  };
+  retestDeltas?: Array<{
+    testId: string;
+    testName: string;
+    previousDate: string;
+    latestDate: string;
+    summary: string;
+  }>;
   teamSummary?: {
     companyId: string;
     companyName: string;
@@ -152,6 +235,51 @@ export interface IanContextSnapshot {
     uniqueDiscCount: number;
     totalCompanyTests: number;
     styleCounts: Record<DiscStyle, number>;
+    areaDistribution?: Array<{
+      area: string;
+      count: number;
+      styles: Record<DiscStyle, number>;
+    }>;
+    savedSquads?: Array<{
+      id: string;
+      name: string;
+      objective?: string;
+      deadline?: string;
+      leaderId?: string | null;
+      leaderName?: string;
+      memberNames: string[];
+      memberCount: number;
+      targetArea?: string | null;
+    }>;
+    candidatesSummary?: {
+      totalCandidates: number;
+      candidates: Array<{
+        id: string;
+        name: string;
+        jobTitle?: string;
+        primaryStyle?: DiscStyle;
+        blendKey?: string | null;
+        scores?: Scores;
+        completedAt: string;
+      }>;
+    };
+    activeInviteLinks?: Array<{
+      id: string;
+      label: string;
+      department?: string;
+      audience: 'colaborador' | 'candidato';
+      jobTitle?: string;
+      testIds: string[];
+      usedCount: number;
+      maxUses?: number | null;
+    }>;
+    pendingByArea?: Array<{
+      area: string;
+      totalDisc: number;
+      missingLeadershipTest: number;
+      missingLeadershipNames: string[];
+    }>;
+    truncatedMembers?: boolean;
     members: IanTeamMemberSummary[];
   };
   offerContext?: {
@@ -275,6 +403,8 @@ export interface IanNavigationContext {
     | 'company_interrelations'
     | 'company_leaders'
     | 'company_link'
+    | 'company_candidates'
+    | 'company_sync'
     | 'admin';
   pageLabel?: string;
   testId?: string;
@@ -302,6 +432,7 @@ export interface IanDashboardBridge {
   onOpenOffers?: (highlightTestId?: string) => void;
   onNavigateSection?: (sectionId: string) => void;
   onOpenCompanyTestsLinks?: () => void;
+  onOpenProfile360?: () => void;
   externalContexts?: IanExternalContextEnvelope[];
   navigationContext?: IanNavigationContext;
 }

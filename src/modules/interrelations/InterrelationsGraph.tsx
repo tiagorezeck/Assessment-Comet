@@ -207,6 +207,20 @@ export const InterrelationsGraph: React.FC<InterrelationsGraphProps> = ({
   }, [squads, activeSquadId, resolvedSquadKey]);
 
   useEffect(() => {
+    const handleExternalSquadsUpdate = () => {
+      const loaded = loadSavedSquads(resolvedSquadKey);
+      skipNextSaveRef.current = true;
+      setSquads(loaded.squads);
+      setActiveSquadId(loaded.activeSquadId);
+      setSquadsSavedAt(
+        new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
+      );
+    };
+    window.addEventListener('comet-squads-updated', handleExternalSquadsUpdate);
+    return () => window.removeEventListener('comet-squads-updated', handleExternalSquadsUpdate);
+  }, [resolvedSquadKey]);
+
+  useEffect(() => {
     const handleOutside = (e: MouseEvent) => {
       if (areaDropdownRef.current && !areaDropdownRef.current.contains(e.target as Node)) {
         setIsAreaDropdownOpen(false);

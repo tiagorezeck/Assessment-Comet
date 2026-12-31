@@ -2,10 +2,20 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { CompletedTestRecord } from '../../types/auth';
 import { FONT, SANS } from '../../data/discData';
 import { memoryStore } from '../../modules/database/memoryCloudStore';
+import { IntegratedPdiPanel } from './IntegratedPdiPanel';
 import {
+  INTEGRATED_PDI_EVENT,
+  IntegratedPdiAction,
+  IntegratedPdiStore,
+  loadIntegratedPdiStore,
+  saveIntegratedPdiStore,
+} from './integratedPdiStore';
+import {
+  ArrowUpRight,
   CheckCircle2,
   Circle,
   Clock,
+  Sparkles,
   Target,
   ChevronDown,
   ChevronUp,
@@ -35,8 +45,10 @@ interface UnifiedPdiAction {
 
 interface UnifiedPdiCardProps {
   userId: string;
+  userName?: string;
   tests: CompletedTestRecord[];
   onViewReport: (record: CompletedTestRecord, options?: { initialTab?: string }) => void;
+  onLaunchTest?: (testId: string) => void;
 }
 
 function buildPdiStorageKey(userId: string): string {
@@ -61,19 +73,45 @@ function loadCheckins(storageKey: string): Record<string, UnifiedPdiCheckinState
 
 export const UnifiedPdiCard: React.FC<UnifiedPdiCardProps> = ({
   userId,
+  userName = 'Profissional',
   tests,
   onViewReport,
+  onLaunchTest,
 }) => {
   const storageKey = useMemo(() => buildPdiStorageKey(userId), [userId]);
   const [checkins, setCheckins] = useState<Record<string, UnifiedPdiCheckinState>>(() =>
     loadCheckins(storageKey)
   );
+  const [integratedStore, setIntegratedStore] = useState<IntegratedPdiStore>(() =>
+    loadIntegratedPdiStore(userId)
+  );
+  const [activeTab, setActiveTab] = useState<'integrated' | 'individual'>('integrated');
   const [expanded, setExpanded] = useState(true);
   const [sourceFilter, setSourceFilter] = useState<string>('all');
+  const [promotedToast, setPromotedToast] = useState<string | null>(null);
 
   useEffect(() => {
     setCheckins(loadCheckins(storageKey));
+    const handleExternalPdiUpdate = () => {
+      setCheckins(loadCheckins(storageKey));
+    };
+    window.addEventListener('comet-unified-pdi-updated', handleExternalPdiUpdate);
+    return () => window.removeEventListener('comet-unified-pdi-updated', handleExternalPdiUpdate);
   }, [storageKey]);
+
+  useEffect(() => {
+    setIntegratedStore(loadIntegratedPdiStore(userId));
+    const handleIntUpdate = () => {
+      setIntegratedStore(loadIntegratedPdiStore(userId));
+    };
+    window.addEventListener(INTEGRATED_PDI_EVENT, handleIntUpdate);
+    return () => window.removeEventListener(INTEGRATED_PDI_EVENT, handleIntUpdate);
+  }, [userId]);
+
+  const handleUpdateIntegratedStore = (next: IntegratedPdiStore) => {
+    setIntegratedStore(next);
+    saveIntegratedPdiStore(userId, next);
+  };
 
   const actions = useMemo<UnifiedPdiAction[]>(() => {
     const list: UnifiedPdiAction[] = [];
@@ -188,7 +226,51 @@ export const UnifiedPdiCard: React.FC<UnifiedPdiCardProps> = ({
     return list;
   }, [tests]);
 
-  if (actions.length === 0) return null;
+  if (actions.length === 0 && tests.length === 0) return null;
+
+  const promoteToIntegratedCycle = (item: UnifiedPdiAction) => {
+    const newAction: IntegratedPdiAction = {
+      id: `ipdi_from_${item.id}_${Date.now()}`,
+      title: item.title,
+      action: item.action,
+      weeklyHabit: item.meta || 'Praticar e revisar avanço semanalmente.',
+      sourceTestIds: [item.record.testType || 'disc'],
+      sourceLabels: [item.source],
+      why: `Trazida do seu relatório individual de ${item.source}.`,
+      status: getItemState(item).status,
+      privacy: item.source === 'IE' || item.source === 'Roda da Vida' ? 'privado' : 'compartilhavel',
+      targetDate: getItemState(item).targetDate,
+      origin: 'individual',
+    };
+    if (integratedStore.activeCycle) {
+      handleUpdateIntegratedStore({
+        ...integratedStore,
+        activeCycle: {
+          ...integratedStore.activeCycle,
+          actions: [...integratedStore.activeCycle.actions, newAction],
+        },
+      });
+    } else {
+      handleUpdateIntegratedStore({
+        ...integratedStore,
+        activeCycle: {
+          id: `cycle_${Date.now()}`,
+          cycleTitle: 'Meu Ciclo Focado — PDI Integrado',
+          cycleGoal: 'Executar minhas ações prioritárias selecionadas',
+          durationDays: 90,
+          weeklyHours: '2 a 4h/semana',
+          startedAt: new Date().toISOString(),
+          endsAt: new Date(Date.now() + 90 * 86400_000).toISOString(),
+          executiveDiagnosis: 'Ciclo iniciado com ações escolhidas diretamente dos seus relatórios individuais. Você pode clicar em "Recalibrar" para o IAN cruzar todos os testes.',
+          feedingTestLabels: [item.source],
+          actions: [newAction],
+          generatedBy: 'local',
+        },
+      });
+    }
+    setPromotedToast(`"${item.title}" adicionada ao Plano Integrado!`);
+    setTimeout(() => setPromotedToast(null), 2800);
+  };
 
   const getItemState = (item: UnifiedPdiAction): UnifiedPdiCheckinState => {
     const saved = checkins[item.id];
@@ -240,7 +322,17 @@ export const UnifiedPdiCard: React.FC<UnifiedPdiCardProps> = ({
 
   const completedCount = actions.filter((a) => getItemState(a).status === 'concluido').length;
   const inProgressCount = actions.filter((a) => getItemState(a).status === 'em_andamento').length;
-  const progressPct = Math.round((completedCount / actions.length) * 100);
+  const progressPct = actions.length > 0 ? Math.round((completedCount / actions.length) * 100) : 0;
+
+  const activeCycle = integratedStore.activeCycle;
+  const intDone = activeCycle ? activeCycle.actions.filter((a) => a.status === 'concluido').length : 0;
+  const intTotal = activeCycle ? activeCycle.actions.length : 0;
+  const headerDone = activeTab === 'integrated' && intTotal > 0 ? intDone : completedCount;
+  const headerTotal = activeTab === 'integrated' && intTotal > 0 ? intTotal : actions.length;
+  const headerPct =
+    activeTab === 'integrated' && intTotal > 0
+      ? Math.round((intDone / intTotal) * 100)
+      : progressPct;
 
   return (
     <section
@@ -257,26 +349,32 @@ export const UnifiedPdiCard: React.FC<UnifiedPdiCardProps> = ({
               style={{ fontFamily: FONT }}
               className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white truncate"
             >
-              Meu PDI Unificado
+              Meu PDI — Integrado & Individual
             </h2>
             <p className="text-[11px] text-slate-500 dark:text-slate-400">
-              {completedCount} de {actions.length} concluída(s) · {inProgressCount} em andamento · Check-in salvo automaticamente
+              {activeTab === 'integrated'
+                ? activeCycle
+                  ? `${intDone} de ${intTotal} prioridade(s) concluída(s) · Ciclo ${activeCycle.durationDays} dias`
+                  : 'Monte seu plano focado cruzando todos os testes feitos com o IAN'
+                : `${completedCount} de ${actions.length} concluída(s) · ${inProgressCount} em andamento · Check-in salvo automaticamente`}
             </p>
           </div>
         </div>
 
         <div className="flex items-center gap-3">
-          <div className="flex items-center gap-2">
-            <div className="w-24 sm:w-32 h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
-              <div
-                className="h-full rounded-full bg-gradient-to-r from-[#F26522] to-emerald-500 transition-all duration-500"
-                style={{ width: `${Math.max(progressPct, completedCount > 0 ? 6 : 0)}%` }}
-              />
+          {headerTotal > 0 && (
+            <div className="flex items-center gap-2">
+              <div className="w-24 sm:w-32 h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                <div
+                  className="h-full rounded-full bg-gradient-to-r from-[#F26522] to-emerald-500 transition-all duration-500"
+                  style={{ width: `${Math.max(headerPct, headerDone > 0 ? 6 : 0)}%` }}
+                />
+              </div>
+              <span className="text-xs font-black font-mono tabular-nums text-slate-900 dark:text-white">
+                {headerPct}%
+              </span>
             </div>
-            <span className="text-xs font-black font-mono tabular-nums text-slate-900 dark:text-white">
-              {progressPct}%
-            </span>
-          </div>
+          )}
 
           <button
             type="button"
@@ -290,7 +388,54 @@ export const UnifiedPdiCard: React.FC<UnifiedPdiCardProps> = ({
       </div>
 
       {expanded && (
-        <div className="p-4 sm:p-5 space-y-3">
+        <div className="p-4 sm:p-5 space-y-4">
+          {/* Seletor Híbrido: Plano Integrado IAN × Ações Individuais por Teste */}
+          <div className="flex items-center gap-2 flex-wrap border-b border-slate-100 dark:border-slate-800 pb-3">
+            <button
+              type="button"
+              onClick={() => setActiveTab('integrated')}
+              className={`px-3.5 py-2 rounded-xl text-xs font-extrabold inline-flex items-center gap-1.5 border transition-all cursor-pointer ${
+                activeTab === 'integrated'
+                  ? 'bg-[#F26522] text-white border-[#F26522] shadow-xs'
+                  : 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-[#F26522]/50'
+              }`}
+            >
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>Plano Integrado IAN{activeCycle ? ` (${intDone}/${intTotal})` : ''}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('individual')}
+              className={`px-3.5 py-2 rounded-xl text-xs font-extrabold inline-flex items-center gap-1.5 border transition-all cursor-pointer ${
+                activeTab === 'individual'
+                  ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-950 border-slate-900 dark:border-white'
+                  : 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-indigo-400'
+              }`}
+            >
+              <Target className="w-3.5 h-3.5" />
+              <span>Ações por Teste ({actions.length})</span>
+            </button>
+            {promotedToast && (
+              <span className="text-[11px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 px-2.5 py-1 rounded-lg">
+                {promotedToast}
+              </span>
+            )}
+          </div>
+
+          {activeTab === 'integrated' ? (
+            <IntegratedPdiPanel
+              userName={userName}
+              tests={tests}
+              store={integratedStore}
+              onUpdateStore={handleUpdateIntegratedStore}
+              onLaunchTest={onLaunchTest}
+            />
+          ) : actions.length === 0 ? (
+            <div className="p-6 rounded-2xl border border-dashed border-slate-200 dark:border-slate-700 text-center text-xs text-slate-500">
+              Conclua avaliações como DISC, IE, Roda da Vida & Competências ou Liderança para ver as ações individuais aqui.
+            </div>
+          ) : (
+            <div className="space-y-3">
           {sources.length > 1 && (
             <div className="flex items-center gap-1.5 flex-wrap">
               <button
@@ -414,19 +559,32 @@ export const UnifiedPdiCard: React.FC<UnifiedPdiCardProps> = ({
                       </label>
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={() => onViewReport(item.record, item.openOptions)}
-                      className="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1 cursor-pointer"
-                    >
-                      <span>Ver relatório</span>
-                      <ExternalLink className="w-3 h-3" />
-                    </button>
+                    <div className="flex items-center gap-2.5">
+                      <button
+                        type="button"
+                        onClick={() => promoteToIntegratedCycle(item)}
+                        className="text-[10px] font-bold text-[#F26522] hover:underline flex items-center gap-0.5 cursor-pointer"
+                        title="Trazer esta ação para o ciclo focado do Plano Integrado"
+                      >
+                        <ArrowUpRight className="w-3 h-3" />
+                        <span>No ciclo</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onViewReport(item.record, item.openOptions)}
+                        className="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1 cursor-pointer"
+                      >
+                        <span>Ver relatório</span>
+                        <ExternalLink className="w-3 h-3" />
+                      </button>
+                    </div>
                   </div>
                 </div>
               );
             })}
           </div>
+            </div>
+          )}
         </div>
       )}
     </section>

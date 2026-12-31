@@ -41,6 +41,8 @@ import { FONT, SANS } from '../../data/discData';
 import { AuthUser, CompletedTestRecord } from '../../types/auth';
 import { AUTH_STORE_EVENT } from '../auth/authStore';
 import {
+  buildInviteUrl,
+  createCompanyTestInviteLink,
   getCompanyTestBalance,
   isTestUnlockedForUser,
   LICENSING_EVENT,
@@ -151,6 +153,7 @@ export const IanWorkspace: React.FC<IanWorkspaceProps> = ({
   onOpenOffers,
   onNavigateSection,
   onOpenCompanyTestsLinks,
+  onOpenProfile360,
   externalContexts,
   navigationContext,
   suppressAutoOpen = false,
@@ -198,6 +201,19 @@ export const IanWorkspace: React.FC<IanWorkspaceProps> = ({
   const effectiveOnNavigateSection = liveBridge?.onNavigateSection || onNavigateSection;
   const effectiveOnOpenCompanyTestsLinks =
     liveBridge?.onOpenCompanyTestsLinks || onOpenCompanyTestsLinks;
+  const effectiveOnOpenProfile360 = liveBridge?.onOpenProfile360 || onOpenProfile360;
+
+  useEffect(() => {
+    const bump = () => setContextTick((t) => t + 1);
+    window.addEventListener('comet-squads-updated', bump);
+    window.addEventListener('comet-unified-pdi-updated', bump);
+    window.addEventListener('comet-integrated-pdi-updated', bump);
+    return () => {
+      window.removeEventListener('comet-squads-updated', bump);
+      window.removeEventListener('comet-unified-pdi-updated', bump);
+      window.removeEventListener('comet-integrated-pdi-updated', bump);
+    };
+  }, []);
 
   const snapshot = useMemo(
     () => buildIanContextSnapshot(currentUser, companyId),
@@ -220,6 +236,7 @@ export const IanWorkspace: React.FC<IanWorkspaceProps> = ({
   const [editingMemoryText, setEditingMemoryText] = useState('');
   const [confirmClearModal, setConfirmClearModal] = useState<boolean>(false);
   const [dockHint, setDockHint] = useState<string | null>(null);
+  const [executedActionLabels, setExecutedActionLabels] = useState<Record<string, string>>({});
 
   const [storeState, setStoreState] = useState<IanUserStoreState>(
     () => loadIanUserStore(snapshot).state
@@ -926,6 +943,164 @@ export const IanWorkspace: React.FC<IanWorkspaceProps> = ({
         triggerAutonomousExecutionWindow(1250);
         effectiveOnOpenOffers(action.testId);
       }
+      return;
+    }
+
+    if (action.type === 'open_profile_360') {
+      if (effectiveOnOpenProfile360) {
+        handleMinimize('Perfil 360° aberto');
+        triggerAutonomousExecutionWindow(1250);
+        effectiveOnOpenProfile360();
+        setExecutedActionLabels((prev) => ({ ...prev, [action.id]: 'Perfil 360° aberto' }));
+      } else {
+        setDockHint('Abra o Painel Pessoal para visualizar seu Perfil 360°.');
+      }
+      return;
+    }
+
+    if (action.type === 'save_memory_note' && action.memoryProposal) {
+      const updated = addIanMemoryNote(
+        currentUser.id,
+        currentUser.role,
+        action.memoryProposal.content,
+        action.memoryProposal.category || 'contexto'
+      );
+      setMemoryNotes(updated);
+      setContextTick((t) => t + 1);
+      setExecutedActionLabels((prev) => ({ ...prev, [action.id]: 'Salvo na memória' }));
+      setDockHint('Nota salva na memória do IAN.');
+      return;
+    }
+
+    if (action.type === 'update_pdi_status' && action.pdiProposal) {
+      const safeKey = `comet_unified_pdi_v1:${String(currentUser.id || 'anon')
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9_-]+/g, '_')
+        .slice(0, 64) || 'anon'}`;
+      try {
+        const raw = memoryStore.getItem(safeKey);
+        const currentMap = raw ? JSON.parse(raw) || {} : {};
+        const nextMap = {
+          ...currentMap,
+          [action.pdiProposal.actionId]: {
+            ...(currentMap[action.pdiProposal.actionId] || {}),
+            status: action.pdiProposal.status,
+            ...(action.pdiProposal.targetDate ? { targetDate: action.pdiProposal.targetDate } : {}),
+            updatedAt: new Date().toISOString(),
+          },
+        };
+        memoryStore.setItem(safeKey, JSON.stringify(nextMap));
+        window.dispatchEvent(new CustomEvent('comet-unified-pdi-updated'));
+        setContextTick((t) => t + 1);
+        const statusText =
+          action.pdiProposal.status === 'concluido'
+            ? 'Concluído no PDI'
+            : action.pdiProposal.status === 'em_andamento'
+            ? 'Marcado em andamento'
+            : 'Marcado como pendente';
+        setExecutedActionLabels((prev) => ({ ...prev, [action.id]: statusText }));
+        setDockHint(`PDI Unificado atualizado: ${statusText}.`);
+      } catch {
+        setDockHint('Não foi possível atualizar o PDI agora.');
+      }
+      return;
+    }
+
+    if (action.type === 'create_squad' && action.squadProposal && snapshot.permissions.canManageTeam) {
+      const rawKey = snapshot.teamSummary?.companyId || companyId || currentUser.companyId || 'global';
+      const safeKey = `comet_squads_v1:${String(rawKey)
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9_-]+/g, '_')
+        .slice(0, 64) || 'global'}`;
+      const palette = ['#6366F1', '#10B981', '#F59E0B', '#EC4899', '#06B6D4', '#8B5CF6', '#F97316', '#14B8A6'];
+      try {
+        const raw = memoryStore.getItem(safeKey);
+        const parsed = raw ? JSON.parse(raw) : null;
+        const existingSquads = Array.isArray(parsed?.squads) ? parsed.squads : [];
+        const newId = `squad-ian-${Date.now()}`;
+        const nextIndex = existingSquads.length;
+        // Resolve IDs por nome caso o modelo tenha enviado só memberNames/leaderName
+        const members = snapshot.teamSummary?.members || [];
+        const findIdByName = (name?: string) => {
+          if (!name) return undefined;
+          const low = name.trim().toLowerCase();
+          return members.find((m) => m.name.trim().toLowerCase() === low || m.name.toLowerCase().includes(low))?.discRecordId;
+        };
+        const resolvedMemberIds = Array.from(
+          new Set([
+            ...(action.squadProposal.memberIds || []),
+            ...(action.squadProposal.memberNames || []).map(findIdByName).filter((id): id is string => Boolean(id)),
+          ])
+        );
+        const resolvedLeaderId =
+          action.squadProposal.leaderId ||
+          findIdByName(action.squadProposal.leaderName) ||
+          resolvedMemberIds[0] ||
+          null;
+        if (resolvedLeaderId && !resolvedMemberIds.includes(resolvedLeaderId)) {
+          resolvedMemberIds.unshift(resolvedLeaderId);
+        }
+        const newSquad = {
+          id: newId,
+          name: action.squadProposal.name,
+          color: palette[nextIndex % palette.length],
+          badge: `T${nextIndex + 1}`,
+          memberIds: resolvedMemberIds,
+          leaderId: resolvedLeaderId,
+          targetArea: null,
+          objective: action.squadProposal.objective || '',
+          deadline: action.squadProposal.deadline || '',
+        };
+        memoryStore.setItem(
+          safeKey,
+          JSON.stringify({
+            squads: [...existingSquads, newSquad],
+            activeSquadId: newId,
+            updatedAt: new Date().toISOString(),
+          })
+        );
+        window.dispatchEvent(new CustomEvent('comet-squads-updated'));
+        setContextTick((t) => t + 1);
+        setExecutedActionLabels((prev) => ({ ...prev, [action.id]: 'Time criado no gráfico' }));
+        setDockHint(`Time "${newSquad.name}" salvo com ${resolvedMemberIds.length} pessoa(s)!`);
+        if (effectiveOnNavigateSection) {
+          handleMinimize(`Time "${newSquad.name}" criado!`);
+          triggerAutonomousExecutionWindow(1250);
+          effectiveOnNavigateSection('interrelations');
+        }
+      } catch {
+        setDockHint('Não foi possível salvar o time agora.');
+      }
+      return;
+    }
+
+    if (action.type === 'create_invite_link' && action.inviteProposal && snapshot.permissions.canManageTeam) {
+      const targetCompanyId = snapshot.teamSummary?.companyId || companyId || currentUser.companyId;
+      const targetCompanyName = snapshot.teamSummary?.companyName || currentUser.companyName || 'Empresa';
+      if (!targetCompanyId) {
+        setDockHint('Selecione uma empresa para gerar o link.');
+        return;
+      }
+      const created = createCompanyTestInviteLink({
+        companyId: targetCompanyId,
+        companyName: targetCompanyName,
+        testId: action.inviteProposal.testId || 'disc',
+        department: action.inviteProposal.department,
+        audience: action.inviteProposal.audience || 'colaborador',
+        jobTitle: action.inviteProposal.jobTitle,
+        label: action.inviteProposal.label,
+      });
+      const url = buildInviteUrl(created);
+      if (navigator?.clipboard?.writeText) {
+        navigator.clipboard.writeText(url).catch(() => {});
+      }
+      window.dispatchEvent(new CustomEvent(LICENSING_EVENT));
+      setContextTick((t) => t + 1);
+      setExecutedActionLabels((prev) => ({ ...prev, [action.id]: 'Link criado e copiado' }));
+      setDockHint(`Link pronto e copiado: ${created.label}`);
+      return;
     }
   };
 
@@ -2300,32 +2475,53 @@ export const IanWorkspace: React.FC<IanWorkspaceProps> = ({
                               />
                             )}
 
-                            {/* Ações Reais no Sistema (abrir relatório, PDI, áreas, testes) */}
+                            {/* Ações Reais no Sistema (abrir relatório, PDI, áreas, testes, criar time/link/PDI/memória) */}
                             {msg.actions && msg.actions.length > 0 && (
                               <div className="flex flex-wrap gap-2">
-                                {msg.actions.map((action, idx) => (
-                                  <button
-                                    key={action.id || `${msg.id}_act_${idx}`}
-                                    type="button"
-                                    onClick={() => executeAction(action)}
-                                    className={`px-4 py-2.5 rounded-xl text-xs font-bold inline-flex items-center gap-2 transition-all cursor-pointer ${
-                                      idx === 0
-                                        ? 'bg-[#F26522] hover:bg-[#dc5618] text-white shadow-xs'
-                                        : 'bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-zinc-800 dark:text-zinc-100 hover:border-[#F26522]'
-                                    }`}
-                                  >
-                                    {action.type === 'open_pdi' ? (
-                                      <Target className="w-3.5 h-3.5" />
-                                    ) : action.type === 'open_area' ? (
-                                      <Layers className="w-3.5 h-3.5" />
-                                    ) : action.type === 'open_report_center' ? (
-                                      <BookOpen className="w-3.5 h-3.5" />
-                                    ) : (
-                                      <ExternalLink className="w-3.5 h-3.5" />
-                                    )}
-                                    <span>{action.label}</span>
-                                  </button>
-                                ))}
+                                {msg.actions.map((action, idx) => {
+                                  const doneLabel = executedActionLabels[action.id];
+                                  const isWriteAction =
+                                    action.type === 'create_squad' ||
+                                    action.type === 'create_invite_link' ||
+                                    action.type === 'update_pdi_status' ||
+                                    action.type === 'save_memory_note';
+                                  return (
+                                    <button
+                                      key={action.id || `${msg.id}_act_${idx}`}
+                                      type="button"
+                                      disabled={Boolean(doneLabel && isWriteAction)}
+                                      onClick={() => executeAction(action)}
+                                      className={`px-4 py-2.5 rounded-xl text-xs font-bold inline-flex items-center gap-2 transition-all ${
+                                        doneLabel
+                                          ? 'bg-emerald-600 text-white shadow-xs cursor-default'
+                                          : isWriteAction
+                                          ? 'bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs cursor-pointer'
+                                          : idx === 0
+                                          ? 'bg-[#F26522] hover:bg-[#dc5618] text-white shadow-xs cursor-pointer'
+                                          : 'bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-zinc-800 dark:text-zinc-100 hover:border-[#F26522] cursor-pointer'
+                                      }`}
+                                    >
+                                      {doneLabel ? (
+                                        <Check className="w-3.5 h-3.5" />
+                                      ) : action.type === 'open_pdi' || action.type === 'update_pdi_status' ? (
+                                        <Target className="w-3.5 h-3.5" />
+                                      ) : action.type === 'open_area' ? (
+                                        <Layers className="w-3.5 h-3.5" />
+                                      ) : action.type === 'open_report_center' ? (
+                                        <BookOpen className="w-3.5 h-3.5" />
+                                      ) : action.type === 'create_squad' ? (
+                                        <Users className="w-3.5 h-3.5" />
+                                      ) : action.type === 'save_memory_note' ? (
+                                        <Brain className="w-3.5 h-3.5" />
+                                      ) : action.type === 'create_invite_link' ? (
+                                        <Plus className="w-3.5 h-3.5" />
+                                      ) : (
+                                        <ExternalLink className="w-3.5 h-3.5" />
+                                      )}
+                                      <span>{doneLabel || action.label}</span>
+                                    </button>
+                                  );
+                                })}
                               </div>
                             )}
 

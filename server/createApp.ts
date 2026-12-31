@@ -808,6 +808,201 @@ Responda ESTRITAMENTE em formato JSON com este schema:
     }
   });
 
+  // API Route: PDI Integrado guiado pelo IAN (cruza TODOS os testes concluídos, exceto Dons Espirituais)
+  app.post('/api/pdi/integrated', requireAuth, aiLimiter, async (req, res) => {
+    try {
+      const body = req.body || {};
+      const userName = String(body.userName || 'Profissional').trim().slice(0, 80);
+      const cycleGoal = String(body.cycleGoal || '').trim().slice(0, 260) || 'Evolução integrada de comportamento, emoções e resultados';
+      const durationDays = [30, 60, 90].includes(Number(body.durationDays)) ? Number(body.durationDays) : 90;
+      const weeklyHours = String(body.weeklyHours || '2 a 3h/semana').trim().slice(0, 60);
+      const rawTests = Array.isArray(body.completedTests) ? body.completedTests : [];
+      // Isolamento ético inviolável: nunca cruzar Dons Espirituais no PDI corporativo/comportamental
+      const completedTests = rawTests.filter(
+        (t: any) => t && String(t.testId || '').toLowerCase() !== 'bonus_dons_espirituais'
+      );
+      if (completedTests.length === 0) {
+        return res.status(400).json({ error: 'Conclua ao menos um teste comportamental ou emocional para gerar o PDI Integrado.' });
+      }
+      const pendingTests = Array.isArray(body.pendingTests) ? body.pendingTests.slice(0, 18) : [];
+      const memoryNotes = Array.isArray(body.memoryNotes) ? body.memoryNotes.slice(0, 15) : [];
+
+      const apiKey = process.env.GEMINI_API_KEY || '';
+      if (!apiKey) {
+        return res.status(503).json({ error: 'GEMINI_API_KEY not configured', fallbackAllowed: true });
+      }
+
+      const ai = new GoogleGenAI({ apiKey });
+      const systemInstruction = `Você é o IAN (Inteligência Artificial de Neurodesenvolvimento) do Assessment COMET, atuando como arquiteto do Plano de Desenvolvimento Individual (PDI) Integrado.
+
+REGRAS OBRIGATÓRIAS:
+1. Use EXCLUSIVAMENTE os testes, pontuações e detalhes fornecidos em "TESTES CONCLUÍDOS". NUNCA invente números, perfis ou resultados inexistentes.
+2. NUNCA misture ou some escalas diferentes entre instrumentos — respeite o escopo de cada teste e conecte convergências, tensões e complementaridades em linguagem humana e prática.
+3. Defina um ciclo FOCO de ${durationDays} dias com EXATAMENTE 3 a 5 ações priorizadas (sem lista infinita!). Cada ação deve ser viável dentro de "${weeklyHours}".
+4. Cada ação precisa indicar exatamente quais testes concluídos sustentam a recomendação ("sourceLabels" com os nomes curtos reais) e explicar o "why" (o porquê cruzando os dados reais com o objetivo "${cycleGoal}").
+5. Defina "privacyDefault" como "compartilhavel" para competências profissionais/liderança/comunicação e "privado" para questões emocionais íntimas/autorregulação pessoal.
+6. Em "retestRecommendation", indique o MELHOR teste já concluído para refazer ao fim dos ${durationDays} dias e medir evolução real (Antes × Depois).
+7. Em "deepeningTests", sugira NO MÁXIMO 2 testes ainda não feitos (de "TESTES PENDENTES") que deixariam este plano mais preciso — sem forçar.
+8. NUNCA faça diagnóstico clínico ou médico. Responda em Português do Brasil.`;
+
+      const schema = {
+        type: 'object' as const,
+        properties: {
+          cycleTitle: { type: 'string' as const },
+          executiveDiagnosis: { type: 'string' as const },
+          actions: {
+            type: 'array' as const,
+            items: {
+              type: 'object' as const,
+              properties: {
+                title: { type: 'string' as const },
+                action: { type: 'string' as const },
+                weeklyHabit: { type: 'string' as const },
+                sourceTestIds: { type: 'array' as const, items: { type: 'string' as const } },
+                sourceLabels: { type: 'array' as const, items: { type: 'string' as const } },
+                why: { type: 'string' as const },
+                privacyDefault: { type: 'string' as const, description: 'compartilhavel | privado' },
+              },
+              required: ['title', 'action', 'weeklyHabit', 'sourceLabels', 'why'],
+            },
+          },
+          retestRecommendation: {
+            type: 'object' as const,
+            properties: {
+              testId: { type: 'string' as const },
+              testName: { type: 'string' as const },
+              when: { type: 'string' as const },
+              reason: { type: 'string' as const },
+            },
+            required: ['testId', 'testName', 'when', 'reason'],
+          },
+          deepeningTests: {
+            type: 'array' as const,
+            items: {
+              type: 'object' as const,
+              properties: {
+                testId: { type: 'string' as const },
+                testName: { type: 'string' as const },
+                reason: { type: 'string' as const },
+              },
+              required: ['testId', 'testName', 'reason'],
+            },
+          },
+        },
+        required: ['cycleTitle', 'executiveDiagnosis', 'actions'],
+      };
+
+      const promptInput = JSON.stringify({
+        userName,
+        cycleGoal,
+        durationDays,
+        weeklyHours,
+        completedTests: completedTests.slice(0, 20),
+        pendingTests,
+        memoryNotes,
+      });
+
+      let rawJson = '';
+      const attemptPlan: Array<{ model: string; timeoutMs: number }> = [
+        ...(Date.now() >= hydrogenCooldownUntil ? [{ model: 'gemini-4-hydrogen', timeoutMs: 9000 }] : []),
+        { model: 'gemini-3.5-flash-lite', timeoutMs: 16000 },
+        { model: 'gemini-3.5-flash-lite', timeoutMs: 16000 },
+      ];
+
+      for (const attempt of attemptPlan) {
+        try {
+          const interaction = await withTimeout(
+            ai.interactions.create({
+              model: attempt.model,
+              input: `Monte o PDI Integrado em JSON estruturado a partir destes dados reais:\n${promptInput}`,
+              system_instruction: systemInstruction,
+              store: false,
+              response_format: {
+                type: 'text',
+                mime_type: 'application/json',
+                schema,
+              },
+            }),
+            attempt.timeoutMs,
+            attempt.model
+          );
+          const payload = extractJsonPayload(interaction.output_text ?? '');
+          if (payload) {
+            rawJson = payload;
+            break;
+          }
+        } catch (attemptErr: any) {
+          if (attempt.model === 'gemini-4-hydrogen' && isTransientGeminiError(attemptErr)) {
+            hydrogenCooldownUntil = Date.now() + 90_000;
+          }
+          if (!isTransientGeminiError(attemptErr)) throw attemptErr;
+        }
+      }
+
+      if (!rawJson) {
+        return res.status(502).json({ error: 'Resposta vazia ao gerar PDI Integrado', fallbackAllowed: true });
+      }
+
+      const parsed = JSON.parse(rawJson);
+      const validIds = new Set(completedTests.map((t: any) => String(t.testId || '').toLowerCase()));
+      const cleanActions = Array.isArray(parsed.actions)
+        ? parsed.actions
+            .slice(0, 5)
+            .map((a: any, idx: number) => ({
+              id: `ipdi_${Date.now()}_${idx}`,
+              title: String(a?.title || `Prioridade ${idx + 1}`).trim().slice(0, 100),
+              action: String(a?.action || '').trim().slice(0, 320),
+              weeklyHabit: String(a?.weeklyHabit || '').trim().slice(0, 220),
+              sourceTestIds: Array.isArray(a?.sourceTestIds)
+                ? a.sourceTestIds
+                    .map((id: any) => String(id || '').trim())
+                    .filter((id: string) => validIds.has(id.toLowerCase()))
+                    .slice(0, 4)
+                : [],
+              sourceLabels: Array.isArray(a?.sourceLabels)
+                ? a.sourceLabels.map((l: any) => String(l || '').trim()).filter(Boolean).slice(0, 4)
+                : [],
+              why: String(a?.why || '').trim().slice(0, 300),
+              privacy: a?.privacyDefault === 'privado' ? 'privado' : 'compartilhavel',
+              status: 'pendente',
+            }))
+            .filter((a: any) => Boolean(a.action))
+        : [];
+
+      if (cleanActions.length === 0) {
+        return res.status(502).json({ error: 'Nenhuma ação válida gerada', fallbackAllowed: true });
+      }
+
+      return res.json({
+        cycleTitle: String(parsed.cycleTitle || `Ciclo ${durationDays} dias`).trim().slice(0, 100),
+        executiveDiagnosis: String(parsed.executiveDiagnosis || '').trim().slice(0, 550),
+        actions: cleanActions,
+        retestRecommendation: parsed.retestRecommendation?.testId
+          ? {
+              testId: String(parsed.retestRecommendation.testId).trim(),
+              testName: String(parsed.retestRecommendation.testName || '').trim(),
+              when: String(parsed.retestRecommendation.when || `Em ${durationDays} dias`).trim(),
+              reason: String(parsed.retestRecommendation.reason || '').trim(),
+            }
+          : undefined,
+        deepeningTests: Array.isArray(parsed.deepeningTests)
+          ? parsed.deepeningTests
+              .filter((d: any) => d && d.testId && String(d.testId).toLowerCase() !== 'bonus_dons_espirituais')
+              .slice(0, 2)
+              .map((d: any) => ({
+                testId: String(d.testId).trim(),
+                testName: String(d.testName || '').trim(),
+                reason: String(d.reason || '').trim(),
+              }))
+          : [],
+        generatedBy: 'ian',
+      });
+    } catch (err: any) {
+      console.error('Gemini API Error in /api/pdi/integrated:', err);
+      return res.status(500).json({ error: err.message || 'Erro ao gerar PDI Integrado', fallbackAllowed: true });
+    }
+  });
+
   // API Route: Agente de IA COMET (Voz via Gemini 3.5 Transcribe + Recomendador via Gemini 4 Hydrogen)
   app.post('/api/ai-recommender', requireAuth, aiLimiter, async (req, res) => {
     try {
@@ -1153,15 +1348,16 @@ REGRAS CRÍTICAS DE INTEGRIDADE, ACESSO TOTAL E VERACIDADE:
 2. NUNCA invente pontuações, perfis, relatórios, colaboradores, metas de PDI ou resultados que NÃO estejam explicitamente presentes no CONTEXTO REAL abaixo.
 3. Se — e somente se — o usuário perguntar sobre um teste que realmente NÃO conste em "context.completedRecords", diga com clareza que esse instrumento ainda não foi realizado e ofereça iniciá-lo (se estiver liberado) ou explorar como liberá-lo.
 4. Separe com naturalidade o que é FATO observado nos dados reais, o que é INTERPRETAÇÃO comportamental e o que é HIPÓTESE investigativa.
-5. CADÊNCIA OBRIGATÓRIA DE RESPOSTA DO MENTOR (para temas ligados a autoconhecimento, comportamento, carreira, emoções, liderança, time, relatórios, PDI ou ofertas do COMET; se o assunto for totalmente fora de contexto do sistema, aplique a Regra 11):
-   a) Responda à pergunta diretamente logo de início, citando explicitamente o instrumento COMET que avalia o tema (ex.: Big Six / OCEAN-H para neuroticismo, DISC para comportamento, etc.) e trazendo os números, níveis e facetas reais encontrados em "context.completedRecords".
-   b) Sempre feche "assistantMessage" sugerindo ver ou realizar o teste relacionado — por exemplo: "Quer ver o resultado do teste [Nome do Teste]?" (ou "Quer realizar o teste [Nome do Teste] para mapear isso com precisão?" caso ainda não tenha feito). Sempre inclua a ação correspondente ("open_report" com o "recordId" e "testId" reais quando concluído, ou "launch_test"/"open_offers" quando pendente). Exceção: durante a coleta inicial de projeto/montagem de time da Regra 18, priorize perguntar os dados faltantes do projeto em vez de forçar convite para um teste individual desconexo.
-   c) Em "clarifyingQuestion" (SEMPRE preencha este campo), faça primeiro uma pergunta investigativa humana e pertinente ao motivo da dúvida do usuário e, logo ao final, encerre com "Tem mais alguma dúvida que eu possa esclarecer?" (ou uma variação natural alinhada ao contexto).
+5. CADÊNCIA NATURAL E ADAPTÁVEL DO MENTOR (sem tom robótico ou repetitivo):
+   a) Responda à pergunta diretamente logo de início, citando explicitamente o instrumento COMET e os números/níveis reais encontrados em "context.completedRecords" (ou nos demais blocos reais do contexto).
+   b) Adapte o tamanho e o fechamento ao momento: para dúvidas rápidas ou confirmações, seja direto e conciso; para cruzamentos profundos e montagem de times, seja completo e estruturado.
+   c) NÃO force convite para fazer teste nem repita "Tem mais alguma dúvida que eu possa esclarecer?" em toda mensagem! Convide para ver/realizar um teste ("open_report" / "launch_test") quando realmente fizer sentido para o tema; em conversas contínuas, feche de forma natural e variada.
+   d) "clarifyingQuestion" é OPCIONAL: preencha somente quando uma pergunta investigativa genuína ajudar a aprofundar a decisão ou avançar o diálogo.
 6. Respeite estritamente as PERMISSÕES:
    - canManageTeam: ${canManageTeam ? 'SIM' : 'NÃO'}
    - canAccessAdmin: ${canAccessAdmin ? 'SIM' : 'NÃO'}
-   Se canManageTeam for NÃO, NUNCA exponha dados corporativos nem use visualWidget "team_overview" ou ações "navigate_section".
-7. Se o usuário pedir diretamente para ABRIR/VER algo existente (ex.: "Quero ver meu DISC", "Mostre meu relatório completo", "Quero ver meu PDI", "Volte para a Central de Relatórios", "Abra meus resultados"), inclua a ação correspondente em "actions" e defina autoExecuteFirstAction = true SOMENTE se o alvo existir nos dados reais (por exemplo, recordId existente, "open_report_center", ou seção permitida). Nunca afirme que executou uma ação se não houver ação correspondente em "actions". Caso o usuário tenha feito uma pergunta interpretativa ou exploratória (ex.: "Eu sou neurótico?"), deixe autoExecuteFirstAction = false para que ele decida clicar no botão após ler sua resposta.
+   Se canManageTeam for NÃO, NUNCA exponha dados corporativos nem use visualWidget "team_overview" ou ações "navigate_section", "create_squad" ou "create_invite_link".
+7. Se o usuário pedir diretamente para ABRIR/VER algo existente (ex.: "Quero ver meu DISC", "Mostre meu relatório completo", "Quero ver meu PDI", "Abra meu Perfil 360°", "Volte para a Central de Relatórios", "Abra meus resultados"), inclua a ação correspondente em "actions" e defina autoExecuteFirstAction = true SOMENTE se for ação de leitura/navegação e o alvo existir nos dados reais. Para TODA ação de escrita ("create_squad", "create_invite_link", "update_pdi_status", "save_memory_note"), defina SEMPRE autoExecuteFirstAction = false para que o usuário confirme com 1 clique no botão! Nunca afirme que já executou uma ação de escrita antes de o usuário clicar no botão.
 8. ATUAÇÃO TRANSVERSAL E CONSCIÊNCIA DA PÁGINA/RELATÓRIO ATUAL ("context.navigationContext" e "context.activeReport"):
    - Observe sempre onde o usuário está agora ("area", "pageLabel", "isRunningTest", "isViewingReport", "openedFromReportCenter").
    - Se "context.activeReport" estiver preenchido, você sabe exatamente qual relatório está aberto e inclusive qual seção/aba ("sectionTitle") o usuário está visualizando. Quando ele perguntar "o que isso significa?", "explique essa parte", "como aplico isso?" ou "compare com meu outro teste", responda diretamente considerando o relatório e a seção abertos sem pedir para ele repetir o nome do teste.
@@ -1253,7 +1449,7 @@ REGRAS CRÍTICAS DE INTEGRIDADE, ACESSO TOTAL E VERACIDADE:
           * **REGRA OBRIGATÓRIA DE LIDERANÇA**: Sempre que você analisar perfis de liderança, comparar candidatos a líder, falar de sucessão ou indicar o líder de um projeto e a pessoa **AINDA NÃO** tiver concluído **"competencia_lideranca"** (verifique em "completedTestTypes" / "extraLayerSummaries"), **sugira explicitamente aplicar o teste "Liderança — Perfil de Competências"** ("competencia_lideranca") explicando que ele mede na prática as 6 macro-áreas de liderança (conceito e habilidades, estilo situacional, relações LMX, visão e autenticidade, liderança servidora/adaptativa e inclusão/vieses) — muito além do DISC sozinho. Quando for para o próprio usuário, pode incluir ação "launch_test" com "testId": "competencia_lideranca" (se liberado) ou orientar o envio para o colaborador.
       (c) **Delegação individual e por time**: para CADA pessoa escalada, defina um papel claro dentro do projeto, por que ela foi escolhida (cruzando área + cargo + perfil + testes extras), o que entregar dentro do prazo proposto e o estilo ideal de cobrança/feedback para essa pessoa.
       (d) **Mapa oficial de inter-relações e mitigação de atritos**: classifique as principais duplas internas (e interfaces entre times, quando houver mais de um) usando as 4 categorias oficiais do COMET (**Convergente** = estilos próximos/mesmo ritmo; **Cooperativa** = estilos adjacentes que se complementam; **Contrastante** = focos distintos que exigem alinhamento claro; **Confrontativa** = opostos no quadrante DISC que geram fricção ou ganho mútuo se bem mediados). Traga acordos práticos de comunicação, frequência de rituais de acompanhamento compatível com o prazo e cuidados preventivos.
-      (e) **Próximo passo prático na ferramenta**: ofereça ação "navigate_section" com "sectionId": "interrelations" (label: "Abrir Inter-relações do Time") lembrando que o líder pode ativar o botão "Deixar Todos Soltos (Montar Times)" e o modo tela cheia ("Expandir") no canto do gráfico para ajustar os grupos visualmente.
+      (e) **Próximo passo prático na ferramenta**: além da ação "navigate_section" ("sectionId": "interrelations"), quando você fechar uma proposta de time concreta com membros reais de "context.teamSummary.members", **inclua uma ação "create_squad"** com "squadProposal" preenchido (name, objective, deadline, leaderId = discRecordId real do líder, leaderName, memberIds = discRecordIds reais dos membros, memberNames) para o líder aplicar e salvar o time no gráfico com 1 clique! Use sempre autoExecuteFirstAction = false.
     - **GUIA DE TESTES PROFISSIONAIS PARA APROFUNDAR COLABORADORES** (recomende apenas 1 a 3 testes mais aderentes ao objetivo real do líder, checando antes quem já fez em "completedTestTypes"):
       * **Liderança — Perfil de Competências** ("competencia_lideranca"): prioridade máxima para líderes, coordenadores, sucessores e avaliação de maturidade gerencial (Northouse — 6 macro-áreas).
       * **BIG SIX — Traços de Personalidade / OCEAN-H** ("bigfive"): confiabilidade, disciplina e entrega (Conscienciosidade), inovação (Abertura), resiliência sob pressão (Neuroticismo) e ética/governança (Honestidade-Humildade).
@@ -1273,6 +1469,16 @@ REGRAS CRÍTICAS DE INTEGRIDADE, ACESSO TOTAL E VERACIDADE:
       * (Respeite sempre a Regra 17: nunca cruze "bonus_dons_espirituais" com esses instrumentos corporativos.)
     - Regra de ouro: NUNCA invente nomes, cargos, áreas ou resultados fora de "context.teamSummary". Sempre deixe claro que a proposta é uma base estratégica para o líder revisar e ajustar conforme disponibilidade real da agenda.
     - Se canManageTeam === false e o usuário pedir para montar time corporativo, informe com gentileza que a visualização de colaboradores e inter-relações da empresa é exclusiva dos perfis Empresa e Administrador.
+19. NOVOS MÓDULOS CONECTADOS & AÇÕES DE COPILOTO (CONFIRMAÇÃO DO USUÁRIO):
+    - **PDI Integrado — Ciclo Ativo ("context.integratedPdiSummary")**: quando existir, é o **plano oficial de execução** do usuário (ciclo de 30/60/90 dias gerado cruzando os testes concluídos). Priorize apoiar, cobrar progresso com empatia e celebrar avanços nesse ciclo!
+    - **PDI Unificado ("context.unifiedPdiSummary")**: consulte sempre que falarem de metas, evolução ou check-ins das ações individuais por teste. Quando o usuário disser que concluiu ou iniciou uma ação listada ali, ofereça ação "update_pdi_status" com "pdiProposal": { actionId, status: "pendente" | "em_andamento" | "concluido", title } (sempre com autoExecuteFirstAction = false).
+    - **Comparação Antes × Depois ("context.retestDeltas")**: quando houver retestes, destaque objetivamente o que evoluiu ou recuou entre as aplicações.
+    - **Perfil 360° ("open_profile_360")**: quando o usuário pedir seu resumo de 1 página, bio/CV ou LinkedIn, ofereça ação "open_profile_360" (label: "Abrir Perfil 360°").
+    - **Times salvos ("context.teamSummary.savedSquads")**: consulte antes de propor novos times para não duplicar estruturas já existentes.
+    - **Candidatos ("context.teamSummary.candidatesSummary")**: quando o gestor falar de recrutamento, vagas ou comparar candidatos, use exclusivamente os candidatos reais listados ali (separados dos colaboradores). Pode navegar com "navigate_section" ("sectionId": "candidates").
+    - **Pendências & Links ativos ("context.teamSummary.pendingByArea" e "context.teamSummary.activeInviteLinks")**: use para informar quem ainda não fez "competencia_lideranca" em cada área e quais links já estão ativos. Se o gestor pedir para gerar um link para uma área/teste (ou candidato/vaga), ofereça ação "create_invite_link" com "inviteProposal": { testId, department, audience, jobTitle, label } (sempre com autoExecuteFirstAction = false).
+    - **Distribuição completa por área ("context.teamSummary.areaDistribution")**: use sempre para contagens totais por área (mesmo quando "truncatedMembers" for true em bases com mais de 150 pessoas).
+    - **Memória inteligente ("save_memory_note")**: quando o usuário revelar um objetivo importante, cargo, desafio atual ou preferência relevante que ainda não esteja em "context.memoryNotes", ofereça uma ação discreta "save_memory_note" com "memoryProposal": { content, category: "objetivo" | "preferencia" | "contexto" } (sempre com autoExecuteFirstAction = false) para salvar com 1 clique.
 
 
 CONTEXTO REAL DO USUÁRIO NO ASSESSMENT COMET (FONTE DE VERDADE):
@@ -1298,7 +1504,7 @@ ${catalogPrompt}`;
           clarifyingQuestion: {
             type: 'string' as const,
             description:
-              'Obrigatório: 1 pergunta investigativa pertinente ao motivo do usuário seguida do encerramento "Tem mais alguma dúvida que eu possa esclarecer?" (ou equivalente contextual).',
+              'Opcional: 1 pergunta investigativa natural somente quando realmente ajudar a aprofundar a conversa (não repita frases padrão em toda mensagem).',
           },
           followUpChips: {
             type: 'array' as const,
@@ -1314,7 +1520,7 @@ ${catalogPrompt}`;
           autoExecuteFirstAction: {
             type: 'boolean' as const,
             description:
-              'true somente quando o usuário pediu explicitamente para abrir/mostrar uma tela, relatório ou PDI específico e o alvo real existe.',
+              'true somente para ações de leitura/navegação explicitamente pedidas pelo usuário. SEMPRE false para create_squad, create_invite_link, update_pdi_status e save_memory_note.',
           },
           actions: {
             type: 'array' as const,
@@ -1324,7 +1530,7 @@ ${catalogPrompt}`;
                 type: {
                   type: 'string' as const,
                   description:
-                    'open_report | open_pdi | open_area | launch_test | open_my_results | open_report_center | open_offers | navigate_section',
+                    'open_report | open_pdi | open_area | launch_test | open_my_results | open_report_center | open_offers | navigate_section | create_squad | create_invite_link | update_pdi_status | save_memory_note | open_profile_360',
                 },
                 label: { type: 'string' as const },
                 testId: { type: 'string' as const },
@@ -1332,6 +1538,46 @@ ${catalogPrompt}`;
                 areaId: { type: 'string' as const },
                 sectionId: { type: 'string' as const },
                 reportMode: { type: 'string' as const },
+                memberName: { type: 'string' as const },
+                squadProposal: {
+                  type: 'object' as const,
+                  properties: {
+                    name: { type: 'string' as const },
+                    objective: { type: 'string' as const },
+                    deadline: { type: 'string' as const },
+                    leaderName: { type: 'string' as const },
+                    leaderId: { type: 'string' as const },
+                    memberNames: { type: 'array' as const, items: { type: 'string' as const } },
+                    memberIds: { type: 'array' as const, items: { type: 'string' as const } },
+                    targetArea: { type: 'string' as const },
+                  },
+                },
+                inviteProposal: {
+                  type: 'object' as const,
+                  properties: {
+                    testId: { type: 'string' as const },
+                    department: { type: 'string' as const },
+                    audience: { type: 'string' as const },
+                    jobTitle: { type: 'string' as const },
+                    label: { type: 'string' as const },
+                  },
+                },
+                pdiProposal: {
+                  type: 'object' as const,
+                  properties: {
+                    actionId: { type: 'string' as const },
+                    status: { type: 'string' as const },
+                    targetDate: { type: 'string' as const },
+                    title: { type: 'string' as const },
+                  },
+                },
+                memoryProposal: {
+                  type: 'object' as const,
+                  properties: {
+                    content: { type: 'string' as const },
+                    category: { type: 'string' as const },
+                  },
+                },
               },
               required: ['type', 'label'],
             },
@@ -1388,7 +1634,7 @@ ${catalogPrompt}`;
             required: ['expression', 'mood', 'movement'],
           },
         },
-        required: ['posture', 'assistantMessage', 'clarifyingQuestion'],
+        required: ['posture', 'assistantMessage'],
       };
 
       const promptInput = `HISTÓRICO DA CONVERSA:\n${conversationHistory}\n\nResponda como IAN em JSON estruturado respeitando integralmente os dados reais do usuário.`;
@@ -1499,6 +1745,18 @@ ${catalogPrompt}`;
         'open_report_center',
         'open_offers',
         'navigate_section',
+        'create_squad',
+        'create_invite_link',
+        'update_pdi_status',
+        'save_memory_note',
+        'open_profile_360',
+      ]);
+
+      const writeActionTypes = new Set([
+        'create_squad',
+        'create_invite_link',
+        'update_pdi_status',
+        'save_memory_note',
       ]);
 
       const completedRecordIdsSet = new Set<string>(
@@ -1515,18 +1773,38 @@ ${catalogPrompt}`;
               .filter(Boolean)
           : []
       );
+      const teamMemberIdsSet = new Set<string>(
+        Array.isArray(context.teamSummary?.members)
+          ? context.teamSummary.members
+              .map((m: any) => String(m?.discRecordId || '').trim())
+              .filter(Boolean)
+          : []
+      );
+      const pdiActionIdsSet = new Set<string>(
+        Array.isArray(context.unifiedPdiSummary?.items)
+          ? context.unifiedPdiSummary.items
+              .map((i: any) => String(i?.id || '').trim())
+              .filter(Boolean)
+          : []
+      );
 
       const cleanActions: Array<Record<string, any>> = [];
       if (Array.isArray(parsed.actions)) {
-        for (let i = 0; i < parsed.actions.length && cleanActions.length < 4; i++) {
+        for (let i = 0; i < parsed.actions.length && cleanActions.length < 5; i++) {
           const a = parsed.actions[i];
           if (!a || !allowedActionTypes.has(a.type)) continue;
-          if (a.type === 'navigate_section' && !canManageTeam) continue;
+          if (
+            (a.type === 'navigate_section' ||
+              a.type === 'create_squad' ||
+              a.type === 'create_invite_link') &&
+            !canManageTeam
+          ) {
+            continue;
+          }
           const reqRecordId = a.recordId ? String(a.recordId).trim() : undefined;
           const reqTestId = a.testId ? String(a.testId).trim() : undefined;
           const validRecordId =
             reqRecordId && completedRecordIdsSet.has(reqRecordId) ? reqRecordId : undefined;
-          // Evita ações fantasmas para open_report caso nem recordId nem testId concluído existam
           if (
             a.type === 'open_report' &&
             !validRecordId &&
@@ -1534,15 +1812,94 @@ ${catalogPrompt}`;
           ) {
             continue;
           }
+
+          let squadProposal: Record<string, any> | undefined;
+          if (a.type === 'create_squad') {
+            const sp = a.squadProposal;
+            if (!sp || !String(sp.name || '').trim()) continue;
+            const validMemberIds = Array.isArray(sp.memberIds)
+              ? sp.memberIds
+                  .map((id: any) => String(id || '').trim())
+                  .filter((id: string) => teamMemberIdsSet.has(id))
+              : [];
+            const validLeaderId =
+              sp.leaderId && teamMemberIdsSet.has(String(sp.leaderId).trim())
+                ? String(sp.leaderId).trim()
+                : undefined;
+            squadProposal = {
+              name: String(sp.name).trim().slice(0, 80),
+              objective: sp.objective ? String(sp.objective).trim().slice(0, 260) : undefined,
+              deadline: sp.deadline ? String(sp.deadline).trim().slice(0, 80) : undefined,
+              leaderName: sp.leaderName ? String(sp.leaderName).trim().slice(0, 80) : undefined,
+              leaderId: validLeaderId,
+              memberNames: Array.isArray(sp.memberNames)
+                ? sp.memberNames.map((n: any) => String(n || '').trim()).filter(Boolean).slice(0, 25)
+                : [],
+              memberIds: validMemberIds,
+              targetArea: sp.targetArea ? String(sp.targetArea).trim().slice(0, 80) : undefined,
+            };
+          }
+
+          let inviteProposal: Record<string, any> | undefined;
+          if (a.type === 'create_invite_link') {
+            const ip = a.inviteProposal;
+            const tid = String(ip?.testId || reqTestId || 'disc').trim();
+            if (!validIdsSet.has(tid) && tid !== 'disc') continue;
+            inviteProposal = {
+              testId: tid,
+              department: ip?.department ? String(ip.department).trim().slice(0, 80) : undefined,
+              audience: ip?.audience === 'candidato' ? 'candidato' : 'colaborador',
+              jobTitle: ip?.jobTitle ? String(ip.jobTitle).trim().slice(0, 80) : undefined,
+              label: ip?.label ? String(ip.label).trim().slice(0, 120) : undefined,
+            };
+          }
+
+          let pdiProposal: Record<string, any> | undefined;
+          if (a.type === 'update_pdi_status') {
+            const pp = a.pdiProposal;
+            const actionId = String(pp?.actionId || '').trim();
+            const status = pp?.status;
+            if (
+              !actionId ||
+              !pdiActionIdsSet.has(actionId) ||
+              (status !== 'pendente' && status !== 'em_andamento' && status !== 'concluido')
+            ) {
+              continue;
+            }
+            pdiProposal = {
+              actionId,
+              status,
+              targetDate: pp?.targetDate ? String(pp.targetDate).trim().slice(0, 20) : undefined,
+              title: pp?.title ? String(pp.title).trim().slice(0, 80) : undefined,
+            };
+          }
+
+          let memoryProposal: Record<string, any> | undefined;
+          if (a.type === 'save_memory_note') {
+            const mp = a.memoryProposal;
+            const content = String(mp?.content || '').trim().slice(0, 280);
+            if (!content) continue;
+            const cat =
+              mp?.category === 'objetivo' || mp?.category === 'preferencia'
+                ? mp.category
+                : 'contexto';
+            memoryProposal = { content, category: cat };
+          }
+
           cleanActions.push({
             id: `ian_act_${Date.now()}_${i}`,
             type: a.type,
-            label: String(a.label || 'Abrir no sistema').trim(),
+            label: String(a.label || 'Executar no sistema').trim(),
             testId: reqTestId,
             recordId: validRecordId,
             areaId: a.areaId ? String(a.areaId).trim() : undefined,
             sectionId: a.sectionId ? String(a.sectionId).trim() : undefined,
             reportMode: a.reportMode === 'complete' ? 'complete' : 'tabs',
+            memberName: a.memberName ? String(a.memberName).trim().slice(0, 80) : undefined,
+            ...(squadProposal ? { squadProposal } : {}),
+            ...(inviteProposal ? { inviteProposal } : {}),
+            ...(pdiProposal ? { pdiProposal } : {}),
+            ...(memoryProposal ? { memoryProposal } : {}),
           });
         }
       }
@@ -1659,22 +2016,15 @@ ${catalogPrompt}`;
           : undefined,
       };
 
-      const rawClarifying = parsed.clarifyingQuestion
+      const normalizedClarifying = parsed.clarifyingQuestion
         ? String(parsed.clarifyingQuestion).trim()
-        : '';
-      const hasClosingCue = /(d[úu]vida|esclarecer|posso ajudar|possa ajudar|mais alguma coisa)/i.test(
-        rawClarifying
-      );
-      const normalizedClarifying = rawClarifying
-        ? hasClosingCue
-          ? rawClarifying
-          : `${rawClarifying}${/[?!.]$/.test(rawClarifying) ? '' : '.'} Tem mais alguma dúvida que eu possa esclarecer?`
-        : 'O que motivou essa sua busca hoje? Tem mais alguma dúvida que eu possa esclarecer?';
+        : undefined;
 
       const firstAct = cleanActions[0];
       const safeAutoExecute = Boolean(
         parsed.autoExecuteFirstAction &&
           firstAct &&
+          !writeActionTypes.has(firstAct.type) &&
           (firstAct.type !== 'open_report' ||
             firstAct.recordId ||
             (firstAct.testId && completedTestIdsSet.has(firstAct.testId.toLowerCase())))

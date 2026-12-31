@@ -50,7 +50,7 @@ export async function sendIanTurn(params: {
 }): Promise<IanTurnResult> {
   const apiMessages = params.history
     .filter((m) => !m.id.startsWith('ian_welcome_'))
-    .slice(-14)
+    .slice(-24)
     .map((m) => ({ sender: m.sender, text: m.text }));
 
   if (params.userText) {

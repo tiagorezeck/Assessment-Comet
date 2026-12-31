@@ -620,6 +620,10 @@ export const CompanyDashboard: React.FC<CompanyDashboardProps> = ({
               ? 'company_leaders'
               : activeTab === 'link'
               ? 'company_link'
+              : activeTab === 'candidates'
+              ? 'company_candidates'
+              : activeTab === 'sync'
+              ? 'company_sync'
               : 'company_collaborators') as IanNavigationContext['area'],
           }}
           onViewReport={onViewReport}
@@ -637,7 +641,9 @@ export const CompanyDashboard: React.FC<CompanyDashboardProps> = ({
               sec === 'matrix' ||
               sec === 'interrelations' ||
               sec === 'leaders' ||
-              sec === 'link'
+              sec === 'link' ||
+              sec === 'candidates' ||
+              sec === 'sync'
             ) {
               handleSelectTab(sec);
             }

@@ -1,6 +1,8 @@
 import { AuthUser, CompletedTestRecord } from '../../types/auth';
 import { DiscStyle } from '../../types/disc';
+import { memoryStore } from '../database/memoryCloudStore';
 import { getStoredCompanies, getStoredTests } from '../auth/authStore';
+import { loadIntegratedPdiStore } from '../../components/personal/integratedPdiStore';
 import {
   getCompanyPlans,
   getCompanyQuotaLedger,
@@ -658,12 +660,14 @@ export function buildIanContextSnapshot(
     const comp =
       allCompanies.find((c) => c.id === (overrideCompanyId || currentUser.companyId)) ||
       allCompanies[0];
-    const companyTests =
+    const companyTestsAll =
       isAdmin && !overrideCompanyId
         ? allTests
         : comp
         ? allTests.filter((t) => t.companyId === comp.id)
         : [];
+    const companyTests = companyTestsAll.filter((t) => t.audience !== 'candidato');
+    const candidateTests = companyTestsAll.filter((t) => t.audience === 'candidato');
 
     const syntheticComp = comp || {
       id: overrideCompanyId || currentUser.companyId || 'empresa',
@@ -673,7 +677,8 @@ export function buildIanContextSnapshot(
       createdAt: '',
     };
 
-    const analytics = computeCompanyAnalytics(companyTests, syntheticComp, getInviteLinks());
+    const allInviteLinks = getInviteLinks();
+    const analytics = computeCompanyAnalytics(companyTests, syntheticComp, allInviteLinks);
     const styleCounts: Record<DiscStyle, number> = { D: 0, I: 0, S: 0, C: 0 };
     analytics.uniqueDiscMembers.forEach((m) => {
       if (m.primaryStyle) {
@@ -682,8 +687,60 @@ export function buildIanContextSnapshot(
     });
 
     const { bundleMap } = extractUniqueDiscMembersAndBundles(companyTests);
-    const members: IanTeamMemberSummary[] = Array.from(bundleMap.values())
-      .slice(0, 40)
+    const allBundles = Array.from(bundleMap.values());
+
+    // Distribuição completa por área (sem corte, mesmo acima de 150 pessoas)
+    const areaMap = new Map<
+      string,
+      { area: string; count: number; styles: Record<DiscStyle, number>; missingLead: string[]; missingLeadTotal: number }
+    >();
+    const memberNameById = new Map<string, string>();
+    for (const b of allBundles) {
+      memberNameById.set(b.discRecord.id, b.discRecord.participantName);
+      memberNameById.set(b.collaboratorKey, b.discRecord.participantName);
+      const areaName = (b.discRecord.department || '').trim() || 'Sem área definida';
+      const entry = areaMap.get(areaName) || {
+        area: areaName,
+        count: 0,
+        styles: { D: 0, I: 0, S: 0, C: 0 },
+        missingLead: [],
+        missingLeadTotal: 0,
+      };
+      entry.count += 1;
+      if (b.discRecord.primaryStyle) {
+        entry.styles[b.discRecord.primaryStyle] = (entry.styles[b.discRecord.primaryStyle] || 0) + 1;
+      }
+      const hasLid =
+        Boolean(b.lideranca) ||
+        b.completedTestTypes.some((t) =>
+          ['competencia_lideranca', 'competencia-lideranca', 'lideranca'].includes(t.toLowerCase())
+        );
+      if (!hasLid) {
+        entry.missingLeadTotal += 1;
+        if (entry.missingLead.length < 8) {
+          entry.missingLead.push(b.discRecord.participantName);
+        }
+      }
+      areaMap.set(areaName, entry);
+    }
+
+    const areaDistribution = Array.from(areaMap.values())
+      .sort((a, b) => b.count - a.count)
+      .map((a) => ({ area: a.area, count: a.count, styles: a.styles }));
+
+    const pendingByArea = Array.from(areaMap.values())
+      .filter((a) => a.missingLeadTotal > 0)
+      .sort((a, b) => b.missingLeadTotal - a.missingLeadTotal)
+      .slice(0, 15)
+      .map((a) => ({
+        area: a.area,
+        totalDisc: a.count,
+        missingLeadershipTest: a.missingLeadTotal,
+        missingLeadershipNames: a.missingLead,
+      }));
+
+    const members: IanTeamMemberSummary[] = allBundles
+      .slice(0, 150)
       .map((b) => {
         const extraLayerSummaries: string[] = [];
         if (b.lideranca) {
@@ -784,6 +841,80 @@ export function buildIanContextSnapshot(
         };
       });
 
+    // Squads/Times salvos no gráfico de Inter-relações
+    const normalizeSquadKey = (raw: string) =>
+      `comet_squads_v1:${String(raw || 'global')
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9_-]+/g, '_')
+        .slice(0, 64) || 'global'}`;
+    let savedSquads: NonNullable<IanContextSnapshot['teamSummary']>['savedSquads'] = undefined;
+    try {
+      const rawSquads =
+        memoryStore.getItem(normalizeSquadKey(syntheticComp.id)) ||
+        memoryStore.getItem(normalizeSquadKey(syntheticComp.name));
+      if (rawSquads) {
+        const parsed = JSON.parse(rawSquads);
+        if (Array.isArray(parsed?.squads)) {
+          savedSquads = parsed.squads
+            .filter((s: any) => s && typeof s.name === 'string')
+            .map((s: any) => {
+              const ids: string[] = Array.isArray(s.memberIds) ? s.memberIds : [];
+              const leaderName = s.leaderId ? memberNameById.get(s.leaderId) : undefined;
+              return {
+                id: String(s.id || s.name),
+                name: String(s.name),
+                objective: typeof s.objective === 'string' && s.objective.trim() ? s.objective.trim() : undefined,
+                deadline: typeof s.deadline === 'string' && s.deadline.trim() ? s.deadline.trim() : undefined,
+                leaderId: typeof s.leaderId === 'string' ? s.leaderId : null,
+                leaderName,
+                memberNames: ids.map((id) => memberNameById.get(id) || id).slice(0, 30),
+                memberCount: ids.length,
+                targetArea: s.targetArea || null,
+              };
+            })
+            .filter((s: any) => s.memberCount > 0 || s.objective || s.leaderName);
+        }
+      }
+    } catch {
+      // ignore malformed cache
+    }
+
+    // Candidatos (separados dos colaboradores)
+    const sortedCandidates = [...candidateTests].sort(
+      (a, b) => new Date(b.completedAt).getTime() - new Date(a.completedAt).getTime()
+    );
+    const candidatesSummary: NonNullable<IanContextSnapshot['teamSummary']>['candidatesSummary'] =
+      sortedCandidates.length > 0
+        ? {
+            totalCandidates: sortedCandidates.length,
+            candidates: sortedCandidates.slice(0, 25).map((c) => ({
+              id: c.id,
+              name: c.participantName,
+              jobTitle: c.jobTitle || c.participantRole,
+              primaryStyle: c.primaryStyle,
+              blendKey: c.blendKey,
+              scores: c.scores,
+              completedAt: c.completedAt,
+            })),
+          }
+        : undefined;
+
+    // Links de convite ativos da empresa
+    const activeInviteLinks = allInviteLinks
+      .filter((l) => l.active && l.companyId === syntheticComp.id)
+      .slice(0, 20)
+      .map((l) => ({
+        id: l.id,
+        label: l.label,
+        department: l.department,
+        audience: (l.audience === 'candidato' ? 'candidato' : 'colaborador') as 'colaborador' | 'candidato',
+        jobTitle: l.jobTitle,
+        testIds: l.testIds || [],
+        usedCount: l.usedCount || 0,
+        maxUses: l.maxUses ?? null,
+      }));
+
     teamSummary = {
       companyId: syntheticComp.id,
       companyName: syntheticComp.name,
@@ -791,7 +922,7 @@ export function buildIanContextSnapshot(
         new Set(
           [
             ...(syntheticComp.departmentList || []),
-            ...members.map((m) => (m.department || '').trim()),
+            ...areaDistribution.map((a) => a.area).filter((a) => a !== 'Sem área definida'),
           ].filter(Boolean)
         )
       ),
@@ -799,13 +930,268 @@ export function buildIanContextSnapshot(
       uniqueDiscCount: analytics.uniqueDiscMembers.length,
       totalCompanyTests: companyTests.length,
       styleCounts,
+      areaDistribution,
+      savedSquads: savedSquads && savedSquads.length > 0 ? savedSquads : undefined,
+      candidatesSummary,
+      activeInviteLinks: activeInviteLinks.length > 0 ? activeInviteLinks : undefined,
+      pendingByArea: pendingByArea.length > 0 ? pendingByArea : undefined,
+      truncatedMembers: allBundles.length > 150 ? true : undefined,
       members,
     };
   }
 
-  const hasAnyPdi = Boolean(latestDiscRecord || latestIeRecord || latestReacaoRecord);
+  // Resumo real do PDI Unificado (espelha os IDs e status salvos em comet_unified_pdi_v1:<userId>)
+  let unifiedPdiSummary: IanContextSnapshot['unifiedPdiSummary'] = undefined;
+  try {
+    const pdiSafeKey = `comet_unified_pdi_v1:${String(currentUser.id || 'anon')
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9_-]+/g, '_')
+      .slice(0, 64) || 'anon'}`;
+    const rawCheckins = memoryStore.getItem(pdiSafeKey);
+    const savedCheckins: Record<string, { status?: string; targetDate?: string }> = rawCheckins
+      ? JSON.parse(rawCheckins) || {}
+      : {};
+    const pdiItems: NonNullable<IanContextSnapshot['unifiedPdiSummary']>['items'] = [];
+
+    const ownIeRec = ownRecords.find((r) => r.testType === 'ie' && Array.isArray(r.ieResult?.pdiItems));
+    if (ownIeRec?.ieResult?.pdiItems) {
+      ownIeRec.ieResult.pdiItems.forEach((item: any, idx: number) => {
+        if (!item?.acaoPratica && !item?.comportamento) return;
+        const id = `ie:${item.id || idx}`;
+        const saved = savedCheckins[id];
+        const status =
+          saved?.status === 'concluido' || saved?.status === 'em_andamento' || saved?.status === 'pendente'
+            ? saved.status
+            : item.concluido
+            ? 'concluido'
+            : 'pendente';
+        pdiItems.push({
+          id,
+          source: 'IE',
+          title: item.dimensionName || item.comportamento || 'Inteligência Emocional',
+          action: String(item.acaoPratica || item.objetivo || item.comportamento).slice(0, 160),
+          status,
+          targetDate: saved?.targetDate,
+        });
+      });
+    }
+
+    const ownRodaRec = ownRecords.find(
+      (r) =>
+        (r.testType === 'roda_vida_competencias' || r.testType === 'roda-vida-competencias') &&
+        r.rodaVidaCompetenciasResult
+    );
+    if (ownRodaRec?.rodaVidaCompetenciasResult) {
+      (ownRodaRec.rodaVidaCompetenciasResult.wheelPdiPriorities || []).slice(0, 4).forEach((p, idx) => {
+        const id = `roda:${p.areaKey || idx}`;
+        const saved = savedCheckins[id];
+        const status =
+          saved?.status === 'concluido' || saved?.status === 'em_andamento' || saved?.status === 'pendente'
+            ? saved.status
+            : 'pendente';
+        pdiItems.push({
+          id,
+          source: 'Roda da Vida',
+          title: p.areaLabel || p.title,
+          action: String(p.actionPlan || p.why || '').slice(0, 160),
+          status,
+          targetDate: saved?.targetDate,
+        });
+      });
+      (ownRodaRec.rodaVidaCompetenciasResult.competenceActionPlan || []).slice(0, 4).forEach((c, idx) => {
+        const id = `comp:${c.competenceId ?? idx}`;
+        const saved = savedCheckins[id];
+        const status =
+          saved?.status === 'concluido' || saved?.status === 'em_andamento' || saved?.status === 'pendente'
+            ? saved.status
+            : 'pendente';
+        pdiItems.push({
+          id,
+          source: 'Competências',
+          title: c.name,
+          action: String(c.action || c.objective || '').slice(0, 160),
+          status,
+          targetDate: saved?.targetDate,
+        });
+      });
+    }
+
+    const ownLidRec = ownRecords.find(
+      (r) =>
+        (r.testType === 'competencia_lideranca' ||
+          r.testType === 'competencia-lideranca' ||
+          r.testType === 'lideranca') &&
+        Array.isArray(r.liderancaResult?.macroAreas)
+    );
+    if (ownLidRec?.liderancaResult?.macroAreas) {
+      [...ownLidRec.liderancaResult.macroAreas]
+        .filter((m) => typeof m.percentage === 'number' && m.percentage > 0 && m.percentage < 85)
+        .sort((a, b) => a.percentage - b.percentage)
+        .slice(0, 2)
+        .forEach((m) => {
+          const id = `lid:${m.key}`;
+          const saved = savedCheckins[id];
+          const status =
+            saved?.status === 'concluido' || saved?.status === 'em_andamento' || saved?.status === 'pendente'
+              ? saved.status
+              : 'pendente';
+          pdiItems.push({
+            id,
+            source: 'Liderança',
+            title: m.shortLabel || m.label,
+            action: `Evoluir "${m.label}" (atualmente em ${Math.round(m.percentage)}%).`,
+            status,
+            targetDate: saved?.targetDate,
+          });
+        });
+    }
+
+    const ownDiscRec = ownRecords.find((r) => r.testType === 'disc' && r.primaryStyle);
+    if (ownDiscRec && pdiItems.length === 0) {
+      const id = `disc:pdi:${ownDiscRec.id}`;
+      const saved = savedCheckins[id];
+      const status =
+        saved?.status === 'concluido' || saved?.status === 'em_andamento' || saved?.status === 'pendente'
+          ? saved.status
+          : 'pendente';
+      pdiItems.push({
+        id,
+        source: 'DISC',
+        title: `Plano DISC (${ownDiscRec.primaryStyle})`,
+        action: 'Revise seus pontos de atenção e registre metas práticas no relatório DISC.',
+        status,
+        targetDate: saved?.targetDate,
+      });
+    }
+
+    if (pdiItems.length > 0) {
+      unifiedPdiSummary = {
+        totalActions: pdiItems.length,
+        doneCount: pdiItems.filter((i) => i.status === 'concluido').length,
+        inProgressCount: pdiItems.filter((i) => i.status === 'em_andamento').length,
+        pendingCount: pdiItems.filter((i) => i.status === 'pendente').length,
+        items: pdiItems.slice(0, 20),
+      };
+    }
+  } catch {
+    // ignore malformed PDI cache
+  }
+
+  // Comparações de reteste (Antes × Depois) para testes próprios feitos 2+ vezes
+  const retestDeltas: NonNullable<IanContextSnapshot['retestDeltas']> = [];
+  const groupedOwn = new Map<string, CompletedTestRecord[]>();
+  for (const rec of ownRecords) {
+    const norm = resolveNormalizedTestId(rec);
+    const list = groupedOwn.get(norm) || [];
+    list.push(rec);
+    groupedOwn.set(norm, list);
+  }
+  const fmtDate = (iso: string) => {
+    try {
+      return new Date(iso).toLocaleDateString('pt-BR');
+    } catch {
+      return iso.slice(0, 10);
+    }
+  };
+  for (const [normId, recs] of groupedOwn.entries()) {
+    if (recs.length < 2) continue;
+    const latest = recs[0];
+    const prev = recs[recs.length - 1];
+    const def = getTestDefinition(normId);
+    let summary = '';
+    if (normId === 'disc' && latest.scores && prev.scores) {
+      const dDelta = Math.round(latest.scores.D - prev.scores.D);
+      const iDelta = Math.round(latest.scores.I - prev.scores.I);
+      const sDelta = Math.round(latest.scores.S - prev.scores.S);
+      const cDelta = Math.round(latest.scores.C - prev.scores.C);
+      const s = (n: number) => (n > 0 ? `+${n}` : `${n}`);
+      summary = `D ${s(dDelta)} (${Math.round(prev.scores.D)}→${Math.round(latest.scores.D)}), I ${s(iDelta)} (${Math.round(prev.scores.I)}→${Math.round(latest.scores.I)}), S ${s(sDelta)} (${Math.round(prev.scores.S)}→${Math.round(latest.scores.S)}), C ${s(cDelta)} (${Math.round(prev.scores.C)}→${Math.round(latest.scores.C)})`;
+    } else if (normId === 'ie' && latest.ieResult?.scores && prev.ieResult?.scores) {
+      const avgOf = (obj: Record<string, any>) => {
+        const vals = Object.values(obj)
+          .map((v) => Number(typeof v === 'object' ? v?.percentage ?? v?.score ?? v?.average : v))
+          .filter((n) => Number.isFinite(n));
+        return vals.length ? Math.round(vals.reduce((a, b) => a + b, 0) / vals.length) : null;
+      };
+      const lPct = avgOf(latest.ieResult.scores);
+      const pPct = avgOf(prev.ieResult.scores);
+      if (lPct !== null && pPct !== null) {
+        const diff = lPct - pPct;
+        summary = `Média IE: ${pPct}% → ${lPct}% (${diff >= 0 ? '+' : ''}${diff} p.p.)`;
+      } else {
+        summary = `${recs.length} aplicações registradas entre ${fmtDate(prev.completedAt)} e ${fmtDate(latest.completedAt)}.`;
+      }
+    } else if (normId === 'competencia_lideranca' && latest.liderancaResult && prev.liderancaResult) {
+      const lArr = latest.liderancaResult.macroAreas || [];
+      const pArr = prev.liderancaResult.macroAreas || [];
+      const lPct = Math.round(lArr.reduce((s: number, m: any) => s + (m.percentage || 0), 0) / Math.max(1, lArr.length));
+      const pPct = Math.round(pArr.reduce((s: number, m: any) => s + (m.percentage || 0), 0) / Math.max(1, pArr.length));
+      const diff = lPct - pPct;
+      summary = `Média Liderança: ${pPct}% → ${lPct}% (${diff >= 0 ? '+' : ''}${diff} p.p.)`;
+    } else if (normId === 'perma' && latest.permaResult?.scores && prev.permaResult?.scores) {
+      const lVal = Number(latest.permaResult.scores.overall);
+      const pVal = Number(prev.permaResult.scores.overall);
+      if (Number.isFinite(lVal) && Number.isFinite(pVal)) {
+        const diff = lVal - pVal;
+        summary = `PERMA geral: ${pVal.toFixed(1)} → ${lVal.toFixed(1)} (${diff >= 0 ? '+' : ''}${diff.toFixed(1)})`;
+      } else {
+        summary = `${recs.length} aplicações registradas entre ${fmtDate(prev.completedAt)} e ${fmtDate(latest.completedAt)}.`;
+      }
+    } else if (normId === 'ders' && latest.dersResult && prev.dersResult) {
+      const lTot = Number((latest.dersResult as any).totalScore36);
+      const pTot = Number((prev.dersResult as any).totalScore36);
+      if (Number.isFinite(lTot) && Number.isFinite(pTot)) {
+        const diff = lTot - pTot;
+        summary = `DERS-36 Total: ${pTot}/180 → ${lTot}/180 (${diff >= 0 ? '+' : ''}${diff} pts; menor = melhor regulação)`;
+      } else {
+        summary = `${recs.length} aplicações registradas entre ${fmtDate(prev.completedAt)} e ${fmtDate(latest.completedAt)}.`;
+      }
+    } else {
+      summary = `${recs.length} aplicações registradas entre ${fmtDate(prev.completedAt)} e ${fmtDate(latest.completedAt)}.`;
+    }
+    retestDeltas.push({
+      testId: normId,
+      testName: def?.shortName || normId.toUpperCase(),
+      previousDate: fmtDate(prev.completedAt),
+      latestDate: fmtDate(latest.completedAt),
+      summary,
+    });
+  }
+
+  const intStore = loadIntegratedPdiStore(currentUser.id);
+  const integratedPdiSummary = intStore.activeCycle
+    ? {
+        cycleTitle: intStore.activeCycle.cycleTitle,
+        cycleGoal: intStore.activeCycle.cycleGoal,
+        durationDays: intStore.activeCycle.durationDays,
+        weeklyHours: intStore.activeCycle.weeklyHours,
+        doneCount: intStore.activeCycle.actions.filter((a) => a.status === 'concluido').length,
+        totalCount: intStore.activeCycle.actions.length,
+        executiveDiagnosis: intStore.activeCycle.executiveDiagnosis,
+        feedingTestLabels: intStore.activeCycle.feedingTestLabels,
+        actions: intStore.activeCycle.actions.slice(0, 10).map((a) => ({
+          id: a.id,
+          title: a.title,
+          action: a.action,
+          weeklyHabit: a.weeklyHabit,
+          sourceLabels: a.sourceLabels,
+          status: a.status,
+          privacy: a.privacy,
+          targetDate: a.targetDate,
+        })),
+      }
+    : undefined;
+
+  const hasAnyPdi = Boolean(
+    latestDiscRecord || latestIeRecord || latestReacaoRecord || unifiedPdiSummary || integratedPdiSummary
+  );
   let pdiSourceSummary: string | undefined;
-  if (latestDiscRecord) {
+  if (integratedPdiSummary) {
+    pdiSourceSummary = `PDI Integrado (${integratedPdiSummary.cycleTitle}): ${integratedPdiSummary.doneCount}/${integratedPdiSummary.totalCount} concluída(s). Foco: ${integratedPdiSummary.cycleGoal}.`;
+  } else if (unifiedPdiSummary) {
+    pdiSourceSummary = `PDI Unificado: ${unifiedPdiSummary.doneCount} concluída(s), ${unifiedPdiSummary.inProgressCount} em andamento, ${unifiedPdiSummary.pendingCount} pendente(s) (${unifiedPdiSummary.totalActions} ações).`;
+  } else if (latestDiscRecord) {
     pdiSourceSummary = `PDI Comportamental DISC disponível para ${latestDiscRecord.participantName} (Perfil ${latestDiscRecord.primaryStyle}${
       latestDiscRecord.blendKey ? ` · ${latestDiscRecord.blendKey}` : ''
     }).`;
@@ -909,6 +1295,9 @@ export function buildIanContextSnapshot(
     unlockedTestIds,
     hasAnyPdi,
     pdiSourceSummary,
+    unifiedPdiSummary,
+    integratedPdiSummary,
+    retestDeltas: retestDeltas.length > 0 ? retestDeltas : undefined,
     teamSummary,
     offerContext,
   };
@@ -963,7 +1352,7 @@ export function serializeSnapshotForApi(
     unlocked: unlockedSet.has(t.id.toLowerCase()),
   }));
 
-  const safeMemoryNotes = (options?.memoryNotes || []).slice(0, 20).map((n) => ({
+  const safeMemoryNotes = (options?.memoryNotes || []).slice(0, 30).map((n) => ({
     category: n.category,
     content: n.content.slice(0, 280),
     updatedAt: n.updatedAt,
@@ -993,12 +1382,15 @@ export function serializeSnapshotForApi(
     unlockedTestIds: snapshot.unlockedTestIds,
     hasAnyPdi: snapshot.hasAnyPdi,
     pdiSourceSummary: snapshot.pdiSourceSummary,
+    unifiedPdiSummary: snapshot.unifiedPdiSummary,
+    integratedPdiSummary: snapshot.integratedPdiSummary,
+    retestDeltas: snapshot.retestDeltas,
     latestDiscRecordId: snapshot.latestDiscRecord?.id,
     latestIeRecordId: snapshot.latestIeRecord?.id,
     teamSummary: snapshot.teamSummary
       ? {
           ...snapshot.teamSummary,
-          members: snapshot.teamSummary.members.slice(0, 40),
+          members: snapshot.teamSummary.members.slice(0, 150),
         }
       : undefined,
     offerContext: snapshot.offerContext,

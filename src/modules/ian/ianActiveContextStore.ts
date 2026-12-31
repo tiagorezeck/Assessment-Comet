@@ -23,6 +23,7 @@ export interface IanLiveDashboardBridge {
   onNavigateSection?: (sectionId: string) => void;
   onOpenCompanyTestsLinks?: () => void;
   onOpenReportCenter?: () => void;
+  onOpenProfile360?: () => void;
 }
 
 interface IanActiveContextSnapshot {

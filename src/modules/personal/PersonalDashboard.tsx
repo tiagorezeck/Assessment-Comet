@@ -165,6 +165,7 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
     onOpenReportCenter?: () => void;
     onNavigateSection: (sec: string) => void;
     onOpenOffers: (tid?: string) => void;
+    onOpenProfile360?: () => void;
   } | null>(null);
   const [activeInstrumentId, setActiveInstrumentId] = useState<string | null>(null);
   const [showMyResultsModal, setShowMyResultsModal] = useState(false);
@@ -1824,11 +1825,13 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
 
       </section>
 
-      {/* ── PDI UNIFICADO COM CHECK-IN DE PROGRESSO ── */}
+      {/* ── PDI CENTRAL: INTEGRADO COM IAN & AÇÕES INDIVIDUAIS POR TESTE ── */}
       <UnifiedPdiCard
         userId={currentUser.id}
+        userName={currentUser.name}
         tests={myTests}
         onViewReport={onViewReport}
+        onLaunchTest={handleLaunchTestById}
       />
 
       {/* ── EVOLUÇÃO ANTES × DEPOIS (RETESTES) ── */}
@@ -3330,6 +3333,7 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
               setShowStoreModal(true);
             }
           },
+          onOpenProfile360: () => setShowProfile360Modal(true),
         };
         return null;
       })()}
@@ -3355,6 +3359,7 @@ export const PersonalDashboard: React.FC<PersonalDashboardProps> = ({
           onOpenReportCenter={onOpenReportsCenter}
           onNavigateSection={(sec) => bridgeHandlersRef.current?.onNavigateSection(sec)}
           onOpenOffers={(tid) => bridgeHandlersRef.current?.onOpenOffers(tid)}
+          onOpenProfile360={() => bridgeHandlersRef.current?.onOpenProfile360?.()}
         />
       )}
     </div>
@@ -3373,6 +3378,7 @@ const IanPersonalBridgeSync: React.FC<{
     onOpenReportCenter?: () => void;
     onNavigateSection: (sec: string) => void;
     onOpenOffers: (tid?: string) => void;
+    onOpenProfile360?: () => void;
   } | null>;
 }> = ({ enabled, navigationContext, handlersRef }) => {
   useEffect(() => {
@@ -3397,6 +3403,7 @@ const IanPersonalBridgeSync: React.FC<{
       onOpenReportCenter: () => handlersRef.current?.onOpenReportCenter?.(),
       onNavigateSection: (sec) => handlersRef.current?.onNavigateSection(sec),
       onOpenOffers: (tid) => handlersRef.current?.onOpenOffers(tid),
+      onOpenProfile360: () => handlersRef.current?.onOpenProfile360?.(),
     });
   }, [enabled, navigationContext, handlersRef]);
 
