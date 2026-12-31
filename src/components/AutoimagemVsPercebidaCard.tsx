@@ -104,7 +104,11 @@ export const RadarSvg: React.FC<{
   }).join(' ');
 
   return (
-    <svg width={size} height={size} className="overflow-visible select-none mx-auto">
+    <svg
+      viewBox={`-16 -16 ${size + 32} ${size + 32}`}
+      className="w-full h-auto select-none mx-auto"
+      style={{ maxWidth: size }}
+    >
       <defs>
         <radialGradient id={`radar-glow-${clipId}`} cx="50%" cy="50%" r="50%">
           <stop offset="0%" stopColor="#818cf8" stopOpacity="0.15" />

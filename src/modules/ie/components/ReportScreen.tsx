@@ -75,29 +75,29 @@ export const ReportScreen: React.FC<ReportScreenProps> = ({
       render: (ctx) => (
         <div className="space-y-6">
           {/* 1º Card (Topo Absoluto do Painel): Mapa Radar + Réguas Normativas */}
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 shadow-xs transition-colors space-y-6">
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-6 lg:p-8 shadow-xs transition-colors space-y-6 overflow-hidden">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-200 dark:border-slate-800">
-              <div>
-                <h3 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
+              <div className="min-w-0">
+                <h3 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white leading-snug">
                   Mapa Radar &amp; Réguas Normativas das 5 Áreas
                 </h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                   Modelo de Daniel Goleman (8 a 40 pts por área · Quanto maior a área preenchida, maior a presença habitual)
                 </p>
               </div>
-              <span className="text-xs font-mono text-rose-600 dark:text-rose-400 font-semibold tabular-nums">
+              <span className="text-xs font-mono text-rose-600 dark:text-rose-400 font-semibold tabular-nums shrink-0">
                 {formattedDate} · ID {result.id.slice(0, 8)}
               </span>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-              <div className="lg:col-span-5 flex flex-col items-center py-2 space-y-3">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 xl:gap-8 items-center">
+              <div className="lg:col-span-6 xl:col-span-5 min-w-0 flex flex-col items-center py-2 space-y-3">
                 <RadarChart scores={scores} size={360} theme={ctx.isDark ? 'dark' : 'light'} />
                 <p className="text-[11px] text-slate-500 dark:text-slate-400 text-center max-w-sm leading-relaxed">
                   Os 3 vértices superiores e laterais direitos refletem sua <strong>Competência Pessoal</strong> (Autoconsciência, Autogestão e Automotivação); os 2 vértices da esquerda representam sua <strong>Competência Social</strong> (Empatia e Habilidades Sociais).
                 </p>
               </div>
-              <div className="lg:col-span-7 space-y-3.5">
+              <div className="lg:col-span-6 xl:col-span-7 min-w-0 space-y-3.5">
                 {DIMENSIONS_LIST.map((dim) => {
                   const s = scores[dim.id];
                   return <ScoreGauge key={dim.id} scoreItem={s} />;

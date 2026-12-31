@@ -1136,7 +1136,12 @@ export default function RiasecApp({
                       const benchmarkPath = benchmarkPoints.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x} ${p.y}`).join(' ') + ' Z';
 
                       return (
-                        <svg width={size} height={size} className="overflow-visible max-w-full drop-shadow-sm">
+                        <svg
+                          viewBox={`-36 -30 ${size + 72} ${size + 60}`}
+                          className="w-full h-auto max-w-[440px] select-none drop-shadow-sm"
+                          role="img"
+                          aria-label="Radar Hexagonal de Afinidade RIASEC"
+                        >
                           {rings.map((ring, idx) => {
                             const pts = axisKeys
                               .map((_, i) => {

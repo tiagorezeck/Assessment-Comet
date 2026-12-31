@@ -1,5 +1,6 @@
 import React from 'react';
 import { TciScores } from '../types/tci';
+import { wrapMultiWordSvgLabel } from '../../../utils/svgLabelWrap';
 
 interface RadarChartProps {
   scores: TciScores;
@@ -18,8 +19,8 @@ export const RadarChart: React.FC<RadarChartProps> = ({ scores, size = 340 }) =>
   ];
 
   const total = dimensions.length;
-  const padX = 110;
-  const padY = 26;
+  const padX = 112;
+  const padY = 48;
   const vbW = size + padX * 2;
   const vbH = size + padY * 2;
   const center = vbW / 2;
@@ -95,26 +96,51 @@ export const RadarChart: React.FC<RadarChartProps> = ({ scores, size = 340 }) =>
             const { x, y } = getCoordinates(val, i);
 
             const labelAngle = ((Math.PI * 2) / total) * i - Math.PI / 2;
-            const labelR = radius + 24;
-            const lx = center + labelR * Math.cos(labelAngle);
-            const ly = centerY + labelR * Math.sin(labelAngle);
+            const cos = Math.cos(labelAngle);
+            const sin = Math.sin(labelAngle);
+            const isTop = sin < -0.9;
+            const labelR = isTop ? radius + 34 : radius + 24;
+            const lx = center + labelR * cos;
+            const ly = centerY + labelR * sin;
 
             let textAnchor: 'start' | 'middle' | 'end' = 'middle';
-            if (Math.abs(Math.cos(labelAngle)) > 0.3) {
-              textAnchor = Math.cos(labelAngle) > 0 ? 'start' : 'end';
+            if (Math.abs(cos) > 0.3) {
+              textAnchor = cos > 0 ? 'start' : 'end';
             }
+
+            const lines = wrapMultiWordSvgLabel(dim.label);
+            const lineHeight = 13.5;
+            const startY = isTop
+              ? ly - lines.length * lineHeight - 2
+              : ly - (lines.length * lineHeight) / 2;
 
             return (
               <g key={dim.key}>
                 <circle cx={x} cy={y} r="4.5" fill="#10B981" stroke="#FFFFFF" strokeWidth="1.5" />
                 <text
                   x={lx}
-                  y={ly}
+                  y={startY}
                   textAnchor={textAnchor}
-                  className="text-[11px] sm:text-[10.5px] font-semibold fill-slate-700 dark:fill-slate-300"
+                  fontSize="11.5"
+                  fontWeight="600"
+                  className="fill-slate-700 dark:fill-slate-300"
                   dominantBaseline="central"
                 >
-                  {dim.label} ({val})
+                  {lines.map((line, lineIdx) => (
+                    <tspan key={lineIdx} x={lx} dy={lineIdx === 0 ? 0 : lineHeight}>
+                      {line}
+                    </tspan>
+                  ))}
+                  <tspan
+                    x={lx}
+                    dy={lineHeight + 1}
+                    textAnchor={textAnchor}
+                    fontSize="11"
+                    fontWeight="700"
+                    className="font-mono tabular-nums fill-emerald-600 dark:fill-emerald-400"
+                  >
+                    {val} pts
+                  </tspan>
                 </text>
               </g>
             );

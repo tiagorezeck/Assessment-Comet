@@ -2162,8 +2162,28 @@ ${catalogPrompt}`;
   if (!isServerless) {
     const distDir = path.join(__dirname, '..', 'dist');
     if (process.env.NODE_ENV === 'production') {
-      app.use(express.static(distDir));
+      app.use(
+        express.static(distDir, {
+          setHeaders: (res, filePath) => {
+            if (
+              filePath.endsWith('sw.js') ||
+              filePath.endsWith('version.json') ||
+              filePath.endsWith('manifest.webmanifest') ||
+              filePath.endsWith('index.html')
+            ) {
+              res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+            } else if (
+              filePath.includes('pwa-') ||
+              filePath.endsWith('apple-touch-icon.png') ||
+              filePath.includes(`${path.sep}favicons${path.sep}`)
+            ) {
+              res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
+            }
+          },
+        })
+      );
       app.get('*', (_req, res) => {
+        res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
         res.sendFile(path.join(distDir, 'index.html'));
       });
     } else {

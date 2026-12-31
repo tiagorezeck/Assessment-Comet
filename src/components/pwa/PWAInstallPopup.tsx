@@ -99,9 +99,9 @@ export const PWAInstallPopup: React.FC = () => {
         <div className="p-4 sm:p-5 space-y-4">
           <div className="flex items-start gap-3.5">
             <img
-              src="/pwa-192x192.png?v=2"
+              src="/pwa-192x192.png?v=3"
               alt="Ícone Assessment COMET"
-              className="w-14 h-14 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-xs shrink-0 object-contain bg-white"
+              className="w-14 h-14 shrink-0 object-contain drop-shadow-xs"
             />
             <div className="min-w-0 flex-1">
               <div className="flex items-start justify-between gap-2">

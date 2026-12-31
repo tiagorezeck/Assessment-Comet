@@ -21,6 +21,11 @@ import { apiFetch } from '../../modules/database/memoryCloudStore';
 import { PWAInstallButton } from './PWAInstallButton';
 import { WhatsAppWebLink } from '../ui/WhatsAppWebLink';
 import {
+  applyFullAppUpdate,
+  checkForAppUpdate,
+  usePWAUpdateState,
+} from '../../utils/pwaUpdater';
+import {
   connectLocalDocumentsFolder,
   disconnectLocalDocumentsFolder,
   exportLocalBackupSummary,
@@ -85,6 +90,7 @@ export const WorkspaceSyncPanel: React.FC<WorkspaceSyncPanelProps> = ({
   const [localStatus, setLocalStatus] = useState<LocalDocumentsStatus>(() => getLocalDocumentsStatus());
   const [localFeedback, setLocalFeedback] = useState<string | null>(null);
   const [isExportingLocal, setIsExportingLocal] = useState(false);
+  const pwaUpdate = usePWAUpdateState();
 
   const [workspace, setWorkspace] = useState<WorkspaceInfo | null>(null);
   const [loadingWorkspace, setLoadingWorkspace] = useState(false);
@@ -230,22 +236,80 @@ export const WorkspaceSyncPanel: React.FC<WorkspaceSyncPanelProps> = ({
     <div className="space-y-6">
       {/* LINHA SUPERIOR: PWA + PASTA LOCAL DOCUMENTOS */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5">
-        {/* 1. Instalar App (PWA) */}
+        {/* 1. Instalar & Atualizar App (PWA) */}
         <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-xs flex flex-col justify-between gap-4">
           <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#F26522]">
-              <Smartphone className="w-4 h-4" />
-              <span>Aplicativo Instalável (PWA)</span>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#F26522]">
+                <Smartphone className="w-4 h-4" />
+                <span>Aplicativo Instalável (PWA)</span>
+              </div>
+              <span className="text-[10px] font-mono font-bold text-slate-500 dark:text-slate-400">
+                v{pwaUpdate.currentVersion} · ícone v{pwaUpdate.iconVersion}
+              </span>
             </div>
             <h3 className="text-base sm:text-lg font-black text-slate-900 dark:text-white">
-              Instale no celular ou notebook
+              Instale e mantenha o app atualizado
             </h3>
             <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-              Adicione o Assessment COMET à tela inicial do celular ou à área de trabalho do computador para abrir como app nativo, em tela cheia e com carregamento rápido.
+              Adicione o Assessment COMET à tela inicial do celular ou computador. Quando houver ajustes novos, clique em atualizar para limpar o cache antigo e aplicar todas as melhorias.
             </p>
+            {pwaUpdate.updateAvailable && (
+              <div className="text-xs font-bold text-indigo-800 dark:text-indigo-200 bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-700 rounded-xl px-3 py-2">
+                Nova versão pronta! Clique em &ldquo;Atualizar app agora&rdquo; abaixo para aplicar.
+              </div>
+            )}
+            {!pwaUpdate.updateAvailable && pwaUpdate.lastCheckMessage && (
+              <div className="text-xs text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 rounded-xl px-3 py-2">
+                {pwaUpdate.lastCheckMessage}
+              </div>
+            )}
           </div>
-          <div className="flex flex-wrap items-center gap-3">
-            <PWAInstallButton variant="card" />
+          <div className="space-y-2.5">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <PWAInstallButton variant="card" />
+              <button
+                type="button"
+                disabled={pwaUpdate.isUpdating}
+                onClick={() => void applyFullAppUpdate()}
+                className={`inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-extrabold cursor-pointer transition-colors disabled:opacity-60 ${
+                  pwaUpdate.updateAvailable
+                    ? 'bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm'
+                    : 'border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100'
+                }`}
+              >
+                {pwaUpdate.isUpdating ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
+                ) : (
+                  <RefreshCw className="w-3.5 h-3.5 shrink-0" />
+                )}
+                <span>
+                  {pwaUpdate.isUpdating
+                    ? 'Atualizando...'
+                    : pwaUpdate.updateAvailable
+                    ? 'Atualizar app agora'
+                    : 'Atualizar / limpar cache'}
+                </span>
+              </button>
+              <button
+                type="button"
+                disabled={pwaUpdate.isChecking || pwaUpdate.isUpdating}
+                onClick={() => void checkForAppUpdate({ manual: true })}
+                className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-bold cursor-pointer transition-colors disabled:opacity-60"
+              >
+                {pwaUpdate.isChecking ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
+                ) : (
+                  <RefreshCw className="w-3.5 h-3.5 shrink-0" />
+                )}
+                <span>{pwaUpdate.isChecking ? 'Verificando...' : 'Verificar'}</span>
+              </button>
+            </div>
+            {pwaUpdate.isStandalone && (
+              <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
+                Se o atalho da tela inicial ainda exibir o ícone antigo com fundo branco, remova o atalho e adicione novamente para o sistema operacional atualizar a miniatura.
+              </p>
+            )}
           </div>
         </div>
 

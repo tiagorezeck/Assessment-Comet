@@ -2,38 +2,33 @@ import { createRoot } from 'react-dom/client';
 import { registerSW } from 'virtual:pwa-register';
 import App from './App.tsx';
 import './index.css';
-import { emitCloudDataUpdated } from './modules/database/memoryCloudStore';
+import {
+  attachServiceWorkerHandlers,
+  notifyServiceWorkerNeedRefresh,
+  startPWAUpdateMonitor,
+  stripUpdateQueryParam,
+} from './utils/pwaUpdater';
 
-if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
-  let updateNotified = false;
+if (typeof window !== 'undefined') {
+  stripUpdateQueryParam();
 
-  const notifyUpdateAvailable = () => {
-    if (updateNotified) return;
-    updateNotified = true;
-    emitCloudDataUpdated({
-      source: 'app_update',
-      message: 'Nova versão disponível — será aplicada quando você sair e abrir o app novamente.',
+  if ('serviceWorker' in navigator) {
+    const updateSW = registerSW({
+      immediate: true,
+      onNeedRefresh() {
+        notifyServiceWorkerNeedRefresh();
+      },
+      onRegisteredSW(_swUrl, registration) {
+        attachServiceWorkerHandlers({ updateSW, registration });
+      },
+      onRegisterError(err) {
+        console.warn('[PWA] Falha ao registrar Service Worker:', err);
+      },
     });
-  };
 
-  registerSW({
-    immediate: true,
-    onNeedRefresh() {
-      notifyUpdateAvailable();
-    },
-    onRegisteredSW(_swUrl, registration) {
-      if (!registration) return;
-      // Verifica atualizações da aplicação periodicamente sem recarregar a tela ativa
-      window.setInterval(() => {
-        if (navigator.onLine) {
-          void registration.update().catch(() => {});
-        }
-      }, 60_000 * 5);
-    },
-    onRegisterError(err) {
-      console.warn('[PWA] Falha ao registrar Service Worker:', err);
-    },
-  });
+    attachServiceWorkerHandlers({ updateSW });
+    startPWAUpdateMonitor();
+  }
 }
 
 createRoot(document.getElementById('root')!).render(<App />);

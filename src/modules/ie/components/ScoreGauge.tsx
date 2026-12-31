@@ -26,19 +26,21 @@ export const ScoreGauge: React.FC<ScoreGaugeProps> = ({ scoreItem, showDetails =
   ];
 
   return (
-    <div className="bg-white dark:bg-[#181A20] border border-neutral-200 dark:border-neutral-800 rounded-xl p-4 sm:p-5 shadow-xs dark:shadow-none transition-colors">
+    <div className="bg-white dark:bg-[#181A20] border border-neutral-200 dark:border-neutral-800 rounded-xl p-3.5 sm:p-5 shadow-xs dark:shadow-none transition-colors min-w-0">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
-        <div>
-          <div className="flex items-center gap-2">
-            <h4 className="text-base font-semibold text-neutral-900 dark:text-neutral-100">{displayName}</h4>
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+            <h4 className="text-sm sm:text-base font-semibold text-neutral-900 dark:text-neutral-100 leading-snug">
+              {displayName}
+            </h4>
             <span className="text-xs text-neutral-500 dark:text-neutral-400 font-normal">· {metaphor}</span>
           </div>
         </div>
-        <div className="flex items-center gap-3">
-          <span className={`text-xs px-2.5 py-1 rounded-md border font-medium ${currentBand.badgeBg}`}>
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3 shrink-0">
+          <span className={`text-[11px] sm:text-xs px-2.5 py-0.5 sm:py-1 rounded-md border font-medium whitespace-nowrap ${currentBand.badgeBg}`}>
             {classification}
           </span>
-          <span className="text-lg font-bold font-mono text-neutral-900 dark:text-neutral-100 tabular-nums">
+          <span className="text-base sm:text-lg font-bold font-mono text-neutral-900 dark:text-neutral-100 tabular-nums whitespace-nowrap">
             {score} <span className="text-xs font-normal text-neutral-500 dark:text-neutral-400">/ 40 pts</span>
           </span>
         </div>
@@ -70,11 +72,11 @@ export const ScoreGauge: React.FC<ScoreGaugeProps> = ({ scoreItem, showDetails =
       </div>
 
       {showDetails && (
-        <div className="grid grid-cols-5 gap-1 pt-2 border-t border-neutral-200 dark:border-neutral-800/60 mt-2 text-center text-[10px] text-neutral-500 dark:text-neutral-400 font-medium">
+        <div className="grid grid-cols-5 gap-0.5 sm:gap-1 pt-2 border-t border-neutral-200 dark:border-neutral-800/60 mt-2 text-center text-[9px] sm:text-[10px] leading-tight text-neutral-500 dark:text-neutral-400 font-medium">
           {segments.map((seg, i) => (
             <div
               key={i}
-              className={`py-0.5 px-1 rounded transition-colors ${
+              className={`py-0.5 px-0.5 sm:px-1 rounded transition-colors flex items-center justify-center ${
                 seg.label === classification || (classification === 'Em desenvolvimento' && seg.label === 'Em desenv.')
                   ? 'bg-orange-500/10 dark:bg-neutral-800 text-orange-600 dark:text-orange-300 font-semibold'
                   : ''

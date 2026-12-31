@@ -20,10 +20,10 @@ export const TKIRadarChart: React.FC<TKIRadarChartProps> = ({ result }) => {
     'avoiding',
   ];
 
-  const width = 420;
-  const height = 330;
+  const width = 480;
+  const height = 368;
   const centerX = width / 2;
-  const centerY = 165;
+  const centerY = 186;
   const maxRadius = 96;
   const maxScore = 12;
 
@@ -133,10 +133,12 @@ export const TKIRadarChart: React.FC<TKIRadarChartProps> = ({ result }) => {
         </div>
       </div>
 
-      <div className="relative w-full rounded-2xl bg-slate-50 dark:bg-slate-950/90 border border-slate-200 dark:border-slate-800/80 p-2 overflow-hidden flex items-center justify-center">
+      <div className="relative w-full rounded-2xl bg-slate-50 dark:bg-slate-950/90 border border-slate-200 dark:border-slate-800/80 p-2 sm:p-3 overflow-hidden flex items-center justify-center">
         <svg
           viewBox={`0 0 ${width} ${height}`}
-          className="w-full max-w-[400px] h-auto overflow-visible select-none"
+          className="w-full max-w-[460px] h-auto select-none"
+          role="img"
+          aria-label="Gráfico Radar Pentagonal TKI"
         >
           <defs>
             <linearGradient id="tkiRadarGradMain" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -244,11 +246,12 @@ export const TKIRadarChart: React.FC<TKIRadarChartProps> = ({ result }) => {
 
           {vertexLabels.map((lbl) => {
             const isDominant = dominantMode === lbl.mode;
+            const isTop = lbl.mode === 'competing';
             return (
               <g key={lbl.mode}>
                 <text
                   x={lbl.coords.x}
-                  y={lbl.coords.y}
+                  y={isTop ? lbl.coords.y - 16 : lbl.coords.y - 6}
                   textAnchor={lbl.anchor}
                   dominantBaseline="central"
                   fill={
@@ -260,12 +263,14 @@ export const TKIRadarChart: React.FC<TKIRadarChartProps> = ({ result }) => {
                       ? '#0F172A'
                       : '#334155'
                   }
-                  fontSize={isDominant ? '11' : '10'}
+                  fontSize={isDominant ? '11.5' : '11'}
                   fontWeight={isDominant ? '800' : '600'}
                 >
                   {lbl.text}
                   <tspan
-                    dx="4"
+                    x={lbl.coords.x}
+                    dy="14"
+                    textAnchor={lbl.anchor}
                     fill={
                       isDark
                         ? isDominant
@@ -277,9 +282,9 @@ export const TKIRadarChart: React.FC<TKIRadarChartProps> = ({ result }) => {
                     }
                     fontFamily="monospace"
                     fontWeight="bold"
-                    fontSize="9.5"
+                    fontSize="10.5"
                   >
-                    ({lbl.score})
+                    ({lbl.score}/12)
                   </tspan>
                 </text>
               </g>

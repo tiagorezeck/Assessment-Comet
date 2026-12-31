@@ -76,8 +76,12 @@ export const GaugeDialSVG: React.FC<GaugeDialSVGProps> = ({
         </p>
       )}
 
-      <div className="relative flex items-center justify-center my-2">
-        <svg width={size} height={size / 2 + 25} className="overflow-visible">
+      <div className="relative flex items-center justify-center my-2 w-full">
+        <svg
+          viewBox={`0 0 ${size} ${size / 2 + 25}`}
+          className="w-full h-auto select-none"
+          style={{ maxWidth: size }}
+        >
           <path
             d={`M ${center - radius} ${center} A ${radius} ${radius} 0 0 1 ${center + radius} ${center}`}
             fill="none"

@@ -4,6 +4,7 @@
  */
 
 import React from 'react';
+import { wrapMultiWordSvgLabel } from '../../../../utils/svgLabelWrap';
 
 interface RadarChartSVGProps {
   efficacy: number;
@@ -23,6 +24,8 @@ export const RadarChartSVG: React.FC<RadarChartSVGProps> = ({
   const center = size / 2;
   const maxRadius = center - 50;
   const maxScore = 6;
+  const padX = 84;
+  const padY = 44;
 
   const dimensions = [
     { label: 'Esperança', score: hope, angle: -Math.PI / 2, color: '#10b981' },
@@ -60,8 +63,14 @@ export const RadarChartSVG: React.FC<RadarChartSVGProps> = ({
     .join(' ');
 
   return (
-    <div className="flex flex-col items-center justify-center p-2">
-      <svg width={size} height={size} className="overflow-visible">
+    <div className="flex flex-col items-center justify-center p-2 w-full min-w-0">
+      <svg
+        viewBox={`${-padX} ${-padY} ${size + padX * 2} ${size + padY * 2}`}
+        className="w-full h-auto select-none"
+        style={{ maxWidth: 440 }}
+        role="img"
+        aria-label="Gráfico radar das 4 dimensões PsyCap"
+      >
         {gridPolygons.map((g) => (
           <g key={g.level}>
             <polygon
@@ -122,34 +131,50 @@ export const RadarChartSVG: React.FC<RadarChartSVGProps> = ({
         })}
 
         {dimensions.map((d, i) => {
-          const labelRadius = maxRadius + 28;
+          const isTop = d.angle === -Math.PI / 2;
+          const isBottom = d.angle === Math.PI / 2;
+          const labelRadius = isTop ? maxRadius + 34 : isBottom ? maxRadius + 26 : maxRadius + 22;
           const pt = getCoords(d.angle, labelRadius);
 
           let textAnchor: 'start' | 'end' | 'middle' = 'middle';
           if (d.angle === 0) textAnchor = 'start';
           if (d.angle === Math.PI) textAnchor = 'end';
 
+          const lines = wrapMultiWordSvgLabel(d.label);
+          const lineHeight = 14;
+          const startY = isTop ? -(lines.length * lineHeight) / 2 - 4 : isBottom ? 0 : -(lines.length * lineHeight) / 2 + 4;
+
           return (
             <g key={`label-${i}`} transform={`translate(${pt.x}, ${pt.y})`}>
               <text
+                y={startY}
                 textAnchor={textAnchor}
-                dy="0.3em"
-                className="text-xs font-semibold fill-slate-800 dark:fill-slate-200 tracking-tight"
+                dominantBaseline="central"
+                fontSize="12"
+                fontWeight="600"
+                className="fill-slate-800 dark:fill-slate-200 tracking-tight"
               >
-                {d.label}
-              </text>
-              <text
-                textAnchor={textAnchor}
-                dy="1.6em"
-                className="text-[11px] font-bold font-mono fill-indigo-600 dark:fill-indigo-400"
-              >
-                {d.score.toFixed(2)} / 6.0
+                {lines.map((line, lineIdx) => (
+                  <tspan key={lineIdx} x={0} dy={lineIdx === 0 ? 0 : lineHeight}>
+                    {line}
+                  </tspan>
+                ))}
+                <tspan
+                  x={0}
+                  dy={lineHeight + 2}
+                  textAnchor={textAnchor}
+                  fontSize="11"
+                  fontWeight="700"
+                  className="font-mono fill-indigo-600 dark:fill-indigo-400"
+                >
+                  {d.score.toFixed(2)} / 6.0
+                </tspan>
               </text>
             </g>
           );
         })}
       </svg>
-      <div className="mt-3 flex items-center gap-3 text-xs text-slate-500 dark:text-slate-400">
+      <div className="mt-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 text-xs text-slate-500 dark:text-slate-400">
         <span className="inline-flex items-center gap-1.5">
           <span className="w-2.5 h-2.5 rounded-full bg-indigo-500"></span>
           Perfil PsyCap (1 a 6)

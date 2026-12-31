@@ -1,6 +1,7 @@
 import React from 'react';
 import { DimensionScore, DimensionId } from '../types/assessment';
 import { DIMENSIONS_LIST } from '../data/questions';
+import { wrapMultiWordSvgLabel } from '../../../utils/svgLabelWrap';
 
 interface RadarChartProps {
   scores: Record<DimensionId, DimensionScore>;
@@ -11,8 +12,11 @@ interface RadarChartProps {
 export const RadarChart: React.FC<RadarChartProps> = ({ scores, size = 380, theme = 'dark' }) => {
   const isLight = theme === 'light';
   const center = size / 2;
-  const radius = (size / 2) - 52;
+  const radius = (size / 2) - 56;
   const totalAxes = DIMENSIONS_LIST.length; // 5
+  const padX = 104;
+  const padTop = 58;
+  const padBottom = 52;
 
   // Scale: 8 is innermost boundary, 40 is outermost boundary
   // Normalized fraction: (score - 8) / (40 - 8)
@@ -20,7 +24,7 @@ export const RadarChart: React.FC<RadarChartProps> = ({ scores, size = 380, them
     // start at top (-PI / 2)
     const angle = (Math.PI * 2 / totalAxes) * index - Math.PI / 2;
     // ensure value maps nicely from inner hub to outer rim
-    // score 8 maps to 18% radius, score 40 maps to 100% radius
+    // score 8 maps to 20% radius, score 40 maps to 100% radius
     const normalized = Math.max(0, Math.min(1, (score - 8) / 32));
     const r = radius * (0.2 + normalized * 0.8);
     const x = center + r * Math.cos(angle);
@@ -48,15 +52,17 @@ export const RadarChart: React.FC<RadarChartProps> = ({ scores, size = 380, them
   const gridFill = isLight ? 'rgba(0, 0, 0, 0.015)' : 'rgba(255, 255, 255, 0.015)';
   const spokeStroke = isLight ? 'rgba(0, 0, 0, 0.12)' : 'rgba(255, 255, 255, 0.12)';
   const labelFill = isLight ? '#1F2937' : '#E5E7EB';
-  const tickFill = isLight ? 'rgba(75, 85, 99, 0.75)' : 'rgba(156, 163, 175, 0.6)';
+  const tickFill = isLight ? 'rgba(75, 85, 99, 0.78)' : 'rgba(156, 163, 175, 0.65)';
   const vertexStroke = isLight ? '#FFFFFF' : '#121316';
 
   return (
     <div className="flex flex-col items-center w-full min-w-0">
       <svg
-        viewBox={`-56 -12 ${size + 112} ${size + 28}`}
+        viewBox={`${-padX} ${-padTop} ${size + padX * 2} ${size + padTop + padBottom}`}
         className="w-full h-auto select-none"
-        style={{ maxWidth: size + 80 }}
+        style={{ maxWidth: 480 }}
+        role="img"
+        aria-label="Mapa Radar das 5 áreas de Inteligência Emocional"
       >
         {/* Concentric pentagonal grid lines */}
         {guidelineLevels.map((lvl, levelIdx) => {
@@ -76,10 +82,10 @@ export const RadarChart: React.FC<RadarChartProps> = ({ scores, size = 380, them
               />
               {/* Level indicator tick on the top vertical axis */}
               <text
-                x={center + 5}
-                y={center - radius * (0.2 + ((lvl.score - 8) / 32) * 0.8) - 2}
+                x={center + 6}
+                y={center - radius * (0.2 + ((lvl.score - 8) / 32) * 0.8) + 3}
                 fill={tickFill}
-                fontSize="9"
+                fontSize="9.5"
                 fontFamily="JetBrains Mono, monospace"
                 className="tabular-nums font-mono"
               >
@@ -92,10 +98,25 @@ export const RadarChart: React.FC<RadarChartProps> = ({ scores, size = 380, them
         {/* 5 Axis spoke lines */}
         {DIMENSIONS_LIST.map((dim, i) => {
           const { x, y, angle } = getCoordinates(i, 40);
-          const labelDist = radius + 26;
-          const lx = center + labelDist * Math.cos(angle);
-          const ly = center + labelDist * Math.sin(angle);
+          const cos = Math.cos(angle);
+          const sin = Math.sin(angle);
+          const isTop = sin < -0.9;
+          const isBottom = sin > 0.7;
+          const labelDist = isTop ? radius + 34 : isBottom ? radius + 28 : radius + 22;
+          const lx = center + labelDist * cos;
+          const ly = center + labelDist * sin;
           const currentScore = scores[dim.id]?.score ?? 8;
+
+          const textAnchor: 'middle' | 'start' | 'end' =
+            Math.abs(cos) < 0.2 ? 'middle' : cos > 0 ? 'start' : 'end';
+
+          const lines = wrapMultiWordSvgLabel(dim.shortName);
+          const lineHeight = 14;
+          const totalLines = lines.length + 1; // +1 for score line
+          // Anchor top label upward so score clears the outer "40" tick cleanly
+          const startY = isTop
+            ? ly - (totalLines - 1) * lineHeight - 6
+            : ly - ((totalLines - 1) * lineHeight) / 2;
 
           return (
             <g key={dim.id}>
@@ -109,22 +130,29 @@ export const RadarChart: React.FC<RadarChartProps> = ({ scores, size = 380, them
                 strokeWidth="1"
               />
 
-              {/* Label & Score */}
+              {/* Label (wrapped if 2+ words) & Score */}
               <text
                 x={lx}
-                y={ly}
-                textAnchor={Math.abs(Math.cos(angle)) < 0.2 ? 'middle' : Math.cos(angle) > 0 ? 'start' : 'end'}
+                y={startY}
+                textAnchor={textAnchor}
                 dominantBaseline="central"
-                className="text-xs font-semibold"
+                fontSize="12.5"
+                fontWeight="600"
                 fill={labelFill}
               >
-                {dim.shortName}
+                {lines.map((line, lineIdx) => (
+                  <tspan key={lineIdx} x={lx} dy={lineIdx === 0 ? 0 : lineHeight}>
+                    {line}
+                  </tspan>
+                ))}
                 <tspan
                   x={lx}
-                  dy="14"
-                  textAnchor={Math.abs(Math.cos(angle)) < 0.2 ? 'middle' : Math.cos(angle) > 0 ? 'start' : 'end'}
+                  dy={lineHeight + 2}
+                  textAnchor={textAnchor}
                   fill="#EA580C"
-                  className="font-mono tabular-nums text-xs font-bold"
+                  fontSize="12"
+                  fontWeight="700"
+                  className="font-mono tabular-nums"
                 >
                   {currentScore} pts
                 </tspan>
@@ -161,7 +189,7 @@ export const RadarChart: React.FC<RadarChartProps> = ({ scores, size = 380, them
           );
         })}
       </svg>
-      <div className="mt-3 text-xs text-neutral-500 dark:text-neutral-400 font-mono flex items-center gap-3">
+      <div className="mt-3 text-xs text-neutral-500 dark:text-neutral-400 font-mono flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
         <span>Escala: 8 a 40 pts</span>
         <span>·</span>
         <span className="text-orange-600 dark:text-orange-400 font-medium">Polígono Real</span>

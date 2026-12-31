@@ -1,5 +1,6 @@
 import React from 'react';
 import { PermaScores } from '../types/perma';
+import { wrapMultiWordSvgLabel } from '../../../utils/svgLabelWrap';
 
 interface PermaRadarChartProps {
   scores: PermaScores;
@@ -38,8 +39,8 @@ export const PermaRadarChart: React.FC<PermaRadarChartProps> = ({ scores }) => {
   return (
     <div className="flex flex-col items-center w-full">
       <svg
-        viewBox="0 0 360 330"
-        className="w-full max-w-[400px] h-auto select-none"
+        viewBox="-62 -36 484 396"
+        className="w-full max-w-[460px] h-auto select-none"
         role="img"
         aria-label="Gráfico radar dos cinco pilares PERMA"
       >
@@ -131,7 +132,10 @@ export const PermaRadarChart: React.FC<PermaRadarChartProps> = ({ scores }) => {
           else if (cos < -0.25) textAnchor = 'end';
 
           const sin = Math.sin(angle);
-          const dyBase = sin < -0.5 ? -8 : sin > 0.5 ? 10 : 0;
+          const isTop = sin < -0.9;
+          const lines = wrapMultiWordSvgLabel(axis.label);
+          const lineHeight = 12;
+          const dyBase = isTop ? -14 - (lines.length - 1) * lineHeight : sin > 0.5 ? 10 : -((lines.length - 1) * lineHeight) / 2;
 
           return (
             <g key={axis.key}>
@@ -158,10 +162,14 @@ export const PermaRadarChart: React.FC<PermaRadarChartProps> = ({ scores }) => {
                 y={labelPoint.y + dyBase + 13}
                 textAnchor={textAnchor}
                 className="fill-slate-500 dark:fill-slate-400"
-                fontSize="9.5"
+                fontSize="10"
                 fontWeight="500"
               >
-                {axis.label}
+                {lines.map((line, lineIdx) => (
+                  <tspan key={lineIdx} x={labelPoint.x} dy={lineIdx === 0 ? 0 : lineHeight}>
+                    {line}
+                  </tspan>
+                ))}
               </text>
             </g>
           );

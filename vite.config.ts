@@ -1,16 +1,57 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
-import {defineConfig} from 'vite';
+import {defineConfig, type Plugin} from 'vite';
 import {VitePWA} from 'vite-plugin-pwa';
+
+const ICON_VERSION = '3';
+const BUILD_VERSION =
+  process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 8) ||
+  new Date().toISOString().replace(/[-:.TZ]/g, '').slice(0, 12);
+
+function cometVersionManifestPlugin(version: string, iconVersion: string): Plugin {
+  const payload = JSON.stringify(
+    {
+      version,
+      iconVersion,
+      builtAt: new Date().toISOString(),
+    },
+    null,
+    2
+  );
+
+  return {
+    name: 'comet-version-manifest',
+    generateBundle() {
+      this.emitFile({
+        type: 'asset',
+        fileName: 'version.json',
+        source: payload,
+      });
+    },
+    configureServer(server) {
+      server.middlewares.use('/version.json', (_req, res) => {
+        res.statusCode = 200;
+        res.setHeader('Content-Type', 'application/json; charset=utf-8');
+        res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+        res.end(payload);
+      });
+    },
+  };
+}
 
 export default defineConfig(() => {
   return {
+    define: {
+      __COMET_APP_VERSION__: JSON.stringify(BUILD_VERSION),
+      __COMET_ICON_VERSION__: JSON.stringify(ICON_VERSION),
+    },
     plugins: [
       react(),
       tailwindcss(),
+      cometVersionManifestPlugin(BUILD_VERSION, ICON_VERSION),
       VitePWA({
-        registerType: 'autoUpdate',
+        registerType: 'prompt',
         includeAssets: [
           'logo.png',
           'apple-touch-icon.png',
@@ -18,6 +59,7 @@ export default defineConfig(() => {
           'pwa-512x512.png',
           'pwa-maskable-512x512.png',
           'favicons/favicon.png',
+          'favicons/favicon-32x32.png',
         ],
         manifest: {
           id: '/',
@@ -34,19 +76,19 @@ export default defineConfig(() => {
           scope: '/',
           icons: [
             {
-              src: '/pwa-192x192.png?v=2',
+              src: `/pwa-192x192.png?v=${ICON_VERSION}`,
               sizes: '192x192',
               type: 'image/png',
               purpose: 'any',
             },
             {
-              src: '/pwa-512x512.png?v=2',
+              src: `/pwa-512x512.png?v=${ICON_VERSION}`,
               sizes: '512x512',
               type: 'image/png',
               purpose: 'any',
             },
             {
-              src: '/pwa-maskable-512x512.png?v=2',
+              src: `/pwa-maskable-512x512.png?v=${ICON_VERSION}`,
               sizes: '512x512',
               type: 'image/png',
               purpose: 'maskable',
@@ -54,24 +96,46 @@ export default defineConfig(() => {
           ],
         },
         workbox: {
-          globPatterns: ['**/*.{css,html,ico,woff,woff2}', 'pwa-*.png', 'apple-touch-icon.png', 'logo.png', 'favicons/favicon.png'],
-          globIgnores: ['**/assets/aistudio/**', '**/*.pdf'],
+          cleanupOutdatedCaches: true,
+          skipWaiting: false,
+          clientsClaim: true,
+          globPatterns: [
+            '**/*.{css,html,ico,woff,woff2}',
+            'pwa-*.png',
+            'apple-touch-icon.png',
+            'logo.png',
+            'favicons/favicon*.png',
+          ],
+          globIgnores: ['**/assets/aistudio/**', '**/*.pdf', '**/version.json'],
           maximumFileSizeToCacheInBytes: 20 * 1024 * 1024,
           navigateFallback: '/index.html',
-          navigateFallbackDenylist: [/^\/api\//],
+          navigateFallbackDenylist: [/^\/api\//, /^\/version\.json/],
           runtimeCaching: [
             {
               urlPattern: /^\/api\/.*/i,
               handler: 'NetworkOnly',
             },
             {
+              urlPattern: /\/version\.json/i,
+              handler: 'NetworkOnly',
+            },
+            {
+              urlPattern: /\/manifest\.webmanifest/i,
+              handler: 'NetworkFirst',
+              options: {
+                cacheName: 'comet-manifest-cache',
+                networkTimeoutSeconds: 4,
+              },
+            },
+            {
               urlPattern: /\/assets\/.*\.js$/i,
-              handler: 'StaleWhileRevalidate',
+              handler: 'NetworkFirst',
               options: {
                 cacheName: 'comet-app-scripts',
+                networkTimeoutSeconds: 4,
                 expiration: {
-                  maxEntries: 20,
-                  maxAgeSeconds: 60 * 60 * 24 * 30,
+                  maxEntries: 30,
+                  maxAgeSeconds: 60 * 60 * 24 * 14,
                 },
                 cacheableResponse: {
                   statuses: [0, 200],

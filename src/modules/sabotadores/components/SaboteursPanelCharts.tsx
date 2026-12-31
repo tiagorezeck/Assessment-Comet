@@ -3,6 +3,7 @@ import { Saboteur } from '../data/saboteurs';
 import { TIERS, getTierForPercentage } from '../data/saboteurLevels';
 import { StandardPrecisionRuler } from '../../../components/report-standard';
 import { Compass, Layers, BarChart3, Sparkles, Crown } from 'lucide-react';
+import { wrapMultiWordSvgLabel } from '../../../utils/svgLabelWrap';
 
 export interface SaboteurScoreItem {
   saboteur: Saboteur;
@@ -102,11 +103,11 @@ export const SaboteursPanelCharts: React.FC<SaboteursPanelChartsProps> = ({
   const top2 = scores[1];
 
   // Radar SVG Geometry (wide padding so labels never clip on mobile/desktop)
-  const svgW = 460;
-  const svgH = 380;
+  const svgW = 540;
+  const svgH = 410;
   const cx = svgW / 2;
-  const cy = svgH / 2;
-  const maxR = 112;
+  const cy = svgH / 2 + 4;
+  const maxR = 110;
   const count = radarItems.length;
 
   const getPolar = (index: number, pct: number, radiusOverride?: number) => {
@@ -280,16 +281,19 @@ export const SaboteursPanelCharts: React.FC<SaboteursPanelChartsProps> = ({
                 if (cosA > 0.25) anchor = 'start';
                 else if (cosA < -0.25) anchor = 'end';
 
-                const baseY = sinA > 0.55 ? pt.y + 6 : sinA < -0.55 ? pt.y - 6 : pt.y;
+                const baseY = sinA > 0.55 ? pt.y + 6 : sinA < -0.55 ? pt.y - 12 : pt.y - 4;
                 const isLeader =
                   item.saboteur.key === top1.saboteur.key || item.saboteur.key === top2.saboteur.key;
                 const label = SHORT_SABOTEUR_LABELS[item.saboteur.key] || item.saboteur.name;
+                const lines = wrapMultiWordSvgLabel(label);
+                const lineHeight = 12;
+                const startY = baseY - (lines.length - 1) * lineHeight * (sinA < -0.55 ? 1 : 0.5);
 
                 return (
                   <g key={`lbl-${item.saboteur.key}`}>
                     <text
                       x={pt.x}
-                      y={baseY - 4}
+                      y={startY}
                       textAnchor={anchor}
                       fontSize="10.5"
                       fontWeight={isLeader ? '800' : '600'}
@@ -303,18 +307,22 @@ export const SaboteursPanelCharts: React.FC<SaboteursPanelChartsProps> = ({
                           : '#334155'
                       }
                     >
-                      {label}
-                    </text>
-                    <text
-                      x={pt.x}
-                      y={baseY + 9}
-                      textAnchor={anchor}
-                      fontSize="9.5"
-                      fontFamily="monospace"
-                      fontWeight="700"
-                      fill={isLeader ? '#EF4444' : isDark ? '#94A3B8' : '#64748B'}
-                    >
-                      {item.percentage}% ({item.score}/25)
+                      {lines.map((line, lineIdx) => (
+                        <tspan key={lineIdx} x={pt.x} dy={lineIdx === 0 ? 0 : lineHeight}>
+                          {line}
+                        </tspan>
+                      ))}
+                      <tspan
+                        x={pt.x}
+                        dy={lineHeight + 1}
+                        textAnchor={anchor}
+                        fontSize="9.5"
+                        fontFamily="monospace"
+                        fontWeight="700"
+                        fill={isLeader ? '#EF4444' : isDark ? '#94A3B8' : '#64748B'}
+                      >
+                        {item.percentage}% ({item.score}/25)
+                      </tspan>
                     </text>
                   </g>
                 );

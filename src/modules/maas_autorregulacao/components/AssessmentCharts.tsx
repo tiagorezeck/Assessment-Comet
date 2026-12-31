@@ -258,8 +258,8 @@ export const LeadershipDimensionsCharts: React.FC<{
 
         <div className="mt-4 flex justify-center">
           <svg
-            viewBox="0 0 340 340"
-            className="w-full max-w-[320px]"
+            viewBox="-58 -18 456 376"
+            className="w-full h-auto max-w-[420px] select-none"
             role="img"
             aria-label="Gráfico radar das quatro dimensões de liderança"
           >
@@ -330,17 +330,21 @@ export const LeadershipDimensionsCharts: React.FC<{
 
             <text
               x={cx}
-              y={22}
+              y={10}
               textAnchor="middle"
               className="fill-slate-800 dark:fill-slate-200 text-[11px] font-semibold"
             >
-              Gestão Cognitiva ({dims[0].compositeMean.toFixed(2).replace('.', ',')})
+              <tspan x={cx} dy="0">Gestão</tspan>
+              <tspan x={cx} dy="13">Cognitiva</tspan>
+              <tspan x={cx} dy="13" className="fill-slate-500 dark:fill-slate-400 text-[10px] font-mono">
+                ({dims[0].compositeMean.toFixed(2).replace('.', ',')})
+              </tspan>
             </text>
             <text
               x={cx + maxR + 12}
               y={cy - 4}
               textAnchor="start"
-              className="fill-slate-800 dark:fill-slate-200 text-[10px] font-semibold"
+              className="fill-slate-800 dark:fill-slate-200 text-[10.5px] font-semibold"
             >
               Decisória
             </text>
@@ -354,11 +358,14 @@ export const LeadershipDimensionsCharts: React.FC<{
             </text>
             <text
               x={cx}
-              y={324}
+              y={316}
               textAnchor="middle"
               className="fill-slate-800 dark:fill-slate-200 text-[11px] font-semibold"
             >
-              Autoria e Resp. ({dims[2].compositeMean.toFixed(2).replace('.', ',')})
+              <tspan x={cx} dy="0">Autoria e Resp.</tspan>
+              <tspan x={cx} dy="13" className="fill-slate-500 dark:fill-slate-400 text-[10px] font-mono">
+                ({dims[2].compositeMean.toFixed(2).replace('.', ',')})
+              </tspan>
             </text>
             <text
               x={cx - maxR - 12}

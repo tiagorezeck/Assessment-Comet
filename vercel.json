@@ -11,6 +11,20 @@
   },
   "rewrites": [
     { "source": "/api/(.*)", "destination": "/api/[...route]" },
-    { "source": "/((?!api/|assets/|favicons/|logo\\.png|favicon\\.ico|manifest\\.webmanifest|sw\\.js|workbox-.*\\.js|pwa-.*\\.png|apple-touch-icon\\.png).*)", "destination": "/index.html" }
+    { "source": "/((?!api/|assets/|favicons/|logo\\.png|favicon\\.ico|version\\.json|manifest\\.webmanifest|sw\\.js|workbox-.*\\.js|pwa-.*\\.png|apple-touch-icon\\.png).*)", "destination": "/index.html" }
+  ],
+  "headers": [
+    {
+      "source": "/(sw\\.js|version\\.json|manifest\\.webmanifest|index\\.html)",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" }
+      ]
+    },
+    {
+      "source": "/(pwa-.*\\.png|apple-touch-icon\\.png|favicons/.*\\.png)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }
+      ]
+    }
   ]
 }

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { splitSvgLabelLines } from '../../../utils/svgLabelWrap';
 
 export interface RadarWheelDatum {
   key: string;
@@ -35,8 +36,10 @@ export const RadarWheelChart: React.FC<RadarWheelChartProps> = ({
   const size = compact ? 380 : 540;
   const cx = size / 2;
   const cy = size / 2;
-  const maxRadius = compact ? 115 : 175;
-  const labelOffset = compact ? 22 : 34;
+  const maxRadius = compact ? 115 : 170;
+  const labelOffset = compact ? 22 : 30;
+  const padX = compact ? 74 : 108;
+  const padY = compact ? 38 : 48;
   const rings = [2, 4, 6, 8, 10];
   const total = data.length;
 
@@ -69,10 +72,10 @@ export const RadarWheelChart: React.FC<RadarWheelChartProps> = ({
           {title}
         </div>
       )}
-      <div className="relative w-full max-w-[540px] mx-auto">
+      <div className="relative w-full max-w-[620px] mx-auto">
         <svg
-          viewBox={`0 0 ${size} ${size}`}
-          className="w-full h-auto overflow-visible select-none"
+          viewBox={`${-padX} ${-padY} ${size + padX * 2} ${size + padY * 2}`}
+          className="w-full h-auto select-none"
           role="img"
           aria-label={title || 'Gráfico Radar'}
         >
@@ -159,13 +162,25 @@ export const RadarWheelChart: React.FC<RadarWheelChartProps> = ({
             );
           })}
 
-          {/* Labels */}
+          {/* Labels (wrapped cleanly if 2+ words) */}
           {data.map((d, i) => {
             const lp = getPoint(i, 10, maxRadius + labelOffset);
             const cos = Math.cos(lp.angle);
+            const sin = Math.sin(lp.angle);
             const textAnchor: 'start' | 'middle' | 'end' =
               cos > 0.25 ? 'start' : cos < -0.25 ? 'end' : 'middle';
-            const displayLabel = truncateLabel(d.shortLabel || d.label, compact ? 13 : 19);
+            const rawLabel = d.shortLabel || d.label;
+            const maxLineChars = compact ? 14 : 18;
+            const wrapped = splitSvgLabelLines(rawLabel, 0).map((line) =>
+              truncateLabel(line, maxLineChars)
+            );
+            const lineHeight = compact ? 10.5 : 12.5;
+            const startY =
+              sin < -0.85
+                ? lp.y - wrapped.length * lineHeight - 2
+                : sin > 0.85
+                ? lp.y + 4
+                : lp.y - ((wrapped.length - 1) * lineHeight) / 2 - 4;
             const isHovered = hoveredIdx === i;
 
             return (
@@ -177,8 +192,9 @@ export const RadarWheelChart: React.FC<RadarWheelChartProps> = ({
               >
                 <text
                   x={lp.x}
-                  y={lp.y - 2}
+                  y={startY}
                   textAnchor={textAnchor}
+                  dominantBaseline="central"
                   fontSize={compact ? 9.5 : 11}
                   fontWeight={isHovered ? 800 : 600}
                   className={
@@ -187,18 +203,22 @@ export const RadarWheelChart: React.FC<RadarWheelChartProps> = ({
                       : 'fill-slate-700 dark:fill-slate-300'
                   }
                 >
-                  {displayLabel}
-                </text>
-                <text
-                  x={lp.x}
-                  y={lp.y + (compact ? 9 : 12)}
-                  textAnchor={textAnchor}
-                  fontSize={compact ? 9 : 10.5}
-                  fontWeight={700}
-                  fill={accentColor}
-                  className="font-mono"
-                >
-                  {d.score.toFixed(1)}
+                  {wrapped.map((line, lineIdx) => (
+                    <tspan key={lineIdx} x={lp.x} dy={lineIdx === 0 ? 0 : lineHeight}>
+                      {line}
+                    </tspan>
+                  ))}
+                  <tspan
+                    x={lp.x}
+                    dy={lineHeight + 1}
+                    textAnchor={textAnchor}
+                    fontSize={compact ? 9 : 10.5}
+                    fontWeight={700}
+                    fill={accentColor}
+                    className="font-mono"
+                  >
+                    {d.score.toFixed(1)}
+                  </tspan>
                 </text>
               </g>
             );

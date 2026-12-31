@@ -1,5 +1,6 @@
 import React from 'react';
 import { DimensionId, DIMENSOES_META } from '../data/assessmentData';
+import { wrapMultiWordSvgLabel } from '../../../utils/svgLabelWrap';
 
 interface RadarChartProps {
   scores: Record<DimensionId, number>;
@@ -7,14 +8,12 @@ interface RadarChartProps {
 }
 
 export const RadarChart: React.FC<RadarChartProps> = ({ scores, showBenchmark = true }) => {
-  // 3 axes: CLOSE (top-left, 210 deg or 150 deg), DEPEND (top-right, 330 deg or 30 deg), ANXIETY (bottom, 270 deg or 90 deg)
-  // Let's position:
-  // DEPEND at -30 deg (top-right)
-  // CLOSE at -150 deg (top-left)
-  // ANXIETY at 90 deg (bottom)
   const size = 320;
   const center = size / 2;
-  const radius = 105;
+  const radius = 102;
+  const padX = 82;
+  const padTop = 34;
+  const padBottom = 56;
   const levels = [1, 2, 3, 4, 5];
 
   const axes: { id: DimensionId; label: string; angle: number }[] = [
@@ -25,7 +24,6 @@ export const RadarChart: React.FC<RadarChartProps> = ({ scores, showBenchmark = 
 
   // Helper to get coordinates
   const getCoordinates = (angle: number, value: number) => {
-    // value ranges from 1 to 5. Let normalized = (value) / 5
     const r = (value / 5) * radius;
     const x = center + r * Math.cos(angle);
     const y = center + r * Math.sin(angle);
@@ -51,11 +49,11 @@ export const RadarChart: React.FC<RadarChartProps> = ({ scores, showBenchmark = 
     .join(' ');
 
   return (
-    <div className="flex flex-col items-center">
-      <div className="relative w-full max-w-[320px] aspect-square flex items-center justify-center">
+    <div className="flex flex-col items-center w-full min-w-0">
+      <div className="relative w-full max-w-[440px] flex items-center justify-center">
         <svg
-          viewBox={`0 0 ${size} ${size}`}
-          className="w-full h-full overflow-visible drop-shadow-sm select-none"
+          viewBox={`${-padX} ${-padTop} ${size + padX * 2} ${size + padTop + padBottom}`}
+          className="w-full h-auto drop-shadow-sm select-none"
           role="img"
           aria-label="Gráfico de Radar das Dimensões de Apego"
         >
@@ -78,7 +76,6 @@ export const RadarChart: React.FC<RadarChartProps> = ({ scores, showBenchmark = 
                   className={`${lvl % 2 === 0 ? 'text-slate-50/90 dark:text-slate-800/40' : 'text-white dark:text-slate-900'} stroke-slate-200 dark:stroke-slate-800`}
                   strokeWidth="1"
                 />
-                {/* Level indicator on top axis */}
                 <text
                   x={center + 5}
                   y={center - r + 3}
@@ -150,32 +147,49 @@ export const RadarChart: React.FC<RadarChartProps> = ({ scores, showBenchmark = 
             );
           })}
 
-          {/* Dimension Labels */}
+          {/* Dimension Labels (wrapped cleanly) */}
           {axes.map((axis) => {
-            // Push labels outward from radius
             const labelR = radius + 28;
             const lx = center + labelR * Math.cos(axis.angle);
             const ly = center + labelR * Math.sin(axis.angle);
             const meta = DIMENSOES_META[axis.id];
             const score = scores[axis.id];
+            const lines = wrapMultiWordSvgLabel(meta.title);
+            const lineHeight = 13.5;
+            const isBottom = Math.sin(axis.angle) > 0.7;
+            const textAnchor: 'middle' | 'start' | 'end' = isBottom
+              ? 'middle'
+              : Math.cos(axis.angle) > 0
+              ? 'start'
+              : 'end';
+            const startY = isBottom ? ly + 4 : ly - ((lines.length) * lineHeight) / 2;
 
             return (
               <g key={`lbl-${axis.id}`}>
                 <text
                   x={lx}
-                  y={ly - 4}
-                  textAnchor="middle"
-                  className="text-[11px] font-semibold fill-slate-800 dark:fill-slate-200 tracking-tight"
+                  y={startY}
+                  textAnchor={textAnchor}
+                  dominantBaseline="central"
+                  fontSize="11.5"
+                  fontWeight="600"
+                  className="fill-slate-800 dark:fill-slate-200 tracking-tight"
                 >
-                  {meta.title}
-                </text>
-                <text
-                  x={lx}
-                  y={ly + 9}
-                  textAnchor="middle"
-                  className="text-[10px] font-mono font-medium fill-indigo-600 dark:fill-indigo-400 tabular-nums"
-                >
-                  {score.toFixed(2)} / 5.0
+                  {lines.map((line, lineIdx) => (
+                    <tspan key={lineIdx} x={lx} dy={lineIdx === 0 ? 0 : lineHeight}>
+                      {line}
+                    </tspan>
+                  ))}
+                  <tspan
+                    x={lx}
+                    dy={lineHeight + 2}
+                    textAnchor={textAnchor}
+                    fontSize="10.5"
+                    fontWeight="600"
+                    className="font-mono fill-indigo-600 dark:fill-indigo-400 tabular-nums"
+                  >
+                    {score.toFixed(2)} / 5.0
+                  </tspan>
                 </text>
               </g>
             );
@@ -184,7 +198,7 @@ export const RadarChart: React.FC<RadarChartProps> = ({ scores, showBenchmark = 
       </div>
 
       {/* Legend */}
-      <div className="flex items-center gap-5 mt-3 text-xs text-slate-600 dark:text-slate-400">
+      <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 mt-3 text-xs text-slate-600 dark:text-slate-400">
         <div className="flex items-center gap-1.5">
           <span className="w-3 h-3 rounded-sm bg-indigo-500/25 border border-indigo-600 inline-block" />
           <span className="font-medium text-slate-800 dark:text-slate-200">Seu Perfil Atual</span>

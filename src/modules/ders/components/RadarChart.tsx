@@ -1,5 +1,6 @@
 import React from 'react';
 import { SubscaleKey, SubscaleScore } from '../types/ders';
+import { wrapMultiWordSvgLabel } from '../../../utils/svgLabelWrap';
 
 interface RadarChartProps {
   subscales: Record<SubscaleKey, SubscaleScore>;
@@ -18,8 +19,10 @@ export const RadarChart: React.FC<RadarChartProps> = ({ subscales }) => {
 
   const size = 340;
   const center = size / 2;
-  const radius = 110;
+  const radius = 104;
   const total = keys.length;
+  const padX = 82;
+  const padY = 44;
 
   const getCoordinates = (values: number[]) => {
     return values
@@ -45,7 +48,7 @@ export const RadarChart: React.FC<RadarChartProps> = ({ subscales }) => {
   const rings = [0.2, 0.4, 0.6, 0.8, 1.0];
 
   return (
-    <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col items-center">
+    <div className="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-6 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col items-center w-full min-w-0 overflow-hidden">
       <div className="text-center mb-4">
         <h4 className="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider">
           Perfil Perceptual das 6 Subescalas (Radar DERS-36)
@@ -55,8 +58,13 @@ export const RadarChart: React.FC<RadarChartProps> = ({ subscales }) => {
         </p>
       </div>
 
-      <div className="relative w-full max-w-[350px] aspect-square flex items-center justify-center">
-        <svg viewBox={`0 0 ${size} ${size}`} className="w-full h-full overflow-visible">
+      <div className="relative w-full max-w-[460px] flex items-center justify-center">
+        <svg
+          viewBox={`${-padX} ${-padY} ${size + padX * 2} ${size + padY * 2}`}
+          className="w-full h-auto select-none"
+          role="img"
+          aria-label="Gráfico radar das 6 subescalas DERS-36"
+        >
           {rings.map((ring, idx) => {
             const r = radius * ring;
             const points = keys
@@ -143,24 +151,52 @@ export const RadarChart: React.FC<RadarChartProps> = ({ subscales }) => {
 
           {labels.map((label, i) => {
             const angle = ((Math.PI * 2) / total) * i - Math.PI / 2;
-            const labelRadius = radius + 22;
-            const lx = center + labelRadius * Math.cos(angle);
-            const ly = center + labelRadius * Math.sin(angle);
+            const cos = Math.cos(angle);
+            const sin = Math.sin(angle);
+            const labelRadius = radius + (Math.abs(sin) > 0.85 ? 30 : 22);
+            const lx = center + labelRadius * cos;
+            const ly = center + labelRadius * sin;
 
             let textAnchor: 'middle' | 'start' | 'end' = 'middle';
-            if (Math.cos(angle) > 0.3) textAnchor = 'start';
-            if (Math.cos(angle) < -0.3) textAnchor = 'end';
+            if (cos > 0.3) textAnchor = 'start';
+            if (cos < -0.3) textAnchor = 'end';
+
+            const lines = wrapMultiWordSvgLabel(label);
+            const lineHeight = 13;
+            const totalLines = lines.length + 1;
+            const startY =
+              sin < -0.85
+                ? ly - (totalLines - 1) * lineHeight
+                : sin > 0.85
+                ? ly
+                : ly - ((totalLines - 1) * lineHeight) / 2;
 
             return (
               <text
                 key={i}
                 x={lx}
-                y={ly}
+                y={startY}
                 textAnchor={textAnchor}
-                dominantBaseline="middle"
-                className="text-[11px] font-bold fill-slate-700 dark:fill-slate-300 font-sans"
+                dominantBaseline="central"
+                className="fill-slate-700 dark:fill-slate-300 font-sans"
+                fontSize="11.5"
+                fontWeight="700"
               >
-                {label} ({userValues[i]}%)
+                {lines.map((line, lineIdx) => (
+                  <tspan key={lineIdx} x={lx} dy={lineIdx === 0 ? 0 : lineHeight}>
+                    {line}
+                  </tspan>
+                ))}
+                <tspan
+                  x={lx}
+                  dy={lineHeight + 1}
+                  textAnchor={textAnchor}
+                  fontSize="11"
+                  fontWeight="700"
+                  className="fill-teal-600 dark:fill-teal-400 font-mono tabular-nums"
+                >
+                  {userValues[i]}%
+                </tspan>
               </text>
             );
           })}

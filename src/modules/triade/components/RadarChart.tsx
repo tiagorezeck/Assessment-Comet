@@ -5,6 +5,7 @@
 
 import React from 'react';
 import { DimensionKey, DimensionScore } from '../types/sd3';
+import { wrapMultiWordSvgLabel } from '../../../utils/svgLabelWrap';
 
 interface RadarChartProps {
   scores: Record<DimensionKey, DimensionScore>;
@@ -59,9 +60,9 @@ export const RadarChart: React.FC<RadarChartProps> = ({ scores, size = 340, isDa
   return (
     <div className="flex flex-col items-center w-full min-w-0">
       <svg
-        viewBox={`-72 -12 ${size + 144} ${size + 24}`}
+        viewBox={`-106 -44 ${size + 212} ${size + 82}`}
         className="w-full h-auto select-none"
-        style={{ maxWidth: size + 96 }}
+        style={{ maxWidth: 480 }}
         aria-label="Gráfico Radar Triaxial do SD3"
       >
         <defs>
@@ -144,9 +145,14 @@ export const RadarChart: React.FC<RadarChartProps> = ({ scores, size = 340, isDa
           const isTop = axis.angle === -Math.PI / 2;
           const isRight = axis.angle === Math.PI / 6;
 
-          // Posição de texto do rótulo externo
-          const labelDist = maxRadius + 32;
+          const labelDist = isTop ? maxRadius + 38 : maxRadius + 28;
           const labelCoord = getCoordinates(axis.angle, labelDist);
+          const lines = wrapMultiWordSvgLabel(axis.label);
+          const lineHeight = 14;
+          const anchor = isTop ? 'middle' : isRight ? 'start' : 'end';
+          const startY = isTop
+            ? labelCoord.y - lines.length * lineHeight - 4
+            : labelCoord.y - ((lines.length) * lineHeight) / 2;
 
           return (
             <g key={axis.key}>
@@ -161,36 +167,39 @@ export const RadarChart: React.FC<RadarChartProps> = ({ scores, size = 340, isDa
                 className="transition-all duration-500"
               />
 
-              {/* Rótulo do eixo */}
+              {/* Rótulo do eixo (quebra automática para 2+ palavras) */}
               <text
                 x={labelCoord.x}
-                y={labelCoord.y - 10}
-                textAnchor={isTop ? 'middle' : isRight ? 'start' : 'end'}
+                y={startY}
+                textAnchor={anchor}
+                dominantBaseline="central"
                 fill={labelTextColor}
                 fontSize="12"
                 fontWeight="600"
               >
-                {axis.label}
-              </text>
-
-              {/* Valor numérico do score */}
-              <text
-                x={labelCoord.x}
-                y={labelCoord.y + 6}
-                textAnchor={isTop ? 'middle' : isRight ? 'start' : 'end'}
-                fill={isDark ? '#fb923c' : '#c2410c'}
-                fontSize="13"
-                fontWeight="700"
-                fontFamily="JetBrains Mono, monospace"
-                className="tabular-nums"
-              >
-                {score.mean.toFixed(2)} pts ({score.normalizedPercent.toFixed(0)}%)
+                {lines.map((line, lineIdx) => (
+                  <tspan key={lineIdx} x={labelCoord.x} dy={lineIdx === 0 ? 0 : lineHeight}>
+                    {line}
+                  </tspan>
+                ))}
+                <tspan
+                  x={labelCoord.x}
+                  dy={lineHeight + 3}
+                  textAnchor={anchor}
+                  fill={isDark ? '#fb923c' : '#c2410c'}
+                  fontSize="12"
+                  fontWeight="700"
+                  fontFamily="JetBrains Mono, monospace"
+                  className="tabular-nums"
+                >
+                  {score.mean.toFixed(2)} pts ({score.normalizedPercent.toFixed(0)}%)
+                </tspan>
               </text>
             </g>
           );
         })}
       </svg>
-      <div className="flex items-center gap-6 mt-2 text-xs text-slate-500 dark:text-slate-400">
+      <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 mt-2 text-xs text-slate-500 dark:text-slate-400">
         <span className="flex items-center gap-1.5">
           <span className="w-2.5 h-2.5 rounded-full bg-orange-500 inline-block"></span>
           Perfil do Participante

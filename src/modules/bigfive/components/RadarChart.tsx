@@ -49,9 +49,11 @@ export const RadarChart: React.FC<RadarChartProps> = ({ results, size = 380 }) =
   return (
     <div className="flex flex-col items-center justify-center w-full min-w-0">
       <svg
-        viewBox={`-48 -14 ${size + 96} ${size + 28}`}
+        viewBox={`-78 -32 ${size + 156} ${size + 68}`}
         className="w-full h-auto select-none drop-shadow-sm"
-        style={{ maxWidth: size + 56 }}
+        style={{ maxWidth: 460 }}
+        role="img"
+        aria-label="Gráfico radar Big Five"
       >
         {/* Background circular/polygonal grids */}
         {levels.map((lvl) => {
@@ -111,9 +113,14 @@ export const RadarChart: React.FC<RadarChartProps> = ({ results, size = 380 }) =
           
           // Outer label position
           const labelAngle = i * angleStep - Math.PI / 2;
-          const labelRadius = radius + 28;
-          const lx = center + labelRadius * Math.cos(labelAngle);
-          const ly = center + labelRadius * Math.sin(labelAngle);
+          const cos = Math.cos(labelAngle);
+          const sin = Math.sin(labelAngle);
+          const labelRadius = radius + (Math.abs(sin) > 0.85 ? 30 : 22);
+          const lx = center + labelRadius * cos;
+          const ly = center + labelRadius * sin;
+          const textAnchor: 'middle' | 'start' | 'end' =
+            Math.abs(cos) < 0.2 ? 'middle' : cos > 0 ? 'start' : 'end';
+          const startY = sin < -0.85 ? ly - 10 : sin > 0.85 ? ly + 2 : ly - 6;
 
           return (
             <g key={item.domain} className="group cursor-pointer">
@@ -138,12 +145,26 @@ export const RadarChart: React.FC<RadarChartProps> = ({ results, size = 380 }) =
               {/* Label at outer vertex */}
               <text
                 x={lx}
-                y={ly}
-                textAnchor="middle"
-                dominantBaseline="middle"
-                className="text-xs font-bold fill-slate-800 dark:fill-slate-200 transition-colors"
+                y={startY}
+                textAnchor={textAnchor}
+                dominantBaseline="central"
+                fontSize="12"
+                fontWeight="700"
+                className="fill-slate-800 dark:fill-slate-200 transition-colors"
               >
-                {item.title.split(/[\s-]/)[0]} ({item.percentage}%)
+                <tspan x={lx} dy="0">
+                  {item.title.split(/[\s-]/)[0]}
+                </tspan>
+                <tspan
+                  x={lx}
+                  dy="14"
+                  textAnchor={textAnchor}
+                  fontSize="11.5"
+                  fontWeight="700"
+                  className="font-mono tabular-nums fill-indigo-600 dark:fill-indigo-400"
+                >
+                  {item.percentage}%
+                </tspan>
               </text>
             </g>
           );
